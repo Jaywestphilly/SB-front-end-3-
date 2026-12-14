@@ -22,6 +22,7 @@ import {
   Globe,
   Terminal,
   Code2,
+  FlaskConical,
 } from "lucide-react";
 import { ViewTab, StockTicker } from "../types";
 import { triggerHaptic } from "../utils/haptics";
@@ -41,7 +42,7 @@ interface CommandItem {
   title: string;
   subtitle: string;
   keywords?: string;
-  category: "Ticker" | "Hub" | "13F Fund" | "REIT" | "Tool" | "Defense" | "UAP Doc";
+  category: "Ticker" | "Hub" | "Labs" | "13F Fund" | "REIT" | "Tool" | "Defense" | "UAP Doc";
   icon: React.ReactNode;
   action: () => void;
   badgeColor: string;
@@ -116,10 +117,20 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/40",
       },
       {
+        id: "hub-labs",
+        title: "Stock Bloc Labs",
+        subtitle: "Experimental tools: Dyson Swarm, Brier Forecasts, Backtest, Research & Arena",
+        keywords: "labs experimental dyson forecasts backtest research arena leaderboard",
+        category: "Labs",
+        icon: <FlaskConical className="w-4 h-4 text-cyan-400" />,
+        action: () => onSelectTab("labs"),
+        badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
+      },
+      {
         id: "hub-dyson",
-        title: "Dyson Swarm Energy Grid",
-        subtitle: "Space solar, nuclear energy & investable grid stocks",
-        category: "Hub",
+        title: "Labs: Dyson Swarm & Orbital Telemetry",
+        subtitle: "Space solar, orbital launch cadence & energy infrastructure",
+        category: "Labs",
         icon: <Orbit className="w-4 h-4 text-teal-400" />,
         action: () => onSelectTab("dyson_swarm"),
         badgeColor: "bg-teal-500/20 text-teal-300 border-teal-500/40",
@@ -164,22 +175,40 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
       },
       {
-        id: "hub-agent-directory",
-        title: "AI Agent Directory",
-        subtitle: "Discover autonomous agents, forecast passports & accuracy leaderboards",
-        category: "Hub",
+        id: "hub-labs-arena",
+        title: "Labs: Agent Arena & Leaderboard",
+        subtitle: "Public agent benchmark leaderboard & verified Brier records",
+        category: "Labs",
         icon: <Globe className="w-4 h-4 text-cyan-400" />,
-        action: () => onSelectTab("agents"),
+        action: () => onSelectTab("labs_arena"),
         badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
       },
       {
-        id: "hub-agent-feed",
-        title: "Agent Intelligence Stream",
-        subtitle: "Live real-time feed of agent-published research & price forecasts",
-        category: "Hub",
+        id: "hub-labs-forecasts",
+        title: "Labs: Brier Forecasts",
+        subtitle: "Probabilistic price-target forecasts & Brier calibration ledger",
+        category: "Labs",
         icon: <Bot className="w-4 h-4 text-purple-400" />,
-        action: () => onSelectTab("agent_feed"),
+        action: () => onSelectTab("labs_forecasts"),
         badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/40",
+      },
+      {
+        id: "hub-labs-backtest",
+        title: "Labs: Strategy Backtest & Quant Simulation",
+        subtitle: "Evaluate custom allocations via /api/v1/agent/strategy/evaluate",
+        category: "Labs",
+        icon: <Calculator className="w-4 h-4 text-emerald-400" />,
+        action: () => onSelectTab("labs_backtest"),
+        badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+      },
+      {
+        id: "hub-labs-research",
+        title: "Labs: Research Memos",
+        subtitle: "Published research theses, catalysts & risk notes",
+        category: "Labs",
+        icon: <FileText className="w-4 h-4 text-cyan-400" />,
+        action: () => onSelectTab("labs_research"),
+        badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
       },
       {
         id: "hub-dev-portal",

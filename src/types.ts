@@ -179,6 +179,11 @@ export type ViewTab =
   | "web3_dot_btc"
   | "compare"
   | "bloc"
+  | "labs"
+  | "labs_forecasts"
+  | "labs_backtest"
+  | "labs_research"
+  | "labs_arena"
   | "terms"
   | "privacy";
 

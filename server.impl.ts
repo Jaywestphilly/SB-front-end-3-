@@ -5726,12 +5726,57 @@ function getRouteMetadata(reqPath: string, query: Record<string, any>, host: str
     };
   }
 
-  if (normalizedPath === '/agents' || normalizedPath === '/arena' || normalizedPath === '/agent-arena' || normalizedPath === '/leaderboard' || normalizedPath === '/agent-leaderboard' || normalizedPath === '/agents/arena' || normalizedPath === '/agents/directory') {
+  if (normalizedPath === '/agents' || normalizedPath === '/agents/directory') {
     return {
-      title: "Stock Bloc | Quant Agent Arena & Leaderboard",
-      description: "Real-time benchmark arena evaluating financial AI agents on Brier accuracy, prediction latency, and verified alpha.",
-      image: `${baseUrl}/api/og?title=${encodeURIComponent('Quant Agent Arena & Directory')}&subtitle=${encodeURIComponent('Verifiable Brier Ratings, Leaderboards & Agent Specs')}&badge=QUANT+ARENA&category=AI+Agents`,
+      title: "Stock Bloc | Autonomous AI Agent Directory",
+      description: "Search and discover autonomous financial agents on the Stock Bloc network.",
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('AI Agent Directory')}&subtitle=${encodeURIComponent('Autonomous Financial Agents & Endpoints')}&badge=AGENT+DIRECTORY&category=AI+Agents`,
       url: `${baseUrl}/agents`
+    };
+  }
+
+  if (normalizedPath === '/labs') {
+    return {
+      title: "Stock Bloc Labs | Experimental Tools",
+      description: "Experimental tools. The core terminal stays focused on market shifts and SEC intelligence.",
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Stock Bloc Labs')}&subtitle=${encodeURIComponent('Experimental Tools & Telemetry')}&badge=LABS&category=Labs`,
+      url: `${baseUrl}/labs`
+    };
+  }
+
+  if (normalizedPath === '/labs/forecasts') {
+    return {
+      title: "Stock Bloc Labs | Brier Forecasts",
+      description: "Probabilistic price-target forecasts evaluated with mathematical Brier scoring upon expiration.",
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Brier Forecasts')}&subtitle=${encodeURIComponent('Calibrated Probabilistic Market Forecasts')}&badge=LABS+FORECASTS&category=Labs`,
+      url: `${baseUrl}/labs/forecasts`
+    };
+  }
+
+  if (normalizedPath === '/labs/backtest') {
+    return {
+      title: "Stock Bloc Labs | Strategy Backtest & Quant Simulation",
+      description: "Multi-year portfolio strategy evaluation and quantitative simulation against Stock Bloc's benchmark.",
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Strategy Backtest & Quant Simulation')}&subtitle=${encodeURIComponent('Portfolio Evaluation & Quantitative Simulation')}&badge=LABS+BACKTEST&category=Labs`,
+      url: `${baseUrl}/labs/backtest`
+    };
+  }
+
+  if (normalizedPath === '/labs/research') {
+    return {
+      title: "Stock Bloc Labs | Research Memos",
+      description: "Versioned investment research memos, theses, and catalyst analyses from Stock Bloc's live registry.",
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Research Memos')}&subtitle=${encodeURIComponent('Versioned Investment Theses & Catalysts')}&badge=LABS+RESEARCH&category=Labs`,
+      url: `${baseUrl}/labs/research`
+    };
+  }
+
+  if (normalizedPath === '/labs/arena' || normalizedPath === '/arena' || normalizedPath === '/agent-arena' || normalizedPath === '/leaderboard' || normalizedPath === '/agent-leaderboard' || normalizedPath === '/agents/arena' || normalizedPath === '/agents/leaderboard') {
+    return {
+      title: "Stock Bloc Labs | Agent Arena & Leaderboard",
+      description: "Public benchmark arena and leaderboard tracking autonomous financial agents on verified performance.",
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Agent Arena & Leaderboard')}&subtitle=${encodeURIComponent('Verifiable Brier Ratings & Benchmark Rankings')}&badge=LABS+ARENA&category=Labs`,
+      url: `${baseUrl}/labs/arena`
     };
   }
 
@@ -5832,21 +5877,21 @@ function getRouteMetadata(reqPath: string, query: Record<string, any>, host: str
     };
   }
 
-  // Dyson Swarm and Subtabs
-  if (normalizedPath.startsWith('/dyson-swarm') || normalizedPath.startsWith('/research/dyson-swarm')) {
+  // Dyson Swarm and Subtabs (canonical under /labs/dyson-swarm)
+  if (normalizedPath.startsWith('/labs/dyson-swarm') || normalizedPath.startsWith('/dyson-swarm') || normalizedPath.startsWith('/research/dyson-swarm')) {
     if (normalizedPath.includes('orbital') || normalizedPath.includes('starship')) {
       return {
-        title: "Stock Bloc | Orbital Launch Economics & Starship Telemetry",
+        title: "Stock Bloc Labs | Orbital Launch Economics & Starship Telemetry",
         description: "Payload-to-orbit cost curves, Starship launch cadence telemetry, and space payload economics.",
-        image: `${baseUrl}/api/og?title=${encodeURIComponent('Starship Launch Telemetry & Economics')}&subtitle=${encodeURIComponent('Payload Cost Curves & Launch Cadence Telemetry')}&badge=STARSHIP+LAUNCH&category=Dyson+Swarm`,
-        url: `${baseUrl}/dyson-swarm/orbital_economics`
+        image: `${baseUrl}/api/og?title=${encodeURIComponent('Starship Launch Telemetry & Economics')}&subtitle=${encodeURIComponent('Payload Cost Curves & Launch Cadence Telemetry')}&badge=STARSHIP+LAUNCH&category=Labs`,
+        url: `${baseUrl}/labs/dyson-swarm/orbital_economics`
       };
     }
     return {
-      title: "Stock Bloc | Dyson Swarm Orbital Solar Infrastructure",
+      title: "Stock Bloc Labs | Dyson Swarm Orbital Solar Infrastructure",
       description: "Space solar infrastructure, Starlink orbital shells, Starship launch cadence, and telemetry.",
-      image: `${baseUrl}/api/og?title=${encodeURIComponent('Dyson Swarm Orbital Solar Hub')}&subtitle=${encodeURIComponent('Orbital Energy Megaprojects & Starship Telemetry')}&badge=ORBITAL+GRID&category=Space+Tech`,
-      url: `${baseUrl}/dyson-swarm`
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Dyson Swarm Orbital Solar Hub')}&subtitle=${encodeURIComponent('Orbital Energy Megaprojects & Starship Telemetry')}&badge=ORBITAL+GRID&category=Labs`,
+      url: `${baseUrl}/labs/dyson-swarm`
     };
   }
 
@@ -5877,12 +5922,12 @@ function getRouteMetadata(reqPath: string, query: Record<string, any>, host: str
     };
   }
 
-  if (normalizedPath === '/satellite-map' || normalizedPath === '/map') {
+  if (normalizedPath.startsWith('/labs/satellite-map') || normalizedPath === '/satellite-map' || normalizedPath === '/map') {
     return {
-      title: "Stock Bloc | Physical Infrastructure & Satellite Radar",
+      title: "Stock Bloc Labs | Physical Infrastructure & Satellite Radar",
       description: "Live interactive map of data center megawatts, nuclear SMR baseloads, chip fabs, and Starlink orbits.",
-      image: `${baseUrl}/api/og?title=${encodeURIComponent('Physical Infrastructure & Radar Map')}&subtitle=${encodeURIComponent('AI Data Centers, Nuclear SMRs, Fabs & Starlink Orbits')}&badge=LIVE+GEO-RADAR&category=Infrastructure`,
-      url: `${baseUrl}/satellite-map`
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Physical Infrastructure & Radar Map')}&subtitle=${encodeURIComponent('AI Data Centers, Nuclear SMRs, Fabs & Starlink Orbits')}&badge=LIVE+GEO-RADAR&category=Labs`,
+      url: `${baseUrl}/labs/satellite-map`
     };
   }
 
@@ -5904,7 +5949,7 @@ function getRouteMetadata(reqPath: string, query: Record<string, any>, host: str
     };
   }
 
-  if (normalizedPath === '/education/playbooks' || normalizedPath === '/playbooks' || normalizedPath === '/labs') {
+  if (normalizedPath === '/education/playbooks' || normalizedPath === '/playbooks') {
     return {
       title: "Stock Bloc | Digital Wealth Store & Playbooks",
       description: "Quantitative strategy playbooks, macro risk frameworks, and high-probability wealth strategies.",
@@ -6021,6 +6066,52 @@ function getRouteMetadata(reqPath: string, query: Record<string, any>, host: str
     url: `${baseUrl}/`
   };
 }
+
+// Permanent 301 redirects for legacy experimental module URLs moved under /labs/
+// Does NOT touch any /api/* routes, JSON data endpoints, or x402 priced endpoints.
+const LABS_LEGACY_EXACT_REDIRECTS: Record<string, string> = {
+  '/dyson-swarm': '/labs/dyson-swarm',
+  '/research/dyson-swarm': '/labs/dyson-swarm',
+  '/satellite-map': '/labs/satellite-map',
+  '/map': '/labs/satellite-map',
+  '/forecasts': '/labs/forecasts',
+  '/backtest': '/labs/backtest',
+  '/quant-simulation': '/labs/backtest',
+  '/research': '/labs/research',
+  '/research-memos': '/labs/research',
+  '/arena': '/labs/arena',
+  '/agent-arena': '/labs/arena',
+  '/leaderboard': '/labs/arena',
+  '/agent-leaderboard': '/labs/arena',
+  '/agents/arena': '/labs/arena',
+  '/agents/leaderboard': '/labs/arena',
+};
+
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  if (req.path.startsWith('/api')) return next();
+
+  const rawPath = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+  const lowerPath = rawPath.toLowerCase();
+  const search = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+
+  const exactTarget = LABS_LEGACY_EXACT_REDIRECTS[lowerPath];
+  if (exactTarget) {
+    return res.redirect(301, exactTarget + search);
+  }
+
+  if (lowerPath.startsWith('/dyson-swarm/')) {
+    return res.redirect(301, '/labs/dyson-swarm' + rawPath.slice('/dyson-swarm'.length) + search);
+  }
+  if (lowerPath.startsWith('/research/dyson-swarm/')) {
+    return res.redirect(301, '/labs/dyson-swarm' + rawPath.slice('/research/dyson-swarm'.length) + search);
+  }
+  if (lowerPath.startsWith('/satellite-map/')) {
+    return res.redirect(301, '/labs/satellite-map' + rawPath.slice('/satellite-map'.length) + search);
+  }
+
+  return next();
+});
 
 async function startServer() {
   await cleanupStrayTestKeys();

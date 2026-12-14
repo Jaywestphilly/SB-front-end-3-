@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Starlink3DGlobe } from "../../components/Starlink3DGlobe";
 import { GlobalInfrastructureMap } from "../../components/GlobalInfrastructureMap";
-import { TopNavbar } from "../../components/TopNavbar";
 import { Orbit, Server, Compass, Share2 } from "lucide-react";
 import { triggerHaptic } from "../../utils/haptics";
 import { StockTicker } from "../../types";
@@ -16,10 +15,6 @@ export const SatelliteMapHub: React.FC<SatelliteMapHubProps> = ({ onNavigateTab,
 
   return (
     <div className="flex flex-col h-full bg-[#030712] text-white overflow-hidden font-mono">
-      {onNavigateTab && (
-        <TopNavbar activeTab="satellite_map" onSelectTab={onNavigateTab as any} />
-      )}
-      
       <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto space-y-6">
           <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cyan-950 pb-6">

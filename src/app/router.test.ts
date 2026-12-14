@@ -1,8 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { TAB_TITLES, TAB_DESCRIPTIONS, TAB_IMAGES, pushAppRoute, resolveToolRedirect } from './router';
+import {
+  TAB_TITLES,
+  TAB_DESCRIPTIONS,
+  TAB_IMAGES,
+  TAB_TO_ROUTE,
+  pushAppRoute,
+  resolveToolRedirect,
+  resolveLabsLegacyRedirect,
+} from './router';
 
 describe('router metadata and social previews', () => {
-  it('defines distinct titles, descriptions, and images for /watchlist, /news, and /dyson-swarm', () => {
+  it('defines distinct titles, descriptions, and images for /watchlist, /news, and /labs/dyson-swarm', () => {
     expect(TAB_TITLES.watchlist).toContain('Watchlist');
     expect(TAB_TITLES.news).toContain('Intelligence');
     expect(TAB_TITLES.dyson_swarm).toContain('Dyson Swarm');
@@ -28,6 +36,34 @@ describe('router metadata and social previews', () => {
     pushAppRoute('watchlist', false, 'AAOI');
     expect(document.title).toContain('AAOI');
     expect(document.title).toContain('Stock Analysis');
+  });
+
+  describe('Labs clean routes and legacy redirects', () => {
+    it('maps every Labs module to a clean /labs/* route', () => {
+      expect(TAB_TO_ROUTE.labs).toBe('/labs');
+      expect(TAB_TO_ROUTE.dyson_swarm).toBe('/labs/dyson-swarm');
+      expect(TAB_TO_ROUTE.satellite_map).toBe('/labs/satellite-map');
+      expect(TAB_TO_ROUTE.labs_forecasts).toBe('/labs/forecasts');
+      expect(TAB_TO_ROUTE.labs_backtest).toBe('/labs/backtest');
+      expect(TAB_TO_ROUTE.labs_research).toBe('/labs/research');
+      expect(TAB_TO_ROUTE.labs_arena).toBe('/labs/arena');
+    });
+
+    it('redirects legacy experimental URLs cleanly to /labs/* preserving sub-paths and queries', () => {
+      expect(resolveLabsLegacyRedirect('/dyson-swarm')).toBe('/labs/dyson-swarm');
+      expect(resolveLabsLegacyRedirect('/research/dyson-swarm')).toBe('/labs/dyson-swarm');
+      expect(
+        resolveLabsLegacyRedirect('/research/dyson-swarm/orbital_economics', '?view=1')
+      ).toBe('/labs/dyson-swarm/orbital_economics?view=1');
+      expect(resolveLabsLegacyRedirect('/satellite-map')).toBe('/labs/satellite-map');
+      expect(resolveLabsLegacyRedirect('/forecasts')).toBe('/labs/forecasts');
+      expect(resolveLabsLegacyRedirect('/backtest')).toBe('/labs/backtest');
+      expect(resolveLabsLegacyRedirect('/research')).toBe('/labs/research');
+      expect(resolveLabsLegacyRedirect('/arena')).toBe('/labs/arena');
+      expect(resolveLabsLegacyRedirect('/leaderboard')).toBe('/labs/arena');
+      expect(resolveLabsLegacyRedirect('/labs/dyson-swarm')).toBeNull();
+      expect(resolveLabsLegacyRedirect('/watchlist')).toBeNull();
+    });
   });
 
   describe('legacy tool URL redirects', () => {

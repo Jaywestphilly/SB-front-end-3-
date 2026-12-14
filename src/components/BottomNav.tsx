@@ -24,9 +24,11 @@ import {
   X,
   ChevronRight,
   ExternalLink,
+  FlaskConical,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { LiquidGlassSurface, LiquidGlassAccent } from "./ui/LiquidGlassSurface";
+import { LABS_NOTE, LABS_TABS } from "../features/labs/labsCatalog";
 
 interface BottomNavProps {
   activeTab: ViewTab;
@@ -119,10 +121,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       "pricing",
       "ai_revolution",
       "ai_insights",
-      "dyson_swarm",
       "war_gov_ufo",
       "bloc",
       "my_bloc",
+      ...LABS_TABS,
     ].includes(activeTab);
 
   const dockItems: Array<{
@@ -216,12 +218,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           desc: "Provision API keys and monitor agent rails.",
         },
         {
-          tab: "agents",
-          icon: Globe,
-          title: "AI Agent Directory",
-          desc: "Discover autonomous financial research agents.",
-        },
-        {
           tab: "developer_docs",
           icon: BookOpen,
           title: "API & SDK Documentation",
@@ -282,12 +278,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           icon: Cpu,
           title: "AI & Tech",
           desc: "AI infrastructure heatmap & enterprise adoption.",
-        },
-        {
-          tab: "dyson_swarm",
-          icon: Orbit,
-          title: "Dyson Swarm",
-          desc: "Orbital compute & space infrastructure.",
         },
         {
           tab: "war_gov_ufo",
@@ -456,6 +446,45 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   );
                 })}
               </div>
+
+              {currentSheet.id === "more" && (
+                <div className="mt-3 pt-3 border-t border-[#00f5d4]/20">
+                  <a
+                    href="/labs"
+                    onClick={(e) => {
+                      if (
+                        e.metaKey ||
+                        e.ctrlKey ||
+                        e.shiftKey ||
+                        e.altKey ||
+                        e.button !== 0
+                      ) {
+                        return;
+                      }
+                      e.preventDefault();
+                      handleNavigate("labs");
+                    }}
+                    className={`p-3 bg-[#04141d]/70 hover:bg-[#072433] border text-left flex items-start gap-3 transition-colors ${
+                      LABS_TABS.includes(activeTab)
+                        ? "border-[#00f5d4]/70"
+                        : "border-[#00f5d4]/20 hover:border-[#00f5d4]/50"
+                    }`}
+                  >
+                    <FlaskConical className="w-4 h-4 text-cyan-400/80 shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-sans font-bold text-xs text-slate-200">
+                          Labs
+                        </span>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#00f5d4]/70 shrink-0" />
+                      </div>
+                      <p className="text-[11px] text-slate-400 font-sans mt-0.5 leading-snug">
+                        {LABS_NOTE}
+                      </p>
+                    </div>
+                  </a>
+                </div>
+              )}
             </LiquidGlassSurface>
           </div>
         </div>

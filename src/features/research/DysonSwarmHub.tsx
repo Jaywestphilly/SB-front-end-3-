@@ -303,7 +303,7 @@ const MISSION_CATEGORIES: MissionCategory[] = [
 
 export const DysonSwarmHub: React.FC = () => {
   const [activeSubTab, setActiveSubTab] = useSubTabUrl<DysonSubTab>(
-    "/research/dyson-swarm",
+    "/labs/dyson-swarm",
     [
       "space_news",
       "orbital_academy",
@@ -1724,7 +1724,7 @@ export const DysonSwarmHub: React.FC = () => {
               Drag to Rotate · Scroll to Zoom
             </span>
             <a
-              href="/satellite-map"
+              href="/labs/satellite-map"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-bold px-3 py-1 bg-cyan-900/50 text-cyan-300 rounded-lg border border-cyan-500/30 hover:bg-cyan-800/80 transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"

@@ -4,6 +4,7 @@ import { ShieldAlert, Globe, Radio, Youtube } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { trackEvent } from "../utils/analytics";
 import { ViewTab } from "../types";
+import { LABS_NOTE } from "../features/labs/labsCatalog";
 
 interface FooterProps {
   onSelectTab: (tab: ViewTab) => void;
@@ -56,6 +57,27 @@ export const Footer: React.FC<FooterProps> = ({
               </button>
               <span className="text-neutral-600">·</span>
               <a
+                href="/labs"
+                onClick={(e) => {
+                  if (
+                    e.metaKey ||
+                    e.ctrlKey ||
+                    e.shiftKey ||
+                    e.altKey ||
+                    e.button !== 0
+                  ) {
+                    return;
+                  }
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  onSelectTab("labs");
+                }}
+                className="text-neutral-300 hover:text-cyan-300 underline transition-colors"
+              >
+                Labs
+              </a>
+              <span className="text-neutral-600">·</span>
+              <a
                 href="/terms"
                 onClick={(e) => {
                   e.preventDefault();
@@ -77,6 +99,10 @@ export const Footer: React.FC<FooterProps> = ({
                 Privacy Policy
               </a>
             </div>
+            <p className="text-[11px] text-neutral-500 font-sans leading-snug max-w-md">
+              <span className="text-neutral-400 font-medium">Labs:</span>{" "}
+              {LABS_NOTE}
+            </p>
           </div>
 
           {/* Data Status & Social Links */}

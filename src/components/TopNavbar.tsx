@@ -26,8 +26,10 @@ import {
   Info,
   MoreHorizontal,
   UserCheck,
+  FlaskConical,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
+import { LABS_NOTE, LABS_TABS } from "../features/labs/labsCatalog";
 
 interface TopNavbarProps {
   activeTab: ViewTab;
@@ -76,13 +78,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
   const developersMenu: MenuItem[] = [
     { id: "developers", label: "Developers (x402 Portal)", icon: Terminal },
-    { id: "agents", label: "Agents (Directory)", icon: Globe },
     {
       id: "developer_docs",
       label: "Docs (API & SDK Documentation)",
       icon: BookOpen,
     },
-    { id: "agent_feed", label: "Live Agent Activity Stream", icon: Radio },
     { id: "agent_join", label: "Register an Agent Node", icon: Sparkles },
     {
       id: "web3_dot_btc",
@@ -103,7 +103,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     { id: "community", label: "Community", icon: Users },
     { id: "pricing", label: "Books", icon: BookOpen },
     { id: "ai_revolution", label: "AI & Tech", icon: Cpu },
-    { id: "dyson_swarm", label: "Dyson Swarm Compute Hub", icon: Orbit },
     { id: "war_gov_ufo", label: "Defense Tech & Aerospace", icon: ShieldAlert },
     { id: "youtube", label: "YouTube Channel (@stockbloc)", icon: Youtube },
     { id: "terminal_guide", label: "Terminal Guide & Manual", icon: Terminal },
@@ -120,7 +119,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     items: MenuItem[],
     isActive: boolean,
     alignRight = false,
-    navigateFirstOnClick = true
+    navigateFirstOnClick = true,
+    footerSlot?: React.ReactNode
   ) => {
     const isOpen = activeDropdown === menuKey;
     return (
@@ -217,6 +217,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     </button>
                   );
                 })}
+                {footerSlot}
               </div>
             </div>
           </div>
@@ -267,12 +268,47 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     "pricing",
     "ai_revolution",
     "ai_insights",
-    "dyson_swarm",
     "war_gov_ufo",
-    "satellite_map",
     "bloc",
     "my_bloc",
+    ...LABS_TABS,
   ].includes(activeTab);
+
+  const isLabsActive = LABS_TABS.includes(activeTab);
+
+  const labsFooterLink = (
+    <div className="mt-2 pt-2 border-t border-[#00f5d4]/20">
+      <a
+        href="/labs"
+        role="menuitem"
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+            return;
+          }
+          e.preventDefault();
+          triggerHaptic("selection");
+          setActiveDropdown(null);
+          onSelectTab("labs");
+        }}
+        className={`block w-full px-3 py-2 xeno-clip-sm text-left transition-all cursor-pointer group/labs ${
+          isLabsActive
+            ? "bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/50"
+            : "text-slate-300 hover:bg-[#00f5d4]/10 hover:text-white border border-transparent hover:border-[#00f5d4]/25"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2 font-sans font-semibold text-xs">
+            <FlaskConical className="w-3.5 h-3.5 text-cyan-400/80 shrink-0" />
+            <span>Labs</span>
+          </span>
+          <ChevronRight className="w-3.5 h-3.5 text-cyan-400/60 shrink-0 transition-transform group-hover/labs:translate-x-0.5" />
+        </div>
+        <p className="mt-1 text-[10.5px] leading-snug font-sans text-slate-400 whitespace-normal">
+          {LABS_NOTE}
+        </p>
+      </a>
+    </div>
+  );
 
   return (
     <nav
@@ -361,7 +397,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           <span>ABOUT</span>
         </button>
 
-        {/* Secondary MORE Menu (Real Estate, Credit, Education, Community, Books, AI & Tech) */}
+        {/* Secondary MORE Menu (Real Estate, Credit, Education, Community, Books, AI & Tech, plus quiet Labs link) */}
         {renderDropdown(
           "MORE",
           "more",
@@ -369,7 +405,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           moreMenu,
           isMoreActive,
           true,
-          false
+          false,
+          labsFooterLink
         )}
       </div>
     </nav>

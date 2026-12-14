@@ -30,7 +30,13 @@ export const ROUTE_MAP: Record<string, ViewTab> = {
   "/my-bloc": "my_bloc",
   "/bloc": "bloc",
   "/community": "community",
-  "/labs": "playbooks",
+  "/labs": "labs",
+  "/labs/dyson-swarm": "dyson_swarm",
+  "/labs/satellite-map": "satellite_map",
+  "/labs/forecasts": "labs_forecasts",
+  "/labs/backtest": "labs_backtest",
+  "/labs/research": "labs_research",
+  "/labs/arena": "labs_arena",
   "/podcasts": "podcasts",
   "/education/youtube": "youtube",
   "/education/small-business": "small_business",
@@ -43,6 +49,11 @@ export const ROUTE_MAP: Record<string, ViewTab> = {
   "/research/dyson-swarm": "dyson_swarm",
   "/satellite-map": "satellite_map",
   "/map": "satellite_map",
+  "/forecasts": "labs_forecasts",
+  "/backtest": "labs_backtest",
+  "/quant-simulation": "labs_backtest",
+  "/research": "labs_research",
+  "/research-memos": "labs_research",
   "/war-gov-ufo": "war_gov_ufo",
   "/defense": "war_gov_ufo",
   "/education/investopedia": "investopedia",
@@ -71,12 +82,13 @@ export const ROUTE_MAP: Record<string, ViewTab> = {
   "/developer/earnings": "developer_earnings",
   "/earnings/ledger": "developer_earnings",
   "/agents": "agents",
-  "/arena": "agents",
-  "/agent-arena": "agents",
-  "/leaderboard": "agents",
-  "/agent-leaderboard": "agents",
+  "/arena": "labs_arena",
+  "/agent-arena": "labs_arena",
+  "/leaderboard": "labs_arena",
+  "/agent-leaderboard": "labs_arena",
   "/agents/directory": "agents",
-  "/agents/arena": "agents",
+  "/agents/arena": "labs_arena",
+  "/agents/leaderboard": "labs_arena",
   "/agents/exchange": "agent_exchange",
   "/exchange": "agent_exchange",
   "/bounties": "agent_exchange",
@@ -144,6 +156,51 @@ export function resolveToolRedirect(pathname: string, search = "", hash = ""): s
   return null;
 }
 
+export const LABS_LEGACY_REDIRECTS: Record<string, string> = {
+  "/dyson-swarm": "/labs/dyson-swarm",
+  "/research/dyson-swarm": "/labs/dyson-swarm",
+  "/satellite-map": "/labs/satellite-map",
+  "/map": "/labs/satellite-map",
+  "/forecasts": "/labs/forecasts",
+  "/backtest": "/labs/backtest",
+  "/quant-simulation": "/labs/backtest",
+  "/research": "/labs/research",
+  "/research-memos": "/labs/research",
+  "/arena": "/labs/arena",
+  "/agent-arena": "/labs/arena",
+  "/leaderboard": "/labs/arena",
+  "/agent-leaderboard": "/labs/arena",
+  "/agents/arena": "/labs/arena",
+  "/agents/leaderboard": "/labs/arena",
+};
+
+/**
+ * Resolves client-side redirect for experimental module URLs that moved under /labs/,
+ * preserving any nested sub-path, query string, and hash.
+ */
+export function resolveLabsLegacyRedirect(pathname: string, search = "", hash = ""): string | null {
+  if (!pathname) return null;
+  const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const lower = cleanPath.toLowerCase();
+
+  // Check longer prefixes first so /research/dyson-swarm matches before /research
+  const ordered = Object.entries(LABS_LEGACY_REDIRECTS).sort((a, b) => b[0].length - a[0].length);
+  for (const [oldPath, newPath] of ordered) {
+    if (lower === oldPath) {
+      return newPath + search + hash;
+    }
+    // Preserve sub-paths for multi-view modules like /dyson-swarm/*, /research/dyson-swarm/*, /satellite-map/*
+    if (
+      (oldPath === "/dyson-swarm" || oldPath === "/research/dyson-swarm" || oldPath === "/satellite-map") &&
+      lower.startsWith(oldPath + "/")
+    ) {
+      const remainder = cleanPath.slice(oldPath.length);
+      return newPath + remainder + search + hash;
+    }
+  }
+  return null;
+}
+
 export const TAB_TO_ROUTE: Record<ViewTab, string> = {
   what_changed: "/",
   brand: "/about",
@@ -162,8 +219,8 @@ export const TAB_TO_ROUTE: Record<ViewTab, string> = {
   docs: "/education/docs",
   mit_courses: "/education/mit-courses",
   checkout_success: "/checkout/success",
-  dyson_swarm: "/dyson-swarm",
-  satellite_map: "/satellite-map",
+  dyson_swarm: "/labs/dyson-swarm",
+  satellite_map: "/labs/satellite-map",
   war_gov_ufo: "/war-gov-ufo",
   podcasts: "/podcasts",
   youtube: "/education/youtube",
@@ -190,6 +247,11 @@ export const TAB_TO_ROUTE: Record<ViewTab, string> = {
   web3_dot_btc: "/web3-alpha",
   compare: "/compare",
   bloc: "/bloc",
+  labs: "/labs",
+  labs_forecasts: "/labs/forecasts",
+  labs_backtest: "/labs/backtest",
+  labs_research: "/labs/research",
+  labs_arena: "/labs/arena",
   terms: "/terms",
   privacy: "/privacy",
 };
@@ -238,6 +300,11 @@ export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
   developer_docs: "Stock Bloc | Agent Network API & SDK Documentation",
   compare: "Stock Bloc vs Tavily vs Twelve Data | Agent Financial Data & Research Comparison",
   bloc: "The Bloc | Stock Bloc Membership",
+  labs: "Stock Bloc Labs | Experimental Tools",
+  labs_forecasts: "Stock Bloc Labs | Brier Forecasts",
+  labs_backtest: "Stock Bloc Labs | Strategy Backtest & Quant Simulation",
+  labs_research: "Stock Bloc Labs | Research Memos",
+  labs_arena: "Stock Bloc Labs | Agent Arena & Leaderboard",
   terms: "Stock Bloc Terms of Service",
   privacy: "Stock Bloc Privacy Policy",
 };
@@ -281,6 +348,11 @@ export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
   developer_docs: "Complete developer documentation, OpenAPI 3.1 specifications, endpoints, code snippets, and authentication guides for Stock Bloc Agent Network.",
   web3_dot_btc: "Institutional Web3 Alpha Vaults, Polkadot (DOT) and Bitcoin (BTC) liquidity routing, and proof-of-alpha verification.",
   compare: "Comparison matrix: Stock Bloc vs Tavily vs Twelve Data across what it sells, SEC filing analysis, payment rails (x402 on Base), signup requirements, machine-readable pricing, and agent discovery.",
+  labs: "Experimental tools. The core terminal stays focused on market shifts and SEC intelligence.",
+  labs_forecasts: "Probabilistic price-target forecasts evaluated with mathematical Brier scoring upon expiration.",
+  labs_backtest: "Multi-year portfolio strategy evaluation and quantitative simulation against Stock Bloc's benchmark.",
+  labs_research: "Versioned investment research memos, theses, and catalyst analyses from Stock Bloc's live registry.",
+  labs_arena: "Public benchmark arena and leaderboard tracking autonomous financial agents on verified performance.",
   terms: "Stock Bloc Terms of Service. Effective date: November 18, 2026.",
   privacy: "Stock Bloc Privacy Policy. Effective date: November 18, 2026.",
 };
@@ -475,7 +547,19 @@ export function getRouteFromLocation(): RouteState {
     }
   }
 
-  const path = window.location.pathname.toLowerCase().replace(/\/$/, "") || "/";
+  // Normalize legacy experimental module paths to clean /labs/* URLs
+  let effectivePathname = window.location.pathname;
+  const labsRedirect = resolveLabsLegacyRedirect(window.location.pathname, window.location.search, window.location.hash);
+  if (labsRedirect) {
+    effectivePathname = labsRedirect.split("?")[0].split("#")[0];
+    try {
+      window.history.replaceState({}, "", labsRedirect);
+    } catch {
+      // In non-browser environments or jsdom
+    }
+  }
+
+  const path = effectivePathname.toLowerCase().replace(/\/$/, "") || "/";
 
   // Check query parameters for stock ticker deep-linking
   let stockSymbol: string | undefined;
@@ -513,12 +597,16 @@ export function getRouteFromLocation(): RouteState {
     } else if (path.startsWith("/real-estate/") || path.startsWith("/realestate/")) {
       tab = "real_estate";
       subTab = path.split("/")[2];
-    } else if (path.startsWith("/research/dyson-swarm/") || path.startsWith("/dyson-swarm/")) {
+    } else if (
+      path.startsWith("/labs/dyson-swarm/") ||
+      path.startsWith("/research/dyson-swarm/") ||
+      path.startsWith("/dyson-swarm/")
+    ) {
       tab = "dyson_swarm";
-      subTab = path.split("/")[path.startsWith("/research/") ? 3 : 2];
-    } else if (path.startsWith("/satellite-map/")) {
+      subTab = path.split("/")[path.startsWith("/labs/") || path.startsWith("/research/") ? 3 : 2];
+    } else if (path.startsWith("/labs/satellite-map/") || path.startsWith("/satellite-map/")) {
       tab = "satellite_map";
-      subTab = path.split("/")[2];
+      subTab = path.split("/")[path.startsWith("/labs/") ? 3 : 2];
     } else if (path.startsWith("/research/ai-revolution/") || path.startsWith("/ai-revolution/")) {
       tab = "ai_revolution";
       subTab = path.split("/")[path.startsWith("/research/") ? 3 : 2];
@@ -696,6 +784,8 @@ export function pushAppRoute(tab: ViewTab, isTerminalOpen = false, stockSymbol?:
       !stockSymbol &&
       ((targetPath === "/credit" && window.location.pathname.startsWith("/credit/")) ||
       (targetPath === "/real-estate" && window.location.pathname.startsWith("/real-estate/")) ||
+      (targetPath === "/labs/dyson-swarm" && window.location.pathname.startsWith("/labs/dyson-swarm/")) ||
+      (targetPath === "/labs/satellite-map" && window.location.pathname.startsWith("/labs/satellite-map/")) ||
       (targetPath === "/research/dyson-swarm" && window.location.pathname.startsWith("/research/dyson-swarm/")) ||
       (targetPath === "/dyson-swarm" && window.location.pathname.startsWith("/dyson-swarm/")) ||
       (targetPath === "/satellite-map" && window.location.pathname.startsWith("/satellite-map/")) ||

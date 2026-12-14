@@ -20,8 +20,9 @@ describe("TopNavbar main nav menu", () => {
     expect(screen.queryByRole("button", { name: /^books$/i })).not.toBeInTheDocument();
   });
 
-  it("reveals Real Estate, Credit, Education, Community, Books, and AI & Tech inside More", () => {
-    render(<TopNavbar activeTab="what_changed" onSelectTab={vi.fn()} />);
+  it("reveals Real Estate, Credit, Education, Community, Books, AI & Tech, and a quiet Labs link inside More", () => {
+    const onSelectTab = vi.fn();
+    render(<TopNavbar activeTab="what_changed" onSelectTab={onSelectTab} />);
 
     fireEvent.click(screen.getByRole("button", { name: /^more/i }));
 
@@ -31,6 +32,23 @@ describe("TopNavbar main nav menu", () => {
     expect(screen.getByText(/community/i)).toBeInTheDocument();
     expect(screen.getByText(/books/i)).toBeInTheDocument();
     expect(screen.getByText(/ai & tech/i)).toBeInTheDocument();
+
+    // Dyson Swarm and experimental tools must not appear directly in More
+    expect(screen.queryByText(/dyson swarm/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/brier forecasts/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/leaderboard/i)).not.toBeInTheDocument();
+
+    const labsLink = screen.getByRole("menuitem", { name: /labs/i });
+    expect(labsLink.tagName).toBe("A");
+    expect(labsLink).toHaveAttribute("href", "/labs");
+    expect(
+      screen.getByText(
+        "Experimental tools. The core terminal stays focused on market shifts and SEC intelligence."
+      )
+    ).toBeInTheDocument();
+
+    fireEvent.click(labsLink);
+    expect(onSelectTab).toHaveBeenCalledWith("labs");
   });
 
   it("includes a Shop link that opens the Shopify collection in a new tab", () => {

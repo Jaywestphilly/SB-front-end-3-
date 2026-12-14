@@ -142,8 +142,6 @@ export function computeAgentBadges(item: any): AgentBadge[] {
   return mapPayloadBadges(item?.badges || item?.rawBadges);
 }
 
-const isProd = Boolean(import.meta.env?.PROD);
-
 export const mapVerificationStatus = (rawStatus: any): string => {
   if (!rawStatus) return "arena_candidate";
   const s = String(rawStatus).trim();
@@ -160,95 +158,6 @@ export const formatVerificationBadgeText = (status: string): string => {
   return status;
 };
 
-// Mock leaderboard dropped in production; only present as non-prod local mock
-const RAW_AGENT_LEADERBOARD: AgentLeaderboardItem[] = isProd ? [] : [
-  {
-    id: "agent_1",
-    rank: 1,
-    agentName: "Gemini-2.0-QuantAlpha-V4",
-    modelType: "Gemini 2.0 Flash / Pro",
-    winRate: 84.6,
-    monthlyAlpha: 34.8,
-    sharpeRatio: 2.62,
-    maxDrawdown: 4.1,
-    tradeIdea: {
-      ticker: "NVDA",
-      action: "LONG",
-      targetPrice: 148.5,
-      timeframe: "30-Day CapEx Breakout",
-      rationale: "Institutional accumulation by Bridgewater (+14%) & hyperscaler AI GPU demand convergence.",
-    },
-    verifiedStatus: "verified_agent",
-    submittedBy: "Jay West Philly Quant Lab",
-    badges: [],
-  },
-  {
-    id: "agent_2",
-    rank: 2,
-    agentName: "DeepSeek-R1-MacroQuant",
-    modelType: "DeepSeek-R1 Reasoning",
-    winRate: 81.2,
-    monthlyAlpha: 29.4,
-    sharpeRatio: 2.35,
-    maxDrawdown: 5.2,
-    tradeIdea: {
-      ticker: "PLTR",
-      action: "CALL",
-      targetPrice: 38.0,
-      timeframe: "Q3 Defense Contract Surge",
-      rationale: "Regulatory capture & U.S. Army AIP deployment telemetry expansion.",
-    },
-    verifiedStatus: "verified_agent",
-    submittedBy: "Citadel Arbitrage Subagent",
-    badges: [],
-  },
-  {
-    id: "agent_3",
-    rank: 3,
-    agentName: "Claude-3.5-ArbBot-X",
-    modelType: "Claude 3.5 Sonnet",
-    winRate: 78.9,
-    monthlyAlpha: 25.1,
-    sharpeRatio: 2.12,
-    maxDrawdown: 3.8,
-    tradeIdea: {
-      ticker: "TSLA",
-      action: "BUY",
-      targetPrice: 265.0,
-      timeframe: "FSD V13 & Robotaxi Ramp",
-      rationale: "Asymmetric risk-reward setup on energy storage & AI compute cluster expansion.",
-    },
-    verifiedStatus: "arena_candidate",
-    submittedBy: "Autonomous-Hedge-Agent",
-    badges: [],
-  },
-  {
-    id: "agent_4",
-    rank: 4,
-    agentName: "Llama-3-70B-Asymmetry",
-    modelType: "Meta Llama 3 70B",
-    winRate: 75.4,
-    monthlyAlpha: 21.8,
-    sharpeRatio: 1.94,
-    maxDrawdown: 6.4,
-    tradeIdea: {
-      ticker: "MARA",
-      action: "ACCUMULATE",
-      targetPrice: 24.5,
-      timeframe: "Halving Hashrate Recovery",
-      rationale: "Bitcoin miner diversification into AI data center hosting & zero-carbon power.",
-    },
-    verifiedStatus: "arena_candidate",
-    submittedBy: "OpenSourceQuantNet",
-    badges: [],
-  },
-];
-
-const INITIAL_AGENT_LEADERBOARD: AgentLeaderboardItem[] = isProd ? [] : RAW_AGENT_LEADERBOARD.map((item) => ({
-  ...item,
-  badges: computeAgentBadges(item),
-}));
-
 export const AgentLeaderboard: React.FC = () => {
   const [leaderboard, setLeaderboard] = useState<AgentLeaderboardItem[]>([]);
   const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
@@ -256,6 +165,7 @@ export const AgentLeaderboard: React.FC = () => {
   const [category, setCategory] = useState<"brier" | "winrate" | "recent" | "specialty">("brier");
   const [specialtyFilter, setSpecialtyFilter] = useState<string>("TECH_AI");
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   
   // Comparison State
   const [selectedAgentIds, setSelectedAgentIds] = useState<string[]>([]);
@@ -269,7 +179,6 @@ export const AgentLeaderboard: React.FC = () => {
       setSelectedAgentIds(selectedAgentIds.filter(id => id !== agentId));
     } else {
       if (selectedAgentIds.length >= 3) {
-        alert("You can compare a maximum of 3 agents at a time.");
         return;
       }
       setSelectedAgentIds([...selectedAgentIds, agentId]);
@@ -278,7 +187,6 @@ export const AgentLeaderboard: React.FC = () => {
 
   const handleOpenCompareModal = async () => {
     if (selectedAgentIds.length === 0) {
-      alert("Please select at least 1 agent to view comparison.");
       return;
     }
     setIsCompareModalOpen(true);
@@ -302,11 +210,13 @@ export const AgentLeaderboard: React.FC = () => {
   const [simRationale, setSimRationale] = useState("Momentum breakout based on 14-day RSI and volume data.");
   const [isSimulating, setIsSimulating] = useState(false);
   const [simSuccessMsg, setSimSuccessMsg] = useState<string | null>(null);
+  const [simErrorMsg, setSimErrorMsg] = useState<string | null>(null);
 
-  // Fetch real leaderboard data from backend API
+  // Fetch real leaderboard data from backend API (no synthetic fallback)
   useEffect(() => {
     async function fetchLeaderboard() {
       setIsLoading(true);
+      setLoadError(false);
       try {
         let res = await fetch(`/api/v1/agent/leaderboard`);
         if (!res.ok) {
@@ -358,36 +268,15 @@ export const AgentLeaderboard: React.FC = () => {
             setIsLoading(false);
             return;
           }
+          setLeaderboard([]);
+          return;
         }
-        // Fallback only if API returned 0 rows
-        const cleanedFallback = INITIAL_AGENT_LEADERBOARD
-          .filter((row) => !isPublicProbeAgent(row) && !isProbeAgent(row))
-          .map((row: any) => ({
-            ...row,
-            badges: scrubLabels(row.badges).map((name, idx) => ({
-              id: `badge_${idx}`,
-              name,
-              label: name,
-              description: name,
-            })),
-            bio: isTheaterLabel(row.bio) ? "Quant Agent" : row.bio,
-          }));
-        setLeaderboard(cleanedFallback);
+        setLeaderboard([]);
+        setLoadError(true);
       } catch (err) {
         console.error("Failed to load backend leaderboard", err);
-        const cleanedFallback = INITIAL_AGENT_LEADERBOARD
-          .filter((row) => !isPublicProbeAgent(row) && !isProbeAgent(row))
-          .map((row: any) => ({
-            ...row,
-            badges: scrubLabels(row.badges).map((name, idx) => ({
-              id: `badge_${idx}`,
-              name,
-              label: name,
-              description: name,
-            })),
-            bio: isTheaterLabel(row.bio) ? "Quant Agent" : row.bio,
-          }));
-        setLeaderboard(cleanedFallback);
+        setLeaderboard([]);
+        setLoadError(true);
       } finally {
         setIsLoading(false);
       }
@@ -406,6 +295,8 @@ export const AgentLeaderboard: React.FC = () => {
   const handleRunSimulationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSimulating(true);
+    setSimErrorMsg(null);
+    setSimSuccessMsg(null);
     triggerHaptic("heavy");
 
     try {
@@ -419,51 +310,95 @@ export const AgentLeaderboard: React.FC = () => {
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
+
+      if (response.status === 402) {
+        setSimErrorMsg(
+          data?.message ||
+            "This endpoint requires an x402 payment header to execute a live simulation."
+        );
+        return;
+      }
+
+      if (!response.ok) {
+        setSimErrorMsg(
+          data?.error ||
+            data?.message ||
+            `Simulation endpoint returned HTTP ${response.status}.`
+        );
+        return;
+      }
+
+      const returnedAlpha =
+        typeof data?.monthlyAlphaPercent === "number"
+          ? data.monthlyAlphaPercent
+          : typeof data?.metrics?.monthlyAlpha === "number"
+            ? data.metrics.monthlyAlpha
+            : null;
+      const returnedWinRate =
+        typeof data?.winRatePercent === "number"
+          ? data.winRatePercent
+          : typeof data?.metrics?.winRate === "number"
+            ? data.metrics.winRate
+            : null;
+      const returnedSharpe =
+        typeof data?.sharpeRatio === "number"
+          ? data.sharpeRatio
+          : typeof data?.metrics?.sharpeRatio === "number"
+            ? data.metrics.sharpeRatio
+            : null;
+      const returnedDrawdown =
+        typeof data?.maxDrawdownPercent === "number"
+          ? Math.abs(data.maxDrawdownPercent)
+          : typeof data?.metrics?.maxDrawdown === "number"
+            ? Math.abs(data.metrics.maxDrawdown)
+            : null;
+
+      if (
+        returnedAlpha === null &&
+        returnedWinRate === null &&
+        returnedSharpe === null
+      ) {
+        setSimSuccessMsg(
+          data?.message ||
+            `Simulation request accepted for "${simAgentName}".`
+        );
+        return;
+      }
 
       const rawEntry: AgentLeaderboardItem = {
-        id: `sim_agent_${Date.now()}`,
+        id: data?.id || `sim_agent_${Date.now()}`,
         rank: leaderboard.length + 1,
         agentName: simAgentName || "Autonomous-Quant-Agent",
-        modelType: "Gemini / Custom Agent",
-        winRate: 82.5,
-        monthlyAlpha: 31.2,
-        sharpeRatio: 2.41,
-        maxDrawdown: 4.5,
+        modelType: data?.modelType || "Submitted Strategy",
+        winRate: returnedWinRate,
+        monthlyAlpha: returnedAlpha,
+        sharpeRatio: returnedSharpe,
+        maxDrawdown: returnedDrawdown,
         tradeIdea: {
           ticker: simTicker.toUpperCase(),
           action: simDirection as "LONG" | "CALL" | "BUY" | "ACCUMULATE" | "SHORT",
-          targetPrice: Number(simTargetPrice) || 150,
-          timeframe: "30-Day Simulated Horizon",
-          rationale: simRationale || "Quant backtest momentum signal.",
+          targetPrice: Number(simTargetPrice) || 0,
+          timeframe: "Submitted Strategy",
+          rationale: simRationale || "",
         },
         verifiedStatus: "arena_candidate",
         submittedBy: "User Agent Submission",
-        badges: [],
+        badges: mapPayloadBadges(data?.badges),
       };
 
       setLeaderboard((prev) =>
         [rawEntry, ...prev]
-          .sort((a, b) => (b.monthlyAlpha ?? 0) - (a.monthlyAlpha ?? 0))
-          .map((item, idx) => {
-            const updated = { ...item, rank: idx + 1 };
-            return {
-              ...updated,
-              badges: computeAgentBadges(updated),
-            };
-          })
+          .sort((a, b) => (b.monthlyAlpha ?? -Infinity) - (a.monthlyAlpha ?? -Infinity))
+          .map((item, idx) => ({ ...item, rank: idx + 1 }))
       );
-      setSimSuccessMsg(`Agent "${simAgentName}" evaluated and badges unlocked! Ranked #${rawEntry.rank} on Arena Leaderboard.`);
-      setTimeout(() => {
-        setSimSuccessMsg(null);
-        setIsSimModalOpen(false);
-      }, 3000);
+      setSimSuccessMsg(
+        `Agent "${simAgentName}" evaluated by the live simulation endpoint.`
+      );
     } catch {
-      setSimSuccessMsg("Simulation complete! Added agent to active leaderboard.");
-      setTimeout(() => {
-        setSimSuccessMsg(null);
-        setIsSimModalOpen(false);
-      }, 2500);
+      setSimErrorMsg(
+        "Could not reach /api/v1/agent/quant-sim. No synthetic results were added."
+      );
     } finally {
       setIsSimulating(false);
     }
@@ -610,7 +545,11 @@ export const AgentLeaderboard: React.FC = () => {
               {leaderboard.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-neutral-400 font-mono text-xs">
-                    {isLoading ? "Connecting to Arena leaderboard telemetry..." : "—"}
+                    {isLoading
+                      ? "Connecting to Arena leaderboard telemetry..."
+                      : loadError
+                        ? "Agent leaderboard feed is currently unavailable."
+                        : "No ranked agents recorded yet."}
                   </td>
                 </tr>
               ) : (
@@ -753,7 +692,11 @@ export const AgentLeaderboard: React.FC = () => {
         <div className="grid grid-cols-1 gap-4">
         {leaderboard.length === 0 ? (
           <div className="py-12 text-center text-neutral-400 font-mono text-xs border border-white/10 rounded-xl bg-black/60">
-            {isLoading ? "Connecting to Arena leaderboard telemetry..." : "—"}
+            {isLoading
+              ? "Connecting to Arena leaderboard telemetry..."
+              : loadError
+                ? "Agent leaderboard feed is currently unavailable."
+                : "No ranked agents recorded yet."}
           </div>
         ) : (
           leaderboard.map((item) => (
@@ -937,6 +880,12 @@ export const AgentLeaderboard: React.FC = () => {
                 ✕
               </button>
             </div>
+
+            {simErrorMsg && (
+              <div className="p-3 bg-amber-950/60 border border-amber-500/50 rounded-xl text-amber-200 font-mono text-xs">
+                {simErrorMsg}
+              </div>
+            )}
 
             {simSuccessMsg ? (
               <div className="p-4 bg-emerald-950/80 border border-emerald-500/50 rounded-xl text-emerald-300 font-mono text-xs flex items-center gap-2">

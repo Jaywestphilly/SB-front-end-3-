@@ -26,11 +26,21 @@ describe("BottomNav mobile navigation", () => {
     expect(screen.queryByRole("button", { name: /^about$/i })).not.toBeInTheDocument();
   });
 
-  it("makes About reachable inside the More sheet", () => {
+  it("makes About and a quiet Labs link reachable inside the More sheet without Dyson Swarm", () => {
     const onSelectTab = vi.fn();
     render(<BottomNav activeTab="what_changed" onSelectTab={onSelectTab} />);
 
     fireEvent.click(screen.getByRole("button", { name: /^more$/i }));
+
+    expect(screen.queryByText(/dyson swarm/i)).not.toBeInTheDocument();
+
+    const labsLink = screen.getByRole("link", { name: /labs/i });
+    expect(labsLink).toHaveAttribute("href", "/labs");
+    expect(
+      screen.getByText(
+        "Experimental tools. The core terminal stays focused on market shifts and SEC intelligence."
+      )
+    ).toBeInTheDocument();
 
     const aboutBtn = screen.getByRole("button", { name: /about/i });
     expect(aboutBtn).toBeInTheDocument();

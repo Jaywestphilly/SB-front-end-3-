@@ -29,6 +29,7 @@ import { UsernamePromptModal } from "../components/UsernamePromptModal";
 import { NewUserOnboardingModal } from "../components/NewUserOnboardingModal";
 import { fetchWithPaywallHandling } from "../utils/apiClient";
 import { PaywallUpsellCard, DataUnavailableState } from "../components/PaywallGracefulState";
+import { LabsChrome } from "../features/labs/LabsChrome";
 
 // Helper function for resilient dynamic imports with automatic retry and error recovery
 function safeLazy<T = any>(
@@ -272,6 +273,26 @@ const BlocMembershipPage = safeLazy(
 const TermsOfServicePage = safeLazy(
   () => import("../components/LegalPages"),
   "TermsOfServicePage"
+);
+const LabsHub = safeLazy(
+  () => import("../features/labs/LabsHub"),
+  "LabsHub"
+);
+const LabsForecastsView = safeLazy(
+  () => import("../features/labs/LabsForecastsView"),
+  "LabsForecastsView"
+);
+const LabsBacktestView = safeLazy(
+  () => import("../features/labs/LabsBacktestView"),
+  "LabsBacktestView"
+);
+const LabsResearchView = safeLazy(
+  () => import("../features/labs/LabsResearchView"),
+  "LabsResearchView"
+);
+const LabsArenaView = safeLazy(
+  () => import("../features/labs/LabsArenaView"),
+  "LabsArenaView"
 );
 const PrivacyPolicyPage = safeLazy(
   () => import("../components/LegalPages"),
@@ -1688,9 +1709,46 @@ export function App() {
           </div>
         )}
 
-        {activeTab === "dyson_swarm" && <DysonSwarmHub stocks={stocks} />}
-        
-        {activeTab === "satellite_map" && <SatelliteMapHub onNavigateTab={handleSelectTab} />}
+        {activeTab === "labs" && <LabsHub onSelectTab={handleSelectTab} />}
+
+        {activeTab === "dyson_swarm" && (
+          <LabsChrome activeTab="dyson_swarm" onSelectTab={handleSelectTab}>
+            <DysonSwarmHub />
+          </LabsChrome>
+        )}
+
+        {activeTab === "satellite_map" && (
+          <LabsChrome activeTab="satellite_map" onSelectTab={handleSelectTab}>
+            <SatelliteMapHub
+              onNavigateTab={handleSelectTab}
+              onSelectStock={setSelectedStock}
+            />
+          </LabsChrome>
+        )}
+
+        {activeTab === "labs_forecasts" && (
+          <LabsChrome activeTab="labs_forecasts" onSelectTab={handleSelectTab}>
+            <LabsForecastsView />
+          </LabsChrome>
+        )}
+
+        {activeTab === "labs_backtest" && (
+          <LabsChrome activeTab="labs_backtest" onSelectTab={handleSelectTab}>
+            <LabsBacktestView />
+          </LabsChrome>
+        )}
+
+        {activeTab === "labs_research" && (
+          <LabsChrome activeTab="labs_research" onSelectTab={handleSelectTab}>
+            <LabsResearchView />
+          </LabsChrome>
+        )}
+
+        {activeTab === "labs_arena" && (
+          <LabsChrome activeTab="labs_arena" onSelectTab={handleSelectTab}>
+            <LabsArenaView />
+          </LabsChrome>
+        )}
 
         {activeTab === "vacancy_empire" && (
           <div className="p-2 sm:p-4 w-full">

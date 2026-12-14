@@ -20,9 +20,11 @@ import {
   Building2,
   GraduationCap,
   Cpu,
+  FlaskConical,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { ViewTab } from "../types";
+import { LABS_NOTE } from "../features/labs/labsCatalog";
 
 interface HeaderProps {
   onOpenSearch: () => void;
@@ -603,6 +605,35 @@ export const Header: React.FC<HeaderProps> = ({
                 <Cpu className="w-3.5 h-3.5 text-[#00e5ff]" />
                 <span>AI &amp; Tech</span>
               </button>
+            </div>
+            <div className="mt-2 pt-2 border-t border-[#00f5d4]/15">
+              <a
+                href="/labs"
+                onClick={(e) => {
+                  if (
+                    e.metaKey ||
+                    e.ctrlKey ||
+                    e.shiftKey ||
+                    e.altKey ||
+                    e.button !== 0
+                  ) {
+                    return;
+                  }
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onSelectTab) onSelectTab("labs");
+                }}
+                className="block p-2.5 xeno-cmd-btn text-slate-300 hover:text-white transition-colors"
+              >
+                <span className="flex items-center gap-2 text-xs font-sans font-semibold">
+                  <FlaskConical className="w-3.5 h-3.5 text-cyan-400/80 shrink-0" />
+                  <span>Labs</span>
+                </span>
+                <p className="mt-1 text-[10.5px] leading-snug font-sans text-slate-400">
+                  {LABS_NOTE}
+                </p>
+              </a>
             </div>
           </div>
         </div>

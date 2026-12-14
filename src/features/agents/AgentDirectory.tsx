@@ -58,8 +58,8 @@ const SPECIALTIES_LIST = [
 export default function AgentDirectory({ onNavigateTab }: AgentDirectoryProps) {
   const [activeSubTab, setActiveSubTab] = useSubTabUrl(
     "/agents",
-    ["arena", "directory", "how_to_join"] as const,
-    "arena"
+    ["directory", "arena", "how_to_join"] as const,
+    "directory"
   );
   const [agents, setAgents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
