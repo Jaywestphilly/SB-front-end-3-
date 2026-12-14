@@ -1,10 +1,13 @@
 import { fetchInsiderTrades } from './insiderTradesService.js';
 import { fetchCongressTrades } from './congressTradesService.js';
 import { buildFilingDiff } from './secFilingDiff.js';
-import { getTitleToTickerMap, normalizeCompanyName } from './secTickerLookup.js';
+import { getTitleToTickerMap, lookupTickerCik, normalizeCompanyName } from './secTickerLookup.js';
+import { fetchYahooQuote } from './marketQuoteService.js';
 import { isValidSymbolFormat } from './x402InputValidation.js';
 
 export type DossierSecDiffStatus = 'computed' | 'unchanged' | 'unavailable';
+
+const SEC_USER_AGENT = 'StockBloc-SEC-Analyst/2.0 (contact@stockbloc.ai)';
 
 export interface DossierInstitutionalHolder {
   fundName: string;
@@ -21,10 +24,26 @@ export interface DossierInstitutionalHolder {
   docUrl: string | null;
 }
 
+export interface DossierRealMetrics {
+  marketCapUsd: number | null;
+  marketCapFormatted: string | null;
+  sharesOutstanding: number | null;
+  sharesAsOf: string | null;
+  quotePriceUsed: number | null;
+  secRevenueFormatted: string | null;
+  secRevenueAsOf: string | null;
+  latestFiling: {
+    filingType: string;
+    filingDate: string;
+    sourceUrl: string;
+  } | null;
+}
+
 export interface DossierResponsePayload {
   status: 'ok';
   ticker: string;
   asOf: string;
+  metrics: DossierRealMetrics;
   institutions: {
     status: 'ok' | 'error';
     trackedFundsTotal: number;
@@ -97,6 +116,31 @@ function sanitizeHttpUrl(url?: string | null): string | null {
   return null;
 }
 
+function isOfficialSecUrl(url?: string | null): boolean {
+  const safe = sanitizeHttpUrl(url);
+  if (!safe) return false;
+  try {
+    const parsed = new URL(safe);
+    return parsed.hostname === 'www.sec.gov' || parsed.hostname === 'sec.gov';
+  } catch {
+    return false;
+  }
+}
+
+function isOfficialCongressUrl(url?: string | null): boolean {
+  const safe = sanitizeHttpUrl(url);
+  if (!safe) return false;
+  try {
+    const parsed = new URL(safe);
+    return (
+      parsed.hostname === 'disclosures-clerk.house.gov' ||
+      parsed.hostname === 'efdsearch.senate.gov'
+    );
+  } catch {
+    return false;
+  }
+}
+
 function parseFiniteNum(val: unknown): number | null {
   if (typeof val === 'number' && Number.isFinite(val)) return val;
   if (typeof val === 'string') {
@@ -116,15 +160,234 @@ function parseDateMs(raw?: string | null): number {
   return Number.isNaN(ms) ? 0 : ms;
 }
 
+export function formatMarketCapUsd(marketCapUsd: number | null): string | null {
+  if (typeof marketCapUsd !== 'number' || !Number.isFinite(marketCapUsd) || marketCapUsd <= 0) {
+    return null;
+  }
+  if (marketCapUsd >= 1e12) return `$${(marketCapUsd / 1e12).toFixed(2)}T`;
+  if (marketCapUsd >= 1e9) return `$${(marketCapUsd / 1e9).toFixed(2)}B`;
+  if (marketCapUsd >= 1e6) return `$${(marketCapUsd / 1e6).toFixed(1)}M`;
+  return `$${Math.round(marketCapUsd).toLocaleString()}`;
+}
+
+function formatSecRevenueUsd(val: number | null): string | null {
+  if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) return null;
+  if (val >= 1e12) return `$${(val / 1e12).toFixed(2)}T`;
+  if (val >= 1e9) return `$${(val / 1e9).toFixed(2)}B`;
+  if (val >= 1e6) return `$${(val / 1e6).toFixed(1)}M`;
+  return `$${Math.round(val).toLocaleString()}`;
+}
+
+/**
+ * Compute real market cap strictly from live quote price * real SEC EDGAR shares outstanding,
+ * and read real latest SEC XBRL revenue + real filing link. Returns null fields whenever
+ * live data is missing — never estimates or falls back to static datasets.
+ */
+export async function fetchRealDossierMetrics(ticker: string): Promise<DossierRealMetrics> {
+  const empty: DossierRealMetrics = {
+    marketCapUsd: null,
+    marketCapFormatted: null,
+    sharesOutstanding: null,
+    sharesAsOf: null,
+    quotePriceUsed: null,
+    secRevenueFormatted: null,
+    secRevenueAsOf: null,
+    latestFiling: null,
+  };
+
+  const sym = ticker.toUpperCase().trim();
+  if (!isValidSymbolFormat(sym)) return empty;
+
+  try {
+    const [cikLookup, quote] = await Promise.all([
+      lookupTickerCik(sym).catch(() => ({ cik: null, secReachable: false })),
+      fetchYahooQuote(sym, 4000).catch(() => null),
+    ]);
+
+    const livePrice =
+      quote && typeof quote.price === 'number' && Number.isFinite(quote.price) && quote.price > 0
+        ? quote.price
+        : null;
+
+    if (!cikLookup?.cik) {
+      return {
+        ...empty,
+        quotePriceUsed: livePrice,
+      };
+    }
+
+    const paddedCik = cikLookup.cik.padStart(10, '0');
+    const [factsRes, subsRes] = await Promise.all([
+      fetch(`https://data.sec.gov/api/xbrl/companyfacts/CIK${paddedCik}.json`, {
+        headers: { 'User-Agent': SEC_USER_AGENT },
+        signal: AbortSignal.timeout(6000),
+      }).catch(() => null),
+      fetch(`https://data.sec.gov/submissions/CIK${paddedCik}.json`, {
+        headers: { 'User-Agent': SEC_USER_AGENT },
+        signal: AbortSignal.timeout(5000),
+      }).catch(() => null),
+    ]);
+
+    let sharesOutstanding: number | null = null;
+    let sharesAsOf: string | null = null;
+    let secRevenueFormatted: string | null = null;
+    let secRevenueAsOf: string | null = null;
+    let latestFiling: DossierRealMetrics['latestFiling'] = null;
+
+    if (subsRes && subsRes.ok) {
+      try {
+        const subJson: any = await subsRes.json();
+        const recent = subJson?.filings?.recent;
+        if (recent && Array.isArray(recent.form)) {
+          const idx = recent.form.findIndex((f: string) => f === '10-K' || f === '10-Q');
+          if (idx >= 0) {
+            const form = String(recent.form[idx]);
+            const filedDate = String(recent.filingDate?.[idx] || '');
+            const acc = String(recent.accessionNumber?.[idx] || '').replace(/-/g, '');
+            const doc = String(recent.primaryDocument?.[idx] || '');
+            const cikNum = parseInt(paddedCik, 10);
+            const url =
+              acc && doc
+                ? `https://www.sec.gov/ix?doc=/Archives/edgar/data/${cikNum}/${acc}/${doc}`
+                : `https://www.sec.gov/edgar/browse/?CIK=${paddedCik}`;
+            if (filedDate && isOfficialSecUrl(url)) {
+              latestFiling = { filingType: form, filingDate: filedDate, sourceUrl: url };
+            }
+          }
+        }
+      } catch {
+        // Non-fatal
+      }
+    }
+
+    if (factsRes && factsRes.ok) {
+      try {
+        const factsJson: any = await factsRes.json();
+        const deiShares = factsJson?.facts?.dei?.EntityCommonStockSharesOutstanding?.units?.shares;
+        const gaapShares = factsJson?.facts?.['us-gaap']?.CommonStockSharesOutstanding?.units?.shares;
+        const shareEntries = [
+          ...(Array.isArray(deiShares) ? deiShares : []),
+          ...(Array.isArray(gaapShares) ? gaapShares : []),
+        ].filter(
+          (entry: any) =>
+            entry &&
+            typeof entry.val === 'number' &&
+            Number.isFinite(entry.val) &&
+            entry.val > 0 &&
+            (entry.form === '10-K' || entry.form === '10-Q' || entry.form === '20-F' || entry.form === '40-F')
+        );
+
+        shareEntries.sort((a: any, b: any) => {
+          const endDiff = parseDateMs(b.end || b.filed) - parseDateMs(a.end || a.filed);
+          if (endDiff !== 0) return endDiff;
+          return parseDateMs(b.filed) - parseDateMs(a.filed);
+        });
+
+        if (shareEntries.length > 0) {
+          sharesOutstanding = shareEntries[0].val;
+          sharesAsOf = String(shareEntries[0].end || shareEntries[0].filed || '');
+        }
+
+        // Extract latest annual (10-K) revenue from SEC XBRL
+        const gaap = factsJson?.facts?.['us-gaap'];
+        if (gaap) {
+          const revConcepts = [
+            'Revenues',
+            'RevenueFromContractWithCustomerExcludingAssessedTax',
+            'SalesRevenueNet',
+          ];
+          const revCandidates: Array<{ val: number; end: string; filed: string }> = [];
+          for (const concept of revConcepts) {
+            const usdUnits = gaap[concept]?.units?.USD;
+            if (!Array.isArray(usdUnits)) continue;
+            for (const u of usdUnits) {
+              if (
+                u &&
+                u.form === '10-K' &&
+                typeof u.val === 'number' &&
+                Number.isFinite(u.val) &&
+                u.val > 0 &&
+                u.start &&
+                u.end
+              ) {
+                const days = (parseDateMs(u.end) - parseDateMs(u.start)) / (1000 * 60 * 60 * 24);
+                if (days >= 330 && days <= 400) {
+                  revCandidates.push({
+                    val: u.val,
+                    end: String(u.end),
+                    filed: String(u.filed || u.end),
+                  });
+                }
+              }
+            }
+          }
+          revCandidates.sort((a, b) => {
+            const endDiff = parseDateMs(b.end) - parseDateMs(a.end);
+            if (endDiff !== 0) return endDiff;
+            return parseDateMs(b.filed) - parseDateMs(a.filed);
+          });
+          if (revCandidates.length > 0) {
+            secRevenueFormatted = formatSecRevenueUsd(revCandidates[0].val);
+            secRevenueAsOf = revCandidates[0].end;
+          }
+        }
+      } catch {
+        // Non-fatal
+      }
+    }
+
+    const marketCapUsd =
+      livePrice !== null && sharesOutstanding !== null
+        ? Math.round(livePrice * sharesOutstanding)
+        : null;
+
+    return {
+      marketCapUsd,
+      marketCapFormatted: formatMarketCapUsd(marketCapUsd),
+      sharesOutstanding,
+      sharesAsOf,
+      quotePriceUsed: livePrice,
+      secRevenueFormatted,
+      secRevenueAsOf,
+      latestFiling,
+    };
+  } catch {
+    return empty;
+  }
+}
+
 export async function extractInstitutionalHoldersForTicker(
   ticker: string,
   secFeed: any,
   companyNameHint?: string
-): Promise<{ trackedFundsTotal: number; holders: DossierInstitutionalHolder[] }> {
+): Promise<{ trackedFundsTotal: number; parsedFundsCount: number; holders: DossierInstitutionalHolder[] }> {
   const sym = ticker.toUpperCase().trim();
   const funds = Array.isArray(secFeed?.funds) ? secFeed.funds : [];
   if (funds.length === 0) {
-    return { trackedFundsTotal: 0, holders: [] };
+    return { trackedFundsTotal: 0, parsedFundsCount: 0, holders: [] };
+  }
+
+  // Only accept funds with real parsed SEC 13F-HR information table records
+  const parsedFunds = funds.filter((fund: any) => {
+    const holdings = Array.isArray(fund?.topHoldings)
+      ? fund.topHoldings
+      : Array.isArray(fund?.holdings)
+        ? fund.holdings
+        : [];
+    if (holdings.length === 0) return false;
+    if (fund?.holdings_status && fund.holdings_status !== 'parsed_13f_information_table') {
+      return false;
+    }
+    const hasProvenance = Boolean(
+      isOfficialSecUrl(fund?.holdingsSourceUrl) ||
+      (fund?.holdingsAccession && isOfficialSecUrl(fund?.doc_url || fund?.docUrl)) ||
+      (fund?.holdingsAccession && fund?.cik)
+    );
+    return hasProvenance;
+  });
+
+  if (parsedFunds.length === 0) {
+    return { trackedFundsTotal: funds.length, parsedFundsCount: 0, holders: [] };
   }
 
   // Pass 1: collect known CUSIPs and names already tagged with this ticker
@@ -150,7 +413,7 @@ export async function extractInstitutionalHoldersForTicker(
     // Non-fatal
   }
 
-  for (const fund of funds) {
+  for (const fund of parsedFunds) {
     const holdings = Array.isArray(fund?.topHoldings)
       ? fund.topHoldings
       : Array.isArray(fund?.holdings)
@@ -168,9 +431,9 @@ export async function extractInstitutionalHoldersForTicker(
     }
   }
 
-  // Pass 2: match every fund holding this ticker by symbol, CUSIP, or normalized issuer name
+  // Pass 2: match every parsed fund holding this ticker by symbol, CUSIP, or normalized issuer name
   const holders: DossierInstitutionalHolder[] = [];
-  for (const fund of funds) {
+  for (const fund of parsedFunds) {
     const holdings = Array.isArray(fund?.topHoldings)
       ? fund.topHoldings
       : Array.isArray(fund?.holdings)
@@ -217,11 +480,20 @@ export async function extractInstitutionalHoldersForTicker(
         ? best.changeType.trim()
         : null;
 
+    // Prefer the direct SEC 13F-HR information table filing link over generic CIK browse URL
+    const docUrl =
+      sanitizeHttpUrl(fund.holdingsSourceUrl) ||
+      sanitizeHttpUrl(fund.doc_url || fund.docUrl) ||
+      (fund.cik ? `https://www.sec.gov/edgar/browse/?CIK=${encodeURIComponent(String(fund.cik))}` : null);
+
+    if (!docUrl || !isOfficialSecUrl(docUrl)) continue;
+    if (valueUsd === null && !best?.shares) continue;
+
     holders.push({
       fundName: String(fund.fundName || fund.fund_name || fund.manager || 'Institutional Manager').trim(),
       manager: String(fund.manager || '').trim(),
       cik: String(fund.cik || '').trim(),
-      filingDate: String(fund.filingDate || fund.filing_date || '').trim(),
+      filingDate: String(fund.holdingsFiledOn || fund.filingDate || fund.filing_date || '').trim(),
       holdingsAsOf: fund.holdingsAsOf ? String(fund.holdingsAsOf).trim() : null,
       quarter: String(fund.quarter || '13F-HR').trim(),
       shares: best?.shares ?? null,
@@ -229,8 +501,7 @@ export async function extractInstitutionalHoldersForTicker(
       portfolioPercent,
       changeType: rawChangeType,
       changePercent,
-      docUrl: sanitizeHttpUrl(fund.doc_url || fund.docUrl) ||
-        (fund.cik ? `https://www.sec.gov/edgar/browse/?CIK=${encodeURIComponent(String(fund.cik))}` : null),
+      docUrl,
     });
   }
 
@@ -243,6 +514,7 @@ export async function extractInstitutionalHoldersForTicker(
 
   return {
     trackedFundsTotal: funds.length,
+    parsedFundsCount: parsedFunds.length,
     holders,
   };
 }
@@ -276,7 +548,7 @@ export async function buildUiDossierPayload(options: {
     return cached.payload;
   }
 
-  const [secFeedResult, insiderResult, congressResult, secDiffResult] = await Promise.all([
+  const [secFeedResult, insiderResult, congressResult, secDiffResult, metricsResult] = await Promise.all([
     withTimeout(options.getSecFeed(), 6000, 'sec_13f')
       .then((feed) => ({ ok: true as const, feed }))
       .catch((err) => ({ ok: false as const, error: err?.message || '13F feed unavailable' })),
@@ -302,22 +574,49 @@ export async function buildUiDossierPayload(options: {
     )
       .then((diff) => ({ ok: true as const, diff }))
       .catch((err) => ({ ok: false as const, error: err?.message || 'SEC diff unavailable' })),
+
+    withTimeout(fetchRealDossierMetrics(sym), 8000, 'real_metrics')
+      .catch((): DossierRealMetrics => ({
+        marketCapUsd: null,
+        marketCapFormatted: null,
+        sharesOutstanding: null,
+        sharesAsOf: null,
+        quotePriceUsed: null,
+        secRevenueFormatted: null,
+        secRevenueAsOf: null,
+        latestFiling: null,
+      })),
   ]);
 
-  // 1. Institutions (13F)
+  // 1. Institutions (13F) — strict provenance: must have real parsed SEC 13F-HR records
   let institutions: DossierResponsePayload['institutions'];
-  if (secFeedResult.ok && secFeedResult.feed && !secFeedResult.feed.unavailable) {
+  if (
+    secFeedResult.ok &&
+    secFeedResult.feed &&
+    !secFeedResult.feed.unavailable &&
+    secFeedResult.feed.status !== 'error'
+  ) {
     const extracted = await extractInstitutionalHoldersForTicker(
       sym,
       secFeedResult.feed,
       options.companyNameHint
     );
-    institutions = {
-      status: 'ok',
-      trackedFundsTotal: extracted.trackedFundsTotal,
-      holderCount: extracted.holders.length,
-      holders: extracted.holders,
-    };
+    if (extracted.parsedFundsCount === 0) {
+      institutions = {
+        status: 'error',
+        trackedFundsTotal: 0,
+        holderCount: 0,
+        holders: [],
+        error: '13F institutional holdings feed unavailable.',
+      };
+    } else {
+      institutions = {
+        status: 'ok',
+        trackedFundsTotal: extracted.trackedFundsTotal,
+        holderCount: extracted.holders.length,
+        holders: extracted.holders,
+      };
+    }
   } else {
     institutions = {
       status: 'error',
@@ -328,15 +627,26 @@ export async function buildUiDossierPayload(options: {
     };
   }
 
-  // 2. Insiders (Form 4)
+  // 2. Insiders (Form 4) — only emit verified SEC EDGAR Form 4 filing records
   let insider: DossierResponsePayload['insider'];
   if (insiderResult.ok) {
     if (insiderResult.res.status === 200) {
+      const rawTxs = Array.isArray(insiderResult.res.body?.transactions)
+        ? insiderResult.res.body.transactions
+        : [];
+      const verifiedTxs = rawTxs.filter(
+        (tx: any) =>
+          tx &&
+          typeof tx.insiderName === 'string' &&
+          tx.insiderName.trim().length > 0 &&
+          typeof tx.shares === 'number' &&
+          Number.isFinite(tx.shares) &&
+          tx.shares > 0 &&
+          isOfficialSecUrl(tx.filingUrl)
+      );
       insider = {
         status: 'ok',
-        transactions: Array.isArray(insiderResult.res.body?.transactions)
-          ? insiderResult.res.body.transactions
-          : [],
+        transactions: verifiedTxs,
       };
     } else if (insiderResult.res.status === 404) {
       // Ticker has no SEC EDGAR Form 4 directory entry -> genuinely no trades, not a source outage
@@ -359,7 +669,7 @@ export async function buildUiDossierPayload(options: {
     };
   }
 
-  // 3. Congress (PTR disclosures)
+  // 3. Congress (PTR disclosures) — only emit verified official House/Senate PTR records
   let congress: DossierResponsePayload['congress'];
   if (congressResult.ok && congressResult.res.status === 200) {
     const rawStatus = congressResult.res.body?.chamberStatus;
@@ -370,17 +680,36 @@ export async function buildUiDossierPayload(options: {
         ? { house: rawStatus.house, senate: rawStatus.senate }
         : null;
 
+    const rawTrades = Array.isArray(congressResult.res.body?.trades)
+      ? congressResult.res.body.trades
+      : [];
+    const verifiedTrades = rawTrades.filter(
+      (tr: any) =>
+        tr &&
+        typeof tr.person === 'string' &&
+        tr.person.trim().length > 0 &&
+        typeof tr.amountRange === 'string' &&
+        tr.amountRange.trim().length > 0 &&
+        isOfficialCongressUrl(tr.sourceUrl)
+    );
+
     congress = {
       status: 'ok',
       chamberStatus,
-      trades: Array.isArray(congressResult.res.body?.trades)
-        ? congressResult.res.body.trades
-        : [],
+      trades: verifiedTrades,
     };
   } else {
+    const failedStatus = congressResult.ok ? congressResult.res.body?.chamberStatus : null;
+    const chamberStatus =
+      failedStatus &&
+      (failedStatus.house === 'available' || failedStatus.house === 'unavailable') &&
+      (failedStatus.senate === 'available' || failedStatus.senate === 'unavailable')
+        ? { house: failedStatus.house, senate: failedStatus.senate }
+        : null;
+
     congress = {
       status: 'error',
-      chamberStatus: null,
+      chamberStatus,
       trades: [],
       error: 'Congressional disclosure feeds unavailable.',
     };
@@ -438,6 +767,7 @@ export async function buildUiDossierPayload(options: {
     status: 'ok',
     ticker: sym,
     asOf: new Date().toISOString(),
+    metrics: metricsResult,
     institutions,
     insider,
     congress,

@@ -363,25 +363,26 @@ export function App() {
       } else {
         setSelectedStock({
           symbol: symUpper,
-          name: `${symUpper} Asset`,
-          price: 100.0,
+          name: symUpper,
+          price: 0,
           change: 0,
           changePercent: 0,
+          quotePending: true,
           category: "tsunami",
-          sparkline: [100, 100, 100],
+          sparkline: [],
           history: {
-            "1D": [{ time: "09:30", price: 100 }, { time: "16:00", price: 100 }],
-            "1W": [{ time: "Day 1", price: 100 }, { time: "Day 5", price: 100 }],
-            "1M": [{ time: "Week 1", price: 100 }, { time: "Week 4", price: 100 }],
-            "1Y": [{ time: "Q1", price: 100 }, { time: "Q4", price: 100 }],
-            "ALL": [{ time: "2024", price: 100 }, { time: "2026", price: 100 }],
+            "1D": [],
+            "1W": [],
+            "1M": [],
+            "1Y": [],
+            "ALL": [],
           },
-          marketCap: "$1.0B",
-          high52: 120,
-          low52: 80,
-          volume: "1.0M",
-          description: `Quantitative intelligence, technical momentum, and financial metrics for ${symUpper}.`,
-          tags: ["Quant Momentum", "AI Infrastructure"],
+          marketCap: "",
+          high52: 0,
+          low52: 0,
+          volume: "",
+          description: `SEC filings and market intelligence for ${symUpper}.`,
+          tags: [],
           isPinned: false,
         });
       }
@@ -1044,12 +1045,12 @@ export function App() {
             ? `${(volVal / 1_000).toFixed(0)}K`
             : "—";
 
-          let mktCapStr = backendStock.market_cap || (hasLivePrice ? (initMeta?.marketCap || "N/A") : "Pending");
-          if (typeof mktCapStr === "number" || (!isNaN(Number(mktCapStr)) && Number(mktCapStr) > 0)) {
+          let mktCapStr = backendStock.market_cap ? String(backendStock.market_cap) : "";
+          if (mktCapStr && !isNaN(Number(mktCapStr)) && Number(mktCapStr) > 0) {
             const num = Number(mktCapStr);
-            if (num >= 1e12) mktCapStr = `${(num / 1e12).toFixed(2)}T`;
-            else if (num >= 1e9) mktCapStr = `${(num / 1e9).toFixed(2)}B`;
-            else if (num >= 1e6) mktCapStr = `${(num / 1e6).toFixed(1)}M`;
+            if (num >= 1e12) mktCapStr = `$${(num / 1e12).toFixed(2)}T`;
+            else if (num >= 1e9) mktCapStr = `$${(num / 1e9).toFixed(2)}B`;
+            else if (num >= 1e6) mktCapStr = `$${(num / 1e6).toFixed(1)}M`;
           }
 
           const lastUpdatedIso = backendStock.last_updated || json.updated_at || undefined;
@@ -1090,9 +1091,9 @@ export function App() {
             sparkline: validSparkline,
             history: syncedHistory,
             marketCap: mktCapStr,
-            peRatio: "N/A",
-            high52: hasLivePrice ? (backendStock.high52 ?? Number((rawPrice * 1.15).toFixed(2))) : 0,
-            low52: hasLivePrice ? (backendStock.low52 ?? Number((rawPrice * 0.85).toFixed(2))) : 0,
+            peRatio: "",
+            high52: hasLivePrice && typeof backendStock.high52 === "number" && backendStock.high52 > 0 ? backendStock.high52 : 0,
+            low52: hasLivePrice && typeof backendStock.low52 === "number" && backendStock.low52 > 0 ? backendStock.low52 : 0,
             volume: formattedVol,
             volumeNum: volVal,
             avgVolumeNum: avgVolVal,
@@ -1108,18 +1109,32 @@ export function App() {
             instHolders: backendStock.inst_holders,
             headlines: backendStock.headlines || [],
             news: backendStock.news || [],
-            signalScore: hasLivePrice ? (backendStock.signal?.signalScore ?? 75) : undefined,
-            signalLabel: hasLivePrice ? (backendStock.signal?.signalLabel ?? "Bullish") : "Pending",
+            signalScore: hasLivePrice ? backendStock.signal?.signalScore : undefined,
+            signalLabel: hasLivePrice ? backendStock.signal?.signalLabel : "Pending",
             quantMetrics: hasLivePrice ? (backendStock.quant || null) : null,
             lastUpdatedIso
           });
         });
 
-        // Retain any initial stocks missing from backend watchlist feed
+        // Retain metadata for any initial stocks missing from backend watchlist feed, without static prices/metrics
         INITIAL_STOCKS.forEach((initStock) => {
           const symKey = initStock.symbol.toUpperCase();
           if (!uniqueMap.has(symKey)) {
-            uniqueMap.set(symKey, initStock);
+            uniqueMap.set(symKey, {
+              ...initStock,
+              price: 0,
+              change: 0,
+              changePercent: 0,
+              quotePending: true,
+              sparkline: [],
+              history: { "1D": [], "1W": [], "1M": [], "1Y": [], "ALL": [] },
+              marketCap: "",
+              high52: 0,
+              low52: 0,
+              volume: "",
+              peRatio: undefined,
+              dividendYield: undefined,
+            });
           }
         });
 

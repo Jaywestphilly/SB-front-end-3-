@@ -30,6 +30,7 @@ interface DossierSbScoreBlockProps {
   stock: StockTicker;
   sbScoreData: SbScoreApiResponse | null;
   rsiFallback?: { rsi: number; status: "Oversold" | "Neutral" | "Overbought" };
+  computedMarketCap?: string | null;
   edgarRevenue?: string | null;
   isQuotePending: boolean;
 }
@@ -62,6 +63,7 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
   stock,
   sbScoreData,
   rsiFallback,
+  computedMarketCap,
   edgarRevenue,
   isQuotePending,
 }) => {
@@ -176,12 +178,12 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
     ];
   }, [sbScoreData, deterministic, stock.quantMetrics, stock.rsi, rsiFallback]);
 
-  // Real key metrics & analyst consensus strip — hide any field that is N/A or missing
+  // Real key metrics & analyst consensus strip — hide any field that is missing or unsupported
   const keyMetrics = useMemo(() => {
     const items: Array<{ label: string; value: string }> = [];
 
-    if (isRealMetricValue(stock.marketCap)) {
-      items.push({ label: "Market Cap", value: stock.marketCap });
+    if (isRealMetricValue(computedMarketCap)) {
+      items.push({ label: "Market Cap", value: String(computedMarketCap) });
     }
     if (stock.low52 > 0 && stock.high52 > 0) {
       items.push({
@@ -213,7 +215,7 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
 
     return items;
   }, [
-    stock.marketCap,
+    computedMarketCap,
     stock.low52,
     stock.high52,
     stock.volume,

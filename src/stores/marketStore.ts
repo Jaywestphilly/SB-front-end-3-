@@ -30,8 +30,25 @@ interface MarketState {
   setWatchlistDataDensity: (density: "detailed" | "compact") => void;
 }
 
+const INITIAL_TICKER_CATALOG: StockTicker[] = INITIAL_STOCKS.map((s) => ({
+  ...s,
+  price: 0,
+  change: 0,
+  changePercent: 0,
+  sparkline: [],
+  high52: 0,
+  low52: 0,
+  marketCap: "",
+  volume: "",
+  peRatio: "",
+  dividendYield: "",
+  history: undefined,
+  institutionalData: undefined,
+  quotePending: true,
+}));
+
 export const useMarketStore = create<MarketState>((set) => ({
-  stocks: INITIAL_STOCKS,
+  stocks: INITIAL_TICKER_CATALOG,
   setStocks: (stocks) => set({ stocks }),
   selectedCategory: "tsunami",
   setSelectedCategory: (selectedCategory) => set({ selectedCategory }),

@@ -93,9 +93,11 @@ describe("StockDetailModal Ticker Dossier", () => {
     vi.useRealTimers();
   });
 
-  it("renders three blocks, full 13F holders sorted by date/value, real Form 4 and Congress rows with chamberStatus, honest badges, and zero chart switcher", async () => {
+  it("renders three blocks, real computed Market Cap (ignoring stale $321.0B), full 13F holders with shares & period end, real Form 4 with shares/price, Congress PTR with chamberStatus, and zero chart switcher", async () => {
+    const fetchedUrls: string[] = [];
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input.toString();
+      fetchedUrls.push(url);
 
       if (url.startsWith("/api/stock-chart/")) {
         return jsonResponse({
@@ -123,24 +125,25 @@ describe("StockDetailModal Ticker Dossier", () => {
         });
       }
 
-      if (url.startsWith("/api/v1/intelligence/earnings-pack")) {
-        return jsonResponse({
-          ticker: "NVDA",
-          asOf: "2026-12-11T21:00:00.000Z",
-          filingAudit: {
-            filingType: "10-K",
-            filingDate: "2026-02-25",
-            sourceUrl: "https://www.sec.gov/Archives/edgar/data/1045810/nvda-10k.htm",
-            keyFinancialMetrics: { revenue: { value: "$130.5B" } },
-          },
-        });
-      }
-
       if (url.startsWith("/api/ui/dossier/NVDA")) {
         return jsonResponse({
           status: "ok",
           ticker: "NVDA",
           asOf: "2026-12-14T15:00:00Z",
+          metrics: {
+            marketCapUsd: 3002640000000,
+            marketCapFormatted: "$3.00T",
+            sharesOutstanding: 24000000000,
+            sharesAsOf: "2026-12-09",
+            quotePriceUsed: 125.11,
+            secRevenueFormatted: "$130.50B",
+            secRevenueAsOf: "2026-01-26",
+            latestFiling: {
+              filingType: "10-K",
+              filingDate: "2026-02-25",
+              sourceUrl: "https://www.sec.gov/Archives/edgar/data/1045810/nvda-10k.htm",
+            },
+          },
           institutions: {
             status: "ok",
             trackedFundsTotal: 13,
@@ -200,6 +203,7 @@ describe("StockDetailModal Ticker Dossier", () => {
                 filedDate: "2026-12-11",
                 transactionType: "sell",
                 shares: 5691,
+                pricePerShare: 131.67,
                 totalValue: 749329.42,
                 filingUrl: "https://www.sec.gov/edgar/form4-nvda",
               },
@@ -252,7 +256,7 @@ describe("StockDetailModal Ticker Dossier", () => {
 
     render(
       <StockDetailModal
-        stock={makeStock()}
+        stock={makeStock({ marketCap: "$321.0B" })}
         onClose={vi.fn()}
         onTogglePin={vi.fn()}
         onShare={vi.fn()}
@@ -273,16 +277,21 @@ describe("StockDetailModal Ticker Dossier", () => {
     expect(screen.getByText("Fri")).toBeTruthy();
     expect(screen.queryByText(/^Today$/)).toBeNull();
 
-    // Block 1: SB Score 5-factor breakdown + hides N/A metrics
+    // Block 1: SB Score 5-factor breakdown + real computed Market Cap (never stale $321.0B) + hides N/A metrics
     await waitFor(() => {
       expect(screen.getByText("84")).toBeTruthy();
+      expect(screen.getByText("$3.00T")).toBeTruthy();
     });
+    expect(screen.queryByText("$321.0B")).toBeNull();
     expect(screen.getByText("Momentum")).toBeTruthy();
     expect(screen.getByText("Trend")).toBeTruthy();
     expect(screen.getByText("RSI")).toBeTruthy();
     expect(screen.getAllByText("Volume").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Volatility")).toBeTruthy();
     expect(screen.queryByText("N/A")).toBeNull();
+
+    // Verify dossier never calls legacy earnings-pack fixture endpoint
+    expect(fetchedUrls.some((u) => u.includes("/api/v1/intelligence/earnings-pack"))).toBe(false);
 
     // Block 2: SEC Risk Diff computed with riskDelta
     await waitFor(() => {
@@ -307,8 +316,12 @@ describe("StockDetailModal Ticker Dossier", () => {
     const rows = Array.from(ledgerSection.querySelectorAll("li"));
     expect(rows.length).toBe(5);
     expect(rows[0].textContent).toContain("Kress Colette");
+    expect(rows[0].textContent).toContain("5,691 shs @ $131.67");
+    expect(rows[0].textContent).toContain("$749.3K");
     expect(rows[1].textContent).toContain("Hon. Maria Elvira Salazar");
     expect(rows[2].textContent).toContain("Millennium Management LLC");
+    expect(rows[2].textContent).toContain("13.0M shs");
+    expect(rows[2].textContent).toContain("Period end Sep 30, 2026");
     expect(rows[3].textContent).toContain("Tiger Global Management LLC");
     expect(rows[4].textContent).toContain("ARK Investment Management LLC");
 
@@ -319,27 +332,31 @@ describe("StockDetailModal Ticker Dossier", () => {
     expect(rows[4].textContent).toContain("HELD");
   });
 
-  it("shows honest 'Risk diff unavailable for the latest filing.' when diff could not be computed, '1 tracked holder' for single holder, and 'No recent trades' without unavailable warning when source has 0 trades", async () => {
+  it("hides Market Cap when computed value is null (never falls back to static $321.0B), shows honest 'Risk diff unavailable for the latest filing.', '1 tracked holder', and 'No recent trades' without unavailable warning", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input.toString();
 
       if (url.startsWith("/api/stock-chart/")) return jsonResponse({ points: [] });
       if (url.startsWith("/api/v1/intelligence/sb-score")) return jsonResponse({ ticker: "SMCI", sbScore: 55 });
-      if (url.startsWith("/api/v1/intelligence/earnings-pack")) {
-        return jsonResponse({
-          ticker: "SMCI",
-          filingAudit: {
-            filingType: "10-Q",
-            filingDate: "2026-11-05",
-            sourceUrl: "https://www.sec.gov/Archives/edgar/data/1375365/smci-10q.htm",
-          },
-        });
-      }
       if (url.startsWith("/api/ui/dossier/SMCI")) {
         return jsonResponse({
           status: "ok",
           ticker: "SMCI",
           asOf: "2026-12-14T15:00:00Z",
+          metrics: {
+            marketCapUsd: null,
+            marketCapFormatted: null,
+            sharesOutstanding: null,
+            sharesAsOf: null,
+            quotePriceUsed: null,
+            secRevenueFormatted: null,
+            secRevenueAsOf: null,
+            latestFiling: {
+              filingType: "10-Q",
+              filingDate: "2026-11-05",
+              sourceUrl: "https://www.sec.gov/Archives/edgar/data/1375365/smci-10q.htm",
+            },
+          },
           institutions: {
             status: "ok",
             trackedFundsTotal: 13,
@@ -381,7 +398,7 @@ describe("StockDetailModal Ticker Dossier", () => {
 
     render(
       <StockDetailModal
-        stock={makeStock({ symbol: "SMCI", name: "Super Micro Computer" })}
+        stock={makeStock({ symbol: "SMCI", name: "Super Micro Computer", marketCap: "$321.0B" })}
         onClose={vi.fn()}
         onTogglePin={vi.fn()}
         onShare={vi.fn()}
@@ -393,6 +410,9 @@ describe("StockDetailModal Ticker Dossier", () => {
       expect(screen.getByText("Risk diff unavailable for the latest filing.")).toBeTruthy();
     });
     expect(screen.queryByText(/Risk factors unchanged/i)).toBeNull();
+    expect(screen.queryByText("$321.0B")).toBeNull();
+    expect(screen.queryByText("Market Cap")).toBeNull();
+
     const secLink = screen.getByRole("link", { name: /10-Q/i });
     expect(secLink.getAttribute("href")).toBe(
       "https://www.sec.gov/Archives/edgar/data/1375365/smci-10q.htm"
@@ -416,12 +436,21 @@ describe("StockDetailModal Ticker Dossier", () => {
       const url = typeof input === "string" ? input : input.toString();
       if (url.startsWith("/api/stock-chart/")) return jsonResponse({ points: [] });
       if (url.startsWith("/api/v1/intelligence/sb-score")) return jsonResponse({ ticker: "AAPL", sbScore: 76 });
-      if (url.startsWith("/api/v1/intelligence/earnings-pack")) return jsonResponse({ ticker: "AAPL" });
       if (url.startsWith("/api/ui/dossier/AAPL")) {
         return jsonResponse({
           status: "ok",
           ticker: "AAPL",
           asOf: "2026-12-14T15:00:00Z",
+          metrics: {
+            marketCapUsd: null,
+            marketCapFormatted: null,
+            sharesOutstanding: null,
+            sharesAsOf: null,
+            quotePriceUsed: null,
+            secRevenueFormatted: null,
+            secRevenueAsOf: null,
+            latestFiling: null,
+          },
           institutions: { status: "ok", trackedFundsTotal: 13, holderCount: 0, holders: [] },
           insider: { status: "ok", transactions: [] },
           congress: {
@@ -460,6 +489,37 @@ describe("StockDetailModal Ticker Dossier", () => {
       expect(screen.getByText("Risk factors unchanged vs prior filing.")).toBeTruthy();
     });
     expect(screen.getByText("+0 Added")).toBeTruthy();
+  });
+
+  it("never renders synthetic or fallback rows when the dossier endpoint fails", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.startsWith("/api/stock-chart/")) return jsonResponse({ points: [] });
+      if (url.startsWith("/api/v1/intelligence/sb-score")) return jsonResponse({ ticker: "NVDA", sbScore: 70 });
+      if (url.startsWith("/api/ui/dossier/NVDA")) return jsonResponse({ status: "error" }, 503);
+      return jsonResponse({}, 404);
+    });
+
+    render(
+      <StockDetailModal
+        stock={makeStock({ marketCap: "$321.0B" })}
+        onClose={vi.fn()}
+        onTogglePin={vi.fn()}
+        onShare={vi.fn()}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("No recent trades")).toBeTruthy();
+    });
+    expect(screen.getByText("13F institutional holdings feed unavailable.")).toBeTruthy();
+    expect(screen.getByText("SEC Form 4 insider feed unavailable.")).toBeTruthy();
+    expect(screen.getByText("Congressional disclosure feeds unavailable.")).toBeTruthy();
+    expect(screen.queryByText(/Pershing/i)).toBeNull();
+    expect(screen.queryByText(/Duquesne/i)).toBeNull();
+    expect(screen.queryByText(/Scion/i)).toBeNull();
+    expect(screen.queryByText(/9,876,540/)).toBeNull();
+    expect(screen.queryByText("$321.0B")).toBeNull();
   });
 
   it("removes the Line/Candles chart switcher from WatchlistIntelligenceHeader", () => {

@@ -322,10 +322,14 @@ export async function fetchInsiderTrades(options: {
     });
   }
 
+  let fetchedOkCount = 0;
   const parsedBatches = await runWithLimit(candidateFilings, 6, async (f) => {
     const cacheKey = `${cik}:${f.accessionNumber}`;
     const cached = form4Cache.get(cacheKey);
-    if (cached) return cached.transactions;
+    if (cached) {
+      fetchedOkCount++;
+      return cached.transactions;
+    }
 
     try {
       const res = await fetch(f.rawXmlUrl, {
@@ -334,6 +338,7 @@ export async function fetchInsiderTrades(options: {
       });
       if (!res.ok) return [];
       const xml = await res.text();
+      fetchedOkCount++;
       const parsed = parseForm4Xml(xml, rawTicker, f.filedDate, f.filingUrl);
       form4Cache.set(cacheKey, { transactions: parsed });
       return parsed;
@@ -341,6 +346,17 @@ export async function fetchInsiderTrades(options: {
       return [];
     }
   });
+
+  if (candidateFilings.length > 0 && fetchedOkCount === 0) {
+    return {
+      status: 503,
+      body: {
+        status: 'error',
+        error: 'sec_form4_unavailable',
+        message: 'SEC EDGAR Form 4 filings are temporarily unreachable.',
+      },
+    };
+  }
 
   const allTransactions: InsiderTradeItem[] = [];
   for (const batch of parsedBatches) {

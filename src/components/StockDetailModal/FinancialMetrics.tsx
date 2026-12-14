@@ -179,9 +179,11 @@ export const FinancialMetrics = (props: StockDetailSubProps) => {
                         <span className="text-lg font-black font-mono text-white block">
                           Tender Offer Markups
                         </span>
-                        <span className="text-[11px] text-neutral-400 font-sans block mt-1">
-                          Est. Valuation: <strong className="text-indigo-300">{stock.marketCap || "$350B - $400B"}</strong>
-                        </span>
+                        {stock.marketCap && (
+                          <span className="text-[11px] text-neutral-400 font-sans block mt-1">
+                            Reported Valuation: <strong className="text-indigo-300">{stock.marketCap}</strong>
+                          </span>
+                        )}
                       </div>
                     </div>
 

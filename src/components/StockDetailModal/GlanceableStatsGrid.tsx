@@ -366,10 +366,12 @@ export const GlanceableStatsGrid: React.FC<GlanceableStatsGridProps> = ({ stock 
             </div>
 
             {/* Market Cap */}
-            <div className="p-3 rounded-xl bg-black/60 border border-white/10 flex flex-col justify-between">
-              <span className="text-[10px] text-neutral-400 font-sans uppercase">Market Capitalization</span>
-              <span className="text-sm font-black text-white mt-1">{stock.marketCap || "$2.45T"}</span>
-            </div>
+            {stock.marketCap && (
+              <div className="p-3 rounded-xl bg-black/60 border border-white/10 flex flex-col justify-between">
+                <span className="text-[10px] text-neutral-400 font-sans uppercase">Market Capitalization</span>
+                <span className="text-sm font-black text-white mt-1">{stock.marketCap}</span>
+              </div>
+            )}
 
             {/* P/E Ratio */}
             <div className="p-3 rounded-xl bg-black/60 border border-white/10 flex flex-col justify-between">

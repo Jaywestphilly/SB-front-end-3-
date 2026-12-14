@@ -132,30 +132,31 @@ export class SecIntelService {
             const isStale = ageSeconds > 86400; // 24 hours
 
             const loadedFunds = json.funds.map((f: any) => {
-              const hasAccession = !!f.holdingsAccession;
+              const hasAccession = !!f.holdingsAccession && f.holdings_status === 'parsed_13f_information_table';
               return {
                 ...f,
                 fund_name: f.fund_name || f.fundName,
                 fundName: f.fundName || f.fund_name,
-                filing_date: f.filing_date || f.filingDate || "2026-08-14",
-                filingDate: f.filingDate || f.filing_date || "2026-08-14",
-                topHoldings: hasAccession ? (f.topHoldings || []) : []
+                filing_date: f.filing_date || f.filingDate || "",
+                filingDate: f.filingDate || f.filing_date || "",
+                topHoldings: hasAccession && Array.isArray(f.topHoldings) ? f.topHoldings : []
               };
             });
 
             const derived = SecIntelService.computeConsensusAndSummary(loadedFunds);
 
             return {
-              status: isStale ? "stale" : "success",
+              status: isStale || derived.parsedCount === 0 ? "stale" : "success",
               updated_at: updatedAt,
               source: json.source || "Preserved SEC Intel Cache",
-              stale: isStale,
+              stale: isStale || derived.parsedCount === 0,
+              parsedFunds: derived.parsedCount,
               totalFundsTracked: loadedFunds.length,
-              quarterCycle: json.quarterCycle || "Q1/Q2 2026 SEC Form 13F Filings",
+              quarterCycle: json.quarterCycle || "SEC Form 13F Filings",
               funds: loadedFunds,
               consensusHoldings: derived.consensusHoldings,
               macroSummary: derived.macroSummary
-            };
+            } as any;
           }
         } catch (e) {
           console.error(`Failed to load persisted SEC data from ${filePath}:`, e);
@@ -223,17 +224,16 @@ export class SecIntelService {
       });
 
       const derived = SecIntelService.computeConsensusAndSummary(mergedFunds);
-
       const nowIso = new Date().toISOString();
       const dataset: SecFeedData = {
-        status: "success",
+        status: derived.parsedCount > 0 ? "success" : "stale",
         updated_at: nowIso,
-        source: 'SEC EDGAR Form 13F-HR information tables',
+        source: derived.parsedCount > 0 ? 'SEC EDGAR Form 13F-HR information tables' : 'SEC EDGAR Form 13F-HR unavailable',
         dataNote: "Positions as of each fund's latest 13F-HR period end; not real-time.",
         parsedFunds: derived.parsedCount,
-        stale: false,
+        stale: derived.parsedCount === 0,
         totalFundsTracked: mergedFunds.length,
-        quarterCycle: "Q1/Q2 2026 SEC Form 13F Filings",
+        quarterCycle: "SEC Form 13F Filings",
         funds: mergedFunds,
         consensusHoldings: derived.consensusHoldings,
         macroSummary: derived.macroSummary
@@ -258,24 +258,30 @@ export class SecIntelService {
 
       return dataset;
     } catch (e) {
-      console.error("[SecIntelService] Live fetch failed, falling back to persisted dataset:", e);
+      console.error("[SecIntelService] Live fetch failed, falling back to persisted SEC dataset:", e);
       const fallback = SecIntelService.loadPersistedData();
       if (fallback) return fallback;
 
+      const emptyShells = SecIntelService.getDefaultFunds().map((f) => ({
+        ...f,
+        topHoldings: [],
+        holdings_status: 'metadata_only',
+        holdingsError: 'edgar_unavailable',
+      }));
       const nowIso = new Date().toISOString();
-      const fallbackFunds = SecIntelService.getDefaultFunds();
-      const derived = SecIntelService.computeConsensusAndSummary(fallbackFunds);
       return {
         status: "stale",
+        unavailable: true,
         updated_at: nowIso,
-        source: "In-Memory Baseline Fallback",
+        source: "SEC EDGAR Form 13F-HR unavailable",
         stale: true,
-        totalFundsTracked: fallbackFunds.length,
-        quarterCycle: "Q1/Q2 2026 SEC Form 13F Filings",
-        funds: fallbackFunds,
-        consensusHoldings: derived.consensusHoldings,
-        macroSummary: derived.macroSummary
-      };
+        parsedFunds: 0,
+        totalFundsTracked: emptyShells.length,
+        quarterCycle: "SEC Form 13F Filings",
+        funds: emptyShells,
+        consensusHoldings: [],
+        macroSummary: "13F holdings unavailable."
+      } as any;
     }
   }
 
