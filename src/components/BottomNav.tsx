@@ -29,6 +29,10 @@ import {
 import { triggerHaptic } from "../utils/haptics";
 import { LiquidGlassSurface, LiquidGlassAccent } from "./ui/LiquidGlassSurface";
 import { LABS_NOTE, LABS_TABS } from "../features/labs/labsCatalog";
+import { TAB_TO_ROUTE } from "../app/router";
+
+const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
+  !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
 
 interface BottomNavProps {
   activeTab: ViewTab;
@@ -133,6 +137,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     icon: React.ElementType;
     isActive: boolean;
     href?: string;
+    external?: boolean;
+    tab?: ViewTab;
     onClick?: () => void;
   }> = [
     {
@@ -140,7 +146,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       label: "CHANGED",
       icon: Activity,
       isActive: isHomeActive,
-      onClick: () => handleNavigate("what_changed"),
+      href: "/",
+      tab: "what_changed",
     },
     {
       id: "markets",
@@ -155,6 +162,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       icon: ShoppingBag,
       isActive: false,
       href: "https://thestockbloc.myshopify.com/collections/all",
+      external: true,
     },
     {
       id: "developers",
@@ -215,7 +223,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           tab: "developers",
           icon: Terminal,
           title: "Developers (x402 Portal)",
-          desc: "Provision API keys and monitor agent rails.",
+          desc: "Pay-per-call x402 USDC endpoints on Base, no API keys.",
         },
         {
           tab: "developer_docs",
@@ -288,7 +296,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         {
           tab: "bloc",
           icon: Sparkles,
-          title: "The Bloc Membership",
+          title: "The Bloc",
           desc: "Weekly plain-language filings breakdowns.",
         },
       ],
@@ -311,7 +319,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           <div className="xeno-dock-console border border-[#00f5d4]/35 px-2 py-1.5 grid grid-cols-5 gap-1 relative overflow-hidden">
             {dockItems.map((item) => {
               const Icon = item.icon;
-              if (item.href) {
+              if (item.href && item.external) {
                 return (
                   <a
                     key={item.id}
@@ -323,6 +331,35 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     title="Stock Bloc Merch Store"
                   >
                     <Icon className="w-4 h-4 shrink-0 text-[#00f5d4]" />
+                    <span className="font-tech text-[8.5px] font-bold uppercase tracking-wider whitespace-nowrap leading-none">
+                      {item.label}
+                    </span>
+                  </a>
+                );
+              }
+              if (item.href && item.tab) {
+                const targetTab = item.tab;
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    aria-current={item.isActive ? "page" : undefined}
+                    onClick={(e) => {
+                      if (!isPlainLeftClick(e)) return;
+                      e.preventDefault();
+                      handleNavigate(targetTab);
+                    }}
+                    className={`xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
+                      item.isActive
+                        ? "border-[#00f5d4]/70 text-white bg-[#061c33]/90"
+                        : "border-transparent text-slate-300 hover:text-white hover:bg-[#00f5d4]/10"
+                    }`}
+                  >
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        item.isActive ? "text-[#00f5d4]" : "text-cyan-300/80"
+                      }`}
+                    />
                     <span className="font-tech text-[8.5px] font-bold uppercase tracking-wider whitespace-nowrap leading-none">
                       {item.label}
                     </span>
@@ -419,13 +456,20 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       </a>
                     );
                   }
+                  const targetTab = item.tab;
+                  const internalHref = targetTab ? TAB_TO_ROUTE[targetTab] || "/" : "/";
                   return (
-                    <button
+                    <a
                       key={item.title}
-                      type="button"
-                      onClick={() => item.tab && handleNavigate(item.tab)}
+                      href={internalHref}
+                      aria-current={activeTab === targetTab ? "page" : undefined}
+                      onClick={(e) => {
+                        if (!isPlainLeftClick(e)) return;
+                        e.preventDefault();
+                        if (targetTab) handleNavigate(targetTab);
+                      }}
                       className={`p-3.5 bg-[#04141d]/90 hover:bg-[#072433] border text-left flex items-start gap-3 transition-colors cursor-pointer ${
-                        activeTab === item.tab
+                        activeTab === targetTab
                           ? "border-[#00f5d4]/80"
                           : "border-[#00f5d4]/25 hover:border-[#00f5d4]/70"
                       }`}
@@ -442,7 +486,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                           {item.desc}
                         </p>
                       </div>
-                    </button>
+                    </a>
                   );
                 })}
               </div>
@@ -452,15 +496,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   <a
                     href="/labs"
                     onClick={(e) => {
-                      if (
-                        e.metaKey ||
-                        e.ctrlKey ||
-                        e.shiftKey ||
-                        e.altKey ||
-                        e.button !== 0
-                      ) {
-                        return;
-                      }
+                      if (!isPlainLeftClick(e)) return;
                       e.preventDefault();
                       handleNavigate("labs");
                     }}

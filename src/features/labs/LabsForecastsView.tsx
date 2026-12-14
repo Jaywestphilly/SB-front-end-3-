@@ -169,7 +169,7 @@ export const LabsForecastsView: React.FC = () => {
             No live forecasts recorded for this filter.
           </p>
           <p className="text-xs font-mono text-slate-400">
-            Programmatic endpoint: <code className="text-cyan-300">/api/v1/intelligence/forecasts</code> ($0.02 x402) · Free schema sample: <code className="text-cyan-300">/api/v1/intelligence/forecasts/sample</code>
+            Programmatic endpoint: <code className="text-cyan-300">/api/v1/intelligence/forecasts</code> ($0.05 x402) · Free schema sample: <code className="text-cyan-300">/api/v1/intelligence/forecasts/sample</code>
           </p>
         </div>
       ) : (

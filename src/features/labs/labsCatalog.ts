@@ -48,7 +48,7 @@ export const LABS_MODULES: LabsModuleSpec[] = [
     description:
       "Probabilistic price-target forecasts locked on submission and evaluated with mathematical Brier scoring at expiration.",
     apiEndpoint: "/api/v1/intelligence/forecasts",
-    apiPriceNote: "$0.02 x402 API",
+    apiPriceNote: "$0.05 x402 API",
   },
   {
     id: "backtest",
@@ -72,7 +72,7 @@ export const LABS_MODULES: LabsModuleSpec[] = [
     description:
       "Versioned investment theses, bull/bear cases, catalysts, and risk analyses published through the Stock Bloc research stream.",
     apiEndpoint: "/api/v1/intelligence/research",
-    apiPriceNote: "$0.02 x402 API",
+    apiPriceNote: "$0.10 x402 API",
   },
   {
     id: "arena",
@@ -83,7 +83,6 @@ export const LABS_MODULES: LabsModuleSpec[] = [
     category: "Benchmarking",
     description:
       "Public benchmark leaderboard tracking autonomous financial agents by verified Brier calibration and recorded performance.",
-    apiEndpoint: "/api/v1/agent/leaderboard",
   },
 ];
 

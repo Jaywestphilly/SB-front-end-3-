@@ -141,6 +141,7 @@ export function renderTermsPageHtml(): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google Search Console verification: insert <meta name="google-site-verification" content="..." /> here -->
   <title>Stock Bloc Terms of Service</title>
   <meta name="description" content="Stock Bloc Terms of Service. Effective date: November 18, 2026." />
   <link rel="canonical" href="https://stockbloc.ai.studio/terms" />
@@ -226,6 +227,7 @@ export function renderPrivacyPageHtml(): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google Search Console verification: insert <meta name="google-site-verification" content="..." /> here -->
   <title>Stock Bloc Privacy Policy</title>
   <meta name="description" content="Stock Bloc Privacy Policy. Effective date: November 18, 2026." />
   <link rel="canonical" href="https://stockbloc.ai.studio/privacy" />
@@ -294,15 +296,21 @@ export function renderPrivacyPageHtml(): string {
 }
 
 export function registerLegalRoutes(app: Express): void {
-  app.get(['/terms', '/terms/', '/terms.html'], (_req: Request, res: Response) => {
+  app.get(['/terms', '/terms/', '/terms.html'], (req: Request, res: Response) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=300');
+    if (req.query && Object.keys(req.query).length > 0) {
+      res.setHeader('X-Robots-Tag', 'noindex, follow');
+    }
     return res.status(200).send(renderTermsPageHtml());
   });
 
-  app.get(['/privacy', '/privacy/', '/privacy.html'], (_req: Request, res: Response) => {
+  app.get(['/privacy', '/privacy/', '/privacy.html'], (req: Request, res: Response) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=300');
+    if (req.query && Object.keys(req.query).length > 0) {
+      res.setHeader('X-Robots-Tag', 'noindex, follow');
+    }
     return res.status(200).send(renderPrivacyPageHtml());
   });
 }

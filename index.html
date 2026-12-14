@@ -125,25 +125,28 @@
     <meta name="disabled-adaptations" content="watch" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Stock Bloc | The Bloc: Learn What Changed in the Market Every Week</title>
+    <!-- Google Search Console verification: insert <meta name="google-site-verification" content="..." /> here -->
+    <title>Stock Bloc | What Changed in Markets &amp; SEC Filings</title>
+    <link rel="canonical" href="https://stockbloc.ai.studio/" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="description" content="Stock Bloc helps everyday investors understand SEC filing changes, big investor moves, credit and real estate deals, in plain language. Join The Bloc." />
+    <meta name="description" content="Know what changed before everyone else. Track weekly SEC 10-K, 10-Q, and 8-K filing shifts, SB Score moves, and institutional disclosures." />
     
     <!-- Open Graph / Facebook / Discord -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://stockbloc.ai.studio" />
-    <meta property="og:title" content="Stock Bloc | The Bloc: Learn What Changed in the Market Every Week" />
-    <meta property="og:description" content="Stock Bloc helps everyday investors understand SEC filing changes, big investor moves, credit and real estate deals, in plain language. Join The Bloc." />
+    <meta property="og:site_name" content="Stock Bloc" />
+    <meta property="og:url" content="https://stockbloc.ai.studio/" />
+    <meta property="og:title" content="Stock Bloc | What Changed in Markets &amp; SEC Filings" />
+    <meta property="og:description" content="Know what changed before everyone else. Track weekly SEC 10-K, 10-Q, and 8-K filing shifts, SB Score moves, and institutional disclosures." />
     <meta property="og:image" content="/logo.jpg" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@stockbloc" />
-    <meta name="twitter:title" content="Stock Bloc | The Bloc: Learn What Changed in the Market Every Week" />
-    <meta name="twitter:description" content="Stock Bloc helps everyday investors understand SEC filing changes, big investor moves, credit and real estate deals, in plain language. Join The Bloc." />
+    <meta name="twitter:title" content="Stock Bloc | What Changed in Markets &amp; SEC Filings" />
+    <meta name="twitter:description" content="Know what changed before everyone else. Track weekly SEC 10-K, 10-Q, and 8-K filing shifts, SB Score moves, and institutional disclosures." />
     <meta name="twitter:image" content="/logo.jpg" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -250,18 +253,13 @@
       try {
         const origin = window.location.origin || "https://stockbloc.ai.studio";
         
-        // Dynamically create or update runtime canonical & OpenGraph links
+        // Preserve server-rendered canonical URL; only create one if absent
         let canonicalLink = document.querySelector("link[rel='canonical']");
         if (!canonicalLink) {
           canonicalLink = document.createElement("link");
           canonicalLink.rel = "canonical";
+          canonicalLink.href = "https://stockbloc.ai.studio" + (window.location.pathname || "/");
           document.head.appendChild(canonicalLink);
-        }
-        canonicalLink.href = origin + window.location.pathname;
-
-        const ogUrlMeta = document.querySelector("meta[property='og:url']");
-        if (ogUrlMeta) {
-          ogUrlMeta.setAttribute("content", origin + window.location.pathname);
         }
 
         // Dynamically build runtime JSON-LD structured data graph

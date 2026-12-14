@@ -30,6 +30,10 @@ import {
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { LABS_NOTE, LABS_TABS } from "../features/labs/labsCatalog";
+import { TAB_TO_ROUTE } from "../app/router";
+
+const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
+  !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
 
 interface TopNavbarProps {
   activeTab: ViewTab;
@@ -83,10 +87,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       label: "Docs (API & SDK Documentation)",
       icon: BookOpen,
     },
-    { id: "agent_join", label: "Register an Agent Node", icon: Sparkles },
+    { id: "agent_join", label: "Connect an Autonomous Agent", icon: Sparkles },
     {
       id: "web3_dot_btc",
-      label: "Web3 Alpha & Vaults (DOT / BTC)",
+      label: "Web3 Alpha & Settlement Rails (DOT / BTC)",
       icon: ShieldCheck,
     },
     {
@@ -108,7 +112,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     { id: "terminal_guide", label: "Terminal Guide & Manual", icon: Terminal },
     { id: "investopedia", label: "Investopedia Trading Sim", icon: Sparkles },
     { id: "small_business", label: "Small Business & QSBS", icon: Briefcase },
-    { id: "bloc", label: "The Bloc Membership", icon: Sparkles },
+    { id: "bloc", label: "The Bloc", icon: Sparkles },
     { id: "my_bloc", label: "My Bloc Portfolio", icon: UserCheck },
   ];
 
@@ -123,45 +127,69 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     footerSlot?: React.ReactNode
   ) => {
     const isOpen = activeDropdown === menuKey;
+    const triggerClass = `px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
+      isActive
+        ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
+        : isOpen
+          ? "xeno-cmd-btn text-white border-[#00f5d4]/80"
+          : "xeno-cmd-btn text-cyan-100/90 hover:text-white"
+    }`;
+
+    const triggerContent = (
+      <>
+        <IconHeader
+          className={`w-3.5 h-3.5 shrink-0 ${
+            isActive ? "text-slate-950" : "text-[#00f5d4]"
+          }`}
+        />
+        <span>{label}</span>
+        <ChevronDown
+          className={`w-3 h-3 transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-[#00f5d4]" : "opacity-75"
+          }`}
+        />
+      </>
+    );
+
+    const firstHref = items.length > 0 ? TAB_TO_ROUTE[items[0].id] || "/" : "/";
+
     return (
       <div
         className="relative group"
         onMouseEnter={() => setActiveDropdown(menuKey)}
         onMouseLeave={() => setActiveDropdown(null)}
       >
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          aria-haspopup="menu"
-          onClick={() => {
-            triggerHaptic("selection");
-            if (navigateFirstOnClick && items.length > 0) {
+        {navigateFirstOnClick && items.length > 0 ? (
+          <a
+            href={firstHref}
+            aria-expanded={isOpen}
+            aria-haspopup="menu"
+            aria-current={isActive ? "page" : undefined}
+            onClick={(e) => {
+              if (!isPlainLeftClick(e)) return;
+              e.preventDefault();
+              triggerHaptic("selection");
               setActiveDropdown(null);
               onSelectTab(items[0].id);
-            } else {
+            }}
+            className={triggerClass}
+          >
+            {triggerContent}
+          </a>
+        ) : (
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-haspopup="menu"
+            onClick={() => {
+              triggerHaptic("selection");
               setActiveDropdown((prev) => (prev === menuKey ? null : menuKey));
-            }
-          }}
-          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
-            isActive
-              ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
-              : isOpen
-                ? "xeno-cmd-btn text-white border-[#00f5d4]/80"
-                : "xeno-cmd-btn text-cyan-100/90 hover:text-white"
-          }`}
-        >
-          <IconHeader
-            className={`w-3.5 h-3.5 shrink-0 ${
-              isActive ? "text-slate-950" : "text-[#00f5d4]"
-            }`}
-          />
-          <span>{label}</span>
-          <ChevronDown
-            className={`w-3 h-3 transition-transform duration-200 ${
-              isOpen ? "rotate-180 text-[#00f5d4]" : "opacity-75"
-            }`}
-          />
-        </button>
+            }}
+            className={triggerClass}
+          >
+            {triggerContent}
+          </button>
+        )}
 
         {isOpen && (
           <div
@@ -178,12 +206,16 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   const Icon = item.icon;
                   const itemActive = activeTab === item.id;
                   const num = String(idx + 1).padStart(2, "0");
+                  const href = TAB_TO_ROUTE[item.id] || "/";
                   return (
-                    <button
+                    <a
                       key={item.id}
-                      type="button"
+                      href={href}
                       role="menuitem"
-                      onClick={() => {
+                      aria-current={itemActive ? "page" : undefined}
+                      onClick={(e) => {
+                        if (!isPlainLeftClick(e)) return;
+                        e.preventDefault();
                         triggerHaptic("selection");
                         setActiveDropdown(null);
                         onSelectTab(item.id);
@@ -214,7 +246,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           itemActive ? "text-[#00f5d4]" : "text-cyan-400/60"
                         }`}
                       />
-                    </button>
+                    </a>
                   );
                 })}
                 {footerSlot}
@@ -282,9 +314,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         href="/labs"
         role="menuitem"
         onClick={(e) => {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-            return;
-          }
+          if (!isPlainLeftClick(e)) return;
           e.preventDefault();
           triggerHaptic("selection");
           setActiveDropdown(null);
@@ -318,9 +348,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     >
       <div className="max-w-[1800px] w-full flex items-center justify-center gap-2 flex-nowrap">
         {/* 1. WHAT CHANGED (Home) */}
-        <button
-          type="button"
-          onClick={() => {
+        <a
+          href="/"
+          aria-current={isHomeActive ? "page" : undefined}
+          onClick={(e) => {
+            if (!isPlainLeftClick(e)) return;
+            e.preventDefault();
             triggerHaptic("selection");
             setActiveDropdown(null);
             onSelectTab("what_changed");
@@ -337,7 +370,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             }`}
           />
           <span>WHAT CHANGED</span>
-        </button>
+        </a>
 
         {/* 2. MARKETS */}
         {renderDropdown(
@@ -375,9 +408,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         </a>
 
         {/* 5. ABOUT (Manifesto, Pillars & Brand Overview) */}
-        <button
-          type="button"
-          onClick={() => {
+        <a
+          href="/about"
+          aria-current={isAboutActive ? "page" : undefined}
+          onClick={(e) => {
+            if (!isPlainLeftClick(e)) return;
+            e.preventDefault();
             triggerHaptic("selection");
             setActiveDropdown(null);
             onSelectTab("brand");
@@ -395,7 +431,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             }`}
           />
           <span>ABOUT</span>
-        </button>
+        </a>
 
         {/* Secondary MORE Menu (Real Estate, Credit, Education, Community, Books, AI & Tech, plus quiet Labs link) */}
         {renderDropdown(

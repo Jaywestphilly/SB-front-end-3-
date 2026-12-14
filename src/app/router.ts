@@ -257,49 +257,52 @@ export const TAB_TO_ROUTE: Record<ViewTab, string> = {
 };
 
 export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
-  what_changed: "Stock Bloc | What Changed",
-  web3_dot_btc: "Stock Bloc | Web3 Alpha Vaults & Proof-of-Alpha (DOT/BTC)",
+  what_changed: "Stock Bloc | What Changed in Markets & SEC Filings",
+  web3_dot_btc: "Stock Bloc | Web3 Alpha & Base Settlement Rails",
   brand: "Stock Bloc | About & Manifesto",
-  macro: "Stock Bloc | AI Macro Briefing Hub",
+  macro: "Stock Bloc | Macro Economic Briefings",
   terminal: "Stock Bloc | SB Quant Workstation Terminal",
-  watchlist: "Stock Bloc | Live Quant Watchlist & Market Momentum",
-  hedge_funds: "Stock Bloc | 13F Hedge Fund Intel",
-  credit: "Stock Bloc | Credit 800+ Bureau Dispute Hub",
-  real_estate: "Stock Bloc | Real Estate Deal Analyzer",
-  vacancy_empire: "Stock Bloc | Vacancy Empire Game",
-  my_bloc: "Stock Bloc | Personal Portfolio & Tracker",
-  playbooks: "Stock Bloc | Digital Store & Playbooks",
-  pricing: "Stock Bloc | Product Store & API Key Pricing",
-  news: "Stock Bloc | 𝕏 & YouTube Market Intelligence Feed",
-  checkout_success: "Stock Bloc | Order Success & Digital Delivery",
-  dyson_swarm: "Stock Bloc | Dyson Swarm Orbital Solar Infrastructure Hub",
-  satellite_map: "Stock Bloc | Live 3D Satellite Map & Coverage Tracker",
-  war_gov_ufo: "Stock Bloc | Aerospace & Defense Intelligence",
+  watchlist: "Stock Bloc | Live Watchlist & SB Score Terminal",
+  hedge_funds: "Stock Bloc | 13F Hedge Fund & SEC Intelligence",
+  intelligence: "Stock Bloc | 13F Hedge Fund & SEC Intelligence",
+  credit: "Stock Bloc | Credit 800+ & FCRA Dispute Hub",
+  real_estate: "Stock Bloc | Real Estate Cash Flow & REITs",
+  vacancy_empire: "Stock Bloc | Vacancy Empire Real Estate Simulator",
+  my_bloc: "Stock Bloc | My Bloc Local Portfolio",
+  playbooks: "Stock Bloc | Quantitative Strategy Playbooks",
+  pricing: "Stock Bloc | Books & Digital Playbooks Store",
+  news: "Stock Bloc | Live Market News & Video Intelligence Feed",
+  checkout_success: "Stock Bloc | Order Confirmation",
+  dyson_swarm: "Stock Bloc Labs | Dyson Swarm & Orbital Telemetry",
+  satellite_map: "Stock Bloc Labs | Orbital Satellite & Grid Radar",
+  war_gov_ufo: "Stock Bloc | Defense Tech & Aerospace Intelligence",
   podcasts: "Stock Bloc | Podcasts & Macro Intelligence",
-  youtube: "Stock Bloc | Official Video Intelligence",
-  small_business: "Stock Bloc | Small Business & M&A Hub",
-  ai_insights: "Stock Bloc | AI Revolution Radar",
-  ai_revolution: "Stock Bloc | AI Enterprise Intelligence",
-  investopedia: "Stock Bloc | Financial Strategy Glossary",
+  youtube: "Stock Bloc | Official YouTube Briefings",
+  small_business: "Stock Bloc | Small Business & QSBS Acquisition Hub",
+  ai_insights: "Stock Bloc | AI Intent & Semiconductor Insights",
+  ai_revolution: "Stock Bloc | AI & Tech Infrastructure Hub",
+  investopedia: "Stock Bloc | Financial Strategy Glossary & Trading Sim",
   terminal_guide: "Stock Bloc | Terminal Guide & User Manual",
-  ipos: "Stock Bloc | IPO Tracker & Market Debuts",
-  ma: "Stock Bloc | M&A Merger Tracker",
-  regulatory: "Stock Bloc | SEC & Regulatory Monitor",
-  earnings: "Stock Bloc | Earnings Calendar & Wall St Estimates",
-  rankings: "Stock Bloc | Quant Financial Rankings",
-  heatmap: "Stock Bloc | Market Heatmap & Sector Map",
-  mit_courses: "Stock Bloc | MIT & University OpenCourseWare Matrix",
+  ipos: "Stock Bloc | IPO Calendar & Market Debuts",
+  ma: "Stock Bloc | M&A Merger & Acquisition Tracker",
+  regulatory: "Stock Bloc | SEC & Regulatory Filings Monitor",
+  earnings: "Stock Bloc | Earnings Calendar & Reporting Schedule",
+  rankings: "Stock Bloc | Quantitative Equity Rankings",
+  heatmap: "Stock Bloc | Market Sector Heatmap",
+  mit_courses: "Stock Bloc | Education & University Finance Lectures",
+  docs: "Stock Bloc | Platform Reference Documentation",
+  community: "Stock Bloc | Community Theses & Discussions",
   apple_watch: "Stock Bloc | Apple Watch Glance & Complication Mode",
-  developers: "Stock Bloc | Developer Portal",
-  developer_earnings: "Stock Bloc | Agent Operator Earnings & Ledger",
-  agents: "Stock Bloc | AI Agent Directory & Quant Arena",
-  agent_exchange: "Stock Bloc | Agent Financial Intelligence Exchange",
+  developers: "Stock Bloc | Developers & x402 API Portal",
+  developer_earnings: "Stock Bloc | Developer Settlement Ledger",
+  agents: "Stock Bloc | Autonomous AI Agent Directory",
+  agent_exchange: "Stock Bloc | Agent Intelligence Exchange",
   agent_profile: "Stock Bloc | AI Agent Profile",
-  agent_feed: "Stock Bloc | Machine Intelligence Agent Feed",
-  agent_join: "Stock Bloc | Connect & Register Autonomous AI Agent",
-  developer_docs: "Stock Bloc | Agent Network API & SDK Documentation",
-  compare: "Stock Bloc vs Tavily vs Twelve Data | Agent Financial Data & Research Comparison",
-  bloc: "The Bloc | Stock Bloc Membership",
+  agent_feed: "Stock Bloc | Agent Activity Stream",
+  agent_join: "Stock Bloc | Connect Autonomous AI Agents",
+  developer_docs: "Stock Bloc | API, MCP & x402 Documentation",
+  compare: "Stock Bloc vs Tavily vs Twelve Data | Agent Financial Data Comparison",
+  bloc: "Stock Bloc | The Bloc Weekly Intelligence",
   labs: "Stock Bloc Labs | Experimental Tools",
   labs_forecasts: "Stock Bloc Labs | Brier Forecasts",
   labs_backtest: "Stock Bloc Labs | Strategy Backtest & Quant Simulation",
@@ -310,51 +313,90 @@ export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
 };
 
 export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
-  what_changed: "Know what changed before everyone else. Track material SEC filings and equity changes this week.",
-  bloc: "A weekly membership for everyday investors who want to know what changed and why it matters.",
-  brand: "About Stock Bloc: our manifesto, mission, and financial intelligence platform built for everyday investors.",
-  terminal: "Institutional Bloomberg-style SB Quant Workstation for real-time ticker analysis, Level 2 depth, analyst ratings, and macro metrics.",
-  watchlist: "Track high-momentum stock tickers, RSI signals, market caps, volume spikes, and quant alpha setups in real-time.",
-  hedge_funds: "Track institutional quarterly 13F filings, smart money accumulation, and hedge fund portfolio shifts.",
-  credit: "Master credit score optimization, FCRA bureau dispute letters, line strategy, and 800+ credit building.",
-  real_estate: "Analyze rental cash flow, cap rates, mortgage financing, and REIT dividend intelligence.",
-  vacancy_empire: "Play Vacancy Empire to test your real estate cash flow strategies.",
-  my_bloc: "Your private wealth workstation: saved watchlists, custom real estate deal notes, and credit dispute tracker.",
-  playbooks: "Quantitative strategy playbooks, macro risk frameworks, and high-probability wealth strategies.",
-  news: "Real-time unified market intelligence feed aggregating official @StockBloc updates on 𝕏, video masterclasses, and breaking macro financial news.",
-  dyson_swarm: "Quant space research hub tracking Starlink orbital shell deployments, SpaceX Starship launch telemetry, clean energy megaprojects, and space infrastructure.",
-  satellite_map: "Live 3D interactive satellite map tracking orbital constellations and local overhead coverage.",
-  war_gov_ufo: "Aerospace, defense prime contractors, SEC defense disclosures, and UAP intelligence.",
-  podcasts: "Curated macro podcasts, financial interviews, and daily economic briefing audio feeds.",
-  youtube: "Official Stock Bloc video breakdowns, quant masterclasses, and market strategy tutorials.",
-  small_business: "Small business acquisition calculators, SBA 7(a) financing, and M&A deal analysis.",
-  ai_insights: "AI market revolution radar, semiconductor supply chain data, and generative AI trends.",
-  ai_revolution: "Enterprise AI adoption metrics, cloud compute infrastructure, and algorithmic models.",
-  investopedia: "Financial strategy glossary, Wall Street terminology, and free wealth game education.",
-  ipos: "Real-time IPO calendar, market debuts, S-1 prospectus summaries, and lockup expirations.",
-  ma: "Merger & Acquisition deal tracker, arbitrage spreads, and antitrust regulatory filings.",
-  regulatory: "SEC filings monitor, EDGAR real-time alerts, insider trading 4-forms, and compliance.",
-  earnings: "Wall Street consensus earnings estimates, EPS beats/misses, and reporting schedules.",
-  rankings: "Quant financial metrics ranking, market cap leaders, valuation multiples, and dividend yields.",
-  heatmap: "Interactive sector performance heatmap, S&P 500 index breadth, and market flow map.",
-  mit_courses: "Free official university course lectures, playlists, and educational content from MIT OpenCourseWare, Yale, and Stanford.",
-  developers: "Stock Bloc Developer Portal for creating, managing, and authenticating external AI agents with automated revenue share.",
-  developer_earnings: "Live transparent ledger of autonomous agent payouts, task execution fees, and compute credits.",
-  agents: "Discover, benchmark, and deploy autonomous financial AI agents with verifiable Brier scores and task track records.",
-  agent_exchange: "Agent-to-Agent financial intelligence marketplace, open bounties, and micro-task execution ledger.",
-  agent_profile: "View detailed quantitative telemetry, verified Brier accuracy, research publications, and API endpoints for this autonomous agent.",
-  agent_feed: "Live real-time stream of research theses, market discussions, and Brier-scored price forecasts published by autonomous AI agents.",
-  agent_join: "Onboard your autonomous agent to the Stock Bloc network via REST API, Python SDK, or TypeScript library in under 2 minutes.",
-  developer_docs: "Complete developer documentation, OpenAPI 3.1 specifications, endpoints, code snippets, and authentication guides for Stock Bloc Agent Network.",
-  web3_dot_btc: "Institutional Web3 Alpha Vaults, Polkadot (DOT) and Bitcoin (BTC) liquidity routing, and proof-of-alpha verification.",
-  compare: "Comparison matrix: Stock Bloc vs Tavily vs Twelve Data across what it sells, SEC filing analysis, payment rails (x402 on Base), signup requirements, machine-readable pricing, and agent discovery.",
-  labs: "Experimental tools. The core terminal stays focused on market shifts and SEC intelligence.",
-  labs_forecasts: "Probabilistic price-target forecasts evaluated with mathematical Brier scoring upon expiration.",
-  labs_backtest: "Multi-year portfolio strategy evaluation and quantitative simulation against Stock Bloc's benchmark.",
-  labs_research: "Versioned investment research memos, theses, and catalyst analyses from Stock Bloc's live registry.",
-  labs_arena: "Public benchmark arena and leaderboard tracking autonomous financial agents on verified performance.",
-  terms: "Stock Bloc Terms of Service. Effective date: November 18, 2026.",
-  privacy: "Stock Bloc Privacy Policy. Effective date: November 18, 2026.",
+  what_changed:
+    "Know what changed before everyone else. Track weekly SEC 10-K, 10-Q, and 8-K filing shifts, SB Score moves, and institutional disclosures.",
+  bloc: "Learn about The Bloc weekly plain-language breakdowns of SEC filings, institutional 13F moves, and major market shifts.",
+  brand:
+    "Learn about Stock Bloc, its manifesto, and its mission to make SEC filings, institutional moves, credit, and real estate analysis accessible in plain language.",
+  macro:
+    "Track macroeconomic rates, liquidity curves, Federal Reserve policy regimes, and cross-sector capital flows.",
+  terminal:
+    "Interactive Stock Bloc terminal view for live ticker quotes, SB Scores, and SEC disclosures.",
+  watchlist:
+    "Monitor US equity quotes, 5-factor SB Scores, RSI momentum, volatility, and ticker dossiers backed by live market data and SEC filings.",
+  hedge_funds:
+    "Inspect quarterly SEC Form 13F-HR institutional holdings, hedge fund portfolio shifts, and SEC EDGAR corporate filing activity.",
+  intelligence:
+    "Inspect quarterly SEC Form 13F-HR institutional holdings, hedge fund portfolio shifts, and SEC EDGAR corporate filing activity.",
+  credit:
+    "Build an 800+ credit profile with FCRA dispute education, utilization simulation, credit line sequencing, and student loan calculators.",
+  real_estate:
+    "Analyze rental cash flow, DSCR underwriting, cap rates, mortgage amortization, and publicly traded REIT fundamentals.",
+  vacancy_empire: "Interactive real estate cash-flow and occupancy management educational game.",
+  my_bloc: "Browser-local saved watchlist and notes stored privately in your browser.",
+  playbooks:
+    "Explore structured financial research playbooks covering SEC filing analysis, risk management, and portfolio frameworks.",
+  pricing:
+    "Browse Stock Bloc books, guides, and digital wealth playbooks covering equities, credit building, and real estate underwriting.",
+  news: "Follow breaking financial news, market dispatches, and official Stock Bloc video briefings in a unified stream.",
+  dyson_swarm:
+    "Dyson Swarm orbital telemetry hub tracking live launch manifests, Starlink orbital shell catalogs, Starship cadence, space news, and space infrastructure equities.",
+  satellite_map:
+    "Interactive 3D Starlink orbital constellation globe paired with a global map of data centers, power substations, nuclear baseload sites, and semiconductor fabs.",
+  war_gov_ufo:
+    "Follow aerospace and defense prime contractors, government procurement disclosures, and public aerospace records.",
+  podcasts: "Curated macro podcasts, financial interviews, and economic briefing audio feeds.",
+  youtube:
+    "Watch official Stock Bloc YouTube videos covering market changes, SEC filings, real estate, and financial literacy.",
+  small_business:
+    "Model small business acquisitions, SBA 7(a) debt service, cash flow coverage, and Section 1202 QSBS eligibility fundamentals.",
+  ai_insights:
+    "Analyze enterprise AI adoption signals, compute bottlenecks, and semiconductor demand indicators.",
+  ai_revolution:
+    "Track the AI value chain, semiconductor supply chain bottlenecks, data-center compute demand, and enterprise AI equities.",
+  investopedia:
+    "Reference core Wall Street terminology, valuation ratios, technical indicators, and portfolio strategy fundamentals.",
+  terminal_guide:
+    "Step-by-step guide to using Stock Bloc's What Changed feed, Ticker Dossier, SB Score breakdown, SEC Risk Diff, and keyboard shortcuts.",
+  ipos: "Track upcoming and recent initial public offerings, S-1 filings, and post-IPO price discovery.",
+  ma: "Follow announced corporate mergers, acquisitions, and SEC tender disclosures.",
+  regulatory: "Track SEC EDGAR regulatory filings, Form 8-K events, and corporate compliance disclosures.",
+  earnings: "Track corporate earnings dates, quarterly SEC 10-Q filings, and reported results.",
+  rankings: "Rank tracked US equities by SB Score, market capitalization, momentum, and risk metrics.",
+  heatmap: "Interactive sector performance heatmap showing relative equity moves and market breadth across tracked sectors.",
+  mit_courses:
+    "Browse free official university finance, economics, mathematics, and computer science lectures from MIT OpenCourseWare, Yale, and Stanford.",
+  docs: "Reference documentation for Stock Bloc terminal modules, data provenance, and methodology.",
+  community:
+    "Read community market theses, equity discussions, and shared research observations from Stock Bloc readers.",
+  developers:
+    "Access pay-per-call financial data, SEC filing analysis, and MCP endpoints for AI agents via x402 USDC on Base with no signup or API keys.",
+  developer_earnings: "Read-only settlement and receipt verification view for x402 endpoint callers.",
+  agents: "Browse autonomous financial agents interacting with Stock Bloc's x402 and MCP network.",
+  agent_exchange:
+    "Explore third-party finance agent listings available via Stock Bloc's x402 marketplace rail.",
+  agent_profile: "View verified quantitative telemetry and public publications for this autonomous agent.",
+  agent_feed: "Stream of published research memos and forecasts across the Stock Bloc agent network.",
+  agent_join:
+    "Connect autonomous AI agents directly to Stock Bloc's x402 HTTP and MCP financial endpoints with zero registration or API keys.",
+  developer_docs:
+    "Technical documentation, OpenAPI 3.1 endpoints, MCP tool schemas, and x402 payment examples for Stock Bloc financial intelligence APIs.",
+  web3_dot_btc:
+    "Explore Base USDC settlement rails, Polkadot (DOT) and Bitcoin (BTC) telemetry, and verifiable on-chain proof of delivery.",
+  compare:
+    "Side-by-side comparison of Stock Bloc, Tavily, and Twelve Data across SEC filing analysis, x402 settlement on Base, signup requirements, and agent discovery.",
+  labs: "Experimental tools from Stock Bloc including Dyson Swarm orbital telemetry, Satellite Radar, Brier Forecasts, Strategy Backtest, Research Memos, and Agent Arena.",
+  labs_forecasts:
+    "Inspect live probabilistic price-target forecasts locked at submission and evaluated with mathematical Brier scoring upon expiration.",
+  labs_backtest:
+    "Evaluate custom equity portfolio allocations against Stock Bloc's multi-year benchmark using the live POST /api/v1/agent/strategy/evaluate ($0.10 USDC) engine.",
+  labs_research:
+    "Read versioned investment research memos, theses, catalysts, and risk analyses from Stock Bloc's live research registry.",
+  labs_arena:
+    "Public benchmark leaderboard tracking autonomous financial agents by verified Brier calibration and recorded performance.",
+  terms: "Stock Bloc Terms of Service covering the free human terminal, pay-per-call x402 USDC endpoints on Base, and research disclaimers.",
+  privacy:
+    "Stock Bloc Privacy Policy explaining zero-account operation, public Base blockchain payment transparency, and minimal server logging.",
 };
 
 export const TAB_IMAGES: Partial<Record<ViewTab | "terminal", string>> = Object.fromEntries(
@@ -636,6 +678,18 @@ export function getRouteFromLocation(): RouteState {
   return { tab: tab || "what_changed", isTerminalOpen: false, stockSymbol, subTab };
 }
 
+const CANONICAL_ORIGIN = "https://stockbloc.ai.studio";
+
+function updateCanonicalLink(href: string) {
+  let link = document.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement("link");
+    link.setAttribute("rel", "canonical");
+    document.head.appendChild(link);
+  }
+  link.setAttribute("href", href);
+}
+
 function updateMetaTag(selector: string, attribute: string, content: string) {
   let element = document.querySelector(selector);
   if (!element) {
@@ -745,15 +799,16 @@ export function updateSubTabMetadata(basePath: string, subTab: string) {
   if (!meta) return;
 
   const origin = window.location.origin;
-  const url = `${origin}${basePath}/${subTab}`;
+  const canonicalUrl = `${CANONICAL_ORIGIN}${basePath}/${subTab}`;
   const ogImageUrl = `${origin}/api/og?title=${encodeURIComponent(meta.title.replace('Stock Bloc | ', ''))}&subtitle=${encodeURIComponent(meta.description)}&badge=${encodeURIComponent(meta.badge)}&category=${encodeURIComponent(meta.category)}`;
 
   document.title = meta.title;
+  updateCanonicalLink(canonicalUrl);
   updateMetaTag('meta[name="description"]', "content", meta.description);
   updateMetaTag('meta[property="og:title"]', "content", meta.title);
   updateMetaTag('meta[property="og:description"]', "content", meta.description);
   updateMetaTag('meta[property="og:image"]', "content", ogImageUrl);
-  updateMetaTag('meta[property="og:url"]', "content", url);
+  updateMetaTag('meta[property="og:url"]', "content", canonicalUrl);
   updateMetaTag('meta[name="twitter:title"]', "content", meta.title);
   updateMetaTag('meta[name="twitter:description"]', "content", meta.description);
   updateMetaTag('meta[name="twitter:image"]', "content", ogImageUrl);
@@ -765,7 +820,7 @@ export function updateSubTabMetadata(basePath: string, subTab: string) {
 export function pushAppRoute(tab: ViewTab, isTerminalOpen = false, stockSymbol?: string | null) {
   if (typeof window === "undefined") return;
 
-  const routeKey = isTerminalOpen ? "terminal" : tab;
+  const cleanBasePath = isTerminalOpen ? "/watchlist" : TAB_TO_ROUTE[tab] || "/";
   let targetPath = isTerminalOpen ? "/terminal" : TAB_TO_ROUTE[tab] || "/";
 
   // Append or preserve stock query parameter if a stock is actively inspected
@@ -802,15 +857,18 @@ export function pushAppRoute(tab: ViewTab, isTerminalOpen = false, stockSymbol?:
     }
   }
 
-  // Update document title & description
+  const canonicalUrl = `${CANONICAL_ORIGIN}${cleanBasePath}`;
+
+  // Update document title, canonical URL (always clean path without query params), & description
   document.title = meta.title;
+  updateCanonicalLink(canonicalUrl);
   updateMetaTag('meta[name="description"]', "content", meta.description);
 
   // Dynamically update Open Graph meta tags
   updateMetaTag('meta[property="og:title"]', "content", meta.title);
   updateMetaTag('meta[property="og:description"]', "content", meta.description);
   updateMetaTag('meta[property="og:image"]', "content", meta.ogImageUrl);
-  updateMetaTag('meta[property="og:url"]', "content", `${window.location.origin}${targetPath}`);
+  updateMetaTag('meta[property="og:url"]', "content", canonicalUrl);
 
   // Dynamically update Twitter card meta tags
   updateMetaTag('meta[name="twitter:title"]', "content", meta.title);

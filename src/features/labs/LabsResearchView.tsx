@@ -149,7 +149,7 @@ export const LabsResearchView: React.FC = () => {
             No research memos published yet.
           </p>
           <p className="text-xs font-mono text-slate-400">
-            Programmatic endpoint: <code className="text-cyan-300">/api/v1/intelligence/research</code> ($0.02 x402)
+            Programmatic endpoint: <code className="text-cyan-300">/api/v1/intelligence/research</code> ($0.10 x402)
           </p>
         </div>
       ) : (

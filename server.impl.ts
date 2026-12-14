@@ -58,6 +58,7 @@ import {
 } from './server/verifiedReceiptsService.js';
 import { createMarketplaceRailRouter } from './server/marketplaceRailService.js';
 import { getMarketplaceWalletAddress } from './server/marketplacePayoutService.js';
+import { renderPublicPageHtml, generateSitemapXml } from './server/seoRoutes.js';
 
 const app = express();
 const portArgIndex = process.argv.indexOf('--port');
@@ -81,6 +82,22 @@ initializeSecAnalystAgent().catch((err) => console.warn('SEC Analyst agent auto-
 
 // Enable proxy trust for reverse proxies (Cloud Run / Nginx)
 app.set('trust proxy', 1);
+
+// Keep API routes and raw machine JSON endpoints out of web search indexes without altering API/x402 behavior
+app.use((req, res, next) => {
+  const lowerPath = req.path.toLowerCase();
+  if (
+    lowerPath.startsWith('/api/') ||
+    lowerPath === '/api' ||
+    lowerPath === '/openapi.json' ||
+    lowerPath === '/agents/manifest.json' ||
+    lowerPath === '/dyson_swarm_data.json' ||
+    lowerPath === '/intel_news_feed.json'
+  ) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
+  next();
+});
 
 // Health check endpoint for Cloud Run / reverse proxy monitoring
 app.get(['/api/health', '/health'], (_req, res) => {
@@ -668,10 +685,13 @@ app.get('/.well-known/agent-card.json', (_req, res) => {
 });
 
 // Autonomous Agent vs Tavily vs Twelve Data Comparison Page: GET /compare
-app.get(['/compare', '/compare.html'], (_req, res) => {
+app.get(['/compare', '/compare.html'], (req, res) => {
   const filePath = path.join(process.cwd(), 'public', 'compare.html');
   if (fs.existsSync(filePath)) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    if (req.path === '/compare.html' || (req.query && Object.keys(req.query).length > 0)) {
+      res.setHeader('X-Robots-Tag', 'noindex, follow');
+    }
     return res.sendFile(filePath);
   }
   return res.status(404).send('Comparison page not found');
@@ -4982,6 +5002,8 @@ Allow: /
 
 User-agent: Bytespider
 Allow: /
+
+Sitemap: https://stockbloc.ai.studio/sitemap.xml
 `);
 });
 
@@ -5479,14 +5501,11 @@ app.get("/api/ticker-news/:symbol", async (req, res) => {
 // Tombstone route for retired raw json feed endpoints to prevent 200 HTML fallthrough
 app.get(['/market_watchlist_data.json','/api/market-watchlist','/sec_intel_data.json','/api/sec-intel'], (req, res) => res.status(404).json({ status: 'error', code: 'NOT_FOUND', message: 'Not available. Full 13F dataset: GET /api/data/sec ($0.10 USDC via x402). Market data: GET /api/data/market ($0.01 USDC via x402).' }));
 
-// Explicit route for sitemap.xml
+// Explicit route for sitemap.xml generated from authoritative public SEO route catalog
 app.get('/sitemap.xml', (_req, res) => {
-  const sitemapPath = path.join(process.cwd(), 'public', 'sitemap.xml');
-  if (fs.existsSync(sitemapPath)) {
-    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    return res.sendFile(sitemapPath);
-  }
-  res.status(404).end();
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  return res.status(200).send(generateSitemapXml());
 });
 
 // SSR and 404 handling for tool pages (/tools/*) before static/SPA fallbacks
@@ -6130,49 +6149,83 @@ async function startServer() {
     (typeof __filename !== 'undefined' && __filename.includes('dist')) ||
     (!process.argv[1]?.endsWith('server.ts') && fs.existsSync(path.join(process.cwd(), 'dist', 'index.html')));
 
+  const shouldServeSpaHtml = (reqPath: string): boolean => {
+    if (reqPath.startsWith('/api/') || reqPath === '/api' || reqPath.startsWith('/.well-known/')) {
+      return false;
+    }
+    const base = path.basename(reqPath);
+    if (base.includes('.') && !base.endsWith('.html')) {
+      return false;
+    }
+    return true;
+  };
+
   if (!isProduction) {
     try {
       const vite = await createViteServer({
         server: { middlewareMode: true },
-        appType: 'spa',
+        appType: 'custom',
       });
       app.use(vite.middlewares);
+
+      app.get('*', async (req, res, next) => {
+        if (!shouldServeSpaHtml(req.path)) return next();
+        try {
+          const indexPath = path.join(process.cwd(), 'index.html');
+          const rawTemplate = fs.readFileSync(indexPath, 'utf-8');
+          const rendered = renderPublicPageHtml(rawTemplate, req.path, req.query as Record<string, any>);
+          const transformedHtml = await vite.transformIndexHtml(req.originalUrl, rendered.html);
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          if (rendered.noindex) {
+            res.setHeader('X-Robots-Tag', 'noindex, follow');
+          }
+          return res.status(200).send(transformedHtml);
+        } catch (err) {
+          vite.ssrFixStacktrace(err as Error);
+          return next(err);
+        }
+      });
     } catch (viteErr: any) {
       console.warn('Vite dev middleware initialization error, falling back to static build:', viteErr?.message || viteErr);
       const distPath = path.join(process.cwd(), 'dist');
       if (fs.existsSync(distPath)) {
-        app.use(express.static(distPath));
-        app.get('*', (_req, res) => {
-          res.sendFile(path.join(distPath, 'index.html'));
+        app.use(express.static(distPath, { index: false }));
+        app.get('*', (req, res, next) => {
+          if (!shouldServeSpaHtml(req.path)) return next();
+          const indexPath = path.join(distPath, 'index.html');
+          if (fs.existsSync(indexPath)) {
+            const rawTemplate = fs.readFileSync(indexPath, 'utf-8');
+            const rendered = renderPublicPageHtml(rawTemplate, req.path, req.query as Record<string, any>);
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            if (rendered.noindex) {
+              res.setHeader('X-Robots-Tag', 'noindex, follow');
+            }
+            return res.status(200).send(rendered.html);
+          }
+          return res.sendFile(indexPath);
         });
       }
     }
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
+    app.use(express.static(distPath, { index: false }));
+    app.get('*', (req, res, next) => {
+      if (!shouldServeSpaHtml(req.path)) return next();
       const indexPath = path.join(distPath, 'index.html');
       if (fs.existsSync(indexPath)) {
         try {
-          let html = fs.readFileSync(indexPath, 'utf-8');
-          const meta = getRouteMetadata(req.path, req.query, req.get('host') || 'stockbloc.ai');
-          
-          html = html.replace(/<title>.*?<\/title>/i, `<title>${escapeXml(meta.title)}</title>`);
-          html = html.replace(/<meta property="og:title" content=".*?" \/>/i, `<meta property="og:title" content="${escapeXml(meta.title)}" />`);
-          html = html.replace(/<meta property="og:description" content=".*?" \/>/i, `<meta property="og:description" content="${escapeXml(meta.description)}" />`);
-          html = html.replace(/<meta property="og:image" content=".*?" \/>/i, `<meta property="og:image" content="${escapeXml(meta.image)}" />`);
-          html = html.replace(/<meta property="og:url" content=".*?" \/>/i, `<meta property="og:url" content="${escapeXml(meta.url)}" />`);
-          html = html.replace(/<meta name="twitter:title" content=".*?" \/>/i, `<meta name="twitter:title" content="${escapeXml(meta.title)}" />`);
-          html = html.replace(/<meta name="twitter:description" content=".*?" \/>/i, `<meta name="twitter:description" content="${escapeXml(meta.description)}" />`);
-          html = html.replace(/<meta name="twitter:image" content=".*?" \/>/i, `<meta name="twitter:image" content="${escapeXml(meta.image)}" />`);
-          
+          const rawTemplate = fs.readFileSync(indexPath, 'utf-8');
+          const rendered = renderPublicPageHtml(rawTemplate, req.path, req.query as Record<string, any>);
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
-          return res.send(html);
+          if (rendered.noindex) {
+            res.setHeader('X-Robots-Tag', 'noindex, follow');
+          }
+          return res.status(200).send(rendered.html);
         } catch (e) {
           return res.sendFile(indexPath);
         }
       }
-      res.sendFile(indexPath);
+      return res.sendFile(indexPath);
     });
   }
 

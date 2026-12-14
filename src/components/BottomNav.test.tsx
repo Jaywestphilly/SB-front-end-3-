@@ -4,10 +4,14 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { BottomNav } from "./BottomNav";
 
 describe("BottomNav mobile navigation", () => {
-  it("shows exactly CHANGED, MARKETS, SHOP, DEVS, MORE in the mobile bottom bar", () => {
+  it("shows CHANGED and SHOP as real anchor links plus MARKETS, DEVS, MORE sheet triggers", () => {
     render(<BottomNav activeTab="what_changed" onSelectTab={vi.fn()} />);
 
-    expect(screen.getByRole("button", { name: /^changed$/i })).toBeInTheDocument();
+    const changedLink = screen.getByRole("link", { name: /^changed$/i });
+    expect(changedLink).toBeInTheDocument();
+    expect(changedLink).toHaveAttribute("href", "/");
+    expect(changedLink).not.toHaveAttribute("target");
+
     expect(screen.getByRole("button", { name: /^markets$/i })).toBeInTheDocument();
 
     const shopLink = screen.getByRole("link", { name: /^shop$/i });
@@ -23,10 +27,11 @@ describe("BottomNav mobile navigation", () => {
     expect(screen.getByRole("button", { name: /^more$/i })).toBeInTheDocument();
 
     // ABOUT should be inside More, not directly in the 5-slot bottom bar
+    expect(screen.queryByRole("link", { name: /^about$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^about$/i })).not.toBeInTheDocument();
   });
 
-  it("makes About and a quiet Labs link reachable inside the More sheet without Dyson Swarm", () => {
+  it("makes About and a quiet Labs link reachable as real anchors inside the More sheet without Dyson Swarm", () => {
     const onSelectTab = vi.fn();
     render(<BottomNav activeTab="what_changed" onSelectTab={onSelectTab} />);
 
@@ -42,9 +47,10 @@ describe("BottomNav mobile navigation", () => {
       )
     ).toBeInTheDocument();
 
-    const aboutBtn = screen.getByRole("button", { name: /about/i });
-    expect(aboutBtn).toBeInTheDocument();
-    fireEvent.click(aboutBtn);
+    const aboutLink = screen.getByRole("link", { name: /^about\b/i });
+    expect(aboutLink).toBeInTheDocument();
+    expect(aboutLink).toHaveAttribute("href", "/about");
+    fireEvent.click(aboutLink);
     expect(onSelectTab).toHaveBeenCalledWith("brand");
   });
 });

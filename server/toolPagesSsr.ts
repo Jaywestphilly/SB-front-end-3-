@@ -301,10 +301,10 @@ export function getBaseIndexHtml(): string {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Stock Bloc</title></head><body><div id="root"></div></body></html>';
 }
 
-export function renderToolPageHtml(tool: ToolPageSpec, reqHost: string): string {
+export function renderToolPageHtml(tool: ToolPageSpec, _reqHost = 'stockbloc.ai.studio'): string {
   let html = getBaseIndexHtml();
-  const canonicalUrl = `https://${reqHost}/tools/${tool.canonicalSlug}`;
-  const ogImageUrl = `https://${reqHost}/api/og?title=${encodeURIComponent(tool.name)}&subtitle=${encodeURIComponent(tool.priceDisplay + ' USDC via x402 on Base')}&badge=${encodeURIComponent(tool.badge)}&category=Tools`;
+  const canonicalUrl = `https://stockbloc.ai.studio/tools/${tool.canonicalSlug}`;
+  const ogImageUrl = `https://stockbloc.ai.studio/api/og?title=${encodeURIComponent(tool.name)}&subtitle=${encodeURIComponent(tool.priceDisplay + ' USDC via x402 on Base')}&badge=${encodeURIComponent(tool.badge)}&category=Tools`;
 
   // 1. Title tag
   if (/<title>.*?<\/title>/i.test(html)) {
@@ -453,5 +453,8 @@ export function handleToolPageRequest(req: Request, res: Response): void {
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+  if (req.query && Object.keys(req.query).length > 0) {
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
+  }
   res.send(html);
 }

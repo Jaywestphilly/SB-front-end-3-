@@ -45,16 +45,26 @@ export const Footer: React.FC<FooterProps> = ({
               Plain-language tracking of SEC filings, institutional 13F moves, and market changes for everyday investors.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-mono">
-              <button
-                type="button"
-                onClick={() => {
+              <a
+                href="/about"
+                onClick={(e) => {
+                  if (
+                    e.metaKey ||
+                    e.ctrlKey ||
+                    e.shiftKey ||
+                    e.altKey ||
+                    e.button !== 0
+                  ) {
+                    return;
+                  }
+                  e.preventDefault();
                   triggerHaptic("selection");
                   onSelectTab("brand");
                 }}
                 className="text-cyan-400 hover:text-cyan-300 underline cursor-pointer"
               >
                 About &amp; Manifesto
-              </button>
+              </a>
               <span className="text-neutral-600">·</span>
               <a
                 href="/labs"
@@ -80,6 +90,15 @@ export const Footer: React.FC<FooterProps> = ({
               <a
                 href="/terms"
                 onClick={(e) => {
+                  if (
+                    e.metaKey ||
+                    e.ctrlKey ||
+                    e.shiftKey ||
+                    e.altKey ||
+                    e.button !== 0
+                  ) {
+                    return;
+                  }
                   e.preventDefault();
                   onSelectTab("terms");
                 }}
@@ -91,6 +110,15 @@ export const Footer: React.FC<FooterProps> = ({
               <a
                 href="/privacy"
                 onClick={(e) => {
+                  if (
+                    e.metaKey ||
+                    e.ctrlKey ||
+                    e.shiftKey ||
+                    e.altKey ||
+                    e.button !== 0
+                  ) {
+                    return;
+                  }
                   e.preventDefault();
                   onSelectTab("privacy");
                 }}

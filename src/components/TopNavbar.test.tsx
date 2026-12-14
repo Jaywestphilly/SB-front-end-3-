@@ -4,34 +4,59 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { TopNavbar } from "./TopNavbar";
 
 describe("TopNavbar main nav menu", () => {
-  it("renders exactly the five core navigation items plus More", () => {
-    render(<TopNavbar activeTab="what_changed" onSelectTab={vi.fn()} />);
+  it("renders the five core navigation items as real anchor links plus a More menu button", () => {
+    const onSelectTab = vi.fn();
+    render(<TopNavbar activeTab="what_changed" onSelectTab={onSelectTab} />);
 
-    expect(screen.getByRole("button", { name: /what changed/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^markets/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^developers/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^shop/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^about/i })).toBeInTheDocument();
+    const whatChanged = screen.getByRole("link", { name: /what changed/i });
+    expect(whatChanged).toHaveAttribute("href", "/");
+
+    const markets = screen.getByRole("link", { name: /^markets/i });
+    expect(markets).toHaveAttribute("href", "/watchlist");
+
+    const developers = screen.getByRole("link", { name: /^developers/i });
+    expect(developers).toHaveAttribute("href", "/developers");
+
+    const shop = screen.getByRole("link", { name: /^shop/i });
+    expect(shop).toHaveAttribute(
+      "href",
+      "https://thestockbloc.myshopify.com/collections/all"
+    );
+
+    const about = screen.getByRole("link", { name: /^about/i });
+    expect(about).toHaveAttribute("href", "/about");
+
     expect(screen.getByRole("button", { name: /^more/i })).toBeInTheDocument();
 
     // Secondary domains should be inside More, not top-level nav items
-    expect(screen.queryByRole("button", { name: /^real estate$/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^credit$/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^books$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^real estate$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^credit$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^books$/i })).not.toBeInTheDocument();
+
+    fireEvent.click(about);
+    expect(onSelectTab).toHaveBeenCalledWith("brand");
   });
 
-  it("reveals Real Estate, Credit, Education, Community, Books, AI & Tech, and a quiet Labs link inside More", () => {
+  it("reveals Real Estate, Credit, Education, Community, Books, AI & Tech, and Labs as real anchor links inside More", () => {
     const onSelectTab = vi.fn();
     render(<TopNavbar activeTab="what_changed" onSelectTab={onSelectTab} />);
 
     fireEvent.click(screen.getByRole("button", { name: /^more/i }));
 
-    expect(screen.getByText(/real estate/i)).toBeInTheDocument();
-    expect(screen.getByText(/credit/i)).toBeInTheDocument();
-    expect(screen.getByText(/education/i)).toBeInTheDocument();
-    expect(screen.getByText(/community/i)).toBeInTheDocument();
-    expect(screen.getByText(/books/i)).toBeInTheDocument();
-    expect(screen.getByText(/ai & tech/i)).toBeInTheDocument();
+    const expectedMoreLinks: Array<[RegExp, string]> = [
+      [/real estate/i, "/real-estate"],
+      [/credit/i, "/credit-hub"],
+      [/education/i, "/education/mit-courses"],
+      [/community/i, "/community"],
+      [/books/i, "/pricing"],
+      [/ai & tech/i, "/ai-revolution"],
+    ];
+
+    for (const [pattern, expectedHref] of expectedMoreLinks) {
+      const item = screen.getByRole("menuitem", { name: pattern });
+      expect(item.tagName).toBe("A");
+      expect(item).toHaveAttribute("href", expectedHref);
+    }
 
     // Dyson Swarm and experimental tools must not appear directly in More
     expect(screen.queryByText(/dyson swarm/i)).not.toBeInTheDocument();
@@ -64,4 +89,3 @@ describe("TopNavbar main nav menu", () => {
     expect(shopLink).toHaveAttribute("rel", "noopener noreferrer");
   });
 });
-

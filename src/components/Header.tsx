@@ -25,6 +25,10 @@ import {
 import { triggerHaptic } from "../utils/haptics";
 import { ViewTab } from "../types";
 import { LABS_NOTE } from "../features/labs/labsCatalog";
+import { TAB_TO_ROUTE } from "../app/router";
+
+const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
+  !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
 
 interface HeaderProps {
   onOpenSearch: () => void;
@@ -245,9 +249,12 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-[1800px] mx-auto px-2.5 sm:px-5 h-[60px] flex items-center justify-between gap-2 sm:gap-3 relative">
         {/* Left: Brand Identity + Live Data Status Button (always visible on desktop and mobile) */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div
+          <a
+            href="/"
             className="flex items-center gap-2 sm:gap-2.5 shrink-0 group cursor-pointer"
-            onClick={() => {
+            onClick={(e) => {
+              if (!isPlainLeftClick(e)) return;
+              e.preventDefault();
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("what_changed");
               else onOpenLinktree();
@@ -279,7 +286,7 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
               </p>
             </div>
-          </div>
+          </a>
 
           {/* Live Data Status Button — visible on both desktop and mobile without opening any menu */}
           {!compact && (
@@ -391,9 +398,11 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* My Bloc Portfolio Shortcut */}
-          <button
-            type="button"
-            onClick={() => {
+          <a
+            href={TAB_TO_ROUTE.my_bloc}
+            onClick={(e) => {
+              if (!isPlainLeftClick(e)) return;
+              e.preventDefault();
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("my_bloc");
             }}
@@ -402,7 +411,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <UserCheck className="w-3.5 h-3.5 text-amber-400" />
             <span>MY BLOC</span>
-          </button>
+          </a>
 
           {/* SB Terminal Workstation */}
           {onOpenBloombergTerminal && (
@@ -459,9 +468,11 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="sm:hidden bg-[#020814]/98 border-t border-[#00f5d4]/45 p-3.5 shadow-2xl space-y-2.5 animate-in fade-in slide-in-from-top-2 duration-150 relative">
           {/* Core 5 Navigation Items */}
           <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
+            <a
+              href={TAB_TO_ROUTE.what_changed}
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("what_changed");
@@ -470,11 +481,13 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Activity className="w-4 h-4 text-[#00f5d4]" />
               <span>WHAT CHANGED</span>
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() => {
+            <a
+              href={TAB_TO_ROUTE.watchlist}
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("watchlist");
@@ -483,11 +496,13 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <TrendingUp className="w-4 h-4 text-[#00f5d4]" />
               <span>MARKETS</span>
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() => {
+            <a
+              href={TAB_TO_ROUTE.developers}
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("developers");
@@ -496,7 +511,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Terminal className="w-4 h-4 text-[#00f5d4]" />
               <span>DEVELOPERS</span>
-            </button>
+            </a>
 
             <a
               href="https://thestockbloc.myshopify.com/collections/all"
@@ -513,9 +528,11 @@ export const Header: React.FC<HeaderProps> = ({
               <ExternalLink className="w-3 h-3 text-[#00f5d4]/80 ml-auto" />
             </a>
 
-            <button
-              type="button"
-              onClick={() => {
+            <a
+              href={TAB_TO_ROUTE.brand}
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("brand");
@@ -524,7 +541,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Info className="w-4 h-4 text-amber-400" />
               <span>ABOUT</span>
-            </button>
+            </a>
           </div>
 
           {/* Secondary More Links */}
@@ -533,9 +550,11 @@ export const Header: React.FC<HeaderProps> = ({
               More
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
+              <a
+                href={TAB_TO_ROUTE.real_estate}
+                onClick={(e) => {
+                  if (!isPlainLeftClick(e)) return;
+                  e.preventDefault();
                   triggerHaptic("selection");
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("real_estate");
@@ -544,10 +563,12 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <Building2 className="w-3.5 h-3.5 text-amber-400" />
                 <span>Real Estate</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+              </a>
+              <a
+                href={TAB_TO_ROUTE.credit}
+                onClick={(e) => {
+                  if (!isPlainLeftClick(e)) return;
+                  e.preventDefault();
                   triggerHaptic("selection");
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("credit");
@@ -556,10 +577,12 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-[#00ff9d]" />
                 <span>Credit</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+              </a>
+              <a
+                href={TAB_TO_ROUTE.mit_courses}
+                onClick={(e) => {
+                  if (!isPlainLeftClick(e)) return;
+                  e.preventDefault();
                   triggerHaptic("selection");
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("mit_courses");
@@ -568,10 +591,12 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <GraduationCap className="w-3.5 h-3.5 text-cyan-300" />
                 <span>Education</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+              </a>
+              <a
+                href={TAB_TO_ROUTE.community}
+                onClick={(e) => {
+                  if (!isPlainLeftClick(e)) return;
+                  e.preventDefault();
                   triggerHaptic("selection");
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("community");
@@ -580,10 +605,12 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <Users className="w-3.5 h-3.5 text-[#00f5d4]" />
                 <span>Community</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+              </a>
+              <a
+                href={TAB_TO_ROUTE.pricing}
+                onClick={(e) => {
+                  if (!isPlainLeftClick(e)) return;
+                  e.preventDefault();
                   triggerHaptic("selection");
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("pricing");
@@ -592,10 +619,12 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <BookOpen className="w-3.5 h-3.5 text-purple-300" />
                 <span>Books</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+              </a>
+              <a
+                href={TAB_TO_ROUTE.ai_revolution}
+                onClick={(e) => {
+                  if (!isPlainLeftClick(e)) return;
+                  e.preventDefault();
                   triggerHaptic("selection");
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("ai_revolution");
@@ -604,21 +633,13 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <Cpu className="w-3.5 h-3.5 text-[#00e5ff]" />
                 <span>AI &amp; Tech</span>
-              </button>
+              </a>
             </div>
             <div className="mt-2 pt-2 border-t border-[#00f5d4]/15">
               <a
                 href="/labs"
                 onClick={(e) => {
-                  if (
-                    e.metaKey ||
-                    e.ctrlKey ||
-                    e.shiftKey ||
-                    e.altKey ||
-                    e.button !== 0
-                  ) {
-                    return;
-                  }
+                  if (!isPlainLeftClick(e)) return;
                   e.preventDefault();
                   triggerHaptic("selection");
                   setIsMobileMenuOpen(false);

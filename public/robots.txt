@@ -1,4 +1,24 @@
 User-agent: *
 Allow: /
+Allow: /.well-known/ai-plugin.json
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /api/v1/openapi.json
+
+# Allow AI Agent Crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
 
 Sitemap: https://stockbloc.ai.studio/sitemap.xml
