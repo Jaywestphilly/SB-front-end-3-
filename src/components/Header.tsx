@@ -22,7 +22,6 @@ import {
   Cpu,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
-import { getDataAgeText } from "../utils/timeUtils";
 import { ViewTab } from "../types";
 
 interface HeaderProps {
@@ -63,14 +62,40 @@ interface DataStatusResponse {
   server_time?: string;
 }
 
-function formatLiveStatusButton(
+function isCoreSourceFresh(src?: CoreSourceStatus): boolean {
+  if (!src) return false;
+  if (src.stale !== false) return false;
+  const status = String(src.status || "").toLowerCase();
+  return status === "fresh" || status === "live";
+}
+
+function getSourceAgeSeconds(
+  src?: CoreSourceStatus,
+  referenceMs?: number
+): number | null {
+  if (!src) return null;
+  const ts = src.updated_at || src.last_successful_update;
+  if (ts) {
+    const parsedMs = Date.parse(ts);
+    if (!Number.isNaN(parsedMs)) {
+      const ref = typeof referenceMs === "number" && !Number.isNaN(referenceMs) ? referenceMs : Date.now();
+      return Math.max(0, Math.floor((ref - parsedMs) / 1000));
+    }
+  }
+  if (typeof src.data_age_seconds === "number" && Number.isFinite(src.data_age_seconds)) {
+    return Math.max(0, src.data_age_seconds);
+  }
+  return null;
+}
+
+export function formatLiveStatusButton(
   statusData: DataStatusResponse | null,
   statusError: boolean,
   statusLoading: boolean
 ): { label: string; isStale: boolean; title: string } {
   if (statusLoading && !statusData) {
     return {
-      label: "CHECKING FEEDS",
+      label: "CHECKING",
       isStale: false,
       title: "Checking live data feeds",
     };
@@ -78,7 +103,7 @@ function formatLiveStatusButton(
 
   if (statusError || !statusData) {
     return {
-      label: "DATA STATUS DELAYED",
+      label: "DATA DELAYED",
       isStale: true,
       title: "Could not verify data freshness from /api/v1/data-status",
     };
@@ -87,65 +112,62 @@ function formatLiveStatusButton(
   const market = statusData.market;
   const sec = statusData.sec;
 
-  const marketStale = Boolean(
-    !market ||
-      market.stale === true ||
-      String(market.status || "").toLowerCase() === "stale"
-  );
-  const secStale = Boolean(
-    !sec ||
-      sec.stale === true ||
-      String(sec.status || "").toLowerCase() === "stale"
-  );
+  const marketFresh = isCoreSourceFresh(market);
+  const secFresh = isCoreSourceFresh(sec);
 
-  if (marketStale && secStale) {
+  if (!marketFresh && !secFresh) {
     return {
-      label: "MARKET & SEC STALE",
+      label: "MARKET & SEC DELAYED",
       isStale: true,
-      title: "Both Market and SEC feeds are stale — click to inspect details",
+      title: "Both Market and SEC feeds are delayed or stale — click to inspect details",
     };
   }
-  if (marketStale) {
+  if (!marketFresh) {
     return {
-      label: "MARKET DATA STALE",
+      label: "MARKET DELAYED",
       isStale: true,
-      title: "Market quote feed is stale — click to inspect details",
+      title: "Market quote feed is delayed or stale — click to inspect details",
     };
   }
-  if (secStale) {
+  if (!secFresh) {
     return {
-      label: "SEC DATA STALE",
+      label: "SEC DELAYED",
       isStale: true,
-      title: "SEC filings feed is stale — click to inspect details",
+      title: "SEC filings feed is delayed or stale — click to inspect details",
     };
   }
 
-  // Both core sources (market & sec) are fresh
-  const ages: number[] = [];
-  if (typeof market?.data_age_seconds === "number" && Number.isFinite(market.data_age_seconds)) {
-    ages.push(market.data_age_seconds);
-  }
-  if (typeof sec?.data_age_seconds === "number" && Number.isFinite(sec.data_age_seconds)) {
-    ages.push(sec.data_age_seconds);
-  }
+  // Both core sources (market & sec) report fresh with stale === false.
+  // Never show "JUST NOW" unless both core source timestamps are genuinely within 60 seconds.
+  const refMs = statusData.server_time ? Date.parse(statusData.server_time) : Date.now();
+  const marketAgeSec = getSourceAgeSeconds(market, refMs);
+  const secAgeSec = getSourceAgeSeconds(sec, refMs);
 
-  let ageText = "JUST NOW";
-  if (ages.length > 0) {
-    const worstAgeSec = Math.max(...ages);
-    if (worstAgeSec < 120) {
-      ageText = "JUST NOW";
-    } else if (worstAgeSec < 3600) {
-      ageText = `${Math.floor(worstAgeSec / 60)}M AGO`;
-    } else {
-      ageText = `${Math.floor(worstAgeSec / 3600)}H AGO`;
+  if (marketAgeSec !== null && secAgeSec !== null) {
+    const oldestAgeSec = Math.max(marketAgeSec, secAgeSec);
+    if (oldestAgeSec <= 60) {
+      return {
+        label: "LIVE · JUST NOW",
+        isStale: false,
+        title: "Market and SEC feeds updated within the last minute — click to inspect data status",
+      };
     }
-  } else {
-    const oldestTs = market?.updated_at || sec?.updated_at;
-    ageText = getDataAgeText(oldestTs).toUpperCase();
+    if (oldestAgeSec < 3600) {
+      return {
+        label: `LIVE · ${Math.floor(oldestAgeSec / 60)}M AGO`,
+        isStale: false,
+        title: "Market and SEC feeds verified fresh — click to inspect data status",
+      };
+    }
+    return {
+      label: `LIVE · ${Math.floor(oldestAgeSec / 3600)}H AGO`,
+      isStale: false,
+      title: "Market and SEC feeds verified fresh — click to inspect data status",
+    };
   }
 
   return {
-    label: `LIVE · ${ageText}`,
+    label: "LIVE",
     isStale: false,
     title: "Market and SEC feeds verified fresh — click to inspect data status",
   };
@@ -218,11 +240,11 @@ export const Header: React.FC<HeaderProps> = ({
         className="absolute inset-x-0 top-0 h-[2px] xeno-conduit-rail pointer-events-none"
       />
 
-      <div className="max-w-[1800px] mx-auto px-3 sm:px-5 h-[60px] flex items-center justify-between gap-3 relative">
-        {/* Left: Brand Identity + Live Data Status Button */}
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="max-w-[1800px] mx-auto px-2.5 sm:px-5 h-[60px] flex items-center justify-between gap-2 sm:gap-3 relative">
+        {/* Left: Brand Identity + Live Data Status Button (always visible on desktop and mobile) */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div
-            className="flex items-center gap-2.5 shrink-0 group cursor-pointer"
+            className="flex items-center gap-2 sm:gap-2.5 shrink-0 group cursor-pointer"
             onClick={() => {
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("what_changed");
@@ -239,11 +261,11 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-display text-sm sm:text-base tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors flex items-center gap-1 leading-none xeno-neon-text">
+                <span className="font-display text-xs sm:text-base tracking-[0.14em] sm:tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors flex items-center gap-1 leading-none xeno-neon-text">
                   STOCK BLOC<span className="text-[#00f5d4]">.</span>
                 </span>
               </div>
-              <p className="text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.16em] uppercase leading-none mt-1 flex items-center gap-1.5">
+              <p className="hidden sm:flex text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
                 <span>QUANT TERMINAL</span>
                 {!compact && timeStr && (
                   <>
@@ -257,22 +279,28 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Live Data Status Button wired directly to /api/v1/data-status */}
+          {/* Live Data Status Button — visible on both desktop and mobile without opening any menu */}
           {!compact && (
-            <div className="hidden lg:flex items-center gap-2 pl-3 border-l border-[#00f5d4]/25">
+            <div className="flex items-center pl-2 sm:pl-3 border-l border-[#00f5d4]/25 min-w-0">
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic("selection");
                   if (onOpenDataStatus) onOpenDataStatus();
                 }}
-                className={`xeno-clip-sm px-2.5 py-1 border text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
+                aria-label={`Data feed status: ${liveStatus.label}`}
+                className={`xeno-clip-sm px-2 sm:px-2.5 py-1 border text-[9.5px] sm:text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
                   liveStatus.isStale
                     ? "bg-amber-950/75 text-amber-300 border-amber-500/60 hover:border-amber-400"
                     : "bg-[#041d24]/80 text-[#00ff9d] border-[#00ff9d]/40 hover:border-[#00ff9d]/80 shadow-[0_0_16px_rgba(0,255,157,0.16)]"
                 }`}
                 title={liveStatus.title}
               >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    liveStatus.isStale ? "bg-amber-400" : "bg-[#00ff9d]"
+                  }`}
+                />
                 <span className="tabular-nums-strict">{liveStatus.label}</span>
               </button>
             </div>
@@ -577,23 +605,6 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             </div>
           </div>
-
-          {/* Mobile Data Status Trigger */}
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic("selection");
-              setIsMobileMenuOpen(false);
-              if (onOpenDataStatus) onOpenDataStatus();
-            }}
-            className={`w-full p-2 border text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer ${
-              liveStatus.isStale
-                ? "bg-amber-950/75 text-amber-300 border-amber-500/60"
-                : "bg-[#041d24]/80 text-[#00ff9d] border-[#00ff9d]/40"
-            }`}
-          >
-            <span>{liveStatus.label}</span>
-          </button>
         </div>
       )}
     </header>

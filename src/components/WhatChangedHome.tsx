@@ -3,6 +3,7 @@ import { Search, RefreshCw, AlertCircle, ChevronRight } from "lucide-react";
 import { StockTicker } from "../types";
 import { fetchWithPaywallHandling } from "../utils/apiClient";
 import { triggerHaptic } from "../utils/haptics";
+import { formatCheckedTimeEt } from "../utils/timeUtils";
 
 interface DailyTriggerItem {
   ticker: string;
@@ -39,7 +40,8 @@ interface WhatChangedHomeProps {
   onSelectTickerSymbol: (symbol: string) => void;
 }
 
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const DEFAULT_WINDOW_HOURS = 24;
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const SB_BASELINE_STORAGE_KEY = "stockbloc_sb_score_baseline_v1";
 
 const SEC_8K_ITEM_LABELS: Record<string, string> = {
@@ -196,7 +198,7 @@ function detectObservedSbScoreMoves(stocks: StockTicker[]): WhatChangedRow[] {
       if (
         parsed &&
         typeof parsed.savedAtMs === "number" &&
-        nowMs - parsed.savedAtMs <= SEVEN_DAYS_MS &&
+        nowMs - parsed.savedAtMs <= ONE_DAY_MS &&
         parsed.scores &&
         typeof parsed.scores === "object"
       ) {
@@ -253,6 +255,8 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
 
   const [triggerRows, setTriggerRows] = useState<WhatChangedRow[]>([]);
   const [filing13fRows, setFiling13fRows] = useState<WhatChangedRow[]>([]);
+  const [windowHours, setWindowHours] = useState<number>(DEFAULT_WINDOW_HOURS);
+  const [feedAsOf, setFeedAsOf] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -294,6 +298,17 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
       }
 
       const nowMs = Date.now();
+      const effectiveWindowHours =
+        typeof payload?.windowHours === "number" &&
+        Number.isFinite(payload.windowHours) &&
+        payload.windowHours > 0
+          ? Math.round(payload.windowHours)
+          : DEFAULT_WINDOW_HOURS;
+      const windowMs = effectiveWindowHours * 60 * 60 * 1000;
+
+      setWindowHours(effectiveWindowHours);
+      setFeedAsOf(typeof payload?.asOf === "string" && payload.asOf ? payload.asOf : null);
+
       const rawTriggers = Array.isArray(payload?.triggers) ? payload.triggers : [];
       const mappedTriggers: WhatChangedRow[] = rawTriggers
         .filter((item) => item && item.ticker)
@@ -306,12 +321,11 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
             timestampMs: ts,
             deltaBadge: extractRealDeltaBadge(item),
           };
-        })
-        .filter((row) => nowMs - row.timestampMs <= SEVEN_DAYS_MS + 24 * 60 * 60 * 1000);
+        });
 
       setTriggerRows(mappedTriggers);
 
-      // Also check existing 13F filings endpoint the app already fetches, keeping ONLY filings within the last 7 days
+      // Also check existing 13F filings endpoint, keeping ONLY filings within the same windowHours window
       try {
         const filingsRes = await fetchWithPaywallHandling<any>("/api/13f/filings");
         if (filingsRes.ok && filingsRes.data && Array.isArray(filingsRes.data.funds)) {
@@ -321,7 +335,7 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
           for (const fund of filingsRes.data.funds) {
             const filedOn = String(fund.filingDate || fund.filing_date || "").trim();
             const ts = parseDateMs(filedOn);
-            if (!ts || nowMs - ts > SEVEN_DAYS_MS) continue;
+            if (!ts || nowMs - ts > windowMs) continue;
 
             const fundName = String(fund.fundName || fund.fund_name || "Institutional Fund").trim();
             const holdings = Array.isArray(fund.topHoldings) ? fund.topHoldings : [];
@@ -637,11 +651,16 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
             </button>
           </div>
         ) : feedRows.length === 0 ? (
-          /* Clean Empty Card */
-          <div className="border border-[#00f5d4]/20 bg-[#04141d]/70 p-8 text-center">
+          /* Clean Empty Card matching the real daily-triggers windowHours and asOf timestamp */
+          <div className="border border-[#00f5d4]/20 bg-[#04141d]/70 p-8 text-center space-y-2">
             <p className="text-sm sm:text-base font-sans text-slate-200">
-              No material filings in the last 7 days.
+              No material filings in the last {windowHours} hours.
             </p>
+            {formatCheckedTimeEt(feedAsOf) && (
+              <p className="text-xs font-mono text-slate-400">
+                {formatCheckedTimeEt(feedAsOf)}
+              </p>
+            )}
           </div>
         ) : (
           /* Chronological Feed Rows — At Most 3 Elements Per Row: Ticker, 1-Line Plain-English Description, Optional Real Delta Badge */

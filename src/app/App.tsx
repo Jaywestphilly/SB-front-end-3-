@@ -1052,7 +1052,7 @@ export function App() {
             else if (num >= 1e6) mktCapStr = `${(num / 1e6).toFixed(1)}M`;
           }
 
-          const lastUpdatedIso = backendStock.last_updated || json.updated_at || new Date().toISOString();
+          const lastUpdatedIso = backendStock.last_updated || json.updated_at || undefined;
           const mergedTags = Array.from(
             new Set([
               ...(initMeta?.tags || []),

@@ -21,6 +21,7 @@ import {
 import { triggerHaptic } from "../../utils/haptics";
 import { runFullTradeScreener } from "../../utils/tradeScreenerEngine";
 import { computeDeterministicSignal } from "../../utils/signalCalculator";
+import { getQuoteSessionInfo } from "../../utils/timeUtils";
 
 interface GlanceableStatsGridProps {
   stock: StockTicker;
@@ -28,6 +29,10 @@ interface GlanceableStatsGridProps {
 
 export const GlanceableStatsGrid: React.FC<GlanceableStatsGridProps> = ({ stock }) => {
   const [activeTab, setActiveTab] = useState<"all" | "stats" | "technical">("all");
+  const quoteSession = useMemo(
+    () => getQuoteSessionInfo(stock.lastUpdatedIso, { symbol: stock.symbol }),
+    [stock.lastUpdatedIso, stock.symbol]
+  );
 
   const screener = useMemo(() => {
     try {
@@ -220,10 +225,10 @@ export const GlanceableStatsGrid: React.FC<GlanceableStatsGridProps> = ({ stock 
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Today's Range Slider */}
+            {/* Session Range Slider */}
             <div className="p-3.5 rounded-xl bg-black/60 border border-white/10 space-y-2">
               <div className="flex items-center justify-between text-[11px] font-mono">
-                <span className="text-neutral-400">Today's Range</span>
+                <span className="text-neutral-400">{quoteSession.statsPrefix} Range</span>
                 <span className="text-cyan-300 font-bold">
                   {dayPositionPct.toFixed(0)}% of Range
                 </span>
@@ -323,7 +328,7 @@ export const GlanceableStatsGrid: React.FC<GlanceableStatsGridProps> = ({ stock 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs font-mono">
             {/* Open */}
             <div className="p-3 rounded-xl bg-black/60 border border-white/10 flex flex-col justify-between">
-              <span className="text-[10px] text-neutral-400 font-sans uppercase">Today's Open</span>
+              <span className="text-[10px] text-neutral-400 font-sans uppercase">{quoteSession.statsPrefix} Open</span>
               <span className="text-sm font-black text-white mt-1">${dayOpen.toFixed(2)}</span>
             </div>
 

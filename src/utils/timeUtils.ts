@@ -65,6 +65,212 @@ export function formatQuoteDelayedLabel(lastUpdatedIso?: string | null): string 
   if (!lastUpdatedIso) return "Quote delayed";
   const parsed = new Date(lastUpdatedIso);
   if (Number.isNaN(parsed.getTime())) return "Quote delayed";
-  return `Quote delayed · Last known ${formatUtcTimestamp(parsed)}`;
+  return `Quote delayed · Last known ${formatEtDateTime(parsed)}`;
 }
+
+/**
+ * Format an ISO timestamp as plain Eastern Time clock, e.g. "Checked 9:04 AM ET."
+ */
+export function formatCheckedTimeEt(dateInput?: string | number | Date | null): string | null {
+  if (!dateInput) return null;
+  const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return null;
+  const timeStr = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(d);
+  return `Checked ${timeStr} ET.`;
+}
+
+/**
+ * Format a Date in America/New_York as e.g. "Fri, Dec 11, 4:00 PM ET"
+ */
+export function formatEtDateTime(dateInput?: string | number | Date | null): string | null {
+  if (!dateInput) return null;
+  const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return null;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).formatToParts(d);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value || "";
+  const weekday = get("weekday");
+  const month = get("month");
+  const day = get("day");
+  const hour = get("hour");
+  const minute = get("minute");
+  const dayPeriod = get("dayPeriod");
+  return `${weekday}, ${month} ${day}, ${hour}:${minute} ${dayPeriod} ET`;
+}
+
+interface EtDateParts {
+  year: number;
+  month: number;
+  day: number;
+  weekday: string;
+  hour: number;
+  minute: number;
+}
+
+function getEtParts(date: Date): EtDateParts {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    weekday: "short",
+    hour: "numeric",
+    minute: "numeric",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value || "";
+  return {
+    year: Number(get("year")),
+    month: Number(get("month")),
+    day: Number(get("day")),
+    weekday: get("weekday"),
+    hour: Number(get("hour")) % 24,
+    minute: Number(get("minute")),
+  };
+}
+
+const PRIOR_TRADING_DAY_BY_WEEKDAY: Record<string, string> = {
+  Sun: "Fri",
+  Sat: "Fri",
+  Mon: "Fri",
+  Tue: "Mon",
+  Wed: "Tue",
+  Thu: "Wed",
+  Fri: "Thu",
+};
+
+const CRYPTO_24_7_SYMBOLS = new Set([
+  "BTC",
+  "BTC-USD",
+  "ETH",
+  "ETH-USD",
+  "SOL",
+  "SOL-USD",
+  "DOGE",
+  "DOGE-USD",
+]);
+
+export interface QuoteSessionInfo {
+  /** True only when the quote represents today's trading session in America/New_York */
+  isTodayEt: boolean;
+  /** Prefix placed before price for prior-day quotes, e.g. "Fri close" (null when today) */
+  pricePrefix: string | null;
+  /** Period label for 1D change, e.g. "Today" when today, or "Fri" for a Friday close */
+  changePeriodLabel: string;
+  /** Prefix for session stats, e.g. "Today's" when today, or "Fri" for a Friday close */
+  statsPrefix: string;
+  /** Plain as-of date and time in America/New_York from the quote timestamp */
+  asOfEt: string | null;
+}
+
+/**
+ * Determine whether a quote timestamp is from today's trading session in America/New_York
+ * or from a prior trading day (e.g. Friday close shown over the weekend or Monday pre-open).
+ * Never presents a prior-day close as "Today".
+ */
+export function getQuoteSessionInfo(
+  quoteIso?: string | null,
+  options?: { symbol?: string; now?: Date }
+): QuoteSessionInfo {
+  if (!quoteIso) {
+    return {
+      isTodayEt: false,
+      pricePrefix: "Last close",
+      changePeriodLabel: "Last close",
+      statsPrefix: "Last Session",
+      asOfEt: null,
+    };
+  }
+
+  const quoteDate = new Date(quoteIso);
+  if (Number.isNaN(quoteDate.getTime())) {
+    return {
+      isTodayEt: false,
+      pricePrefix: "Last close",
+      changePeriodLabel: "Last close",
+      statsPrefix: "Last Session",
+      asOfEt: null,
+    };
+  }
+
+  const nowDate = options?.now ?? new Date();
+  const quoteEt = getEtParts(quoteDate);
+  const nowEt = getEtParts(nowDate);
+  const asOfEt = formatEtDateTime(quoteDate);
+  const isSameEtDay =
+    quoteEt.year === nowEt.year &&
+    quoteEt.month === nowEt.month &&
+    quoteEt.day === nowEt.day;
+
+  const sym = String(options?.symbol || "").trim().toUpperCase();
+  const isCrypto247 = CRYPTO_24_7_SYMBOLS.has(sym);
+
+  if (isCrypto247) {
+    if (isSameEtDay) {
+      return {
+        isTodayEt: true,
+        pricePrefix: null,
+        changePeriodLabel: "Today",
+        statsPrefix: "Today's",
+        asOfEt,
+      };
+    }
+    return {
+      isTodayEt: false,
+      pricePrefix: `${quoteEt.weekday} quote`,
+      changePeriodLabel: quoteEt.weekday,
+      statsPrefix: quoteEt.weekday,
+      asOfEt,
+    };
+  }
+
+  // US equities regular session opens at 9:30 AM ET Mon-Fri.
+  const isWeekend = quoteEt.weekday === "Sat" || quoteEt.weekday === "Sun";
+  const isBeforeRegularOpen =
+    quoteEt.hour < 9 || (quoteEt.hour === 9 && quoteEt.minute < 30);
+
+  if (isWeekend || isBeforeRegularOpen) {
+    const priorDay = PRIOR_TRADING_DAY_BY_WEEKDAY[quoteEt.weekday] || "Fri";
+    return {
+      isTodayEt: false,
+      pricePrefix: `${priorDay} close`,
+      changePeriodLabel: priorDay,
+      statsPrefix: priorDay,
+      asOfEt,
+    };
+  }
+
+  if (isSameEtDay) {
+    return {
+      isTodayEt: true,
+      pricePrefix: null,
+      changePeriodLabel: "Today",
+      statsPrefix: "Today's",
+      asOfEt,
+    };
+  }
+
+  // Quote timestamp is from a prior trading weekday
+  const quoteDay = quoteEt.weekday;
+  return {
+    isTodayEt: false,
+    pricePrefix: `${quoteDay} close`,
+    changePeriodLabel: quoteDay,
+    statsPrefix: quoteDay,
+    asOfEt,
+  };
+}
+
 

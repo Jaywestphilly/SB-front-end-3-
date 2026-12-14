@@ -33,12 +33,16 @@ describe("WhatChangedHome", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders the exact headline and shows a clean empty card when there are no recent filings", async () => {
+  it("renders the exact headline and shows the 24-hour empty card with plain ET checked time", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
       if (url.includes("/api/v1/signals/daily-triggers")) {
         return new Response(
-          JSON.stringify({ asOf: new Date().toISOString(), windowHours: 24, triggers: [] }),
+          JSON.stringify({
+            asOf: "2026-12-14T14:04:00Z",
+            windowHours: 24,
+            triggers: [],
+          }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         );
       }
@@ -61,8 +65,10 @@ describe("WhatChangedHome", () => {
     ).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText(/No material filings in the last 7 days\./i)).toBeInTheDocument();
+      expect(screen.getByText(/No material filings in the last 24 hours\./i)).toBeInTheDocument();
+      expect(screen.getByText(/Checked 9:04 AM ET\./i)).toBeInTheDocument();
     });
+    expect(screen.queryByText(/last 7 days/i)).not.toBeInTheDocument();
 
     expect(fetchSpy).toHaveBeenCalled();
   });

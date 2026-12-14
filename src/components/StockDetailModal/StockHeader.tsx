@@ -10,7 +10,7 @@ import {
 import { StockTicker, TimeFrame, PaperTrade, StockDetailSubProps } from "../../types";
 import { getTickerSentiment } from "../../utils/sentiment";
 import { formatChartTimestamp, calculateCleanYAxisTicks } from "../../utils/chartFormatters";
-import { formatQuoteDelayedLabel } from "../../utils/timeUtils";
+import { formatQuoteDelayedLabel, getQuoteSessionInfo } from "../../utils/timeUtils";
 import { useUserStore } from "../../stores/userStore";
 import {
   X,
@@ -168,6 +168,9 @@ export const StockHeader = (props: StockDetailSubProps) => {
       : 0
     : stock.changePercent;
   const isDiffPositive = diff >= 0;
+  const quoteSession = getQuoteSessionInfo(stock.lastUpdatedIso, {
+    symbol: stock.symbol,
+  });
 
   return (
     <>
@@ -189,7 +192,16 @@ export const StockHeader = (props: StockDetailSubProps) => {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               {/* Pulsing Live-Node Beacon */}
-              <span className="relative flex h-2.5 w-2.5 shrink-0" title={isQuotePending ? "Awaiting live market quote" : "Live quote feed active"}>
+              <span
+                className="relative flex h-2.5 w-2.5 shrink-0"
+                title={
+                  isQuotePending
+                    ? "Quote delayed"
+                    : quoteSession.isTodayEt
+                      ? "Live quote feed active"
+                      : `${quoteSession.pricePrefix || "Prior close"}`
+                }
+              >
                 <span
                   className={`xeno-beacon-ring absolute inline-flex h-full w-full rounded-full ${
                     isQuotePending ? "bg-amber-400" : "bg-[#00f5d4]"
@@ -274,14 +286,21 @@ export const StockHeader = (props: StockDetailSubProps) => {
             </>
           ) : (
             <>
-              <div className="text-4xl font-black tracking-tight font-mono tabular-nums-strict text-white drop-shadow-[0_0_16px_rgba(0,245,212,0.2)]">
-                $
-                {currentPrice.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                {!isHovered && quoteSession.pricePrefix && (
+                  <span className="text-sm sm:text-base font-mono font-bold text-amber-300 tracking-tight">
+                    {quoteSession.pricePrefix}
+                  </span>
+                )}
+                <div className="text-4xl font-black tracking-tight font-mono tabular-nums-strict text-white drop-shadow-[0_0_16px_rgba(0,245,212,0.2)]">
+                  $
+                  {currentPrice.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </div>
               </div>
-              <div className="flex items-center gap-2 mt-1">
+              <div className="flex items-center gap-2 mt-1 flex-wrap">
                 <span
                   className={`flex items-center font-bold text-sm font-mono tabular-nums-strict ${isDiffPositive ? "text-[#00ff9d]" : "text-rose-400"}`}
                 >
@@ -290,18 +309,30 @@ export const StockHeader = (props: StockDetailSubProps) => {
                   ) : (
                     <TrendingDown className="w-4 h-4 mr-1" />
                   )}
-                  {isDiffPositive ? "+" : ""}${Math.abs(diff).toFixed(2)} (
+                  {isDiffPositive ? "+" : "-"}${Math.abs(diff).toFixed(2)} (
                   {isDiffPositive ? "+" : ""}
                   {diffPct.toFixed(2)}%)
                 </span>
-                <span className="text-xs text-slate-400 font-mono">
-                  {isHovered ? "" : timeframe === "1D" ? "Today" : `Past ${timeframe}`}
+                <span className="text-xs text-slate-300 font-mono">
+                  {isHovered
+                    ? ""
+                    : timeframe === "1D"
+                      ? quoteSession.changePeriodLabel
+                      : `Past ${timeframe}`}
                 </span>
                 {isHovered && (
                   <span className="text-xs text-[#00f5d4] font-mono bg-[#04141d] px-2.5 py-0.5 border border-[#00f5d4]/40">
                     {hoveredPoint.time}
                   </span>
                 )}
+              </div>
+              <div className="flex items-center gap-1.5 mt-1.5 text-[11px] font-mono text-slate-400">
+                <Clock className="w-3 h-3 text-cyan-400/75 shrink-0" />
+                <span>
+                  {quoteSession.asOfEt
+                    ? `As of ${quoteSession.asOfEt}`
+                    : "Quote time unavailable"}
+                </span>
               </div>
             </>
           )}

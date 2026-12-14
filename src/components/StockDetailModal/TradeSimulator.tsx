@@ -10,6 +10,7 @@ import {
 import { StockTicker, TimeFrame, PaperTrade, StockDetailSubProps } from "../../types";
 import { getTickerSentiment } from "../../utils/sentiment";
 import { formatChartTimestamp, calculateCleanYAxisTicks } from "../../utils/chartFormatters";
+import { getQuoteSessionInfo } from "../../utils/timeUtils";
 import {
   X,
   Share2,
@@ -278,29 +279,36 @@ export const TradeSimulator = (props: StockDetailSubProps) => {
                               </span>
                             </div>
 
-                            {/* Today's Return */}
-                            <div className="p-3 rounded-xl bg-neutral-950 border border-white/10 space-y-1">
-                              <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">
-                                Today's P/L
-                              </span>
-                              <span
-                                className={`text-sm sm:text-base font-black font-mono block ${
-                                  dailyPL >= 0
-                                    ? "text-emerald-400"
-                                    : "text-rose-400"
-                                }`}
-                              >
-                                {dailyPL >= 0 ? "+" : ""}$
-                                {dailyPL.toLocaleString(undefined, {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                                })}
-                              </span>
-                              <span className="text-[9px] text-neutral-500 font-mono block truncate">
-                                {stock.changePercent >= 0 ? "+" : ""}
-                                {stock.changePercent.toFixed(2)}% 1D
-                              </span>
-                            </div>
+                            {/* Session Return */}
+                            {(() => {
+                              const quoteSession = getQuoteSessionInfo(stock.lastUpdatedIso, {
+                                symbol: stock.symbol,
+                              });
+                              return (
+                                <div className="p-3 rounded-xl bg-neutral-950 border border-white/10 space-y-1">
+                                  <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">
+                                    {quoteSession.statsPrefix} P/L
+                                  </span>
+                                  <span
+                                    className={`text-sm sm:text-base font-black font-mono block ${
+                                      dailyPL >= 0
+                                        ? "text-emerald-400"
+                                        : "text-rose-400"
+                                    }`}
+                                  >
+                                    {dailyPL >= 0 ? "+" : ""}$
+                                    {dailyPL.toLocaleString(undefined, {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2,
+                                    })}
+                                  </span>
+                                  <span className="text-[9px] text-neutral-500 font-mono block truncate">
+                                    {stock.changePercent >= 0 ? "+" : ""}
+                                    {stock.changePercent.toFixed(2)}% {quoteSession.changePeriodLabel}
+                                  </span>
+                                </div>
+                              );
+                            })()}
                           </div>
 
                           {/* Position Inputs Form */}

@@ -104,10 +104,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       "agent_exchange",
       "compare",
     ].includes(activeTab);
-  const isAboutActive = !isTerminalOpen && activeTab === "brand";
   const isMoreActive =
     !isTerminalOpen &&
     [
+      "brand",
       "real_estate",
       "credit",
       "mit_courses",
@@ -125,7 +125,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       "my_bloc",
     ].includes(activeTab);
 
-  const dockItems = [
+  const dockItems: Array<{
+    id: string;
+    label: string;
+    icon: React.ElementType;
+    isActive: boolean;
+    href?: string;
+    onClick?: () => void;
+  }> = [
     {
       id: "what_changed",
       label: "CHANGED",
@@ -141,18 +148,18 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       onClick: () => handleOpenSheet("markets"),
     },
     {
+      id: "shop",
+      label: "SHOP",
+      icon: ShoppingBag,
+      isActive: false,
+      href: "https://thestockbloc.myshopify.com/collections/all",
+    },
+    {
       id: "developers",
       label: "DEVS",
       icon: Terminal,
       isActive: isDevelopersActive || activeSheet === "developers",
       onClick: () => handleOpenSheet("developers"),
-    },
-    {
-      id: "about",
-      label: "ABOUT",
-      icon: Info,
-      isActive: isAboutActive,
-      onClick: () => handleNavigate("brand"),
     },
     {
       id: "more",
@@ -231,14 +238,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     more: {
       id: "more",
       title: "MORE",
-      subtitle: "Additional Stock Bloc modules & store",
+      subtitle: "About Stock Bloc & additional modules",
       accent: "cyan",
       items: [
         {
-          href: "https://thestockbloc.myshopify.com/collections/all",
-          icon: ShoppingBag,
-          title: "Shop (Merch Store)",
-          desc: "Official Stock Bloc apparel on Shopify.",
+          tab: "brand",
+          icon: Info,
+          title: "About",
+          desc: "The Stock Bloc Manifesto, pillars, and brand overview.",
         },
         {
           tab: "real_estate",
@@ -314,6 +321,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           <div className="xeno-dock-console border border-[#00f5d4]/35 px-2 py-1.5 grid grid-cols-5 gap-1 relative overflow-hidden">
             {dockItems.map((item) => {
               const Icon = item.icon;
+              if (item.href) {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => triggerHaptic("selection")}
+                    className="xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border border-transparent text-slate-300 hover:text-white hover:bg-[#00f5d4]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                    title="Stock Bloc Merch Store"
+                  >
+                    <Icon className="w-4 h-4 shrink-0 text-[#00f5d4]" />
+                    <span className="font-tech text-[8.5px] font-bold uppercase tracking-wider whitespace-nowrap leading-none">
+                      {item.label}
+                    </span>
+                  </a>
+                );
+              }
               return (
                 <button
                   key={item.id}
