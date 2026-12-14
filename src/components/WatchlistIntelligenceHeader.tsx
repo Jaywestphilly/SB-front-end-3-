@@ -4,8 +4,6 @@ import {
   AlertTriangle,
   XCircle,
   Clock,
-  CandlestickChart,
-  LineChart,
   Target,
   HelpCircle,
   Activity,
@@ -20,7 +18,6 @@ import {
 } from "lucide-react";
 import { getMarketOpenStatus, getStockDataFreshness } from "../utils/signalCalculator";
 import { triggerHaptic } from "../utils/haptics";
-import { useMarketStore } from "../stores/marketStore";
 import { SBScoreGuideModal } from "./SBScoreGuideModal";
 import { ViewTab } from "../types";
 
@@ -47,7 +44,6 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
 }) => {
   const marketOpen = getMarketOpenStatus();
   const freshness = getStockDataFreshness(marketDataUpdatedAt);
-  const { watchlistChartStyle, setWatchlistChartStyle } = useMarketStore();
   const [isSBGuideOpen, setIsSBGuideOpen] = useState(false);
   const [showScoreLegend, setShowScoreLegend] = useState(false);
 
@@ -193,41 +189,6 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
               <span>Trade</span>
               <ExternalLink className="w-2.5 h-2.5 text-cyan-400" />
             </a>
-
-            {/* Chart Style Mode Toggle (Line vs Heikin-Ashi Candlesticks) */}
-            <div className="flex items-center p-0.5 bg-[#020813]/90 border border-cyan-500/35 rounded-lg">
-              <button
-                onClick={() => {
-                  triggerHaptic("selection");
-                  setWatchlistChartStyle("line");
-                }}
-                className={`px-2.5 py-1 rounded-md text-[10px] font-alien-hud uppercase flex items-center gap-1 transition-all cursor-pointer ${
-                  watchlistChartStyle === "line"
-                    ? "bg-cyan-400 text-slate-950 font-black shadow-[0_0_12px_rgba(34,211,238,0.4)]"
-                    : "text-slate-400 hover:text-cyan-200"
-                }`}
-                title="Smooth 24H Line Price Trend"
-              >
-                <LineChart className="w-3 h-3" />
-                <span>Line</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  triggerHaptic("selection");
-                  setWatchlistChartStyle("candlestick");
-                }}
-                className={`px-2.5 py-1 rounded-md text-[10px] font-alien-hud uppercase flex items-center gap-1 transition-all cursor-pointer ${
-                  watchlistChartStyle === "candlestick"
-                    ? "bg-cyan-400 text-slate-950 font-black shadow-[0_0_12px_rgba(34,211,238,0.4)]"
-                    : "text-slate-400 hover:text-cyan-200"
-                }`}
-                title="Heikin-Ashi (平均足) Japanese Candlestick Bars"
-              >
-                <CandlestickChart className="w-3 h-3" />
-                <span>Candles</span>
-              </button>
-            </div>
 
             {/* Manual Live Sync Button */}
             <button

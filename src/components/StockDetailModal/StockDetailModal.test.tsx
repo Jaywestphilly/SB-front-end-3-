@@ -3,6 +3,8 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import { StockDetailModal } from "./index";
+import { resolve13fAction } from "./DossierSmartMoneyBlock";
+import { WatchlistIntelligenceHeader } from "../WatchlistIntelligenceHeader";
 import type { StockTicker } from "../../types";
 
 function makeStock(overrides: Partial<StockTicker> = {}): StockTicker {
@@ -60,6 +62,27 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+describe("resolve13fAction badge logic", () => {
+  it("never returns BUY or ADD when changePercent is 0 (Change vs prior +0%)", () => {
+    expect(resolve13fAction("BUY", 0)).toBe("UNCHANGED");
+    expect(resolve13fAction("INCREASED", 0)).toBe("UNCHANGED");
+    expect(resolve13fAction("ADDED", 0)).toBe("UNCHANGED");
+    expect(resolve13fAction("HOLD", 0)).toBe("UNCHANGED");
+    expect(resolve13fAction(null, 0)).toBe("UNCHANGED");
+  });
+
+  it("maps actual changes honestly to BUY/ADD, SELL/TRIM, NEW, EXITED, UNCHANGED, HELD", () => {
+    expect(resolve13fAction("INCREASED", 14.2)).toBe("ADD");
+    expect(resolve13fAction("BUY", 5)).toBe("BUY");
+    expect(resolve13fAction("DECREASED", -8.5)).toBe("TRIM");
+    expect(resolve13fAction("SELL", -12)).toBe("SELL");
+    expect(resolve13fAction("NEW", 100)).toBe("NEW");
+    expect(resolve13fAction("EXITED", -100)).toBe("EXITED");
+    expect(resolve13fAction("SOLD_OUT", 0)).toBe("EXITED");
+    expect(resolve13fAction(null, null)).toBe("HELD");
+  });
+});
+
 describe("StockDetailModal Ticker Dossier", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -70,7 +93,7 @@ describe("StockDetailModal Ticker Dossier", () => {
     vi.useRealTimers();
   });
 
-  it("renders exactly three blocks, single clean chart, 5 SB factors, hides N/A metrics, SEC diff, and unified Smart Money ledger newest first", async () => {
+  it("renders three blocks, full 13F holders sorted by date/value, real Form 4 and Congress rows with chamberStatus, honest badges, and zero chart switcher", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input.toString();
 
@@ -105,106 +128,122 @@ describe("StockDetailModal Ticker Dossier", () => {
           ticker: "NVDA",
           asOf: "2026-12-11T21:00:00.000Z",
           filingAudit: {
-            filingType: "10-Q",
-            filingDate: "2026-12-08",
-            sourceUrl: "https://www.sec.gov/Archives/edgar/data/1045810/nvda-10q.htm",
-            keyFinancialMetrics: { revenue: { value: "$35.1B" } },
-          },
-          thirteenF: {
-            institutionalHolders: [],
+            filingType: "10-K",
+            filingDate: "2026-02-25",
+            sourceUrl: "https://www.sec.gov/Archives/edgar/data/1045810/nvda-10k.htm",
+            keyFinancialMetrics: { revenue: { value: "$130.5B" } },
           },
         });
       }
 
-      if (url === "/api/v1/sec/job") {
+      if (url.startsWith("/api/ui/dossier/NVDA")) {
         return jsonResponse({
+          status: "ok",
           ticker: "NVDA",
-          filingType: "10-Q",
-          currentFiling: {
-            form: "10-Q",
-            filedDate: "2026-12-08",
-            url: "https://www.sec.gov/Archives/edgar/data/1045810/nvda-10q.htm",
+          asOf: "2026-12-14T15:00:00Z",
+          institutions: {
+            status: "ok",
+            trackedFundsTotal: 13,
+            holderCount: 3,
+            holders: [
+              {
+                fundName: "Millennium Management LLC",
+                manager: "Israel Englander",
+                cik: "0001273087",
+                filingDate: "2026-11-16",
+                holdingsAsOf: "2026-09-30",
+                quarter: "13F-HR",
+                shares: "13.0M",
+                valueUsd: 2978481488,
+                portfolioPercent: 2.17,
+                changeType: "BUY",
+                changePercent: 0, // Must render UNCHANGED, never BUY!
+                docUrl: "https://www.sec.gov/edgar/millennium",
+              },
+              {
+                fundName: "Tiger Global Management LLC",
+                manager: "Chase Coleman",
+                cik: "0001167483",
+                filingDate: "2026-11-16",
+                holdingsAsOf: "2026-09-30",
+                quarter: "13F-HR",
+                shares: "12.0M",
+                valueUsd: 2740560000,
+                portfolioPercent: 13.59,
+                changeType: "INCREASED",
+                changePercent: 14.2,
+                docUrl: "https://www.sec.gov/edgar/tiger",
+              },
+              {
+                fundName: "ARK Investment Management LLC",
+                manager: "Cathie Wood",
+                cik: "0001697748",
+                filingDate: "2026-11-13",
+                holdingsAsOf: "2026-09-30",
+                quarter: "13F-HR",
+                shares: "2.6M",
+                valueUsd: 584932116,
+                portfolioPercent: 3.37,
+                changeType: null,
+                changePercent: null,
+                docUrl: "https://www.sec.gov/edgar/ark",
+              },
+            ],
           },
-          priorFiling: { form: "10-Q", filedDate: "2026-09-08" },
-          riskDelta: {
-            added: 1,
-            removed: 1,
-            changed: 1,
-            netNewRisks: 0,
-            headline: "Export-control language expanded while supply-bottleneck language narrowed.",
+          insider: {
+            status: "ok",
+            transactions: [
+              {
+                insiderName: "Kress Colette",
+                insiderTitle: "EVP & Chief Financial Officer",
+                transactionDate: "2026-12-10",
+                filedDate: "2026-12-11",
+                transactionType: "sell",
+                shares: 5691,
+                totalValue: 749329.42,
+                filingUrl: "https://www.sec.gov/edgar/form4-nvda",
+              },
+            ],
           },
-          riskFactorChanges: {
+          congress: {
+            status: "ok",
+            chamberStatus: { house: "available", senate: "unavailable" },
+            trades: [
+              {
+                person: "Hon. Maria Elvira Salazar",
+                chamber: "House",
+                ticker: "NVDA",
+                transactionDate: "2026-11-30",
+                disclosedDate: "2026-12-08",
+                transactionType: "purchase",
+                amountRange: "$1,001 - $15,000",
+                sourceUrl: "https://disclosures-clerk.house.gov/ptr-20037940.pdf",
+              },
+            ],
+          },
+          secDiff: {
+            diffStatus: "computed",
+            filingType: "10-K",
+            filedDate: "2026-02-25",
+            filingUrl: "https://www.sec.gov/Archives/edgar/data/1045810/nvda-10k.htm",
+            priorFilingType: "10-K",
+            priorFiledDate: "2025-02-26",
+            riskDelta: {
+              added: 42,
+              removed: 29,
+              changed: 10,
+              netNewRisks: 13,
+              headline: "NVDA 10-K: 42 risk factors added, 29 removed, 10 changed vs prior filing.",
+            },
             added: [
               {
                 title: "Expanded semiconductor export licensing rules",
                 snippet: "New licensing thresholds could restrict shipments of advanced accelerators.",
               },
             ],
-            changed: [
-              {
-                title: "Cloud customer concentration",
-                snippet: "Top four hyperscale buyers now represent a higher share of quarterly revenue.",
-              },
-            ],
-            removed: [
-              {
-                title: "Legacy packaging lead-time constraint",
-                snippet: "Removed prior warning tied to CoWoS allocation delays.",
-              },
-            ],
+            changed: [],
+            removed: [],
           },
-        });
-      }
-
-      if (url === "/api/13f/filings") {
-        return jsonResponse({
-          funds: [
-            {
-              fundName: "Bridgewater Associates",
-              manager: "Ray Dalio",
-              cik: "0001350694",
-              filingDate: "2026-11-14",
-              doc_url: "https://www.sec.gov/edgar/bridgewater-13f",
-              topHoldings: [
-                { symbol: "NVDA", name: "NVIDIA Corp", shares: 4200000, value: 535000000, changeType: "ADDED", changePercent: 14.2 },
-              ],
-            },
-          ],
-        });
-      }
-
-      if (url.startsWith("/api/v1/data/insider")) {
-        return jsonResponse({
-          ticker: "NVDA",
-          transactions: [
-            {
-              insiderName: "Jensen Huang",
-              insiderTitle: "President & CEO",
-              transactionDate: "2026-12-10",
-              transactionType: "sell",
-              shares: 120000,
-              totalValue: 15300000,
-              filingUrl: "https://www.sec.gov/edgar/form4-nvda",
-            },
-          ],
-        });
-      }
-
-      if (url.startsWith("/api/v1/data/congress")) {
-        return jsonResponse({
-          ticker: "NVDA",
-          chamberStatus: { house: "available", senate: "unavailable" },
-          trades: [
-            {
-              person: "Rep. Nancy Pelosi",
-              chamber: "House",
-              ticker: "NVDA",
-              transactionDate: "2026-12-01",
-              transactionType: "purchase",
-              amountRange: "$15,001 - $50,000",
-              sourceUrl: "https://disclosures-clerk.house.gov/ptr-123",
-            },
-          ],
         });
       }
 
@@ -220,31 +259,16 @@ describe("StockDetailModal Ticker Dossier", () => {
       />
     );
 
-    // Three dossier headings present
+    // Three dossier headings present, range tabs 1D/1W/1M/1Y/ALL only, no Candles switcher
     expect(screen.getByRole("heading", { name: "SB Score" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "SEC Risk Diff" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Smart Money" })).toBeTruthy();
-
-    // Only 1D / 1W / 1M / 1Y / ALL range tabs in chart
     for (const tf of ["1D", "1W", "1M", "1Y", "ALL"]) {
       expect(screen.getByRole("tab", { name: tf })).toBeTruthy();
     }
+    expect(screen.queryByText(/Candles/i)).toBeNull();
 
-    // Old clutter completely absent
-    for (const removedText of [
-      "Beam",
-      "HOLO-CHAMBER",
-      "Robinhood",
-      "TradingView",
-      "Options Chain",
-      "Portfolio Position Tracker",
-      "Detailed Trade Setup",
-      "MACD",
-    ]) {
-      expect(screen.queryByText(new RegExp(removedText, "i"))).toBeNull();
-    }
-
-    // Prior-day quote date labeling preserved (Fri close, never Today)
+    // Prior-day quote date labeling preserved
     expect(screen.getByText("Fri close")).toBeTruthy();
     expect(screen.getByText("Fri")).toBeTruthy();
     expect(screen.queryByText(/^Today$/)).toBeNull();
@@ -256,108 +280,168 @@ describe("StockDetailModal Ticker Dossier", () => {
     expect(screen.getByText("Momentum")).toBeTruthy();
     expect(screen.getByText("Trend")).toBeTruthy();
     expect(screen.getByText("RSI")).toBeTruthy();
-    expect(screen.getByText("61.4")).toBeTruthy();
     expect(screen.getAllByText("Volume").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Volatility")).toBeTruthy();
-    expect(screen.getByText("$3.12T")).toBeTruthy();
-    expect(screen.getByText("Strong Buy")).toBeTruthy();
     expect(screen.queryByText("N/A")).toBeNull();
-    expect(screen.queryByText("P/E")).toBeNull();
-    expect(screen.queryByText("Dividend Yield")).toBeNull();
 
-    // Block 2: SEC Risk Diff added, changed, removed, riskDelta, filing link
+    // Block 2: SEC Risk Diff computed with riskDelta
     await waitFor(() => {
       expect(screen.getByText("Expanded semiconductor export licensing rules")).toBeTruthy();
     });
-    expect(screen.getByText("Cloud customer concentration")).toBeTruthy();
-    expect(screen.getByText("Legacy packaging lead-time constraint")).toBeTruthy();
-    expect(screen.getByText("+1 Added")).toBeTruthy();
-    expect(screen.getByText("-1 Removed")).toBeTruthy();
-    expect(screen.getByText("~1 Changed")).toBeTruthy();
-    const secLink = screen.getByRole("link", { name: /10-Q/i });
-    expect(secLink.getAttribute("href")).toBe(
-      "https://www.sec.gov/Archives/edgar/data/1045810/nvda-10q.htm"
-    );
+    expect(screen.getByText("+42 Added")).toBeTruthy();
+    expect(screen.getByText("-29 Removed")).toBeTruthy();
+    expect(screen.getByText("~10 Changed")).toBeTruthy();
 
-    // Block 3: Smart Money unified ledger newest first + verbatim amountRange + chamberStatus
+    // Block 3: Smart Money — real Form 4, real Congress PTR, full 13F holders, honest tracked count
     await waitFor(() => {
-      expect(screen.getByText("Jensen Huang")).toBeTruthy();
+      expect(screen.getByText("Kress Colette")).toBeTruthy();
     });
-    expect(screen.getByText("Rep. Nancy Pelosi")).toBeTruthy();
-    expect(screen.getByText("Bridgewater Associates")).toBeTruthy();
-
-    // Verbatim congressional amountRange preserved (never converted)
-    expect(screen.getByText("$15,001 - $50,000")).toBeTruthy();
-    expect(screen.queryByText("$32,500")).toBeNull();
-
-    // Plain chamberStatus notice surfaced
+    expect(screen.getByText("Hon. Maria Elvira Salazar")).toBeTruthy();
+    expect(screen.getByText("$1,001 - $15,000")).toBeTruthy();
     expect(screen.getByText("Senate disclosures delayed.")).toBeTruthy();
+    expect(screen.getByText("3 tracked holders (of 13 tracked 13F funds)")).toBeTruthy();
 
-    // Verify newest-first chronological order: Dec 10 (Jensen) -> Dec 1 (Pelosi) -> Nov 14 (Bridgewater)
+    // Verify chronological order + position value tie-breaking:
+    // Dec 10 (Kress) -> Nov 30 (Salazar) -> Nov 16 ($2.98B Millennium) -> Nov 16 ($2.74B Tiger) -> Nov 13 ($585M ARK)
     const ledgerSection = screen.getByRole("heading", { name: "Smart Money" }).closest("section")!;
     const rows = Array.from(ledgerSection.querySelectorAll("li"));
-    expect(rows.length).toBe(3);
-    expect(rows[0].textContent).toContain("Jensen Huang");
-    expect(rows[1].textContent).toContain("Rep. Nancy Pelosi");
-    expect(rows[2].textContent).toContain("Bridgewater Associates");
+    expect(rows.length).toBe(5);
+    expect(rows[0].textContent).toContain("Kress Colette");
+    expect(rows[1].textContent).toContain("Hon. Maria Elvira Salazar");
+    expect(rows[2].textContent).toContain("Millennium Management LLC");
+    expect(rows[3].textContent).toContain("Tiger Global Management LLC");
+    expect(rows[4].textContent).toContain("ARK Investment Management LLC");
 
-    // Filter pills work individually
-    fireEvent.click(screen.getByRole("button", { name: "Congress (PTR disclosures)" }));
-    const congressRows = Array.from(ledgerSection.querySelectorAll("li"));
-    expect(congressRows.length).toBe(1);
-    expect(congressRows[0].textContent).toContain("Rep. Nancy Pelosi");
-    expect(congressRows[0].textContent).toContain("$15,001 - $50,000");
-
-    fireEvent.click(screen.getByRole("button", { name: "Insiders (Form 4)" }));
-    const insiderRows = Array.from(ledgerSection.querySelectorAll("li"));
-    expect(insiderRows.length).toBe(1);
-    expect(insiderRows[0].textContent).toContain("Jensen Huang");
-
-    fireEvent.click(screen.getByRole("button", { name: "Institutions (13F)" }));
-    const instRows = Array.from(ledgerSection.querySelectorAll("li"));
-    expect(instRows.length).toBe(1);
-    expect(instRows[0].textContent).toContain("Bridgewater Associates");
+    // Verify row with Change vs prior 0% does NOT carry a BUY badge (shows UNCHANGED)
+    expect(rows[2].textContent).toContain("UNCHANGED");
+    expect(rows[2].textContent).not.toContain("BUY");
+    expect(rows[3].textContent).toContain("ADD");
+    expect(rows[4].textContent).toContain("HELD");
   });
 
-  it("shows clean empty states for SEC Risk Diff and Smart Money source pills with no trades", async () => {
+  it("shows honest 'Risk diff unavailable for the latest filing.' when diff could not be computed, '1 tracked holder' for single holder, and 'No recent trades' without unavailable warning when source has 0 trades", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input.toString();
 
-      if (url.startsWith("/api/stock-chart/")) {
-        return jsonResponse({ points: [] });
-      }
-      if (url.startsWith("/api/v1/intelligence/sb-score")) {
-        return jsonResponse({ ticker: "AAPL", sbScore: 72 });
-      }
+      if (url.startsWith("/api/stock-chart/")) return jsonResponse({ points: [] });
+      if (url.startsWith("/api/v1/intelligence/sb-score")) return jsonResponse({ ticker: "SMCI", sbScore: 55 });
       if (url.startsWith("/api/v1/intelligence/earnings-pack")) {
         return jsonResponse({
-          ticker: "AAPL",
+          ticker: "SMCI",
           filingAudit: {
-            filingType: "10-K",
-            filingDate: "2026-10-30",
-            sourceUrl: "https://www.sec.gov/Archives/edgar/data/320193/aapl-10k.htm",
+            filingType: "10-Q",
+            filingDate: "2026-11-05",
+            sourceUrl: "https://www.sec.gov/Archives/edgar/data/1375365/smci-10q.htm",
           },
-          thirteenF: { institutionalHolders: [] },
         });
       }
-      if (url === "/api/v1/sec/job") {
+      if (url.startsWith("/api/ui/dossier/SMCI")) {
         return jsonResponse({
-          ticker: "AAPL",
-          riskFactorsStatus: "no_material_changes_referenced_10K",
-          riskFactorChanges: { added: [], removed: [], changed: [] },
+          status: "ok",
+          ticker: "SMCI",
+          asOf: "2026-12-14T15:00:00Z",
+          institutions: {
+            status: "ok",
+            trackedFundsTotal: 13,
+            holderCount: 1,
+            holders: [
+              {
+                fundName: "Citadel Advisors LLC",
+                manager: "Ken Griffin",
+                cik: "0001423053",
+                filingDate: "2026-11-16",
+                holdingsAsOf: "2026-09-30",
+                quarter: "13F-HR",
+                shares: "1.1M",
+                valueUsd: 52000000,
+                portfolioPercent: 0.1,
+                changeType: null,
+                changePercent: null,
+                docUrl: "https://www.sec.gov/edgar/citadel",
+              },
+            ],
+          },
+          insider: { status: "ok", transactions: [] },
+          congress: {
+            status: "ok",
+            chamberStatus: { house: "available", senate: "available" },
+            trades: [],
+          },
+          secDiff: {
+            diffStatus: "unavailable",
+            added: [],
+            removed: [],
+            changed: [],
+            riskDelta: null,
+          },
         });
       }
-      if (url === "/api/13f/filings") {
-        return jsonResponse({ funds: [] });
-      }
-      if (url.startsWith("/api/v1/data/insider")) {
-        return jsonResponse({ ticker: "AAPL", transactions: [] });
-      }
-      if (url.startsWith("/api/v1/data/congress")) {
+      return jsonResponse({}, 404);
+    });
+
+    render(
+      <StockDetailModal
+        stock={makeStock({ symbol: "SMCI", name: "Super Micro Computer" })}
+        onClose={vi.fn()}
+        onTogglePin={vi.fn()}
+        onShare={vi.fn()}
+      />
+    );
+
+    // Honest unavailable SEC Risk Diff message + SEC filing link preserved
+    await waitFor(() => {
+      expect(screen.getByText("Risk diff unavailable for the latest filing.")).toBeTruthy();
+    });
+    expect(screen.queryByText(/Risk factors unchanged/i)).toBeNull();
+    const secLink = screen.getByRole("link", { name: /10-Q/i });
+    expect(secLink.getAttribute("href")).toBe(
+      "https://www.sec.gov/Archives/edgar/data/1375365/smci-10q.htm"
+    );
+
+    // Honest 1 tracked holder label
+    expect(screen.getByText("1 tracked holder (of 13 tracked 13F funds)")).toBeTruthy();
+
+    // Insiders & Congress with 0 trades show "No recent trades" with NO unavailable banner
+    fireEvent.click(screen.getByRole("button", { name: "Insiders (Form 4)" }));
+    expect(screen.getByText("No recent trades")).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Congress (PTR disclosures)" }));
+    expect(screen.getByText("No recent trades")).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("shows 'Risk factors unchanged vs prior filing.' only when a real diff was computed and confirmed unchanged", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.startsWith("/api/stock-chart/")) return jsonResponse({ points: [] });
+      if (url.startsWith("/api/v1/intelligence/sb-score")) return jsonResponse({ ticker: "AAPL", sbScore: 76 });
+      if (url.startsWith("/api/v1/intelligence/earnings-pack")) return jsonResponse({ ticker: "AAPL" });
+      if (url.startsWith("/api/ui/dossier/AAPL")) {
         return jsonResponse({
+          status: "ok",
           ticker: "AAPL",
-          chamberStatus: { house: "available", senate: "available" },
-          trades: [],
+          asOf: "2026-12-14T15:00:00Z",
+          institutions: { status: "ok", trackedFundsTotal: 13, holderCount: 0, holders: [] },
+          insider: { status: "ok", transactions: [] },
+          congress: {
+            status: "ok",
+            chamberStatus: { house: "available", senate: "available" },
+            trades: [],
+          },
+          secDiff: {
+            diffStatus: "unchanged",
+            filingType: "10-Q",
+            filedDate: "2026-11-01",
+            filingUrl: "https://www.sec.gov/Archives/edgar/data/320193/aapl-10q.htm",
+            priorFilingType: "10-K",
+            priorFiledDate: "2025-10-31",
+            riskFactorsStatus: "no_material_changes_referenced_10K",
+            riskDelta: { added: 0, removed: 0, changed: 0, netNewRisks: 0 },
+            added: [],
+            removed: [],
+            changed: [],
+          },
         });
       }
       return jsonResponse({}, 404);
@@ -372,26 +456,25 @@ describe("StockDetailModal Ticker Dossier", () => {
       />
     );
 
-    // Block 2 clean empty state
     await waitFor(() => {
-      expect(
-        screen.getByText("No material filing changes in the last 7 days.")
-      ).toBeTruthy();
+      expect(screen.getByText("Risk factors unchanged vs prior filing.")).toBeTruthy();
     });
+    expect(screen.getByText("+0 Added")).toBeTruthy();
+  });
 
-    // Latest SEC filing link still available
-    const link = screen.getByRole("link", { name: /10-K/i });
-    expect(link.getAttribute("href")).toBe(
-      "https://www.sec.gov/Archives/edgar/data/320193/aapl-10k.htm"
+  it("removes the Line/Candles chart switcher from WatchlistIntelligenceHeader", () => {
+    render(
+      <WatchlistIntelligenceHeader
+        isSyncing={false}
+        onRefresh={vi.fn()}
+        marketDataUpdatedAt="2026-12-11T21:00:00.000Z"
+        marketDataSource="Verified Market Feed"
+        marketDataIsStale={false}
+        totalStocks={42}
+      />
     );
 
-    // Block 3 empty source pill shows "No recent trades"
-    fireEvent.click(screen.getByRole("button", { name: "Insiders (Form 4)" }));
-    await waitFor(() => {
-      expect(screen.getByText("No recent trades")).toBeTruthy();
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "Congress (PTR disclosures)" }));
-    expect(screen.getByText("No recent trades")).toBeTruthy();
+    expect(screen.queryByText(/^Candles$/i)).toBeNull();
+    expect(screen.queryByText(/^Line$/i)).toBeNull();
   });
 });

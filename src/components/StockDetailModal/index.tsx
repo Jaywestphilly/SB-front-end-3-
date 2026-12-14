@@ -7,6 +7,7 @@ import { DossierSbScoreBlock, SbScoreApiResponse } from "./DossierSbScoreBlock";
 import {
   DossierSecRiskDiffBlock,
   RiskDiffItem,
+  SecDiffStatus,
   SecRiskDiffData,
 } from "./DossierSecRiskDiffBlock";
 import {
@@ -14,6 +15,7 @@ import {
   SmartMoneyRow,
   SmartMoneySource,
   CongressChamberStatus,
+  resolve13fAction,
 } from "./DossierSmartMoneyBlock";
 
 interface StockDetailModalProps {
@@ -25,7 +27,8 @@ interface StockDetailModalProps {
   onOpenBrokerages?: (stock: StockTicker) => void;
 }
 
-const DOSSIER_FETCH_TIMEOUT_MS = 8000;
+const CHART_FETCH_TIMEOUT_MS = 8000;
+const DOSSIER_FETCH_TIMEOUT_MS = 16000;
 
 function calculateRSI(
   priceList: number[],
@@ -78,14 +81,13 @@ function parseDateToMs(raw?: string | null): number {
   const iso = /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? `${trimmed}T12:00:00Z` : trimmed;
   const parsed = Date.parse(iso);
   if (!Number.isNaN(parsed)) return parsed;
-  // Handle quarter strings like "Q4 2025" or "2025 Q4"
-  const qMatch = trimmed.match(/Q([1-4])\s*(\d{4})/i) || trimmed.match(/(\d{4})\s*Q([1-4])/i);
+  const qMatch =
+    trimmed.match(/Q([1-4])\s*(\d{4})/i) || trimmed.match(/(\d{4})\s*Q([1-4])/i);
   if (qMatch) {
     const isQFirst = /^Q/i.test(trimmed);
     const quarter = Number(isQFirst ? qMatch[1] : qMatch[2]);
     const year = Number(isQFirst ? qMatch[2] : qMatch[1]);
-    const month = quarter * 3;
-    return Date.UTC(year, month - 1, 28);
+    return Date.UTC(year, quarter * 3 - 1, 28);
   }
   return 0;
 }
@@ -98,7 +100,15 @@ function formatCompactUsd(amount?: number | null): string | null {
   return `$${amount.toFixed(0)}`;
 }
 
-function formatCompactShares(shares?: number | null): string | null {
+function formatCompactShares(shares?: number | string | null): string | null {
+  if (typeof shares === "string") {
+    const trimmed = shares.trim();
+    if (!trimmed) return null;
+    if (/[a-zA-Z]/.test(trimmed)) return `${trimmed} shs`;
+    const parsed = Number(trimmed.replace(/,/g, ""));
+    if (Number.isFinite(parsed) && parsed > 0) return formatCompactShares(parsed);
+    return trimmed;
+  }
   if (typeof shares !== "number" || !Number.isFinite(shares) || shares <= 0) return null;
   if (shares >= 1e6) return `${(shares / 1e6).toFixed(2)}M shs`;
   if (shares >= 1e3) return `${(shares / 1e3).toFixed(1)}K shs`;
@@ -142,29 +152,6 @@ function normalizeRiskItems(rawList: unknown): RiskDiffItem[] {
   return items;
 }
 
-function map13fAction(changeType?: string | null): "Buy" | "Sell" | "Held" {
-  const upper = String(changeType || "").trim().toUpperCase();
-  if (
-    upper.includes("BUY") ||
-    upper.includes("NEW") ||
-    upper.includes("ADD") ||
-    upper.includes("INCREASE")
-  ) {
-    return "Buy";
-  }
-  if (
-    upper.includes("SELL") ||
-    upper.includes("SOLD") ||
-    upper.includes("REDUCE") ||
-    upper.includes("TRIM") ||
-    upper.includes("EXIT") ||
-    upper.includes("DECREASE")
-  ) {
-    return "Sell";
-  }
-  return "Held";
-}
-
 export const StockDetailModal: React.FC<StockDetailModalProps> = ({
   stock,
   onClose,
@@ -183,6 +170,8 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
   const [smartMoneyLoading, setSmartMoneyLoading] = useState(false);
   const [chamberStatus, setChamberStatus] = useState<CongressChamberStatus | null>(null);
   const [sourceNotices, setSourceNotices] = useState<Partial<Record<SmartMoneySource, string>>>({});
+  const [trackedFundsTotal, setTrackedFundsTotal] = useState<number>(0);
+  const [institutionalHolderCount, setInstitutionalHolderCount] = useState<number>(0);
 
   const symbol = stock?.symbol ? stock.symbol.toUpperCase() : "";
 
@@ -208,7 +197,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
     if (!symbol) return;
     let active = true;
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), DOSSIER_FETCH_TIMEOUT_MS);
+    const timer = window.setTimeout(() => controller.abort(), CHART_FETCH_TIMEOUT_MS);
 
     (async () => {
       try {
@@ -241,7 +230,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
     };
   }, [symbol, timeframe]);
 
-  // Fetch all three Ticker Dossier blocks in parallel via same-origin server-side routes
+  // Fetch all three Ticker Dossier blocks through the authenticated server-side UI paths
   useEffect(() => {
     if (!symbol || !stock) return;
     let active = true;
@@ -256,18 +245,13 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
     setSmartMoneyLoading(true);
     setChamberStatus(null);
     setSourceNotices({});
+    setTrackedFundsTotal(0);
+    setInstitutionalHolderCount(0);
 
-    const stockNameLower = (stock.name || "").toLowerCase();
+    const nameParam = stock.name ? `?name=${encodeURIComponent(stock.name)}` : "";
 
     (async () => {
-      const [
-        sbRes,
-        earningsPackRes,
-        secDiffRes,
-        filings13fRes,
-        insiderRes,
-        congressRes,
-      ] = await Promise.all([
+      const [sbRes, earningsPackRes, dossierRes] = await Promise.all([
         fetchWithPaywallHandling<SbScoreApiResponse>(
           `/api/v1/intelligence/sb-score?ticker=${encodeURIComponent(symbol)}`,
           { signal: controller.signal }
@@ -276,26 +260,8 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
           `/api/v1/intelligence/earnings-pack?ticker=${encodeURIComponent(symbol)}`,
           { signal: controller.signal }
         ),
-        fetchWithPaywallHandling<any>("/api/v1/sec/job", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ticker: symbol,
-            filingType: "10-K",
-            mode: "diff",
-            compact: true,
-          }),
-          signal: controller.signal,
-        }),
-        fetchWithPaywallHandling<any>("/api/13f/filings", {
-          signal: controller.signal,
-        }),
         fetchWithPaywallHandling<any>(
-          `/api/v1/data/insider?ticker=${encodeURIComponent(symbol)}`,
-          { signal: controller.signal }
-        ),
-        fetchWithPaywallHandling<any>(
-          `/api/v1/data/congress?ticker=${encodeURIComponent(symbol)}`,
+          `/api/ui/dossier/${encodeURIComponent(symbol)}${nameParam}`,
           { signal: controller.signal }
         ),
       ]);
@@ -314,7 +280,6 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
         setEdgarRevenue(revVal.trim());
       }
 
-      // Block 2: SEC Risk Diff
       const latestFilingFallback = pack?.filingAudit
         ? {
             filingType: pack.filingAudit.filingType,
@@ -323,189 +288,192 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
           }
         : null;
 
-      if (secDiffRes.ok && secDiffRes.data) {
-        const d = secDiffRes.data;
-        const changes = d.riskFactorChanges || {};
+      const dossier = dossierRes.ok ? dossierRes.data : null;
+
+      // Block 2: SEC Risk Diff (honest computed vs unchanged vs unavailable)
+      if (dossier?.secDiff) {
+        const sd = dossier.secDiff;
+        const added = normalizeRiskItems(sd.added);
+        const removed = normalizeRiskItems(sd.removed);
+        const changed = normalizeRiskItems(sd.changed);
+        const diffStatus: SecDiffStatus =
+          sd.diffStatus === "computed" ||
+          sd.diffStatus === "unchanged" ||
+          sd.diffStatus === "unavailable"
+            ? sd.diffStatus
+            : "unavailable";
+
         setSecDiffData({
-          filingType: d.currentFiling?.form || d.filingType,
-          filedDate: d.currentFiling?.filedDate || d.filedDate,
-          filingUrl: d.currentFiling?.url || d.filingUrl || latestFilingFallback?.sourceUrl || null,
-          priorFilingType: d.priorFiling?.form,
-          priorFiledDate: d.priorFiling?.filedDate,
-          riskFactorsStatus: d.riskFactorsStatus,
-          riskDelta: d.riskDelta || null,
-          added: normalizeRiskItems(changes.added),
-          removed: normalizeRiskItems(changes.removed),
-          changed: normalizeRiskItems(changes.changed),
+          diffStatus,
+          filingType: sd.filingType,
+          filedDate: sd.filedDate,
+          filingUrl: sd.filingUrl || latestFilingFallback?.sourceUrl || null,
+          priorFilingType: sd.priorFilingType,
+          priorFiledDate: sd.priorFiledDate,
+          riskFactorsStatus: sd.riskFactorsStatus,
+          riskDelta: sd.riskDelta || null,
+          added,
+          removed,
+          changed,
           latestFilingFallback,
         });
       } else {
         setSecDiffData({
+          diffStatus: "unavailable",
           added: [],
           removed: [],
           changed: [],
+          riskDelta: null,
           latestFilingFallback,
         });
       }
       setSecDiffLoading(false);
 
-      // Block 3: Smart Money unified ledger (13F + Form 4 + Congress PTR)
+      // Block 3: Smart Money unified ledger (full 13F holders + Form 4 + Congress PTR)
       const mergedRows: SmartMoneyRow[] = [];
       const notices: Partial<Record<SmartMoneySource, string>> = {};
-      const seen13fFunds = new Set<string>();
 
-      // 3a. Institutions (13F) from /api/13f/filings
-      if (filings13fRes.ok && Array.isArray(filings13fRes.data?.funds)) {
-        for (const fund of filings13fRes.data.funds) {
-          const holdings = Array.isArray(fund?.topHoldings) ? fund.topHoldings : [];
-          const match = holdings.find((h: any) => {
-            const hSym = String(h?.symbol || "").trim().toUpperCase();
-            if (hSym) return hSym === symbol;
-            const hName = String(h?.name || "").trim().toLowerCase();
-            return Boolean(stockNameLower.length >= 5 && hName && hName.includes(stockNameLower));
-          });
-          if (!match) continue;
+      if (dossier) {
+        // 3a. Institutions (13F) — full tracked holder set from server
+        const inst = dossier.institutions;
+        if (inst?.status === "ok") {
+          const holders = Array.isArray(inst.holders) ? inst.holders : [];
+          setTrackedFundsTotal(
+            typeof inst.trackedFundsTotal === "number" ? inst.trackedFundsTotal : 0
+          );
+          setInstitutionalHolderCount(
+            typeof inst.holderCount === "number" ? inst.holderCount : holders.length
+          );
 
-          const fundName = String(fund.fundName || fund.manager || "Institutional Manager").trim();
-          seen13fFunds.add(fundName.toLowerCase());
+          for (let i = 0; i < holders.length; i++) {
+            const h = holders[i];
+            const fundName = String(h?.fundName || h?.manager || "Institutional Manager").trim();
+            const dateIso = String(h?.filingDate || h?.holdingsAsOf || "");
+            const valNum = typeof h?.valueUsd === "number" && Number.isFinite(h.valueUsd) ? h.valueUsd : null;
+            const formattedVal = formatCompactUsd(valNum);
+            const formattedShs = formatCompactShares(h?.shares);
+            const pctStr =
+              typeof h?.portfolioPercent === "number" && h.portfolioPercent > 0
+                ? `${h.portfolioPercent.toFixed(1)}% port.`
+                : null;
+            const sizeParts = [formattedVal || formattedShs, pctStr].filter(Boolean);
 
-          const dateIso = String(fund.filingDate || fund.holdingsAsOf || "");
-          const valNum = typeof match.value === "number" ? match.value : Number(match.value);
-          const sharesNum = typeof match.shares === "number" ? match.shares : Number(match.shares);
-          const sizeParts: string[] = [];
-          const formattedVal = formatCompactUsd(valNum);
-          const formattedShs = formatCompactShares(sharesNum);
-          if (formattedVal) sizeParts.push(formattedVal);
-          else if (formattedShs) sizeParts.push(formattedShs);
-          if (typeof match.changePercent === "number" && Number.isFinite(match.changePercent) && match.changePercent !== 0) {
-            sizeParts.push(`${match.changePercent > 0 ? "+" : ""}${match.changePercent.toFixed(1)}%`);
+            const changePct =
+              typeof h?.changePercent === "number" && Number.isFinite(h.changePercent)
+                ? h.changePercent
+                : null;
+            const changeLabel =
+              changePct !== null
+                ? `Change vs prior ${changePct > 0 ? "+" : ""}${changePct.toFixed(1)}%`
+                : undefined;
+
+            mergedRows.push({
+              id: `13f-${h.cik || fundName}-${dateIso}-${i}`,
+              source: "13f",
+              who: fundName,
+              roleOrChamber:
+                h.manager && h.manager !== fundName ? h.manager : "13F Institutional Manager",
+              action: resolve13fAction(h.changeType, changePct),
+              sizeDisplay: sizeParts.length > 0 ? sizeParts.join(" · ") : "Position reported",
+              changeLabel,
+              dateIso,
+              timestampMs: parseDateToMs(dateIso),
+              valueUsd: valNum,
+              sourceUrl: typeof h.docUrl === "string" ? h.docUrl : undefined,
+            });
+          }
+        } else if (inst?.status === "error") {
+          notices["13f"] = inst.error || "13F institutional holdings feed unavailable.";
+        }
+
+        // 3b. Insiders (Form 4)
+        const ins = dossier.insider;
+        if (ins?.status === "ok") {
+          const txs = Array.isArray(ins.transactions) ? ins.transactions : [];
+          for (let i = 0; i < txs.length; i++) {
+            const tx = txs[i];
+            const who = String(tx?.insiderName || "").trim();
+            if (!who) continue;
+            const dateIso = String(tx.transactionDate || tx.filedDate || "");
+            const totalValNum =
+              typeof tx.totalValue === "number" && Number.isFinite(tx.totalValue)
+                ? tx.totalValue
+                : null;
+            const totalVal = formatCompactUsd(totalValNum);
+            const sharesStr = formatCompactShares(tx.shares);
+            const sizeDisplay = totalVal || sharesStr || "Disclosed trade";
+            const action =
+              String(tx.transactionType || "").toLowerCase() === "buy" ? "BUY" : "SELL";
+
+            mergedRows.push({
+              id: `insider-${who}-${dateIso}-${i}`,
+              source: "insider",
+              who,
+              roleOrChamber: tx.insiderTitle || "Corporate Insider",
+              action,
+              sizeDisplay,
+              dateIso,
+              timestampMs: parseDateToMs(dateIso),
+              valueUsd: totalValNum,
+              sourceUrl: typeof tx.filingUrl === "string" ? tx.filingUrl : undefined,
+            });
+          }
+        } else if (ins?.status === "error") {
+          notices.insider = ins.error || "SEC Form 4 insider feed unavailable.";
+        }
+
+        // 3c. Congress (PTR disclosures)
+        const cong = dossier.congress;
+        if (cong?.status === "ok") {
+          const status = cong.chamberStatus;
+          if (
+            status &&
+            (status.house === "available" || status.house === "unavailable") &&
+            (status.senate === "available" || status.senate === "unavailable")
+          ) {
+            setChamberStatus({
+              house: status.house,
+              senate: status.senate,
+            });
           }
 
-          mergedRows.push({
-            id: `13f-${fund.cik || fundName}-${dateIso}`,
-            source: "13f",
-            who: fundName,
-            roleOrChamber: fund.manager && fund.manager !== fundName ? fund.manager : "13F Institutional Manager",
-            action: map13fAction(match.changeType),
-            sizeDisplay: sizeParts.length > 0 ? sizeParts.join(" · ") : "Position reported",
-            dateIso,
-            timestampMs: parseDateToMs(dateIso),
-            sourceUrl: typeof fund.doc_url === "string" ? fund.doc_url : undefined,
-          });
+          const trades = Array.isArray(cong.trades) ? cong.trades : [];
+          for (let i = 0; i < trades.length; i++) {
+            const tr = trades[i];
+            const who = String(tr?.person || "").trim();
+            if (!who) continue;
+            const dateIso = String(tr.transactionDate || tr.disclosedDate || "");
+            const action =
+              String(tr.transactionType || "").toLowerCase() === "purchase"
+                ? "BUY"
+                : "SELL";
+            // Preserve congressional amountRange verbatim — never convert to an exact number
+            const sizeDisplay =
+              typeof tr.amountRange === "string" && tr.amountRange.trim()
+                ? tr.amountRange.trim()
+                : "Range undisclosed";
+
+            mergedRows.push({
+              id: `congress-${who}-${dateIso}-${i}`,
+              source: "congress",
+              who,
+              roleOrChamber: tr.chamber ? `${tr.chamber} PTR` : "Congressional PTR",
+              action,
+              sizeDisplay,
+              dateIso,
+              timestampMs: parseDateToMs(dateIso),
+              valueUsd: null,
+              sourceUrl: typeof tr.sourceUrl === "string" ? tr.sourceUrl : undefined,
+            });
+          }
+        } else if (cong?.status === "error") {
+          notices.congress = cong.error || "Congressional disclosure feeds unavailable.";
         }
-      }
-
-      // 3a-ii. Supplement 13F holders from earnings-pack if not already listed
-      const packHolders = pack?.thirteenF?.institutionalHolders;
-      if (Array.isArray(packHolders)) {
-        for (const holder of packHolders) {
-          const fundName = String(holder?.fundName || holder?.manager || "").trim();
-          if (!fundName || seen13fFunds.has(fundName.toLowerCase())) continue;
-          seen13fFunds.add(fundName.toLowerCase());
-
-          const dateIso = String(holder.quarter || pack.asOf || "");
-          const sharesStr = formatCompactShares(Number(holder.shares));
-          const pct =
-            typeof holder.portfolioPercent === "number" && holder.portfolioPercent > 0
-              ? `${holder.portfolioPercent.toFixed(1)}% port.`
-              : null;
-          const sizeDisplay =
-            [sharesStr, pct].filter(Boolean).join(" · ") || "Position reported";
-
-          mergedRows.push({
-            id: `13f-pack-${holder.cik || fundName}-${dateIso}`,
-            source: "13f",
-            who: fundName,
-            roleOrChamber:
-              holder.manager && holder.manager !== fundName
-                ? holder.manager
-                : "13F Institutional Manager",
-            action: "Held",
-            sizeDisplay,
-            dateIso,
-            timestampMs: parseDateToMs(dateIso),
-          });
-        }
-      }
-
-      // 3b. Insiders (Form 4) from /api/v1/data/insider
-      if (insiderRes.ok && insiderRes.data) {
-        const txs = Array.isArray(insiderRes.data.transactions)
-          ? insiderRes.data.transactions
-          : [];
-        for (let i = 0; i < txs.length; i++) {
-          const tx = txs[i];
-          const who = String(tx?.insiderName || "").trim();
-          if (!who) continue;
-          const dateIso = String(tx.transactionDate || tx.filedDate || "");
-          const totalVal = formatCompactUsd(Number(tx.totalValue));
-          const sharesStr = formatCompactShares(Number(tx.shares));
-          const sizeDisplay = totalVal || sharesStr || "Disclosed trade";
-          const action: "Buy" | "Sell" =
-            String(tx.transactionType || "").toLowerCase() === "buy" ? "Buy" : "Sell";
-
-          mergedRows.push({
-            id: `insider-${who}-${dateIso}-${i}`,
-            source: "insider",
-            who,
-            roleOrChamber: tx.insiderTitle || "Corporate Insider",
-            action,
-            sizeDisplay,
-            dateIso,
-            timestampMs: parseDateToMs(dateIso),
-            sourceUrl: typeof tx.filingUrl === "string" ? tx.filingUrl : undefined,
-          });
-        }
-      } else if (insiderRes.status !== 0 && insiderRes.status !== 404) {
-        notices.insider = "Form 4 insider disclosures temporarily unavailable.";
-      }
-
-      // 3c. Congress (PTR disclosures) from /api/v1/data/congress
-      if (congressRes.ok && congressRes.data) {
-        const status = congressRes.data.chamberStatus;
-        if (
-          status &&
-          (status.house === "available" || status.house === "unavailable") &&
-          (status.senate === "available" || status.senate === "unavailable")
-        ) {
-          setChamberStatus({
-            house: status.house,
-            senate: status.senate,
-          });
-        }
-
-        const trades = Array.isArray(congressRes.data.trades)
-          ? congressRes.data.trades
-          : [];
-        for (let i = 0; i < trades.length; i++) {
-          const tr = trades[i];
-          const who = String(tr?.person || "").trim();
-          if (!who) continue;
-          const dateIso = String(tr.transactionDate || tr.disclosedDate || "");
-          const action: "Buy" | "Sell" =
-            String(tr.transactionType || "").toLowerCase() === "purchase"
-              ? "Buy"
-              : "Sell";
-          // Preserve congressional amountRange verbatim — never convert to a fake exact number
-          const sizeDisplay =
-            typeof tr.amountRange === "string" && tr.amountRange.trim()
-              ? tr.amountRange.trim()
-              : "Range undisclosed";
-
-          mergedRows.push({
-            id: `congress-${who}-${dateIso}-${i}`,
-            source: "congress",
-            who,
-            roleOrChamber: tr.chamber ? `${tr.chamber} PTR` : "Congressional PTR",
-            action,
-            sizeDisplay,
-            dateIso,
-            timestampMs: parseDateToMs(dateIso),
-            sourceUrl: typeof tr.sourceUrl === "string" ? tr.sourceUrl : undefined,
-          });
-        }
-      } else if (congressRes.status !== 0 && congressRes.status !== 404) {
-        notices.congress = "Congressional disclosures temporarily unavailable.";
+      } else {
+        // Server dossier read failed entirely
+        notices["13f"] = "13F institutional holdings feed unavailable.";
+        notices.insider = "SEC Form 4 insider feed unavailable.";
+        notices.congress = "Congressional disclosure feeds unavailable.";
       }
 
       setSmartMoneyRows(mergedRows);
@@ -612,6 +580,8 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
             loading={smartMoneyLoading}
             chamberStatus={chamberStatus}
             sourceNotices={sourceNotices}
+            trackedFundsTotal={trackedFundsTotal}
+            institutionalHolderCount={institutionalHolderCount}
           />
         </div>
       </div>

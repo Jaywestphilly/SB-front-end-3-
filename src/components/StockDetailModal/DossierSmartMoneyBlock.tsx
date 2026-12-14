@@ -3,15 +3,27 @@ import { ExternalLink, AlertCircle } from "lucide-react";
 
 export type SmartMoneySource = "13f" | "insider" | "congress";
 
+export type SmartMoneyAction =
+  | "BUY"
+  | "ADD"
+  | "SELL"
+  | "TRIM"
+  | "NEW"
+  | "EXITED"
+  | "UNCHANGED"
+  | "HELD";
+
 export interface SmartMoneyRow {
   id: string;
   source: SmartMoneySource;
   who: string;
   roleOrChamber?: string;
-  action: "Buy" | "Sell" | "Held";
+  action: SmartMoneyAction;
   sizeDisplay: string;
+  changeLabel?: string;
   dateIso: string;
   timestampMs: number;
+  valueUsd?: number | null;
   sourceUrl?: string;
 }
 
@@ -25,9 +37,85 @@ interface DossierSmartMoneyBlockProps {
   loading: boolean;
   chamberStatus: CongressChamberStatus | null;
   sourceNotices: Partial<Record<SmartMoneySource, string>>;
+  trackedFundsTotal?: number;
+  institutionalHolderCount?: number;
 }
 
 type FilterMode = "all" | SmartMoneySource;
+
+/**
+ * Determine honest 13F position badge from actual changeType and changePercent.
+ * A position with changePercent === 0 ("Change vs prior +0%") must NEVER carry a BUY or ADD badge.
+ */
+export function resolve13fAction(
+  changeType?: string | null,
+  changePercent?: number | null
+): SmartMoneyAction {
+  const hasNumChange = typeof changePercent === "number" && Number.isFinite(changePercent);
+  const upper = String(changeType || "")
+    .trim()
+    .toUpperCase();
+
+  // Explicit exit always wins
+  if (
+    upper === "EXITED" ||
+    upper === "EXIT" ||
+    upper === "SOLD_OUT" ||
+    upper === "SOLD OUT"
+  ) {
+    return "EXITED";
+  }
+
+  // Zero numeric change must NEVER be labeled BUY/ADD/SELL/TRIM
+  if (hasNumChange && changePercent === 0) {
+    return "UNCHANGED";
+  }
+
+  if (upper === "NEW" || upper === "NEW BUY" || upper === "NEW POSITION") {
+    return "NEW";
+  }
+
+  if (upper === "UNCHANGED" || upper === "HOLD" || upper === "NO CHANGE") {
+    return "UNCHANGED";
+  }
+
+  if (upper === "INCREASED" || upper === "ADDED" || upper === "ADD") {
+    return hasNumChange && changePercent! < 0 ? "TRIM" : "ADD";
+  }
+
+  if (upper === "BUY") {
+    return hasNumChange && changePercent! < 0 ? "SELL" : "BUY";
+  }
+
+  if (
+    upper === "DECREASED" ||
+    upper === "REDUCED" ||
+    upper === "TRIMMED" ||
+    upper === "TRIM"
+  ) {
+    return hasNumChange && changePercent! > 0 ? "ADD" : "TRIM";
+  }
+
+  if (upper === "SELL" || upper === "SOLD") {
+    return hasNumChange && changePercent! > 0 ? "BUY" : "SELL";
+  }
+
+  // Fallback purely from numeric delta when changeType is absent
+  if (hasNumChange) {
+    if (changePercent! > 0) return "ADD";
+    if (changePercent! < 0) return "TRIM";
+    return "UNCHANGED";
+  }
+
+  // Position snapshot with no prior-quarter delta reported
+  return "HELD";
+}
+
+function isSafeHttpUrl(url?: string | null): url is string {
+  if (!url || typeof url !== "string") return false;
+  const trimmed = url.trim();
+  return trimmed.startsWith("https://") || trimmed.startsWith("http://");
+}
 
 function formatRowDate(raw?: string): string {
   if (!raw) return "—";
@@ -58,17 +146,41 @@ const SOURCE_BADGE_LABELS: Record<SmartMoneySource, string> = {
   congress: "PTR",
 };
 
+function getActionBadgeClasses(action: SmartMoneyAction): string {
+  switch (action) {
+    case "BUY":
+    case "ADD":
+    case "NEW":
+      return "bg-[#00ff9d]/12 text-[#00ff9d] border-[#00ff9d]/40";
+    case "SELL":
+    case "TRIM":
+    case "EXITED":
+      return "bg-rose-500/12 text-rose-300 border-rose-500/40";
+    case "UNCHANGED":
+    case "HELD":
+    default:
+      return "bg-slate-800/70 text-slate-300 border-slate-600/50";
+  }
+}
+
 export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
   rows,
   loading,
   chamberStatus,
   sourceNotices,
+  trackedFundsTotal,
+  institutionalHolderCount,
 }) => {
   const [filter, setFilter] = useState<FilterMode>("all");
 
   const sortedRows = useMemo(() => {
     const copy = [...rows];
-    copy.sort((a, b) => b.timestampMs - a.timestampMs);
+    // Newest filing/trade date first, tie-break by position dollar value descending
+    copy.sort((a, b) => {
+      const dateDiff = b.timestampMs - a.timestampMs;
+      if (dateDiff !== 0) return dateDiff;
+      return (b.valueUsd ?? 0) - (a.valueUsd ?? 0);
+    });
     return copy;
   }, [rows]);
 
@@ -91,7 +203,7 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
 
   const chamberNotice = formatChamberStatusNotice(chamberStatus);
 
-  // Notices relevant to current filter selection
+  // Notices relevant to current filter selection — shown ONLY when a source actually failed or a chamber is delayed
   const activeNotices = useMemo(() => {
     const msgs: string[] = [];
     if (filter === "all" || filter === "congress") {
@@ -110,6 +222,20 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
     return msgs;
   }, [filter, chamberNotice, sourceNotices]);
 
+  const effective13fCount =
+    typeof institutionalHolderCount === "number" ? institutionalHolderCount : counts["13f"];
+
+  const trackedHolderSummary = useMemo(() => {
+    if (loading || sourceNotices["13f"]) return null;
+    if (filter !== "all" && filter !== "13f") return null;
+    if (effective13fCount <= 0 && !trackedFundsTotal) return null;
+    const holderWord = effective13fCount === 1 ? "tracked holder" : "tracked holders";
+    if (trackedFundsTotal && trackedFundsTotal > 0) {
+      return `${effective13fCount} ${holderWord} (of ${trackedFundsTotal} tracked 13F funds)`;
+    }
+    return `${effective13fCount} ${holderWord}`;
+  }, [loading, sourceNotices, filter, effective13fCount, trackedFundsTotal]);
+
   const filterPills: Array<{ id: SmartMoneySource; label: string }> = [
     { id: "13f", label: "Institutions (13F)" },
     { id: "insider", label: "Insiders (Form 4)" },
@@ -127,12 +253,19 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#00f5d4]/15 pb-3.5">
         <div className="space-y-0.5">
-          <h3
-            id="dossier-smart-money-heading"
-            className="text-sm font-display font-bold uppercase tracking-wider text-[#e6fbff]"
-          >
-            Smart Money
-          </h3>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h3
+              id="dossier-smart-money-heading"
+              className="text-sm font-display font-bold uppercase tracking-wider text-[#e6fbff]"
+            >
+              Smart Money
+            </h3>
+            {trackedHolderSummary && (
+              <span className="text-[11px] font-mono text-cyan-300/90">
+                {trackedHolderSummary}
+              </span>
+            )}
+          </div>
           <p className="text-xs font-sans text-slate-400">
             Unified ledger of institutional, insider, and congressional activity, newest first.
           </p>
@@ -177,7 +310,7 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
         </div>
       </div>
 
-      {/* Plain chamberStatus / feed availability notices */}
+      {/* Plain chamberStatus / real source-failure notices */}
       {!loading && activeNotices.length > 0 && (
         <div
           role="status"
@@ -225,9 +358,9 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
                     {SOURCE_BADGE_LABELS[row.source]}
                   </span>
                 </div>
-                {row.roleOrChamber && (
+                {(row.roleOrChamber || row.changeLabel) && (
                   <p className="text-[11px] font-sans text-slate-400 truncate mt-0.5">
-                    {row.roleOrChamber}
+                    {[row.roleOrChamber, row.changeLabel].filter(Boolean).join(" · ")}
                   </p>
                 )}
               </div>
@@ -235,13 +368,7 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
               {/* Action, Size / Disclosed Range, Date */}
               <div className="flex items-center gap-3 sm:gap-4 shrink-0 text-xs font-mono tabular-nums-strict flex-wrap">
                 <span
-                  className={`px-2 py-0.5 text-[11px] font-bold uppercase border ${
-                    row.action === "Buy"
-                      ? "bg-[#00ff9d]/12 text-[#00ff9d] border-[#00ff9d]/40"
-                      : row.action === "Sell"
-                        ? "bg-rose-500/12 text-rose-300 border-rose-500/40"
-                        : "bg-slate-800/70 text-slate-300 border-slate-600/50"
-                  }`}
+                  className={`px-2 py-0.5 text-[11px] font-bold uppercase border ${getActionBadgeClasses(row.action)}`}
                 >
                   {row.action}
                 </span>
@@ -254,7 +381,7 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
                   {formatRowDate(row.dateIso)}
                 </span>
 
-                {row.sourceUrl && (
+                {isSafeHttpUrl(row.sourceUrl) && (
                   <a
                     href={row.sourceUrl}
                     target="_blank"

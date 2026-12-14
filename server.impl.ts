@@ -28,8 +28,8 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { validateProductionStartupSafety, authenticateAgent, getSystemReadinessStatus, ensurePersistentAgentSecret } from './server/agentSecurity.js';
 import { agentTelemetryRouter, trackAgentVisitMiddleware } from './server/agentTelemetry.js';
 import { requireX402Payment, PRICED_ENDPOINTS, getX402RecipientAddress, X402_ROUTE_PATHS } from './server/x402PaymentService.js';
-import { validateSecLimit } from './server/x402InputValidation.js';
-import { issueUiCookie } from './server/uiSession.js';
+import { validateSecLimit, isValidSymbolFormat } from './server/x402InputValidation.js';
+import { issueUiCookie, verifyUiCookie, uiBypassAllowed } from './server/uiSession.js';
 import { fetchRealStockQuote, fetchYahooQuote } from './server/marketQuoteService.js';
 import { handleToolPageRequest } from './server/toolPagesSsr.js';
 import { registerReportRoutes } from './server/reportService.js';
@@ -51,6 +51,7 @@ import { fetchSignals8k } from './server/signals8kService.js';
 import { fetchTickerIntelligenceChanges } from './server/intelligenceChangesService.js';
 import { fetchInsiderTrades } from './server/insiderTradesService.js';
 import { fetchCongressTrades } from './server/congressTradesService.js';
+import { buildUiDossierPayload } from './server/dossierService.js';
 import {
   createVerifiedReceiptsRouter,
   getPublicReceiptKey
@@ -405,6 +406,54 @@ app.get(['/api/v1/data/congress', '/api/data/congress'], async (req, res) => {
       status: 'error',
       error: 'congress_feeds_unavailable',
       message: err?.message || 'Congressional trading disclosure feeds temporarily unavailable.'
+    });
+  }
+});
+
+// Server-side UI Dossier aggregation path (strictly gated by signed HttpOnly sb_ui browser session cookie)
+// Keeps external paid endpoints (/api/v1/data/sec, /api/v1/data/insider, /api/v1/data/congress, /api/v1/sec/job) unchanged.
+app.get('/api/ui/dossier/:ticker', async (req, res) => {
+  if (!verifyUiCookie(req)) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(403).json({
+      status: 'error',
+      error: 'ui_session_required',
+      message: 'Valid browser UI session required. External programmatic access uses x402 endpoints (/api/v1/data/sec, /api/v1/data/insider, /api/v1/data/congress, /api/v1/sec/job).'
+    });
+  }
+  if (!uiBypassAllowed(req)) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(429).json({
+      status: 'error',
+      error: 'rate_limited',
+      message: 'Rate limit exceeded for browser UI dossier requests.'
+    });
+  }
+
+  const rawTicker = String(req.params.ticker || '').trim().toUpperCase();
+  if (!rawTicker || !isValidSymbolFormat(rawTicker)) {
+    return res.status(400).json({
+      status: 'error',
+      code: 'INVALID_INPUT',
+      error: `Invalid ticker symbol: "${rawTicker}"`
+    });
+  }
+
+  const rawHint = typeof req.query.name === 'string' ? req.query.name.trim().slice(0, 100) : undefined;
+
+  try {
+    const payload = await buildUiDossierPayload({
+      ticker: rawTicker,
+      companyNameHint: rawHint,
+      getSecFeed: () => fetchAndProcessFeed('sec')
+    });
+    res.setHeader('Cache-Control', 'private, max-age=120');
+    return res.status(200).json(payload);
+  } catch (err: any) {
+    return res.status(503).json({
+      status: 'error',
+      error: 'dossier_unavailable',
+      message: err?.message || 'Ticker dossier data temporarily unavailable.'
     });
   }
 });

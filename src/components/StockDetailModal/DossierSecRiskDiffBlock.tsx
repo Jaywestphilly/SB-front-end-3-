@@ -1,6 +1,8 @@
 import React from "react";
 import { ExternalLink } from "lucide-react";
 
+export type SecDiffStatus = "computed" | "unchanged" | "unavailable";
+
 export interface RiskDiffItem {
   title: string;
   snippet?: string;
@@ -9,6 +11,7 @@ export interface RiskDiffItem {
 }
 
 export interface SecRiskDiffData {
+  diffStatus: SecDiffStatus;
   filingType?: string;
   filedDate?: string;
   filingUrl?: string | null;
@@ -20,6 +23,8 @@ export interface SecRiskDiffData {
     removed?: number;
     changed?: number;
     netNewRisks?: number;
+    churnPct?: number;
+    sectionLengthChangePct?: number;
     headline?: string;
   } | null;
   added: RiskDiffItem[];
@@ -38,6 +43,12 @@ interface DossierSecRiskDiffBlockProps {
   loading: boolean;
 }
 
+function isSafeHttpUrl(url?: string | null): url is string {
+  if (!url || typeof url !== "string") return false;
+  const trimmed = url.trim();
+  return trimmed.startsWith("https://") || trimmed.startsWith("http://");
+}
+
 function formatFilingDate(raw?: string): string {
   if (!raw) return "";
   const iso = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T12:00:00Z` : raw;
@@ -51,14 +62,6 @@ function formatFilingDate(raw?: string): string {
   });
 }
 
-function isWithinDays(rawDate?: string, days = 7): boolean {
-  if (!rawDate) return false;
-  const iso = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? `${rawDate}T17:30:00Z` : rawDate;
-  const ts = Date.parse(iso);
-  if (Number.isNaN(ts)) return false;
-  return Date.now() - ts <= days * 24 * 60 * 60 * 1000;
-}
-
 export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = ({
   ticker,
   data,
@@ -67,26 +70,23 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
   const added = data?.added || [];
   const removed = data?.removed || [];
   const changed = data?.changed || [];
-  const totalChanges = added.length + removed.length + changed.length;
-  const hasRealRiskDiff =
-    totalChanges > 0 &&
-    data?.riskFactorsStatus !== "no_material_changes_referenced_10K";
+  const diffStatus: SecDiffStatus = data?.diffStatus ?? "unavailable";
 
-  const filingUrl =
-    data?.filingUrl || data?.latestFilingFallback?.sourceUrl || null;
+  const rawFilingUrl = data?.filingUrl || data?.latestFilingFallback?.sourceUrl || null;
+  const filingUrl = isSafeHttpUrl(rawFilingUrl) ? rawFilingUrl : null;
   const filingForm =
     data?.filingType || data?.latestFilingFallback?.filingType || "SEC Filing";
   const filingDateRaw =
     data?.filedDate || data?.latestFilingFallback?.filingDate || "";
   const filingDateLabel = formatFilingDate(filingDateRaw);
 
-  // Show actual diff items whenever the SEC diff returned real added/removed/changed items
-  // Otherwise show the clean empty state requested for no recent filing changes.
-  const showEmptyState = !loading && !hasRealRiskDiff;
-  const recentFilingNote =
-    filingDateRaw && isWithinDays(filingDateRaw, 7)
-      ? `Latest ${filingForm} (${filingDateLabel}) reported no material risk-factor changes.`
-      : null;
+  const hasRiskDelta = Boolean(
+    data?.riskDelta &&
+      (typeof data.riskDelta.added === "number" ||
+        typeof data.riskDelta.removed === "number" ||
+        typeof data.riskDelta.changed === "number" ||
+        typeof data.riskDelta.netNewRisks === "number")
+  );
 
   return (
     <section
@@ -101,7 +101,7 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
           >
             SEC Risk Diff
           </h3>
-          {data?.riskDelta?.headline && hasRealRiskDiff && (
+          {data?.riskDelta?.headline && diffStatus !== "unavailable" && (
             <p className="text-xs font-sans text-slate-300">
               {data.riskDelta.headline}
             </p>
@@ -132,19 +132,10 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
           <div className="h-4 w-2/3 bg-slate-700/40" />
           <div className="h-4 w-1/2 bg-slate-800/50" />
         </div>
-      ) : showEmptyState ? (
-        <div className="py-4 space-y-2">
-          <p className="text-sm font-sans text-slate-200">
-            No material filing changes in the last 7 days.
-          </p>
-          {recentFilingNote && (
-            <p className="text-xs font-sans text-slate-400">{recentFilingNote}</p>
-          )}
-        </div>
       ) : (
         <div className="space-y-4">
-          {/* riskDelta Summary Strip */}
-          {data?.riskDelta && (
+          {/* Display riskDelta whenever the data provides one */}
+          {hasRiskDelta && data?.riskDelta && (
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums-strict">
               {typeof data.riskDelta.added === "number" && (
                 <span className="px-2 py-0.5 border border-rose-500/40 bg-rose-500/12 text-rose-300 font-bold">
@@ -163,89 +154,123 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
               )}
               {typeof data.riskDelta.netNewRisks === "number" && (
                 <span className="text-slate-400 ml-1">
-                  Net {data.riskDelta.netNewRisks > 0 ? `+${data.riskDelta.netNewRisks}` : data.riskDelta.netNewRisks} risks vs prior{" "}
-                  {data.priorFilingType || filingForm}
-                  {data.priorFiledDate ? ` (${formatFilingDate(data.priorFiledDate)})` : ""}
+                  Net{" "}
+                  {data.riskDelta.netNewRisks > 0
+                    ? `+${data.riskDelta.netNewRisks}`
+                    : data.riskDelta.netNewRisks}{" "}
+                  risks vs prior {data.priorFilingType || filingForm}
+                  {data.priorFiledDate
+                    ? ` (${formatFilingDate(data.priorFiledDate)})`
+                    : ""}
                 </span>
               )}
             </div>
           )}
 
-          {/* Added Risk Factors */}
-          {added.length > 0 && (
-            <div className="space-y-2">
-              <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-300">
-                Added Risk Factors ({added.length})
-              </h4>
-              <ul className="space-y-2">
-                {added.map((item, idx) => (
-                  <li
-                    key={`added-${ticker}-${idx}`}
-                    className="p-3 bg-[#020810]/85 border-l-2 border-rose-400 space-y-1"
-                  >
-                    <p className="text-xs font-sans font-semibold text-white">
-                      {item.title}
-                    </p>
-                    {(item.snippet || item.text) && (
-                      <p className="text-xs font-sans text-slate-300 leading-relaxed">
-                        {item.snippet || item.text}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
+          {diffStatus === "unavailable" ? (
+            <div className="py-3 space-y-1.5">
+              <p className="text-sm font-sans text-slate-200">
+                Risk diff unavailable for the latest filing.
+              </p>
+              {filingUrl && (
+                <p className="text-xs font-sans text-slate-400">
+                  Review the latest {filingForm}
+                  {filingDateLabel ? ` (${filingDateLabel})` : ""} directly on SEC EDGAR above.
+                </p>
+              )}
             </div>
-          )}
-
-          {/* Changed Risk Factors */}
-          {changed.length > 0 && (
-            <div className="space-y-2">
-              <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-300">
-                Changed Risk Factors ({changed.length})
-              </h4>
-              <ul className="space-y-2">
-                {changed.map((item, idx) => (
-                  <li
-                    key={`changed-${ticker}-${idx}`}
-                    className="p-3 bg-[#020810]/85 border-l-2 border-amber-400 space-y-1"
-                  >
-                    <p className="text-xs font-sans font-semibold text-white">
-                      {item.title}
-                    </p>
-                    {(item.snippet || item.text) && (
-                      <p className="text-xs font-sans text-slate-300 leading-relaxed">
-                        {item.snippet || item.text}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
+          ) : diffStatus === "unchanged" ? (
+            <div className="py-3 space-y-1.5">
+              <p className="text-sm font-sans text-slate-200">
+                Risk factors unchanged vs prior filing.
+              </p>
+              {data?.priorFiledDate && (
+                <p className="text-xs font-sans text-slate-400">
+                  Compared latest {filingForm}
+                  {filingDateLabel ? ` (${filingDateLabel})` : ""} against prior{" "}
+                  {data.priorFilingType || filingForm} ({formatFilingDate(data.priorFiledDate)}).
+                </p>
+              )}
             </div>
-          )}
+          ) : (
+            <div className="space-y-4">
+              {/* Added Risk Factors */}
+              {added.length > 0 && (
+                <div className="space-y-2">
+                  <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-300">
+                    Added Risk Factors ({added.length})
+                  </h4>
+                  <ul className="space-y-2">
+                    {added.map((item, idx) => (
+                      <li
+                        key={`added-${ticker}-${idx}`}
+                        className="p-3 bg-[#020810]/85 border-l-2 border-rose-400 space-y-1"
+                      >
+                        <p className="text-xs font-sans font-semibold text-white">
+                          {item.title}
+                        </p>
+                        {(item.snippet || item.text) && (
+                          <p className="text-xs font-sans text-slate-300 leading-relaxed">
+                            {item.snippet || item.text}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-          {/* Removed Risk Factors */}
-          {removed.length > 0 && (
-            <div className="space-y-2">
-              <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#00ff9d]">
-                Removed Risk Factors ({removed.length})
-              </h4>
-              <ul className="space-y-2">
-                {removed.map((item, idx) => (
-                  <li
-                    key={`removed-${ticker}-${idx}`}
-                    className="p-3 bg-[#020810]/85 border-l-2 border-[#00ff9d] space-y-1"
-                  >
-                    <p className="text-xs font-sans font-semibold text-white">
-                      {item.title}
-                    </p>
-                    {(item.snippet || item.text) && (
-                      <p className="text-xs font-sans text-slate-300 leading-relaxed">
-                        {item.snippet || item.text}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              {/* Changed Risk Factors */}
+              {changed.length > 0 && (
+                <div className="space-y-2">
+                  <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-300">
+                    Changed Risk Factors ({changed.length})
+                  </h4>
+                  <ul className="space-y-2">
+                    {changed.map((item, idx) => (
+                      <li
+                        key={`changed-${ticker}-${idx}`}
+                        className="p-3 bg-[#020810]/85 border-l-2 border-amber-400 space-y-1"
+                      >
+                        <p className="text-xs font-sans font-semibold text-white">
+                          {item.title}
+                        </p>
+                        {(item.snippet || item.text) && (
+                          <p className="text-xs font-sans text-slate-300 leading-relaxed">
+                            {item.snippet || item.text}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Removed Risk Factors */}
+              {removed.length > 0 && (
+                <div className="space-y-2">
+                  <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#00ff9d]">
+                    Removed Risk Factors ({removed.length})
+                  </h4>
+                  <ul className="space-y-2">
+                    {removed.map((item, idx) => (
+                      <li
+                        key={`removed-${ticker}-${idx}`}
+                        className="p-3 bg-[#020810]/85 border-l-2 border-[#00ff9d] space-y-1"
+                      >
+                        <p className="text-xs font-sans font-semibold text-white">
+                          {item.title}
+                        </p>
+                        {(item.snippet || item.text) && (
+                          <p className="text-xs font-sans text-slate-300 leading-relaxed">
+                            {item.snippet || item.text}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
         </div>

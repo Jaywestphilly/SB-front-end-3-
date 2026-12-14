@@ -382,7 +382,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
   onRemove,
   isSyncing,
 }) => {
-  const { marketDataUpdatedAt, marketDataIsStale, watchlistChartStyle, watchlistDataDensity } = useMarketStore();
+  const { marketDataUpdatedAt, marketDataIsStale, watchlistDataDensity } = useMarketStore();
   const [dragOffset, setDragOffset] = useState(0);
   const [isShaking, setIsShaking] = useState(false);
   const [hoveredCandleIdx, setHoveredCandleIdx] = useState<number | null>(null);

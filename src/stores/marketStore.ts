@@ -24,8 +24,8 @@ interface MarketState {
   setMarketDataSource: (src: string) => void;
   selectedStock: StockTicker | null;
   setSelectedStock: (stock: StockTicker | null) => void;
-  watchlistChartStyle: "candlestick" | "line";
-  setWatchlistChartStyle: (style: "candlestick" | "line") => void;
+  watchlistChartStyle: "line";
+  setWatchlistChartStyle: (style: "line") => void;
   watchlistDataDensity: "detailed" | "compact";
   setWatchlistDataDensity: (density: "detailed" | "compact") => void;
 }
@@ -51,12 +51,9 @@ export const useMarketStore = create<MarketState>((set) => ({
   setMarketDataSource: (marketDataSource) => set({ marketDataSource }),
   selectedStock: null,
   setSelectedStock: (selectedStock) => set({ selectedStock }),
-  watchlistChartStyle: (typeof window !== "undefined" && (localStorage.getItem("stockbloc_watchlist_chart_style") as "candlestick" | "line")) || "line",
-  setWatchlistChartStyle: (watchlistChartStyle) => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("stockbloc_watchlist_chart_style", watchlistChartStyle);
-    }
-    set({ watchlistChartStyle });
+  watchlistChartStyle: "line",
+  setWatchlistChartStyle: () => {
+    set({ watchlistChartStyle: "line" });
   },
   watchlistDataDensity: (typeof window !== "undefined" && (localStorage.getItem("stockbloc_watchlist_density") as "detailed" | "compact")) || "detailed",
   setWatchlistDataDensity: (watchlistDataDensity) => {
