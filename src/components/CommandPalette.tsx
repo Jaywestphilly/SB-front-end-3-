@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { ViewTab, StockTicker } from "../types";
 import { triggerHaptic } from "../utils/haptics";
+import { formatQuoteDelayedLabel } from "../utils/timeUtils";
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -220,8 +221,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
       const subtitle = isPending
         ? stk.symbol.toUpperCase() === "ANT"
-          ? "Quote Pending · Live Nasdaq Feed · IPO $83.00 · Nov 19 Close $97.17 (+17.07%)"
-          : "Quote Pending · Live Market Feed"
+          ? `${formatQuoteDelayedLabel(stk.lastUpdatedIso)} · IPO $83.00 · Nov 19 Close $97.17 (+17.07%)`
+          : formatQuoteDelayedLabel(stk.lastUpdatedIso)
         : `$${stk.price.toFixed(2)} | 24h: ${stk.changePercent >= 0 ? "+" : ""}${stk.changePercent.toFixed(2)}%${stk.rsi !== undefined ? ` | RSI: ${stk.rsi}` : ""}`;
 
       return {
@@ -232,8 +233,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         category: catLabel,
         icon: <TrendingUp className={`w-4 h-4 ${isPending ? "text-amber-400" : "text-[#00f5d4]"}`} />,
         action: () => {
-          onSelectTab("watchlist");
-          if (onSelectStock) onSelectStock(stk);
+          if (onSelectStock) {
+            onSelectStock(stk);
+          } else {
+            onSelectTab("watchlist");
+          }
         },
         badgeColor: color,
       };

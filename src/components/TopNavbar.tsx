@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { ViewTab } from "../types";
 import {
   TrendingUp,
@@ -22,6 +22,10 @@ import {
   Users,
   ShoppingBag,
   ChevronRight,
+  Activity,
+  Info,
+  MoreHorizontal,
+  UserCheck,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 
@@ -32,60 +36,45 @@ interface TopNavbarProps {
   onOpenMissionHub?: () => void;
 }
 
+interface MenuItem {
+  id: ViewTab;
+  label: string;
+  icon: React.ElementType;
+  group?: string;
+}
+
 export const TopNavbar: React.FC<TopNavbarProps> = ({
   activeTab,
   onSelectTab,
-  onOpenMissionHub,
 }) => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
-  const marketsMenu = [
+  useEffect(() => {
+    const onPointerDown = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setActiveDropdown(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveDropdown(null);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
+  const marketsMenu: MenuItem[] = [
     { id: "watchlist", label: "Live Watchlist Workstation", icon: TrendingUp },
     { id: "intelligence", label: "13F Hedge Fund & SEC Intel", icon: Layers },
     { id: "macro", label: "Macro Economic Briefings", icon: FileText },
     { id: "news", label: "Live Market News & Video Feed", icon: Radio },
   ];
 
-  const aiMenu = [
-    {
-      id: "ai_revolution",
-      label: "AI Infrastructure & MS Heatmap",
-      icon: BarChart3,
-    },
-    { id: "dyson_swarm", label: "Dyson Swarm Compute Hub", icon: Orbit },
-    {
-      id: "war_gov_ufo",
-      label: "Defense Tech, Gov & Aerospace",
-      icon: ShieldAlert,
-    },
-    { id: "ai_insights", label: "Autonomous Agent Insights", icon: Cpu },
-  ];
-
-  const educationMenu = [
-    {
-      id: "youtube",
-      label: "Stock Bloc YouTube Channel (@stockbloc)",
-      icon: Youtube,
-    },
-    { id: "terminal_guide", label: "Terminal Guide & Manual", icon: Terminal },
-    {
-      id: "mit_courses",
-      label: "MIT & University Quant Courses",
-      icon: GraduationCap,
-    },
-    {
-      id: "investopedia",
-      label: "Investopedia Free Trading Sim",
-      icon: Sparkles,
-    },
-    {
-      id: "small_business",
-      label: "Small Business & QSBS Tax Hub",
-      icon: Briefcase,
-    },
-  ];
-
-  const developersMenu = [
+  const developersMenu: MenuItem[] = [
     { id: "developers", label: "Developers (x402 Portal)", icon: Terminal },
     { id: "agents", label: "Agents (Directory)", icon: Globe },
     {
@@ -107,12 +96,31 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     },
   ];
 
+  const moreMenu: MenuItem[] = [
+    { id: "real_estate", label: "Real Estate", icon: Building2 },
+    { id: "credit", label: "Credit", icon: ShieldCheck },
+    { id: "mit_courses", label: "Education", icon: GraduationCap },
+    { id: "community", label: "Community", icon: Users },
+    { id: "pricing", label: "Books", icon: BookOpen },
+    { id: "ai_revolution", label: "AI & Tech", icon: Cpu },
+    { id: "dyson_swarm", label: "Dyson Swarm Compute Hub", icon: Orbit },
+    { id: "war_gov_ufo", label: "Defense Tech & Aerospace", icon: ShieldAlert },
+    { id: "youtube", label: "YouTube Channel (@stockbloc)", icon: Youtube },
+    { id: "terminal_guide", label: "Terminal Guide & Manual", icon: Terminal },
+    { id: "investopedia", label: "Investopedia Trading Sim", icon: Sparkles },
+    { id: "small_business", label: "Small Business & QSBS", icon: Briefcase },
+    { id: "bloc", label: "The Bloc Membership", icon: Sparkles },
+    { id: "my_bloc", label: "My Bloc Portfolio", icon: UserCheck },
+  ];
+
   const renderDropdown = (
     label: string,
     menuKey: string,
     IconHeader: React.ElementType,
-    items: { id: string; label: string; icon: React.ElementType }[],
+    items: MenuItem[],
     isActive: boolean,
+    alignRight = false,
+    navigateFirstOnClick = true
   ) => {
     const isOpen = activeDropdown === menuKey;
     return (
@@ -122,13 +130,19 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         onMouseLeave={() => setActiveDropdown(null)}
       >
         <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-haspopup="menu"
           onClick={() => {
             triggerHaptic("selection");
-            if (items.length > 0) {
-              onSelectTab(items[0].id as ViewTab);
+            if (navigateFirstOnClick && items.length > 0) {
+              setActiveDropdown(null);
+              onSelectTab(items[0].id);
+            } else {
+              setActiveDropdown((prev) => (prev === menuKey ? null : menuKey));
             }
           }}
-          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
+          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
             isActive
               ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
               : isOpen
@@ -150,10 +164,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         </button>
 
         {isOpen && (
-          <div className="absolute top-full left-0 pt-2 min-w-[320px] w-max max-w-[380px] z-[50] animate-in fade-in slide-in-from-top-1 duration-150">
+          <div
+            role="menu"
+            className={`absolute top-full ${alignRight ? "right-0" : "left-0"} pt-2 min-w-[300px] w-max max-w-[360px] z-[50] animate-in fade-in slide-in-from-top-1 duration-150`}
+          >
             <div className="xeno-glow-shell">
-              <div className="xeno-dropdown-tray p-2 overflow-hidden space-y-1 relative">
-                {/* Animated Top Plasma Conduit */}
+              <div className="xeno-dropdown-tray p-2 overflow-y-auto max-h-[70vh] space-y-1 relative">
                 <div
                   aria-hidden="true"
                   className="absolute inset-x-4 top-0 h-[1.5px] xeno-conduit-rail pointer-events-none"
@@ -165,10 +181,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   return (
                     <button
                       key={item.id}
+                      type="button"
+                      role="menuitem"
                       onClick={() => {
                         triggerHaptic("selection");
                         setActiveDropdown(null);
-                        onSelectTab(item.id as ViewTab);
+                        onSelectTab(item.id);
                       }}
                       className={`w-full px-3 py-2 xeno-clip-sm text-left font-mono text-[11.5px] flex items-center justify-between gap-3 transition-all cursor-pointer whitespace-nowrap group/item ${
                         itemActive
@@ -207,25 +225,19 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     );
   };
 
+  const isHomeActive = activeTab === "what_changed";
   const isMarketsActive = [
     "watchlist",
     "intelligence",
+    "hedge_funds",
     "macro",
     "news",
-  ].includes(activeTab);
-  const isAiActive = [
-    "dyson_swarm",
-    "war_gov_ufo",
-    "ai_insights",
-    "ai_revolution",
-    "satellite_map",
-  ].includes(activeTab);
-  const isEducationActive = [
-    "investopedia",
-    "small_business",
-    "youtube",
-    "terminal_guide",
-    "mit_courses",
+    "heatmap",
+    "ipos",
+    "ma",
+    "regulatory",
+    "earnings",
+    "rankings",
   ].includes(activeTab);
   const isDevelopersActive = [
     "developers",
@@ -239,184 +251,126 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     "web3_dot_btc",
     "compare",
   ].includes(activeTab);
+  const isAboutActive = activeTab === "brand";
+  const isMoreActive = [
+    "real_estate",
+    "vacancy_empire",
+    "credit",
+    "mit_courses",
+    "investopedia",
+    "small_business",
+    "youtube",
+    "terminal_guide",
+    "playbooks",
+    "docs",
+    "community",
+    "pricing",
+    "ai_revolution",
+    "ai_insights",
+    "dyson_swarm",
+    "war_gov_ufo",
+    "satellite_map",
+    "bloc",
+    "my_bloc",
+  ].includes(activeTab);
 
   return (
     <nav
+      ref={navRef}
       className="hidden md:flex items-center justify-center px-3 py-2 liquid-glass-header border-t-0 overflow-visible font-martian text-xs select-none relative z-[30]"
       aria-label="Desktop Top Navigation"
     >
-      <div className="max-w-[1800px] w-full flex items-center justify-center gap-1.5 flex-nowrap">
-        {/* 0. THE BLOC - PRIMARY HIGHLIGHTED CALL TO ACTION */}
-        <a
-          href="/bloc"
-          onClick={(e) => {
-            e.preventDefault();
+      <div className="max-w-[1800px] w-full flex items-center justify-center gap-2 flex-nowrap">
+        {/* 1. WHAT CHANGED (Home) */}
+        <button
+          type="button"
+          onClick={() => {
             triggerHaptic("selection");
-            onSelectTab("bloc");
+            setActiveDropdown(null);
+            onSelectTab("what_changed");
           }}
-          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none transition-all ${
-            activeTab === "bloc"
+          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] transition-all ${
+            isHomeActive
               ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
-              : "xeno-cmd-btn text-[#00f5d4] hover:text-white border-[#00f5d4]/60 font-bold"
+              : "xeno-cmd-btn text-cyan-100/90 hover:text-white"
           }`}
-          title="The Bloc Membership - Weekly Filings, 13F & Alpha"
         >
-          <Sparkles
+          <Activity
             className={`w-3.5 h-3.5 shrink-0 ${
-              activeTab === "bloc" ? "text-slate-950" : "text-[#00f5d4]"
+              isHomeActive ? "text-slate-950" : "text-[#00f5d4]"
             }`}
           />
-          <span>THE BLOC</span>
-        </a>
+          <span>WHAT CHANGED</span>
+        </button>
 
-        {/* 1. WATCHLIST & MARKETS */}
+        {/* 2. MARKETS */}
         {renderDropdown(
           "MARKETS",
           "markets",
           TrendingUp,
           marketsMenu,
           isMarketsActive,
+          false,
+          true
         )}
 
-        {/* 2. AI & DEEP TECH */}
-        {renderDropdown("AI & TECH", "ai", Cpu, aiMenu, isAiActive)}
-
-        {/* 3. DEVELOPERS (AGENTS, DEVELOPERS, DOCS) */}
+        {/* 3. DEVELOPERS */}
         {renderDropdown(
           "DEVELOPERS",
           "developers",
           Terminal,
           developersMenu,
           isDevelopersActive,
+          false,
+          true
         )}
 
-        {/* 4. REAL ESTATE */}
-        <button
-          onClick={() => {
-            triggerHaptic("selection");
-            onSelectTab("real_estate");
-          }}
-          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none transition-all ${
-            activeTab === "real_estate"
-              ? "xeno-clip-sm bg-amber-400 text-slate-950 font-black shadow-[0_0_18px_rgba(245,158,11,0.5)] border border-amber-200"
-              : "xeno-cmd-btn text-amber-200 hover:text-amber-100 border-amber-500/35"
-          }`}
-        >
-          <Building2
-            className={`w-3.5 h-3.5 shrink-0 ${
-              activeTab === "real_estate" ? "text-slate-950" : "text-amber-400"
-            }`}
-          />
-          <span>REAL ESTATE</span>
-        </button>
-
-        {/* 5. CREDIT */}
-        <button
-          onClick={() => {
-            triggerHaptic("selection");
-            onSelectTab("credit");
-          }}
-          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none transition-all ${
-            activeTab === "credit"
-              ? "xeno-clip-sm bg-[#00ff9d] text-slate-950 font-black shadow-[0_0_18px_rgba(0,255,157,0.5)] border border-emerald-200"
-              : "xeno-cmd-btn text-emerald-200 hover:text-emerald-100 border-emerald-500/35"
-          }`}
-        >
-          <ShieldCheck
-            className={`w-3.5 h-3.5 shrink-0 ${
-              activeTab === "credit" ? "text-slate-950" : "text-[#00ff9d]"
-            }`}
-          />
-          <span>CREDIT</span>
-        </button>
-
-        {/* 6. EDUCATION & YOUTUBE */}
-        {renderDropdown(
-          "EDUCATION",
-          "education",
-          GraduationCap,
-          educationMenu,
-          isEducationActive,
-        )}
-
-        {/* 7. COMMUNITY HUB */}
-        <button
-          onClick={() => {
-            triggerHaptic("selection");
-            onSelectTab("community");
-          }}
-          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none transition-all ${
-            activeTab === "community"
-              ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
-              : "xeno-cmd-btn text-cyan-100/90 hover:text-white"
-          }`}
-          title="Community Alpha Theses, Profiles & Live Terminal Chat"
-        >
-          <Users
-            className={`w-3.5 h-3.5 shrink-0 ${
-              activeTab === "community" ? "text-slate-950" : "text-[#00f5d4]"
-            }`}
-          />
-          <span>COMMUNITY</span>
-        </button>
-
-        {/* 8. BOOKS & STORE */}
-        <button
-          onClick={() => {
-            triggerHaptic("selection");
-            onSelectTab("pricing");
-          }}
-          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none transition-all ${
-            activeTab === "pricing"
-              ? "xeno-clip-sm bg-[#a855f7] text-white font-black shadow-[0_0_18px_rgba(168,85,247,0.55)] border border-purple-200"
-              : "xeno-cmd-btn text-purple-200 hover:text-purple-100 border-purple-500/40"
-          }`}
-        >
-          <BookOpen
-            className={`w-3.5 h-3.5 shrink-0 ${
-              activeTab === "pricing" ? "text-white" : "text-[#c084fc]"
-            }`}
-          />
-          <span>BOOKS</span>
-        </button>
-
-        {/* 9. SHOP (MERCH TEES) */}
+        {/* 4. SHOP */}
         <a
           href="https://thestockbloc.myshopify.com/collections/all"
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => triggerHaptic("selection")}
-          className="px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none xeno-cmd-btn text-cyan-100/90 hover:text-white transition-all"
+          className="px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] xeno-cmd-btn text-cyan-100/90 hover:text-white transition-all"
           title="Stock Bloc Merch Tees - Shopify Store"
         >
           <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-[#00f5d4]" />
           <span>SHOP</span>
         </a>
 
-        {/* 10. ABOUT & MISSION HUB */}
+        {/* 5. ABOUT (Manifesto, Pillars & Brand Overview) */}
         <button
+          type="button"
           onClick={() => {
             triggerHaptic("selection");
-            if (onOpenMissionHub) {
-              onOpenMissionHub();
-            } else {
-              onSelectTab("brand");
-            }
+            setActiveDropdown(null);
+            onSelectTab("brand");
           }}
-          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none transition-all ${
-            activeTab === "brand"
+          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] transition-all ${
+            isAboutActive
               ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
               : "xeno-cmd-btn text-cyan-100/90 hover:text-white"
           }`}
-          title="About Stock Bloc, Mission Statement & Architecture"
+          title="About Stock Bloc & The Stock Bloc Manifesto"
         >
-          <Sparkles
+          <Info
             className={`w-3.5 h-3.5 shrink-0 ${
-              activeTab === "brand" ? "text-slate-950" : "text-amber-400"
+              isAboutActive ? "text-slate-950" : "text-amber-400"
             }`}
           />
           <span>ABOUT</span>
         </button>
+
+        {/* Secondary MORE Menu (Real Estate, Credit, Education, Community, Books, AI & Tech) */}
+        {renderDropdown(
+          "MORE",
+          "more",
+          MoreHorizontal,
+          moreMenu,
+          isMoreActive,
+          true,
+          false
+        )}
       </div>
     </nav>
   );

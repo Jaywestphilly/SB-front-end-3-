@@ -15,7 +15,7 @@ import { computeDeterministicSignal } from "../utils/signalCalculator";
 import { StockCard } from "../features/market/StockCard";
 import { HeatmapView } from "../features/market/HeatmapView";
 import type { IntelligenceSubTab } from "../features/intelligence/MarketIntelligenceHub";
-import { LaunchSplashModal } from "../components/LaunchSplashModal";
+import { WhatChangedHome } from "../components/WhatChangedHome";
 import { AffiliateLink } from "../components/AffiliateLink";
 import { GlobalDisclaimerBar } from "../components/GlobalDisclaimerBar";
 import { NotFinancialAdviceTag } from "../components/NotFinancialAdviceTag";
@@ -532,6 +532,46 @@ export function App() {
     setIsBloombergTerminalOpen(false);
     pushAppRoute(tab, false);
   };
+
+  // Open the ticker detail view from any symbol (search bar or What Changed feed row)
+  const handleOpenTickerSymbol = useCallback(
+    (symbol: string) => {
+      const symUpper = symbol.trim().toUpperCase().replace(/^\$/, "");
+      if (!symUpper) return;
+      const matched =
+        stocks.find((s) => s.symbol.toUpperCase() === symUpper) ||
+        INITIAL_STOCKS.find((s) => s.symbol.toUpperCase() === symUpper);
+      if (matched) {
+        setSelectedStock(matched);
+        return;
+      }
+      setSelectedStock({
+        symbol: symUpper,
+        name: symUpper,
+        price: 0,
+        change: 0,
+        changePercent: 0,
+        quotePending: true,
+        category: "tsunami",
+        sparkline: [],
+        history: {
+          "1D": [],
+          "1W": [],
+          "1M": [],
+          "1Y": [],
+          "ALL": [],
+        },
+        marketCap: "—",
+        high52: 0,
+        low52: 0,
+        volume: "—",
+        description: `SEC filings and market intelligence for ${symUpper}.`,
+        tags: [],
+        isPinned: false,
+      });
+    },
+    [stocks, setSelectedStock],
+  );
 
   const handleOpenBloombergTerminal = () => {
     setIsBloombergTerminalOpen(true);
@@ -1148,25 +1188,17 @@ export function App() {
       {/* Alien Laser Scan Beam */}
       <div className="scan-beam-line" />
 
-      {/* iOS Pull to Refresh Visual Indicator */}
-      {(pullDistance > 0 || isSyncingLiveQuotes) && (
+      {/* Touch Pull to Refresh Indicator (only on explicit user drag) */}
+      {pullDistance > 15 && (
         <div
           className="fixed top-2 left-1/2 -translate-x-1/2 z-50 transition-all duration-150 ease-out pointer-events-none"
           style={{
             transform: `translate(-50%, ${Math.min(pullDistance, 60)}px)`,
           }}
         >
-          <div className="px-4 py-2 alien-block-cut-sm bg-neutral-950/90 border-2 border-cyan-400 backdrop-blur-xl shadow-2xl flex items-center gap-2 text-xs font-black text-cyan-300 uppercase tracking-wider">
-            <RefreshCw
-              className={`w-4 h-4 text-cyan-400 ${isSyncingLiveQuotes ? "animate-spin" : ""}`}
-            />
-            <span>
-              {isSyncingLiveQuotes
-                ? "CALIBRATING QUANT NODES..."
-                : pullDistance >= 60
-                  ? "RELEASE TO RE-SCAN"
-                  : "PULL TO RE-SCAN"}
-            </span>
+          <div className="px-4 py-2 alien-block-cut-sm bg-neutral-950/90 border border-cyan-400/70 backdrop-blur-xl shadow-2xl flex items-center gap-2 text-xs font-bold text-cyan-300 uppercase tracking-wider">
+            <RefreshCw className="w-4 h-4 text-cyan-400" />
+            <span>{pullDistance >= 60 ? "Release to refresh" : "Pull to refresh"}</span>
           </div>
         </div>
       )}
@@ -1200,8 +1232,8 @@ export function App() {
         onOpenMissionHub={() => setIsMissionHubOpen(true)}
       />
 
-      {/* Slim Optical Ticker Tape Ribbon with Pause-on-Hover - Hidden on agents and agent_feed */}
-      {!isAgentRoute && (
+      {/* Slim Optical Ticker Tape Ribbon with Pause-on-Hover - Hidden on default What Changed screen and agent routes */}
+      {!isAgentRoute && activeTab !== "what_changed" && (
         <div
           className={`w-full h-[30px] bg-[#030812]/92 backdrop-blur-xl border-b px-3 flex items-center gap-2.5 text-xs font-mono transition-all relative z-[20] marquee-pause-on-hover ${
             isSyncingLiveQuotes
@@ -1261,6 +1293,13 @@ export function App() {
 
       {/* Main Tab Views */}
       <main className="max-w-3xl md:max-w-6xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full px-2 sm:px-4 transition-all duration-300">
+        {activeTab === "what_changed" && (
+          <WhatChangedHome
+            stocks={stocks}
+            onSelectStock={(stk) => setSelectedStock(stk)}
+            onSelectTickerSymbol={handleOpenTickerSymbol}
+          />
+        )}
         <Suspense fallback={<HubLoadingFallback />}>
           {(activeTab === "watchlist" || activeTab === "podcasts") && (
           <div className="w-full">
@@ -1891,7 +1930,6 @@ export function App() {
         onSelectTab={handleSelectTab}
         onSelectStock={(stk) => {
           setSelectedStock(stk);
-          setActiveTab("watchlist");
         }}
         stocks={stocks}
         onOpenAiCopilot={() => setIsAiCopilotOpen(true)}
@@ -1914,11 +1952,8 @@ export function App() {
 
       </Suspense>
 
-      {/* App Launch Splash Overlay with Official Stock Bloc Emblem */}
-      <LaunchSplashModal />
-
       {/* Floating Bottom Navigation - Demoted on agents, agent_feed, and pricing */}
-      {!isReducedChromeRoute && (
+      {!isReducedChromeRoute && activeTab !== "what_changed" && (
         <GlobalDisclaimerBar onOpenDisclaimerModal={() => setIsDisclaimerOpen(true)} />
       )}
       <BottomNav

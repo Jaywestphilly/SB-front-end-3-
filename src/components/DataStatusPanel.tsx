@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { X, CheckCircle2, AlertTriangle, RefreshCw, Radio, Database, ShieldCheck, FileText, Globe } from "lucide-react";
+import { X, Radio, RefreshCw } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { useMarketStore } from "../stores/marketStore";
-import { useSecIntelData } from "../hooks/useSecIntelData";
-import { formatUtcTimestamp, isDataStale, getDataAgeText } from "../utils/timeUtils";
+import { formatUtcTimestamp, getDataAgeText } from "../utils/timeUtils";
 
 interface DataStatusPanelProps {
   isOpen: boolean;
@@ -12,202 +11,237 @@ interface DataStatusPanelProps {
   lastSyncTime?: string | null;
 }
 
+interface SourceRecord {
+  updated_at?: string;
+  last_successful_update?: string;
+  source?: string;
+  data_age_seconds?: number;
+  status?: string;
+  stale?: boolean;
+}
+
+interface DataStatusPayload {
+  market?: SourceRecord;
+  sec?: SourceRecord;
+  dyson?: SourceRecord;
+  news?: SourceRecord;
+  server_time?: string;
+}
+
 export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
   isOpen,
   onClose,
-  lastSyncTime,
 }) => {
-  const { marketDataUpdatedAt, marketDataIsStale, marketDataSource } = useMarketStore();
-  const { data: secData, updatedAtFormatted: secUpdatedAt, isStale: secIsStale, dataSource: secSource } = useSecIntelData();
+  const { marketDataUpdatedAt, marketDataIsStale, marketDataSource } =
+    useMarketStore();
+  const [statusData, setStatusData] = useState<DataStatusPayload | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const [dysonUpdatedAt, setDysonUpdatedAt] = useState<string>("");
-  const [dysonStale, setDysonStale] = useState<boolean>(false);
-  const [dysonSource, setDysonSource] = useState<string>("");
+  const loadStatus = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 7000);
 
-  const [newsUpdatedAt, setNewsUpdatedAt] = useState<string>("");
-  const [newsStale, setNewsStale] = useState<boolean>(false);
-  const [newsSource, setNewsSource] = useState<string>("");
+    try {
+      const res = await fetch("/api/v1/data-status", {
+        signal: controller.signal,
+        credentials: "same-origin",
+      });
+      clearTimeout(timeoutId);
+      if (!res.ok) throw new Error(`Status check returned ${res.status}`);
+      const json = (await res.json()) as DataStatusPayload;
+      setStatusData(json);
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      setError(err?.message || "Could not load /api/v1/data-status");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
-
-    // Fetch unified data freshness status from /api/v1/data-status
-    fetch("/api/v1/data-status")
-      .then((res) => res.json())
-      .then((statusData) => {
-        if (statusData.dyson) {
-          setDysonUpdatedAt(statusData.dyson.updated_at);
-          setDysonStale(Boolean(statusData.dyson.stale));
-          setDysonSource("SpaceX / NASA Telemetry (CDN Proxy)");
-        }
-        if (statusData.news) {
-          setNewsUpdatedAt(statusData.news.updated_at);
-          setNewsStale(Boolean(statusData.news.stale));
-          setNewsSource("Financial News RSS Aggregator (CDN Proxy)");
-        }
-      })
-      .catch(() => {
-        // Fallback to direct proxy endpoints
-        fetch("/api/data/dyson")
-          .then((res) => res.json())
-          .then((json) => {
-            if (json && json.updated_at) {
-              setDysonUpdatedAt(json.updated_at);
-              setDysonStale(json.stale !== undefined ? json.stale : isDataStale(json.updated_at));
-              setDysonSource(json.source || "SpaceX / NASA Telemetry");
-            }
-          })
-          .catch(() => {});
-
-        fetch("/api/data/news")
-          .then((res) => res.json())
-          .then((json) => {
-            if (json && json.updated_at) {
-              setNewsUpdatedAt(json.updated_at);
-              setNewsStale(json.stale !== undefined ? json.stale : isDataStale(json.updated_at));
-              setNewsSource(json.source || "Financial News RSS Aggregator");
-            }
-          })
-          .catch(() => {});
-      });
-  }, [isOpen]);
+    loadStatus();
+  }, [isOpen, loadStatus]);
 
   if (!isOpen) return null;
 
+  const market = statusData?.market;
+  const sec = statusData?.sec;
+  const dyson = statusData?.dyson;
+  const news = statusData?.news;
+
+  const marketStale =
+    market !== undefined
+      ? Boolean(market.stale || market.status === "stale")
+      : marketDataIsStale;
+  const secStale =
+    sec !== undefined ? Boolean(sec.stale || sec.status === "stale") : false;
+  const dysonStale =
+    dyson !== undefined
+      ? Boolean(dyson.stale || dyson.status === "stale")
+      : false;
+  const newsStale =
+    news !== undefined ? Boolean(news.stale || news.status === "stale") : false;
+
+  const marketTs = market?.updated_at || marketDataUpdatedAt;
+  const secTs = sec?.updated_at;
+  const dysonTs = dyson?.updated_at;
+  const newsTs = news?.updated_at;
+
   const feeds = [
     {
-      name: "Quant Live Watchlist Quotes",
-      source: marketDataSource || "Third-party market data feed",
-      status: marketDataIsStale ? "STALE DATA (>24H)" : "LIVE ONLINE",
-      latency: "45ms",
-      lastUpdated: `${formatUtcTimestamp(marketDataUpdatedAt)} (${getDataAgeText(marketDataUpdatedAt)})`,
-      isStale: marketDataIsStale,
+      name: "Market Quotes (Core)",
+      source: market?.source || marketDataSource || "Market data feed",
+      status: marketStale ? "STALE" : "FRESH",
+      lastUpdated: marketTs
+        ? `${formatUtcTimestamp(marketTs)} (${getDataAgeText(marketTs)})`
+        : "Not yet verified",
+      isStale: marketStale,
     },
     {
-      name: "SEC EDGAR 13F Institutional Filings",
-      source: secSource || "U.S. SEC EDGAR System Form 13F-HR",
-      status: secIsStale ? "STALE DATA (>24H)" : "LIVE ONLINE",
-      latency: "120ms",
-      lastUpdated: `${secUpdatedAt || formatUtcTimestamp(secData?.updated_at)} (${getDataAgeText(secData?.updated_at)})`,
-      isStale: secIsStale,
+      name: "SEC EDGAR Filings (Core)",
+      source: sec?.source || "U.S. SEC EDGAR",
+      status: secStale ? "STALE" : "FRESH",
+      lastUpdated: secTs
+        ? `${formatUtcTimestamp(secTs)} (${getDataAgeText(secTs)})`
+        : "Not yet verified",
+      isStale: secStale,
     },
     {
-      name: "Orbital Space Solar & Dyson Swarm",
-      source: dysonSource || "SpaceX / Planet Labs / NASA Orbital Telemetry",
-      status: dysonStale ? "STALE DATA (>24H)" : "SYNCED",
-      latency: "210ms",
-      lastUpdated: `${formatUtcTimestamp(dysonUpdatedAt)} (${getDataAgeText(dysonUpdatedAt)})`,
+      name: "Space & Orbital Telemetry",
+      source: dyson?.source || "Launch Library / CelesTrak / Spaceflight News",
+      status: dysonStale ? "STALE" : "FRESH",
+      lastUpdated: dysonTs
+        ? `${formatUtcTimestamp(dysonTs)} (${getDataAgeText(dysonTs)})`
+        : "Not yet verified",
       isStale: dysonStale,
     },
     {
-      name: "Financial News & Podcast Aggregator",
-      source: newsSource || "Financial News RSS & Podcast Aggregator",
-      status: newsStale ? "STALE DATA (>24H)" : "SYNCED",
-      latency: "95ms",
-      lastUpdated: `${formatUtcTimestamp(newsUpdatedAt)} (${getDataAgeText(newsUpdatedAt)})`,
+      name: "Financial News Aggregator",
+      source: news?.source || "Financial News RSS & Video Feed",
+      status: newsStale ? "STALE" : "FRESH",
+      lastUpdated: newsTs
+        ? `${formatUtcTimestamp(newsTs)} (${getDataAgeText(newsTs)})`
+        : "Not yet verified",
       isStale: newsStale,
-    },
-    {
-      name: "Credit Bureau Models & Score Simulator",
-      source: "Experian / TransUnion / Equifax Baseline Models",
-      status: "ONLINE",
-      latency: "15ms",
-      lastUpdated: `${formatUtcTimestamp(new Date())} (Active session)`,
-      isStale: false,
-    },
-    {
-      name: "Commercial Real Estate & REIT Matrix",
-      source: "S&P Dow Jones REIT Benchmarks",
-      status: "ONLINE",
-      latency: "80ms",
-      lastUpdated: `${formatUtcTimestamp(new Date())} (Active session)`,
-      isStale: false,
     },
   ];
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+        onClick={onClose}
+      >
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          className="w-full max-w-xl bg-[#040f18] border border-cyan-500/40 rounded-2xl p-6 space-y-6 text-neutral-100 shadow-2xl font-mono"
+          exit={{ opacity: 0, scale: 0.96 }}
+          onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-xl bg-[#040f18] border border-cyan-500/40 rounded-2xl p-6 space-y-5 text-neutral-100 shadow-2xl font-mono"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-cyan-500/30 pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
-                <Radio className="w-5 h-5 animate-pulse" />
+              <div className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-cyan-300">
+                <Radio className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-cyan-100 uppercase tracking-wider">
-                  STOCK BLOC DATA STATUS & FEEDS
+                <h2 className="text-base sm:text-lg font-bold text-cyan-100 uppercase tracking-wider">
+                  Data Status &amp; Feed Freshness
                 </h2>
-                <p className="text-sm text-neutral-400 font-sans">
-                  Real-time pipeline verification, timestamps & source grounding metrics.
+                <p className="text-xs sm:text-sm text-neutral-400 font-sans">
+                  Live status reported directly by /api/v1/data-status.
                 </p>
               </div>
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="p-1.5 hover:bg-cyan-950 rounded-lg text-neutral-400 hover:text-white"
+              aria-label="Close data status panel"
+              className="p-1.5 hover:bg-cyan-950 rounded-lg text-neutral-400 hover:text-white cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
+          {error && (
+            <div className="p-3 bg-rose-950/35 border border-rose-500/40 text-rose-200 text-xs font-sans flex items-center justify-between gap-3">
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={loadStatus}
+                className="px-2.5 py-1 bg-rose-900/60 hover:bg-rose-800/70 text-white font-mono text-[11px] uppercase cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
           {/* Feed List */}
           <div className="space-y-3">
-            {feeds.map((feed, idx) => (
+            {feeds.map((feed) => (
               <div
-                key={idx}
-                className={`p-3.5 rounded-xl bg-black/60 border flex items-center justify-between ${
-                  feed.isStale ? "border-amber-500/40 bg-amber-950/10" : "border-cyan-500/20"
+                key={feed.name}
+                className={`p-3.5 rounded-xl bg-black/60 border flex items-center justify-between gap-3 ${
+                  feed.isStale
+                    ? "border-amber-500/45 bg-amber-950/15"
+                    : "border-cyan-500/20"
                 }`}
               >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-white text-xs sm:text-sm">{feed.name}</span>
+                <div className="min-w-0">
+                  <div className="font-bold text-white text-xs sm:text-sm">
+                    {feed.name}
                   </div>
-                  <div className="text-[11px] text-neutral-400 font-sans mt-0.5">
+                  <div className="text-[11px] text-neutral-400 font-sans mt-0.5 truncate">
                     Source: <span className="text-cyan-300">{feed.source}</span>
                   </div>
-                  <div className="text-[10px] text-cyan-400/80 font-mono mt-0.5">
+                  <div className="text-[10px] text-cyan-400/80 font-mono mt-0.5 tabular-nums-strict">
                     Last updated: {feed.lastUpdated}
                   </div>
                 </div>
 
                 <div className="text-right shrink-0">
-                  {feed.isStale ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase">
-                      {feed.status}
-                    </span>
-                  ) : (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 uppercase">
-                      {feed.status}
-                    </span>
-                  )}
-                  <div className="text-[9px] text-neutral-500 mt-1">{feed.latency}</div>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase border ${
+                      feed.isStale
+                        ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                        : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                    }`}
+                  >
+                    {loading && !statusData ? "CHECKING" : feed.status}
+                  </span>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Educational Disclaimer Note */}
-          <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-500/30 text-amber-300/90 text-xs font-sans leading-relaxed">
-            <strong>Data Grounding Notice:</strong> STOCK BLOC aggregates public SEC filings, open market indices, and defense contract records. All data displays explicit UTC fetch timestamps and staleness indicators (&gt;24h) for complete institutional transparency.
-          </div>
-
-          <div className="flex justify-end pt-2">
+          <div className="flex items-center justify-between pt-2">
             <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("light");
+                loadStatus();
+              }}
+              disabled={loading}
+              className="px-3.5 py-2 rounded-xl bg-black/70 border border-cyan-500/35 hover:border-cyan-400 text-cyan-200 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 triggerHaptic("selection");
                 onClose();
               }}
-              className="px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-extrabold text-xs uppercase hover:bg-cyan-400 transition-all cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-cyan-500 text-black font-extrabold text-xs uppercase hover:bg-cyan-400 transition-all cursor-pointer"
             >
-              CLOSE AUDIT PANEL
+              Close
             </button>
           </div>
         </motion.div>

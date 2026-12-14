@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { StockBlocLogo } from "./StockBlocLogo";
 import {
   Sparkles,
@@ -7,21 +7,22 @@ import {
   Share2,
   UserCheck,
   Terminal,
-  Zap,
   ShieldCheck,
   Contrast,
   BookOpen,
-  Youtube,
   Users,
   Menu,
   X,
-  BarChart3,
   ShoppingBag,
+  Activity,
+  TrendingUp,
+  Info,
+  Building2,
+  GraduationCap,
+  Cpu,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
-import { useMarketStore } from "../stores/marketStore";
-import { getDataAgeText, isDataStale } from "../utils/timeUtils";
-import { AgentActivityCounter } from "./AgentActivityCounter";
+import { getDataAgeText } from "../utils/timeUtils";
 import { ViewTab } from "../types";
 
 interface HeaderProps {
@@ -45,6 +46,111 @@ interface HeaderProps {
   compact?: boolean;
 }
 
+interface CoreSourceStatus {
+  updated_at?: string;
+  last_successful_update?: string;
+  source?: string;
+  data_age_seconds?: number;
+  status?: string;
+  stale?: boolean;
+}
+
+interface DataStatusResponse {
+  market?: CoreSourceStatus;
+  sec?: CoreSourceStatus;
+  dyson?: CoreSourceStatus;
+  news?: CoreSourceStatus;
+  server_time?: string;
+}
+
+function formatLiveStatusButton(
+  statusData: DataStatusResponse | null,
+  statusError: boolean,
+  statusLoading: boolean
+): { label: string; isStale: boolean; title: string } {
+  if (statusLoading && !statusData) {
+    return {
+      label: "CHECKING FEEDS",
+      isStale: false,
+      title: "Checking live data feeds",
+    };
+  }
+
+  if (statusError || !statusData) {
+    return {
+      label: "DATA STATUS DELAYED",
+      isStale: true,
+      title: "Could not verify data freshness from /api/v1/data-status",
+    };
+  }
+
+  const market = statusData.market;
+  const sec = statusData.sec;
+
+  const marketStale = Boolean(
+    !market ||
+      market.stale === true ||
+      String(market.status || "").toLowerCase() === "stale"
+  );
+  const secStale = Boolean(
+    !sec ||
+      sec.stale === true ||
+      String(sec.status || "").toLowerCase() === "stale"
+  );
+
+  if (marketStale && secStale) {
+    return {
+      label: "MARKET & SEC STALE",
+      isStale: true,
+      title: "Both Market and SEC feeds are stale — click to inspect details",
+    };
+  }
+  if (marketStale) {
+    return {
+      label: "MARKET DATA STALE",
+      isStale: true,
+      title: "Market quote feed is stale — click to inspect details",
+    };
+  }
+  if (secStale) {
+    return {
+      label: "SEC DATA STALE",
+      isStale: true,
+      title: "SEC filings feed is stale — click to inspect details",
+    };
+  }
+
+  // Both core sources (market & sec) are fresh
+  const ages: number[] = [];
+  if (typeof market?.data_age_seconds === "number" && Number.isFinite(market.data_age_seconds)) {
+    ages.push(market.data_age_seconds);
+  }
+  if (typeof sec?.data_age_seconds === "number" && Number.isFinite(sec.data_age_seconds)) {
+    ages.push(sec.data_age_seconds);
+  }
+
+  let ageText = "JUST NOW";
+  if (ages.length > 0) {
+    const worstAgeSec = Math.max(...ages);
+    if (worstAgeSec < 120) {
+      ageText = "JUST NOW";
+    } else if (worstAgeSec < 3600) {
+      ageText = `${Math.floor(worstAgeSec / 60)}M AGO`;
+    } else {
+      ageText = `${Math.floor(worstAgeSec / 3600)}H AGO`;
+    }
+  } else {
+    const oldestTs = market?.updated_at || sec?.updated_at;
+    ageText = getDataAgeText(oldestTs).toUpperCase();
+  }
+
+  return {
+    label: `LIVE · ${ageText}`,
+    isStale: false,
+    title: "Market and SEC feeds verified fresh — click to inspect data status",
+  };
+}
+
 export const Header: React.FC<HeaderProps> = ({
   onOpenSearch,
   onOpenAiAssistant,
@@ -55,21 +161,46 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectTab,
   isDayMode = false,
   onToggleDayMode,
-  onOpenMissionHub,
   compact = false,
 }) => {
-  const { marketDataUpdatedAt, marketDataIsStale } = useMarketStore();
   const [timeStr, setTimeStr] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [dataStatus, setDataStatus] = useState<DataStatusResponse | null>(null);
+  const [statusLoading, setStatusLoading] = useState(true);
+  const [statusError, setStatusError] = useState(false);
 
-  const dataStale = marketDataIsStale || isDataStale(marketDataUpdatedAt);
-  const dataAge = getDataAgeText(marketDataUpdatedAt);
+  const fetchDataStatus = useCallback(async () => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch("/api/v1/data-status", {
+        signal: controller.signal,
+        credentials: "same-origin",
+      });
+      clearTimeout(timeoutId);
+      if (!res.ok) throw new Error("Data status error");
+      const json = (await res.json()) as DataStatusResponse;
+      setDataStatus(json);
+      setStatusError(false);
+    } catch {
+      clearTimeout(timeoutId);
+      setStatusError(true);
+    } finally {
+      setStatusLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDataStatus();
+    const interval = setInterval(fetchDataStatus, 60000);
+    return () => clearInterval(interval);
+  }, [fetchDataStatus]);
 
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
       setTimeStr(
-        now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       );
     };
     updateTime();
@@ -77,26 +208,27 @@ export const Header: React.FC<HeaderProps> = ({
     return () => clearInterval(interval);
   }, []);
 
+  const liveStatus = formatLiveStatusButton(dataStatus, statusError, statusLoading);
+
   return (
     <header className="sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all relative overflow-hidden">
-      {/* Animated Top Alien Plasma Conduit Line */}
+      {/* Top Plasma Conduit Line */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-[2px] xeno-conduit-rail pointer-events-none"
       />
 
-      {/* Unified Single-Row Starship Command Bridge */}
       <div className="max-w-[1800px] mx-auto px-3 sm:px-5 h-[60px] flex items-center justify-between gap-3 relative">
-        {/* Left: Brand Identity + Live Data Freshness Readout */}
+        {/* Left: Brand Identity + Live Data Status Button */}
         <div className="flex items-center gap-3 min-w-0">
           <div
             className="flex items-center gap-2.5 shrink-0 group cursor-pointer"
             onClick={() => {
               triggerHaptic("selection");
-              if (onSelectTab) onSelectTab("watchlist");
+              if (onSelectTab) onSelectTab("what_changed");
               else onOpenLinktree();
             }}
-            title="Stock Bloc Quantitative Workstation"
+            title="Stock Bloc — What Changed"
           >
             <div className="relative">
               <StockBlocLogo
@@ -107,17 +239,17 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h1 className="font-display text-sm sm:text-base tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors flex items-center gap-1 leading-none xeno-neon-text">
+                <span className="font-display text-sm sm:text-base tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors flex items-center gap-1 leading-none xeno-neon-text">
                   STOCK BLOC<span className="text-[#00f5d4]">.</span>
-                </h1>
+                </span>
               </div>
               <p className="text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.16em] uppercase leading-none mt-1 flex items-center gap-1.5">
                 <span>QUANT TERMINAL</span>
-                {!compact && (
+                {!compact && timeStr && (
                   <>
                     <span className="text-cyan-600">·</span>
                     <span className="text-amber-300/90 tabular-nums-strict">
-                      {timeStr || "LIVE"}
+                      {timeStr}
                     </span>
                   </>
                 )}
@@ -125,7 +257,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Real Live Market Feed Status Control */}
+          {/* Live Data Status Button wired directly to /api/v1/data-status */}
           {!compact && (
             <div className="hidden lg:flex items-center gap-2 pl-3 border-l border-[#00f5d4]/25">
               <button
@@ -135,25 +267,19 @@ export const Header: React.FC<HeaderProps> = ({
                   if (onOpenDataStatus) onOpenDataStatus();
                 }}
                 className={`xeno-clip-sm px-2.5 py-1 border text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
-                  dataStale
-                    ? "bg-amber-950/65 text-amber-300 border-amber-500/50 hover:border-amber-400"
+                  liveStatus.isStale
+                    ? "bg-amber-950/75 text-amber-300 border-amber-500/60 hover:border-amber-400"
                     : "bg-[#041d24]/80 text-[#00ff9d] border-[#00ff9d]/40 hover:border-[#00ff9d]/80 shadow-[0_0_16px_rgba(0,255,157,0.16)]"
                 }`}
-                title="View live data feeds and system sync health"
+                title={liveStatus.title}
               >
-                <span className="tabular-nums-strict">
-                  {dataStale ? "FEED STALE" : `LIVE · ${dataAge.toUpperCase()}`}
-                </span>
+                <span className="tabular-nums-strict">{liveStatus.label}</span>
               </button>
-
-              <div className="hidden 2xl:block">
-                <AgentActivityCounter variant="compact" />
-              </div>
             </div>
           )}
         </div>
 
-        {/* Center: Chamfered Holographic Command Search Scanner (⌘K) */}
+        {/* Center: Command Search Trigger (⌘K) */}
         <div className="hidden md:flex flex-1 max-w-md mx-2">
           <button
             type="button"
@@ -162,12 +288,12 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenSearch();
             }}
             className="w-full px-3.5 py-1.5 xeno-clip-sm bg-[#041122]/90 hover:bg-[#071c36]/95 border border-[#00f5d4]/30 hover:border-[#00f5d4]/75 text-left flex items-center justify-between gap-2 text-xs text-slate-200 hover:text-white group cursor-pointer transition-all shadow-[inset_0_0_16px_rgba(0,245,212,0.08)]"
-            title="Search tickers, sectors, 13F filings, or commands (⌘K)"
+            title="Search tickers, filings, or views (⌘K)"
           >
             <span className="flex items-center gap-2 truncate">
               <Search className="w-3.5 h-3.5 text-[#00f5d4] group-hover:scale-110 transition-transform shrink-0" />
               <span className="font-mono text-[11px] text-slate-300 group-hover:text-cyan-50 truncate">
-                Search tickers, SB Scores, or command matrix...
+                Search tickers or jump to any section...
               </span>
             </span>
             <kbd className="px-1.5 py-0.5 text-[9.5px] font-martian font-bold text-[#00f5d4] bg-[#020a15] border border-[#00f5d4]/45 shrink-0">
@@ -185,20 +311,9 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenSearch();
             }}
             className="p-2 xeno-cmd-btn text-[#00f5d4] flex items-center justify-center cursor-pointer"
-            aria-label="Search Watchlist"
+            aria-label="Search tickers"
           >
             <Search className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic("selection");
-              if (onOpenAiAssistant) onOpenAiAssistant();
-            }}
-            className="p-2 xeno-cmd-btn text-[#c084fc] border-[#a855f7]/50 flex items-center justify-center cursor-pointer"
-            aria-label="Open AI Copilot"
-          >
-            <Sparkles className="w-4 h-4" />
           </button>
           <button
             type="button"
@@ -217,21 +332,23 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        {/* Right: Global Starship Workstation Actions (>= 640px) */}
+        {/* Right: Workstation Actions (>= 640px) */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={() => {
               triggerHaptic("light");
               onOpenSearch();
             }}
             className="md:hidden p-2 xeno-cmd-btn text-[#00f5d4] hover:text-white cursor-pointer"
-            title="Search Watchlist (⌘K)"
+            title="Search tickers (⌘K)"
           >
             <Search className="w-4 h-4" />
           </button>
 
           {/* AI Market Copilot */}
           <button
+            type="button"
             onClick={() => {
               triggerHaptic("selection");
               if (onOpenAiAssistant) onOpenAiAssistant();
@@ -243,29 +360,15 @@ export const Header: React.FC<HeaderProps> = ({
             <span>COPILOT</span>
           </button>
 
-          {/* The Bloc Membership Quick Link */}
-          <a
-            href="/bloc"
-            onClick={(e) => {
-              e.preventDefault();
-              triggerHaptic("selection");
-              if (onSelectTab) onSelectTab("bloc");
-            }}
-            className="px-3 py-1.5 xeno-clip-sm bg-gradient-to-r from-[#00f5d4]/25 to-[#a855f7]/25 hover:from-[#00f5d4]/40 hover:to-[#a855f7]/40 text-cyan-100 hover:text-white border border-[#00f5d4]/65 shadow-[0_0_16px_rgba(0,245,212,0.22)] text-[11px] font-alien-hud font-bold tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0 transition-all"
-            title="The Bloc Membership - Weekly Filings & High Conviction Theses"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#00f5d4]" />
-            <span>THE BLOC</span>
-          </a>
-
           {/* My Bloc Portfolio Shortcut */}
           <button
+            type="button"
             onClick={() => {
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("my_bloc");
             }}
             className="px-3 py-1.5 xeno-cmd-btn text-amber-200 hover:text-amber-100 border-amber-500/45 hover:border-amber-400/80 text-[11px] font-alien-hud font-bold tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
-            title="My Bloc Saved Portfolio & Conviction Tracker"
+            title="My Bloc Saved Portfolio"
           >
             <UserCheck className="w-3.5 h-3.5 text-amber-400" />
             <span>MY BLOC</span>
@@ -274,12 +377,13 @@ export const Header: React.FC<HeaderProps> = ({
           {/* SB Terminal Workstation */}
           {onOpenBloombergTerminal && (
             <button
+              type="button"
               onClick={() => {
                 triggerHaptic("selection");
                 onOpenBloombergTerminal();
               }}
               className="px-3 py-1.5 xeno-clip-sm bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 border border-amber-200 text-[11px] font-alien-hud font-black tracking-wider transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-[0_0_20px_rgba(245,158,11,0.38)] shrink-0"
-              title="Open SB Terminal Workstation (100% Free & Unlocked)"
+              title="Open SB Terminal Workstation"
             >
               <Terminal className="w-3.5 h-3.5 text-slate-950" />
               <span>TERMINAL</span>
@@ -289,6 +393,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Day / Dark Theme Mode Toggle */}
           {onToggleDayMode && (
             <button
+              type="button"
               onClick={() => {
                 triggerHaptic("medium");
                 onToggleDayMode();
@@ -298,147 +403,69 @@ export const Header: React.FC<HeaderProps> = ({
                   ? "bg-slate-200 text-slate-900 border-slate-400 shadow-md"
                   : "xeno-cmd-btn text-slate-300 hover:text-white"
               }`}
-              title="Toggle Day Mode / System Theme"
+              title="Toggle Day Mode / Dark Mode"
             >
               <Contrast className="w-4 h-4" />
             </button>
           )}
 
-          {/* Share Workstation */}
+          {/* Share */}
           <button
+            type="button"
             onClick={() => {
               triggerHaptic("light");
               onOpenShare();
             }}
             className="p-1.5 xeno-cmd-btn text-[#00f5d4] hover:text-white cursor-pointer shrink-0"
-            title="Share Stock Bloc Workstation"
+            title="Share Stock Bloc"
           >
             <Share2 className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Alien Holographic Mobile Command Matrix Drawer (< 640px) */}
+      {/* Mobile Navigation Drawer (< 640px) */}
       {isMobileMenuOpen && (
-        <div className="sm:hidden bg-[#020814]/98 border-t border-[#00f5d4]/45 p-3.5 shadow-2xl space-y-2.5 animate-in fade-in slide-in-from-top-2 duration-150 relative xeno-hex-grid">
-          <div className="text-[10.5px] font-display text-[#00f5d4] uppercase tracking-[0.18em] px-1 pb-2 border-b border-[#00f5d4]/25 flex items-center justify-between xeno-neon-text">
-            <span>COMMAND MATRIX</span>
-            <span className="text-purple-300 font-mono text-[10px]">
-              MOBILE DECK
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 pt-0.5">
-            <a
-              href="/bloc"
-              onClick={(e) => {
-                e.preventDefault();
+        <div className="sm:hidden bg-[#020814]/98 border-t border-[#00f5d4]/45 p-3.5 shadow-2xl space-y-2.5 animate-in fade-in slide-in-from-top-2 duration-150 relative">
+          {/* Core 5 Navigation Items */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("bloc");
+                if (onSelectTab) onSelectTab("what_changed");
               }}
-              className="col-span-2 p-3 xeno-clip-sm bg-gradient-to-r from-[#00f5d4]/28 via-[#00e5ff]/22 to-[#a855f7]/28 text-white border border-[#00f5d4]/75 text-xs font-alien-hud font-black flex items-center justify-between shadow-[0_0_20px_rgba(0,245,212,0.28)] cursor-pointer"
+              className="col-span-2 p-2.5 xeno-cmd-btn text-[#00f5d4] text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
             >
-              <span className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#00f5d4]" />
-                <span className="text-sm font-bold tracking-wider">
-                  THE BLOC MEMBERSHIP
-                </span>
-              </span>
-              <span className="text-[10px] px-2.5 py-0.5 xeno-clip-sm bg-[#00f5d4] text-slate-950 font-black uppercase">
-                JOIN
-              </span>
-            </a>
+              <Activity className="w-4 h-4 text-[#00f5d4]" />
+              <span>WHAT CHANGED</span>
+            </button>
 
-            <a
-              href="/developers"
-              onClick={(e) => {
-                e.preventDefault();
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("watchlist");
+              }}
+              className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+            >
+              <TrendingUp className="w-4 h-4 text-[#00f5d4]" />
+              <span>MARKETS</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("developers");
               }}
-              className="col-span-2 p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center justify-between cursor-pointer"
-            >
-              <span className="flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-[#00f5d4]" />
-                <span>DEVELOPERS (AGENTS &amp; DOCS)</span>
-              </span>
-              <span className="text-[10px] text-[#00f5d4] uppercase font-mono">
-                OPEN →
-              </span>
-            </a>
-
-            <button
-              onClick={() => {
-                triggerHaptic("selection");
-                setIsMobileMenuOpen(false);
-                if (onOpenAiAssistant) onOpenAiAssistant();
-              }}
-              className="p-2.5 xeno-cmd-btn text-cyan-100 border-[#00f5d4]/50 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-[#00f5d4]" />
-              <span>COPILOT</span>
-            </button>
-
-            <button
-              onClick={() => {
-                triggerHaptic("selection");
-                setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("compare");
-              }}
               className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
             >
-              <BarChart3 className="w-4 h-4 text-[#00e5ff]" />
-              <span>COMPARE</span>
-            </button>
-
-            <button
-              onClick={() => {
-                triggerHaptic("selection");
-                setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("web3_dot_btc");
-              }}
-              className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
-            >
-              <ShieldCheck className="w-4 h-4 text-orange-400" />
-              <span>WEB3 (DOT/BTC)</span>
-            </button>
-
-            <button
-              onClick={() => {
-                triggerHaptic("selection");
-                setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("community");
-              }}
-              className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
-            >
-              <Users className="w-4 h-4 text-[#00f5d4]" />
-              <span>COMMUNITY</span>
-            </button>
-
-            <button
-              onClick={() => {
-                triggerHaptic("selection");
-                setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("my_bloc");
-              }}
-              className="p-2.5 xeno-cmd-btn text-amber-200 border-amber-500/45 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
-            >
-              <UserCheck className="w-4 h-4 text-amber-400" />
-              <span>MY BLOC</span>
-            </button>
-
-            <button
-              onClick={() => {
-                triggerHaptic("selection");
-                setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("pricing");
-              }}
-              className="p-2.5 xeno-cmd-btn text-purple-200 border-[#a855f7]/50 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
-            >
-              <BookOpen className="w-4 h-4 text-[#c084fc]" />
-              <span>BOOKS</span>
+              <Terminal className="w-4 h-4 text-[#00f5d4]" />
+              <span>DEVELOPERS</span>
             </button>
 
             <a
@@ -456,75 +483,117 @@ export const Header: React.FC<HeaderProps> = ({
               <ExternalLink className="w-3 h-3 text-[#00f5d4]/80 ml-auto" />
             </a>
 
-            {onOpenBloombergTerminal && (
-              <button
-                onClick={() => {
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  onOpenBloombergTerminal();
-                }}
-                className="p-2.5 xeno-clip-sm bg-amber-400 text-slate-950 border border-amber-200 text-xs font-alien-hud font-black flex items-center gap-2 cursor-pointer hover:bg-amber-300"
-              >
-                <Terminal className="w-4 h-4 text-slate-950" />
-                <span>TERMINAL</span>
-              </button>
-            )}
-
             <button
+              type="button"
               onClick={() => {
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("youtube");
-              }}
-              className="p-2.5 xeno-cmd-btn text-rose-200 border-rose-500/50 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
-            >
-              <Youtube className="w-4 h-4 text-rose-400" />
-              <span>YOUTUBE</span>
-            </button>
-
-            <button
-              onClick={() => {
-                triggerHaptic("light");
-                setIsMobileMenuOpen(false);
-                onOpenShare();
+                if (onSelectTab) onSelectTab("brand");
               }}
               className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
             >
-              <Share2 className="w-4 h-4 text-[#00f5d4]" />
-              <span>SHARE</span>
+              <Info className="w-4 h-4 text-amber-400" />
+              <span>ABOUT</span>
             </button>
           </div>
 
-          {onOpenMissionHub && (
-            <button
-              onClick={() => {
-                triggerHaptic("selection");
-                setIsMobileMenuOpen(false);
-                onOpenMissionHub();
-              }}
-              className="w-full p-2.5 xeno-cmd-btn text-cyan-200 text-xs font-alien-hud font-bold flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Zap className="w-4 h-4 text-amber-400" />
-              <span>OPEN MISSION HUB &amp; SPECS</span>
-            </button>
-          )}
+          {/* Secondary More Links */}
+          <div className="pt-2 border-t border-[#00f5d4]/20">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+              More
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onSelectTab) onSelectTab("real_estate");
+                }}
+                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+              >
+                <Building2 className="w-3.5 h-3.5 text-amber-400" />
+                <span>Real Estate</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onSelectTab) onSelectTab("credit");
+                }}
+                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#00ff9d]" />
+                <span>Credit</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onSelectTab) onSelectTab("mit_courses");
+                }}
+                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+              >
+                <GraduationCap className="w-3.5 h-3.5 text-cyan-300" />
+                <span>Education</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onSelectTab) onSelectTab("community");
+                }}
+                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+              >
+                <Users className="w-3.5 h-3.5 text-[#00f5d4]" />
+                <span>Community</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onSelectTab) onSelectTab("pricing");
+                }}
+                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-purple-300" />
+                <span>Books</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onSelectTab) onSelectTab("ai_revolution");
+                }}
+                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+              >
+                <Cpu className="w-3.5 h-3.5 text-[#00e5ff]" />
+                <span>AI &amp; Tech</span>
+              </button>
+            </div>
+          </div>
 
-          {onToggleDayMode && (
-            <button
-              onClick={() => {
-                triggerHaptic("medium");
-                onToggleDayMode();
-              }}
-              className={`w-full p-2 xeno-clip-sm border text-xs font-alien-hud font-bold flex items-center justify-center gap-2 cursor-pointer ${
-                isDayMode
-                  ? "bg-slate-200 text-slate-900 border-slate-400"
-                  : "xeno-cmd-btn text-slate-200"
-              }`}
-            >
-              <Contrast className="w-4 h-4" />
-              <span>TOGGLE THEME ({isDayMode ? "DAY MODE" : "DARK MODE"})</span>
-            </button>
-          )}
+          {/* Mobile Data Status Trigger */}
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic("selection");
+              setIsMobileMenuOpen(false);
+              if (onOpenDataStatus) onOpenDataStatus();
+            }}
+            className={`w-full p-2 border text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer ${
+              liveStatus.isStale
+                ? "bg-amber-950/75 text-amber-300 border-amber-500/60"
+                : "bg-[#041d24]/80 text-[#00ff9d] border-[#00ff9d]/40"
+            }`}
+          >
+            <span>{liveStatus.label}</span>
+          </button>
         </div>
       )}
     </header>

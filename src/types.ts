@@ -134,6 +134,7 @@ export interface PaperTrade {
 }
 
 export type ViewTab =
+  | "what_changed"
   | "watchlist"
   | "community"
   | "macro"

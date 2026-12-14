@@ -8,7 +8,9 @@ export interface RouteState {
 }
 
 export const ROUTE_MAP: Record<string, ViewTab> = {
-  "/": "brand",
+  "/": "what_changed",
+  "/what-changed": "what_changed",
+  "/about": "brand",
   "/news": "news",
   "/feed": "news",
   "/brand": "brand",
@@ -143,7 +145,8 @@ export function resolveToolRedirect(pathname: string, search = "", hash = ""): s
 }
 
 export const TAB_TO_ROUTE: Record<ViewTab, string> = {
-  brand: "/",
+  what_changed: "/",
+  brand: "/about",
   macro: "/macro",
   watchlist: "/watchlist",
   hedge_funds: "/13f-intel",
@@ -192,8 +195,9 @@ export const TAB_TO_ROUTE: Record<ViewTab, string> = {
 };
 
 export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
+  what_changed: "Stock Bloc | What Changed",
   web3_dot_btc: "Stock Bloc | Web3 Alpha Vaults & Proof-of-Alpha (DOT/BTC)",
-  brand: "Stock Bloc | Quant Wealth Matrix",
+  brand: "Stock Bloc | About & Manifesto",
   macro: "Stock Bloc | AI Macro Briefing Hub",
   terminal: "Stock Bloc | SB Quant Workstation Terminal",
   watchlist: "Stock Bloc | Live Quant Watchlist & Market Momentum",
@@ -239,8 +243,9 @@ export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
 };
 
 export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
+  what_changed: "Know what changed before everyone else. Track material SEC filings and equity changes this week.",
   bloc: "A weekly membership for everyday investors who want to know what changed and why it matters.",
-  brand: "Quant Wealth Matrix & Terminal for real-time stock market momentum, 13F hedge fund intelligence, credit dispute strategy, and real estate cash flow analysis.",
+  brand: "About Stock Bloc: our manifesto, mission, and financial intelligence platform built for everyday investors.",
   terminal: "Institutional Bloomberg-style SB Quant Workstation for real-time ticker analysis, Level 2 depth, analyst ratings, and macro metrics.",
   watchlist: "Track high-momentum stock tickers, RSI signals, market caps, volume spikes, and quant alpha setups in real-time.",
   hedge_funds: "Track institutional quarterly 13F filings, smart money accumulation, and hedge fund portfolio shifts.",
@@ -457,7 +462,7 @@ export const SUBTAB_METADATA: Record<string, { title: string; description: strin
  */
 export function getRouteFromLocation(): RouteState {
   if (typeof window === "undefined") {
-    return { tab: "brand", isTerminalOpen: false };
+    return { tab: "what_changed", isTerminalOpen: false };
   }
 
   // Handle client-side redirects for legacy tool URLs preserving path, query, and hash
@@ -540,7 +545,7 @@ export function getRouteFromLocation(): RouteState {
     }
   }
 
-  return { tab: tab || "brand", isTerminalOpen: false, stockSymbol, subTab };
+  return { tab: tab || "what_changed", isTerminalOpen: false, stockSymbol, subTab };
 }
 
 function updateMetaTag(selector: string, attribute: string, content: string) {

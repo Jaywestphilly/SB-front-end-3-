@@ -10,6 +10,7 @@ import {
 import { StockTicker, TimeFrame, PaperTrade, StockDetailSubProps } from "../../types";
 import { getTickerSentiment } from "../../utils/sentiment";
 import { formatChartTimestamp, calculateCleanYAxisTicks } from "../../utils/chartFormatters";
+import { formatQuoteDelayedLabel } from "../../utils/timeUtils";
 import {
   X,
   Share2,
@@ -531,14 +532,14 @@ export const PriceChart = (props: StockDetailSubProps) => {
               </span>
               <span className="text-cyan-300/75 text-[11px]">
                 {isQuotePending
-                  ? "[AWAITING FEED]"
+                  ? "(Quote delayed)"
                   : `(${hoverIndex !== null ? activeCandle.time : "LIVE BEAM"})`}
               </span>
             </span>
 
             {isQuotePending ? (
-              <span className="text-amber-300 font-bold tracking-wider uppercase text-[11px]">
-                QUOTE PENDING · LIVE NASDAQ TELEMETRY ONLY
+              <span className="text-amber-300 font-bold tracking-wide text-[11px]">
+                {formatQuoteDelayedLabel(stock.lastUpdatedIso)}
               </span>
             ) : chartMode === "line" ? (
               <>
@@ -719,17 +720,17 @@ export const PriceChart = (props: StockDetailSubProps) => {
               </svg>
 
               <div className="relative z-10 max-w-md px-5 py-4 bg-[#04141d]/88 border border-[#00f5d4]/35 backdrop-blur-xl shadow-[0_0_32px_rgba(0,245,212,0.14)]">
-                <div className="inline-flex items-center gap-2 px-2.5 py-0.5 mb-2.5 bg-amber-500/15 border border-amber-400/45 text-amber-300 text-[10px] font-mono font-bold tracking-[0.16em] uppercase">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                  <span>LIVE QUOTE PENDING</span>
+                <div className="inline-flex items-center gap-2 px-2.5 py-0.5 mb-2.5 bg-amber-500/15 border border-amber-400/45 text-amber-300 text-[10px] font-mono font-bold tracking-[0.12em]">
+                  <span className="w-2 h-2 rounded-full bg-amber-400" />
+                  <span>{formatQuoteDelayedLabel(stock.lastUpdatedIso)}</span>
                 </div>
                 <h4 className="text-sm sm:text-base font-display font-black tracking-wider text-white uppercase">
                   {stock.symbol} · {stock.name}
                 </h4>
                 <p className="text-xs font-mono text-cyan-100/80 mt-1.5 leading-relaxed">
                   {stock.symbol.toUpperCase() === "ANT"
-                    ? "Live on Nasdaq (Debuted Nov 19, 2026 · IPO $83.00 · First-Day Close $97.17, +17.07%). Awaiting live market quote & intraday candle feed — synthetic chart data is disabled."
-                    : "Awaiting verified live quote ticks from exchange feed. Stock Bloc never fabricates price curves or volume bars."}
+                    ? "Live on Nasdaq (Debuted Nov 19, 2026 · IPO $83.00 · First-Day Close $97.17, +17.07%). Intraday candles will appear once the exchange quote arrives — synthetic chart data is disabled."
+                    : "Quote delayed from the live exchange feed. Stock Bloc never fabricates price curves or volume bars."}
                 </p>
               </div>
             </div>

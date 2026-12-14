@@ -57,3 +57,14 @@ export function getDataAgeText(dateInput?: string | number | Date | null): strin
   if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
   return `${days} day${days > 1 ? "s" : ""} ago`;
 }
+
+/**
+ * Plain-English delayed quote label showing last known time when available.
+ */
+export function formatQuoteDelayedLabel(lastUpdatedIso?: string | null): string {
+  if (!lastUpdatedIso) return "Quote delayed";
+  const parsed = new Date(lastUpdatedIso);
+  if (Number.isNaN(parsed.getTime())) return "Quote delayed";
+  return `Quote delayed · Last known ${formatUtcTimestamp(parsed)}`;
+}
+

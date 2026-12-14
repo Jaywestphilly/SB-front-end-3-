@@ -25,7 +25,7 @@ import { computeDeterministicSignal, getStockDataFreshness, getSBScoreColor } fr
 import { triggerHaptic } from "../../utils/haptics";
 import { useUserStore } from "../../stores/userStore";
 import { useMarketStore } from "../../stores/marketStore";
-import { getDataAgeText } from "../../utils/timeUtils";
+import { getDataAgeText, formatQuoteDelayedLabel } from "../../utils/timeUtils";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -819,16 +819,16 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           }}
           title={
             isQuotePending
-              ? "Live market quote pending — awaiting exchange feed"
+              ? formatQuoteDelayedLabel(stock.lastUpdatedIso)
               : "Live sparkline awaiting additional ticks"
           }
         >
           <div className="w-full flex items-center gap-1.5">
-            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-amber-400/50 to-[#00f5d4]/50" />
-            <span className="text-[9px] font-mono font-bold tracking-[0.14em] uppercase text-amber-300/90 whitespace-nowrap">
-              {isQuotePending ? "LIVE FEED SYNC" : "1-TICK LIVE"}
+            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-amber-400/40 to-[#00f5d4]/40" />
+            <span className="text-[9px] font-mono font-bold tracking-[0.12em] text-amber-300/90 whitespace-nowrap">
+              {isQuotePending ? "Quote delayed" : "1-TICK LIVE"}
             </span>
-            <span className="h-[1px] flex-1 bg-gradient-to-r from-[#00f5d4]/50 via-amber-400/50 to-transparent" />
+            <span className="h-[1px] flex-1 bg-gradient-to-r from-[#00f5d4]/40 via-amber-400/40 to-transparent" />
           </div>
           <svg viewBox="0 0 220 12" className="w-full h-3 mt-0.5 overflow-visible" aria-hidden="true">
             <line
@@ -845,7 +845,6 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               cy="6"
               r="2.4"
               fill={isQuotePending ? "#f59e0b" : "#00f5d4"}
-              className="animate-pulse"
             />
           </svg>
         </div>
@@ -1330,19 +1329,17 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 className="relative flex h-2 w-2 shrink-0"
                 title={
                   isQuotePending
-                    ? "Quote Pending — Awaiting Live Exchange Feed"
+                    ? formatQuoteDelayedLabel(stock.lastUpdatedIso)
                     : "Live Quote Telemetry Node Connected"
                 }
               >
-                <span
-                  className={`xeno-beacon-ring absolute inline-flex h-full w-full rounded-full ${
-                    isQuotePending
-                      ? "bg-amber-400"
-                      : isPositive
-                        ? "bg-[#00f5d4]"
-                        : "bg-rose-400"
-                  }`}
-                />
+                {!isQuotePending && (
+                  <span
+                    className={`xeno-beacon-ring absolute inline-flex h-full w-full rounded-full ${
+                      isPositive ? "bg-[#00f5d4]" : "bg-rose-400"
+                    }`}
+                  />
+                )}
                 <span
                   className={`relative inline-flex rounded-full h-2 w-2 ${
                     isQuotePending
@@ -1442,16 +1439,17 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             {renderSparkline()}
           </div>
 
-          {/* Right Live Price & 1D Telemetry Readout (or Quote Pending) */}
+          {/* Right Live Price & 1D Telemetry Readout (or Quote delayed) */}
           <div className="flex flex-col items-end justify-center shrink-0 pl-1.5 sm:pl-2 tabular-nums-strict">
             {isQuotePending ? (
               <>
-                <span className="font-mono font-extrabold text-[12px] min-[380px]:text-[13px] tracking-wider text-amber-300 uppercase leading-tight drop-shadow-[0_0_8px_rgba(245,158,11,0.35)]">
-                  QUOTE PENDING
+                <span className="font-mono font-bold text-[12px] min-[380px]:text-[13px] tracking-wide text-amber-300 leading-tight">
+                  Quote delayed
                 </span>
-                <div className="shrink-0 px-2 py-0.5 mt-1 font-mono font-bold text-[10px] tracking-wider bg-[#04141d]/90 text-[#00f5d4] border border-[#00f5d4]/40 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                  <span>LIVE FEED</span>
+                <div className="shrink-0 px-2 py-0.5 mt-1 font-mono text-[10px] bg-[#04141d]/90 text-slate-300 border border-amber-400/30">
+                  {stock.lastUpdatedIso
+                    ? formatQuoteDelayedLabel(stock.lastUpdatedIso).replace(/^Quote delayed\s*·\s*/i, "")
+                    : "No recent quote"}
                 </div>
               </>
             ) : (

@@ -10,6 +10,7 @@ import {
 import { StockTicker, TimeFrame, PaperTrade, StockDetailSubProps } from "../../types";
 import { getTickerSentiment } from "../../utils/sentiment";
 import { formatChartTimestamp, calculateCleanYAxisTicks } from "../../utils/chartFormatters";
+import { formatQuoteDelayedLabel } from "../../utils/timeUtils";
 import { useUserStore } from "../../stores/userStore";
 import {
   X,
@@ -223,9 +224,9 @@ export const StockHeader = (props: StockDetailSubProps) => {
                 })()
               ) : (
                 <div className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-amber-400/45 bg-amber-500/12 text-amber-300 alien-block-cut-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                  <span className="text-[10px] font-mono font-bold tracking-wider uppercase">
-                    QUOTE PENDING
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  <span className="text-[10px] font-mono font-bold tracking-wider">
+                    Quote delayed
                   </span>
                 </div>
               )}
@@ -257,20 +258,16 @@ export const StockHeader = (props: StockDetailSubProps) => {
         <div>
           {isQuotePending ? (
             <>
-              <div className="text-2xl sm:text-3xl font-black tracking-wider font-mono text-amber-300 drop-shadow-[0_0_12px_rgba(245,158,11,0.35)]">
-                QUOTE PENDING
+              <div className="text-2xl sm:text-3xl font-bold tracking-tight font-mono text-amber-300">
+                Quote delayed
               </div>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap text-xs font-mono text-cyan-200/80">
-                <span className="px-2 py-0.5 bg-[#04141d] border border-[#00f5d4]/30 text-[#00f5d4]">
-                  LIVE FEED ONLY
+                <span className="text-slate-300">
+                  {formatQuoteDelayedLabel(stock.lastUpdatedIso)}
                 </span>
-                {stock.symbol.toUpperCase() === "ANT" ? (
-                  <span className="text-slate-300">
-                    Nasdaq Debut Nov 19 · IPO $83.00 · First-Day Close $97.17 (+17.07%)
-                  </span>
-                ) : (
+                {stock.symbol.toUpperCase() === "ANT" && (
                   <span className="text-slate-400">
-                    Awaiting live market quote telemetry
+                    · Nasdaq Debut Nov 19 · IPO $83.00 · First-Day Close $97.17 (+17.07%)
                   </span>
                 )}
               </div>
