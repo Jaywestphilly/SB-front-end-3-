@@ -315,7 +315,7 @@ export const AI_GLOSSARY_TERMS: GlossaryEntry[] = [
     definition:
       "An open web payment protocol built on HTTP status 402 ('Payment Required') that lets software and AI agents pay pennies per API call with stablecoins like USDC — no accounts or subscriptions.",
     example:
-      "An AI agent calling Stock Bloc's /api/v1/market/quote endpoint, seeing the $0.01 USDC price tag, paying automatically on Base, and receiving the live quote.",
+      "An AI agent calling Stock Bloc's Market Quote endpoint (GET /api/v1/market/quote), seeing the $0.01 USDC price tag, paying automatically on Base, and receiving the live quote.",
   },
   {
     term: "Zero-Shot Prompting",

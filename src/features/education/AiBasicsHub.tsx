@@ -154,15 +154,16 @@ Draft:
 ];
 
 export const STOCK_BLOC_AGENT_PRICES = [
-  { route: "GET /api/v1/market/quote", price: "$0.01", purpose: "Live price quote and daily move for one stock ticker" },
-  { route: "GET /api/v1/intelligence/changes", price: "$0.01", purpose: "Structured feed of what changed across tracked tickers" },
-  { route: "GET /api/v1/intelligence/sb-score", price: "$0.05", purpose: "5-factor quantitative score breakdown for a ticker" },
-  { route: "POST /api/v1/sec/analyst", price: "$0.05", purpose: "Structured SEC filing analysis and risk diff summary" },
-  { route: "GET /api/v1/intelligence/earnings-pack", price: "$0.35", purpose: "Full pre-earnings dossier combining quote, score, and filings" },
-  { route: "GET /api/v1/signals/8k", price: "$0.05", purpose: "Recent SEC Form 8-K material event filings" },
-  { route: "GET /api/v1/data/sec", price: "$0.10", purpose: "Smart Money: institutional 13F holder filings" },
-  { route: "GET /api/v1/data/insider", price: "$0.02", purpose: "Smart Money: corporate insider Form 4 filings" },
-  { route: "GET /api/v1/data/congress", price: "$0.02", purpose: "Smart Money: Congressional PTR disclosure filings" },
+  { product: "Market Quote", route: "GET /api/v1/market/quote", price: "$0.01" },
+  { product: "Per-Ticker Change Detector", route: "GET /api/v1/intelligence/changes", price: "$0.01" },
+  { product: "SB Score", route: "GET /api/v1/intelligence/sb-score", price: "$0.05" },
+  { product: "SEC Analyst", route: "POST /api/v1/sec/analyst", price: "$0.05" },
+  { product: "Earnings Prep Pack", route: "GET /api/v1/intelligence/earnings-pack", price: "$0.35" },
+  { product: "SEC Form 8-K Event Monitor", route: "GET /api/v1/signals/8k", price: "$0.05" },
+  { product: "Smart Money Institutional 13F Holdings", route: "GET /api/v1/data/sec", price: "$0.10" },
+  { product: "Smart Money SEC Form 4 Insider Trades", route: "GET /api/v1/data/insider", price: "$0.02" },
+  { product: "Smart Money Congressional PTR Trades", route: "GET /api/v1/data/congress", price: "$0.02" },
+  { product: "SEC Daily Triggers", route: "GET /api/v1/signals/daily-triggers", price: "Free" },
 ];
 
 export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
@@ -546,27 +547,29 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
 
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             Suppose your research agent wants to check a company before earnings. Instead of paying
-            for an expensive monthly terminal seat, it calls only the endpoints it needs and pays
-            Stock Bloc&apos;s exact per-call USDC price on Base:
+            for an expensive monthly terminal seat, it calls only the endpoints it needs from Stock
+            Bloc&apos;s pay-per-call catalog — USDC on Base via x402, no API key, no registration:
           </p>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs font-mono">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400">
+                  <th className="py-2 pr-3 font-semibold">Product</th>
                   <th className="py-2 pr-3 font-semibold">Endpoint</th>
-                  <th className="py-2 pr-3 font-semibold whitespace-nowrap">Price (USDC)</th>
-                  <th className="py-2 font-semibold">What the agent gets</th>
+                  <th className="py-2 font-semibold whitespace-nowrap">Price</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
                 {STOCK_BLOC_AGENT_PRICES.map((item) => (
                   <tr key={item.route} className="align-top">
+                    <td className="py-2 pr-3 text-slate-200 font-sans font-medium">
+                      {item.product}
+                    </td>
                     <td className="py-2 pr-3 text-[#00f5d4] break-all">{item.route}</td>
-                    <td className="py-2 pr-3 text-white font-semibold whitespace-nowrap">
+                    <td className="py-2 text-white font-semibold whitespace-nowrap">
                       {item.price}
                     </td>
-                    <td className="py-2 text-slate-300 font-sans">{item.purpose}</td>
                   </tr>
                 ))}
               </tbody>
@@ -574,10 +577,9 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
           </div>
 
           <p className="text-xs text-slate-400 leading-relaxed">
-            For example, checking one live quote ($0.01), one SB Score ($0.05), and one insider
-            Form 4 lookup ($0.02) costs $0.08 total — paid per call, with a cryptographic receipt
-            the agent can verify for free at{" "}
-            <code className="text-[#00f5d4]">/api/v1/receipts/verify</code>.
+            For example, calling Market Quote ($0.01), SB Score ($0.05), and Smart Money SEC Form 4
+            Insider Trades ($0.02) costs $0.08 total — paid per call in USDC on Base via x402, with
+            no API key and no registration.
           </p>
         </div>
 

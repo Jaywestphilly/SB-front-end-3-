@@ -69,12 +69,38 @@ describe("Stock Bloc Education hub, AI Basics, AI Glossary, and University Lectu
     expect(STARTER_PROMPTS).toHaveLength(3);
     expect(screen.getAllByRole("button", { name: /copy prompt/i })).toHaveLength(3);
 
-    // Worked example uses Stock Bloc's real x402 prices
-    expect(screen.getAllByText("GET /api/v1/market/quote").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("GET /api/v1/intelligence/earnings-pack")).toBeInTheDocument();
-    expect(screen.getByText("$0.35")).toBeInTheDocument();
-    expect(screen.getByText("GET /api/v1/data/sec")).toBeInTheDocument();
-    expect(screen.getByText("$0.10")).toBeInTheDocument();
+    // Worked example uses Stock Bloc's exact 10-row pay-per-call catalog (including free SEC Daily Triggers)
+    const expectedCatalog: Array<[string, string, string]> = [
+      ["Market Quote", "GET /api/v1/market/quote", "$0.01"],
+      ["Per-Ticker Change Detector", "GET /api/v1/intelligence/changes", "$0.01"],
+      ["SB Score", "GET /api/v1/intelligence/sb-score", "$0.05"],
+      ["SEC Analyst", "POST /api/v1/sec/analyst", "$0.05"],
+      ["Earnings Prep Pack", "GET /api/v1/intelligence/earnings-pack", "$0.35"],
+      ["SEC Form 8-K Event Monitor", "GET /api/v1/signals/8k", "$0.05"],
+      ["Smart Money Institutional 13F Holdings", "GET /api/v1/data/sec", "$0.10"],
+      ["Smart Money SEC Form 4 Insider Trades", "GET /api/v1/data/insider", "$0.02"],
+      ["Smart Money Congressional PTR Trades", "GET /api/v1/data/congress", "$0.02"],
+      ["SEC Daily Triggers", "GET /api/v1/signals/daily-triggers", "Free"],
+    ];
+
+    for (const [product, route, price] of expectedCatalog) {
+      expect(screen.getAllByText(product).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText(route).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText(price).length).toBeGreaterThanOrEqual(1);
+    }
+
+    // Invented names and prices must never appear
+    for (const forbidden of [
+      "Stock Lookup",
+      "Market Overview",
+      "SEC Filings",
+      "AI Analyst",
+      "Options Chain",
+      "$0.03",
+      "$0.25",
+    ]) {
+      expect(screen.queryByText(forbidden)).not.toBeInTheDocument();
+    }
   });
 
   it("renders AI Glossary with >= 40 terms including all 20 required beginner terms and working search", () => {
