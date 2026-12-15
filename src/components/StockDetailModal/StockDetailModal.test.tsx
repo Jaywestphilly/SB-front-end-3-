@@ -522,6 +522,73 @@ describe("StockDetailModal Ticker Dossier", () => {
     expect(screen.queryByText("$321.0B")).toBeNull();
   });
 
+  it("shows real /api/v1/data-status source status in Smart Money empty states instead of a blank area", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.startsWith("/api/stock-chart/")) return jsonResponse({ points: [] });
+      if (url.startsWith("/api/v1/intelligence/sb-score")) return jsonResponse({ ticker: "PLTR", sbScore: 72 });
+      if (url.startsWith("/api/ui/dossier/PLTR")) {
+        return jsonResponse({
+          status: "ok",
+          ticker: "PLTR",
+          asOf: "2026-12-14T15:00:00Z",
+          metrics: {
+            marketCapUsd: null,
+            marketCapFormatted: null,
+            sharesOutstanding: null,
+            sharesAsOf: null,
+            quotePriceUsed: null,
+            secRevenueFormatted: null,
+            secRevenueAsOf: null,
+            latestFiling: null,
+          },
+          institutions: { status: "ok", trackedFundsTotal: 13, holderCount: 0, holders: [] },
+          insider: { status: "ok", transactions: [] },
+          congress: {
+            status: "ok",
+            chamberStatus: { house: "available", senate: "unavailable" },
+            trades: [],
+          },
+          secDiff: {
+            diffStatus: "unavailable",
+            added: [],
+            removed: [],
+            changed: [],
+            riskDelta: null,
+          },
+        });
+      }
+      if (url === "/api/v1/data-status") {
+        return jsonResponse({
+          sources: {
+            sec_13f: { status: "fresh", last_successful_fetch: "2026-12-14T14:55:00Z", data_age_seconds: 300 },
+            form4_insider: { status: "unavailable", last_successful_fetch: null, data_age_seconds: null },
+            house_disclosures: { status: "fresh", chamberStatus: "available", last_successful_fetch: "2026-12-14T14:50:00Z", data_age_seconds: 600 },
+            senate_disclosures: { status: "delayed", chamberStatus: "unavailable", last_successful_fetch: "2026-12-14T00:00:00Z", data_age_seconds: 54000 },
+          },
+        });
+      }
+      return jsonResponse({}, 404);
+    });
+
+    render(
+      <StockDetailModal
+        stock={makeStock({ symbol: "PLTR", name: "Palantir Technologies" })}
+        onClose={vi.fn()}
+        onTogglePin={vi.fn()}
+        onShare={vi.fn()}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Form 4 insider trades unavailable (not yet fetched).")).toBeTruthy();
+    });
+    expect(screen.getByText("Senate disclosures delayed.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Insiders (Form 4)" }));
+    expect(screen.getByText("Source status: Form 4 insider trades unavailable (not yet fetched).")).toBeTruthy();
+  });
+
   it("removes the Line/Candles chart switcher from WatchlistIntelligenceHeader", () => {
     render(
       <WatchlistIntelligenceHeader

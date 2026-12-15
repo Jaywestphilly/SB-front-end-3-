@@ -51,28 +51,66 @@ interface HeaderProps {
   compact?: boolean;
 }
 
-interface CoreSourceStatus {
-  updated_at?: string;
-  last_successful_update?: string;
+export interface CoreSourceStatus {
+  updated_at?: string | null;
+  last_successful_update?: string | null;
+  last_successful_fetch?: string | null;
   source?: string;
-  data_age_seconds?: number;
+  label?: string;
+  data_age_seconds?: number | null;
+  threshold_seconds?: number;
   status?: string;
   stale?: boolean;
+  chamberStatus?: "available" | "unavailable";
 }
 
-interface DataStatusResponse {
+export interface DataStatusResponse {
   market?: CoreSourceStatus;
   sec?: CoreSourceStatus;
   dyson?: CoreSourceStatus;
   news?: CoreSourceStatus;
+  sources?: {
+    sec_13f?: CoreSourceStatus;
+    form4_insider?: CoreSourceStatus;
+    house_disclosures?: CoreSourceStatus;
+    senate_disclosures?: CoreSourceStatus;
+  };
   server_time?: string;
 }
 
-function isCoreSourceFresh(src?: CoreSourceStatus): boolean {
-  if (!src) return false;
-  if (src.stale !== false) return false;
+export type HeaderStatusSeverity = "fresh" | "delayed" | "unavailable" | "loading";
+
+function classifySourceState(
+  src?: CoreSourceStatus
+): "fresh" | "delayed" | "unavailable" {
+  if (!src) return "unavailable";
   const status = String(src.status || "").toLowerCase();
-  return status === "fresh" || status === "live";
+  const hasRealTs = Boolean(
+    src.last_successful_fetch || src.updated_at || src.last_successful_update
+  );
+
+  if (src.chamberStatus === "unavailable") {
+    return hasRealTs ? "delayed" : "unavailable";
+  }
+
+  if (status === "unavailable" || status === "down" || status === "error") {
+    return "unavailable";
+  }
+
+  if (
+    status === "delayed" ||
+    status === "stale" ||
+    status === "very_stale" ||
+    src.stale === true
+  ) {
+    return hasRealTs ? "delayed" : "unavailable";
+  }
+
+  if ((status === "fresh" || status === "live") && src.stale === false) {
+    return "fresh";
+  }
+
+  return hasRealTs ? "delayed" : "unavailable";
 }
 
 function getSourceAgeSeconds(
@@ -80,102 +118,198 @@ function getSourceAgeSeconds(
   referenceMs?: number
 ): number | null {
   if (!src) return null;
-  const ts = src.updated_at || src.last_successful_update;
+  const ts = src.last_successful_fetch || src.updated_at || src.last_successful_update;
   if (ts) {
     const parsedMs = Date.parse(ts);
     if (!Number.isNaN(parsedMs)) {
-      const ref = typeof referenceMs === "number" && !Number.isNaN(referenceMs) ? referenceMs : Date.now();
+      const ref =
+        typeof referenceMs === "number" && !Number.isNaN(referenceMs)
+          ? referenceMs
+          : Date.now();
       return Math.max(0, Math.floor((ref - parsedMs) / 1000));
     }
   }
-  if (typeof src.data_age_seconds === "number" && Number.isFinite(src.data_age_seconds)) {
+  if (
+    typeof src.data_age_seconds === "number" &&
+    Number.isFinite(src.data_age_seconds)
+  ) {
     return Math.max(0, src.data_age_seconds);
   }
   return null;
+}
+
+function formatQuietAge(ageSec: number): string {
+  if (ageSec < 60) return "just now";
+  if (ageSec < 3600) return `${Math.floor(ageSec / 60)} min ago`;
+  return `${Math.floor(ageSec / 3600)}h ago`;
 }
 
 export function formatLiveStatusButton(
   statusData: DataStatusResponse | null,
   statusError: boolean,
   statusLoading: boolean
-): { label: string; isStale: boolean; title: string } {
+): {
+  label: string;
+  severity: HeaderStatusSeverity;
+  isStale: boolean;
+  title: string;
+} {
   if (statusLoading && !statusData) {
     return {
-      label: "CHECKING",
+      label: "Checking data status",
+      severity: "loading",
       isStale: false,
-      title: "Checking live data feeds",
+      title: "Checking live data feeds from /api/v1/data-status",
     };
   }
 
   if (statusError || !statusData) {
     return {
-      label: "DATA DELAYED",
+      label: "Data status unavailable",
+      severity: "unavailable",
       isStale: true,
       title: "Could not verify data freshness from /api/v1/data-status",
     };
   }
 
-  const market = statusData.market;
-  const sec = statusData.sec;
+  const orderedChecks: Array<{
+    key: string;
+    name: string;
+    shortName: string;
+    entry?: CoreSourceStatus;
+  }> = [
+    { key: "market", name: "Market data", shortName: "Market", entry: statusData.market },
+    { key: "sec", name: "SEC data", shortName: "SEC", entry: statusData.sec },
+    {
+      key: "senate_disclosures",
+      name: "Senate disclosures",
+      shortName: "Senate",
+      entry: statusData.sources?.senate_disclosures,
+    },
+    {
+      key: "house_disclosures",
+      name: "House disclosures",
+      shortName: "House",
+      entry: statusData.sources?.house_disclosures,
+    },
+    {
+      key: "form4_insider",
+      name: "Form 4 insider",
+      shortName: "Form 4",
+      entry: statusData.sources?.form4_insider,
+    },
+    {
+      key: "sec_13f",
+      name: "13F holdings",
+      shortName: "13F",
+      entry: statusData.sources?.sec_13f,
+    },
+    { key: "news", name: "News feed", shortName: "News", entry: statusData.news },
+    {
+      key: "dyson",
+      name: "Space telemetry",
+      shortName: "Space telemetry",
+      entry: statusData.dyson,
+    },
+  ];
 
-  const marketFresh = isCoreSourceFresh(market);
-  const secFresh = isCoreSourceFresh(sec);
+  const degraded: Array<{
+    key: string;
+    name: string;
+    shortName: string;
+    state: "delayed" | "unavailable";
+  }> = [];
 
-  if (!marketFresh && !secFresh) {
+  for (const check of orderedChecks) {
+    if (!check.entry) continue;
+    const state = classifySourceState(check.entry);
+    if (state !== "fresh") {
+      degraded.push({
+        key: check.key,
+        name: check.name,
+        shortName: check.shortName,
+        state,
+      });
+    }
+  }
+
+  // Core feeds market and sec are always expected
+  if (!statusData.market) {
+    degraded.unshift({
+      key: "market",
+      name: "Market data",
+      shortName: "Market",
+      state: "unavailable",
+    });
+  }
+  if (!statusData.sec) {
+    degraded.unshift({
+      key: "sec",
+      name: "SEC data",
+      shortName: "SEC",
+      state: "unavailable",
+    });
+  }
+
+  if (degraded.length > 0) {
+    const primary = degraded[0];
+    const detailList = degraded.map((d) => `${d.name} ${d.state}`).join(" · ");
+    let label = `${primary.name} ${primary.state}`;
+
+    if (degraded.length === 2 && degraded[0].state === degraded[1].state) {
+      const a = degraded[0];
+      const b = degraded[1];
+      if (
+        (a.key === "house_disclosures" && b.key === "senate_disclosures") ||
+        (a.key === "senate_disclosures" && b.key === "house_disclosures")
+      ) {
+        label = `House & Senate disclosures ${a.state}`;
+      } else {
+        label = `${a.shortName} & ${b.shortName} ${a.state}`;
+      }
+    } else if (degraded.length > 1) {
+      label = `${primary.name} ${primary.state} (+${degraded.length - 1})`;
+    }
+
+    const severity: HeaderStatusSeverity =
+      primary.state === "unavailable" ? "unavailable" : "delayed";
+
     return {
-      label: "MARKET & SEC DELAYED",
+      label,
+      severity,
       isStale: true,
-      title: "Both Market and SEC feeds are delayed or stale — click to inspect details",
+      title: `${detailList} — click to inspect /api/v1/data-status`,
     };
   }
-  if (!marketFresh) {
-    return {
-      label: "MARKET DELAYED",
-      isStale: true,
-      title: "Market quote feed is delayed or stale — click to inspect details",
-    };
-  }
-  if (!secFresh) {
-    return {
-      label: "SEC DELAYED",
-      isStale: true,
-      title: "SEC filings feed is delayed or stale — click to inspect details",
-    };
-  }
 
-  // Both core sources (market & sec) report fresh with stale === false.
-  // Never show "JUST NOW" unless both core source timestamps are genuinely within 60 seconds.
+  // Every reported source is genuinely fresh with stale === false.
   const refMs = statusData.server_time ? Date.parse(statusData.server_time) : Date.now();
-  const marketAgeSec = getSourceAgeSeconds(market, refMs);
-  const secAgeSec = getSourceAgeSeconds(sec, refMs);
+  const secAgeSec = getSourceAgeSeconds(statusData.sec, refMs);
+  const marketAgeSec = getSourceAgeSeconds(statusData.market, refMs);
 
-  if (marketAgeSec !== null && secAgeSec !== null) {
-    const oldestAgeSec = Math.max(marketAgeSec, secAgeSec);
-    if (oldestAgeSec <= 60) {
-      return {
-        label: "LIVE · JUST NOW",
-        isStale: false,
-        title: "Market and SEC feeds updated within the last minute — click to inspect data status",
-      };
-    }
-    if (oldestAgeSec < 3600) {
-      return {
-        label: `LIVE · ${Math.floor(oldestAgeSec / 60)}M AGO`,
-        isStale: false,
-        title: "Market and SEC feeds verified fresh — click to inspect data status",
-      };
-    }
+  if (secAgeSec !== null) {
     return {
-      label: `LIVE · ${Math.floor(oldestAgeSec / 3600)}H AGO`,
+      label: `SEC data updated ${formatQuietAge(secAgeSec)}`,
+      severity: "fresh",
       isStale: false,
-      title: "Market and SEC feeds verified fresh — click to inspect data status",
+      title: "All active data feeds verified fresh — click to inspect data status",
+    };
+  }
+
+  if (marketAgeSec !== null) {
+    return {
+      label: `Market data updated ${formatQuietAge(marketAgeSec)}`,
+      severity: "fresh",
+      isStale: false,
+      title: "All active data feeds verified fresh — click to inspect data status",
     };
   }
 
   return {
-    label: "LIVE",
+    label: "Data feeds fresh",
+    severity: "fresh",
     isStale: false,
-    title: "Market and SEC feeds verified fresh — click to inspect data status",
+    title: "All active data feeds verified fresh — click to inspect data status",
   };
 }
 
@@ -288,7 +422,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </a>
 
-          {/* Live Data Status Button — visible on both desktop and mobile without opening any menu */}
+          {/* Live Data Status Button — one quiet line, visible on both desktop and mobile */}
           {!compact && (
             <div className="flex items-center pl-2 sm:pl-3 border-l border-[#00f5d4]/25 min-w-0">
               <button
@@ -298,19 +432,31 @@ export const Header: React.FC<HeaderProps> = ({
                   if (onOpenDataStatus) onOpenDataStatus();
                 }}
                 aria-label={`Data feed status: ${liveStatus.label}`}
-                className={`xeno-clip-sm px-2 sm:px-2.5 py-1 border text-[9.5px] sm:text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
-                  liveStatus.isStale
-                    ? "bg-amber-950/75 text-amber-300 border-amber-500/60 hover:border-amber-400"
-                    : "bg-[#041d24]/80 text-[#00ff9d] border-[#00ff9d]/40 hover:border-[#00ff9d]/80 shadow-[0_0_16px_rgba(0,255,157,0.16)]"
+                data-status-severity={liveStatus.severity}
+                className={`xeno-clip-sm px-2 sm:px-2.5 py-1 border text-[10px] font-mono font-semibold tracking-normal flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap max-w-[230px] sm:max-w-[300px] ${
+                  liveStatus.severity === "fresh"
+                    ? "bg-[#041d24]/80 text-[#00ff9d] border-[#00ff9d]/35 hover:border-[#00ff9d]/70"
+                    : liveStatus.severity === "delayed"
+                      ? "bg-amber-950/70 text-amber-300 border-amber-500/55 hover:border-amber-400"
+                      : liveStatus.severity === "unavailable"
+                        ? "bg-rose-950/70 text-rose-200 border-rose-500/55 hover:border-rose-400"
+                        : "bg-slate-900/80 text-slate-300 border-slate-600/50 hover:border-slate-400"
                 }`}
                 title={liveStatus.title}
               >
                 <span
+                  aria-hidden="true"
                   className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                    liveStatus.isStale ? "bg-amber-400" : "bg-[#00ff9d]"
+                    liveStatus.severity === "fresh"
+                      ? "bg-[#00ff9d]"
+                      : liveStatus.severity === "delayed"
+                        ? "bg-amber-400"
+                        : liveStatus.severity === "unavailable"
+                          ? "bg-rose-400"
+                          : "bg-slate-400"
                   }`}
                 />
-                <span className="tabular-nums-strict">{liveStatus.label}</span>
+                <span className="tabular-nums-strict truncate">{liveStatus.label}</span>
               </button>
             </div>
           )}

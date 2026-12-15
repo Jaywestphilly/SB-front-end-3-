@@ -14,6 +14,7 @@ import {
   DossierSmartMoneyBlock,
   SmartMoneyRow,
   SmartMoneySource,
+  SmartMoneySourceStatuses,
   CongressChamberStatus,
   resolve13fAction,
 } from "./DossierSmartMoneyBlock";
@@ -191,6 +192,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
   const [smartMoneyLoading, setSmartMoneyLoading] = useState(false);
   const [chamberStatus, setChamberStatus] = useState<CongressChamberStatus | null>(null);
   const [sourceNotices, setSourceNotices] = useState<Partial<Record<SmartMoneySource, string>>>({});
+  const [sourceStatuses, setSourceStatuses] = useState<SmartMoneySourceStatuses | null>(null);
   const [trackedFundsTotal, setTrackedFundsTotal] = useState<number>(0);
   const [institutionalHolderCount, setInstitutionalHolderCount] = useState<number>(0);
 
@@ -267,6 +269,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
     setSmartMoneyLoading(true);
     setChamberStatus(null);
     setSourceNotices({});
+    setSourceStatuses(null);
     setTrackedFundsTotal(0);
     setInstitutionalHolderCount(0);
 
@@ -536,7 +539,26 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
 
       setSmartMoneyRows(mergedRows);
       setSourceNotices(notices);
-      setSmartMoneyLoading(false);
+
+      // Read live per-source statuses from /api/v1/data-status so empty states reflect real source health
+      try {
+        const statusRes = await fetch("/api/v1/data-status", {
+          credentials: "same-origin",
+          signal: controller.signal,
+        });
+        if (active && statusRes.ok) {
+          const statusJson = await statusRes.json();
+          if (statusJson?.sources && typeof statusJson.sources === "object") {
+            setSourceStatuses(statusJson.sources as SmartMoneySourceStatuses);
+          }
+        }
+      } catch {
+        // Non-blocking: dossier notices remain intact if data-status read fails
+      }
+
+      if (active) {
+        setSmartMoneyLoading(false);
+      }
     })();
 
     return () => {
@@ -639,6 +661,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
             loading={smartMoneyLoading}
             chamberStatus={chamberStatus}
             sourceNotices={sourceNotices}
+            sourceStatuses={sourceStatuses}
             trackedFundsTotal={trackedFundsTotal}
             institutionalHolderCount={institutionalHolderCount}
           />

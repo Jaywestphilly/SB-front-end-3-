@@ -316,6 +316,15 @@
       "category": "free",
       "free": true,
       "description": "Free public catalog of approved, probe-verified third-party finance endpoints sold through Stock Bloc x402 rails."
+    },
+    "dataStatus": {
+      "name": "Data Freshness & Source Status",
+      "method": "GET",
+      "path": "/api/v1/data-status",
+      "url": "https://stockbloc.ai.studio/api/v1/data-status",
+      "category": "free",
+      "free": true,
+      "description": "Free public reliability endpoint returning real last-fetch timestamps, freshness thresholds, and fresh/delayed/unavailable statuses for market, SEC, news, space telemetry, 13F, Form 4 insider, House disclosures, and Senate disclosures (including congressional chamberStatus). No auth or payment required."
     }
   },
   "smartMoneyFamily": {

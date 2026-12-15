@@ -2,13 +2,14 @@ import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { Header } from "./Header";
+import { DataStatusPanel } from "./DataStatusPanel";
 
-describe("Header cleanup and visible live data status button", () => {
+describe("Header reliability status indicator and DataStatusPanel", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("shows SEC DELAYED directly in the visible header when sec is stale and opens data status on click", async () => {
+  it("shows 'SEC data delayed' plainly without green styling when SEC is stale and opens data status on click", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -19,7 +20,7 @@ describe("Header cleanup and visible live data status button", () => {
             updated_at: "2026-12-14T14:29:50Z",
           },
           sec: {
-            status: "stale",
+            status: "delayed",
             stale: true,
             data_age_seconds: 90000,
             updated_at: "2026-12-13T10:00:00Z",
@@ -46,9 +47,12 @@ describe("Header cleanup and visible live data status button", () => {
     expect(screen.queryByText(/agents\s*\(24h\)/i)).not.toBeInTheDocument();
 
     const statusBtn = await waitFor(() =>
-      screen.getByRole("button", { name: /data feed status: sec delayed/i })
+      screen.getByRole("button", { name: /data feed status: sec data delayed/i })
     );
     expect(statusBtn).toBeInTheDocument();
+    expect(statusBtn.getAttribute("data-status-severity")).toBe("delayed");
+    expect(statusBtn.className).not.toContain("#00ff9d");
+    expect(statusBtn.className).not.toContain("emerald");
     expect(statusBtn.parentElement?.className).not.toContain("hidden");
     expect(screen.queryByText(/just now/i)).not.toBeInTheDocument();
 
@@ -56,7 +60,75 @@ describe("Header cleanup and visible live data status button", () => {
     expect(onOpenDataStatus).toHaveBeenCalledTimes(1);
   });
 
-  it("does not show JUST NOW when sec timestamp is 9 minutes old even though both sources are fresh", async () => {
+  it("plainly names a delayed secondary source such as 'Senate disclosures delayed' without green styling", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          market: {
+            status: "fresh",
+            stale: false,
+            data_age_seconds: 10,
+            updated_at: "2026-12-14T14:29:50Z",
+          },
+          sec: {
+            status: "fresh",
+            stale: false,
+            data_age_seconds: 600,
+            updated_at: "2026-12-14T14:20:00Z",
+          },
+          sources: {
+            sec_13f: {
+              status: "fresh",
+              stale: false,
+              last_successful_fetch: "2026-12-14T14:20:00Z",
+            },
+            form4_insider: {
+              status: "fresh",
+              stale: false,
+              last_successful_fetch: "2026-12-14T14:25:00Z",
+            },
+            house_disclosures: {
+              status: "fresh",
+              stale: false,
+              chamberStatus: "available",
+              last_successful_fetch: "2026-12-14T14:25:00Z",
+            },
+            senate_disclosures: {
+              status: "delayed",
+              stale: true,
+              chamberStatus: "unavailable",
+              last_successful_fetch: "2026-12-14T01:00:00Z",
+            },
+          },
+          server_time: "2026-12-14T14:30:00Z",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      )
+    );
+
+    render(
+      <Header
+        onOpenSearch={vi.fn()}
+        onOpenAiAssistant={vi.fn()}
+        onOpenLinktree={vi.fn()}
+        onOpenShare={vi.fn()}
+        onOpenAuth={vi.fn()}
+        onOpenDataStatus={vi.fn()}
+        onSelectTab={vi.fn()}
+      />
+    );
+
+    const statusBtn = await waitFor(() =>
+      screen.getByRole("button", {
+        name: /data feed status: senate disclosures delayed/i,
+      })
+    );
+    expect(statusBtn.getAttribute("data-status-severity")).toBe("delayed");
+    expect(statusBtn.className).not.toContain("#00ff9d");
+    expect(statusBtn.className).not.toContain("emerald");
+  });
+
+  it("shows one quiet line 'SEC data updated 9 min ago' and never 'just now' when sec timestamp is 9 minutes old", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -91,12 +163,12 @@ describe("Header cleanup and visible live data status button", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/LIVE · 9M AGO/i)).toBeInTheDocument();
+      expect(screen.getByText(/SEC data updated 9 min ago/i)).toBeInTheDocument();
     });
     expect(screen.queryByText(/just now/i)).not.toBeInTheDocument();
   });
 
-  it("shows LIVE · JUST NOW only when both market and sec timestamps are within 60 seconds", async () => {
+  it("shows 'SEC data updated just now' only when timestamps are genuinely within 60 seconds", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -131,7 +203,91 @@ describe("Header cleanup and visible live data status button", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/LIVE · JUST NOW/i)).toBeInTheDocument();
+      expect(screen.getByText(/SEC data updated just now/i)).toBeInTheDocument();
     });
+  });
+
+  it("renders DataStatusPanel with per-source statuses and never shows green badges for delayed or unavailable sources", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          market: {
+            status: "fresh",
+            stale: false,
+            source: "Yahoo Finance",
+            updated_at: "2026-12-14T14:29:50Z",
+          },
+          sec: {
+            status: "fresh",
+            stale: false,
+            source: "SEC EDGAR",
+            updated_at: "2026-12-14T14:15:00Z",
+          },
+          news: {
+            status: "delayed",
+            stale: true,
+            source: "Financial News RSS",
+            updated_at: "2026-12-14T09:00:00Z",
+          },
+          dyson: {
+            status: "fresh",
+            stale: false,
+            source: "CelesTrak SATCAT",
+            updated_at: "2026-12-14T14:00:00Z",
+          },
+          sources: {
+            sec_13f: {
+              status: "fresh",
+              stale: false,
+              source: "SEC EDGAR Form 13F-HR",
+              last_successful_fetch: "2026-12-14T14:15:00Z",
+            },
+            form4_insider: {
+              status: "unavailable",
+              stale: true,
+              source: "SEC EDGAR Form 4",
+              last_successful_fetch: null,
+            },
+            house_disclosures: {
+              status: "fresh",
+              stale: false,
+              source: "U.S. House Clerk PTR",
+              chamberStatus: "available",
+              last_successful_fetch: "2026-12-14T14:10:00Z",
+            },
+            senate_disclosures: {
+              status: "unavailable",
+              stale: true,
+              source: "U.S. Senate eFD PTR",
+              chamberStatus: "unavailable",
+              last_successful_fetch: null,
+            },
+          },
+          server_time: "2026-12-14T14:30:00Z",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      )
+    );
+
+    render(<DataStatusPanel isOpen={true} onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("13F Institutional Holdings")).toBeInTheDocument();
+      expect(screen.getByText("Form 4 Insider Trades")).toBeInTheDocument();
+      expect(screen.getByText("House Disclosures")).toBeInTheDocument();
+      expect(screen.getByText("Senate Disclosures")).toBeInTheDocument();
+    });
+
+    const delayedBadges = document.querySelectorAll('[data-feed-status="delayed"]');
+    const unavailableBadges = document.querySelectorAll('[data-feed-status="unavailable"]');
+    expect(delayedBadges.length).toBeGreaterThanOrEqual(1);
+    expect(unavailableBadges.length).toBeGreaterThanOrEqual(2);
+
+    for (const badge of [...Array.from(delayedBadges), ...Array.from(unavailableBadges)]) {
+      expect(badge.className).not.toContain("emerald");
+      expect(badge.className).not.toContain("green");
+    }
+
+    expect(screen.getAllByText(/Not fetched in this process/i).length).toBeGreaterThanOrEqual(2);
   });
 });

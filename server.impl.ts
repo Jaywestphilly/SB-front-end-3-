@@ -59,6 +59,13 @@ import {
 import { createMarketplaceRailRouter } from './server/marketplaceRailService.js';
 import { getMarketplaceWalletAddress } from './server/marketplacePayoutService.js';
 import { renderPublicPageHtml, generateSitemapXml } from './server/seoRoutes.js';
+import {
+  FRESHNESS_THRESHOLDS_SECONDS,
+  evaluateFeedFreshness,
+  getMarketThresholdSeconds,
+  getTrackedSourcesSnapshot,
+  normalizeIsoTimestamp,
+} from './server/dataStatusService.js';
 
 const app = express();
 const portArgIndex = process.argv.indexOf('--port');
@@ -3279,11 +3286,23 @@ async function fetchAndProcessFeed(feedKey: 'market' | 'sec' | 'dyson' | 'news',
     rawJson = {};
   }
 
-  // Always use current ISO-8601 UTC timestamp
-  let updatedAt = new Date().toISOString();
+  // Never fabricate a timestamp: only use real timestamps from live sync, file payload, or HTTP Date header.
+  const candidateTimestamps: number[] = [];
   if (feedKey === 'news' && serverYouTubeLastSyncedAt) {
-    updatedAt = new Date(serverYouTubeLastSyncedAt).toISOString();
+    const ytIso = normalizeIsoTimestamp(new Date(serverYouTubeLastSyncedAt).toISOString());
+    if (ytIso) candidateTimestamps.push(Date.parse(ytIso));
   }
+  const rawUpdatedIso = normalizeIsoTimestamp(rawJson.updated_at);
+  if (rawUpdatedIso) {
+    candidateTimestamps.push(Date.parse(rawUpdatedIso));
+  } else if (dateHeaderValue) {
+    const headerIso = normalizeIsoTimestamp(dateHeaderValue);
+    if (headerIso) candidateTimestamps.push(Date.parse(headerIso));
+  }
+  const updatedAt =
+    candidateTimestamps.length > 0
+      ? new Date(Math.max(...candidateTimestamps)).toISOString()
+      : null;
 
   let source = rawJson.source;
   if (feedKey === 'news') {
@@ -3302,11 +3321,20 @@ async function fetchAndProcessFeed(feedKey: 'market' | 'sec' | 'dyson' | 'news',
     }
   }
 
+  const thresholdSeconds =
+    feedKey === 'news'
+      ? FRESHNESS_THRESHOLDS_SECONDS.news
+      : FRESHNESS_THRESHOLDS_SECONDS.dyson;
+  const ageSeconds = updatedAt
+    ? Math.max(0, Math.floor((now - Date.parse(updatedAt)) / 1000))
+    : null;
+  const isStale = ageSeconds === null || ageSeconds > thresholdSeconds;
+
   const processedData = {
     ...rawJson,
     updated_at: updatedAt,
     source: source || 'StockBloc Live Feed',
-    stale: false
+    stale: isStale
   };
 
   dataFeedCache[feedKey] = {
@@ -4518,73 +4546,109 @@ const handleDataStatusRequest = async (req: express.Request, res: express.Respon
     const dyson = dysonResult.status === 'fulfilled' ? dysonResult.value : null;
     const news = newsResult.status === 'fulfilled' ? newsResult.value : null;
 
-    const serverTime = new Date().toISOString();
     const nowMs = Date.now();
+    const serverTime = new Date(nowMs).toISOString();
 
-    const getFeedAgeSeconds = (updatedAt: string | undefined) => {
-      if (!updatedAt) return 0;
-      const t = new Date(updatedAt).getTime();
-      return isNaN(t) ? 0 : Math.max(0, Math.floor((nowMs - t) / 1000));
-    };
+    const marketStatus: 'open' | 'closed' | 'extended-hours' =
+      market?.market_status || MarketDataService.getMarketStatus();
+    const marketThreshold = getMarketThresholdSeconds(marketStatus);
 
-    const marketAge = typeof market?.data_age_seconds === 'number'
-      ? market.data_age_seconds
-      : getFeedAgeSeconds(market?.updated_at);
-    const secAge = getFeedAgeSeconds(sec?.updated_at);
-    const dysonAge = getFeedAgeSeconds(dyson?.updated_at);
-    const newsAge = getFeedAgeSeconds(news?.updated_at);
+    const marketEntry = evaluateFeedFreshness({
+      updatedAt: market?.updated_at ?? null,
+      lastSuccessfulUpdate: market?.last_successful_update ?? market?.updated_at ?? null,
+      source: market?.source || MarketDataService.getProviderName(),
+      thresholdSeconds: marketThreshold,
+      nowMs,
+      unavailable:
+        !market ||
+        Boolean(market.unavailable) ||
+        market.status === 'unavailable' ||
+        market.status === 'error',
+      marketStatus,
+    });
 
-    const isFeedStale = (ageSec: number, explicitStale?: boolean, isDown?: boolean) => {
-      if (isDown) return true;
-      if (explicitStale !== undefined) return explicitStale;
-      return ageSec > 86400; // > 24 hours
-    };
+    const secEntry = evaluateFeedFreshness({
+      updatedAt: sec?.updated_at ?? null,
+      lastSuccessfulUpdate: sec?.updated_at ?? null,
+      source: sec?.source || 'U.S. SEC EDGAR Submissions API',
+      thresholdSeconds: FRESHNESS_THRESHOLDS_SECONDS.sec,
+      nowMs,
+      unavailable:
+        !sec ||
+        Boolean(sec.unavailable) ||
+        sec.status === 'unavailable',
+    });
+
+    const dysonEntry = evaluateFeedFreshness({
+      updatedAt: dyson?.updated_at ?? null,
+      lastSuccessfulUpdate: dyson?.updated_at ?? null,
+      source: dyson?.source || 'Launch Library 2 / CelesTrak SATCAT / Spaceflight News v4',
+      thresholdSeconds: FRESHNESS_THRESHOLDS_SECONDS.dyson,
+      nowMs,
+      unavailable:
+        !dyson ||
+        Boolean(dyson.unavailable) ||
+        dyson.status === 'unavailable',
+      explicitDelayed: Boolean(dyson?.stale) && Boolean(dyson?.updated_at),
+    });
+
+    const newsEntry = evaluateFeedFreshness({
+      updatedAt: news?.updated_at ?? null,
+      lastSuccessfulUpdate: news?.updated_at ?? null,
+      source: news?.source || 'Financial News RSS & YouTube Intel Aggregator',
+      thresholdSeconds: FRESHNESS_THRESHOLDS_SECONDS.news,
+      nowMs,
+      unavailable: !news || !news.updated_at,
+    });
+
+    const sources = getTrackedSourcesSnapshot(nowMs);
 
     res.setHeader('Cache-Control', 'public, max-age=30');
     return res.status(200).json({
-      market: {
-        updated_at: market?.updated_at || serverTime,
-        last_successful_update: market?.last_successful_update || market?.updated_at || serverTime,
-        source: market?.source || MarketDataService.getProviderName(),
-        data_age_seconds: market ? marketAge : 86400,
-        status: market ? (market.status_label || (marketAge > 3600 ? 'stale' : 'fresh')) : 'down',
-        stale: market ? (market.status_label ? (market.status_label === 'stale' || market.status_label === 'very_stale') : (marketAge > 3600)) : true
-      },
-      sec: {
-        updated_at: sec?.updated_at || serverTime,
-        last_successful_update: sec?.updated_at || serverTime,
-        source: sec?.source || "U.S. SEC EDGAR Submissions API",
-        data_age_seconds: sec ? secAge : 86400,
-        status: sec ? (secAge > 86400 ? 'stale' : 'fresh') : 'down',
-        stale: isFeedStale(secAge, sec?.stale, !sec)
-      },
-      dyson: {
-        updated_at: dyson?.updated_at || serverTime,
-        last_successful_update: dyson?.updated_at || serverTime,
-        source: dyson?.source || "SpaceX / Planet Labs / NASA Orbital Telemetry",
-        data_age_seconds: dyson ? dysonAge : 86400,
-        status: dyson ? (dysonAge > 86400 ? 'stale' : 'fresh') : 'down',
-        stale: isFeedStale(dysonAge, dyson?.stale, !dyson)
-      },
-      news: {
-        updated_at: news?.updated_at || serverTime,
-        last_successful_update: news?.updated_at || serverTime,
-        source: news?.source || "Financial News RSS & YouTube Intel Aggregator",
-        data_age_seconds: news ? newsAge : 86400,
-        status: news ? (newsAge > 86400 ? 'stale' : 'fresh') : 'down',
-        stale: isFeedStale(newsAge, news?.stale, !news)
-      },
+      market: marketEntry,
+      sec: secEntry,
+      dyson: dysonEntry,
+      news: newsEntry,
+      sources,
       server_time: serverTime
     });
   } catch (err: any) {
-    // Fail-safe: Always return 200 with ISO updated_at and stale flags, never 503
-    const fallbackTime = new Date().toISOString();
+    // Fail-safe: Return 200 with honest null timestamps and unavailable statuses, never fabricate timestamps
+    const nowMs = Date.now();
+    const serverTime = new Date(nowMs).toISOString();
+    const marketStatus = MarketDataService.getMarketStatus();
     return res.status(200).json({
-      market: { updated_at: fallbackTime, last_successful_update: fallbackTime, source: "Market Watchlist", data_age_seconds: 86400, status: "down", stale: true },
-      sec: { updated_at: fallbackTime, last_successful_update: fallbackTime, source: "U.S. SEC EDGAR", data_age_seconds: 86400, status: "down", stale: true },
-      dyson: { updated_at: fallbackTime, last_successful_update: fallbackTime, source: "Orbital Telemetry", data_age_seconds: 86400, status: "down", stale: true },
-      news: { updated_at: fallbackTime, last_successful_update: fallbackTime, source: "Financial News Aggregator", data_age_seconds: 86400, status: "down", stale: true },
-      server_time: fallbackTime
+      market: evaluateFeedFreshness({
+        updatedAt: null,
+        source: MarketDataService.getProviderName(),
+        thresholdSeconds: getMarketThresholdSeconds(marketStatus),
+        nowMs,
+        unavailable: true,
+        marketStatus,
+      }),
+      sec: evaluateFeedFreshness({
+        updatedAt: null,
+        source: 'U.S. SEC EDGAR Submissions API',
+        thresholdSeconds: FRESHNESS_THRESHOLDS_SECONDS.sec,
+        nowMs,
+        unavailable: true,
+      }),
+      dyson: evaluateFeedFreshness({
+        updatedAt: null,
+        source: 'Launch Library 2 / CelesTrak SATCAT / Spaceflight News v4',
+        thresholdSeconds: FRESHNESS_THRESHOLDS_SECONDS.dyson,
+        nowMs,
+        unavailable: true,
+      }),
+      news: evaluateFeedFreshness({
+        updatedAt: null,
+        source: 'Financial News RSS & YouTube Intel Aggregator',
+        thresholdSeconds: FRESHNESS_THRESHOLDS_SECONDS.news,
+        nowMs,
+        unavailable: true,
+      }),
+      sources: getTrackedSourcesSnapshot(nowMs),
+      server_time: serverTime
     });
   }
 };
@@ -4618,6 +4682,7 @@ app.get('/llms.txt', (req, res) => {
 - GET /api/v1/data/congress ($0.02 USDC)
 
 ## Free Endpoints
+- GET /api/v1/data-status
 - GET /api/v1/signals/daily-triggers
 - GET /api/v1/receipts/verify
 - GET /.well-known/receipts-pubkey.json
@@ -6533,7 +6598,7 @@ process.on('unhandledRejection', (reason) => {
   console.warn('[Server] Unhandled Promise Rejection (non-fatal):', reason);
 });
 
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
   startServer().catch((err) => {
     console.error('[Server] Failed to start server:', err);
   });

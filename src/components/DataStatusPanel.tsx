@@ -12,12 +12,17 @@ interface DataStatusPanelProps {
 }
 
 interface SourceRecord {
-  updated_at?: string;
-  last_successful_update?: string;
+  updated_at?: string | null;
+  last_successful_update?: string | null;
+  last_successful_fetch?: string | null;
   source?: string;
-  data_age_seconds?: number;
+  label?: string;
+  data_age_seconds?: number | null;
+  threshold_seconds?: number;
   status?: string;
   stale?: boolean;
+  chamberStatus?: "available" | "unavailable";
+  last_error?: string | null;
 }
 
 interface DataStatusPayload {
@@ -25,15 +30,88 @@ interface DataStatusPayload {
   sec?: SourceRecord;
   dyson?: SourceRecord;
   news?: SourceRecord;
+  sources?: {
+    sec_13f?: SourceRecord;
+    form4_insider?: SourceRecord;
+    house_disclosures?: SourceRecord;
+    senate_disclosures?: SourceRecord;
+  };
   server_time?: string;
+}
+
+type VisualStatus = "fresh" | "delayed" | "unavailable" | "checking";
+
+function resolveVisualStatus(
+  record: SourceRecord | undefined,
+  loadingInitial: boolean
+): VisualStatus {
+  if (loadingInitial) return "checking";
+  if (!record) return "unavailable";
+
+  const status = String(record.status || "").toLowerCase();
+  const ts =
+    record.last_successful_fetch ||
+    record.updated_at ||
+    record.last_successful_update ||
+    null;
+
+  if (record.chamberStatus === "unavailable") {
+    return ts ? "delayed" : "unavailable";
+  }
+
+  if (status === "unavailable" || status === "down" || status === "error") {
+    return "unavailable";
+  }
+
+  if (
+    status === "delayed" ||
+    status === "stale" ||
+    status === "very_stale" ||
+    record.stale === true
+  ) {
+    return ts ? "delayed" : "unavailable";
+  }
+
+  if ((status === "fresh" || status === "live") && record.stale === false && ts) {
+    return "fresh";
+  }
+
+  return ts ? "delayed" : "unavailable";
+}
+
+function getBadgeClasses(status: VisualStatus): string {
+  switch (status) {
+    case "fresh":
+      return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+    case "delayed":
+      return "bg-amber-500/20 text-amber-300 border-amber-500/40";
+    case "unavailable":
+      return "bg-rose-500/15 text-rose-300 border-rose-500/40";
+    case "checking":
+    default:
+      return "bg-slate-700/40 text-slate-300 border-slate-500/40";
+  }
+}
+
+function getRowBorderClasses(status: VisualStatus): string {
+  switch (status) {
+    case "fresh":
+      return "border-cyan-500/20 bg-black/60";
+    case "delayed":
+      return "border-amber-500/45 bg-amber-950/15";
+    case "unavailable":
+      return "border-rose-500/35 bg-rose-950/15";
+    case "checking":
+    default:
+      return "border-slate-700/50 bg-black/50";
+  }
 }
 
 export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
   isOpen,
   onClose,
 }) => {
-  const { marketDataUpdatedAt, marketDataIsStale, marketDataSource } =
-    useMarketStore();
+  const { marketDataSource } = useMarketStore();
   const [statusData, setStatusData] = useState<DataStatusPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,66 +146,71 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
 
   if (!isOpen) return null;
 
-  const market = statusData?.market;
-  const sec = statusData?.sec;
-  const dyson = statusData?.dyson;
-  const news = statusData?.news;
+  const loadingInitial = loading && !statusData;
 
-  const marketStale =
-    market !== undefined
-      ? Boolean(market.stale || market.status === "stale")
-      : marketDataIsStale;
-  const secStale =
-    sec !== undefined ? Boolean(sec.stale || sec.status === "stale") : false;
-  const dysonStale =
-    dyson !== undefined
-      ? Boolean(dyson.stale || dyson.status === "stale")
-      : false;
-  const newsStale =
-    news !== undefined ? Boolean(news.stale || news.status === "stale") : false;
+  const buildRow = (
+    name: string,
+    fallbackSource: string,
+    record: SourceRecord | undefined
+  ) => {
+    const visualStatus = resolveVisualStatus(record, loadingInitial);
+    const ts =
+      record?.last_successful_fetch ||
+      record?.updated_at ||
+      record?.last_successful_update ||
+      null;
 
-  const marketTs = market?.updated_at || marketDataUpdatedAt;
-  const secTs = sec?.updated_at;
-  const dysonTs = dyson?.updated_at;
-  const newsTs = news?.updated_at;
+    return {
+      name,
+      source: record?.source || fallbackSource,
+      visualStatus,
+      badgeLabel: visualStatus.toUpperCase(),
+      lastUpdated: ts
+        ? `${formatUtcTimestamp(ts)} (${getDataAgeText(ts)})`
+        : loadingInitial
+          ? "Checking..."
+          : "Not fetched in this process",
+      chamberStatus: record?.chamberStatus,
+    };
+  };
 
   const feeds = [
-    {
-      name: "Market Quotes (Core)",
-      source: market?.source || marketDataSource || "Market data feed",
-      status: marketStale ? "STALE" : "FRESH",
-      lastUpdated: marketTs
-        ? `${formatUtcTimestamp(marketTs)} (${getDataAgeText(marketTs)})`
-        : "Not yet verified",
-      isStale: marketStale,
-    },
-    {
-      name: "SEC EDGAR Filings (Core)",
-      source: sec?.source || "U.S. SEC EDGAR",
-      status: secStale ? "STALE" : "FRESH",
-      lastUpdated: secTs
-        ? `${formatUtcTimestamp(secTs)} (${getDataAgeText(secTs)})`
-        : "Not yet verified",
-      isStale: secStale,
-    },
-    {
-      name: "Space & Orbital Telemetry",
-      source: dyson?.source || "Launch Library / CelesTrak / Spaceflight News",
-      status: dysonStale ? "STALE" : "FRESH",
-      lastUpdated: dysonTs
-        ? `${formatUtcTimestamp(dysonTs)} (${getDataAgeText(dysonTs)})`
-        : "Not yet verified",
-      isStale: dysonStale,
-    },
-    {
-      name: "Financial News Aggregator",
-      source: news?.source || "Financial News RSS & Video Feed",
-      status: newsStale ? "STALE" : "FRESH",
-      lastUpdated: newsTs
-        ? `${formatUtcTimestamp(newsTs)} (${getDataAgeText(newsTs)})`
-        : "Not yet verified",
-      isStale: newsStale,
-    },
+    buildRow(
+      "Market Quotes",
+      marketDataSource || "Market data feed",
+      statusData?.market
+    ),
+    buildRow("SEC EDGAR Filings", "U.S. SEC EDGAR", statusData?.sec),
+    buildRow(
+      "13F Institutional Holdings",
+      "SEC EDGAR Form 13F-HR",
+      statusData?.sources?.sec_13f
+    ),
+    buildRow(
+      "Form 4 Insider Trades",
+      "SEC EDGAR Form 4",
+      statusData?.sources?.form4_insider
+    ),
+    buildRow(
+      "House Disclosures",
+      "U.S. House Clerk PTR",
+      statusData?.sources?.house_disclosures
+    ),
+    buildRow(
+      "Senate Disclosures",
+      "U.S. Senate eFD PTR",
+      statusData?.sources?.senate_disclosures
+    ),
+    buildRow(
+      "Financial News Aggregator",
+      "Financial News RSS & Video Feed",
+      statusData?.news
+    ),
+    buildRow(
+      "Space & Orbital Telemetry",
+      "Launch Library 2 / CelesTrak SATCAT / Spaceflight News v4",
+      statusData?.dyson
+    ),
   ];
 
   return (
@@ -141,7 +224,7 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-xl bg-[#040f18] border border-cyan-500/40 rounded-2xl p-6 space-y-5 text-neutral-100 shadow-2xl font-mono"
+          className="w-full max-w-xl max-h-[88vh] overflow-y-auto bg-[#040f18] border border-cyan-500/40 rounded-2xl p-6 space-y-5 text-neutral-100 shadow-2xl font-mono"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-cyan-500/30 pb-4">
@@ -182,15 +265,13 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
           )}
 
           {/* Feed List */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {feeds.map((feed) => (
               <div
                 key={feed.name}
-                className={`p-3.5 rounded-xl bg-black/60 border flex items-center justify-between gap-3 ${
-                  feed.isStale
-                    ? "border-amber-500/45 bg-amber-950/15"
-                    : "border-cyan-500/20"
-                }`}
+                className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${getRowBorderClasses(
+                  feed.visualStatus
+                )}`}
               >
                 <div className="min-w-0">
                   <div className="font-bold text-white text-xs sm:text-sm">
@@ -200,19 +281,32 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
                     Source: <span className="text-cyan-300">{feed.source}</span>
                   </div>
                   <div className="text-[10px] text-cyan-400/80 font-mono mt-0.5 tabular-nums-strict">
-                    Last updated: {feed.lastUpdated}
+                    Last fetch: {feed.lastUpdated}
                   </div>
+                  {feed.chamberStatus && (
+                    <div className="text-[10px] text-neutral-400 font-mono mt-0.5">
+                      Chamber status:{" "}
+                      <span
+                        className={
+                          feed.chamberStatus === "available"
+                            ? "text-emerald-300"
+                            : "text-amber-300"
+                        }
+                      >
+                        {feed.chamberStatus}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="text-right shrink-0">
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase border ${
-                      feed.isStale
-                        ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                        : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                    }`}
+                    data-feed-status={feed.visualStatus}
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase border ${getBadgeClasses(
+                      feed.visualStatus
+                    )}`}
                   >
-                    {loading && !statusData ? "CHECKING" : feed.status}
+                    {feed.badgeLabel}
                   </span>
                 </div>
               </div>

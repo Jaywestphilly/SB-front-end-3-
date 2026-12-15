@@ -1,6 +1,10 @@
 import zlib from 'zlib';
 import { runWithLimit } from './sec13fHoldings.js';
 import { isValidSymbolFormat } from './x402InputValidation.js';
+import {
+  recordSourceFetchFailure,
+  recordSourceFetchSuccess,
+} from './dataStatusService.js';
 
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -665,6 +669,27 @@ export async function fetchCongressTrades(options: {
 
   const houseAvailable = houseResult.status === 'fulfilled';
   const senateAvailable = senateResult.status === 'fulfilled';
+  const asOf = new Date().toISOString();
+
+  if (houseAvailable) {
+    recordSourceFetchSuccess('house_disclosures', asOf, 'U.S. House Clerk PTR');
+  } else {
+    const houseErr =
+      houseResult.reason instanceof Error
+        ? houseResult.reason.message
+        : 'U.S. House Clerk feed temporarily unavailable';
+    recordSourceFetchFailure('house_disclosures', houseErr, asOf);
+  }
+
+  if (senateAvailable) {
+    recordSourceFetchSuccess('senate_disclosures', asOf, 'U.S. Senate eFD PTR');
+  } else {
+    const senateErr =
+      senateResult.reason instanceof Error
+        ? senateResult.reason.message
+        : 'U.S. Senate eFD feed temporarily unavailable';
+    recordSourceFetchFailure('senate_disclosures', senateErr, asOf);
+  }
 
   if (!houseAvailable && !senateAvailable) {
     return {
@@ -681,7 +706,6 @@ export async function fetchCongressTrades(options: {
     };
   }
 
-  const asOf = new Date().toISOString();
   const combined: CongressTradeItem[] = [
     ...(houseAvailable ? houseResult.value : []),
     ...(senateAvailable ? senateResult.value : []),

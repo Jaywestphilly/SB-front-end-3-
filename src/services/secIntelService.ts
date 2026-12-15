@@ -1,6 +1,10 @@
 import fs from 'fs';
 import path from 'path';
 import { getHoldings, runWithLimit } from '../../server/sec13fHoldings.js';
+import {
+  recordSourceFetchFailure,
+  recordSourceFetchSuccess,
+} from '../../server/dataStatusService.js';
 
 export interface SecFilingItem {
   form_type: string;
@@ -225,39 +229,68 @@ export class SecIntelService {
 
       const derived = SecIntelService.computeConsensusAndSummary(mergedFunds);
       const nowIso = new Date().toISOString();
-      const dataset: SecFeedData = {
-        status: derived.parsedCount > 0 ? "success" : "stale",
-        updated_at: nowIso,
-        source: derived.parsedCount > 0 ? 'SEC EDGAR Form 13F-HR information tables' : 'SEC EDGAR Form 13F-HR unavailable',
+
+      if (derived.parsedCount > 0) {
+        recordSourceFetchSuccess('sec_13f', nowIso, 'SEC EDGAR Form 13F-HR information tables');
+        const dataset: SecFeedData = {
+          status: "success",
+          updated_at: nowIso,
+          source: 'SEC EDGAR Form 13F-HR information tables',
+          dataNote: "Positions as of each fund's latest 13F-HR period end; not real-time.",
+          parsedFunds: derived.parsedCount,
+          stale: false,
+          totalFundsTracked: mergedFunds.length,
+          quarterCycle: "SEC Form 13F Filings",
+          funds: mergedFunds,
+          consensusHoldings: derived.consensusHoldings,
+          macroSummary: derived.macroSummary
+        } as any;
+
+        if (mergedFunds.length >= SecIntelService.TRACKED_CIKS.length) {
+          for (const filePath of SecIntelService.getTargetFiles()) {
+            try {
+              const dir = path.dirname(filePath);
+              if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+              fs.writeFileSync(filePath, JSON.stringify(dataset, null, 2), 'utf-8');
+            } catch (e) {
+              // ignore disk write errors
+            }
+          }
+        }
+
+        SecIntelService.cache = {
+          data: dataset,
+          timestamp: Date.now()
+        };
+
+        return dataset;
+      }
+
+      recordSourceFetchFailure('sec_13f', 'SEC EDGAR 13F-HR live fetch returned 0 parsed funds');
+      const persistedFallback = SecIntelService.loadPersistedData();
+      if (persistedFallback) {
+        return persistedFallback;
+      }
+
+      return {
+        status: "unavailable",
+        unavailable: true,
+        updated_at: null,
+        source: "SEC EDGAR Form 13F-HR unavailable",
         dataNote: "Positions as of each fund's latest 13F-HR period end; not real-time.",
-        parsedFunds: derived.parsedCount,
-        stale: derived.parsedCount === 0,
+        parsedFunds: 0,
+        stale: true,
         totalFundsTracked: mergedFunds.length,
         quarterCycle: "SEC Form 13F Filings",
         funds: mergedFunds,
-        consensusHoldings: derived.consensusHoldings,
+        consensusHoldings: [],
         macroSummary: derived.macroSummary
       } as any;
-
-      if (mergedFunds.length >= SecIntelService.TRACKED_CIKS.length) {
-        for (const filePath of SecIntelService.getTargetFiles()) {
-          try {
-            const dir = path.dirname(filePath);
-            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-            fs.writeFileSync(filePath, JSON.stringify(dataset, null, 2), 'utf-8');
-          } catch (e) {
-            // ignore disk write errors
-          }
-        }
-      }
-
-      SecIntelService.cache = {
-        data: dataset,
-        timestamp: Date.now()
-      };
-
-      return dataset;
     } catch (e) {
+      recordSourceFetchFailure(
+        'sec_13f',
+        e instanceof Error ? e.message : 'SEC EDGAR 13F-HR fetch failed'
+      );
       console.error("[SecIntelService] Live fetch failed, falling back to persisted SEC dataset:", e);
       const fallback = SecIntelService.loadPersistedData();
       if (fallback) return fallback;
@@ -268,11 +301,10 @@ export class SecIntelService {
         holdings_status: 'metadata_only',
         holdingsError: 'edgar_unavailable',
       }));
-      const nowIso = new Date().toISOString();
       return {
-        status: "stale",
+        status: "unavailable",
         unavailable: true,
-        updated_at: nowIso,
+        updated_at: null,
         source: "SEC EDGAR Form 13F-HR unavailable",
         stale: true,
         parsedFunds: 0,

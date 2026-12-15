@@ -1,5 +1,9 @@
 import { lookupTickerCik } from './secTickerLookup.js';
 import { runWithLimit } from './sec13fHoldings.js';
+import {
+  recordSourceFetchFailure,
+  recordSourceFetchSuccess,
+} from './dataStatusService.js';
 
 const SEC_USER_AGENT = 'StockBloc-SEC-Analyst/2.0 (contact@stockbloc.ai)';
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -249,6 +253,7 @@ export async function fetchInsiderTrades(options: {
   }
 
   if (!cik) {
+    recordSourceFetchFailure('form4_insider', 'SEC EDGAR ticker directory is temporarily unreachable.');
     return {
       status: 503,
       body: {
@@ -265,7 +270,20 @@ export async function fetchInsiderTrades(options: {
   const cikNum = parseInt(cik, 10);
   const asOf = new Date().toISOString();
 
+  if (!submissions) {
+    recordSourceFetchFailure('form4_insider', 'SEC EDGAR submissions API is temporarily unreachable.');
+    return {
+      status: 503,
+      body: {
+        status: 'error',
+        error: 'sec_form4_unavailable',
+        message: 'SEC EDGAR Form 4 submissions are temporarily unreachable.',
+      },
+    };
+  }
+
   if (!recent || !Array.isArray(recent.form)) {
+    recordSourceFetchSuccess('form4_insider', asOf, 'SEC EDGAR Form 4');
     return {
       status: 200,
       body: {
@@ -348,6 +366,7 @@ export async function fetchInsiderTrades(options: {
   });
 
   if (candidateFilings.length > 0 && fetchedOkCount === 0) {
+    recordSourceFetchFailure('form4_insider', 'SEC EDGAR Form 4 filings are temporarily unreachable.');
     return {
       status: 503,
       body: {
@@ -379,6 +398,7 @@ export async function fetchInsiderTrades(options: {
   });
 
   const sliced = allTransactions.slice(0, limit);
+  recordSourceFetchSuccess('form4_insider', asOf, 'SEC EDGAR Form 4');
 
   return {
     status: 200,

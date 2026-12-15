@@ -32,11 +32,26 @@ export interface CongressChamberStatus {
   senate: "available" | "unavailable";
 }
 
+export interface DossierTrackedSourceStatus {
+  status: "fresh" | "delayed" | "unavailable";
+  last_successful_fetch?: string | null;
+  data_age_seconds?: number | null;
+  chamberStatus?: "available" | "unavailable";
+}
+
+export interface SmartMoneySourceStatuses {
+  sec_13f?: DossierTrackedSourceStatus;
+  form4_insider?: DossierTrackedSourceStatus;
+  house_disclosures?: DossierTrackedSourceStatus;
+  senate_disclosures?: DossierTrackedSourceStatus;
+}
+
 interface DossierSmartMoneyBlockProps {
   rows: SmartMoneyRow[];
   loading: boolean;
   chamberStatus: CongressChamberStatus | null;
   sourceNotices: Partial<Record<SmartMoneySource, string>>;
+  sourceStatuses?: SmartMoneySourceStatuses | null;
   trackedFundsTotal?: number;
   institutionalHolderCount?: number;
 }
@@ -140,6 +155,27 @@ function formatChamberStatusNotice(status: CongressChamberStatus | null): string
   return null;
 }
 
+function formatAgeSuffix(ageSec?: number | null): string {
+  if (typeof ageSec !== "number" || !Number.isFinite(ageSec) || ageSec < 0) return "";
+  if (ageSec < 60) return " (updated <1 min ago)";
+  if (ageSec < 3600) return ` (last updated ${Math.floor(ageSec / 60)} min ago)`;
+  return ` (last updated ${Math.floor(ageSec / 3600)}h ago)`;
+}
+
+function formatTrackedSourceStatusNotice(
+  name: string,
+  entry?: DossierTrackedSourceStatus
+): string | null {
+  if (!entry || entry.status === "fresh") return null;
+  if (entry.status === "delayed") {
+    return `${name} delayed${formatAgeSuffix(entry.data_age_seconds)}.`;
+  }
+  if (!entry.last_successful_fetch) {
+    return `${name} unavailable (not yet fetched).`;
+  }
+  return `${name} unavailable.`;
+}
+
 const SOURCE_BADGE_LABELS: Record<SmartMoneySource, string> = {
   "13f": "13F",
   insider: "Form 4",
@@ -168,6 +204,7 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
   loading,
   chamberStatus,
   sourceNotices,
+  sourceStatuses,
   trackedFundsTotal,
   institutionalHolderCount,
 }) => {
@@ -201,9 +238,19 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
     return sortedRows.filter((r) => r.source === filter);
   }, [sortedRows, filter]);
 
-  const chamberNotice = formatChamberStatusNotice(chamberStatus);
+  const effectiveChamberStatus: CongressChamberStatus | null = useMemo(() => {
+    if (chamberStatus) return chamberStatus;
+    const houseStatus = sourceStatuses?.house_disclosures?.chamberStatus;
+    const senateStatus = sourceStatuses?.senate_disclosures?.chamberStatus;
+    if (houseStatus && senateStatus) {
+      return { house: houseStatus, senate: senateStatus };
+    }
+    return null;
+  }, [chamberStatus, sourceStatuses]);
 
-  // Notices relevant to current filter selection — shown ONLY when a source actually failed or a chamber is delayed
+  const chamberNotice = formatChamberStatusNotice(effectiveChamberStatus);
+
+  // Notices relevant to current filter selection — shown when a source failed, is delayed, or is unavailable
   const activeNotices = useMemo(() => {
     const msgs: string[] = [];
     if (filter === "all" || filter === "congress") {
@@ -211,16 +258,43 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
         msgs.push(chamberNotice);
       } else if (sourceNotices.congress) {
         msgs.push(sourceNotices.congress);
+      } else {
+        const houseMsg = formatTrackedSourceStatusNotice(
+          "House disclosures",
+          sourceStatuses?.house_disclosures
+        );
+        const senateMsg = formatTrackedSourceStatusNotice(
+          "Senate disclosures",
+          sourceStatuses?.senate_disclosures
+        );
+        if (houseMsg) msgs.push(houseMsg);
+        if (senateMsg) msgs.push(senateMsg);
       }
     }
-    if ((filter === "all" || filter === "insider") && sourceNotices.insider) {
-      msgs.push(sourceNotices.insider);
+    if (filter === "all" || filter === "insider") {
+      if (sourceNotices.insider) {
+        msgs.push(sourceNotices.insider);
+      } else {
+        const insiderMsg = formatTrackedSourceStatusNotice(
+          "Form 4 insider trades",
+          sourceStatuses?.form4_insider
+        );
+        if (insiderMsg) msgs.push(insiderMsg);
+      }
     }
-    if ((filter === "all" || filter === "13f") && sourceNotices["13f"]) {
-      msgs.push(sourceNotices["13f"]);
+    if (filter === "all" || filter === "13f") {
+      if (sourceNotices["13f"]) {
+        msgs.push(sourceNotices["13f"]);
+      } else {
+        const f13Msg = formatTrackedSourceStatusNotice(
+          "13F institutional holdings",
+          sourceStatuses?.sec_13f
+        );
+        if (f13Msg) msgs.push(f13Msg);
+      }
     }
     return msgs;
-  }, [filter, chamberNotice, sourceNotices]);
+  }, [filter, chamberNotice, sourceNotices, sourceStatuses]);
 
   const effective13fCount =
     typeof institutionalHolderCount === "number" ? institutionalHolderCount : counts["13f"];
@@ -338,8 +412,13 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
           ))}
         </div>
       ) : visibleRows.length === 0 ? (
-        <div className="py-5 text-center">
+        <div className="py-5 text-center space-y-1.5">
           <p className="text-sm font-sans text-slate-300">No recent trades</p>
+          {activeNotices.length > 0 && (
+            <p className="text-xs font-mono text-amber-300/90">
+              Source status: {activeNotices.join(" ")}
+            </p>
+          )}
         </div>
       ) : (
         <ul className="divide-y divide-[#00f5d4]/14">

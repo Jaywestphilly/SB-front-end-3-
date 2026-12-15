@@ -52,6 +52,7 @@ Unified conviction-flow endpoints answering who with conviction is buying or sel
 | `GET /api/v1/receipts/verify` | Free | Cryptographic verification of Ed25519 Verified Delivery Receipts (`?receiptId=rcpt_...` or `POST { receipt, payload }`). |
 | `GET /.well-known/receipts-pubkey.json` | Free | Public Ed25519 signing key (PEM + JWK) for offline receipt verification. |
 | `GET /api/v1/marketplace/listings` | Free | Public catalog of approved, probe-verified third-party finance endpoints sold through Stock Bloc x402 rails. |
+| `GET /api/v1/data-status` | Free | Live data freshness and real last-fetch timestamps for market, SEC, news, space telemetry, 13F, Form 4 insider, House disclosures, and Senate disclosures (with `chamberStatus`). |
 
 ---
 
