@@ -74,8 +74,8 @@ export const EDUCATION_TRACKS: EducationTrackMeta[] = [
     badge: "OPERATORS",
     description:
       "Formation checklists, free IRS EIN steps, business credit building stages, runway calculators, and Section 1202 QSBS basics.",
-    lastUpdatedIso: "2026-12-14",
-    lastUpdatedLabel: "December 14, 2026",
+    lastUpdatedIso: "2026-12-15",
+    lastUpdatedLabel: "December 15, 2026",
     ctaLabel: "Open Hub",
   },
   {
@@ -86,8 +86,8 @@ export const EDUCATION_TRACKS: EducationTrackMeta[] = [
     badge: "WORKFLOWS",
     description:
       "Structured research checklists, reusable analysis prompt templates, and step-by-step filing review notebooks.",
-    lastUpdatedIso: "2026-12-14",
-    lastUpdatedLabel: "December 14, 2026",
+    lastUpdatedIso: "2026-12-15",
+    lastUpdatedLabel: "December 15, 2026",
     ctaLabel: "View Playbooks",
   },
   {
@@ -97,9 +97,9 @@ export const EDUCATION_TRACKS: EducationTrackMeta[] = [
     title: "YouTube Briefings",
     badge: "VIDEO",
     description:
-      "Official @stockbloc video breakdowns covering market shifts, SEC disclosures, credit fundamentals, and real estate.",
-    lastUpdatedIso: "2026-12-14",
-    lastUpdatedLabel: "December 14, 2026",
+      "Curated market and technology video briefings from @stockbloc alongside featured public channels with clear source attribution.",
+    lastUpdatedIso: "2026-12-15",
+    lastUpdatedLabel: "December 15, 2026",
     ctaLabel: "Watch Briefings",
   },
   {

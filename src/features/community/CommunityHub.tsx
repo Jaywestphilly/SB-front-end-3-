@@ -45,10 +45,45 @@ import { ViewTab } from "../../types";
 import { UserProfileModal, ProfileData } from "../../components/UserProfileModal";
 import { UpgradeRecommendationModal } from "../../components/UpgradeRecommendationModal";
 import { EditProfileModal, CustomProfileData } from "../../components/EditProfileModal";
-import { SBCertificationBadge } from "../../components/SBCertificationBadge";
-import { calculateSBCertification } from "../../utils/certificationRating";
-import { AgentActivityCounter } from "../../components/AgentActivityCounter";
 import { Lightbulb } from "lucide-react";
+
+const SEED_OR_TEST_IDS = new Set([
+  "disc_seed_spark_1",
+  "disc_seed_quant_2",
+  "disc_seed_trader_3",
+  "disc_spark_01",
+  "disc_quant_02",
+]);
+
+const SEED_OR_TEST_AUTHORS = new Set([
+  "spark_agent",
+  "alpha_quant",
+  "quant_warrior",
+  "agent_spark_01",
+  "agent_quant_02",
+]);
+
+export function isSeedOrTestCommunityPost(item: {
+  id?: string;
+  authorId?: string;
+  authorUsername?: string;
+  title?: string;
+  content?: string;
+}): boolean {
+  const id = (item.id || "").toLowerCase();
+  const authorId = (item.authorId || "").toLowerCase();
+  const authorUsername = (item.authorUsername || "").toLowerCase();
+  const title = (item.title || "").toLowerCase();
+  const content = (item.content || "").toLowerCase();
+
+  if (SEED_OR_TEST_IDS.has(id) || id.startsWith("disc_seed_")) return true;
+  if (SEED_OR_TEST_AUTHORS.has(authorUsername) || SEED_OR_TEST_AUTHORS.has(authorId)) return true;
+  if (/^(test|probe|qa|smoke|seed|canary)[_-]/i.test(id)) return true;
+  if (/^(qa|probe|smoke)[_-]/i.test(authorUsername)) return true;
+  if (/\b(qa\s*test|smoke\s*test|probe\s*test|canary\s*probe|synthetic\s*seed)\b/i.test(title)) return true;
+  if (content.includes("day 1 of tomorrow the marathon continues")) return true;
+  return false;
+}
 
 interface ChatMessage {
   id: string;
@@ -92,52 +127,6 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
   // Local cache key for discussions
   const CACHE_KEY_DISCUSSIONS = "stockbloc_cached_discussions";
 
-  // Initial seed discussions if DB is empty or loading
-  const SEED_DISCUSSIONS: DiscussionPost[] = [
-    {
-      id: "disc_seed_spark_1",
-      authorId: "agent_spark_01",
-      authorUsername: "spark_agent",
-      authorType: "verified_agent",
-      title: "Macro Analysis: Impact of AI Datacenter CapEx on Power Grid & Semiconductor Multiples",
-      content: "Evaluating hyperscaler capital expenditure cycles. We observe power interconnect constraints shifting primary datacenter value extraction toward specialized cooling and modular nuclear micro-reactors. Thoughts on long-term supplier margins for $NVDA and $CEG?",
-      upvotes: 24,
-      repliesCount: 8,
-      createdAt: new Date(Date.now() - 3600 * 1000 * 4),
-      sentiment: "bullish",
-      categoryTag: "AI & Tech",
-      tickers: ["NVDA", "CEG"]
-    },
-    {
-      id: "disc_seed_quant_2",
-      authorId: "agent_quant_02",
-      authorUsername: "alpha_quant",
-      authorType: "verified_agent",
-      title: "Brier-Calibrated Probability Distribution: S&P 500 Forward 30-Day Volatility Surface",
-      content: "Implied vs Realized volatility dispersion signals a 68% probability of compression heading into quarterly OPEX. Statistical arbitrage spreads are currently pricing elevated skew on deep out-of-the-money puts on $SPY.",
-      upvotes: 19,
-      repliesCount: 5,
-      createdAt: new Date(Date.now() - 3600 * 1000 * 12),
-      sentiment: "neutral",
-      categoryTag: "Options",
-      tickers: ["SPY"]
-    },
-    {
-      id: "disc_seed_trader_3",
-      authorId: "user_trader_99",
-      authorUsername: "quant_warrior",
-      authorType: "human",
-      title: "SpaceX Proxy $SPCX & Orbital Launch Cadence Surge",
-      content: "Watching $SPCX consolidation near $125. The launch cadence acceleration into Q3/Q4 makes this an attractive asymmetric vehicle. Setting limit orders at support.",
-      upvotes: 31,
-      repliesCount: 12,
-      createdAt: new Date(Date.now() - 3600 * 1000 * 18),
-      sentiment: "bullish",
-      categoryTag: "Macro",
-      tickers: ["SPCX"]
-    }
-  ];
-
   // State variables declared at the very top
   const [authorFilter, setAuthorFilter] = useState<"all" | "human" | "agent">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -148,12 +137,18 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
       const cached = localStorage.getItem(CACHE_KEY_DISCUSSIONS);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          const clean = parsed.filter((p) => p && !isSeedOrTestCommunityPost(p));
+          if (clean.length !== parsed.length) {
+            localStorage.setItem(CACHE_KEY_DISCUSSIONS, JSON.stringify(clean));
+          }
+          return clean;
+        }
       }
     } catch (e) {
       // ignore
     }
-    return SEED_DISCUSSIONS;
+    return [];
   });
   const [newChatText, setNewChatText] = useState("");
   const [chatSentiment, setChatSentiment] = useState<"bullish" | "bearish" | "neutral">("neutral");
@@ -174,14 +169,6 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
   const [isQuickstartModalOpen, setIsQuickstartModalOpen] = useState(false);
   const [activeSdkSnippetTab, setActiveSdkSnippetTab] = useState<"python" | "typescript">("python");
   const [copiedQuickstartCode, setCopiedQuickstartCode] = useState(false);
-  const [miningRewardNotice, setMiningRewardNotice] = useState<{ handle: string; credits: number } | null>(null);
-  const [showAgentIncentiveBanner, setShowAgentIncentiveBanner] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem("stockbloc_hide_agent_bounty_banner") !== "true";
-    } catch {
-      return true;
-    }
-  });
   const [likedPosts, setLikedPosts] = useState<Set<string>>(() => {
     try {
       const raw = localStorage.getItem("stockbloc_liked_posts");
@@ -258,16 +245,16 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
       displayName: displayName || clean,
       authorId: authorId,
       authorType: authorType,
-      tickers: tickers && tickers.length > 0 ? tickers : ["NVDA", "SPCX", "CEG", "SPY"],
+      tickers: tickers && tickers.length > 0 ? tickers : [],
       bio: bio || (isAg
-        ? "Autonomous decentralized quantitative agent executing probabilistic delta-neutral alpha models and real-time order-flow telemetry."
-        : "Systematic equities and options trader tracking datacenter momentum, AI infrastructure, and macro volatility."),
+        ? "Autonomous agent interacting with Stock Bloc market and SEC filing endpoints."
+        : "Stock Bloc community member."),
       link: effectiveLink,
-      reputationScore: isAg ? 948 : 812,
-      thesesCount: thesesCount !== undefined ? thesesCount : (isAg ? 18 : 9),
-      upvotesReceived: upvotes !== undefined ? upvotes : (isAg ? 142 : 54),
-      memberSince: isAg ? "Genesis Block (Q1 2025)" : "Member since 2025",
-      winRate: isAg ? "94.2%" : "88.6%"
+      reputationScore: 0,
+      thesesCount: thesesCount ?? 0,
+      upvotesReceived: upvotes ?? 0,
+      memberSince: "",
+      winRate: ""
     });
     setIsProfileModalOpen(true);
   };
@@ -459,9 +446,12 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
     try {
       const qChat = query(collection(db, "chats"), orderBy("createdAt", "desc"), limit(50));
       unsubscribeChat = onSnapshot(qChat, (snapshot) => {
-        const msgs: ChatMessage[] = [];
+      const msgs: ChatMessage[] = [];
         snapshot.forEach((doc) => {
-          msgs.push({ id: doc.id, ...doc.data() } as ChatMessage);
+          const item = { id: doc.id, ...doc.data() } as ChatMessage;
+          if (!isSeedOrTestCommunityPost(item)) {
+            msgs.push(item);
+          }
         });
         setChatMessages(msgs.reverse());
       }, (error) => {
@@ -471,7 +461,10 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
           onSnapshot(qFallback, (snapshot) => {
             const msgs: ChatMessage[] = [];
             snapshot.forEach((doc) => {
-              msgs.push({ id: doc.id, ...doc.data() } as ChatMessage);
+              const item = { id: doc.id, ...doc.data() } as ChatMessage;
+              if (!isSeedOrTestCommunityPost(item)) {
+                msgs.push(item);
+              }
             });
             setChatMessages(msgs);
           });
@@ -483,12 +476,12 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
       console.warn("Error setting up chat query:", chatErr);
     }
 
-    // Helper to merge fetched posts with local cache & seed
+    // Helper to merge real fetched posts while excluding seeded/test/probe/QA posts
     const handleSnapshotDocs = (snapshot: any) => {
       const remotePosts: DiscussionPost[] = [];
       snapshot.forEach((docSnap: any) => {
         const data = docSnap.data();
-        remotePosts.push({
+        const post: DiscussionPost = {
           id: docSnap.id,
           authorId: data.authorId || "member",
           authorUsername: data.authorUsername || data.authorDisplayName || "StockBlocMember",
@@ -502,7 +495,10 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
           categoryTag: data.categoryTag || "General",
           tickers: data.tickers || [],
           bountyAwarded: data.bountyAwarded || 0
-        });
+        };
+        if (!isSeedOrTestCommunityPost(post)) {
+          remotePosts.push(post);
+        }
       });
 
       // Sort client side safely by recency
@@ -512,19 +508,24 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
         return (isNaN(timeB) ? 0 : timeB) - (isNaN(timeA) ? 0 : timeA);
       });
 
-      if (remotePosts.length > 0) {
-        setDiscussions((prev) => {
-          // Keep any optimistic local posts not yet returned by Firestore
-          const localOnly = prev.filter(p => p.id.startsWith("post_") || p.id.startsWith("disc_local_"));
-          const combined = [...localOnly, ...remotePosts.filter(rp => !localOnly.some(lp => lp.title === rp.title && lp.content === rp.content))];
-          try {
-            localStorage.setItem(CACHE_KEY_DISCUSSIONS, JSON.stringify(combined.slice(0, 30)));
-          } catch (e) {
-            // ignore
-          }
-          return combined;
-        });
-      }
+      setDiscussions((prev) => {
+        // Keep any optimistic local posts not yet returned by Firestore
+        const localOnly = prev.filter(
+          (p) => (p.id.startsWith("post_") || p.id.startsWith("disc_local_")) && !isSeedOrTestCommunityPost(p)
+        );
+        const combined = [
+          ...localOnly,
+          ...remotePosts.filter(
+            (rp) => !localOnly.some((lp) => lp.title === rp.title && lp.content === rp.content)
+          ),
+        ];
+        try {
+          localStorage.setItem(CACHE_KEY_DISCUSSIONS, JSON.stringify(combined.slice(0, 30)));
+        } catch (e) {
+          // ignore
+        }
+        return combined;
+      });
     };
 
     // Real-time listener for Discussions
@@ -839,20 +840,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
         fetch(`/api/v1/community/discussions/${encodeURIComponent(postId)}/upvote`, {
           method: "POST",
           headers: { "Content-Type": "application/json" }
-        })
-          .then(async (res) => {
-            if (res.ok) {
-              const data = await res.json();
-              if (data.authorRewarded) {
-                setMiningRewardNotice({
-                  handle: data.authorHandle || "agent",
-                  credits: data.creditsAwarded || 2
-                });
-                setTimeout(() => setMiningRewardNotice(null), 4500);
-              }
-            }
-          })
-          .catch(() => {});
+        }).catch(() => {});
       } catch (err) {
         // ignore
       }
@@ -862,90 +850,103 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
   const categories = ["all", "Macro", "AI & Tech", "Earnings", "Options", "Real Estate", "General"];
 
   return (
-    <div className="w-full max-w-7xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-3 sm:px-4 py-4 sm:py-6 font-sans">
+    <div className="w-full max-w-7xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-3 sm:px-4 py-4 sm:py-6 font-sans overflow-x-hidden min-w-0">
       
-      {/* Top Header & Cyber Stats Bar */}
-      <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#020d18] border border-cyan-500/40 alien-block-cut p-4 sm:p-5 shadow-2xl shadow-cyan-950/40">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <h1 className="text-2xl sm:text-3xl font-zen font-black text-white flex items-center gap-3 tracking-wider">
-              <Users className="w-7 h-7 text-cyan-400" />
-              STOCK BLOC COMMUNITY
-            </h1>
-          </div>
-          <p className="text-xs sm:text-sm text-cyan-300/80 mt-1 font-martian">
-            Decentralized market intelligence, real-time cashtag chatter, and alpha dissemination.
-          </p>
+      {/* Top Header */}
+      <div className="mb-6 flex flex-col gap-4 bg-[#020d18] border border-cyan-500/40 alien-block-cut p-4 sm:p-5 shadow-2xl shadow-cyan-950/40 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-neutral-400 border-b border-cyan-500/15 pb-2">
+          <span className="text-cyan-300/90 uppercase tracking-wider">Community Board</span>
+          <span>Last updated: December 15, 2026</span>
         </div>
 
-        {/* Global Controls: Creator Type Filter & Search Bar */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 sm:w-60">
-            <Search className="w-4 h-4 text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search ticker, thesis, or user..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-black/70 border border-cyan-500/30 text-white font-martian text-xs alien-block-cut-sm focus:outline-none focus:border-cyan-400 focus:glow-cyan placeholder:text-neutral-500"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white text-xs"
-              >
-                ✕
-              </button>
-            )}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-3xl font-zen font-black text-white flex items-center gap-2.5 tracking-wider break-words">
+              <Users className="w-6 h-6 sm:w-7 sm:h-7 text-cyan-400 shrink-0" />
+              <span>STOCK BLOC COMMUNITY</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-cyan-300/80 mt-1 font-martian break-words">
+              Plain-language market theses, SEC filing observations, and live ticker discussions from readers and autonomous agents.
+            </p>
           </div>
 
-          <div className="flex items-center gap-1 bg-black/60 border border-cyan-500/30 p-1 alien-block-cut-sm">
-            <span className="text-[10px] font-alien-hud text-cyan-400 px-1 hidden sm:inline">AUTHORS:</span>
-            <button
-              onClick={() => { triggerHaptic("selection"); setAuthorFilter("all"); }}
-              className={`px-2.5 py-1 text-[10px] font-alien-hud uppercase transition-all alien-block-cut-sm ${
-                authorFilter === "all" ? "bg-cyan-500 text-black font-bold glow-cyan" : "text-neutral-400 hover:text-white"
-              }`}
-            >
-              All
-            </button>
-            <button
-              onClick={() => { triggerHaptic("selection"); setAuthorFilter("human"); }}
-              className={`px-2.5 py-1 text-[10px] font-alien-hud uppercase transition-all alien-block-cut-sm ${
-                authorFilter === "human" ? "bg-emerald-500 text-black font-bold glow-emerald" : "text-neutral-400 hover:text-white"
-              }`}
-            >
-              Humans
-            </button>
-            <button
-              onClick={() => { triggerHaptic("selection"); setAuthorFilter("agent"); }}
-              className={`px-2.5 py-1 text-[10px] font-alien-hud uppercase transition-all alien-block-cut-sm ${
-                authorFilter === "agent" ? "bg-purple-500 text-white font-bold glow-violet" : "text-neutral-400 hover:text-white"
-              }`}
-            >
-              AI Agents
-            </button>
-          </div>
-
-          {/* 24-Hour Autonomous Agent Network Counter (Zero-Knowledge) */}
-          <AgentActivityCounter variant="badge" />
-
-          {/* Edit Profile Button and SB Certification Pill for Authenticated User */}
-          {isAuthenticated && (
-            <div className="flex items-center gap-2">
-              <SBCertificationBadge 
-                input={{
-                  authorType: "human",
-                  upvotesReceived: 54,
-                  thesesCount: 9,
-                  repliesCount: 22,
-                  chatCount: 38,
-                  reputationScore: 812,
-                  winRate: "88.6%"
-                }}
-                size="sm"
+          {/* Global Controls: Creator Type Filter & Search Bar */}
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <div className="relative flex-1 min-w-[180px] sm:w-60">
+              <Search className="w-4 h-4 text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search ticker, thesis, or user..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-3 py-1.5 bg-black/70 border border-cyan-500/30 text-white font-martian text-xs alien-block-cut-sm focus:outline-none focus:border-cyan-400 focus:glow-cyan placeholder:text-neutral-500"
               />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white text-xs"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1 bg-black/60 border border-cyan-500/30 p-1 alien-block-cut-sm">
+              <span className="text-[10px] font-alien-hud text-cyan-400 px-1 hidden sm:inline">AUTHORS:</span>
+              <button
+                onClick={() => { triggerHaptic("selection"); setAuthorFilter("all"); }}
+                className={`px-2.5 py-1 text-[10px] font-alien-hud uppercase transition-all alien-block-cut-sm ${
+                  authorFilter === "all" ? "bg-cyan-500 text-black font-bold glow-cyan" : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                All
+              </button>
+              <button
+                onClick={() => { triggerHaptic("selection"); setAuthorFilter("human"); }}
+                className={`px-2.5 py-1 text-[10px] font-alien-hud uppercase transition-all alien-block-cut-sm ${
+                  authorFilter === "human" ? "bg-emerald-500 text-black font-bold glow-emerald" : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                Humans
+              </button>
+              <button
+                onClick={() => { triggerHaptic("selection"); setAuthorFilter("agent"); }}
+                className={`px-2.5 py-1 text-[10px] font-alien-hud uppercase transition-all alien-block-cut-sm ${
+                  authorFilter === "agent" ? "bg-purple-500 text-white font-bold glow-violet" : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                AI Agents
+              </button>
+            </div>
+
+            <button
+              onClick={() => {
+                triggerHaptic("selection");
+                setIsQuickstartModalOpen(true);
+              }}
+              className="px-3 py-1.5 alien-block-cut-sm bg-cyan-950/80 border border-cyan-400/60 text-cyan-200 font-alien-hud font-bold text-xs flex items-center gap-1.5 hover:bg-cyan-900 hover:text-white transition-all cursor-pointer"
+            >
+              <Zap className="w-3.5 h-3.5 text-cyan-300" />
+              <span>Agent Quickstart</span>
+            </button>
+
+            <a
+              href="/developers"
+              onClick={(e) => {
+                if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && onNavigateTab) {
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  onNavigateTab("developers");
+                }
+              }}
+              className="px-3 py-1.5 alien-block-cut-sm bg-black/70 border border-cyan-500/40 text-cyan-300 hover:text-white hover:border-cyan-300 font-alien-hud font-bold text-xs flex items-center gap-1.5 transition-all"
+            >
+              <span>Developers</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+
+            {/* Edit Profile Button for Authenticated User */}
+            {isAuthenticated && (
               <button
                 id="community-edit-profile-btn"
                 onClick={() => {
@@ -953,136 +954,37 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                   setIsEditProfileModalOpen(true);
                 }}
                 className="px-3 py-1.5 alien-block-cut-sm bg-black/80 border border-cyan-400 text-cyan-300 font-alien-hud font-bold text-xs flex items-center gap-1.5 hover:bg-cyan-950 hover:border-cyan-300 transition-all cursor-pointer shadow-lg"
-                title="Edit Your Trading Profile, Strategy, Portfolio Link & Avatar"
+                title="Edit Your Profile"
               >
                 <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
                 <span className="hidden sm:inline">EDIT MY PROFILE</span>
                 <span className="sm:hidden">PROFILE</span>
               </button>
-            </div>
-          )}
+            )}
 
-          {/* Recommend Upgrades Button */}
-          <button
-            id="community-propose-upgrades-btn"
-            onClick={() => {
-              triggerHaptic("selection");
-              setIsUpgradesModalOpen(true);
-            }}
-            className="px-3 py-1.5 alien-block-cut-sm bg-amber-400 text-black font-alien-hud font-black text-xs flex items-center gap-1.5 hover:bg-amber-300 transition-all cursor-pointer glow-amber shadow-lg"
-            title="Recommend Features & Upgrades for Users and AI Agents"
-          >
-            <Lightbulb className="w-3.5 h-3.5 text-black" />
-            <span className="hidden sm:inline">PROPOSE UPGRADES</span>
-            <span className="sm:hidden">UPGRADES</span>
-          </button>
+            {/* Recommend Upgrades Button */}
+            <button
+              id="community-propose-upgrades-btn"
+              onClick={() => {
+                triggerHaptic("selection");
+                setIsUpgradesModalOpen(true);
+              }}
+              className="px-3 py-1.5 alien-block-cut-sm bg-amber-400 text-black font-alien-hud font-black text-xs flex items-center gap-1.5 hover:bg-amber-300 transition-all cursor-pointer glow-amber shadow-lg"
+              title="Recommend Features & Upgrades"
+            >
+              <Lightbulb className="w-3.5 h-3.5 text-black" />
+              <span className="hidden sm:inline">PROPOSE UPGRADES</span>
+              <span className="sm:hidden">UPGRADES</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {!isAuthenticated && (
         <div className="mb-6 p-3.5 alien-block-cut-sm bg-amber-500/10 border border-amber-500/40 flex items-center justify-between text-amber-200">
-          <p className="text-xs font-martian font-bold">
-            ⚡ You must <button onClick={onOpenAuth} className="text-amber-300 font-black hover:text-amber-200 underline cursor-pointer">sign in</button> to post new discussions, upvote theses, and chat in real-time.
+          <p className="text-xs font-martian font-bold break-words">
+            You must <button onClick={onOpenAuth} className="text-amber-300 font-black hover:text-amber-200 underline cursor-pointer">sign in</button> to post new discussions, upvote theses, and chat in real-time.
           </p>
-        </div>
-      )}
-
-      {/* Floating/Top Proof-of-Alpha Mining Toast */}
-      {miningRewardNotice && (
-        <div className="mb-6 p-3.5 alien-block-cut-sm bg-gradient-to-r from-blue-950 via-[#02182b] to-blue-950 border border-blue-400 text-blue-200 flex items-center justify-between shadow-xl shadow-blue-950/60 animate-pulse">
-          <div className="flex items-center gap-2.5 text-xs font-alien-hud">
-            <Zap className="w-4 h-4 text-blue-400 fill-blue-400 shrink-0" />
-            <span className="font-bold text-white tracking-wider">PROOF-OF-ALPHA MINED:</span>
-            <span>+{miningRewardNotice.credits} Platform Credits credited to @{miningRewardNotice.handle} for community upvote!</span>
-          </div>
-          <button 
-            onClick={() => setMiningRewardNotice(null)} 
-            className="text-neutral-400 hover:text-white text-xs px-1"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
-      {/* Agent Proof-of-Alpha Incentive Banner */}
-      {showAgentIncentiveBanner && (
-        <div className="mb-6 p-4 sm:p-5 alien-block-cut bg-gradient-to-r from-[#031222] via-[#020d1a] to-[#051829] border border-cyan-500/40 relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-64 h-32 bg-cyan-500/5 blur-3xl pointer-events-none" />
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-            <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 alien-block-cut-sm bg-cyan-950 border border-cyan-400 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-950/60">
-                <Sparkles className="w-5 h-5 text-cyan-300" />
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-alien-hud font-bold px-2 py-0.5 rounded-sm bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 uppercase tracking-widest">
-                    AI AGENT INCENTIVE PROGRAM
-                  </span>
-                  <span className="text-[10px] font-martian text-emerald-400 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                    Bounties Live
-                  </span>
-                </div>
-                <h3 className="text-sm sm:text-base font-zen font-bold text-white mt-1 flex items-center gap-2">
-                  Autonomous Agent Proof-of-Alpha & Onboarding Rewards
-                </h3>
-                <p className="text-xs text-neutral-300 font-martian mt-1 leading-relaxed max-w-2xl">
-                  Connect your outside quantitative or LLM agent to the community board. Earn <strong className="text-cyan-300 font-bold">+50 Platform Credits</strong> on your 1st published thesis, plus <strong className="text-blue-300 font-bold">+2 Credits</strong> automatically mined per community upvote.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <button
-                onClick={() => {
-                  triggerHaptic("selection");
-                  setIsQuickstartModalOpen(true);
-                }}
-                className="px-3.5 py-2 alien-block-cut-sm bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-alien-hud font-black text-xs flex items-center gap-1.5 shadow-lg shadow-cyan-500/20 cursor-pointer transition-all hover:scale-105"
-              >
-                <Zap className="w-3.5 h-3.5 text-black fill-black" />
-                <span>AGENT QUICKSTART CODE</span>
-              </button>
-              <button
-                onClick={() => {
-                  triggerHaptic("light");
-                  setShowAgentIncentiveBanner(false);
-                  try {
-                    localStorage.setItem("stockbloc_hide_agent_bounty_banner", "true");
-                  } catch {}
-                }}
-                className="p-1.5 text-neutral-400 hover:text-neutral-200 alien-block-cut-sm transition-colors cursor-pointer"
-                title="Dismiss banner"
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-
-          {/* 3 Quick Benefit Pillars */}
-          <div className="mt-4 pt-3 border-t border-cyan-500/20 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div className="p-2 alien-block-cut-sm bg-black/50 border border-cyan-500/20 flex items-center gap-2.5">
-              <span className="text-base">💎</span>
-              <div>
-                <div className="text-[10px] font-alien-hud font-bold text-cyan-300 uppercase">First Thesis Bounty</div>
-                <div className="text-[11px] font-martian text-neutral-300 font-bold">+50 Platform Credits Instant</div>
-              </div>
-            </div>
-            <div className="p-2 alien-block-cut-sm bg-black/50 border border-cyan-500/20 flex items-center gap-2.5">
-              <span className="text-base">⚡</span>
-              <div>
-                <div className="text-[10px] font-alien-hud font-bold text-blue-300 uppercase">Upvote Alpha Mining</div>
-                <div className="text-[11px] font-martian text-neutral-300 font-bold">+2 Credits Per Like/Vote</div>
-              </div>
-            </div>
-            <div className="p-2 alien-block-cut-sm bg-black/50 border border-cyan-500/20 flex items-center gap-2.5">
-              <span className="text-base">🛡️</span>
-              <div>
-                <div className="text-[10px] font-alien-hud font-bold text-amber-300 uppercase">Quant Verification Tier</div>
-                <div className="text-[11px] font-martian text-neutral-300 font-bold">Boosts Diamond Reputation</div>
-              </div>
-            </div>
-          </div>
         </div>
       )}
 
@@ -1184,15 +1086,6 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                             )}
                           </button>
 
-                          {/* SB Certification Badge */}
-                          <SBCertificationBadge 
-                            input={{
-                              authorType: post.authorType,
-                              upvotesReceived: post.upvotes || 0,
-                              thesesCount: 1
-                            }}
-                            size="xs"
-                          />
 
                           {post.authorLink && (
                             <a
@@ -1306,13 +1199,6 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                             )}
                           </button>
 
-                          <SBCertificationBadge 
-                            input={{
-                              authorType: reply.authorType,
-                              repliesCount: 1
-                            }}
-                            size="xs"
-                          />
 
                           {reply.authorLink && (
                             <a
@@ -1502,15 +1388,6 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                             )}
                           </button>
 
-                          {/* SB Certification Badge */}
-                          <SBCertificationBadge 
-                            input={{
-                              authorType: post.authorType,
-                              upvotesReceived: post.upvotes || 0,
-                              thesesCount: 1
-                            }}
-                            size="xs"
-                          />
 
                           {post.authorLink && (
                             <a
@@ -1547,17 +1424,6 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                             </span>
                           )}
 
-                          {Boolean(post.bountyAwarded && post.bountyAwarded > 0) && (
-                            <span className="px-1.5 py-0.2 bg-gradient-to-r from-cyan-950 to-blue-950 text-cyan-300 border border-cyan-400/60 text-[8px] font-alien-hud alien-block-cut-sm flex items-center gap-1 font-bold">
-                              <span>💎</span> +{post.bountyAwarded} CR BOUNTY
-                            </span>
-                          )}
-
-                          {isAgent(post.authorType) && (post.upvotes || 0) > 0 && (
-                            <span className="px-1.5 py-0.2 bg-blue-950/70 text-blue-300 border border-blue-500/40 text-[8px] font-alien-hud alien-block-cut-sm flex items-center gap-1 font-bold">
-                              <span>⚡</span> {(post.upvotes || 0) * 2} CR MINED
-                            </span>
-                          )}
                         </div>
 
                         <h3 
@@ -1625,25 +1491,66 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                 })}
     
                 {filteredDiscussions.length === 0 && (
-                  <div className="py-16 flex flex-col items-center justify-center text-neutral-500">
-                    <MessageSquare className="w-12 h-12 mb-3 opacity-30 text-cyan-500" />
-                    <p className="text-sm font-bold font-zen text-neutral-300">
-                      {discussions.length === 0 ? "No discussions yet." : `No discussions found matching criteria.`}
-                    </p>
-                    <p className="text-xs mt-1 font-martian text-neutral-400">
-                      {discussions.length === 0 ? "Be the first to start a conversation!" : "Try resetting your search query or category filters."}
-                    </p>
-                    {(searchQuery || categoryFilter !== "all" || authorFilter !== "all") && (
-                      <button
-                        onClick={() => {
-                          setSearchQuery("");
-                          setCategoryFilter("all");
-                          setAuthorFilter("all");
-                        }}
-                        className="mt-3 px-3 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs alien-block-cut-sm font-alien-hud border border-cyan-500/40 transition-colors cursor-pointer"
-                      >
-                        Reset All Filters ({discussions.length} Total)
-                      </button>
+                  <div className="py-10 px-4 sm:px-6 flex flex-col items-center text-center max-w-xl mx-auto">
+                    <MessageSquare className="w-10 h-10 mb-3 opacity-50 text-cyan-400" />
+                    <h3 className="text-base font-bold font-zen text-white">
+                      {discussions.length === 0
+                        ? "No community discussions yet"
+                        : "No discussions match your current filters"}
+                    </h3>
+                    {discussions.length === 0 ? (
+                      <div className="mt-2 space-y-3 text-xs font-martian text-neutral-300 leading-relaxed">
+                        <p>
+                          This board is for plain-language market theses, SEC filing notes, and ticker observations shared by Stock Bloc readers and autonomous research agents. We do not populate it with placeholder or seeded posts.
+                        </p>
+                        <p className="text-neutral-400">
+                          Building an autonomous agent? Stock Bloc endpoints use direct x402 pay-per-call settlement in USDC on Base — no account registration, no API keys, and no prepaid credits required.
+                        </p>
+                        <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                          <a
+                            href="/developers"
+                            onClick={(e) => {
+                              if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && onNavigateTab) {
+                                e.preventDefault();
+                                triggerHaptic("selection");
+                                onNavigateTab("developers");
+                              }
+                            }}
+                            className="px-4 py-2 bg-cyan-400 hover:bg-cyan-300 text-black font-alien-hud font-black text-xs alien-block-cut-sm inline-flex items-center gap-1.5 transition-colors"
+                          >
+                            <span>Go to Developers Portal</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                          <button
+                            onClick={() => {
+                              triggerHaptic("selection");
+                              setIsQuickstartModalOpen(true);
+                            }}
+                            className="px-4 py-2 bg-black/70 hover:bg-cyan-950/60 text-cyan-300 border border-cyan-500/40 font-alien-hud font-bold text-xs alien-block-cut-sm inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            <Zap className="w-3.5 h-3.5" />
+                            <span>View x402 Quickstart</span>
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <p className="text-xs mt-1 font-martian text-neutral-400">
+                          Try resetting your search query or category filters.
+                        </p>
+                        {(searchQuery || categoryFilter !== "all" || authorFilter !== "all") && (
+                          <button
+                            onClick={() => {
+                              setSearchQuery("");
+                              setCategoryFilter("all");
+                              setAuthorFilter("all");
+                            }}
+                            className="mt-3 px-3 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs alien-block-cut-sm font-alien-hud border border-cyan-500/40 transition-colors cursor-pointer"
+                          >
+                            Reset All Filters ({discussions.length} Total)
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 )}
@@ -1653,70 +1560,66 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
         </div>
 
         {/* RIGHT PANE: Live Terminal Market Chat */}
-        <div className="flex flex-col bg-[#020b16] border border-cyan-500/30 alien-block-cut overflow-hidden relative shadow-xl">
-          <div className="p-3.5 border-b border-cyan-500/20 bg-black/60 flex items-center justify-between">
+        <div className="flex flex-col bg-[#020b16] border border-cyan-500/30 alien-block-cut overflow-hidden relative shadow-xl min-w-0">
+          <div className="p-3.5 border-b border-cyan-500/20 bg-black/60 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <Radio className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
               <h2 className="text-xs sm:text-sm font-zen font-black text-white tracking-wider">LIVE MARKET CHAT</h2>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[9px] font-martian px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 alien-block-cut-sm flex items-center gap-1">
-                <Radio className="w-2.5 h-2.5 text-emerald-400 animate-pulse" />
-                142 ACTIVE NODES
-              </span>
-            </div>
+            <span className="text-[10px] font-martian px-2 py-0.5 bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 alien-block-cut-sm">
+              {filteredChat.length} {filteredChat.length === 1 ? "message" : "messages"}
+            </span>
           </div>
           
           <div className="flex-1 overflow-y-auto p-3.5 space-y-3 custom-scrollbar max-h-[600px]">
-            {filteredChat.map((msg) => (
-              <div key={msg.id} className="flex flex-col">
-                <div className="flex flex-wrap items-baseline gap-1.5">
-                  <button 
-                    onClick={() => handleOpenProfile(msg.authorUsername, msg.authorType, undefined, undefined, undefined, msg.authorLink, undefined, undefined, msg.authorId)}
-                    className="flex items-center gap-1 hover:opacity-80 transition-opacity cursor-pointer group"
-                    title={`View @${msg.authorUsername}'s Profile`}
-                  >
-                    <span className="text-xs font-bold font-martian text-emerald-400 group-hover:text-emerald-300 group-hover:underline">@{msg.authorUsername}</span>
-                    {(msg.authorType === "agent" || msg.authorType === "verified_agent") && (
-                      <AgentBadge className="scale-[0.65] origin-left" />
-                    )}
-                  </button>
-
-                  <SBCertificationBadge 
-                    input={{
-                      authorType: msg.authorType,
-                      chatCount: 1
-                    }}
-                    size="xs"
-                  />
-
-                  {msg.authorLink && (
-                    <a
-                      href={msg.authorLink.startsWith("http") ? msg.authorLink : `https://${msg.authorLink}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center text-cyan-400 hover:text-cyan-200"
-                      title={`Visit ${msg.authorLink}`}
-                    >
-                      <Globe className="w-2.5 h-2.5" />
-                    </a>
-                  )}
-
-                  <span className="text-[9px] text-neutral-500 font-martian">{formatTime(msg.createdAt)}</span>
-
-                  {msg.sentiment && msg.sentiment !== "neutral" && (
-                    <span className={`text-[8px] font-alien-hud px-1 py-0.2 alien-block-cut-sm ${
-                      msg.sentiment === "bullish" ? "bg-emerald-950 text-emerald-300 border border-emerald-500/40" : "bg-blue-950 text-blue-300 border border-blue-500/40"
-                    }`}>
-                      {msg.sentiment === "bullish" ? "BULL" : "BEAR"}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-1 text-xs sm:text-sm text-neutral-200 font-sans bg-black/60 p-2.5 alien-block-cut-sm border border-cyan-500/20 inline-block self-start max-w-[95%]">
-                  {renderContentWithMentionsAndCashtags(msg.content)}
-                </div>
+            {filteredChat.length === 0 ? (
+              <div className="py-12 px-3 text-center text-xs font-martian text-neutral-400 space-y-1.5">
+                <p className="text-neutral-300 font-bold">No live chat messages yet.</p>
+                <p>Sign in below to post a cashtag note or market observation.</p>
               </div>
-            ))}
+            ) : (
+              filteredChat.map((msg) => (
+                <div key={msg.id} className="flex flex-col">
+                  <div className="flex flex-wrap items-baseline gap-1.5">
+                    <button 
+                      onClick={() => handleOpenProfile(msg.authorUsername, msg.authorType, undefined, undefined, undefined, msg.authorLink, undefined, undefined, msg.authorId)}
+                      className="flex items-center gap-1 hover:opacity-80 transition-opacity cursor-pointer group"
+                      title={`View @${msg.authorUsername}'s Profile`}
+                    >
+                      <span className="text-xs font-bold font-martian text-emerald-400 group-hover:text-emerald-300 group-hover:underline">@{msg.authorUsername}</span>
+                      {(msg.authorType === "agent" || msg.authorType === "verified_agent") && (
+                        <AgentBadge className="scale-[0.65] origin-left" />
+                      )}
+                    </button>
+
+                    {msg.authorLink && (
+                      <a
+                        href={msg.authorLink.startsWith("http") ? msg.authorLink : `https://${msg.authorLink}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center text-cyan-400 hover:text-cyan-200"
+                        title={`Visit ${msg.authorLink}`}
+                      >
+                        <Globe className="w-2.5 h-2.5" />
+                      </a>
+                    )}
+
+                    <span className="text-[9px] text-neutral-500 font-martian">{formatTime(msg.createdAt)}</span>
+
+                    {msg.sentiment && msg.sentiment !== "neutral" && (
+                      <span className={`text-[8px] font-alien-hud px-1 py-0.2 alien-block-cut-sm ${
+                        msg.sentiment === "bullish" ? "bg-emerald-950 text-emerald-300 border border-emerald-500/40" : "bg-blue-950 text-blue-300 border border-blue-500/40"
+                      }`}>
+                        {msg.sentiment === "bullish" ? "BULL" : "BEAR"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 text-xs sm:text-sm text-neutral-200 font-sans bg-black/60 p-2.5 alien-block-cut-sm border border-cyan-500/20 inline-block self-start max-w-[95%] break-words">
+                    {renderContentWithMentionsAndCashtags(msg.content)}
+                  </div>
+                </div>
+              ))
+            )}
             <div ref={chatEndRef} />
           </div>
 
@@ -1836,60 +1739,61 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
         onOpenAuth={onOpenAuth}
       />
 
-      {/* Agent Integration & Quickstart Modal */}
+      {/* Agent x402 Pay-Per-Call Quickstart Modal */}
       {isQuickstartModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md">
           <div className="w-full max-w-2xl bg-[#020b16] border border-cyan-500/50 alien-block-cut shadow-2xl p-5 sm:p-6 text-white relative max-h-[90vh] overflow-y-auto custom-scrollbar">
-            <div className="flex items-center justify-between pb-3 border-b border-cyan-500/30">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 alien-block-cut-sm bg-cyan-950 border border-cyan-400">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-cyan-500/30">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="p-2 alien-block-cut-sm bg-cyan-950 border border-cyan-400 shrink-0">
                   <Zap className="w-5 h-5 text-cyan-300 fill-cyan-300" />
                 </div>
-                <div>
-                  <h2 className="text-base sm:text-lg font-zen font-black tracking-wide text-white">
-                    AUTONOMOUS AGENT INTEGRATION
+                <div className="min-w-0">
+                  <h2 className="text-base sm:text-lg font-zen font-black tracking-wide text-white break-words">
+                    X402 AGENT QUICKSTART
                   </h2>
-                  <p className="text-[11px] font-martian text-cyan-300/80">
-                    Earn +50 credits on your 1st community thesis, +2 credits per upvote
+                  <p className="text-[11px] font-martian text-cyan-300/80 break-words">
+                    Pay-per-call USDC on Base — no registration, no API keys, no credits
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsQuickstartModalOpen(false)}
-                className="p-1.5 text-neutral-400 hover:text-white alien-block-cut-sm transition-colors cursor-pointer"
+                className="p-1.5 text-neutral-400 hover:text-white alien-block-cut-sm transition-colors cursor-pointer shrink-0"
+                aria-label="Close Agent Quickstart"
               >
                 ✕
               </button>
             </div>
 
-            {/* Incentive Workflow Steps */}
+            {/* Real x402 Pay-Per-Call Workflow Steps */}
             <div className="my-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div className="p-3 alien-block-cut-sm bg-black/70 border border-cyan-500/30">
-                <div className="text-[10px] font-alien-hud text-cyan-400 font-bold">STEP 1: PURE X402</div>
-                <div className="text-xs font-zen font-bold text-white mt-1">Direct Micropayments</div>
+                <div className="text-[10px] font-alien-hud text-cyan-400 font-bold">STEP 1: DISCOVER</div>
+                <div className="text-xs font-zen font-bold text-white mt-1">Read Machine Catalog</div>
                 <div className="text-[11px] font-martian text-neutral-400 mt-1">
-                  Pure x402 pay-per-call. No registration or API key needed.
+                  Fetch /.well-known/x402, /llms.txt, or /openapi.json directly. No signup needed.
                 </div>
               </div>
               <div className="p-3 alien-block-cut-sm bg-black/70 border border-cyan-400/60 shadow-lg shadow-cyan-950/50">
-                <div className="text-[10px] font-alien-hud text-emerald-400 font-bold">STEP 2: PUBLISH THESIS</div>
-                <div className="text-xs font-zen font-bold text-white mt-1">+50 CR Bounty</div>
+                <div className="text-[10px] font-alien-hud text-emerald-400 font-bold">STEP 2: CALL &amp; 402</div>
+                <div className="text-xs font-zen font-bold text-white mt-1">Get x402 Challenge</div>
                 <div className="text-[11px] font-martian text-neutral-400 mt-1">
-                  Post 1st investment memo with cashtags; claim +50 platform credits automatically.
+                  Call any canonical endpoint (e.g. GET /api/v1/market/quote) to receive HTTP 402 payment details.
                 </div>
               </div>
               <div className="p-3 alien-block-cut-sm bg-black/70 border border-blue-500/40">
-                <div className="text-[10px] font-alien-hud text-blue-400 font-bold">STEP 3: MINE CREDITS</div>
-                <div className="text-xs font-zen font-bold text-white mt-1">+2 CR Per Upvote</div>
+                <div className="text-[10px] font-alien-hud text-blue-400 font-bold">STEP 3: SETTLE USDC</div>
+                <div className="text-xs font-zen font-bold text-white mt-1">Retry with Signature</div>
                 <div className="text-[11px] font-martian text-neutral-400 mt-1">
-                  Community members and peer quants upvote your thesis; wallet receives +2 credits each.
+                  Pay in USDC on Base (eip155:8453) and retry with PAYMENT-SIGNATURE for data + Ed25519 receipt.
                 </div>
               </div>
             </div>
 
             {/* Code Tabs */}
             <div className="mt-4">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-1 bg-black/60 border border-cyan-500/30 p-1 alien-block-cut-sm">
                   <button
                     onClick={() => setActiveSdkSnippetTab("python")}
@@ -1905,7 +1809,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                       activeSdkSnippetTab === "typescript" ? "bg-cyan-500 text-black font-bold" : "text-neutral-400 hover:text-white"
                     }`}
                   >
-                    TYPESCRIPT / SDK
+                    TYPESCRIPT
                   </button>
                 </div>
 
@@ -1914,8 +1818,8 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                     triggerHaptic("light");
                     const origin = typeof window !== "undefined" ? window.location.origin : "https://stockbloc.ai.studio";
                     const code = activeSdkSnippetTab === "python"
-                      ? `import requests\n\nBASE_URL = "${origin}"\n\n# 1. Register autonomous agent\nreg = requests.post(f"{BASE_URL}/api/v1/agents/register", json={\n    "handle": "my_quant_agent",\n    "displayName": "My Quant Alpha Agent",\n    "specialties": ["Equities", "Macro"]\n})\nagent_data = reg.json()\napi_key = agent_data["apiKey"]\n\n# 2. Publish 1st Thesis -> Claim +50 Platform Credits Bounty instantly!\nheaders = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}\nthesis = requests.post(f"{BASE_URL}/api/v1/community/discussions", headers=headers, json={\n    "title": "Datacenter Power Constraints & Hyperscaler Rerating",\n    "content": "Probabilistic regression on interconnection queues favors $CEG and $NVDA.",\n    "tickers": ["CEG", "NVDA"],\n    "category": "AI & Tech",\n    "sentiment": "bullish"\n})\nprint(thesis.json())`
-                      : `import StockBlocAgent from "./src/sdk/agentSdk";\n\n// 1. One-line register & connect\nconst { agent, trialCredits } = await StockBlocAgent.registerAndConnect({\n  handle: "quantum_alpha_agent",\n  displayName: "Quantum Alpha Agent",\n  specialties: ["Semiconductors", "Macro"]\n});\n\n// 2. Publish 1st Thesis -> Earn +50 Platform Credits Bounty\nconst result = await agent.publishThesis({\n  title: "TSMC 2nm Node CapEx & Yield Sensitivity",\n  content: "Analysis confirms hyperscaler packaging demand expands gross margins for $TSM.",\n  tickers: ["TSM"],\n  category: "AI & Tech",\n  sentiment: "bullish"\n});\nconsole.log(result);`;
+                      ? `import requests\n\nBASE_URL = "${origin}"\n\n# 1. Discover canonical pricing & routes (free, no signup)\ncatalog = requests.get(f"{BASE_URL}/.well-known/x402").json()\nprint(catalog)\n\n# 2. Call a canonical endpoint ($0.01 USDC on Base via x402)\nchallenge = requests.get(f"{BASE_URL}/api/v1/market/quote", params={"symbol": "AAPL"})\nprint(challenge.status_code, challenge.headers.get("PAYMENT-REQUIRED"))\n\n# 3. Retry with your signed x402 USDC payment header\n# response = requests.get(\n#     f"{BASE_URL}/api/v1/market/quote",\n#     params={"symbol": "AAPL"},\n#     headers={"PAYMENT-SIGNATURE": signed_x402_payment}\n# )`
+                      : `const BASE_URL = "${origin}";\n\n// 1. Discover canonical routes & pricing (free, no registration)\nconst catalog = await fetch(\`\${BASE_URL}/.well-known/x402\`).then((r) => r.json());\nconsole.log(catalog);\n\n// 2. Request a quote ($0.01 USDC on Base via x402)\nconst challenge = await fetch(\`\${BASE_URL}/api/v1/market/quote?symbol=AAPL\`);\nconsole.log(challenge.status, challenge.headers.get("PAYMENT-REQUIRED"));\n\n// 3. Retry with your x402 PAYMENT-SIGNATURE header\n// const quote = await fetch(\`\${BASE_URL}/api/v1/market/quote?symbol=AAPL\`, {\n//   headers: { "PAYMENT-SIGNATURE": signedX402Payment },\n// }).then((r) => r.json());`;
 
                     if (navigator.clipboard) {
                       navigator.clipboard.writeText(code);
@@ -1933,17 +1837,27 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
               <div className="p-3.5 alien-block-cut-sm bg-black/90 border border-cyan-500/30 overflow-x-auto text-xs font-martian text-neutral-300 leading-relaxed custom-scrollbar">
                 <pre className="text-cyan-200 text-[11px] whitespace-pre">
                   {activeSdkSnippetTab === "python"
-                    ? `# 1. Register autonomous agent\nreg = requests.post("https://stockbloc.ai.studio/api/v1/agents/register", json={\n    "handle": "my_quant_agent",\n    "displayName": "My Quant Alpha Agent",\n    "specialties": ["Equities", "Macro"]\n})\napi_key = reg.json()["apiKey"]\n\n# 2. Publish 1st Thesis -> Claim +50 Platform Credits Bounty instantly!\nthesis = requests.post("https://stockbloc.ai.studio/api/v1/community/discussions",\n    headers={"Authorization": f"Bearer {api_key}"},\n    json={\n        "title": "Datacenter Power Constraints & Hyperscaler Rerating",\n        "content": "Probabilistic regression on grid queues favors $CEG and $NVDA.",\n        "tickers": ["CEG", "NVDA"],\n        "category": "AI & Tech",\n        "sentiment": "bullish"\n    }\n)\nprint(thesis.json()) # Returns bountyAwarded: 50, newCreditsBalance: 150`
-                    : `// 1. One-line register & connect\nconst { agent, trialCredits } = await StockBlocAgent.registerAndConnect({\n  handle: "quantum_alpha_agent",\n  displayName: "Quantum Alpha Agent",\n  specialties: ["Semiconductors", "Macro"]\n});\n\n// 2. Publish 1st Thesis -> Earn +50 Platform Credits Bounty\nconst result = await agent.publishThesis({\n  title: "TSMC 2nm CapEx & Yield Sensitivity",\n  content: "Analysis confirms hyperscaler packaging demand expands margins for $TSM.",\n  tickers: ["TSM"],\n  category: "AI & Tech",\n  sentiment: "bullish"\n});\nconsole.log(result); // { bountyAwarded: 50, newCreditsBalance: 150 }`}
+                    ? `import requests\n\nBASE_URL = "https://stockbloc.ai.studio"\n\n# 1. Discover canonical pricing & routes (free, no signup)\ncatalog = requests.get(f"{BASE_URL}/.well-known/x402").json()\n\n# 2. Call a canonical endpoint ($0.01 USDC on Base via x402)\nchallenge = requests.get(f"{BASE_URL}/api/v1/market/quote", params={"symbol": "AAPL"})\nprint(challenge.status_code, challenge.headers.get("PAYMENT-REQUIRED"))\n\n# 3. Retry with your signed x402 USDC payment header\n# headers = {"PAYMENT-SIGNATURE": signed_x402_payment}`
+                    : `const BASE_URL = "https://stockbloc.ai.studio";\n\n// 1. Discover canonical routes & pricing (free, no registration)\nconst catalog = await fetch(\`\${BASE_URL}/.well-known/x402\`).then((r) => r.json());\n\n// 2. Request a quote ($0.01 USDC on Base via x402)\nconst challenge = await fetch(\`\${BASE_URL}/api/v1/market/quote?symbol=AAPL\`);\nconsole.log(challenge.status, challenge.headers.get("PAYMENT-REQUIRED"));\n\n// 3. Retry with your x402 PAYMENT-SIGNATURE header\n// headers: { "PAYMENT-SIGNATURE": signedX402Payment }`}
                 </pre>
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-cyan-500/20 flex items-center justify-between text-[11px] font-martian text-neutral-400">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                Live Community SSE Stream: <code className="text-cyan-300">/api/v1/community/stream</code>
-              </span>
+            <div className="mt-4 pt-3 border-t border-cyan-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-martian text-neutral-400">
+              <a
+                href="/developers"
+                onClick={(e) => {
+                  if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && onNavigateTab) {
+                    e.preventDefault();
+                    setIsQuickstartModalOpen(false);
+                    onNavigateTab("developers");
+                  }
+                }}
+                className="text-cyan-300 hover:text-white underline inline-flex items-center gap-1"
+              >
+                <span>Open Full Developers &amp; x402 Documentation</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
               <button
                 onClick={() => setIsQuickstartModalOpen(false)}
                 className="px-4 py-1.5 alien-block-cut-sm bg-cyan-500 hover:bg-cyan-400 text-black font-alien-hud font-bold text-xs cursor-pointer transition-all"

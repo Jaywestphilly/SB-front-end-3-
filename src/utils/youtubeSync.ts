@@ -47,8 +47,34 @@ export const MONITORED_CHANNELS: ChannelConfig[] = [
   },
 ];
 
-const STORAGE_KEY_VIDEOS = "yt_synced_videos_v6";
-const STORAGE_KEY_TIMESTAMP = "yt_last_sync_timestamp_v6";
+const STORAGE_KEY_VIDEOS = "yt_synced_videos_v7";
+const STORAGE_KEY_TIMESTAMP = "yt_last_sync_timestamp_v7";
+
+const PLACEHOLDER_DURATIONS = new Set(["15:00", "0:60", "00:60", "N/A"]);
+const PLACEHOLDER_VIEWS = new Set(["verified feed", "n/a"]);
+
+export function sanitizeYouTubeVideo(video: YouTubeVideo): YouTubeVideo {
+  const rawDuration = (video.duration || "").trim();
+  const duration = PLACEHOLDER_DURATIONS.has(rawDuration) ? "" : rawDuration;
+
+  const rawViews = (video.views || "").trim();
+  const views = PLACEHOLDER_VIEWS.has(rawViews.toLowerCase()) ? "" : rawViews;
+
+  const keyTakeaways = Array.isArray(video.keyTakeaways)
+    ? video.keyTakeaways.filter(
+        (item) =>
+          typeof item === "string" &&
+          !/5:00 AM EST|Scheduled Sync|Auto Feed Sync|Verified YouTube feed|Official update from/i.test(item)
+      )
+    : [];
+
+  return {
+    ...video,
+    duration,
+    views,
+    keyTakeaways,
+  };
+}
 
 export function sortYouTubeVideosOfficialFirst(videos: YouTubeVideo[]): YouTubeVideo[] {
   const seen = new Set<string>();
@@ -58,7 +84,7 @@ export function sortYouTubeVideosOfficialFirst(videos: YouTubeVideo[]): YouTubeV
     const key = (v.youtubeId || v.id || v.title || "").trim();
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    deduped.push(v);
+    deduped.push(sanitizeYouTubeVideo(v));
   }
 
   return deduped.sort((a, b) => {
@@ -245,8 +271,8 @@ export async function syncYouTubeFeeds(force: boolean = false): Promise<{
                 title: item.title || `${ch.channelName} Video`,
                 channelName: ch.channelName,
                 category: ch.category,
-                duration: isShort ? "0:60" : "15:00",
-                views: "Verified Feed",
+                duration: "",
+                views: "",
                 publishedDate: `${ch.handle} • ${pubDate}`,
                 thumbnailUrl: videoId
                   ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
@@ -256,12 +282,8 @@ export async function syncYouTubeFeeds(force: boolean = false): Promise<{
                   item.description
                     ?.replace(/<[^>]*>?/gm, "")
                     .slice(0, 220) ||
-                  `Official video from ${ch.channelName} (${ch.handle}).`,
-                keyTakeaways: [
-                  `Official update from ${ch.channelName}`,
-                  `Verified YouTube feed (${ch.handle})`,
-                  "Updated via 5:00 AM EST Auto Feed Sync",
-                ],
+                  `Video from ${ch.channelName} (${ch.handle}).`,
+                keyTakeaways: [],
                 isShort: isShort,
                 timestamp: item.pubDate ? new Date(item.pubDate).getTime() : Date.now(),
               };

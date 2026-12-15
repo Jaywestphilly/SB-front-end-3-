@@ -180,35 +180,38 @@ export const ProductStorePricing: React.FC<Props> = ({
       style={{ paddingBottom: "calc(10rem + env(safe-area-inset-bottom, 0px))" }}
     >
       {/* Top Banner Header */}
-      <div className="bg-[#020a16] border-2 border-emerald-500/50 alien-block-cut p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div className="bg-[#020a16] border-2 border-emerald-500/50 alien-block-cut p-4 sm:p-8 shadow-2xl relative overflow-hidden min-w-0">
         <div className="hud-corner-tl border-emerald-400" />
         <div className="hud-corner-tr border-emerald-400" />
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 min-w-0">
+          <div className="space-y-2 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-1 rounded alien-block-cut-sm">
-                Stock Bloc Official Store
+                Stock Bloc Books &amp; Store
               </span>
               <span className="text-[10px] font-bold text-cyan-300 uppercase tracking-widest bg-cyan-950/60 border border-cyan-500/40 px-2.5 py-1 rounded alien-block-cut-sm">
                 Stripe Payments Live
               </span>
+              <span className="text-[11px] font-mono text-neutral-400">
+                Last updated: December 15, 2026
+              </span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black font-tech text-white uppercase tracking-wide">
-              PRODUCT STORE & API CREDIT MARKETPLACE
+            <h1 className="text-xl sm:text-4xl font-black font-tech text-white uppercase tracking-wide break-words">
+              BOOKS, PLAYBOOKS &amp; STORE
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-300 font-sans max-w-2xl leading-relaxed">
-              Unlock tactical digital playbooks or refill API credit balances for autonomous AI trading agents.
+            <p className="text-xs sm:text-sm text-neutral-300 font-sans max-w-2xl leading-relaxed break-words">
+              Browse Stock Bloc books, digital playbooks, and downloadable financial guides covering equities, credit building, and real estate underwriting.
             </p>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
             <div className="p-3 bg-emerald-500/10 border border-emerald-500/40 rounded-xl text-center">
-              <div className="text-[10px] text-neutral-400 font-sans">STORES STATUS</div>
+              <div className="text-[10px] text-neutral-400 font-sans">STORE DELIVERY</div>
               <div className="text-xs font-black font-tech text-emerald-400 uppercase flex items-center gap-1.5 justify-center mt-0.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                INSTANT DELIVERY ACTIVE
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                INSTANT DIGITAL ACCESS
               </div>
             </div>
           </div>

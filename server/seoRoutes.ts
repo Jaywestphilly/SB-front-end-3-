@@ -309,6 +309,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     priority: "0.8",
     inSitemap: true,
     indexable: true,
+    lastmod: "2026-12-15",
     aliases: ["/realestate"],
   },
   {
@@ -330,6 +331,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     priority: "0.8",
     inSitemap: true,
     indexable: true,
+    lastmod: "2026-12-15",
     aliases: ["/credit", "/credit-repair"],
   },
   {
@@ -361,6 +363,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
       { href: "/education/playbooks", label: "Playbooks" },
       { href: "/education/youtube", label: "YouTube Briefings" },
       { href: "/education/mit-courses", label: "University Lectures" },
+      { href: "/ai-revolution", label: "AI Tools Directory & Infrastructure (Advanced Track)" },
     ],
   },
   {
@@ -446,14 +449,14 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     path: "/community",
     title: "Stock Bloc | Community Theses & Discussions",
     description:
-      "Read community market theses, equity discussions, and shared research observations from Stock Bloc readers.",
+      "Community board for plain-language market theses, SEC filing notes, and autonomous agent research discussions on Stock Bloc.",
     heading: "Stock Bloc Community",
     summary:
-      "Community forum for sharing plain-language investment theses, SEC filing observations, and market discussions across Stock Bloc.",
+      "Community board for plain-language market theses, SEC filing observations, and ticker discussions from Stock Bloc readers and autonomous agents connecting via pay-per-call x402 endpoints.",
     highlights: [
-      "Member-submitted market theses and sector notes",
-      "Discussion threads centered on filings, valuation, and risk",
-      "Direct links to inspect referenced tickers in the terminal",
+      "Plain-language market theses and SEC filing discussions with zero seeded placeholder posts",
+      "Direct x402 pay-per-call quickstart for autonomous agents with no registration or API keys",
+      "Direct links to the Developers portal and Ticker Dossiers",
     ],
     badge: "COMMUNITY",
     category: "Community",
@@ -461,13 +464,18 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     priority: "0.7",
     inSitemap: true,
     indexable: true,
+    lastmod: "2026-12-15",
+    relatedLinks: [
+      { href: "/developers", label: "Developers & x402 Portal" },
+      { href: "/", label: "What Changed" },
+    ],
   },
   {
     path: "/pricing",
-    title: "Stock Bloc | Books & Digital Playbooks Store",
+    title: "Stock Bloc | Books, Playbooks & Store",
     description:
       "Browse Stock Bloc books, guides, and digital wealth playbooks covering equities, credit building, and real estate underwriting.",
-    heading: "Books & Digital Playbooks",
+    heading: "Books, Playbooks & Store",
     summary:
       "Catalog of Stock Bloc educational books, structured playbooks, and digital guides covering equity research, credit optimization, and real estate deal analysis.",
     highlights: [
@@ -475,26 +483,27 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
       "Plain-language reference playbooks for everyday investors",
       "Direct links to official Stock Bloc publications and merchandise",
     ],
-    badge: "BOOKS",
+    badge: "BOOKS & STORE",
     category: "Store",
     changefreq: "monthly",
     priority: "0.7",
     inSitemap: true,
     indexable: true,
-    aliases: ["/store"],
+    lastmod: "2026-12-15",
+    aliases: ["/store", "/books"],
   },
   {
     path: "/ai-revolution",
-    title: "Stock Bloc | AI & Tech Infrastructure Hub",
+    title: "Stock Bloc | AI Tools Directory & Infrastructure Hub",
     description:
-      "Track the AI value chain, semiconductor supply chain bottlenecks, data-center compute demand, and enterprise AI equities.",
-    heading: "AI & Tech Infrastructure Hub",
+      "Explore Stock Bloc's curated AI tools directory, prompting frameworks, developer build guides, physical AI models, and the archived July 24, 2026 AI value chain heatmap.",
+    heading: "AI Tools Directory, Prompt Engineering & Infrastructure",
     summary:
-      "Analyze the physical and software layers of artificial intelligence infrastructure, from semiconductor lithography and advanced packaging to cloud hyperscalers, robotics, and enterprise software.",
+      "Advanced AI tools directory and infrastructure hub covering chat assistants, coding editors, search and local open-weight runtimes, prompting workflows, physical AI infrastructure models, and an archived July 24, 2026 Morgan Stanley AI value chain snapshot.",
     highlights: [
-      "Full-stack AI value chain mapping across silicon, cloud, and enterprise software",
-      "Semiconductor supply chain capacity and lithography tracking",
-      "Robotics and autonomous fleet industry overview",
+      "Curated AI tools directory across coding, research, search, image, audio, automation, and local runtimes",
+      "Interactive prompt frameworks, developer build guides, and robotics & supply chain models",
+      "Archived Morgan Stanley Research Exhibit 3 AI Value Chain Heatmap (snapshot from July 24, 2026)",
     ],
     badge: "AI & TECH",
     category: "Markets",
@@ -502,7 +511,12 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     priority: "0.8",
     inSitemap: true,
     indexable: true,
+    lastmod: "2026-12-15",
     aliases: ["/ai", "/ai-infra", "/research/ai-revolution"],
+    relatedLinks: [
+      { href: "/education/ai-basics", label: "Start Here: AI Basics" },
+      { href: "/education", label: "Stock Bloc Education Hub" },
+    ],
   },
   {
     path: "/war-gov-ufo",
@@ -527,23 +541,24 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
   },
   {
     path: "/education/youtube",
-    title: "Stock Bloc | Official YouTube Briefings",
+    title: "Stock Bloc | Curated Market & Tech Video Briefings",
     description:
-      "Watch official Stock Bloc YouTube videos covering market changes, SEC filings, real estate, and financial literacy.",
-    heading: "Official YouTube Briefings (@stockbloc)",
+      "Watch curated market and technology video briefings from Stock Bloc (@stockbloc) alongside All-In Podcast, Peter Diamandis, Limitless, and Alexander Wissner-Gross.",
+    heading: "Curated Market & Tech Video Briefings",
     summary:
-      "Embedded library of official @stockbloc YouTube briefings explaining market shifts, financial statements, credit strategy, and real estate fundamentals.",
+      "Curated video library featuring Stock Bloc (@stockbloc) alongside public YouTube feeds from All-In Podcast, Peter Diamandis, Limitless, and Alexander Wissner-Gross, with channel filters and clear source attribution.",
     highlights: [
-      "Official @stockbloc video breakdowns and tutorials",
-      "Topic-organized briefings across markets, credit, and real estate",
-      "Direct links to watch on YouTube",
+      "Stock Bloc (@stockbloc) videos paired with curated market and technology channels",
+      "Filter by source channel with per-video channel attribution",
+      "Direct links to watch original releases on YouTube",
     ],
-    badge: "YOUTUBE",
+    badge: "YOUTUBE BRIEFINGS",
     category: "Education",
     changefreq: "weekly",
     priority: "0.6",
     inSitemap: true,
     indexable: true,
+    lastmod: "2026-12-15",
     aliases: ["/youtube"],
   },
   {
@@ -607,6 +622,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     priority: "0.6",
     inSitemap: true,
     indexable: true,
+    lastmod: "2026-12-15",
     aliases: ["/small-business"],
   },
   {
@@ -628,6 +644,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     priority: "0.6",
     inSitemap: true,
     indexable: true,
+    lastmod: "2026-12-15",
     aliases: ["/playbooks"],
   },
   {
@@ -1311,7 +1328,7 @@ const CORE_CRAWL_LINKS: Array<{ href: string; label: string }> = [
   { href: "/credit-hub", label: "Credit" },
   { href: "/education", label: "Education" },
   { href: "/community", label: "Community" },
-  { href: "/pricing", label: "Books" },
+  { href: "/pricing", label: "Books & Store" },
   { href: "/ai-revolution", label: "AI & Tech" },
   { href: "/labs", label: "Labs" },
   { href: "/labs/dyson-swarm", label: "Dyson Swarm" },

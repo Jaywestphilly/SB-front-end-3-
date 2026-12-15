@@ -4127,12 +4127,12 @@ async function syncServerYouTubeIntelFeed() {
                 title,
                 channelName: ch.channelName,
                 category: ch.category,
-                duration: isShort ? "0:60" : "15:00",
-                views: "Verified Feed",
+                duration: "",
+                views: "",
                 publishedDate: `${ch.handle} • ${pubDate}`,
                 thumbnailUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
-                description: mediaDescMatch ? mediaDescMatch[1].replace(/<[^>]*>?/gm, "").slice(0, 220) : `Official release from ${ch.channelName}`,
-                keyTakeaways: [`Official update from ${ch.channelName}`, `5:00 AM EST Scheduled Sync`],
+                description: mediaDescMatch ? mediaDescMatch[1].replace(/<[^>]*>?/gm, "").slice(0, 220) : `Video release from ${ch.channelName}`,
+                keyTakeaways: [],
                 isShort,
                 timestamp: new Date(published).getTime()
               });
@@ -4173,12 +4173,12 @@ async function syncServerYouTubeIntelFeed() {
                 title: item.title || `${ch.channelName} Video`,
                 channelName: ch.channelName,
                 category: ch.category,
-                duration: isShort ? "0:60" : "15:00",
-                views: "Verified Feed",
+                duration: "",
+                views: "",
                 publishedDate: `${ch.handle} • ${pubDate}`,
                 thumbnailUrl: videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : (item.thumbnail || ""),
                 description: (item.description || "").replace(/<[^>]*>?/gm, "").slice(0, 220),
-                keyTakeaways: [`Official update from ${ch.channelName}`, `5:00 AM EST Scheduled Sync`],
+                keyTakeaways: [],
                 isShort: !!isShort,
                 timestamp: item.pubDate ? new Date(item.pubDate).getTime() : Date.now()
               };
@@ -6414,6 +6414,7 @@ const LABS_LEGACY_EXACT_REDIRECTS: Record<string, string> = {
   '/agent-leaderboard': '/labs/arena',
   '/agents/arena': '/labs/arena',
   '/agents/leaderboard': '/labs/arena',
+  '/books': '/pricing',
 };
 
 app.use((req, res, next) => {

@@ -35,6 +35,7 @@ import { RobotaxiVsHousingBreakdown } from "./RobotaxiVsHousingBreakdown";
 import { PhysicalSupplyChainSimulator } from "./PhysicalSupplyChainSimulator";
 import { RoboticsAndSelfDrivingSuite } from "./RoboticsAndSelfDrivingSuite";
 import { ResponsiveSubTabNav, SubTabItem } from "../../components/ResponsiveSubTabNav";
+import type { ViewTab } from "../../types";
 
 interface ToolItem {
   name: string;
@@ -53,13 +54,14 @@ interface ToolItem {
 
 interface AiRevolutionHubProps {
   initialTab?: "robotics_autonomous" | "supply_chain_simulator" | "value_chain" | "intent_engine" | "prompting" | "tools" | "build_apps" | "prompt_generator" | "impact" | "robotaxi_vs_housing";
+  onSelectTab?: (tab: ViewTab) => void;
 }
 
-export const AiRevolutionHub: React.FC<AiRevolutionHubProps> = ({ initialTab }) => {
+export const AiRevolutionHub: React.FC<AiRevolutionHubProps> = ({ initialTab, onSelectTab }) => {
   const [activeTab, setActiveTab] = useSubTabUrl(
     "/research/ai-revolution",
-    ["robotics_autonomous", "supply_chain_simulator", "value_chain", "intent_engine", "prompting", "tools", "build_apps", "prompt_generator", "impact", "robotaxi_vs_housing"] as const,
-    initialTab || "robotics_autonomous"
+    ["tools", "prompting", "build_apps", "prompt_generator", "intent_engine", "robotics_autonomous", "supply_chain_simulator", "robotaxi_vs_housing", "impact", "value_chain"] as const,
+    initialTab || "tools"
   );
 
   useEffect(() => {
@@ -174,99 +176,100 @@ export const AiRevolutionHub: React.FC<AiRevolutionHubProps> = ({ initialTab }) 
 
   const aiToolsDirectory: ToolItem[] = [
     {
-      name: "Google Studio",
+      name: "Google AI Studio (Gemini)",
       category: "Coding & Dev",
       description:
-        "Prototype and build directly with Gemini 1.5 Pro, 2.0 Flash, and Gemini 3.6 Flash models with 1M-2M token context windows for free.",
+        "Prototype prompts, test multimodal workflows, and build with Google Gemini models in a browser workspace with long-context document and code support.",
       bestFor:
-        "Building web apps, analyzing entire codebases, video processing, system instruction design.",
+        "Building web apps, analyzing codebases, document processing, and system instruction design.",
       url: "https://aistudio.google.com/",
-      badge: "Recommended",
+      badge: "Developer Workspace",
       isFree: true,
     },
     {
-      name: "Google Skills",
+      name: "Google Cloud Skills Boost",
       category: "Research & LLMs",
       description:
-        "Official Google training platform covering essentials, prompt engineering, and professional cloud certifications.",
+        "Official Google training platform covering AI fundamentals, prompt design, and cloud engineering courses.",
       bestFor:
-        "Learning foundational concepts, earning certificates, and mastering prompt engineering.",
+        "Learning foundational concepts, guided labs, and structured skill paths.",
       url: "https://www.skills.google/",
       badge: "Official Training",
       isFree: true,
     },
     {
-      name: "Cursor Editor",
+      name: "Cursor",
       category: "Coding & Dev",
       description:
-        "Automated fork of VS Code. Features inline code generation, multi-file edits (Composer), and repository-wide context.",
-      bestFor: "10x software development velocity and full-stack coding.",
+        "AI-assisted code editor built on VS Code featuring inline edits, multi-file changes, and repository-wide context.",
+      bestFor: "Software development, refactoring, and full-stack coding.",
       url: "https://www.cursor.com/",
-      badge: "Developer Favorite",
+      badge: "Code Editor",
     },
     {
-      name: "Claude.ai (Claude 3.5 Sonnet)",
+      name: "Anthropic Claude",
       category: "Research & LLMs",
       description:
-        "Industry benchmark LLM for nuanced writing, complex reasoning, logic puzzles, and concise code output.",
+        "General-purpose conversational assistant and coding partner designed for structured writing, document analysis, and software engineering.",
       bestFor:
-        "Advanced coding, long-form writing, document analysis, and Artifacts preview.",
+        "Long-form writing, document synthesis, technical analysis, and interactive code previews.",
       url: "https://claude.ai/",
-      badge: "Top LLM",
+      badge: "Chat & Coding",
     },
     {
       name: "NotebookLM by Google",
       category: "Research & LLMs",
       description:
-        "Grounded research assistant. Upload PDFs, YouTube links, and docs to generate instant summaries, grounded QA, and Deep Dive Audio Podcasts.",
+        "Source-grounded research notebook. Upload PDFs, web pages, and notes to generate summaries, citations, and audio overviews tied to your files.",
       bestFor:
-        "Synthesizing dense books, financial reports, legal contracts, and audio overview creation.",
+        "Synthesizing dense books, SEC filings, research reports, and study notes.",
       url: "https://notebooklm.google.com/",
-      badge: "Game Changer",
+      badge: "Source-Grounded",
       isFree: true,
     },
     {
-      name: "Perplexity ",
+      name: "Perplexity",
       category: "Research & LLMs",
       description:
-        " conversational search engine that cites real time web sources, academic papers, and live financial data.",
+        "Answer engine that searches the live web and pairs concise summaries with inline links to primary sources.",
       bestFor:
-        "Deep web research, news fact-checking, and market intelligence.",
+        "Web research, quick fact-checking, and comparing cited sources.",
       url: "https://www.perplexity.ai/",
-      badge: "Search ",
+      badge: "AI Search",
     },
     {
-      name: "v0.dev by Vercel",
+      name: "v0 by Vercel",
       category: "Coding & Dev",
       description:
-        "Generative UI system powered by . Type text prompts to create production-ready React + Tailwind CSS + Shadcn components.",
-      bestFor: "Instant web UI wireframing and frontend component generation.",
+        "Generative UI workspace that turns plain-text descriptions into editable React and Tailwind CSS components.",
+      bestFor: "Rapid UI wireframing and frontend component prototyping.",
       url: "https://v0.dev/",
     },
     {
-      name: "ChatGPT (OpenAI o1 & GPT-4o)",
+      name: "OpenAI ChatGPT",
       category: "Research & LLMs",
       description:
-        "Flagship multimodal conversational with deep reasoning (o1/o3-mini), web browsing, image generation, and custom GPTs.",
+        "Multimodal chat assistant supporting reasoning workflows, web search, file uploads, voice conversations, and image creation.",
       bestFor:
-        "General problem solving, math logic, data analysis, and voice mode.",
+        "Everyday problem solving, brainstorming, data analysis, and voice Q&A.",
       url: "https://chatgpt.com/",
+      badge: "Chat Assistant",
     },
     {
-      name: "Midjourney v6",
+      name: "Midjourney",
       category: "Image & Design",
       description:
-        "State of the art image generator producing photorealistic artwork, brand logos, UI mockups, and architectural concepts.",
-      bestFor: "Photorealistic imagery, concept art, visual design assets.",
+        "Text-to-image generator focused on editorial illustration, concept art, visual mockups, and architectural studies.",
+      bestFor: "Concept art, editorial imagery, and visual design exploration.",
       url: "https://www.midjourney.com/",
     },
     {
-      name: "Flux.1 by Black Forest Labs",
+      name: "Black Forest Labs Flux",
       category: "Image & Design",
       description:
-        "Open-source state of the art image generation model with exceptional typography rendering and hands/anatomy precision.",
+        "Image generation family with open-weight and hosted options known for crisp text rendering and flexible fine-tuning.",
       bestFor:
-        "Open-source high quality graphics, poster designs, custom fine-tuning.",
+        "Graphic layouts, typography-heavy visuals, and custom image workflows.",
       url: "https://blackforestlabs.ai/",
       isFree: true,
     },
@@ -274,46 +277,46 @@ export const AiRevolutionHub: React.FC<AiRevolutionHubProps> = ({ initialTab }) 
       name: "ElevenLabs",
       category: "Video & Audio",
       description:
-        "Ultra-realistic voice synthesis, voice cloning, emotion control, and real time audio translation in 30+ languages.",
+        "Voice synthesis and audio production platform for narration, dubbing, and multilingual speech.",
       bestFor:
-        "Podcasts, video voiceovers, audiobooks, and conversational agents.",
+        "Podcasts, video voiceovers, accessibility narration, and audio tools.",
       url: "https://elevenlabs.io/",
     },
     {
-      name: "Runway Gen-3 Alpha",
+      name: "Runway",
       category: "Video & Audio",
       description:
-        "Text-to-video and image-to-video generator producing cinematic motion clips with camera angle controls.",
+        "Generative video and editing suite for text-to-video, image-to-video, and motion-controlled visual clips.",
       bestFor:
-        "Cinematic video clips, B-roll generation, social media animations.",
+        "Short motion clips, B-roll experiments, and creative video editing.",
       url: "https://runwayml.com/",
     },
     {
       name: "Suno & Udio",
       category: "Video & Audio",
       description:
-        "Generative music tools that create full-length studio quality songs with custom lyrics, vocals, and genre styles in seconds.",
-      bestFor: "Background soundtracks, viral songs, custom jingles.",
+        "Generative music workspaces for creating custom instrumental tracks, demos, and vocal arrangements from text prompts.",
+      bestFor: "Background soundtracks, song sketches, and audio prototypes.",
       url: "https://suno.com/",
     },
     {
-      name: "Zapier & Make.com",
+      name: "Zapier & Make",
       category: "Automation & Agents",
       description:
-        "No-code automation platforms connecting models to 5,000+ apps (Gmail, Slack, Google Sheets, CRM, Stripe).",
+        "No-code workflow automation platforms connecting AI models to email, spreadsheets, calendars, and business apps.",
       bestFor:
-        "Automating business operations, customer support, lead capture.",
+        "Automating repetitive workflows, triage, and multi-app data routing.",
       url: "https://zapier.com/ai",
     },
     {
       name: "Ollama",
       category: "Coding & Dev",
       description:
-        "Run open-source LLMs locally on your Mac, Windows, or Linux machine (Llama 3, DeepSeek-R1, Qwen 2.5, Mistral) with 100% privacy.",
+        "Local runtime for running open-weight language models directly on macOS, Windows, or Linux without sending files to a cloud API.",
       bestFor:
-        "Offline local , private document analysis, cost-free local dev.",
+        "Offline local workflows, private document review, and local development.",
       url: "https://ollama.com/",
-      badge: "100% Private",
+      badge: "Local & Private",
       isFree: true,
     },
   ];
@@ -333,7 +336,7 @@ export const AiRevolutionHub: React.FC<AiRevolutionHubProps> = ({ initialTab }) 
               : "Design a launch campaign for a new B2B SaaS product");
 
     if (genModel === "gemini") {
-      return `[SYSTEM INSTRUCTION GEMINI 3.6 FLASH / 1.5 PRO]
+      return `[SYSTEM INSTRUCTION — GOOGLE GEMINI]
 You are an expert Architect and Principal Consultant. Your task is to execute: "${goalText}".
 
 [CONTEXT & CONSTRAINTS]:
@@ -358,7 +361,7 @@ Rules & Best Practices:
 4. Handle loading states, empty states, and errors gracefully.
 5. Provide complete production-ready code with no 'TODO' or truncated comments.`;
     } else if (genModel === "claude") {
-      return `You are Claude 3.5 Sonnet, an elite Strategist and Senior Developer.
+      return `You are a Senior Strategist and Software Architect using Anthropic Claude.
 
 Objective: ${goalText}
 
@@ -380,36 +383,92 @@ Instructions:
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-6 p-4 text-white font-sans">
+    <div className="w-full max-w-5xl mx-auto space-y-6 p-3 sm:p-4 text-white font-sans overflow-x-hidden min-w-0">
       {/* HEADER BANNER */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-cyan-950 via-neutral-900 to-purple-950 border border-cyan-500/40 shadow-2xl relative overflow-hidden">
+      <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-cyan-950 via-neutral-900 to-purple-950 border border-cyan-500/40 shadow-2xl relative overflow-hidden min-w-0">
         <div className="absolute top-0 right-0 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 bg-cyan-500/15 px-3 py-1 rounded-full border border-cyan-500/30 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-300 animate-spin-slow" />
-            Revolution Masterclass & Directory
+            <Sparkles className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+            <span>AI Tools &amp; Infrastructure Hub</span>
           </span>
-          <span className="text-xs font-mono font-bold text-cyan-400">
-            Gemini 3.6 • Claude 3.5 • Cursor
+          <span className="text-[11px] font-mono text-neutral-300">
+            Last updated: December 15, 2026
           </span>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-2">
-          Master Tools & Join the Revolution
-        </h2>
-        <p className="text-xs text-neutral-300 leading-relaxed max-w-2xl mt-1">
-          Learn how to leverage generative models, write high converting power
-          prompts, use top tools for coding & research, and build autonomous
-          agents with zero limits.
+        <h1 className="text-xl sm:text-3xl font-black tracking-tight text-white break-words">
+          AI Tools Directory, Prompt Engineering &amp; Infrastructure
+        </h1>
+        <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed max-w-2xl mt-1.5 break-words">
+          Practical directory of leading AI tool categories, prompting workflows, builder guides, physical AI infrastructure models, and archived sector maps.
         </p>
 
-        {/* Sub-Tabs Selector */}
+        {/* Beginner Track Cross-Link */}
+        <div className="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-neutral-300 font-mono">
+            New to AI? Start with our plain-English beginner track first.
+          </span>
+          <a
+            href="/education/ai-basics"
+            onClick={(e) => {
+              if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && onSelectTab) {
+                e.preventDefault();
+                triggerHaptic("selection");
+                onSelectTab("ai_basics");
+              }
+            }}
+            className="inline-flex items-center gap-1.5 font-mono font-bold text-[#00f5d4] hover:text-white underline underline-offset-2 transition-colors"
+          >
+            <span>Start Here: AI Basics</span>
+            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+          </a>
+        </div>
+
+        {/* Sub-Tabs Selector — Tools & Builder tracks first; archived July 24, 2026 heatmap placed last */}
         <div className="pt-3">
           <ResponsiveSubTabNav
             title="AI Revolution Hub Modules"
             activeTab={activeTab}
             onChange={(tabId) => setActiveTab(tabId as any)}
             tabs={[
+              {
+                id: "tools",
+                label: "Top Tools Directory",
+                icon: <Wand2 className="w-3.5 h-3.5 text-purple-300" />,
+                badge: "Start Here",
+                colorScheme: "cyan",
+                description: "Curated directory of chat assistants, coding editors, search, image, audio, and local AI tools",
+              },
+              {
+                id: "prompting",
+                label: "Prompting Frameworks",
+                icon: <BookOpen className="w-3.5 h-3.5" />,
+                colorScheme: "cyan",
+                description: "Structured prompting patterns for research, coding, and technical workflows",
+              },
+              {
+                id: "build_apps",
+                label: "Build Apps & Agents",
+                icon: <Code2 className="w-3.5 h-3.5 text-emerald-300" />,
+                colorScheme: "cyan",
+                description: "Full-stack code templates and agent workflow guides",
+              },
+              {
+                id: "prompt_generator",
+                label: "Interactive Prompt Builder",
+                icon: <Sliders className="w-3.5 h-3.5 text-amber-300" />,
+                colorScheme: "cyan",
+                description: "Dynamic variable generator for system prompts and task briefs",
+              },
+              {
+                id: "intent_engine",
+                label: "Agentic Intent Sandbox",
+                icon: <Zap className="w-3.5 h-3.5 text-amber-300" />,
+                badge: "Sandbox",
+                colorScheme: "cyan",
+                description: "Interactive walkthrough of agent intent routing and tool matching",
+              },
               {
                 id: "robotics_autonomous",
                 label: "Robotics & Autonomous Mobility",
@@ -428,55 +487,11 @@ Instructions:
               },
               {
                 id: "robotaxi_vs_housing",
-                label: "Robotaxi vs. Housing ($1M/yr)",
+                label: "Robotaxi vs. Housing",
                 icon: <Car className="w-3.5 h-3.5 text-amber-300" />,
-                badge: "Arbitrage",
+                badge: "Comparison",
                 colorScheme: "amber",
-                description: "Mathematical asset comparison: Autonomous fleet vs single-family rentals",
-              },
-              {
-                id: "value_chain",
-                label: "MS AI Value Chain Heatmap",
-                icon: <BarChart3 className="w-3 h-3 text-amber-300" />,
-                badge: "Morgan Stanley",
-                colorScheme: "amber",
-                description: "Full-stack capital deployment breakdown across compute, power & software",
-              },
-              {
-                id: "intent_engine",
-                label: "Agentic Intent Engine",
-                icon: <Zap className="w-3.5 h-3.5 text-amber-300" />,
-                badge: "Multi-Agent",
-                colorScheme: "cyan",
-                description: "Autonomous trade settlement, liquidity routing & agent dispatch network",
-              },
-              {
-                id: "prompting",
-                label: "Prompting Secrets",
-                icon: <BookOpen className="w-3.5 h-3.5" />,
-                colorScheme: "cyan",
-                description: "Battle-tested prompt engineering patterns for high-reasoning LLMs",
-              },
-              {
-                id: "tools",
-                label: "Top Tools Directory",
-                icon: <Wand2 className="w-3.5 h-3.5 text-purple-300" />,
-                colorScheme: "cyan",
-                description: "Curated directory of frontier developer, LLM, and media tools",
-              },
-              {
-                id: "build_apps",
-                label: "Build Apps & Agents",
-                icon: <Code2 className="w-3.5 h-3.5 text-emerald-300" />,
-                colorScheme: "cyan",
-                description: "Full-stack code templates and agentic workflow blueprints",
-              },
-              {
-                id: "prompt_generator",
-                label: "Interactive Prompt Builder",
-                icon: <Sliders className="w-3.5 h-3.5 text-amber-300" />,
-                colorScheme: "cyan",
-                description: "Dynamic variable generator for system prompts and evaluation chains",
+                description: "Asset comparison: autonomous fleet scenarios vs single-family rentals",
               },
               {
                 id: "impact",
@@ -484,6 +499,14 @@ Instructions:
                 icon: <Globe className="w-3.5 h-3.5 text-cyan-300" />,
                 colorScheme: "amber",
                 description: "Macro labor shifts, energy transition & societal safety implications",
+              },
+              {
+                id: "value_chain",
+                label: "AI Value Chain Heatmap (Archive)",
+                icon: <BarChart3 className="w-3 h-3 text-amber-300" />,
+                badge: "Archive · Jul 24, 2026",
+                colorScheme: "amber",
+                description: "Archived Morgan Stanley Research Exhibit 3 stack snapshot (data as of July 24, 2026)",
               },
             ]}
           />
@@ -1086,12 +1109,12 @@ Tone: Authoritative, punchy, conversational, no fluff or generic SaaS buzzwords.
                   backend. Use lazy initialization to guard against
                   uninitialized keys on server boot.
                 </p>
-                <div className="p-3 rounded-xl bg-black/80 font-mono text-[11px] text-cyan-200">
+                <div className="p-3 rounded-xl bg-black/80 font-mono text-[11px] text-cyan-200 overflow-x-auto">
                   {`import { GoogleGenAI } from '@google/genai';
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const response = await ai.models.generateContent({
- model: 'gemini-3.6-flash',
- contents: 'Analyze this market data',
+  model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  contents: 'Analyze this market data',
 });`}
                 </div>
               </div>
@@ -1178,12 +1201,12 @@ const response = await ai.models.generateContent({
                 onChange={(e) => setGenModel(e.target.value as any)}
                 className="w-full bg-neutral-900 text-purple-300 font-bold p-2 rounded-xl border border-white/20 focus:outline-none"
               >
-                <option value="gemini">Google Gemini 3.6 Flash / Pro</option>
+                <option value="gemini">Google Gemini (Chat &amp; API)</option>
                 <option value="cursor">
                   Cursor Code Editor (.cursorrules)
                 </option>
-                <option value="claude">Claude 3.5 Sonnet</option>
-                <option value="gpt4">ChatGPT (GPT-4o / o1)</option>
+                <option value="claude">Anthropic Claude</option>
+                <option value="gpt4">OpenAI ChatGPT</option>
               </select>
             </div>
 

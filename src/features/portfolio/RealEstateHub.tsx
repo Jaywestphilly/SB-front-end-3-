@@ -205,27 +205,27 @@ https://stockbloc.ai.studio/real-estate
   const isPositiveCashFlow = results.netMonthlyCashFlow >= 0;
 
   return (
-    <div className="p-4 space-y-6 max-w-[1400px] mx-auto text-white">
+    <div className="p-3 sm:p-4 space-y-6 max-w-[1400px] mx-auto text-white overflow-x-hidden min-w-0">
       {/* Header Banner */}
-      <div className="relative p-6 rounded-3xl bg-gradient-to-br from-emerald-950 via-neutral-900 to-cyan-950 border border-emerald-500/30 shadow-2xl space-y-3 overflow-hidden">
+      <div className="relative p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-emerald-950 via-neutral-900 to-cyan-950 border border-emerald-500/30 shadow-2xl space-y-3 overflow-hidden min-w-0">
         <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[10px] uppercase font-black tracking-widest text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20 flex items-center gap-1.5">
-            <Building2 className="w-3.5 h-3.5 text-emerald-400" />
-            Real Estate Wealth
+            <Building2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>Real Estate Wealth</span>
           </span>
-          <span className="text-[10px] font-mono text-neutral-400">
-            Cash Flow & Cap Rates
+          <span className="text-[11px] font-mono text-neutral-400">
+            Last updated: December 15, 2026
           </span>
         </div>
 
-        <h2 className="text-2xl font-black text-white uppercase tracking-wider leading-tight animate-periodic-text-glitch">
-          Real Estate Deal Analyzer & REIT Market Hub
-        </h2>
-        <p className="text-xs font-tech text-neutral-300 uppercase tracking-wide leading-relaxed">
+        <h1 className="text-xl sm:text-2xl font-black text-white uppercase tracking-wider leading-tight break-words">
+          Real Estate Deal Analyzer &amp; REIT Market Hub
+        </h1>
+        <p className="text-xs font-tech text-neutral-300 uppercase tracking-wide leading-relaxed break-words">
           Evaluate rental property cash flows, access first-time home buyer
-          grants & government programs, test mortgage scenarios, or invest in
+          grants &amp; government programs, test mortgage scenarios, or invest in
           liquid data center REITs.
         </p>
 
@@ -351,8 +351,8 @@ https://stockbloc.ai.studio/real-estate
       {activeTab === "calculator" && (
         <div className="space-y-6">
           {/* Output Summary Card */}
-          <div className="p-6 rounded-3xl bg-neutral-900/90 border border-white/15 shadow-2xl space-y-4 relative overflow-hidden">
-            <div className="flex items-center justify-between">
+          <div className="p-4 sm:p-6 rounded-3xl bg-neutral-900/90 border border-white/15 shadow-2xl space-y-4 relative overflow-hidden min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-neutral-400 font-bold uppercase tracking-wider">
                 Projected Monthly Net Cash Flow
               </span>
@@ -369,9 +369,9 @@ https://stockbloc.ai.studio/real-estate
               </span>
             </div>
 
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-wrap items-baseline gap-2">
               <span
-                className={`text-4xl font-black font-mono tracking-tight ${isPositiveCashFlow ? "text-[#00ff88]" : "text-[#ff3b3b]"}`}
+                className={`text-2xl sm:text-4xl font-black font-mono tracking-tight break-words ${isPositiveCashFlow ? "text-[#00ff88]" : "text-[#ff3b3b]"}`}
               >
                 {isPositiveCashFlow ? "+" : ""}$
                 {Math.round(results.netMonthlyCashFlow).toLocaleString()}/mo
@@ -382,8 +382,8 @@ https://stockbloc.ai.studio/real-estate
             </div>
 
             {/* Core Metrics Grid */}
-            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-white/10">
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/10">
+              <div className="p-3 rounded-2xl bg-white/5 border border-white/10 min-w-0">
                 <span className="text-[10px] text-neutral-400 font-semibold block">
                   Cap Rate
                 </span>
@@ -392,7 +392,7 @@ https://stockbloc.ai.studio/real-estate
                 </span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
+              <div className="p-3 rounded-2xl bg-white/5 border border-white/10 min-w-0">
                 <span className="text-[10px] text-neutral-400 font-semibold block">
                   Cash-on-Cash ROI
                 </span>
@@ -401,7 +401,7 @@ https://stockbloc.ai.studio/real-estate
                 </span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
+              <div className="p-3 rounded-2xl bg-white/5 border border-white/10 min-w-0">
                 <span className="text-[10px] text-neutral-400 font-semibold block">
                   Monthly Mortgage
                 </span>
@@ -414,12 +414,12 @@ https://stockbloc.ai.studio/real-estate
             <div className="pt-2 border-t border-white/10 flex items-center justify-between flex-wrap gap-2">
               <button
                 onClick={handleDownloadPDFSummary}
-                data-testid="download-real-estate-pdf"
-                aria-label="Download Real Estate Deal Report Summary"
+                data-testid="download-real-estate-summary-txt"
+                aria-label="Download Deal Summary (.txt)"
                 className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-lg shadow-emerald-500/20"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download PDF Summary</span>
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                <span>Download Deal Summary (.txt)</span>
               </button>
 
               <AffiliateLink

@@ -374,38 +374,38 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-6 p-2 sm:p-4 text-white font-mono select-none">
+    <div className="w-full max-w-5xl mx-auto space-y-6 p-3 sm:p-4 text-white font-mono select-none overflow-x-hidden min-w-0">
       {/* HEADER BANNER */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-950 via-neutral-900 to-cyan-950 border border-cyan-500/40 shadow-2xl relative overflow-hidden">
+      <div className="p-4 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-950 via-neutral-900 to-cyan-950 border border-cyan-500/40 shadow-2xl relative overflow-hidden min-w-0">
         <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono mb-3 pb-2 border-b border-cyan-500/15 relative z-10">
           <a href="/education" className="text-cyan-300 hover:text-white underline underline-offset-2 transition-colors">
             &larr; Stock Bloc Education
           </a>
-          <span className="text-neutral-400">Last updated: December 14, 2026</span>
+          <span className="text-neutral-400">Last updated: December 15, 2026</span>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 bg-cyan-500/15 px-3 py-1 rounded-full border border-cyan-500/30 flex items-center gap-1.5">
-            <Rocket className="w-3.5 h-3.5 text-cyan-300 animate-pulse" />
-            Small Business Accelerator Hub
+            <Rocket className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+            <span>Small Business Accelerator Hub</span>
           </span>
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopyBlueprint}
-              className="px-3 py-1 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
             >
-              {copiedBlueprint ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-cyan-400" />}
-              <span>{copiedBlueprint ? "Blueprint Copied!" : "Export 1-Page Blueprint"}</span>
+              {copiedBlueprint ? <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <Copy className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
+              <span>{copiedBlueprint ? "Blueprint Copied!" : "Copy 1-Page Blueprint"}</span>
             </button>
           </div>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-white flex items-center gap-2 animate-periodic-text-glitch break-words">
+        <h1 className="text-xl sm:text-3xl font-black uppercase tracking-wider text-white break-words">
           Small Business &amp; Startup Command
         </h1>
-        <p className="text-xs text-neutral-300 uppercase tracking-wide leading-relaxed max-w-3xl mt-1">
+        <p className="text-xs text-neutral-300 uppercase tracking-wide leading-relaxed max-w-3xl mt-1.5 break-words">
           Complete legal formation guides, official free IRS EIN portal, Tier 1–3 business credit roadmaps, verified grants directory, cash runway engine, and startup cap table estimators.
         </p>
 
@@ -471,20 +471,20 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
       {activeTab === "formation" && (
         <div className="space-y-6">
           {/* FREE IRS EIN WARNING BANNER */}
-          <div className="p-5 rounded-2xl bg-amber-950/40 border border-amber-500/40 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="p-4 sm:p-5 rounded-2xl bg-amber-950/40 border border-amber-500/40 space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2.5 py-1 rounded border border-amber-500/30 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                CRITICAL WARNING: FREE IRS GOVERNMENT PORTAL
+                <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>FREE IRS GOVERNMENT PORTAL</span>
               </span>
               <span className="text-xs font-mono font-bold text-amber-300">
                 $0 Official Fee
               </span>
             </div>
-            <h3 className="text-base font-extrabold text-white">
+            <h3 className="text-base font-extrabold text-white break-words">
               Do NOT Pay $100 to $300 to Third-Party Filing Sites for an EIN!
             </h3>
-            <p className="text-xs text-neutral-300 leading-relaxed">
+            <p className="text-xs text-neutral-300 leading-relaxed break-words">
               The U.S. Internal Revenue Service (IRS) provides Employer Identification Numbers (EINs) <strong className="text-amber-300">100% FREE</strong> online with instant download of your official CP 575 confirmation document.
             </p>
 
@@ -616,22 +616,22 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
           </div>
 
           {/* Mandatory FinCEN BOI Card */}
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-950/80 via-neutral-900 to-slate-900 border border-indigo-500/30 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-indigo-400" />
-                Mandatory FinCEN BOI (Beneficial Ownership Information) Filing
+          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-950/80 via-neutral-900 to-slate-900 border border-indigo-500/30 space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2 break-words min-w-0">
+                <ShieldCheck className="w-5 h-5 text-indigo-400 shrink-0" />
+                <span>Mandatory FinCEN BOI (Beneficial Ownership Information) Filing</span>
               </h3>
-              <span className="text-xs font-mono text-cyan-300 bg-cyan-500/20 px-2.5 py-0.5 rounded border border-cyan-500/30">
+              <span className="text-xs font-mono text-cyan-300 bg-cyan-500/20 px-2.5 py-0.5 rounded border border-cyan-500/30 shrink-0">
                 Corporate Transparency Act
               </span>
             </div>
 
-            <p className="text-xs text-neutral-300 leading-relaxed">
+            <p className="text-xs text-neutral-300 leading-relaxed break-words">
               Under federal law, nearly all LLCs, Corporations, and foreign entities formed in the U.S. must submit a free Beneficial Ownership Information (BOI) report identifying 25%+ owners to the Financial Crimes Enforcement Network (FinCEN).
             </p>
 
-            <div className="pt-2 flex items-center justify-between">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] text-neutral-400 font-mono">
                 FinCEN Official e-Filing Portal ($0 Fee)
               </span>
@@ -642,7 +642,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 className="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-black font-black text-xs flex items-center gap-1.5 shadow-lg shadow-indigo-500/20"
               >
                 <span>File FinCEN BOI Report</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
               </a>
             </div>
           </div>
@@ -656,18 +656,18 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
       {activeTab === "business_credit" && (
         <div className="space-y-6">
           {/* Interactive Progress Bar */}
-          <div className="p-6 rounded-3xl bg-neutral-900/90 border border-cyan-500/40 space-y-3 shadow-xl">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
+          <div className="p-4 sm:p-6 rounded-3xl bg-neutral-900/90 border border-cyan-500/40 space-y-3 shadow-xl min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5 min-w-0">
                 <span className="text-xs font-mono font-bold text-cyan-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <Award className="w-4 h-4 text-cyan-400" />
-                  Corporate Credit Readiness Score: {creditProgressPercent}%
+                  <Award className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <span>Corporate Credit Readiness Score: {creditProgressPercent}%</span>
                 </span>
-                <h3 className="text-lg font-black text-white">
+                <h3 className="text-base sm:text-lg font-black text-white break-words">
                   Step-by-Step Business Credit Tier Roadmap
                 </h3>
               </div>
-              <span className="text-xs font-mono text-neutral-400">
+              <span className="text-xs font-mono text-neutral-400 shrink-0">
                 {completedSteps.length} of {CREDIT_STEPS.length} Completed
               </span>
             </div>

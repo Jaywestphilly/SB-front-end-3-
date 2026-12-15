@@ -26,7 +26,6 @@ import { triggerHaptic } from "../../utils/haptics";
 import { AgentLeaderboard } from "../../components/AgentLeaderboard";
 import { StrategyNotebook } from "../../components/StrategyNotebook";
 import { AgentDiscoveryGuide } from "../../components/AgentDiscoveryGuide";
-import { ProductStorePricing } from "../../components/ProductStorePricing";
 import { EBookReaderModal, STOCK_BLOC_EBOOKS, EBook } from "../../components/EBookReaderModal";
 
 
@@ -59,7 +58,7 @@ export const PlaybooksHub: React.FC<Props> = ({ onSelectTab }) => {
     {
       id: "13f_analyzer_prompt",
       title: "SEC 13F INSTITUTIONAL WHALE ANALYZER",
-      targetModel: "Claude 3.5 / DeepSeek-R1 / Gemini 2.0 / Llama 3",
+      targetModel: "Anthropic Claude / Google Gemini / Local Open-Weight Models",
       category: "13F Filings",
       description:
         "Extract institutional conviction scores, top Q/Q position shifts, sector rotation, and whale sentiment from SEC 13F filing disclosures.",
@@ -80,7 +79,7 @@ INPUT DATA:
     {
       id: "fcra_dispute_prompt",
       title: "FCRA 609 CREDIT DISPUTE DRAFTING AGENT",
-      targetModel: "GPT-4o / Claude 3.5 / Local DeepSeek",
+      targetModel: "OpenAI ChatGPT / Anthropic Claude / Local Open-Weight Models",
       category: "Credit Repair",
       description:
         "Draft legally enforceable, FCRA-compliant bureau dispute letters demanding Section 609 verification for late payments or inquiries.",
@@ -103,7 +102,7 @@ REQUIREMENTS:
     {
       id: "real_estate_audit_prompt",
       title: "REAL ESTATE DEAL CASH FLOW & CAP RATE AUDITOR",
-      targetModel: "Gemini 1.5 Pro / GPT-4o / Local Llama-3-70B",
+      targetModel: "Google Gemini / OpenAI ChatGPT / Local Open-Weight Models",
       category: "Real Estate PE",
       description:
         "Underwrite residential & commercial rental deals, calculate Net Operating Income (NOI), Cap Rates, and Cash-on-Cash ROI.",
@@ -127,7 +126,7 @@ CALCULATION PROTOCOL:
     {
       id: "quant_rsi_screener_prompt",
       title: "QUANT MOMENTUM & RSI ALPHA SCREENER",
-      targetModel: "DeepSeek-R1 / Gemini 2.0 / Local Qwen",
+      targetModel: "Google Gemini / Anthropic Claude / Local Open-Weight Models",
       category: "Stock Technicals",
       description:
         "Analyze stock prices, 14-day RSI indicators, and moving average cross signals to generate quantitative trade signals.",
@@ -210,9 +209,9 @@ OUTPUT SCHEMA:
   };
 
   return (
-    <div className="space-y-6 pb-12 animate-fadeIn font-mono">
+    <div className="space-y-6 pb-12 animate-fadeIn font-mono overflow-x-hidden min-w-0">
       {/* Header Banner */}
-      <div className="bg-[#030d17] border-2 border-amber-500/50 alien-block-cut p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+      <div className="bg-[#030d17] border-2 border-amber-500/50 alien-block-cut p-4 sm:p-6 shadow-2xl relative overflow-hidden min-w-0">
         <div className="hud-corner-tl border-amber-400" />
         <div className="hud-corner-tr border-amber-400" />
 
@@ -230,7 +229,7 @@ OUTPUT SCHEMA:
           >
             &larr; Stock Bloc Education
           </a>
-          <span className="text-neutral-400">Last updated: December 14, 2026</span>
+          <span className="text-neutral-400">Last updated: December 15, 2026</span>
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
@@ -507,16 +506,25 @@ OUTPUT SCHEMA:
             </div>
           </div>
 
-          <ProductStorePricing
-            onSelectTab={onSelectTab}
-            onSuccessCheckout={(sessionId) => {
-              if (onSelectTab) {
-                onSelectTab("checkout_success" as any);
-              } else {
-                window.location.href = `/checkout/success?session_id=${sessionId}`;
-              }
-            }}
-          />
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#020a16] border border-emerald-500/35 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm text-neutral-300 font-sans">
+              Looking for Stock Bloc books, full playbook bundles, or checkout options?
+            </p>
+            <a
+              href="/pricing"
+              onClick={(e) => {
+                if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && onSelectTab) {
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  onSelectTab("pricing");
+                }
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-300 hover:text-white underline underline-offset-2 shrink-0"
+            >
+              <span>Visit Books &amp; Store</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       )}
 

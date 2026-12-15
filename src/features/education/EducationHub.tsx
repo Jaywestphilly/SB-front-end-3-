@@ -192,6 +192,47 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
           })}
         </div>
       </section>
+
+      {/* Advanced Track Link to AI Revolution Tools & Infrastructure */}
+      <section aria-labelledby="advanced-track-heading" className="space-y-3 min-w-0 pt-2 border-t border-slate-800/80">
+        <h2
+          id="advanced-track-heading"
+          className="text-xs font-mono uppercase tracking-[0.2em] text-slate-400"
+        >
+          Advanced Track
+        </h2>
+        <a
+          href="/ai-revolution"
+          onClick={(e) => {
+            if (!isPlainLeftClick(e)) return;
+            e.preventDefault();
+            triggerHaptic("selection");
+            onSelectTab("ai_revolution");
+          }}
+          className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-950/75 p-5 hover:border-[#00f5d4]/50 hover:bg-slate-900/70 transition-all min-w-0"
+        >
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-950/70 border border-cyan-500/30 text-cyan-300">
+                Advanced Track
+              </span>
+              <span className="text-[11px] font-mono text-slate-400">
+                Last updated: December 15, 2026
+              </span>
+            </div>
+            <h3 className="text-base font-semibold text-white group-hover:text-[#00f5d4] transition-colors break-words">
+              AI Tools Directory, Prompt Engineering &amp; Infrastructure
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl break-words">
+              Ready to go deeper after AI Basics? Explore curated AI tool categories, prompting frameworks, developer build guides, physical AI infrastructure models, and archived sector maps.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#00f5d4] shrink-0">
+            <span>Open AI Tools Hub</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </a>
+      </section>
     </div>
   );
 };

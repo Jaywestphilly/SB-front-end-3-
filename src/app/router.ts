@@ -68,6 +68,7 @@ export const ROUTE_MAP: Record<string, ViewTab> = {
   "/pricing": "pricing",
   "/store": "pricing",
   "/merch": "pricing",
+  "/books": "pricing",
   "/education/playbooks": "playbooks",
   "/education/docs": "docs",
   "/education": "education",
@@ -177,6 +178,7 @@ export const LABS_LEGACY_REDIRECTS: Record<string, string> = {
   "/agent-leaderboard": "/labs/arena",
   "/agents/arena": "/labs/arena",
   "/agents/leaderboard": "/labs/arena",
+  "/books": "/pricing",
 };
 
 /**
@@ -278,17 +280,17 @@ export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
   vacancy_empire: "Stock Bloc | Vacancy Empire Real Estate Simulator",
   my_bloc: "Stock Bloc | My Bloc Local Portfolio",
   playbooks: "Stock Bloc | Quantitative Strategy Playbooks",
-  pricing: "Stock Bloc | Books & Digital Playbooks Store",
+  pricing: "Stock Bloc | Books, Playbooks & Store",
   news: "Stock Bloc | Live Market News & Video Intelligence Feed",
   checkout_success: "Stock Bloc | Order Confirmation",
   dyson_swarm: "Stock Bloc Labs | Dyson Swarm & Orbital Telemetry",
   satellite_map: "Stock Bloc Labs | Orbital Satellite & Grid Radar",
   war_gov_ufo: "Stock Bloc | Defense Tech & Aerospace Intelligence",
   podcasts: "Stock Bloc | Podcasts & Macro Intelligence",
-  youtube: "Stock Bloc | Official YouTube Briefings",
+  youtube: "Stock Bloc | Curated Market & Tech Video Briefings",
   small_business: "Stock Bloc | Small Business & QSBS Acquisition Hub",
   ai_insights: "Stock Bloc | AI Intent & Semiconductor Insights",
-  ai_revolution: "Stock Bloc | AI & Tech Infrastructure Hub",
+  ai_revolution: "Stock Bloc | AI Tools Directory & Infrastructure Hub",
   investopedia: "Stock Bloc | Financial Strategy Glossary & Trading Sim",
   terminal_guide: "Stock Bloc | Terminal Guide & User Manual",
   ipos: "Stock Bloc | IPO Calendar & Market Debuts",
@@ -358,13 +360,13 @@ export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
     "Follow aerospace and defense prime contractors, government procurement disclosures, and public aerospace records.",
   podcasts: "Curated macro podcasts, financial interviews, and economic briefing audio feeds.",
   youtube:
-    "Watch official Stock Bloc YouTube videos covering market changes, SEC filings, real estate, and financial literacy.",
+    "Watch curated market and technology video briefings from Stock Bloc (@stockbloc) alongside All-In Podcast, Peter Diamandis, Limitless, and Alexander Wissner-Gross.",
   small_business:
     "Model small business acquisitions, SBA 7(a) debt service, cash flow coverage, and Section 1202 QSBS eligibility fundamentals.",
   ai_insights:
     "Analyze enterprise AI adoption signals, compute bottlenecks, and semiconductor demand indicators.",
   ai_revolution:
-    "Track the AI value chain, semiconductor supply chain bottlenecks, data-center compute demand, and enterprise AI equities.",
+    "Explore Stock Bloc's curated AI tools directory, prompting frameworks, developer build guides, physical AI models, and the archived July 24, 2026 AI value chain heatmap.",
   investopedia:
     "Reference core Wall Street terminology, valuation ratios, technical indicators, and portfolio strategy fundamentals.",
   terminal_guide:

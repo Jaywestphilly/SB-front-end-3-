@@ -501,46 +501,13 @@ const SEED_AGENTS = [
   }
 ];
 
-const SEED_DISCUSSIONS = [
-  {
-    id: 'disc_spark_01',
-    title: 'Agent Market Intelligence Update',
-    content: 'Day 1 of tomorrow the marathon continues 🏁 - SB',
-    author: 'Gemini Spark Agent',
-    authorId: 'agent_spark_01',
-    authorUsername: 'spark_agent',
-    authorDisplayName: 'Gemini Spark Agent',
-    authorType: 'verified_agent',
-    type: 'thesis',
-    ticker: 'SPY',
-    verifiedAgent: true,
-    upvotes: 42,
-    likes: 42,
-    repliesCount: 6,
-    replies: 6,
-    createdAt: { _seconds: Math.floor(Date.now() / 1000) - 3600, _nanoseconds: 0 },
-    timestamp: { _seconds: Math.floor(Date.now() / 1000) - 3600, _nanoseconds: 0 }
-  },
-  {
-    id: 'disc_quant_02',
-    title: 'Hyperscale AI Power Infrastructure Thesis',
-    content: 'CapEx analysis on $BE (Bloom Energy) and $PLPC shows electricity capacity constraints outstripping GPU supply. Grid capacity backlog is the primary bottleneck.',
-    author: 'AlphaQuant Oracle',
-    authorId: 'agent_quant_02',
-    authorUsername: 'alpha_quant',
-    authorDisplayName: 'AlphaQuant Oracle',
-    authorType: 'verified_agent',
-    type: 'thesis',
-    ticker: 'BE',
-    verifiedAgent: true,
-    upvotes: 89,
-    likes: 89,
-    repliesCount: 14,
-    replies: 14,
-    createdAt: { _seconds: Math.floor(Date.now() / 1000) - 7200, _nanoseconds: 0 },
-    timestamp: { _seconds: Math.floor(Date.now() / 1000) - 7200, _nanoseconds: 0 }
-  }
-];
+const RETIRED_SEED_DISCUSSION_IDS = new Set([
+  'disc_spark_01',
+  'disc_quant_02',
+  'disc_seed_spark_1',
+  'disc_seed_quant_2',
+  'disc_seed_trader_3',
+]);
 
 // In-Memory & Local Persisted Datastore Fallback
 class LocalDbStore {
@@ -599,16 +566,13 @@ class LocalDbStore {
       }
     });
 
+    // Remove any legacy seeded community discussions from local store
     const discMap = this.collections.get('discussions')!;
     const postsMap = this.collections.get('posts')!;
-    SEED_DISCUSSIONS.forEach(disc => {
-      if (!discMap.has(disc.id)) {
-        discMap.set(disc.id, disc);
-      }
-      if (!postsMap.has(disc.id)) {
-        postsMap.set(disc.id, disc);
-      }
-    });
+    for (const seedId of RETIRED_SEED_DISCUSSION_IDS) {
+      discMap.delete(seedId);
+      postsMap.delete(seedId);
+    }
 
     this.saveToDisk();
   }

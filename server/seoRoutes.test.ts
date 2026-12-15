@@ -153,6 +153,12 @@ describe("SEO routes, server HTML rendering, sitemap.xml, and robots.txt", () =>
     expect(eduRendered.html).toContain('href="/education/ai-basics"');
     expect(eduRendered.html).toContain('href="/education/ai-glossary"');
     expect(eduRendered.html).toContain('href="/education/mit-courses"');
+    expect(eduRendered.html).toContain('href="/ai-revolution"');
+
+    const aiRevRendered = renderPublicPageHtml(indexTemplate, "/ai-revolution", {});
+    expect(aiRevRendered.noindex).toBe(false);
+    expect(aiRevRendered.canonicalUrl).toBe(`${CANONICAL_ORIGIN}/ai-revolution`);
+    expect(aiRevRendered.html).toContain('href="/education/ai-basics"');
 
     const basicsRendered = renderPublicPageHtml(indexTemplate, "/education/ai-basics", {});
     expect(basicsRendered.noindex).toBe(false);
@@ -165,6 +171,28 @@ describe("SEO routes, server HTML rendering, sitemap.xml, and robots.txt", () =>
     expect(glossaryRendered.html).toMatch(/<h1[^>]*>AI Glossary<\/h1>/);
   });
 
+  it("excludes redirecting /books route from sitemap and updates lastmod on cleaned side pages", () => {
+    const generated = generateSitemapXml();
+    expect(generated).not.toContain(`${CANONICAL_ORIGIN}/books</loc>`);
+
+    const cleanedSidePages = [
+      "/community",
+      "/ai-revolution",
+      "/pricing",
+      "/education/playbooks",
+      "/education/youtube",
+      "/education/small-business",
+      "/real-estate",
+      "/credit-hub",
+    ];
+
+    for (const p of cleanedSidePages) {
+      const route = PUBLIC_SEO_ROUTES.find((r) => r.path === p);
+      expect(route?.lastmod).toBe("2026-12-15");
+      expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}${p}</loc>\n    <lastmod>2026-12-15</lastmod>`);
+    }
+  });
+
   it("preserves robots.txt allow and AI crawler rules while advertising sitemap.xml", () => {
     const robots = fs.readFileSync(PUBLIC_ROBOTS_PATH, "utf-8");
     expect(robots).toContain("User-agent: *");
@@ -175,3 +203,4 @@ describe("SEO routes, server HTML rendering, sitemap.xml, and robots.txt", () =>
     expect(robots).toContain(`Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`);
   });
 });
+

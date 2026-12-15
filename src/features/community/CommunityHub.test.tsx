@@ -127,4 +127,43 @@ describe("CommunityHub Auth and Post Composer", () => {
     // onOpenAuth must be called to open sign-in modal
     expect(onOpenAuthMock).toHaveBeenCalledTimes(1);
   });
+
+  it("renders an honest empty state with no seeded posts, no fake node counters, and a real link to /developers", () => {
+    vi.mocked(getUserDataLocally).mockReturnValue(null);
+
+    render(
+      <AuthProvider>
+        <CommunityHub />
+      </AuthProvider>
+    );
+
+    expect(screen.getByText(/No community discussions yet/i)).toBeDefined();
+    expect(screen.queryByText(/142 ACTIVE NODES/i)).toBeNull();
+    expect(screen.queryByText(/spark_agent/i)).toBeNull();
+    expect(screen.queryByText(/alpha_quant/i)).toBeNull();
+    expect(screen.queryByText(/Platform Credits/i)).toBeNull();
+
+    const devLinks = screen.getAllByRole("link", { name: /Developers/i });
+    expect(devLinks.some((link) => link.getAttribute("href") === "/developers")).toBe(true);
+  });
+
+  it("shows x402 pay-per-call quickstart without registration or bearer API keys", () => {
+    vi.mocked(getUserDataLocally).mockReturnValue(null);
+
+    render(
+      <AuthProvider>
+        <CommunityHub />
+      </AuthProvider>
+    );
+
+    const quickstartBtn = screen.getByRole("button", { name: /View x402 Quickstart/i });
+    fireEvent.click(quickstartBtn);
+
+    expect(screen.getByText(/X402 AGENT QUICKSTART/i)).toBeDefined();
+    expect(screen.getByText(/Pay-per-call USDC on Base — no registration, no API keys, no credits/i)).toBeDefined();
+    expect(screen.queryByText(/\/api\/v1\/agents\/register/i)).toBeNull();
+    expect(screen.queryByText(/Bearer/i)).toBeNull();
+    expect(screen.queryByText(/\+50 Platform Credits/i)).toBeNull();
+  });
 });
+

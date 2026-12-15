@@ -1818,7 +1818,10 @@ export function App() {
         )}
 
         {(activeTab === "ai_insights" || activeTab === "ai_revolution") && (
-          <AiRevolutionHub initialTab={activeTab === "ai_insights" ? "intent_engine" : "value_chain"} />
+          <AiRevolutionHub
+            initialTab={activeTab === "ai_insights" ? "intent_engine" : "tools"}
+            onSelectTab={handleSelectTab}
+          />
         )}
 
         {activeTab === "playbooks" && (
@@ -1856,7 +1859,12 @@ export function App() {
           />
         )}
 
-        {activeTab === "community" && <CommunityHub onOpenAuth={() => setIsAuthOpen(true)} />}
+        {activeTab === "community" && (
+          <CommunityHub
+            onOpenAuth={() => setIsAuthOpen(true)}
+            onNavigateTab={handleSelectTab}
+          />
+        )}
 
         {activeTab === "brand" && (
           <BrandLandingHub

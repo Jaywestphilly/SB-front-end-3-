@@ -438,30 +438,30 @@ export const AiValueChainHeatmap: React.FC = () => {
   ];
 
   return (
-    <div className="w-full space-y-6 text-white font-sans">
+    <div className="w-full space-y-6 text-white font-sans overflow-x-hidden min-w-0">
       {/* REPORT HEADER EXHIBIT BANNER */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#020d1a] via-[#05162a] to-[#010915] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
+      <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-[#020d1a] via-[#05162a] to-[#010915] border border-amber-500/40 shadow-2xl relative overflow-hidden min-w-0">
         <div className="absolute -top-12 -right-12 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-300 animate-pulse" />
-              Morgan Stanley Research Exhibit 3
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-400/50">
+              Archive &middot; Snapshot from July 24, 2026
             </span>
-            <span className="px-2.5 py-0.5 text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 rounded-lg border border-amber-500/30">
-              Data as of 7/24/2026
+            <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+              <span>Morgan Stanley Research Exhibit 3</span>
             </span>
           </div>
           <span className="text-xs font-mono font-bold text-neutral-400">
-            150+ Global Tickers & Chokepoints
+            Historical Reference Snapshot
           </span>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-cyan-100 to-amber-200 bg-clip-text text-transparent flex items-center gap-2">
+        <h2 className="text-xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-cyan-100 to-amber-200 bg-clip-text text-transparent break-words">
           AI Infrastructure Value Chain Heatmap
         </h2>
-        <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed mt-2">
-          Comprehensive quantitative directory and architectural stack mapping power utilities, nuclear co-location, semiconductor foundries, EUV lithography, server ODMs, liquid cooling, and hyperscale compute operators.
+        <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed mt-2 break-words">
+          Archived reference directory (data as of July 24, 2026) mapping power utilities, nuclear co-location, semiconductor foundries, EUV lithography, server ODMs, liquid cooling, and hyperscale compute operators.
         </p>
 
         {/* TOP LEVEL CHOKEPOINT METRICS — 3D Interactive Telemetry Tiles */}

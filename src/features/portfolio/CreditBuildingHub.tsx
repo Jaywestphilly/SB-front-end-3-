@@ -171,7 +171,7 @@ https://stockbloc.ai.studio/credit-hub
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `StockBloc_Credit_Deal_Summary_${estimatedScore}_FICO.txt`;
+    a.download = `StockBloc_Credit_Summary_${estimatedScore}_FICO.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -266,39 +266,39 @@ https://stockbloc.ai.studio/credit-hub
   const liveCalcUtil = totalLimit > 0 ? (totalBalance / totalLimit) * 100 : 0;
 
   return (
-    <div className="p-4 space-y-6 max-w-[1400px] mx-auto text-white">
+    <div className="p-3 sm:p-4 space-y-6 max-w-[1400px] mx-auto text-white overflow-x-hidden min-w-0">
       {/* Header Banner */}
-      <div className="relative p-6 rounded-3xl bg-gradient-to-br from-indigo-950 via-neutral-900 to-purple-950 border border-indigo-500/30 shadow-2xl space-y-3 overflow-hidden">
+      <div className="relative p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-indigo-950 via-neutral-900 to-purple-950 border border-indigo-500/30 shadow-2xl space-y-3 overflow-hidden min-w-0">
         <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[10px] uppercase font-black tracking-widest text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
-            Credit Mastery Hub
+            <ShieldCheck className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <span>Credit Mastery Hub</span>
           </span>
-          <span className="text-[10px] font-mono text-neutral-400">
-            Target FICO 800+
+          <span className="text-[11px] font-mono text-neutral-400">
+            Last updated: December 15, 2026
           </span>
         </div>
 
-        <h2 className="text-2xl font-black text-white leading-tight animate-periodic-text-glitch">
-          Credit Score 800+ Builder & Bureau Dispute Hub
-        </h2>
-        <div className="flex items-center justify-between flex-wrap gap-2 pt-1 border-t border-indigo-500/20">
-          <p className="text-xs text-neutral-300 leading-relaxed max-w-md">
-            Direct dispute portals for Equifax, Experian & TransUnion, official
+        <h1 className="text-xl sm:text-2xl font-black text-white leading-tight break-words">
+          Credit Score 800+ Builder &amp; Bureau Dispute Hub
+        </h1>
+        <div className="flex items-center justify-between flex-wrap gap-3 pt-2 border-t border-indigo-500/20 min-w-0">
+          <p className="text-xs text-neutral-300 leading-relaxed max-w-md break-words">
+            Direct dispute portals for Equifax, Experian &amp; TransUnion, official
             free annual credit reports, FCRA consumer protection guidelines, and
             FICO score simulator.
           </p>
 
           <button
             onClick={handleDownloadCreditSummaryPdf}
-            data-testid="download-credit-deal-summary-pdf"
-            aria-label="Download Deal Summary PDF"
+            data-testid="download-credit-summary-txt"
+            aria-label="Download Credit Summary (.txt)"
             className="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-black font-extrabold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-lg shadow-indigo-500/20 shrink-0"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Download Deal Summary PDF</span>
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span>Download Credit Summary (.txt)</span>
           </button>
         </div>
 
