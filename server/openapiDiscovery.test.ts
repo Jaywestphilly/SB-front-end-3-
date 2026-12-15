@@ -48,21 +48,24 @@ describe('OpenAPI & Bazaar Discovery Compliance Suite', () => {
     expect(paidOpCount).toBeGreaterThan(0);
   });
 
-  it('2. The 3 legacy alias routes have deprecated: true and prefixed summaries', () => {
-    const market = openapiDoc.paths['/api/data/market']?.get;
-    expect(market).toBeDefined();
-    expect(market.deprecated).toBe(true);
-    expect(market.summary).toMatch(/^Deprecated alias of \/api\/v1\/market\/quote\./);
+  it('2. Legacy alias routes are omitted from canonical public/openapi.json while remaining alive on the server', async () => {
+    expect(openapiDoc.paths['/api/data/market']).toBeUndefined();
+    expect(openapiDoc.paths['/api/data/sec']).toBeUndefined();
+    expect(openapiDoc.paths['/api/v1/agent/evaluate-strategy']).toBeUndefined();
+    expect(openapiDoc.paths['/api/v1/sec/job']).toBeUndefined();
+    expect(openapiDoc.paths['/api/v1/sec/8k-events']).toBeUndefined();
 
-    const sec = openapiDoc.paths['/api/data/sec']?.get;
-    expect(sec).toBeDefined();
-    expect(sec.deprecated).toBe(true);
-    expect(sec.summary).toMatch(/^Deprecated alias of \/api\/v1\/data\/sec\./);
+    // Canonical routes remain present
+    expect(openapiDoc.paths['/api/v1/market/quote']?.get).toBeDefined();
+    expect(openapiDoc.paths['/api/v1/data/sec']?.get).toBeDefined();
+    expect(openapiDoc.paths['/api/v1/sec/analyst']?.post).toBeDefined();
+    expect(openapiDoc.paths['/api/v1/signals/8k']?.get).toBeDefined();
 
-    const evalStrategy = openapiDoc.paths['/api/v1/agent/evaluate-strategy']?.post;
-    expect(evalStrategy).toBeDefined();
-    expect(evalStrategy.deprecated).toBe(true);
-    expect(evalStrategy.summary).toMatch(/^Deprecated alias of \/api\/v1\/agent\/strategy\/evaluate\./);
+    // Legacy routes stay alive and still challenge with 402
+    const legacyMarket = await request(app).get('/api/data/market');
+    expect(legacyMarket.status).toBe(402);
+    const legacySec = await request(app).get('/api/data/sec');
+    expect(legacySec.status).toBe(402);
   });
 
   it('3. GET /api/v1/data/sec with limit query param handling and unpaid probe behavior', async () => {

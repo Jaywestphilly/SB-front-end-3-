@@ -345,15 +345,24 @@ describe('Coinbase CDP x402 Real Payment Protocol Integration', () => {
       expect(manifest.paymentProtocols.x402.network).toBe('Base');
       expect(manifest.paymentProtocols.x402.asset).toBe('USDC');
 
-      // Verify priced endpoints have x402 details
-      expect(manifest.endpoints.marketData.x402.priceDisplay).toBe('$0.01 USDC');
+      // Verify featured canonical priced endpoints have x402 details
+      expect(manifest.endpoints.marketQuote.x402.priceDisplay).toBe('$0.01 USDC');
+      expect(manifest.endpoints.intelligenceChanges.x402.priceDisplay).toBe('$0.01 USDC');
       expect(manifest.endpoints.sbScore.x402.priceDisplay).toBe('$0.05 USDC');
-      expect(manifest.endpoints.sec13fIntel.x402.priceDisplay).toBe('$0.10 USDC');
-      expect(manifest.endpoints.secJob.x402.priceDisplay).toBe('$0.05 USDC');
-      expect(manifest.endpoints.publishResearch.x402.priceDisplay).toBe('$0.10 USDC');
-      expect(manifest.endpoints.publishForecast.x402.priceDisplay).toBe('$0.05 USDC');
-      expect(manifest.endpoints.evaluateStrategy.x402.priceDisplay).toBe('$0.10 USDC');
+      expect(manifest.endpoints.secAnalyst.x402.priceDisplay).toBe('$0.05 USDC');
       expect(manifest.endpoints.earningsPack.x402.priceDisplay).toBe('$0.35 USDC');
+      expect(manifest.endpoints.signals8k.x402.priceDisplay).toBe('$0.05 USDC');
+
+      // Smart Money family
+      expect(manifest.endpoints.sec13f.x402.priceDisplay).toBe('$0.10 USDC');
+      expect(manifest.endpoints.dataInsider.x402.priceDisplay).toBe('$0.02 USDC');
+      expect(manifest.endpoints.dataCongress.x402.priceDisplay).toBe('$0.02 USDC');
+
+      // Labs / experimental (clearly separated)
+      expect(manifest.labsExperimental.endpoints.spaceTelemetry.x402.priceDisplay).toBe('$0.05 USDC');
+      expect(manifest.labsExperimental.endpoints.publishForecast.x402.priceDisplay).toBe('$0.05 USDC');
+      expect(manifest.labsExperimental.endpoints.evaluateStrategy.x402.priceDisplay).toBe('$0.10 USDC');
+      expect(manifest.labsExperimental.endpoints.publishResearch.x402.priceDisplay).toBe('$0.10 USDC');
     });
 
     it('verifies skill.md contains Paying with x402 section and full flow curl examples', async () => {

@@ -257,20 +257,32 @@ describe('8-K Event Monitor (GET /api/v1/signals/8k) Suite', () => {
     expect(watchlistUnknown.body.charged).toBe(false);
   });
 
-  it('5. Returns free 400 (charged: false, no 402) for invalid since, invalid limit, or >20 watchlist tickers', async () => {
-    const badSince = await request(app).get('/api/v1/signals/8k?ticker=NVDA&since=not-a-date');
+  it('5. Unpaid probe returns 402; paid malformed since/limit/>20 watchlist returns free 400 (charged: false, no settlement)', async () => {
+    const probe = await request(app).get('/api/v1/signals/8k');
+    expect(probe.status).toBe(402);
+    expect(probe.headers['payment-required']).toBeDefined();
+
+    const paidHeader = makePaidHeader('0xnonce_invalid_inputs');
+
+    const badSince = await request(app)
+      .get('/api/v1/signals/8k?ticker=NVDA&since=not-a-date')
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(badSince.status).toBe(400);
     expect(badSince.headers['payment-required']).toBeUndefined();
     expect(badSince.body.charged).toBe(false);
     expect(badSince.body.message).toMatch(/since/i);
 
-    const badLimit = await request(app).get('/api/v1/signals/8k?ticker=NVDA&limit=100');
+    const badLimit = await request(app)
+      .get('/api/v1/signals/8k?ticker=NVDA&limit=100')
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(badLimit.status).toBe(400);
     expect(badLimit.headers['payment-required']).toBeUndefined();
     expect(badLimit.body.charged).toBe(false);
 
     const tooMany = Array.from({ length: 21 }, (_, i) => `T${i}`).join(',');
-    const badWatchlist = await request(app).get(`/api/v1/signals/8k?watchlist=${tooMany}`);
+    const badWatchlist = await request(app)
+      .get(`/api/v1/signals/8k?watchlist=${tooMany}`)
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(badWatchlist.status).toBe(400);
     expect(badWatchlist.headers['payment-required']).toBeUndefined();
     expect(badWatchlist.body.charged).toBe(false);

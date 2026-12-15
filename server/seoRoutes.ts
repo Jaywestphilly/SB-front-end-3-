@@ -886,6 +886,25 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     inSitemap: true,
     indexable: true,
   },
+  {
+    path: "/merch",
+    title: "Stock Bloc | Official Merch, Books & Apparel",
+    description:
+      "Shop official Stock Bloc apparel, merchandise, books, and wealth playbooks.",
+    heading: "Stock Bloc Official Merch & Store",
+    summary:
+      "Official Stock Bloc merchandise, apparel, books, and educational playbooks.",
+    highlights: [
+      "Official Stock Bloc apparel and merchandise collection",
+      "Educational books and downloadable strategy playbooks",
+    ],
+    badge: "SHOP",
+    category: "Store",
+    changefreq: "weekly",
+    priority: "0.8",
+    inSitemap: true,
+    indexable: true,
+  },
 
   // --- Additional Public Secondary Views (Unique metadata & crawlable content, secondary to core sitemap) ---
   {

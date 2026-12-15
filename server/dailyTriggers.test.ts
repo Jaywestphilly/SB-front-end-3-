@@ -33,11 +33,12 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
       expect(res.headers['payment-required']).toBeUndefined();
       expect(res.body).toEqual({
         error: '8-K analysis is not available yet. Use filingType 10-K or 10-Q.',
-        supportedFilingTypes: ['10-K', '10-Q']
+        supportedFilingTypes: ['10-K', '10-Q'],
+        charged: false
       });
     });
 
-    it('returns free 400 on alias /api/v1/sec/analyst when filingType is 8-K', async () => {
+    it('returns free 400 on canonical /api/v1/sec/analyst when filingType is 8-K', async () => {
       const res = await request(app)
         .post('/api/v1/sec/analyst')
         .send({
@@ -49,16 +50,16 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
       expect(res.headers['payment-required']).toBeUndefined();
       expect(res.body).toEqual({
         error: '8-K analysis is not available yet. Use filingType 10-K or 10-Q.',
-        supportedFilingTypes: ['10-K', '10-Q']
+        supportedFilingTypes: ['10-K', '10-Q'],
+        charged: false
       });
     });
 
-    it('lists only 10-K and 10-Q in openapi.json for sec/job and sec/analyst', () => {
+    it('lists only 10-K and 10-Q in openapi.json for canonical sec/analyst (and omits duplicate sec/job)', () => {
       const openapiPath = path.join(process.cwd(), 'public', 'openapi.json');
       const openapiDoc = JSON.parse(fs.readFileSync(openapiPath, 'utf8'));
 
-      const jobFilingType = openapiDoc.paths['/api/v1/sec/job']?.post?.requestBody?.content?.['application/json']?.schema?.properties?.filingType;
-      expect(jobFilingType?.enum).toEqual(['10-K', '10-Q']);
+      expect(openapiDoc.paths['/api/v1/sec/job']).toBeUndefined();
 
       const analystFilingType = openapiDoc.paths['/api/v1/sec/analyst']?.post?.requestBody?.content?.['application/json']?.schema?.properties?.filingType;
       expect(analystFilingType?.enum).toEqual(['10-K', '10-Q']);

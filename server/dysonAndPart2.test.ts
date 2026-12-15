@@ -92,16 +92,27 @@ describe('Dyson Swarm Live Telemetry & Part 2 x402 Streams Suite', () => {
     }
   });
 
-  it('3. Pre-payment validation returns HTTP 400 (charged: false) on malformed query inputs', async () => {
-    const badTicker = await request(app).get('/api/v1/sec/8k-events?ticker=INVALID_123456!');
+  it('3. Unpaid probe returns 402; paid validation returns HTTP 400 (charged: false) on malformed query inputs', async () => {
+    const fakeSig = Buffer.from(JSON.stringify({ x402Version: 2, payload: { signature: '0xtest' } })).toString('base64');
+
+    const probe8k = await request(app).get('/api/v1/sec/8k-events');
+    expect(probe8k.status).toBe(402);
+
+    const badTicker = await request(app)
+      .get('/api/v1/sec/8k-events?ticker=INVALID_123456!')
+      .set('PAYMENT-SIGNATURE', fakeSig);
     expect(badTicker.status).toBe(400);
     expect(badTicker.body.charged).toBe(false);
 
-    const badLimit = await request(app).get('/api/v1/sec/8k-events?ticker=NVDA&limit=999');
+    const badLimit = await request(app)
+      .get('/api/v1/sec/8k-events?ticker=NVDA&limit=999')
+      .set('PAYMENT-SIGNATURE', fakeSig);
     expect(badLimit.status).toBe(400);
     expect(badLimit.body.charged).toBe(false);
 
-    const badSince = await request(app).get('/api/v1/intelligence/changes?ticker=NVDA&since=not-a-date');
+    const badSince = await request(app)
+      .get('/api/v1/intelligence/changes?ticker=NVDA&since=not-a-date')
+      .set('PAYMENT-SIGNATURE', fakeSig);
     expect(badSince.status).toBe(400);
     expect(badSince.body.charged).toBe(false);
   });

@@ -225,34 +225,59 @@ describe('Insider & Congressional Trade Feeds (/api/v1/data/insider & /api/v1/da
       return new Response('{}', { status: 404 });
     });
 
-    const badInsiderNoTicker = await request(app).get('/api/v1/data/insider');
-    expect(badInsiderNoTicker.status).toBe(400);
-    expect(badInsiderNoTicker.body.charged).toBe(false);
-    expect(badInsiderNoTicker.headers['payment-required']).toBeUndefined();
+    const paidHeader = makePaidHeader('0xnonce_invalid_insider_congress');
 
-    const badInsiderLimit = await request(app).get('/api/v1/data/insider?ticker=NVDA&limit=99');
-    expect(badInsiderLimit.status).toBe(400);
-    expect(badInsiderLimit.body.charged).toBe(false);
+    // Bare unpaid probes receive clean HTTP 402 before strict query validation
+    const probeInsider = await request(app).get('/api/v1/data/insider');
+    expect(probeInsider.status).toBe(402);
+    expect(probeInsider.headers['payment-required']).toBeDefined();
 
-    const badInsiderSince = await request(app).get('/api/v1/data/insider?ticker=NVDA&since=not-a-date');
-    expect(badInsiderSince.status).toBe(400);
-    expect(badInsiderSince.body.charged).toBe(false);
+    const probeCongress = await request(app).get('/api/v1/data/congress');
+    expect(probeCongress.status).toBe(402);
+    expect(probeCongress.headers['payment-required']).toBeDefined();
 
+    // Unknown ticker still returns free 404 even when unpaid
     const unknownTickerRes = await request(app).get('/api/v1/data/insider?ticker=ZZZZZZ999');
     expect(unknownTickerRes.status).toBe(404);
     expect(unknownTickerRes.body.charged).toBe(false);
     expect(unknownTickerRes.headers['payment-required']).toBeUndefined();
 
-    const badCongressMissingBoth = await request(app).get('/api/v1/data/congress');
+    // Paid requests with missing/invalid params fail free with 400 (charged: false) before settlement
+    const badInsiderNoTicker = await request(app)
+      .get('/api/v1/data/insider')
+      .set('PAYMENT-SIGNATURE', paidHeader);
+    expect(badInsiderNoTicker.status).toBe(400);
+    expect(badInsiderNoTicker.body.charged).toBe(false);
+    expect(badInsiderNoTicker.headers['payment-required']).toBeUndefined();
+
+    const badInsiderLimit = await request(app)
+      .get('/api/v1/data/insider?ticker=NVDA&limit=99')
+      .set('PAYMENT-SIGNATURE', paidHeader);
+    expect(badInsiderLimit.status).toBe(400);
+    expect(badInsiderLimit.body.charged).toBe(false);
+
+    const badInsiderSince = await request(app)
+      .get('/api/v1/data/insider?ticker=NVDA&since=not-a-date')
+      .set('PAYMENT-SIGNATURE', paidHeader);
+    expect(badInsiderSince.status).toBe(400);
+    expect(badInsiderSince.body.charged).toBe(false);
+
+    const badCongressMissingBoth = await request(app)
+      .get('/api/v1/data/congress')
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(badCongressMissingBoth.status).toBe(400);
     expect(badCongressMissingBoth.body.charged).toBe(false);
     expect(badCongressMissingBoth.headers['payment-required']).toBeUndefined();
 
-    const badCongressLimit = await request(app).get('/api/v1/data/congress?ticker=NVDA&limit=0');
+    const badCongressLimit = await request(app)
+      .get('/api/v1/data/congress?ticker=NVDA&limit=0')
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(badCongressLimit.status).toBe(400);
     expect(badCongressLimit.body.charged).toBe(false);
 
-    const badCongressSince = await request(app).get('/api/v1/data/congress?person=Pelosi&since=bogus');
+    const badCongressSince = await request(app)
+      .get('/api/v1/data/congress?person=Pelosi&since=bogus')
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(badCongressSince.status).toBe(400);
     expect(badCongressSince.body.charged).toBe(false);
   });

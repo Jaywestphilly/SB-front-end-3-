@@ -65,7 +65,7 @@ describe("SEO routes, server HTML rendering, sitemap.xml, and robots.txt", () =>
       expect(html).toContain(`<meta property="og:title" content="`);
       expect(html).toContain(`<meta property="og:description" content="`);
       expect(html).toContain(`<meta property="og:url" content="${canonicalUrl}" />`);
-      expect(html).toContain("Google Search Console verification:");
+      expect(html).toContain('<meta name="google-site-verification" content="0x-Vy7FhE5CIvY7D5P9flfr6qDZfGdJVb4L1LRSYM6g" />');
       expect(html).toContain("<h1");
       expect(html).not.toContain('name="robots" content="noindex');
     }
@@ -84,7 +84,7 @@ describe("SEO routes, server HTML rendering, sitemap.xml, and robots.txt", () =>
     expect(html).toContain("Dyson Swarm orbital telemetry");
     expect(html).toMatch(/<h1[^>]*>Dyson Swarm &amp; Orbital Telemetry<\/h1>/);
     expect(html).toContain("/api/v1/space/telemetry ($0.05 USDC x402)");
-    expect(html).toContain("Google Search Console verification:");
+    expect(html).toContain('<meta name="google-site-verification" content="0x-Vy7FhE5CIvY7D5P9flfr6qDZfGdJVb4L1LRSYM6g" />');
   });
 
   it("canonicalizes query-parameter variants and alias routes cleanly with noindex", () => {
@@ -125,6 +125,7 @@ describe("SEO routes, server HTML rendering, sitemap.xml, and robots.txt", () =>
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/labs/arena</loc>`);
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/terms</loc>`);
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/privacy</loc>`);
+    expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/merch</loc>`);
 
     // Must exclude APIs, local/checkout/admin pages, aliases, and query variants
     expect(generated).not.toContain("/api/");

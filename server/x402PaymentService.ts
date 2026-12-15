@@ -1387,13 +1387,27 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
       return forwardNext();
     }
 
-    // Pre-flight input validation before payment-header handling, verification, settlement, or 402 challenge
+    const paymentSource = ((req.headers['x-payment-source'] || req.headers['x-source'] || 'rest') as string) === 'mcp' ? 'mcp' : 'rest';
+
+    const paymentHeader =
+      req.header('payment-signature') ||
+      req.header('PAYMENT-SIGNATURE') ||
+      req.header('x-payment') ||
+      req.header('X-PAYMENT') ||
+      req.header('x-402-payment-proof') ||
+      req.header('X-402-Payment-Proof');
+
+    // On unpaid probes, enforce method (405), unknown-ticker free 404, and explicit invalid
+    // SEC Analyst filingType free 400 (charged: false), then issue HTTP 402 before strict
+    // request-body validation. On paid requests (paymentHeader present), run full strict
+    // validation before verify/settle so malformed paid requests fail free (charged: false).
     const validationResult = await validatePricedRequestInput(
       endpointConfig.id,
       req.originalUrl || fullPath,
       req.method,
       req.query,
-      req.body
+      req.body,
+      { pre402Probe: !paymentHeader }
     );
     if (!validationResult.valid) {
       const failure = validationResult as any;
@@ -1415,16 +1429,6 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
         charged: false
       });
     }
-
-    const paymentSource = ((req.headers['x-payment-source'] || req.headers['x-source'] || 'rest') as string) === 'mcp' ? 'mcp' : 'rest';
-
-    const paymentHeader =
-      req.header('payment-signature') ||
-      req.header('PAYMENT-SIGNATURE') ||
-      req.header('x-payment') ||
-      req.header('X-PAYMENT') ||
-      req.header('x-402-payment-proof') ||
-      req.header('X-402-Payment-Proof');
 
     const rawAuth = req.headers.authorization || (req.headers['x-agent-key'] as string);
     const token = rawAuth ? (rawAuth.startsWith('Bearer ') ? rawAuth.substring(7).trim() : rawAuth.trim()) : '';

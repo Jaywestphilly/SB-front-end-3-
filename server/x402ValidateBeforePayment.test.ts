@@ -61,16 +61,13 @@ describe('x402 Input Validation Before Payment Suite', () => {
     vi.restoreAllMocks();
   });
 
-  it('1. Malformed request returns 400 or 405 with charged: false and no PAYMENT-REQUIRED header', async () => {
-    // Malformed SEC job request: missing ticker and filingType
+  it('1. Unpaid empty-body probe receives clean HTTP 402 payment challenge before strict body validation', async () => {
     const res = await request(app)
-      .post('/api/v1/sec/job')
+      .post('/api/v1/sec/analyst')
       .send({});
 
-    expect(res.status).toBe(400);
-    expect(res.body.charged).toBe(false);
-    expect(res.body.field).toBe('ticker');
-    expect(res.headers['payment-required']).toBeUndefined();
+    expect(res.status).toBe(402);
+    expect(res.headers['payment-required']).toBeDefined();
   });
 
   it('2. Malformed request with PAYMENT-SIGNATURE header attached still returns 400/405 without payment challenge', async () => {
@@ -107,9 +104,18 @@ describe('x402 Input Validation Before Payment Suite', () => {
     expect(res.headers['payment-required']).toBeUndefined();
   });
 
-  it('5. POST /api/v1/sec/job with {} returns 400 field: ticker', async () => {
+  it('5. POST /api/v1/sec/job with {} returns 402 unpaid, and 400 field: ticker with charged: false when PAYMENT-SIGNATURE is attached', async () => {
+    const probe = await request(app)
+      .post('/api/v1/sec/job')
+      .send({});
+
+    expect(probe.status).toBe(402);
+    expect(probe.headers['payment-required']).toBeDefined();
+
+    const fakeSig = Buffer.from(JSON.stringify({ x402Version: 2, payload: { signature: '0xtest' } })).toString('base64');
     const res = await request(app)
       .post('/api/v1/sec/job')
+      .set('PAYMENT-SIGNATURE', fakeSig)
       .send({});
 
     expect(res.status).toBe(400);

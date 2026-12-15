@@ -67,6 +67,7 @@ export const ROUTE_MAP: Record<string, ViewTab> = {
   "/heatmap": "heatmap",
   "/pricing": "pricing",
   "/store": "pricing",
+  "/merch": "pricing",
   "/education/playbooks": "playbooks",
   "/education/docs": "docs",
   "/education": "mit_courses",

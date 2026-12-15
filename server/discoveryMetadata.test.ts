@@ -46,19 +46,8 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
         expect(op['x-example-request']).toBe('https://stockbloc.ai.studio/api/v1/market/quote?symbol=AAPL');
       });
 
-      it(`${name} - POST /api/v1/sec/job and POST /api/v1/sec/analyst have requestBody example and x-example-request`, () => {
-        const secJob = doc.paths['/api/v1/sec/job']?.post;
-        expect(secJob).toBeDefined();
-
-        const secJobReqBody = secJob.requestBody?.content?.['application/json'];
-        expect(secJobReqBody).toBeDefined();
-        expect(secJobReqBody.example).toEqual({ ticker: 'AAPL', filingType: '10-K' });
-
-        expect(secJob['x-example-request']).toEqual({
-          method: 'POST',
-          url: 'https://stockbloc.ai.studio/api/v1/sec/job',
-          body: { ticker: 'AAPL', filingType: '10-K' }
-        });
+      it(`${name} - POST /api/v1/sec/analyst has requestBody example and x-example-request (and duplicate /api/v1/sec/job is omitted)`, () => {
+        expect(doc.paths['/api/v1/sec/job']).toBeUndefined();
 
         const secAnalyst = doc.paths['/api/v1/sec/analyst']?.post;
         expect(secAnalyst).toBeDefined();
@@ -80,7 +69,7 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
   // REQUIREMENT 2: GET /.well-known/x402 Discovery Endpoint
   // =========================================================================
   describe('2. GET /.well-known/x402 Discovery Metadata', () => {
-    it('returns exampleRequest per resource matching the required formats', async () => {
+    it('returns canonical featured endpoints with url, accepts array, and exampleRequest', async () => {
       const res = await request(app).get('/.well-known/x402');
       expect(res.status).toBe(200);
       expect(res.body.x402Version).toBe(2);
@@ -88,8 +77,10 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
 
       const endpoints = res.body.endpoints;
 
-      const market = endpoints.find((e: any) => e.id === 'market_data');
+      const market = endpoints.find((e: any) => e.id === 'market_quote');
       expect(market).toBeDefined();
+      expect(market.url).toBe('https://stockbloc.ai.studio/api/v1/market/quote');
+      expect(Array.isArray(market.accepts) && market.accepts.length > 0).toBe(true);
       expect(market.exampleRequest).toEqual({
         method: 'GET',
         url: 'https://stockbloc.ai.studio/api/v1/market/quote?ticker=AAPL'
@@ -97,16 +88,20 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
 
       const earnings = endpoints.find((e: any) => e.id === 'earnings_pack');
       expect(earnings).toBeDefined();
+      expect(earnings.url).toBe('https://stockbloc.ai.studio/api/v1/intelligence/earnings-pack');
+      expect(Array.isArray(earnings.accepts) && earnings.accepts.length > 0).toBe(true);
       expect(earnings.exampleRequest).toEqual({
         method: 'GET',
         url: 'https://stockbloc.ai.studio/api/v1/intelligence/earnings-pack?ticker=AAPL'
       });
 
-      const secJob = endpoints.find((e: any) => e.id === 'sec_job');
-      expect(secJob).toBeDefined();
-      expect(secJob.exampleRequest).toEqual({
+      const secAnalyst = endpoints.find((e: any) => e.id === 'sec_analyst');
+      expect(secAnalyst).toBeDefined();
+      expect(secAnalyst.url).toBe('https://stockbloc.ai.studio/api/v1/sec/analyst');
+      expect(Array.isArray(secAnalyst.accepts) && secAnalyst.accepts.length > 0).toBe(true);
+      expect(secAnalyst.exampleRequest).toEqual({
         method: 'POST',
-        url: 'https://stockbloc.ai.studio/api/v1/sec/job',
+        url: 'https://stockbloc.ai.studio/api/v1/sec/analyst',
         body: {
           ticker: 'AAPL',
           filingType: '10-K'
@@ -116,11 +111,17 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
   });
 
   // =========================================================================
-  // REQUIREMENT 3: Self-Correcting 400 INVALID_INPUT Bodies with Examples
+  // REQUIREMENT 3: Unpaid probes return clean 402; paid malformed requests return 400 INVALID_INPUT with example and charged: false
   // =========================================================================
-  describe('3. 400 INVALID_INPUT Body contains example field and quotes no payment', () => {
-    it('GET /api/v1/market/quote (bare GET) returns 400 INVALID_INPUT with example and charged: false', async () => {
-      const res = await request(app).get('/api/v1/market/quote');
+  describe('3. Unpaid probes return 402; malformed paid requests return 400 INVALID_INPUT with example and charged: false', () => {
+    const fakeSig = Buffer.from(JSON.stringify({ x402Version: 2, payload: { signature: '0xtest' } })).toString('base64');
+
+    it('GET /api/v1/market/quote returns 402 unpaid, and 400 INVALID_INPUT with example and charged: false when PAYMENT-SIGNATURE is attached', async () => {
+      const probe = await request(app).get('/api/v1/market/quote');
+      expect(probe.status).toBe(402);
+      expect(probe.headers['payment-required']).toBeDefined();
+
+      const res = await request(app).get('/api/v1/market/quote').set('PAYMENT-SIGNATURE', fakeSig);
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('INVALID_INPUT');
       expect(res.body.charged).toBe(false);
@@ -131,8 +132,12 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
       });
     });
 
-    it('GET /api/v1/intelligence/earnings-pack (bare GET) returns 400 INVALID_INPUT with example and charged: false', async () => {
-      const res = await request(app).get('/api/v1/intelligence/earnings-pack');
+    it('GET /api/v1/intelligence/earnings-pack returns 402 unpaid, and 400 INVALID_INPUT with example and charged: false when PAYMENT-SIGNATURE is attached', async () => {
+      const probe = await request(app).get('/api/v1/intelligence/earnings-pack');
+      expect(probe.status).toBe(402);
+      expect(probe.headers['payment-required']).toBeDefined();
+
+      const res = await request(app).get('/api/v1/intelligence/earnings-pack').set('PAYMENT-SIGNATURE', fakeSig);
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('INVALID_INPUT');
       expect(res.body.charged).toBe(false);
@@ -143,8 +148,12 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
       });
     });
 
-    it('POST /api/v1/sec/job (missing fields) returns 400 INVALID_INPUT with example and charged: false', async () => {
-      const res = await request(app).post('/api/v1/sec/job').send({});
+    it('POST /api/v1/sec/job returns 402 on unpaid empty probe, and 400 INVALID_INPUT with example and charged: false when PAYMENT-SIGNATURE is attached', async () => {
+      const probe = await request(app).post('/api/v1/sec/job').send({});
+      expect(probe.status).toBe(402);
+      expect(probe.headers['payment-required']).toBeDefined();
+
+      const res = await request(app).post('/api/v1/sec/job').set('PAYMENT-SIGNATURE', fakeSig).send({});
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('INVALID_INPUT');
       expect(res.body.charged).toBe(false);
@@ -159,8 +168,12 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
       });
     });
 
-    it('POST /api/v1/sec/analyst (missing fields) returns 400 INVALID_INPUT with example and charged: false', async () => {
-      const res = await request(app).post('/api/v1/sec/analyst').send({});
+    it('POST /api/v1/sec/analyst returns 402 on unpaid empty probe, and 400 INVALID_INPUT with example and charged: false when PAYMENT-SIGNATURE is attached', async () => {
+      const probe = await request(app).post('/api/v1/sec/analyst').send({});
+      expect(probe.status).toBe(402);
+      expect(probe.headers['payment-required']).toBeDefined();
+
+      const res = await request(app).post('/api/v1/sec/analyst').set('PAYMENT-SIGNATURE', fakeSig).send({});
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('INVALID_INPUT');
       expect(res.body.charged).toBe(false);

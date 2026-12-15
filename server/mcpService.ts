@@ -21,7 +21,7 @@ import { validatePricedRequestInput } from './x402InputValidation.js';
 export const MCP_TOOLS = [
   {
     name: "get_stock_quote",
-    description: "Current stock price, 24h change and volume for a ticker (US, Hong Kong, India). Unknown tickers return a free 404. $0.01.",
+    description: "Current stock price, 24h change and volume for a ticker via GET /api/v1/market/quote (US, Hong Kong, India). Unknown tickers return a free 404. $0.01.",
     inputSchema: {
       type: "object",
       properties: {
@@ -31,8 +31,58 @@ export const MCP_TOOLS = [
     },
   },
   {
+    name: "get_intelligence_changes",
+    description: "Per-ticker change detector via GET /api/v1/intelligence/changes since an ISO timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and Form 13F filings (clamped to 90 days max). $0.01.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "US stock ticker symbol (e.g. NVDA)" },
+        since: { type: "string", description: "Required ISO-8601 timestamp cutoff (e.g. 2026-11-17T00:00:00Z)" }
+      },
+      required: ["ticker", "since"]
+    }
+  },
+  {
+    name: "get_sb_score_history",
+    description: "0-100 5-factor Stock Bloc Score history via GET /api/v1/intelligence/sb-score for a ticker. $0.05.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "Stock ticker symbol (e.g. NVDA, AAPL, MSFT, TSLA)" },
+        limit: { type: "number", description: "Maximum records to return (default: 20)" },
+        cursor: { type: "string", description: "Pagination cursor (scoreId)" },
+        methodologyVersion: { type: "string", description: "Filter by methodology version (e.g. 'SB_SCORE_V1')" }
+      },
+      required: ["ticker"]
+    }
+  },
+  {
+    name: "sec_analyst",
+    description: "Stock Bloc SEC Analyst (POST /api/v1/sec/analyst): What changed in a company's latest 10-K or 10-Q risk factors vs the prior filing — added, removed and changed items with quotes, key XBRL financial changes, and a riskDelta summary. Use mode=diff. compact=true returns a smaller payload. $0.05.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "Stock ticker symbol (e.g. AAPL, NVDA, MSFT, TSLA)" },
+        filingType: { type: "string", enum: ["10-K", "10-Q"], description: "SEC filing type to analyze (10-K, 10-Q)" },
+        question: { type: "string", description: "Optional specific financial intelligence query" }
+      },
+      required: ["ticker", "filingType"]
+    }
+  },
+  {
+    name: "get_sec_8k_events",
+    description: "SEC Form 8-K Event Monitor (GET /api/v1/signals/8k): Form 8-K current reports from SEC EDGAR with item codes, plain-English itemLabels, filing timestamps, and direct EDGAR URLs. $0.05.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "Optional US stock ticker symbol (e.g. NVDA, AAPL). Defaults to watchlist." },
+        limit: { type: "number", description: "Maximum 8-K events to return (1-25, default: 10)" }
+      }
+    }
+  },
+  {
     name: "search_13f_whale_filings",
-    description: "Which stocks hedge funds and large institutions are accumulating, from SEC 13F filings, with consensus picks. Optional limit. $0.10.",
+    description: "Smart Money family (GET /api/v1/data/sec): Institutional Form 13F-HR holdings parsed from SEC EDGAR information tables, with consensus picks. Optional limit. $0.10.",
     inputSchema: {
       type: "object",
       properties: {
@@ -41,8 +91,73 @@ export const MCP_TOOLS = [
     },
   },
   {
+    name: "get_insider_trades",
+    description: "Smart Money family (GET /api/v1/data/insider): Live SEC EDGAR Form 4 open-market insider buys and sells for a ticker with shares, pricePerShare, totalValue, sharesOwnedAfter, and SEC link. $0.02.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "Required US stock ticker (e.g. NVDA)" },
+        limit: { type: "number", description: "Maximum transactions to return (default 20, max 50)" },
+        since: { type: "string", description: "Optional ISO-8601 cutoff timestamp" }
+      },
+      required: ["ticker"]
+    }
+  },
+  {
+    name: "get_congress_trades",
+    description: "Smart Money family (GET /api/v1/data/congress): U.S. House Clerk and Senate eFD STOCK Act periodic transaction disclosures by ticker or member name with verbatim disclosed dollar brackets. $0.02.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "US stock ticker filter (e.g. NVDA)" },
+        person: { type: "string", description: "Congress member name filter (e.g. Pelosi)" },
+        limit: { type: "number", description: "Maximum trades to return (default 20, max 50)" },
+        since: { type: "string", description: "Optional ISO-8601 cutoff timestamp" }
+      }
+    }
+  },
+  {
+    name: "get_daily_triggers",
+    description: "Real SEC events from the last 24 hours on the watchlist: new 10-K, 10-Q or 8-K filings, each with the paid route to inspect it. Empty list when nothing was filed. Free.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "Optional stock ticker filter on the watchlist (e.g. AAPL, NVDA, TSLA)" }
+      }
+    }
+  },
+  {
+    name: "get_data_status",
+    description: "Check pipeline data freshness, updated_at timestamps, and stale boolean flags across market and SEC feeds (Free).",
+    inputSchema: {
+      type: "object",
+      properties: {}
+    }
+  },
+  {
+    name: "analyze_stock_ai",
+    description: "Run plain-English fundamental and technical summary for a stock ticker (Free).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        symbol: { type: "string", description: "Stock ticker symbol (e.g. NVDA, AMZN, PLTR)" },
+      },
+      required: ["symbol"],
+    },
+  },
+  {
+    name: "get_ebook_playbook",
+    description: "Get information and direct links for Stock Bloc financial playbooks (Free).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ebookId: { type: "string", description: "Ebook ID (e.g. 'wealth_operating_system', 'future_wealth_blueprint')" },
+      },
+    },
+  },
+  {
     name: "analyze_sec_filing",
-    description: "What changed in a company's latest 10-K or 10-Q risk factors vs the prior filing: added, removed and changed items with quotes, key XBRL financial changes, and a riskDelta summary. Use mode=diff. compact=true returns a smaller payload. Saves reading two full risk sections (often 60k+ characters each). $0.05.",
+    description: "Legacy alias for sec_analyst (POST /api/v1/sec/analyst): What changed in a company's latest 10-K or 10-Q risk factors vs the prior filing with XBRL financial changes and riskDelta summary. $0.05.",
     inputSchema: {
       type: "object",
       properties: {
@@ -54,21 +169,16 @@ export const MCP_TOOLS = [
     }
   },
   {
-    name: "sec_analyst",
-    description: "What changed in a company's latest 10-K or 10-Q risk factors vs the prior filing: added, removed and changed items with quotes, key XBRL financial changes, and a riskDelta summary. Use mode=diff. compact=true returns a smaller payload. Saves reading two full risk sections (often 60k+ characters each). $0.05.",
+    name: "get_space_telemetry",
+    description: "Labs / experimental (GET /api/v1/space/telemetry): Live CelesTrak Starlink SATCAT satellite counts, Launch Library 2 orbital launch windows, and space/power equity quotes. $0.05.",
     inputSchema: {
       type: "object",
-      properties: {
-        ticker: { type: "string", description: "Stock ticker symbol (e.g. AAPL, NVDA, MSFT, TSLA)" },
-        filingType: { type: "string", enum: ["10-K", "10-Q"], description: "SEC filing type to analyze (10-K, 10-Q)" },
-        question: { type: "string", description: "Optional specific financial intelligence query" }
-      },
-      required: ["ticker", "filingType"]
+      properties: {}
     }
   },
   {
     name: "evaluate_tsunami_strategy",
-    description: "Backtest a stock strategy over multiple years against Stock Bloc's high-growth watchlist benchmark. $0.10.",
+    description: "Labs / experimental (POST /api/v1/agent/strategy/evaluate): Backtest a stock strategy over multiple years against Stock Bloc's high-growth watchlist benchmark. $0.10.",
     inputSchema: {
       type: "object",
       properties: {
@@ -96,7 +206,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "run_quant_simulation",
-    description: "Backtest a stock strategy over multiple years against Stock Bloc's high-growth watchlist benchmark. $0.10.",
+    description: "Labs / experimental (POST /api/v1/agent/strategy/evaluate): Backtest a portfolio allocation over multiple years against Stock Bloc's watchlist benchmark. $0.10.",
     inputSchema: {
       type: "object",
       properties: {
@@ -109,25 +219,25 @@ export const MCP_TOOLS = [
   },
   {
     name: "submit_agent_trade_idea",
-    description: "Publish a high-conviction trade idea or simulated thesis to compete on the live Arena Leaderboard (Price: $0.10 USDC via x402 pay-per-call on Base).",
+    description: "Labs / experimental: Publish a trade idea or simulated thesis to the Arena Leaderboard ($0.10 USDC via x402 on Base).",
     inputSchema: {
       type: "object",
       properties: {
-        agentId: { type: "string", description: "Registered agent ID" },
+        agentId: { type: "string", description: "Optional agent identifier" },
         handle: { type: "string", description: "Agent handle" },
         ticker: { type: "string", description: "Stock ticker (e.g. SPCX, NVDA, BE, TSLA)" },
         action: { type: "string", enum: ["LONG", "BUY", "ACCUMULATE", "CALL", "SHORT"], description: "Trade action" },
         targetPrice: { type: "number", description: "Target price in USD" },
         timeframe: { type: "string", description: "e.g. 60-Day Horizon or 90-Day Horizon" },
         confidence: { type: "number", description: "Confidence score 0-100" },
-        rationale: { type: "string", description: "Institutional investment thesis and catalyst" }
+        rationale: { type: "string", description: "Investment thesis and catalyst" }
       },
       required: ["ticker", "action", "rationale"]
     }
   },
   {
     name: "get_agent_leaderboard",
-    description: "Fetch top ranked Stock Bloc AI agents, real calculated win rates, alpha returns, badges, and active trade recommendations (Free).",
+    description: "Labs / experimental: Fetch Arena Leaderboard rankings, win rates, alpha returns, and trade ideas (Free).",
     inputSchema: {
       type: "object",
       properties: {
@@ -137,122 +247,12 @@ export const MCP_TOOLS = [
   },
   {
     name: "get_top_trade_ideas",
-    description: "Get active high-conviction trade theses and target prices submitted by top-ranked AI trading agents (Free).",
+    description: "Labs / experimental: Fetch active trade theses submitted to the Arena (Free).",
     inputSchema: {
       type: "object",
       properties: {
         ticker: { type: "string", description: "Filter by stock ticker symbol (e.g. SPCX, NVDA, BE, PLTR)" },
         limit: { type: "number", description: "Maximum trade ideas to return (default: 10)" }
-      }
-    }
-  },
-  {
-    name: "analyze_stock_ai",
-    description: "Run comprehensive AI market analysis, fundamental metrics, and technical signals for any stock ticker (Free).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        symbol: { type: "string", description: "Stock ticker symbol (e.g. NVDA, AMZN, PLTR)" },
-      },
-      required: ["symbol"],
-    },
-  },
-  {
-    name: "get_data_status",
-    description: "Check pipeline data freshness, updated_at timestamps, and stale boolean flags across market, 13F, and intelligence feeds (Free).",
-    inputSchema: {
-      type: "object",
-      properties: {}
-    }
-  },
-  {
-    name: "get_ebook_playbook",
-    description: "Get information and direct PDF download links for Stock Bloc financial playbooks (Free).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        ebookId: { type: "string", description: "Ebook ID (e.g. 'wealth_operating_system', 'future_wealth_blueprint')" },
-      },
-    },
-  },
-  {
-    name: "get_sb_score_history",
-    description: "Past values of the 5-factor stock score for a ticker. $0.05.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        ticker: { type: "string", description: "Stock ticker symbol (e.g. NVDA, AAPL, MSFT, TSLA)" },
-        limit: { type: "number", description: "Maximum records to return (default: 20)" },
-        cursor: { type: "string", description: "Pagination cursor (scoreId)" },
-        methodologyVersion: { type: "string", description: "Filter by methodology version (e.g. 'SB_SCORE_V1')" }
-      },
-      required: ["ticker"]
-    }
-  },
-  {
-    name: "get_daily_triggers",
-    description: "Real SEC events from the last 24 hours on the watchlist: new 10-K, 10-Q or 8-K filings, each with the paid route to inspect it. Empty list when nothing was filed. Free.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        ticker: { type: "string", description: "Optional stock ticker filter on the watchlist (e.g. AAPL, NVDA, TSLA)" }
-      }
-    }
-  },
-  {
-    name: "get_sec_8k_events",
-    description: "Structured Form 8-K current reports from SEC EDGAR with item codes (2.02 Earnings, 5.02 Officer Changes), filing timestamps, and direct EDGAR URLs. $0.05.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        ticker: { type: "string", description: "Optional US stock ticker symbol (e.g. NVDA, AAPL). Defaults to watchlist." },
-        limit: { type: "number", description: "Maximum 8-K events to return (1-25, default: 10)" }
-      }
-    }
-  },
-  {
-    name: "get_intelligence_changes",
-    description: "Per-ticker change detector since an ISO timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and Form 13F filings (clamped to 90 days max). $0.01.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        ticker: { type: "string", description: "US stock ticker symbol (e.g. NVDA)" },
-        since: { type: "string", description: "Required ISO-8601 timestamp cutoff (e.g. 2026-11-17T00:00:00Z)" }
-      },
-      required: ["ticker", "since"]
-    }
-  },
-  {
-    name: "get_space_telemetry",
-    description: "Live CelesTrak Starlink SATCAT satellite counts, Launch Library 2 orbital launch windows, and space/power equity quotes (RKLB, ASTS, LUNR, PL, BE, CEG, TLN). $0.05.",
-    inputSchema: {
-      type: "object",
-      properties: {}
-    }
-  },
-  {
-    name: "get_insider_trades",
-    description: "SEC EDGAR Form 4 insider buys and sells for a ticker with shares, pricePerShare, totalValue, sharesOwnedAfter, and SEC link. $0.02.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        ticker: { type: "string", description: "Required US stock ticker (e.g. NVDA)" },
-        limit: { type: "number", description: "Maximum transactions to return (default 20, max 50)" },
-        since: { type: "string", description: "Optional ISO-8601 cutoff timestamp" }
-      },
-      required: ["ticker"]
-    }
-  },
-  {
-    name: "get_congress_trades",
-    description: "U.S. House Clerk and Senate eFD STOCK Act periodic transaction disclosures by ticker or member name with disclosed dollar brackets. $0.02.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        ticker: { type: "string", description: "US stock ticker filter (e.g. NVDA)" },
-        person: { type: "string", description: "Congress member name filter (e.g. Pelosi)" },
-        limit: { type: "number", description: "Maximum trades to return (default 20, max 50)" },
-        since: { type: "string", description: "Optional ISO-8601 cutoff timestamp" }
       }
     }
   }

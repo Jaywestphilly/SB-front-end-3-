@@ -159,18 +159,30 @@ describe('Per-Ticker Change-Detection Endpoint (GET /api/v1/intelligence/changes
       return originalFetch(input, init);
     });
 
-    const missingTicker = await request(app).get('/api/v1/intelligence/changes?since=2026-11-17T00:00:00Z');
+    const probe = await request(app).get('/api/v1/intelligence/changes');
+    expect(probe.status).toBe(402);
+    expect(probe.headers['payment-required']).toBeDefined();
+
+    const paidHeader = makePaidHeader('0xnonce_changes_bad');
+
+    const missingTicker = await request(app)
+      .get('/api/v1/intelligence/changes?since=2026-11-17T00:00:00Z')
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(missingTicker.status).toBe(400);
     expect(missingTicker.headers['payment-required']).toBeUndefined();
     expect(missingTicker.body.charged).toBe(false);
 
-    const missingSince = await request(app).get('/api/v1/intelligence/changes?ticker=NVDA');
+    const missingSince = await request(app)
+      .get('/api/v1/intelligence/changes?ticker=NVDA')
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(missingSince.status).toBe(400);
     expect(missingSince.headers['payment-required']).toBeUndefined();
     expect(missingSince.body.charged).toBe(false);
     expect(missingSince.body.message).toMatch(/since/i);
 
-    const badSince = await request(app).get('/api/v1/intelligence/changes?ticker=NVDA&since=not-a-timestamp');
+    const badSince = await request(app)
+      .get('/api/v1/intelligence/changes?ticker=NVDA&since=not-a-timestamp')
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(badSince.status).toBe(400);
     expect(badSince.headers['payment-required']).toBeUndefined();
     expect(badSince.body.charged).toBe(false);

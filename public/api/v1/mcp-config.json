@@ -6,22 +6,28 @@
       "env": {
         "STOCK_BLOC_URL": "https://stockbloc.ai.studio"
       },
-      "description": "Stock Bloc AI Financial Research & SEC Analyst MCP Server (Form 10-K, 10-Q, 8-K filing analysis, 13F whale flow, and x402 USDC payments)",
-      "version": "2.2.0",
+      "description": "Stock Bloc Canonical Financial Intelligence & SEC Analyst MCP Server (pure x402 pay-per-call USDC on Base, no registration or API keys)",
+      "version": "2.3.0",
       "tools": [
         "get_stock_quote",
-        "search_13f_whale_filings",
-        "analyze_sec_filing",
+        "get_intelligence_changes",
+        "get_sb_score",
         "sec_analyst",
+        "get_earnings_pack",
+        "get_signals_8k",
+        "search_13f_whale_filings",
+        "get_insider_trades",
+        "get_congress_trades",
+        "get_daily_triggers",
+        "get_data_status"
+      ],
+      "labsExperimentalTools": [
+        "get_space_telemetry",
         "evaluate_tsunami_strategy",
         "run_quant_simulation",
         "submit_agent_trade_idea",
         "get_agent_leaderboard",
-        "get_top_trade_ideas",
-        "analyze_stock_ai",
-        "get_data_status",
-        "get_ebook_playbook",
-        "get_sb_score_history"
+        "get_top_trade_ideas"
       ]
     }
   },

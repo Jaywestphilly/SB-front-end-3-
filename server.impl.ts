@@ -170,7 +170,7 @@ const sec13fSamplePath = path.join(process.cwd(), 'server', 'samples', 'sec-13f-
 const secJobDiffSample = JSON.parse(fs.readFileSync(secJobDiffSamplePath, 'utf8'));
 const sec13fSample = JSON.parse(fs.readFileSync(sec13fSamplePath, 'utf8'));
 
-app.get(['/api/v1/sec/job/sample', '/api/sec/job/sample'], (_req, res) => {
+app.get(['/api/v1/sec/analyst/sample', '/api/v1/sec/job/sample', '/api/sec/job/sample'], (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.setHeader('X-Stock-Bloc-Sample', 'true');
   return res.status(200).json(secJobDiffSample);
@@ -518,67 +518,323 @@ app.get(['/.well-known/receipts-pubkey.json', '/.well-known/receipt-key.json'], 
 app.get('/.well-known/x402', (_req, res) => {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store');
+  const ORIGIN = 'https://stockbloc.ai.studio';
+  const ASSET = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+  const NETWORK = 'eip155:8453';
   const recipient = getX402RecipientAddress();
-  const endpoints = Object.values(PRICED_ENDPOINTS).map((ep) => ({
-    id: ep.id,
-    name: ep.name,
-    paths: X402_ROUTE_PATHS[ep.id] || [],
-    priceUsd: ep.priceUsd,
-    priceDisplay: ep.priceDisplay,
-    atomicAmount: ep.atomicAmount,
-    description: ep.description,
-    ...(ep.exampleRequest ? { exampleRequest: ep.exampleRequest } : {})
-  }));
 
-  const marketplaceEndpoints = [
-    {
-      id: 'marketplace_buy',
-      name: 'Stock Bloc Finance Agent Marketplace Buy',
+  const buildPricedEntry = (cfg: {
+    id: string;
+    epKey: keyof typeof PRICED_ENDPOINTS;
+    name: string;
+    method: 'GET' | 'POST';
+    path: string;
+    category: 'featured' | 'smart_money' | 'labs_experimental';
+    productFamily?: string;
+    section?: string;
+    featured?: boolean;
+    description: string;
+    exampleRequest: any;
+  }) => {
+    const ep = PRICED_ENDPOINTS[cfg.epKey];
+    const url = `${ORIGIN}${cfg.path}`;
+    return {
+      id: cfg.id,
+      name: cfg.name,
+      method: cfg.method,
+      path: cfg.path,
+      paths: [cfg.path],
+      url,
+      category: cfg.category,
+      ...(cfg.productFamily ? { productFamily: cfg.productFamily } : {}),
+      ...(cfg.section ? { section: cfg.section } : {}),
+      ...(cfg.featured !== undefined ? { featured: cfg.featured } : {}),
+      priceUsd: ep.priceUsd,
+      priceDisplay: ep.priceDisplay,
+      atomicAmount: ep.atomicAmount,
+      description: cfg.description,
+      exampleRequest: cfg.exampleRequest,
+      accepts: [
+        {
+          scheme: 'exact',
+          network: NETWORK,
+          amount: ep.atomicAmount,
+          asset: ASSET,
+          payTo: recipient,
+          maxTimeoutSeconds: 300,
+          extra: {
+            name: 'USD Coin',
+            version: '2',
+            symbol: 'USDC',
+            decimals: 6,
+            priceUsd: ep.priceDisplay
+          }
+        }
+      ]
+    };
+  };
+
+  const featuredEndpoints = [
+    buildPricedEntry({
+      id: 'market_quote',
+      epKey: 'market_data',
+      name: 'Market Quote',
+      method: 'GET',
+      path: '/api/v1/market/quote',
+      category: 'featured',
+      description: 'Current stock price, 24h change and volume for a ticker (US, Hong Kong, India). Unknown tickers return a free 404. Free sample: https://stockbloc.ai.studio/api/v1/market/quote/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/market/quote?ticker=AAPL`
+      }
+    }),
+    buildPricedEntry({
+      id: 'intelligence_changes',
+      epKey: 'intelligence_changes',
+      name: 'Per-Ticker Change Detector',
+      method: 'GET',
+      path: '/api/v1/intelligence/changes',
+      category: 'featured',
+      description: 'Per-ticker change detector since a timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and tracked Form 13F filings (clamped to 90 days max). Unknown tickers return a free 404. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/changes/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/intelligence/changes?ticker=NVDA&since=2026-11-17T00:00:00Z`
+      }
+    }),
+    buildPricedEntry({
+      id: 'sb_score',
+      epKey: 'sb_score',
+      name: 'Stock Bloc SB Score',
+      method: 'GET',
+      path: '/api/v1/intelligence/sb-score',
+      category: 'featured',
+      description: '0-100 quantitative Stock Bloc Score with 5-factor breakdown: Momentum (25), Trend (25), RSI (20), Volume (15), Volatility (15). Free sample: https://stockbloc.ai.studio/api/v1/intelligence/sb-score/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/intelligence/sb-score?ticker=NVDA`
+      }
+    }),
+    buildPricedEntry({
+      id: 'sec_analyst',
+      epKey: 'sec_job',
+      name: 'Stock Bloc SEC Analyst',
       method: 'POST',
-      paths: ['/api/v1/marketplace/buy'],
-      variablePricing: true,
-      priceRangeUsd: { min: 0.001, max: 1.0 },
-      priceDisplay: 'Variable per listing ($0.001-$1.00 USDC)',
-      payTo: getMarketplaceWalletAddress(),
-      takeRatePercent: 10,
-      sellerSharePercent: 90,
-      description: 'Buy a verified third-party finance agent endpoint through Stock Bloc x402 rails. Variable per-listing USDC price on Base; 10% platform take rate on verified deliveries; 100% automatic buyer refund on failed delivery; signed Ed25519 receipt included.',
+      path: '/api/v1/sec/analyst',
+      category: 'featured',
+      description: "What changed in a company's latest 10-K or 10-Q risk factors vs the prior filing: added, removed and changed items with quotes, key XBRL financial changes, and a riskDelta summary. Use mode=diff. compact=true returns a smaller payload. Invalid filingType returns a free 400 with charged: false. Free sample: https://stockbloc.ai.studio/api/v1/sec/analyst/sample",
       exampleRequest: {
         method: 'POST',
-        path: '/api/v1/marketplace/buy',
-        body: { listingId: 'lst_example', params: { ticker: 'NVDA' } }
+        url: `${ORIGIN}/api/v1/sec/analyst`,
+        body: { ticker: 'AAPL', filingType: '10-K' }
       }
-    }
+    }),
+    buildPricedEntry({
+      id: 'earnings_pack',
+      epKey: 'earnings_pack',
+      name: 'Earnings Prep Pack',
+      method: 'GET',
+      path: '/api/v1/intelligence/earnings-pack',
+      category: 'featured',
+      description: 'One-call Earnings Prep Pack combining SEC 13F institutional holdings, latest 10-K/10-Q filing audit, and structured investment thesis memo. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/earnings-pack/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/intelligence/earnings-pack?ticker=AAPL`
+      }
+    }),
+    buildPricedEntry({
+      id: 'signals_8k',
+      epKey: 'signals_8k',
+      name: 'SEC Form 8-K Event Monitor',
+      method: 'GET',
+      path: '/api/v1/signals/8k',
+      category: 'featured',
+      description: 'Per-ticker or multi-ticker Form 8-K monitor from SEC EDGAR with item codes, plain-English itemLabels, SEC filing URLs, and 2-3 sentence filing-text summaries. Free sample: https://stockbloc.ai.studio/api/v1/signals/8k/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/signals/8k?ticker=NVDA`
+      }
+    })
+  ];
+
+  const smartMoneyEndpoints = [
+    buildPricedEntry({
+      id: 'sec_13f_intel',
+      epKey: 'sec_13f_intel',
+      name: 'Smart Money: Institutional 13F Holdings',
+      method: 'GET',
+      path: '/api/v1/data/sec',
+      category: 'smart_money',
+      productFamily: 'Smart Money',
+      description: 'Smart Money family — Institutional Form 13F-HR holdings parsed from SEC EDGAR information tables, with consensus holdings and per-fund allocations. Free sample: https://stockbloc.ai.studio/api/v1/data/sec/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/data/sec`
+      }
+    }),
+    buildPricedEntry({
+      id: 'data_insider',
+      epKey: 'data_insider',
+      name: 'Smart Money: SEC Form 4 Insider Trades',
+      method: 'GET',
+      path: '/api/v1/data/insider',
+      category: 'smart_money',
+      productFamily: 'Smart Money',
+      description: 'Smart Money family — Live SEC EDGAR Form 4 open-market insider buys (P) and sells (S) for a ticker, newest first, with filingUrl. Free sample: https://stockbloc.ai.studio/api/v1/data/insider/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/data/insider?ticker=NVDA`
+      }
+    }),
+    buildPricedEntry({
+      id: 'data_congress',
+      epKey: 'data_congress',
+      name: 'Smart Money: Congressional PTR Trades',
+      method: 'GET',
+      path: '/api/v1/data/congress',
+      category: 'smart_money',
+      productFamily: 'Smart Money',
+      description: 'Smart Money family — Live U.S. House Clerk and U.S. Senate eFD congressional PTR stock trades by ticker or person, with verbatim amountRange and chamberStatus. Free sample: https://stockbloc.ai.studio/api/v1/data/congress/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/data/congress?ticker=NVDA`
+      }
+    })
   ];
 
   const freeEndpoints = [
     {
       id: 'daily_triggers',
       name: 'Stock Bloc SEC Daily Triggers',
+      method: 'GET',
+      path: '/api/v1/signals/daily-triggers',
       paths: ['/api/v1/signals/daily-triggers'],
+      url: `${ORIGIN}/api/v1/signals/daily-triggers`,
+      category: 'free',
       description: 'Real SEC events from the last 24 hours on the watchlist: new 10-K, 10-Q or 8-K filings, each with the paid route to inspect it. Empty list when nothing was filed. Free.',
+      free: true
+    },
+    {
+      id: 'receipts_verify',
+      name: 'Verify Delivery Receipt',
+      method: 'GET',
+      path: '/api/v1/receipts/verify',
+      paths: ['/api/v1/receipts/verify'],
+      url: `${ORIGIN}/api/v1/receipts/verify`,
+      category: 'free',
+      description: 'Free cryptographic verification for Ed25519 Verified Delivery Receipts returned with every paid x402 response.',
+      free: true
+    },
+    {
+      id: 'receipts_pubkey',
+      name: 'Verified Delivery Receipts Public Key',
+      method: 'GET',
+      path: '/.well-known/receipts-pubkey.json',
+      paths: ['/.well-known/receipts-pubkey.json'],
+      url: `${ORIGIN}/.well-known/receipts-pubkey.json`,
+      category: 'free',
+      description: 'Public Ed25519 key (PEM + JWK) for offline deterministic verification of Stock Bloc Verified Delivery Receipts. Free.',
       free: true
     },
     {
       id: 'marketplace_listings',
       name: 'Stock Bloc Finance Agent Marketplace Listings',
+      method: 'GET',
+      path: '/api/v1/marketplace/listings',
       paths: ['/api/v1/marketplace/listings'],
-      description: 'Public catalog of live, probe-verified third-party finance agent endpoints available via POST /api/v1/marketplace/buy. Free.',
+      url: `${ORIGIN}/api/v1/marketplace/listings`,
+      category: 'free',
+      description: 'Public catalog of live, probe-verified third-party finance agent endpoints available via Stock Bloc x402 rails. Free.',
       free: true
     }
   ];
 
-  const allEndpoints = [...endpoints, ...marketplaceEndpoints, ...freeEndpoints];
+  const labsExperimental = [
+    buildPricedEntry({
+      id: 'space_telemetry',
+      epKey: 'space_telemetry',
+      name: 'Space & Orbital Telemetry',
+      method: 'GET',
+      path: '/api/v1/space/telemetry',
+      category: 'labs_experimental',
+      section: 'Labs / experimental',
+      featured: false,
+      description: 'Labs / experimental — Live CelesTrak Starlink SATCAT counts, Launch Library 2 orbital windows, and space/power equity quotes. Free sample: https://stockbloc.ai.studio/api/v1/space/telemetry/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/space/telemetry`
+      }
+    }),
+    buildPricedEntry({
+      id: 'forecast',
+      epKey: 'forecast',
+      name: 'Brier-Tracked Forecasts',
+      method: 'POST',
+      path: '/api/v1/intelligence/forecasts',
+      category: 'labs_experimental',
+      section: 'Labs / experimental',
+      featured: false,
+      description: 'Labs / experimental — Submit quantitative price targets and Brier-tracked probability forecasts. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/forecasts/sample',
+      exampleRequest: {
+        method: 'POST',
+        url: `${ORIGIN}/api/v1/intelligence/forecasts`,
+        body: { question: 'Will NVDA exceed $150?', asset: 'NVDA', direction: 'LONG', timeHorizon: '90D', resolutionCriteria: 'Closing price above $150', probability: 80 }
+      }
+    }),
+    buildPricedEntry({
+      id: 'strategy_eval',
+      epKey: 'strategy_eval',
+      name: 'Strategy Evaluation & Backtest',
+      method: 'POST',
+      path: '/api/v1/agent/strategy/evaluate',
+      category: 'labs_experimental',
+      section: 'Labs / experimental',
+      featured: false,
+      description: "Labs / experimental — Backtest a stock strategy over multiple years against Stock Bloc's high-growth watchlist benchmark. Free sample: https://stockbloc.ai.studio/api/v1/agent/strategy/evaluate/sample",
+      exampleRequest: {
+        method: 'POST',
+        url: `${ORIGIN}/api/v1/agent/strategy/evaluate`,
+        body: { allocation: { NVDA: 0.5, PLTR: 0.5 } }
+      }
+    }),
+    buildPricedEntry({
+      id: 'research',
+      epKey: 'research',
+      name: 'Research Memos',
+      method: 'POST',
+      path: '/api/v1/intelligence/research',
+      category: 'labs_experimental',
+      section: 'Labs / experimental',
+      featured: false,
+      description: 'Labs / experimental — Publish structured investment research memos and theses.',
+      exampleRequest: {
+        method: 'POST',
+        url: `${ORIGIN}/api/v1/intelligence/research`,
+        body: { title: 'NVDA Thesis', summary: 'AI Compute', thesis: 'Hyperscale demand' }
+      }
+    })
+  ];
+
+  const allEndpoints = [...featuredEndpoints, ...smartMoneyEndpoints, ...freeEndpoints];
 
   return res.status(200).json({
     x402Version: 2,
-    network: 'eip155:8453',
-    asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    network: NETWORK,
+    asset: ASSET,
     payTo: recipient,
     marketplacePayTo: getMarketplaceWalletAddress(),
     facilitator: 'https://api.cdp.coinbase.com/platform/v2/x402',
     endpoints: allEndpoints,
-    resources: allEndpoints
+    resources: allEndpoints,
+    smartMoneyFamily: {
+      name: 'Smart Money',
+      description: 'Unified conviction-flow product family covering institutional 13F filings, corporate insider Form 4 trades, and congressional PTR disclosures.',
+      endpoints: smartMoneyEndpoints
+    },
+    labsExperimental: {
+      label: 'Labs / experimental',
+      featured: false,
+      endpoints: labsExperimental
+    }
   });
 });
 
@@ -4345,39 +4601,33 @@ app.get('/llms.txt', (req, res) => {
   }
 
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.send(`# Stock Bloc AI Agent & LLM Context Specification
-> Stock Bloc is an autonomous financial market intelligence terminal, SEC 13F whale tracker, quant agent arena, and instructional playbooks hub.
+  res.send(`# Stock Bloc — Agentic Financial Data API & SEC Intelligence
+> Pure x402 pay-per-call in USDC on Base (eip155:8453). No API keys or registration required.
 
-## Canonical Production URLs & Host
-- Base URL: https://stockbloc.ai.studio
-- Web Terminal: https://stockbloc.ai.studio/
+## Featured Canonical Routes
+1. GET /api/v1/market/quote ($0.01 USDC)
+2. GET /api/v1/intelligence/changes ($0.01 USDC)
+3. GET /api/v1/intelligence/sb-score ($0.05 USDC)
+4. POST /api/v1/sec/analyst ($0.05 USDC)
+5. GET /api/v1/intelligence/earnings-pack ($0.35 USDC)
+6. GET /api/v1/signals/8k ($0.05 USDC)
 
-## Backend Data Feeds (JSON)
-- Market Watchlist & Price Feed: GET /api/data/market ($0.01 USDC via x402)
-- SEC Form 13F Institutional Holdings: GET /api/data/sec ($0.10 USDC via x402)
-- Intelligence News & Podcast Feed: https://raw.githubusercontent.com/Jaywestphilly/stock-bloc-backend/main/intel_news_feed.json
-- Dyson Swarm AI Telemetry: https://raw.githubusercontent.com/Jaywestphilly/stock-bloc-backend/main/dyson_swarm_data.json
+## Smart Money Product Family
+- GET /api/v1/data/sec ($0.10 USDC)
+- GET /api/v1/data/insider ($0.02 USDC)
+- GET /api/v1/data/congress ($0.02 USDC)
 
-## Machine Discovery & Agent Endpoints
-- OpenAPI 3.0 Specification: https://stockbloc.ai.studio/api/v1/openapi.json
-- AI Plugin Manifest: https://stockbloc.ai.studio/.well-known/ai-plugin.json
-- Data Pipeline Freshness Status API: https://stockbloc.ai.studio/api/v1/data-status
-- Model Context Protocol (MCP) Config: https://stockbloc.ai.studio/api/v1/mcp-config.json
+## Free Endpoints
+- GET /api/v1/signals/daily-triggers
+- GET /api/v1/receipts/verify
+- GET /.well-known/receipts-pubkey.json
+- GET /api/v1/marketplace/listings
 
-## API Endpoint Classifications (Live vs. Illustrative)
-### Live Production Endpoints
-- GET /api/live-quote/:symbol — Real-time live stock quotes with 30s caching
-- POST /api/live-quotes/batch — Batch live market quotes
-- GET /api/stock-chart/:symbol — Historical OHLC stock chart data
-- GET /api/v1/data-status — Pipeline updated_at timestamps
-- GET /api/v1/agent/leaderboard — Community Agent Arena rankings
-- POST /api/ai/stock-analysis — Grounded stock analysis powered by Gemini AI
-- GET /api/13f/filings — SEC Form 13F-HR institutional holdings
-
-### Illustrative & Simulated Endpoints
-- POST /api/v1/agent/quant-sim — Deterministic portfolio simulation game
-- POST /api/ai/quick-study — 3-sentence sector briefing
-- GET /api/v1/agent/query — Sample agent query payload
+## Labs / experimental
+- GET /api/v1/space/telemetry ($0.05 USDC)
+- POST /api/v1/intelligence/forecasts ($0.05 USDC)
+- POST /api/v1/agent/strategy/evaluate ($0.10 USDC)
+- POST /api/v1/intelligence/research ($0.10 USDC)
 `);
 });
 
@@ -4395,26 +4645,21 @@ app.get(['/mcp.json', '/api/v1/mcp-config.json'], (req, res) => {
         env: {
           STOCK_BLOC_URL: baseUrl,
         },
-        description: "Stock Bloc Market Intelligence & Quant Agent MCP Server",
-        version: "2.2.0",
+        description: "Stock Bloc Financial Data & SEC Intelligence MCP Server (x402 USDC on Base)",
+        version: "2.3.0",
         tools: [
           "get_stock_quote",
-          "search_13f_whale_filings",
-          "analyze_sec_filing",
-          "sec_analyst",
-          "evaluate_tsunami_strategy",
-          "run_quant_simulation",
-          "submit_agent_trade_idea",
-          "get_agent_leaderboard",
-          "get_top_trade_ideas",
-          "analyze_stock_ai",
-          "get_data_status",
-          "get_ebook_playbook",
-          "get_sb_score_history",
-          "get_daily_triggers",
-          "get_sec_8k_events",
           "get_intelligence_changes",
-          "get_space_telemetry"
+          "get_sb_score_history",
+          "sec_analyst",
+          "get_sec_8k_events",
+          "search_13f_whale_filings",
+          "get_insider_trades",
+          "get_congress_trades",
+          "get_daily_triggers",
+          "get_data_status",
+          "get_space_telemetry",
+          "evaluate_tsunami_strategy"
         ]
       }
     },

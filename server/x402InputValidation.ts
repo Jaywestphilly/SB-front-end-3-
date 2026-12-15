@@ -29,17 +29,33 @@ export function isValidSymbolFormat(symbol: string): boolean {
   return SYMBOL_REGEX.test(trimmed);
 }
 
+export interface ValidatePricedOptions {
+  /**
+   * When true (unpaid probe without a payment header), enforce HTTP method (405),
+   * explicit unknown-ticker checks (free 404), and explicit invalid filingType checks
+   * on SEC Analyst (400, charged: false), while allowing missing-body / missing-param
+   * probes to proceed to a clean HTTP 402 payment challenge.
+   * When false (paid request with a payment header), run full strict validation
+   * before verify/settle so malformed paid requests fail free (charged: false).
+   */
+  pre402Probe?: boolean;
+}
+
 /**
- * Validates request format and constraints before issuing any x402 challenge or processing payment.
- * Ensures malformed requests fail free (charged: false) without touching facilitators or internal handlers.
+ * Validates request format and constraints before processing payment or issuing a 402 challenge.
+ * Ensures malformed paid requests fail free (charged: false) without touching facilitators,
+ * while unpaid probes receive a clean HTTP 402 challenge (except unknown ticker 404,
+ * invalid SEC Analyst filingType 400, and wrong HTTP method 405).
  */
 export async function validatePricedRequestInput(
   endpointId: string,
   rawPath: string,
   method: string,
   query: any = {},
-  body: any = {}
+  body: any = {},
+  options: ValidatePricedOptions = {}
 ): Promise<PricedValidationResult> {
+  const pre402Probe = Boolean(options.pre402Probe);
   const normMethod = (method || 'GET').toUpperCase();
   if (normMethod === 'OPTIONS') {
     return { valid: true };
@@ -60,6 +76,9 @@ export async function validatePricedRequestInput(
           allowHeader: 'POST',
           charged: false
         };
+      }
+      if (pre402Probe) {
+        return { valid: true };
       }
       if (body?.symbols !== undefined) {
         if (!Array.isArray(body.symbols) || body.symbols.length === 0) {
@@ -106,6 +125,9 @@ export async function validatePricedRequestInput(
     if (normalizedPath === '/api/v1/market/quote' || normalizedPath === '/api/live-quote') {
       const sym = query.symbol || query.ticker;
       if (!sym || typeof sym !== 'string' || !sym.trim()) {
+        if (pre402Probe) {
+          return { valid: true };
+        }
         return {
           valid: false,
           status: 400,
@@ -121,6 +143,9 @@ export async function validatePricedRequestInput(
         };
       }
       if (!isValidSymbolFormat(String(sym))) {
+        if (pre402Probe) {
+          return { valid: true };
+        }
         return {
           valid: false,
           status: 400,
@@ -160,6 +185,9 @@ export async function validatePricedRequestInput(
       const rawSegment = normalizedPath.substring(prefix.length);
       const decoded = decodeURIComponent(rawSegment.split('/')[0] || '').trim();
       if (!decoded || !isValidSymbolFormat(decoded)) {
+        if (pre402Probe) {
+          return { valid: true };
+        }
         return {
           valid: false,
           status: 400,
@@ -194,6 +222,9 @@ export async function validatePricedRequestInput(
     // GET /api/data/market and /api/data/market.csv
     if (normalizedPath === '/api/data/market' || normalizedPath === '/api/data/market.csv') {
       const sym = query.symbol || query.ticker;
+      if (pre402Probe) {
+        return { valid: true };
+      }
       if (sym && !isValidSymbolFormat(String(sym))) {
         return {
           valid: false,
@@ -231,6 +262,9 @@ export async function validatePricedRequestInput(
         allowHeader: 'GET',
         charged: false
       };
+    }
+    if (pre402Probe) {
+      return { valid: true };
     }
     const isHistory = normalizedPath.includes('/sb-score/history');
     const ticker = query.ticker || query.symbol;
@@ -286,6 +320,9 @@ export async function validatePricedRequestInput(
     }
     const ticker = query.ticker || query.symbol;
     if (!ticker || typeof ticker !== 'string' || !ticker.trim()) {
+      if (pre402Probe) {
+        return { valid: true };
+      }
       return {
         valid: false,
         status: 400,
@@ -301,6 +338,9 @@ export async function validatePricedRequestInput(
       };
     }
     if (!isValidSymbolFormat(String(ticker))) {
+      if (pre402Probe) {
+        return { valid: true };
+      }
       return {
         valid: false,
         status: 400,
@@ -315,6 +355,20 @@ export async function validatePricedRequestInput(
         charged: false
       };
     }
+    try {
+      const { cik, secReachable } = await lookupTickerCik(String(ticker));
+      if (!cik && secReachable) {
+        return {
+          valid: false,
+          status: 404,
+          code: 'UNKNOWN_TICKER',
+          error: 'unknown_ticker',
+          message: 'unknown_ticker',
+          customJson: { error: 'unknown_ticker', charged: false },
+          charged: false
+        } as any;
+      }
+    } catch {}
     return { valid: true };
   }
 
@@ -332,7 +386,9 @@ export async function validatePricedRequestInput(
       };
     }
     const { ticker, filingType, mode } = body || {};
-    const normFilingType = String(filingType || '').trim().toUpperCase();
+    const hasExplicitFilingType =
+      filingType !== undefined && filingType !== null && String(filingType).trim() !== '';
+    const normFilingType = hasExplicitFilingType ? String(filingType).trim().toUpperCase() : '';
 
     const secJobExample = {
       method: 'POST',
@@ -345,7 +401,83 @@ export async function validatePricedRequestInput(
       }
     };
 
-    if (!ticker || typeof ticker !== 'string' || !ticker.trim()) {
+    const allowedTypes = ['10-K', '10-Q'];
+
+    // Always reject an explicitly supplied invalid filingType free (400, charged: false), even before 402.
+    if (hasExplicitFilingType) {
+      if (normFilingType === '8-K' || normFilingType === '8K') {
+        return {
+          valid: false,
+          status: 400,
+          code: 'INVALID_INPUT',
+          error: '8-K analysis is not available yet. Use filingType 10-K or 10-Q.',
+          message: '8-K analysis is not available yet. Use filingType 10-K or 10-Q.',
+          customJson: {
+            error: '8-K analysis is not available yet. Use filingType 10-K or 10-Q.',
+            supportedFilingTypes: ['10-K', '10-Q'],
+            charged: false
+          },
+          charged: false
+        };
+      }
+      if (!allowedTypes.includes(normFilingType)) {
+        return {
+          valid: false,
+          status: 400,
+          code: 'INVALID_INPUT',
+          error: `Validation error: "filingType" must be one of: ${allowedTypes.join(', ')}.`,
+          message: `Validation error: "filingType" must be one of: ${allowedTypes.join(', ')}.`,
+          field: 'filingType',
+          example: secJobExample,
+          charged: false
+        };
+      }
+    }
+
+    const hasExplicitTicker = typeof ticker === 'string' && ticker.trim().length > 0;
+
+    // On unpaid probes: preserve free 404 for unknown tickers when ticker IS supplied,
+    // and let empty/missing-body probes proceed straight to a clean HTTP 402.
+    if (pre402Probe) {
+      if (hasExplicitTicker && isValidSymbolFormat(String(ticker))) {
+        try {
+          const { cik, secReachable } = await lookupTickerCik(String(ticker));
+          if (!cik) {
+            if (!secReachable) {
+              return {
+                valid: false,
+                status: 503,
+                code: 'SEC_UNREACHABLE',
+                error: 'Service Unavailable: U.S. SEC EDGAR system unreachable.',
+                message: 'Service Unavailable: U.S. SEC EDGAR system unreachable.',
+                charged: false
+              };
+            }
+            return {
+              valid: false,
+              status: 404,
+              code: 'TICKER_NOT_FOUND',
+              error: `Ticker "${ticker.toUpperCase().trim()}" not found in U.S. SEC EDGAR directory.`,
+              message: `Ticker "${ticker.toUpperCase().trim()}" not found in U.S. SEC EDGAR directory.`,
+              field: 'ticker',
+              charged: false
+            };
+          }
+        } catch {
+          return {
+            valid: false,
+            status: 503,
+            code: 'SEC_UNREACHABLE',
+            error: 'Service Unavailable: SEC directory check failed.',
+            message: 'Service Unavailable: SEC directory check failed.',
+            charged: false
+          };
+        }
+      }
+      return { valid: true };
+    }
+
+    if (!hasExplicitTicker) {
       return {
         valid: false,
         status: 400,
@@ -369,22 +501,6 @@ export async function validatePricedRequestInput(
         charged: false
       };
     }
-    if (normFilingType === '8-K' || normFilingType === '8K') {
-      return {
-        valid: false,
-        status: 400,
-        code: 'INVALID_INPUT',
-        error: '8-K analysis is not available yet. Use filingType 10-K or 10-Q.',
-        message: '8-K analysis is not available yet. Use filingType 10-K or 10-Q.',
-        customJson: {
-          error: '8-K analysis is not available yet. Use filingType 10-K or 10-Q.',
-          supportedFilingTypes: ['10-K', '10-Q']
-        },
-        charged: false
-      };
-    }
-
-    const allowedTypes = ['10-K', '10-Q'];
     if (!normFilingType || !allowedTypes.includes(normFilingType)) {
       return {
         valid: false,
@@ -411,21 +527,9 @@ export async function validatePricedRequestInput(
           charged: false
         };
       }
-      if (mode === 'diff' && normFilingType === '8-K') {
-        return {
-          valid: false,
-          status: 400,
-          code: 'INVALID_INPUT',
-          error: 'Validation error: mode "diff" supports 10-K and 10-Q only. Received: 8-K.',
-          message: 'Validation error: mode "diff" supports 10-K and 10-Q only. Received: 8-K.',
-          field: 'filingType',
-          example: secJobExample,
-          charged: false
-        };
-      }
     }
 
-    // Pre-402 CIK lookup
+    // CIK lookup before settlement
     try {
       const { cik, secReachable } = await lookupTickerCik(String(ticker));
       if (!cik) {
@@ -492,6 +596,9 @@ export async function validatePricedRequestInput(
         charged: false
       };
     }
+    if (pre402Probe) {
+      return { valid: true };
+    }
     if (normalizedPath.endsWith('/theses')) {
       const { asset, direction, thesis } = body || {};
       if (!asset || !direction || !thesis) {
@@ -536,6 +643,9 @@ export async function validatePricedRequestInput(
         allowHeader: 'POST',
         charged: false
       };
+    }
+    if (pre402Probe) {
+      return { valid: true };
     }
     const { question, asset, direction, timeHorizon, resolutionCriteria, probability } = body || {};
     const required = [
@@ -584,6 +694,9 @@ export async function validatePricedRequestInput(
         allowHeader: 'POST',
         charged: false
       };
+    }
+    if (pre402Probe) {
+      return { valid: true };
     }
     if (normalizedPath.endsWith('/submit-performance')) {
       const tickerOrAsset = body?.ticker || body?.asset;
@@ -661,6 +774,9 @@ export async function validatePricedRequestInput(
         charged: false
       };
     }
+    if (pre402Probe) {
+      return { valid: true };
+    }
     const ticker = query?.ticker || query?.symbol;
     if (ticker !== undefined && String(ticker).trim().length > 0 && !isValidSymbolFormat(String(ticker))) {
       return {
@@ -706,6 +822,31 @@ export async function validatePricedRequestInput(
 
     const rawTicker = query?.ticker || query?.symbol;
     const tickerStr = rawTicker !== undefined ? String(rawTicker).trim() : '';
+
+    if (pre402Probe) {
+      if (tickerStr && isValidSymbolFormat(tickerStr)) {
+        try {
+          const { cik, secReachable } = await lookupTickerCik(tickerStr);
+          if (!cik && secReachable) {
+            return {
+              valid: false,
+              status: 404,
+              code: 'UNKNOWN_TICKER',
+              error: 'unknown_ticker',
+              message: `Ticker "${tickerStr.toUpperCase()}" was not found in U.S. SEC EDGAR directory.`,
+              customJson: {
+                error: 'unknown_ticker',
+                message: `Ticker "${tickerStr.toUpperCase()}" was not found in U.S. SEC EDGAR directory.`,
+                charged: false
+              },
+              charged: false
+            } as any;
+          }
+        } catch {}
+      }
+      return { valid: true };
+    }
+
     if (!tickerStr) {
       return {
         valid: false,
@@ -802,6 +943,65 @@ export async function validatePricedRequestInput(
         allowHeader: 'GET',
         charged: false
       };
+    }
+
+    if (pre402Probe) {
+      const singleTicker = query?.ticker || query?.symbol;
+      if (singleTicker !== undefined) {
+        const tickerStr = String(singleTicker).trim();
+        if (tickerStr && isValidSymbolFormat(tickerStr)) {
+          try {
+            const { cik, secReachable } = await lookupTickerCik(tickerStr);
+            if (!cik && secReachable) {
+              return {
+                valid: false,
+                status: 404,
+                code: 'UNKNOWN_TICKER',
+                error: 'unknown_ticker',
+                message: `Ticker "${tickerStr.toUpperCase()}" was not found in U.S. SEC EDGAR directory.`,
+                customJson: {
+                  error: 'unknown_ticker',
+                  message: `Ticker "${tickerStr.toUpperCase()}" was not found in U.S. SEC EDGAR directory.`,
+                  charged: false
+                },
+                charged: false
+              } as any;
+            }
+          } catch {}
+        }
+      } else if (query?.watchlist !== undefined) {
+        const list = Array.from(
+          new Set(
+            String(query.watchlist)
+              .split(',')
+              .map((t) => t.trim().toUpperCase())
+              .filter(Boolean)
+          )
+        );
+        if (list.length > 0 && list.length <= 20 && list.every((sym) => isValidSymbolFormat(sym))) {
+          try {
+            const checks = await Promise.all(list.map((sym) => lookupTickerCik(sym)));
+            const secReachable = checks.some((c) => c.secReachable);
+            const foundCount = checks.filter((c) => Boolean(c.cik)).length;
+            if (foundCount === 0 && secReachable) {
+              return {
+                valid: false,
+                status: 404,
+                code: 'UNKNOWN_TICKER',
+                error: 'unknown_ticker',
+                message: `None of the requested watchlist tickers (${list.join(', ')}) were found in U.S. SEC EDGAR directory.`,
+                customJson: {
+                  error: 'unknown_ticker',
+                  message: `None of the requested watchlist tickers (${list.join(', ')}) were found in U.S. SEC EDGAR directory.`,
+                  charged: false
+                },
+                charged: false
+              } as any;
+            }
+          } catch {}
+        }
+      }
+      return { valid: true };
     }
 
     if (query?.since !== undefined && String(query.since).trim().length > 0) {
@@ -973,6 +1173,31 @@ export async function validatePricedRequestInput(
 
     const rawTicker = query?.ticker || query?.symbol;
     const tickerStr = rawTicker !== undefined ? String(rawTicker).trim() : '';
+
+    if (pre402Probe) {
+      if (tickerStr && isValidSymbolFormat(tickerStr)) {
+        try {
+          const { cik, secReachable } = await lookupTickerCik(tickerStr);
+          if (!cik && secReachable) {
+            return {
+              valid: false,
+              status: 404,
+              code: 'UNKNOWN_TICKER',
+              error: 'unknown_ticker',
+              message: `Ticker "${tickerStr.toUpperCase()}" was not found in U.S. SEC EDGAR directory.`,
+              customJson: {
+                error: 'unknown_ticker',
+                message: `Ticker "${tickerStr.toUpperCase()}" was not found in U.S. SEC EDGAR directory.`,
+                charged: false
+              },
+              charged: false
+            } as any;
+          }
+        } catch {}
+      }
+      return { valid: true };
+    }
+
     if (!tickerStr) {
       return {
         valid: false,
@@ -1078,6 +1303,10 @@ export async function validatePricedRequestInput(
         allowHeader: 'GET',
         charged: false
       };
+    }
+
+    if (pre402Probe) {
+      return { valid: true };
     }
 
     const rawTicker = query?.ticker || query?.symbol;
