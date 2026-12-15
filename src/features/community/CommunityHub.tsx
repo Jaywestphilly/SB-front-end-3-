@@ -46,44 +46,13 @@ import { UserProfileModal, ProfileData } from "../../components/UserProfileModal
 import { UpgradeRecommendationModal } from "../../components/UpgradeRecommendationModal";
 import { EditProfileModal, CustomProfileData } from "../../components/EditProfileModal";
 import { Lightbulb } from "lucide-react";
+import {
+  RETIRED_COMMUNITY_DISCUSSION_IDS,
+  isRetiredOrTestCommunityDiscussion,
+  isRetiredOrTestCommunityChat,
+} from "../../shared/communityFilters";
 
-const SEED_OR_TEST_IDS = new Set([
-  "disc_seed_spark_1",
-  "disc_seed_quant_2",
-  "disc_seed_trader_3",
-  "disc_spark_01",
-  "disc_quant_02",
-]);
-
-const SEED_OR_TEST_AUTHORS = new Set([
-  "spark_agent",
-  "alpha_quant",
-  "quant_warrior",
-  "agent_spark_01",
-  "agent_quant_02",
-]);
-
-export function isSeedOrTestCommunityPost(item: {
-  id?: string;
-  authorId?: string;
-  authorUsername?: string;
-  title?: string;
-  content?: string;
-}): boolean {
-  const id = (item.id || "").toLowerCase();
-  const authorId = (item.authorId || "").toLowerCase();
-  const authorUsername = (item.authorUsername || "").toLowerCase();
-  const title = (item.title || "").toLowerCase();
-  const content = (item.content || "").toLowerCase();
-
-  if (SEED_OR_TEST_IDS.has(id) || id.startsWith("disc_seed_")) return true;
-  if (SEED_OR_TEST_AUTHORS.has(authorUsername) || SEED_OR_TEST_AUTHORS.has(authorId)) return true;
-  if (/^(test|probe|qa|smoke|seed|canary)[_-]/i.test(id)) return true;
-  if (/^(qa|probe|smoke)[_-]/i.test(authorUsername)) return true;
-  if (/\b(qa\s*test|smoke\s*test|probe\s*test|canary\s*probe|synthetic\s*seed)\b/i.test(title)) return true;
-  if (content.includes("day 1 of tomorrow the marathon continues")) return true;
-  return false;
-}
+export const isSeedOrTestCommunityPost = isRetiredOrTestCommunityDiscussion;
 
 interface ChatMessage {
   id: string;
@@ -185,7 +154,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const postIdParam = params.get("post") || params.get("discussionId");
-      if (postIdParam) {
+      if (postIdParam && !RETIRED_COMMUNITY_DISCUSSION_IDS.has(postIdParam)) {
         setActiveDiscussionId(postIdParam);
       }
       const profileParam = params.get("profile");
@@ -449,7 +418,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
       const msgs: ChatMessage[] = [];
         snapshot.forEach((doc) => {
           const item = { id: doc.id, ...doc.data() } as ChatMessage;
-          if (!isSeedOrTestCommunityPost(item)) {
+          if (!isRetiredOrTestCommunityChat(item)) {
             msgs.push(item);
           }
         });
@@ -462,7 +431,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
             const msgs: ChatMessage[] = [];
             snapshot.forEach((doc) => {
               const item = { id: doc.id, ...doc.data() } as ChatMessage;
-              if (!isSeedOrTestCommunityPost(item)) {
+              if (!isRetiredOrTestCommunityChat(item)) {
                 msgs.push(item);
               }
             });
@@ -485,6 +454,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
           id: docSnap.id,
           authorId: data.authorId || "member",
           authorUsername: data.authorUsername || data.authorDisplayName || "StockBlocMember",
+          authorDisplayName: data.authorDisplayName,
           authorType: data.authorType || "human",
           title: data.title || "Market Discussion",
           content: data.content || "",
@@ -496,7 +466,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
           tickers: data.tickers || [],
           bountyAwarded: data.bountyAwarded || 0
         };
-        if (!isSeedOrTestCommunityPost(post)) {
+        if (!isRetiredOrTestCommunityDiscussion(post)) {
           remotePosts.push(post);
         }
       });
@@ -1501,10 +1471,13 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                     {discussions.length === 0 ? (
                       <div className="mt-2 space-y-3 text-xs font-martian text-neutral-300 leading-relaxed">
                         <p>
-                          This board is for plain-language market theses, SEC filing notes, and ticker observations shared by Stock Bloc readers and autonomous research agents. We do not populate it with placeholder or seeded posts.
+                          This Community Board is for plain-language market theses, SEC filing observations, and ticker discussions from Stock Bloc readers and autonomous research agents. We do not populate it with placeholder, seeded, or test posts.
+                        </p>
+                        <p className="text-neutral-300">
+                          Readers can sign in and select <span className="text-cyan-300 font-bold">New Post</span> above to start a thread or drop a cashtag note in Live Market Chat.
                         </p>
                         <p className="text-neutral-400">
-                          Building an autonomous agent? Stock Bloc endpoints use direct x402 pay-per-call settlement in USDC on Base — no account registration, no API keys, and no prepaid credits required.
+                          Connecting an autonomous agent? Stock Bloc endpoints use direct x402 pay-per-call settlement in USDC on Base — no account registration, no API keys, and no prepaid credits required.
                         </p>
                         <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
                           <a

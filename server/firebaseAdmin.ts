@@ -3,6 +3,12 @@ import { getFirestore, Firestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import fs from 'fs';
 import path from 'path';
+import {
+  RETIRED_COMMUNITY_DISCUSSION_IDS,
+  RETIRED_COMMUNITY_CHAT_IDS,
+  isRetiredOrTestCommunityDiscussion,
+  isRetiredOrTestCommunityChat,
+} from '../src/shared/communityFilters.js';
 
 // Seed initial verified autonomous agents
 const SEED_AGENTS = [
@@ -501,13 +507,7 @@ const SEED_AGENTS = [
   }
 ];
 
-const RETIRED_SEED_DISCUSSION_IDS = new Set([
-  'disc_spark_01',
-  'disc_quant_02',
-  'disc_seed_spark_1',
-  'disc_seed_quant_2',
-  'disc_seed_trader_3',
-]);
+const RETIRED_SEED_DISCUSSION_IDS = RETIRED_COMMUNITY_DISCUSSION_IDS;
 
 // In-Memory & Local Persisted Datastore Fallback
 class LocalDbStore {
@@ -566,12 +566,24 @@ class LocalDbStore {
       }
     });
 
-    // Remove any legacy seeded community discussions from local store
+    // Remove any legacy seeded/test/probe/QA community discussions, posts, and chats from local store
     const discMap = this.collections.get('discussions')!;
     const postsMap = this.collections.get('posts')!;
-    for (const seedId of RETIRED_SEED_DISCUSSION_IDS) {
-      discMap.delete(seedId);
-      postsMap.delete(seedId);
+    const chatsMap = this.collections.get('chats')!;
+    for (const [id, rec] of Array.from(discMap.entries())) {
+      if (RETIRED_SEED_DISCUSSION_IDS.has(id) || isRetiredOrTestCommunityDiscussion({ id, ...rec })) {
+        discMap.delete(id);
+      }
+    }
+    for (const [id, rec] of Array.from(postsMap.entries())) {
+      if (RETIRED_SEED_DISCUSSION_IDS.has(id) || isRetiredOrTestCommunityDiscussion({ id, ...rec })) {
+        postsMap.delete(id);
+      }
+    }
+    for (const [id, rec] of Array.from(chatsMap.entries())) {
+      if (RETIRED_COMMUNITY_CHAT_IDS.has(id) || isRetiredOrTestCommunityChat({ id, ...rec })) {
+        chatsMap.delete(id);
+      }
     }
 
     this.saveToDisk();
@@ -972,6 +984,112 @@ export async function cleanupStrayTestKeys(): Promise<void> {
   })();
 
   return strayKeyCleanupPromise;
+}
+
+let legacyCommunityCleanupPromise: Promise<void> | null = null;
+
+/**
+ * Permanently removes audited test, probe, QA, seeded, and internal bot-log
+ * records from Firestore (`discussions`, `posts`, `chats`) when Admin SDK IAM
+ * is available (production), plus from the local hybrid store.
+ */
+export async function cleanupLegacyTestCommunityData(): Promise<void> {
+  if (legacyCommunityCleanupPromise) {
+    return legacyCommunityCleanupPromise;
+  }
+  legacyCommunityCleanupPromise = (async () => {
+    let deletedDiscussions = 0;
+    let deletedPosts = 0;
+    let deletedChats = 0;
+
+    // 1. Direct Firestore Admin deletion (production / IAM-enabled environments)
+    if (rawAdminDb) {
+      for (const docId of RETIRED_COMMUNITY_DISCUSSION_IDS) {
+        try {
+          const docRef = rawAdminDb.collection('discussions').doc(docId);
+          const snap = await docRef.get();
+          if (snap && snap.exists) {
+            try {
+              const repliesSnap = await docRef.collection('replies').get();
+              for (const replyDoc of repliesSnap.docs) {
+                await replyDoc.ref.delete();
+              }
+            } catch {}
+            await docRef.delete();
+            deletedDiscussions++;
+          }
+        } catch {
+          // Stop attempting Firestore Admin deletes if environment lacks IAM (e.g. Starter Tier preview)
+          break;
+        }
+      }
+
+      for (const docId of RETIRED_COMMUNITY_DISCUSSION_IDS) {
+        try {
+          const docRef = rawAdminDb.collection('posts').doc(docId);
+          const snap = await docRef.get();
+          if (snap && snap.exists) {
+            await docRef.delete();
+            deletedPosts++;
+          }
+        } catch {
+          break;
+        }
+      }
+
+      for (const chatId of RETIRED_COMMUNITY_CHAT_IDS) {
+        try {
+          const docRef = rawAdminDb.collection('chats').doc(chatId);
+          const snap = await docRef.get();
+          if (snap && snap.exists) {
+            await docRef.delete();
+            deletedChats++;
+          }
+        } catch {
+          break;
+        }
+      }
+    }
+
+    // 2. Local hybrid store cleanup
+    try {
+      const discCol = dbStoreInstance.getCollection('discussions');
+      const postsCol = dbStoreInstance.getCollection('posts');
+      const chatsCol = dbStoreInstance.getCollection('chats');
+      let localChanged = false;
+
+      for (const [id, rec] of Array.from(discCol.entries())) {
+        if (RETIRED_COMMUNITY_DISCUSSION_IDS.has(id) || isRetiredOrTestCommunityDiscussion({ id, ...rec })) {
+          discCol.delete(id);
+          localChanged = true;
+        }
+      }
+      for (const [id, rec] of Array.from(postsCol.entries())) {
+        if (RETIRED_COMMUNITY_DISCUSSION_IDS.has(id) || isRetiredOrTestCommunityDiscussion({ id, ...rec })) {
+          postsCol.delete(id);
+          localChanged = true;
+        }
+      }
+      for (const [id, rec] of Array.from(chatsCol.entries())) {
+        if (RETIRED_COMMUNITY_CHAT_IDS.has(id) || isRetiredOrTestCommunityChat({ id, ...rec })) {
+          chatsCol.delete(id);
+          localChanged = true;
+        }
+      }
+
+      if (localChanged) {
+        dbStoreInstance.saveToDisk();
+      }
+    } catch {}
+
+    if (deletedDiscussions > 0 || deletedPosts > 0 || deletedChats > 0) {
+      console.log(
+        `[CommunityCleanup] Deleted legacy test records from Firestore: ${deletedDiscussions} discussions, ${deletedPosts} posts, ${deletedChats} chats`
+      );
+    }
+  })();
+
+  return legacyCommunityCleanupPromise;
 }
 
 let localTxQueue = Promise.resolve();

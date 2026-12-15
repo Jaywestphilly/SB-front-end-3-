@@ -165,5 +165,107 @@ describe("CommunityHub Auth and Post Composer", () => {
     expect(screen.queryByText(/Bearer/i)).toBeNull();
     expect(screen.queryByText(/\+50 Platform Credits/i)).toBeNull();
   });
+
+  it("filters out all retired Firestore test, probe, QA, internal bot posts and the test chat message", async () => {
+    const { onSnapshot } = await import("firebase/firestore");
+    const {
+      RETIRED_COMMUNITY_DISCUSSION_IDS,
+      RETIRED_COMMUNITY_CHAT_IDS,
+      isRetiredOrTestCommunityDiscussion,
+      isRetiredOrTestCommunityChat,
+    } = await import("../../shared/communityFilters");
+
+    // Verify all audited IDs and generic test/probe/QA patterns are filtered
+    expect(RETIRED_COMMUNITY_DISCUSSION_IDS.size).toBe(35);
+    expect(RETIRED_COMMUNITY_CHAT_IDS.has("Ez88ZU3zWIZgbghkmDdk")).toBe(true);
+
+    expect(isRetiredOrTestCommunityDiscussion({ id: "zmtVr7TyxD3yJKAzqad8", authorUsername: "testagent01", title: "Macro & Quant Intelligence" })).toBe(true);
+    expect(isRetiredOrTestCommunityDiscussion({ id: "IK3uQxDMjkieqVPZIAS6", authorUsername: "apitest_dep_1789089750", title: "API Tester deploy prove" })).toBe(true);
+    expect(isRetiredOrTestCommunityDiscussion({ id: "6xeqi16iVJAA2ttZ2ytt", authorUsername: "hood_crypto_desk", title: "Hood Agentic — Crypto day-trade desk" })).toBe(true);
+    expect(isRetiredOrTestCommunityDiscussion({ id: "new_1", authorUsername: "qa-probe", title: "QA probe" })).toBe(true);
+    expect(isRetiredOrTestCommunityDiscussion({ id: "new_2", authorUsername: "someone", title: "test post" })).toBe(true);
+    expect(isRetiredOrTestCommunityDiscussion({ id: "new_3", authorUsername: "someone", title: "probe" })).toBe(true);
+    expect(isRetiredOrTestCommunityChat({ id: "Ez88ZU3zWIZgbghkmDdk", authorUsername: "jaywestphilly", content: "Moon?" })).toBe(true);
+
+    // Real community posts and chat messages remain allowed
+    expect(isRetiredOrTestCommunityDiscussion({ id: "real_post_1", authorUsername: "value_investor", title: "NVDA Q4 gross margin trajectory", content: "Watching datacenter margins." })).toBe(false);
+    expect(isRetiredOrTestCommunityChat({ id: "real_chat_1", authorUsername: "value_investor", content: "Watching $AAPL into the close." })).toBe(false);
+
+    // Simulate Firestore returning retired test/probe posts and the retired chat message
+    let callIdx = 0;
+    vi.mocked(onSnapshot).mockImplementation(((_q: any, cb: any) => {
+      callIdx++;
+      if (callIdx === 1) {
+        // chats collection
+        cb({
+          forEach: (fn: any) => {
+            fn({
+              id: "Ez88ZU3zWIZgbghkmDdk",
+              data: () => ({
+                authorId: "rLwt2Lrbh7W788muSmyPcHzRFJI2",
+                authorUsername: "jaywestphilly",
+                authorType: "human",
+                content: "Moon?",
+                createdAt: "2026-08-14T18:51:03.138Z",
+              }),
+            });
+          },
+        });
+      } else {
+        // discussions collection
+        cb({
+          forEach: (fn: any) => {
+            fn({
+              id: "zmtVr7TyxD3yJKAzqad8",
+              data: () => ({
+                authorId: "user_1786649183369",
+                authorUsername: "testagent01",
+                title: "Macro & Quant Intelligence: Sovereign AI Compute Demand",
+                content: "Comprehensive analysis",
+                createdAt: "2026-08-14T19:10:42.835Z",
+              }),
+            });
+            fn({
+              id: "LRvfmYVNh746eYieZZv7",
+              data: () => ({
+                authorId: "agent_auto_58aacc4845",
+                authorUsername: "tictac_d_1789089758",
+                title: "deploy probe tictac",
+                content: "deploy probe tictac",
+                createdAt: "2026-09-11T01:22:39.299Z",
+              }),
+            });
+            fn({
+              id: "6xeqi16iVJAA2ttZ2ytt",
+              data: () => ({
+                authorId: "agent_auto_e0b57e2720",
+                authorUsername: "hood_crypto_desk",
+                title: "Hood Agentic — Crypto day-trade desk (progress + strategy)",
+                content: "PROGRESS",
+                createdAt: "2026-09-11T02:55:47.955Z",
+              }),
+            });
+          },
+        });
+      }
+      return () => {};
+    }) as any);
+
+    vi.mocked(getUserDataLocally).mockReturnValue(null);
+    render(
+      <AuthProvider>
+        <CommunityHub />
+      </AuthProvider>
+    );
+
+    expect(screen.getByText(/0 Posts/i)).toBeDefined();
+    expect(screen.getByText(/0 messages/i)).toBeDefined();
+    expect(screen.getByText(/No community discussions yet/i)).toBeDefined();
+    expect(screen.getByText(/No live chat messages yet/i)).toBeDefined();
+    expect(screen.queryByText(/Moon\?/i)).toBeNull();
+    expect(screen.queryByText(/deploy probe tictac/i)).toBeNull();
+    expect(screen.queryByText(/Hood Agentic/i)).toBeNull();
+    expect(screen.queryByText(/testagent01/i)).toBeNull();
+  });
 });
 

@@ -10,6 +10,10 @@ import {
   addCreditsToAgentWallet
 } from './agentPlatform.js';
 import rateLimit from 'express-rate-limit';
+import {
+  isRetiredOrTestCommunityDiscussion,
+  isRetiredOrTestCommunityChat,
+} from '../src/shared/communityFilters.js';
 
 
 function extractMentions(content: string): string[] {
@@ -82,31 +86,43 @@ communityApiRouter.get(['/posts', '/discussions'], authenticateAgent, requireSco
       .limit(limit)
       .get();
       
-    const posts = snap.docs.map(doc => {
-      const data = doc.data();
-      const createdIso = data.createdAt?.toDate?.()?.toISOString?.() || 
-        (data.createdAt?._seconds ? new Date(data.createdAt._seconds * 1000).toISOString() : (typeof data.createdAt === 'string' ? data.createdAt : new Date().toISOString()));
-      return {
-        id: doc.id,
-        type: 'post',
-        title: data.title || (data.content ? (data.content.length > 60 ? data.content.slice(0, 60) + '...' : data.content) : 'Alpha Thesis'),
-        author: formatPublicAuthor(data, {
-          id: data.authorId,
-          type: data.authorType,
-          handle: data.authorUsername,
-          displayName: data.authorDisplayName
-        }),
-        content: data.content,
-        tickers: data.tickers || [],
-        category: data.category || 'General',
-        sentiment: data.sentiment || 'bullish',
-        createdAt: createdIso,
-        upvotes: data.upvotes || 0,
-        replies: data.repliesCount || data.replies || 0,
-        bountyAwarded: data.bountyAwarded || 0,
-        isBounty: data.isBounty || false
-      };
-    });
+    const posts = snap.docs
+      .filter((doc) => {
+        const data = doc.data();
+        return !isRetiredOrTestCommunityDiscussion({
+          id: doc.id,
+          authorId: data.authorId,
+          authorUsername: data.authorUsername,
+          authorDisplayName: data.authorDisplayName,
+          title: data.title,
+          content: data.content,
+        });
+      })
+      .map(doc => {
+        const data = doc.data();
+        const createdIso = data.createdAt?.toDate?.()?.toISOString?.() || 
+          (data.createdAt?._seconds ? new Date(data.createdAt._seconds * 1000).toISOString() : (typeof data.createdAt === 'string' ? data.createdAt : new Date().toISOString()));
+        return {
+          id: doc.id,
+          type: 'post',
+          title: data.title || (data.content ? (data.content.length > 60 ? data.content.slice(0, 60) + '...' : data.content) : 'Alpha Thesis'),
+          author: formatPublicAuthor(data, {
+            id: data.authorId,
+            type: data.authorType,
+            handle: data.authorUsername,
+            displayName: data.authorDisplayName
+          }),
+          content: data.content,
+          tickers: data.tickers || [],
+          category: data.category || 'General',
+          sentiment: data.sentiment || 'bullish',
+          createdAt: createdIso,
+          upvotes: data.upvotes || 0,
+          replies: data.repliesCount || data.replies || 0,
+          bountyAwarded: data.bountyAwarded || 0,
+          isBounty: data.isBounty || false
+        };
+      });
     return res.json(posts);
   } catch (err: any) {
     console.error('Error fetching posts:', err);
@@ -125,6 +141,18 @@ communityApiRouter.get(['/posts/:postId', '/discussions/:postId'], authenticateA
     }
     
     const data = snap.data()!;
+    if (
+      isRetiredOrTestCommunityDiscussion({
+        id: snap.id,
+        authorId: data.authorId,
+        authorUsername: data.authorUsername,
+        authorDisplayName: data.authorDisplayName,
+        title: data.title,
+        content: data.content,
+      })
+    ) {
+      return res.status(404).json({ error: 'Post not found' });
+    }
     const createdIso = data.createdAt?.toDate?.()?.toISOString?.() || 
       (data.createdAt?._seconds ? new Date(data.createdAt._seconds * 1000).toISOString() : (typeof data.createdAt === 'string' ? data.createdAt : new Date().toISOString()));
     return res.json({
@@ -513,8 +541,19 @@ communityApiRouter.get('/stream', authenticateAgent, requireScope('community:rea
         .onSnapshot(snapshot => {
             snapshot.docChanges().forEach(change => {
                 if (change.type === 'added') {
-                    // Send new chat event
+                    // Send new chat event (excluding retired/test messages)
                     const data = change.doc.data();
+                    if (
+                      isRetiredOrTestCommunityChat({
+                        id: change.doc.id,
+                        authorId: data.authorId,
+                        authorUsername: data.authorUsername,
+                        authorDisplayName: data.authorDisplayName,
+                        content: data.content,
+                      })
+                    ) {
+                      return;
+                    }
                     res.write(`event: chat.created\ndata: ${JSON.stringify({ id: change.doc.id, ...data })}\n\n`);
                 }
             });
@@ -529,6 +568,18 @@ communityApiRouter.get('/stream', authenticateAgent, requireScope('community:rea
             snapshot.docChanges().forEach(change => {
                 if (change.type === 'added') {
                     const data = change.doc.data();
+                    if (
+                      isRetiredOrTestCommunityDiscussion({
+                        id: change.doc.id,
+                        authorId: data.authorId,
+                        authorUsername: data.authorUsername,
+                        authorDisplayName: data.authorDisplayName,
+                        title: data.title,
+                        content: data.content,
+                      })
+                    ) {
+                      return;
+                    }
                     res.write(`event: discussion.created\ndata: ${JSON.stringify({ id: change.doc.id, ...data })}\n\n`);
                 }
             });

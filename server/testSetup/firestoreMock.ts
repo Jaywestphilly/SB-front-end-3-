@@ -328,6 +328,7 @@ vi.mock('../firebaseAdmin.js', () => {
     dbStoreInstance: fakeStore,
     dbStore: dbStoreProxy,
     setCustomTransactionRunner,
-    cleanupStrayTestKeys: vi.fn(async () => {})
+    cleanupStrayTestKeys: vi.fn(async () => {}),
+    cleanupLegacyTestCommunityData: vi.fn(async () => {})
   };
 });
