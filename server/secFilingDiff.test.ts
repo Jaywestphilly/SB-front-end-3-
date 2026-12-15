@@ -440,8 +440,8 @@ describe('SEC Filing Diff Mode Suite — Financial & Item 1A Risk Factor Compari
     expect(diff.financialChanges.length).toBeGreaterThan(0);
   });
 
-  it('4. 8-K + diff, or mode "foo", returns 400 before any 402; unpaid diff with valid input returns 402 with amount 50000', async () => {
-    // A. 8-K with mode diff returns 400
+  it('4. 8-K + diff returns 400 before 402; mode "foo" returns 402 unpaid and 400 with charged: false before settlement; unpaid diff with valid input returns 402 with amount 50000', async () => {
+    // A. 8-K with mode diff returns free 400 before any 402
     const res8K = await request(app)
       .post('/api/v1/sec/job')
       .send({
@@ -453,17 +453,43 @@ describe('SEC Filing Diff Mode Suite — Financial & Item 1A Risk Factor Compari
     expect(res8K.headers['payment-required']).toBeUndefined();
     expect(res8K.body.error).toBe('8-K analysis is not available yet. Use filingType 10-K or 10-Q.');
 
-    // B. Mode "foo" returns 400
-    const resFoo = await request(app)
+    // B. Unpaid request with mode "foo" returns clean HTTP 402; with PAYMENT-SIGNATURE it returns 400 without settling
+    const resFooUnpaid = await request(app)
       .post('/api/v1/sec/job')
       .send({
         ticker: 'AAPL',
         filingType: '10-K',
         mode: 'foo'
       });
-    expect(resFoo.status).toBe(400);
-    expect(resFoo.headers['payment-required']).toBeUndefined();
-    expect(resFoo.body.error).toContain('"mode" must be one of: standard, diff');
+    expect(resFooUnpaid.status).toBe(402);
+    expect(resFooUnpaid.headers['payment-required']).toBeDefined();
+
+    let settleCalledForFoo = false;
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xFooPayer' }));
+    setFacilitatorSettleHandler(async () => {
+      settleCalledForFoo = true;
+      return { success: true, payer: '0xFooPayer', txHash: '0x_should_not_settle' };
+    });
+
+    const fooPaymentHeader = Buffer.from(
+      JSON.stringify({
+        x402Version: 2,
+        authorization: { from: '0xFooPayer', to: '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708', value: '50000' }
+      })
+    ).toString('base64');
+
+    const resFooPaid = await request(app)
+      .post('/api/v1/sec/job')
+      .set('PAYMENT-SIGNATURE', fooPaymentHeader)
+      .send({
+        ticker: 'AAPL',
+        filingType: '10-K',
+        mode: 'foo'
+      });
+    expect(resFooPaid.status).toBe(400);
+    expect(resFooPaid.body.charged).toBe(false);
+    expect(resFooPaid.body.error).toContain('"mode" must be one of: standard, diff');
+    expect(settleCalledForFoo).toBe(false);
 
     // C. Valid input with mode diff but NO payment returns 402 with amount 50000
     const resUnpaid = await request(app)

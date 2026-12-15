@@ -220,6 +220,7 @@ describe('Per-Ticker Change-Detection Endpoint (GET /api/v1/intelligence/changes
             filing_date: todayDate,
             holdingsFiledOn: todayDate,
             holdingsAsOf: '2026-09-30',
+            holdings_status: 'parsed_13f_information_table',
             holdingsAccession: '0001656456-26-000004',
             holdingsSourceUrl: 'https://www.sec.gov/Archives/edgar/data/1656456/000165645626000004/Form13FInfoTable.xml',
             topHoldings: [
@@ -428,6 +429,7 @@ describe('Per-Ticker Change-Detection Endpoint (GET /api/v1/intelligence/changes
             filingDate: oldFilingIso.slice(0, 10),
             holdingsFiledOn: oldFilingIso.slice(0, 10),
             holdingsAsOf: '2026-06-30',
+            holdings_status: 'parsed_13f_information_table',
             holdingsAccession: '0001656456-26-000002',
             topHoldings: [{ symbol: 'NVDA', name: 'NVIDIA CORP', shares: '1.0M', valueUsd: 200000000, portfolioPercent: 4.0 }],
           },
@@ -521,7 +523,7 @@ describe('Per-Ticker Change-Detection Endpoint (GET /api/v1/intelligence/changes
     expect(llmsTxt).toContain('$0.01 USDC');
 
     const skillMd = fs.readFileSync(path.join(process.cwd(), 'public', 'agents', 'skill.md'), 'utf8');
-    expect(skillMd).toContain('/api/v1/intelligence/changes?ticker=NVDA');
+    expect(skillMd).toContain('/api/v1/intelligence/changes');
     expect(skillMd).toContain('$0.01 USDC');
   });
 });

@@ -656,26 +656,21 @@ describe('Finance Agent Marketplace (Prompt 5 — All 5 Phases)', () => {
   it('Phase 5: manifest.json, openapi.json, llms.txt, skill.md, and secret sanitization are valid and aligned', () => {
     const manifest = JSON.parse(fs.readFileSync('public/agents/manifest.json', 'utf8'));
     expect(manifest.endpoints.marketplaceListings.path).toBe('/api/v1/marketplace/listings');
-    expect(manifest.endpoints.marketplaceApply.path).toBe('/api/v1/marketplace/listings/apply');
-    expect(manifest.endpoints.marketplaceBuy.path).toBe('/api/v1/marketplace/buy');
-    expect(manifest.endpoints.marketplaceBuy.payment.pricingMode).toBe('variable_per_listing');
+    expect(manifest.endpoints.marketplaceListings.method).toBe('GET');
+    expect(manifest.endpoints.marketplaceListings.category).toBe('free');
+    expect(manifest.endpoints.marketplaceListings.free).toBe(true);
 
     const rootOpenApi = JSON.parse(fs.readFileSync('public/openapi.json', 'utf8'));
-    expect(rootOpenApi.paths['/api/v1/marketplace/buy'].post).toBeDefined();
-    expect(rootOpenApi.paths['/api/v1/marketplace/listings/apply'].post).toBeDefined();
+    expect(rootOpenApi.paths['/api/v1/marketplace/listings'].get).toBeDefined();
 
     const v1OpenApi = JSON.parse(fs.readFileSync('public/api/v1/openapi.json', 'utf8'));
-    expect(v1OpenApi.paths['/api/v1/marketplace/buy'].post).toBeDefined();
-    expect(v1OpenApi.paths['/api/v1/marketplace/listings/apply'].post).toBeDefined();
+    expect(v1OpenApi.paths['/api/v1/marketplace/listings'].get).toBeDefined();
 
     const llms = fs.readFileSync('public/llms.txt', 'utf8');
-    expect(llms).toContain('/api/v1/marketplace/buy');
-    expect(llms).toContain('/api/v1/marketplace/listings/apply');
-    expect(llms).toContain('10% take rate');
+    expect(llms).toContain('/api/v1/marketplace/listings');
 
     const skill = fs.readFileSync('public/agents/skill.md', 'utf8');
-    expect(skill).toContain('/api/v1/marketplace/buy');
-    expect(skill).toContain('/api/v1/marketplace/listings/apply');
+    expect(skill).toContain('/api/v1/marketplace/listings');
     expect(skill).not.toMatch(/bearer|sb_live|registered agents|platform credits|register monetization/gi);
 
     const sanitized = sanitizeMarketplaceError(

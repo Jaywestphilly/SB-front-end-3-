@@ -3,6 +3,8 @@ import request from 'supertest';
 import express from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import {
   requireX402Payment,
   PRICED_ENDPOINTS,
@@ -681,45 +683,125 @@ describe('Coinbase CDP x402 Real Payment Protocol Integration', () => {
 
     it('serves complete Earnings Prep Pack payload with thirteenF, filingAudit, and memo upon verified settlement', async () => {
       process.env.X402_RECIPIENT_ADDRESS = TEST_RECIPIENT_ADDRESS;
-      const { agentIntelligenceRouter } = await import('./agentIntelligenceApi.js');
-      const testApp = express();
-      testApp.use(express.json());
-      testApp.use(requireX402Payment());
-      testApp.use('/api/v1/intelligence', agentIntelligenceRouter);
+      const tmpDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-earnings-pack-test-'));
+      process.env.SB_DATA_DIR = tmpDataDir;
 
-      setFacilitatorVerifyHandler(async () => ({ isValid: true }));
-      setFacilitatorSettleHandler(async () => ({
-        success: true,
-        payer: '0xBuyer',
-        txHash: '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef'
-      }));
+      const originalFetch = global.fetch;
+      vi.spyOn(global, 'fetch').mockImplementation(async (input: any, init?: any) => {
+        const url = typeof input === 'string' ? input : input?.url || '';
+        if (url.includes('sec.gov/files/company_tickers.json')) {
+          return new Response(
+            JSON.stringify({ '0': { cik_str: 1045810, ticker: 'NVDA', title: 'NVIDIA CORP' } }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (url.includes('submissions/CIK0001045810.json')) {
+          return new Response(
+            JSON.stringify({
+              name: 'NVIDIA CORP',
+              filings: {
+                recent: {
+                  form: ['10-Q'],
+                  filingDate: ['2026-08-28'],
+                  reportDate: ['2026-07-26'],
+                  accessionNumber: ['0001045810-26-000110'],
+                  primaryDocument: ['nvda-20260726.htm'],
+                  primaryDocDescription: ['Form 10-Q']
+                }
+              }
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (url.includes('companyfacts/CIK0001045810.json')) {
+          return new Response(
+            JSON.stringify({ cik: 1045810, facts: { 'us-gaap': {}, dei: {} } }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (url.includes('submissions/CIK0001656456.json')) {
+          return new Response(
+            JSON.stringify({
+              name: 'Appaloosa LP',
+              filings: {
+                recent: {
+                  form: ['13F-HR'],
+                  filingDate: ['2026-08-14'],
+                  reportDate: ['2026-06-30'],
+                  accessionNumber: ['0001656456-26-000004'],
+                  primaryDocument: ['primary_doc.xml'],
+                  primaryDocDescription: ['Form 13F-HR']
+                }
+              }
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (url.includes('1656456/000165645626000004/index.json')) {
+          return new Response(
+            JSON.stringify({ directory: { item: [{ name: 'Form13FInfoTable.xml', size: 1024 }] } }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (url.includes('1656456/000165645626000004/Form13FInfoTable.xml')) {
+          return new Response(
+            `<informationTable><infoTable><nameOfIssuer>NVIDIA CORP</nameOfIssuer><cusip>67066G104</cusip><value>456760000</value><shrsOrPrnAmt><sshPrnamt>2000000</sshPrnamt></shrsOrPrnAmt></infoTable></informationTable>`,
+            { status: 200, headers: { 'Content-Type': 'application/xml' } }
+          );
+        }
+        if (url.includes('sec.gov')) {
+          return new Response(JSON.stringify({ error: 'mocked_not_found' }), { status: 404 });
+        }
+        return originalFetch(input, init);
+      });
 
-      const paymentHeader = Buffer.from(
-        JSON.stringify({
-          x402Version: 2,
-          authorization: { from: '0xBuyer', to: TEST_RECIPIENT_ADDRESS, value: '350000' }
-        })
-      ).toString('base64');
+      try {
+        const { agentIntelligenceRouter } = await import('./agentIntelligenceApi.js');
+        const testApp = express();
+        testApp.use(express.json());
+        testApp.use(requireX402Payment());
+        testApp.use('/api/v1/intelligence', agentIntelligenceRouter);
 
-      const res = await request(testApp)
-        .get('/api/v1/intelligence/earnings-pack?ticker=NVDA')
-        .set('PAYMENT-SIGNATURE', paymentHeader);
+        setFacilitatorVerifyHandler(async () => ({ isValid: true }));
+        setFacilitatorSettleHandler(async () => ({
+          success: true,
+          payer: '0xBuyer',
+          txHash: '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef'
+        }));
 
-      expect(res.status).toBe(200);
-      expect(res.body.ticker).toBe('NVDA');
-      expect(res.body.asOf).toBeDefined();
-      expect(res.body.thirteenF).toBeDefined();
-      expect(res.body.thirteenF.quarterCycle).toBeDefined();
-      expect(res.body.filingAudit).toBeDefined();
-      expect(res.body.filingAudit.executiveSummary).toBeDefined();
-      expect(res.body.memo).toBeDefined();
-      expect(res.body.memo.title).toContain('NVDA');
-      expect(res.body.memo.thesis).toBeDefined();
-      expect(res.body.memo.bullCase).toBeDefined();
-      expect(res.body.memo.bearCase).toBeDefined();
-      expect(Array.isArray(res.body.memo.catalysts)).toBe(true);
-      expect(Array.isArray(res.body.memo.risks)).toBe(true);
-      expect(Array.isArray(res.body.memo.evidence)).toBe(true);
+        const paymentHeader = Buffer.from(
+          JSON.stringify({
+            x402Version: 2,
+            authorization: { from: '0xBuyer', to: TEST_RECIPIENT_ADDRESS, value: '350000' }
+          })
+        ).toString('base64');
+
+        const res = await request(testApp)
+          .get('/api/v1/intelligence/earnings-pack?ticker=NVDA')
+          .set('PAYMENT-SIGNATURE', paymentHeader);
+
+        expect(res.status).toBe(200);
+        expect(res.body.ticker).toBe('NVDA');
+        expect(res.body.asOf).toBeDefined();
+        expect(res.body.thirteenF).toBeDefined();
+        expect(res.body.thirteenF.quarterCycle).toBeDefined();
+        expect(res.body.filingAudit).toBeDefined();
+        expect(res.body.filingAudit.executiveSummary).toBeDefined();
+        expect(res.body.memo).toBeDefined();
+        expect(res.body.memo.title).toContain('NVDA');
+        expect(res.body.memo.thesis).toBeDefined();
+        expect(res.body.memo.bullCase).toBeDefined();
+        expect(res.body.memo.bearCase).toBeDefined();
+        expect(Array.isArray(res.body.memo.catalysts)).toBe(true);
+        expect(Array.isArray(res.body.memo.risks)).toBe(true);
+        expect(Array.isArray(res.body.memo.evidence)).toBe(true);
+      } finally {
+        try {
+          fs.rmSync(tmpDataDir, { recursive: true, force: true });
+        } catch {
+          // ignore
+        }
+      }
     });
 
     it('REGRESSION: mock facilitator settle success followed by a verify that reverts with a used nonce, assert the endpoint returns 200', async () => {
