@@ -379,6 +379,13 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
       <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-950 via-neutral-900 to-cyan-950 border border-cyan-500/40 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono mb-3 pb-2 border-b border-cyan-500/15 relative z-10">
+          <a href="/education" className="text-cyan-300 hover:text-white underline underline-offset-2 transition-colors">
+            &larr; Stock Bloc Education
+          </a>
+          <span className="text-neutral-400">Last updated: December 14, 2026</span>
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 bg-cyan-500/15 px-3 py-1 rounded-full border border-cyan-500/30 flex items-center gap-1.5">
             <Rocket className="w-3.5 h-3.5 text-cyan-300 animate-pulse" />
@@ -395,9 +402,9 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
           </div>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-white flex items-center gap-2 animate-periodic-text-glitch">
-          Small Business & Startup Command
-        </h2>
+        <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-white flex items-center gap-2 animate-periodic-text-glitch break-words">
+          Small Business &amp; Startup Command
+        </h1>
         <p className="text-xs text-neutral-300 uppercase tracking-wide leading-relaxed max-w-3xl mt-1">
           Complete legal formation guides, official free IRS EIN portal, Tier 1–3 business credit roadmaps, verified grants directory, cash runway engine, and startup cap table estimators.
         </p>

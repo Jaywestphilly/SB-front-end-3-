@@ -123,6 +123,11 @@ describe("SEO routes, server HTML rendering, sitemap.xml, and robots.txt", () =>
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/labs/backtest</loc>`);
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/labs/research</loc>`);
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/labs/arena</loc>`);
+    expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/education</loc>`);
+    expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/education/ai-basics</loc>`);
+    expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/education/ai-glossary</loc>`);
+    expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/education/mit-courses</loc>`);
+    expect(generated).toContain(`<lastmod>2026-12-15</lastmod>`);
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/terms</loc>`);
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/privacy</loc>`);
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/merch</loc>`);
@@ -134,6 +139,30 @@ describe("SEO routes, server HTML rendering, sitemap.xml, and robots.txt", () =>
     expect(generated).not.toContain("/developers/earnings");
     expect(generated).not.toContain("/what-changed");
     expect(generated).not.toContain("?stock=");
+  });
+
+  it("serves /education as a real indexable hub (not an alias) alongside /education/ai-basics and /education/ai-glossary", () => {
+    const eduResolved = resolveSeoRoute("/education");
+    expect(eduResolved.spec.path).toBe("/education");
+    expect(eduResolved.isAlias).toBe(false);
+
+    const eduRendered = renderPublicPageHtml(indexTemplate, "/education", {});
+    expect(eduRendered.noindex).toBe(false);
+    expect(eduRendered.canonicalUrl).toBe(`${CANONICAL_ORIGIN}/education`);
+    expect(eduRendered.html).toMatch(/<h1[^>]*>Stock Bloc Education<\/h1>/);
+    expect(eduRendered.html).toContain('href="/education/ai-basics"');
+    expect(eduRendered.html).toContain('href="/education/ai-glossary"');
+    expect(eduRendered.html).toContain('href="/education/mit-courses"');
+
+    const basicsRendered = renderPublicPageHtml(indexTemplate, "/education/ai-basics", {});
+    expect(basicsRendered.noindex).toBe(false);
+    expect(basicsRendered.canonicalUrl).toBe(`${CANONICAL_ORIGIN}/education/ai-basics`);
+    expect(basicsRendered.html).toMatch(/<h1[^>]*>Start Here: AI Basics<\/h1>/);
+
+    const glossaryRendered = renderPublicPageHtml(indexTemplate, "/education/ai-glossary", {});
+    expect(glossaryRendered.noindex).toBe(false);
+    expect(glossaryRendered.canonicalUrl).toBe(`${CANONICAL_ORIGIN}/education/ai-glossary`);
+    expect(glossaryRendered.html).toMatch(/<h1[^>]*>AI Glossary<\/h1>/);
   });
 
   it("preserves robots.txt allow and AI crawler rules while advertising sitemap.xml", () => {

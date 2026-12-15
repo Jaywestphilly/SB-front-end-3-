@@ -116,6 +116,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       "brand",
       "real_estate",
       "credit",
+      "education",
+      "ai_basics",
+      "ai_glossary",
       "mit_courses",
       "youtube",
       "terminal_guide",
@@ -264,10 +267,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           desc: "800+ credit building, FCRA disputes & simulator.",
         },
         {
-          tab: "mit_courses",
+          tab: "education",
           icon: GraduationCap,
           title: "Education",
-          desc: "University quant lectures, YouTube & terminal guide.",
+          desc: "Start Here: AI Basics, AI Glossary, terminal guide & lectures.",
         },
         {
           tab: "community",

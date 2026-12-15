@@ -14,6 +14,7 @@ export interface SeoRouteSpec {
   priority: string;
   inSitemap: boolean;
   indexable: boolean;
+  lastmod?: string;
   aliases?: string[];
   relatedLinks?: Array<{ href: string; label: string }>;
 }
@@ -332,25 +333,114 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     aliases: ["/credit", "/credit-repair"],
   },
   {
-    path: "/education/mit-courses",
-    title: "Stock Bloc | Education & University Finance Lectures",
+    path: "/education",
+    title: "Stock Bloc Education | Learn AI, Investing & Terminal Basics",
     description:
-      "Browse free official university finance, economics, mathematics, and computer science lectures from MIT OpenCourseWare, Yale, and Stanford.",
-    heading: "Education & University Finance Lectures",
+      "Stock Bloc Education hub: plain-language AI basics for complete beginners, a 44-term AI glossary, terminal guides, trading academy, playbooks, and verified university lectures.",
+    heading: "Stock Bloc Education",
     summary:
-      "Curated directory of free, publicly available university lectures in quantitative finance, macroeconomics, probability, and computer science from MIT OpenCourseWare, Yale, and Stanford.",
+      "Free, plain-language learning hub teaching regular people how to get started with AI alongside Stock Bloc's terminal manual, trading academy, small business guides, playbooks, YouTube briefings, and verified university lectures.",
     highlights: [
-      "MIT OpenCourseWare finance theory and mathematical methods playlists",
-      "Economics and capital markets lectures from accredited university programs",
-      "Free, open-access educational curriculum with direct source links",
+      "Start Here: AI Basics — five short beginner lessons with copyable starter prompts and 10-minute exercises",
+      "AI Glossary — 44 essential AI terms defined in plain English with real-world examples",
+      "Direct links to Terminal Guide, Trading Academy, Small Business, Playbooks, YouTube Briefings, and University Lectures",
     ],
-    badge: "EDUCATION",
+    badge: "EDUCATION HUB",
+    category: "Education",
+    changefreq: "weekly",
+    priority: "0.8",
+    inSitemap: true,
+    indexable: true,
+    lastmod: "2026-12-15",
+    relatedLinks: [
+      { href: "/education/ai-basics", label: "Start Here: AI Basics" },
+      { href: "/education/ai-glossary", label: "AI Glossary" },
+      { href: "/education/terminal-guide", label: "Terminal Guide" },
+      { href: "/education/investopedia", label: "Trading Academy" },
+      { href: "/education/small-business", label: "Small Business" },
+      { href: "/education/playbooks", label: "Playbooks" },
+      { href: "/education/youtube", label: "YouTube Briefings" },
+      { href: "/education/mit-courses", label: "University Lectures" },
+    ],
+  },
+  {
+    path: "/education/ai-basics",
+    title: "Stock Bloc Education | Start Here: AI Basics for Beginners",
+    description:
+      "Five short beginner lessons explaining what AI actually is, the tools that matter, prompting basics with copyable starter prompts, AI agents and x402, and staying safe with data and money.",
+    heading: "Start Here: AI Basics",
+    summary:
+      "Complete beginner guide to artificial intelligence in five ordered plain-language lessons: how models work, the six AI tool categories that matter, prompting basics with three copyable starter prompts, how AI agents use x402 with real Stock Bloc prices, and practical safety and spending rules.",
+    highlights: [
+      "Lesson 1: What AI actually is, models, training, and why AI can sound confident and still be wrong",
+      "Lesson 2 & 3: Six practical AI tool categories and three copyable starter prompts",
+      "Lesson 4 & 5: AI agents explained using real Stock Bloc x402 prices, plus privacy and money safety",
+    ],
+    badge: "AI BASICS",
+    category: "Education",
+    changefreq: "monthly",
+    priority: "0.8",
+    inSitemap: true,
+    indexable: true,
+    lastmod: "2026-12-15",
+    aliases: ["/ai-basics"],
+    relatedLinks: [
+      { href: "/education", label: "Stock Bloc Education Hub" },
+      { href: "/education/ai-glossary", label: "AI Glossary" },
+      { href: "/developers", label: "Developers & x402 API" },
+    ],
+  },
+  {
+    path: "/education/ai-glossary",
+    title: "Stock Bloc Education | Plain-English AI Glossary",
+    description:
+      "Searchable plain-English glossary defining 44 essential AI terms — from model, LLM, token, and prompt to RAG, MCP, tool calling, and x402 — with real-world examples.",
+    heading: "AI Glossary",
+    summary:
+      "Searchable, alphabetically grouped beginner glossary explaining 44 core AI concepts in one to two plain sentences with concrete real-world examples and zero unexplained jargon.",
+    highlights: [
+      "Covers model, LLM, token, context window, prompt, agent, MCP, API, x402, hallucination, RAG, embedding, inference, weights, and more",
+      "Instant search and A–Z letter filters for quick lookup",
+      "Written for complete beginners with real-world everyday examples",
+    ],
+    badge: "AI GLOSSARY",
+    category: "Education",
+    changefreq: "monthly",
+    priority: "0.8",
+    inSitemap: true,
+    indexable: true,
+    lastmod: "2026-12-15",
+    aliases: ["/ai-glossary"],
+    relatedLinks: [
+      { href: "/education", label: "Stock Bloc Education Hub" },
+      { href: "/education/ai-basics", label: "Start Here: AI Basics" },
+    ],
+  },
+  {
+    path: "/education/mit-courses",
+    title: "Stock Bloc Education | University Lectures (MIT, Yale & Stanford)",
+    description:
+      "Verified free university lecture playlists in computer science, AI, finance, economics, and mathematics from MIT OpenCourseWare, YaleCourses, and Stanford Online.",
+    heading: "University Lectures",
+    summary:
+      "Curated directory of verified free university lecture courses in computer science and AI, finance and economics, and mathematics from MIT OpenCourseWare, YaleCourses, and Stanford Online.",
+    highlights: [
+      "Computer Science & AI: MIT 6.0001, MIT 6.S191, Stanford CS229, MIT 6.034, and MIT 6.006",
+      "Finance & Economics: Yale ECON 252, MIT 15.401, MIT 14.01, and MIT 18.S096",
+      "Mathematics: MIT 18.06 Linear Algebra and MIT 18.01 Single Variable Calculus",
+    ],
+    badge: "UNIVERSITY LECTURES",
     category: "Education",
     changefreq: "monthly",
     priority: "0.7",
     inSitemap: true,
     indexable: true,
-    aliases: ["/education", "/mit-courses"],
+    lastmod: "2026-12-15",
+    aliases: ["/mit-courses"],
+    relatedLinks: [
+      { href: "/education", label: "Stock Bloc Education Hub" },
+      { href: "/education/ai-basics", label: "Start Here: AI Basics" },
+    ],
   },
   {
     path: "/community",
@@ -1219,7 +1309,7 @@ const CORE_CRAWL_LINKS: Array<{ href: string; label: string }> = [
   { href: "/about", label: "About" },
   { href: "/real-estate", label: "Real Estate" },
   { href: "/credit-hub", label: "Credit" },
-  { href: "/education/mit-courses", label: "Education" },
+  { href: "/education", label: "Education" },
   { href: "/community", label: "Community" },
   { href: "/pricing", label: "Books" },
   { href: "/ai-revolution", label: "AI & Tech" },
@@ -1392,7 +1482,7 @@ export function generateSitemapXml(lastmod = SITEMAP_LASTMOD): string {
     .map(
       (route) => `  <url>
     <loc>${CANONICAL_ORIGIN}${route.path}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${route.lastmod || lastmod}</lastmod>
     <changefreq>${route.changefreq}</changefreq>
     <priority>${route.priority}</priority>
   </url>`

@@ -725,13 +725,13 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>Credit</span>
               </a>
               <a
-                href={TAB_TO_ROUTE.mit_courses}
+                href={TAB_TO_ROUTE.education}
                 onClick={(e) => {
                   if (!isPlainLeftClick(e)) return;
                   e.preventDefault();
                   triggerHaptic("selection");
                   setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("mit_courses");
+                  if (onSelectTab) onSelectTab("education");
                 }}
                 className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
               >

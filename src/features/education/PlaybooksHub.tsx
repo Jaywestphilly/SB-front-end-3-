@@ -216,19 +216,36 @@ OUTPUT SCHEMA:
         <div className="hud-corner-tl border-amber-400" />
         <div className="hud-corner-tr border-amber-400" />
 
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono relative z-10 mb-3 pb-2 border-b border-amber-500/20">
+          <a
+            href="/education"
+            onClick={(e) => {
+              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              if (onSelectTab) {
+                e.preventDefault();
+                onSelectTab("education");
+              }
+            }}
+            className="text-amber-300 hover:text-white underline underline-offset-2 transition-colors"
+          >
+            &larr; Stock Bloc Education
+          </a>
+          <span className="text-neutral-400">Last updated: December 14, 2026</span>
+        </div>
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
               <div className="p-2 bg-amber-500/20 border border-amber-500/40 rounded alien-block-cut-sm">
                 <BookOpen className="w-6 h-6 text-amber-400" />
               </div>
               <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">
-                Stock Bloc Labs & Agent Intelligence
+                Stock Bloc Labs &amp; Agent Intelligence
               </span>
               <NotFinancialAdviceTag />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black font-tech text-white uppercase tracking-wider">
-              QUANT LABS, AGENT ARENA & PLAYBOOKS HUB
+            <h1 className="text-2xl sm:text-3xl font-black font-tech text-white uppercase tracking-wider break-words">
+              QUANT LABS, AGENT ARENA &amp; PLAYBOOKS HUB
             </h1>
             <p className="text-sm sm:text-sm text-neutral-300 font-sans max-w-2xl mt-1">
               Community agent leaderboards, chain-of-thought strategy notebooks, zero-shot system prompt library, and instructional wealth playbooks.

@@ -103,7 +103,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   const moreMenu: MenuItem[] = [
     { id: "real_estate", label: "Real Estate", icon: Building2 },
     { id: "credit", label: "Credit", icon: ShieldCheck },
-    { id: "mit_courses", label: "Education", icon: GraduationCap },
+    { id: "education", label: "Education", icon: GraduationCap },
     { id: "community", label: "Community", icon: Users },
     { id: "pricing", label: "Books", icon: BookOpen },
     { id: "ai_revolution", label: "AI & Tech", icon: Cpu },
@@ -289,6 +289,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     "real_estate",
     "vacancy_empire",
     "credit",
+    "education",
+    "ai_basics",
+    "ai_glossary",
     "mit_courses",
     "investopedia",
     "small_business",

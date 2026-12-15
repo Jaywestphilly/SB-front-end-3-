@@ -149,13 +149,30 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-500/10 blur-3xl rounded-full pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500/20 border border-amber-500/50 rounded-lg text-amber-300 text-xs font-black tracking-wider uppercase">
-              <GraduationCap className="w-4 h-4 text-amber-400 animate-pulse" />
-              <span>EDUCATION & MASTERY MANUAL</span>
+          <div className="space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+              <a
+                href="/education"
+                onClick={(e) => {
+                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  if (onNavigateTab) {
+                    e.preventDefault();
+                    onNavigateTab("education");
+                  }
+                }}
+                className="text-amber-300 hover:text-white underline underline-offset-2 transition-colors"
+              >
+                &larr; Stock Bloc Education
+              </a>
+              <span className="text-slate-400">Last updated: December 14, 2026</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500/20 border border-amber-500/50 rounded-lg text-amber-300 text-xs font-black tracking-wider uppercase">
+              <GraduationCap className="w-4 h-4 text-amber-400 animate-pulse" />
+              <span>EDUCATION &amp; MASTERY MANUAL</span>
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase break-words">
               HOW TO USE THE <span className="text-amber-400">STOCK BLOC TERMINAL</span>
             </h1>
 

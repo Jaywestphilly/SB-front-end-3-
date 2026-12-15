@@ -1,0 +1,199 @@
+import React from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  FileText,
+  GraduationCap,
+  PlaySquare,
+  Sparkles,
+  Terminal,
+  TrendingUp,
+} from "lucide-react";
+import type { ViewTab } from "../../types";
+import { triggerHaptic } from "../../utils/haptics";
+import {
+  EDUCATION_HUB_LAST_UPDATED_LABEL,
+  EDUCATION_TRACKS,
+  type EducationTrackMeta,
+} from "./educationCatalog";
+
+interface EducationHubProps {
+  onSelectTab: (tab: ViewTab) => void;
+}
+
+const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
+  e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+function getTrackIcon(id: string): React.ElementType {
+  switch (id) {
+    case "ai_basics":
+      return Sparkles;
+    case "ai_glossary":
+      return BookOpen;
+    case "terminal_guide":
+      return Terminal;
+    case "investopedia":
+      return TrendingUp;
+    case "small_business":
+      return Briefcase;
+    case "playbooks":
+      return FileText;
+    case "youtube":
+      return PlaySquare;
+    case "mit_courses":
+    default:
+      return GraduationCap;
+  }
+}
+
+export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
+  const featuredTrack = EDUCATION_TRACKS.find((t) => t.featured) ?? EDUCATION_TRACKS[0];
+  const secondaryTracks = EDUCATION_TRACKS.filter((t) => t.id !== featuredTrack.id);
+
+  const handleNavigate = (e: React.MouseEvent<HTMLAnchorElement>, track: EducationTrackMeta) => {
+    if (!isPlainLeftClick(e)) return;
+    e.preventDefault();
+    triggerHaptic("selection");
+    onSelectTab(track.tab);
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 min-w-0">
+      {/* Header */}
+      <header className="space-y-3 border-b border-[#00f5d4]/20 pb-6 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-[#00f5d4]">
+            <GraduationCap className="w-4 h-4 shrink-0" />
+            <span>Stock Bloc Education Hub</span>
+          </div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400">
+            <Calendar className="w-3.5 h-3.5 text-[#00f5d4]/70 shrink-0" />
+            <span>Last updated: {EDUCATION_HUB_LAST_UPDATED_LABEL}</span>
+          </div>
+        </div>
+
+        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight break-words">
+          Stock Bloc Education
+        </h1>
+        <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed break-words">
+          Plain-language learning tracks for getting started with AI, reading financial filings,
+          using the Stock Bloc terminal, and exploring verified open university lectures. No signup
+          or paywall required.
+        </p>
+      </header>
+
+      {/* Featured First Track: Start Here: AI Basics */}
+      <section aria-labelledby="featured-track-heading" className="min-w-0">
+        <a
+          href={featuredTrack.path}
+          onClick={(e) => handleNavigate(e, featuredTrack)}
+          className="group block rounded-2xl border-2 border-[#00f5d4]/45 bg-gradient-to-br from-[#04141f] via-[#06111c] to-[#030912] p-5 sm:p-7 hover:border-[#00f5d4] hover:shadow-[0_0_28px_rgba(0,245,212,0.14)] transition-all min-w-0"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#00f5d4]/15 border border-[#00f5d4]/40 text-[11px] font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              {featuredTrack.badge}
+            </span>
+            <span className="text-xs font-mono text-slate-400">
+              Last updated: {featuredTrack.lastUpdatedLabel}
+            </span>
+          </div>
+
+          <h2
+            id="featured-track-heading"
+            className="text-xl sm:text-2xl font-bold text-white group-hover:text-[#00f5d4] transition-colors mb-2 break-words"
+          >
+            {featuredTrack.title}
+          </h2>
+
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl mb-5 break-words">
+            {featuredTrack.description}
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-xs font-mono text-slate-300">
+            <div className="rounded-lg bg-black/40 border border-white/10 px-3 py-2">
+              5 ordered lessons &bull; plain English
+            </div>
+            <div className="rounded-lg bg-black/40 border border-white/10 px-3 py-2">
+              6 tool categories &bull; 3 copyable prompts
+            </div>
+            <div className="rounded-lg bg-black/40 border border-white/10 px-3 py-2">
+              One 10-minute exercise per lesson
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+            <span className="text-xs font-mono text-slate-400 break-all">
+              {featuredTrack.path}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-sm font-mono font-semibold text-[#00f5d4] group-hover:translate-x-0.5 transition-transform">
+              <span>{featuredTrack.ctaLabel}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </span>
+          </div>
+        </a>
+      </section>
+
+      {/* All Other Education Tracks */}
+      <section aria-labelledby="all-tracks-heading" className="space-y-4 min-w-0">
+        <h2
+          id="all-tracks-heading"
+          className="text-xs font-mono uppercase tracking-[0.2em] text-slate-400"
+        >
+          More Learning Tracks
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {secondaryTracks.map((track) => {
+            const Icon = getTrackIcon(track.id);
+            return (
+              <a
+                key={track.id}
+                href={track.path}
+                onClick={(e) => handleNavigate(e, track)}
+                className="group flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/75 p-5 hover:border-[#00f5d4]/50 hover:bg-slate-900/70 transition-all min-w-0"
+              >
+                <div className="space-y-3 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="p-2 rounded-lg bg-[#00f5d4]/10 text-[#00f5d4] border border-[#00f5d4]/20 shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300 shrink-0">
+                      {track.badge}
+                    </span>
+                  </div>
+
+                  <div className="min-w-0">
+                    <h3 className="text-base font-semibold text-white group-hover:text-[#00f5d4] transition-colors break-words">
+                      {track.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed break-words">
+                      {track.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-2 min-w-0">
+                  <div className="text-[11px] font-mono text-slate-400">
+                    Last updated: {track.lastUpdatedLabel}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                    <span className="text-slate-500 truncate">{track.path}</span>
+                    <span className="inline-flex items-center gap-1 text-[#00f5d4] shrink-0">
+                      <span>{track.ctaLabel}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default EducationHub;

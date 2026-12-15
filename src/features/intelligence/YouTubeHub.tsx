@@ -138,6 +138,16 @@ export const YouTubeHub: React.FC = () => {
 
   return (
     <div className="p-4 space-y-6 max-w-[1400px] mx-auto text-white font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <a
+          href="/education"
+          className="text-[#00f5d4] hover:text-white underline underline-offset-2 transition-colors"
+        >
+          &larr; Stock Bloc Education
+        </a>
+        <span className="text-neutral-400">Last updated: December 14, 2026</span>
+      </div>
+
       {/* Featured Channel Banner */}
       <div className="relative rounded-3xl bg-neutral-900 border border-white/15 overflow-hidden shadow-2xl">
         {/* Banner image background */}

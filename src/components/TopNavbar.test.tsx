@@ -46,7 +46,7 @@ describe("TopNavbar main nav menu", () => {
     const expectedMoreLinks: Array<[RegExp, string]> = [
       [/real estate/i, "/real-estate"],
       [/credit/i, "/credit-hub"],
-      [/education/i, "/education/mit-courses"],
+      [/education/i, "/education"],
       [/community/i, "/community"],
       [/books/i, "/pricing"],
       [/ai & tech/i, "/ai-revolution"],

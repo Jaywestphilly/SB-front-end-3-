@@ -206,6 +206,18 @@ const DocsHub = safeLazy(
   () => import("../features/education/DocsHub"),
   "DocsHub"
 );
+const EducationHub = safeLazy(
+  () => import("../features/education/EducationHub"),
+  "EducationHub"
+);
+const AiBasicsHub = safeLazy(
+  () => import("../features/education/AiBasicsHub"),
+  "AiBasicsHub"
+);
+const AiGlossaryHub = safeLazy(
+  () => import("../features/education/AiGlossaryHub"),
+  "AiGlossaryHub"
+);
 const MitCoursesHub = safeLazy(
   () => import("../features/education/MitCoursesHub"),
   "MitCoursesHub"
@@ -1779,7 +1791,21 @@ export function App() {
           />
         )}
         
-        {activeTab === "mit_courses" && <MitCoursesHub />}
+        {activeTab === "education" && (
+          <EducationHub onSelectTab={handleSelectTab} />
+        )}
+
+        {activeTab === "ai_basics" && (
+          <AiBasicsHub onSelectTab={handleSelectTab} />
+        )}
+
+        {activeTab === "ai_glossary" && (
+          <AiGlossaryHub onSelectTab={handleSelectTab} />
+        )}
+
+        {activeTab === "mit_courses" && (
+          <MitCoursesHub onSelectTab={handleSelectTab} />
+        )}
 
         {activeTab === "investopedia" && (
           <div className="p-4">

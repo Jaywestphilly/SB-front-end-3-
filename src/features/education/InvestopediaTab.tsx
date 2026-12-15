@@ -238,23 +238,30 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
       <div className="p-6 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-black border border-cyan-500/30 shadow-2xl relative overflow-hidden space-y-5">
         <div className="absolute -top-10 -right-10 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono relative z-10 pb-2 border-b border-cyan-500/15">
+          <a href="/education" className="text-cyan-300 hover:text-white underline underline-offset-2 transition-colors">
+            &larr; Stock Bloc Education
+          </a>
+          <span className="text-neutral-400">Last updated: December 14, 2026</span>
+        </div>
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-400/40 text-cyan-300 shadow-lg shadow-cyan-500/20">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-3 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-400/40 text-cyan-300 shadow-lg shadow-cyan-500/20 shrink-0">
               <BookOpen className="w-7 h-7" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-black text-white uppercase tracking-wider">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-black text-white uppercase tracking-wider break-words">
                   Free Game Trading Academy
-                </h2>
+                </h1>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
                   MASTERCLASS
                 </span>
               </div>
               <p className="text-xs font-tech text-neutral-300 tracking-wide mt-0.5">
                 Technical indicators, options visual trees, brokerage order
-                diagrams & beginner playbooks
+                diagrams &amp; beginner playbooks
               </p>
             </div>
           </div>
