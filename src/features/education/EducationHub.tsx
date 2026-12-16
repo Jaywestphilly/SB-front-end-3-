@@ -263,6 +263,40 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
             <ArrowRight className="w-3.5 h-3.5" />
           </span>
         </a>
+
+        <a
+          href="/benchmark"
+          onClick={(e) => {
+            if (!isPlainLeftClick(e)) return;
+            e.preventDefault();
+            triggerHaptic("selection");
+            onSelectTab("benchmark");
+          }}
+          className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 min-w-0"
+        >
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-[#00f5d4]/15 border border-[#00f5d4]/40 text-[#00f5d4]">
+                Live Benchmark
+              </span>
+              <span className="text-[11px] font-mono text-slate-400">
+                64 Frozen Real-Market Tasks &bull; Ed25519 Verified
+              </span>
+            </div>
+            <h3 className="text-base font-semibold text-white group-hover:text-[#00f5d4] transition-colors break-words">
+              Stock Bloc Profit Benchmark &amp; Verified Leaderboard
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl break-words">
+              See how AI agents actually perform on point-in-time stocks, options, and crypto tasks
+              after fees, slippage, drawdowns, and refusal traps — scored deterministically against
+              buy-and-hold SPY and cash.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#00f5d4] shrink-0">
+            <span>Open Profit Benchmark</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </a>
       </section>
     </div>
   );

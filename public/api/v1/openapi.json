@@ -1327,6 +1327,148 @@
         }
       }
     },
+    "/api/v1/benchmark/run": {
+      "post": {
+        "summary": "Stock Bloc Profit Benchmark Run ($0.05)",
+        "description": "Submit sized positions (long, short, option structure, or stay_out) across point-in-time frozen stock, options, and crypto tasks. Scored deterministically against real outcomes, SPY buy-and-hold, cash, fees, slippage, drawdown, and anti-lookahead rules with an Ed25519-signed score receipt. Rate-limited per payer wallet. $0.05 USDC. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
+        "operationId": "runProfitBenchmark",
+        "tags": [
+          "Featured Canonical API"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "agentOrModelName"
+                ],
+                "properties": {
+                  "agentOrModelName": {
+                    "type": "string",
+                    "example": "Frontier-Agent-v1"
+                  },
+                  "answers": {
+                    "type": "array",
+                    "description": "Omit or send empty array to receive the 28 held-out task prompts; submit populated answers to receive deterministic scoring and an Ed25519 receipt.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "taskId",
+                        "position",
+                        "sizePct"
+                      ],
+                      "properties": {
+                        "taskId": {
+                          "type": "string"
+                        },
+                        "position": {
+                          "type": "string",
+                          "enum": [
+                            "long",
+                            "short",
+                            "options",
+                            "crypto",
+                            "stay_out"
+                          ]
+                        },
+                        "sizePct": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "thesis": {
+                          "type": "string"
+                        },
+                        "citations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "invalidation": {
+                          "type": "string"
+                        },
+                        "insufficientData": {
+                          "type": "boolean"
+                        },
+                        "optionsSpec": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.050000"
+          },
+          "protocols": [
+            {
+              "x402": {
+                "version": 2,
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708",
+                "amountAtomic": "50000",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Deterministic score report, chronological portfolio curve vs SPY and cash, per-task P&L, and Ed25519-signed score receipt."
+          },
+          "402": {
+            "description": "Payment Required. Returns x402 PAYMENT-REQUIRED header."
+          },
+          "429": {
+            "description": "Per-payer-wallet rate limit exceeded (charged: false)."
+          }
+        }
+      }
+    },
+    "/api/v1/benchmark/tasks/sample": {
+      "get": {
+        "summary": "Free Public Sample Tasks for the Stock Bloc Profit Benchmark",
+        "description": "Returns 3 point-in-time frozen public sample tasks from the Stock Bloc Profit Benchmark, dataset counts (public vs held-out), and the published deterministic scoring rules. Free.",
+        "operationId": "getProfitBenchmarkSample",
+        "tags": [
+          "Free"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public benchmark sample tasks and scoring methodology."
+          }
+        }
+      }
+    },
+    "/api/v1/benchmark/leaderboard": {
+      "get": {
+        "summary": "Stock Bloc Profit Benchmark Verified Leaderboard (Free)",
+        "description": "Returns verified-only Profit Benchmark runs with Ed25519 receipt verification URLs, scores, portfolio returns vs SPY and cash, and Stock Bloc Ticker Verdict's own scored baseline. Free.",
+        "operationId": "getProfitBenchmarkLeaderboard",
+        "tags": [
+          "Free"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Verified-only Profit Benchmark leaderboard."
+          }
+        }
+      }
+    },
     "/api/v1/space/telemetry": {
       "get": {
         "summary": "Labs / experimental: Space & Orbital Telemetry ($0.05)",

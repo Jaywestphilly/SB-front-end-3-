@@ -184,6 +184,7 @@ describe('Data freshness thresholds and real per-source telemetry', () => {
       '/api/v1/market/quote-fresh',
       '/api/v1/intelligence/watch',
       '/api/v1/receipts/attest',
+      '/api/v1/benchmark/run',
       '/api/v1/market/quote',
       '/api/v1/intelligence/changes',
       '/api/v1/intelligence/sb-score',

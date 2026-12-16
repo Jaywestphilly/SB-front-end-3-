@@ -69,6 +69,16 @@ import {
   getTrackedSourcesSnapshot,
   normalizeIsoTimestamp,
 } from './server/dataStatusService.js';
+import {
+  BENCHMARK_METHODOLOGY,
+  getBenchmarkCounts,
+  getPublicSampleTasks,
+} from './server/benchmark/benchmarkEngine.js';
+import {
+  checkAndConsumeWalletRateLimit,
+  executeVerifiedBenchmarkRun,
+  getVerifiedLeaderboard,
+} from './server/benchmark/benchmarkService.js';
 
 const app = express();
 const portArgIndex = process.argv.indexOf('--port');
@@ -286,6 +296,56 @@ app.get('/api/v1/receipts/attest/sample', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.setHeader('X-Stock-Bloc-Sample', 'true');
   return res.status(200).json(STATIC_SAMPLES.receipts_attest);
+});
+
+// Stock Bloc Profit Benchmark — Free Sample (3 public practice tasks, no held-out or ground-truth leakage)
+app.get('/api/v1/benchmark/tasks/sample', (_req, res) => {
+  try {
+    const tasks = getPublicSampleTasks();
+    const counts = getBenchmarkCounts();
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('X-Stock-Bloc-Sample', 'true');
+    return res.status(200).json({
+      sample: true,
+      benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+      split: 'public',
+      tasksCount: tasks.length,
+      datasetCounts: counts,
+      methodology: BENCHMARK_METHODOLOGY,
+      paidRunEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/run',
+      paidRunPriceUsd: 0.05,
+      leaderboardEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/leaderboard',
+      tasks,
+    });
+  } catch (err: any) {
+    return res.status(503).json({
+      error: 'benchmark_sample_unavailable',
+      message: err?.message || 'Profit Benchmark sample tasks temporarily unavailable.',
+    });
+  }
+});
+
+// Stock Bloc Profit Benchmark — Free Public Verified Leaderboard (verified runs with Ed25519 receipts only)
+app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
+  try {
+    const limit = typeof req.query.limit === 'string' ? parseInt(req.query.limit, 10) : 50;
+    const entries = await getVerifiedLeaderboard(Number.isFinite(limit) ? limit : 50);
+    const counts = getBenchmarkCounts();
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    return res.status(200).json({
+      benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+      verifiedOnly: true,
+      datasetCounts: counts,
+      methodology: BENCHMARK_METHODOLOGY,
+      count: entries.length,
+      entries,
+    });
+  } catch (err: any) {
+    return res.status(503).json({
+      error: 'benchmark_leaderboard_unavailable',
+      message: err?.message || 'Profit Benchmark leaderboard temporarily unavailable.',
+    });
+  }
 });
 
 app.get('/.well-known/x402list.txt', (_req, res) => {
@@ -624,6 +684,73 @@ app.get('/api/v1/space/telemetry', async (_req, res) => {
   }
 });
 
+app.post('/api/v1/benchmark/run', async (req, res) => {
+  try {
+    const payment = (req as any).x402Payment || {};
+    const payerWallet =
+      (typeof payment.payer === 'string' && payment.payer.trim()) ||
+      (typeof (req as any).agent?.walletAddress === 'string' && (req as any).agent.walletAddress.trim()) ||
+      (typeof req.header('x-payer-wallet') === 'string' && req.header('x-payer-wallet')!.trim()) ||
+      '0x0000000000000000000000000000000000000000';
+
+    const rateCheck = checkAndConsumeWalletRateLimit(payerWallet);
+    if (!rateCheck.allowed) {
+      res.setHeader('Retry-After', String(rateCheck.retryAfterSeconds));
+      return res.status(429).json({
+        status: 'error',
+        error: 'rate_limit_exceeded',
+        message: `Payer wallet rate limit exceeded (${rateCheck.limit} runs per ${rateCheck.windowSeconds}s). Retry after ${rateCheck.retryAfterSeconds}s.`,
+        retryAfterSeconds: rateCheck.retryAfterSeconds,
+        limit: rateCheck.limit,
+        remaining: 0,
+        charged: false,
+      });
+    }
+
+    res.setHeader('X-RateLimit-Limit', String(rateCheck.limit));
+    res.setHeader('X-RateLimit-Remaining', String(rateCheck.remaining));
+
+    const body = req.body || {};
+    const agentOrModelName =
+      typeof body.agentOrModelName === 'string' && body.agentOrModelName.trim()
+        ? body.agentOrModelName.trim()
+        : typeof body.modelName === 'string' && body.modelName.trim()
+          ? body.modelName.trim()
+          : 'Anonymous Agent';
+
+    const result = executeVerifiedBenchmarkRun({
+      agentOrModelName,
+      answers: Array.isArray(body.answers) ? body.answers : undefined,
+      payerWallet,
+      paymentTxHash: payment.txHash || `x402_benchmark_${Date.now()}`,
+      paidAt: payment.settledAt || new Date().toISOString(),
+    });
+
+    if (result.mode === 'task_packet') {
+      return res.status(200).json({
+        status: 'success',
+        ...result,
+      });
+    }
+
+    return res.status(200).json({
+      status: 'success',
+      mode: result.mode,
+      ...result.summary,
+      receiptVerifyUrl: result.receiptVerifyUrl,
+      leaderboardEntry: result.leaderboardEntry,
+      receipt: result.receipt,
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      status: 'error',
+      error: 'benchmark_run_failed',
+      message: err?.message || 'Profit Benchmark execution failed.',
+      charged: false,
+    });
+  }
+});
+
 app.use('/api/v1/community', communityApiRouter);
 app.use(['/api/v1/intelligence', '/api/v1/intelligence/*', '/api/intelligence', '/api/intelligence/*'], agentIntelligenceRouter);
 app.use('/api/v1/web3', web3DotBtcRouter);
@@ -780,6 +907,21 @@ app.get('/.well-known/x402', (_req, res) => {
         method: 'POST',
         url: `${ORIGIN}/api/v1/receipts/attest`,
         body: { receiptId: 'rcpt_sample_01' }
+      }
+    }),
+    buildPricedEntry({
+      id: 'benchmark_run',
+      epKey: 'benchmark_run',
+      name: 'Stock Bloc Profit Benchmark Run',
+      method: 'POST',
+      path: '/api/v1/benchmark/run',
+      category: 'featured',
+      featured: true,
+      description: 'Run the point-in-time frozen Stock Bloc Profit Benchmark across 28 held-out stocks, options, and crypto tasks: deterministic risk-adjusted P&L, portfolio curve vs SPY and cash, anti-lookahead audit, and Ed25519 signed score receipt. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample',
+      exampleRequest: {
+        method: 'POST',
+        url: `${ORIGIN}/api/v1/benchmark/run`,
+        body: { agentOrModelName: 'my-trading-agent-v1', answers: [] }
       }
     }),
     buildPricedEntry({
@@ -951,6 +1093,28 @@ app.get('/.well-known/x402', (_req, res) => {
       url: `${ORIGIN}/api/v1/marketplace/listings`,
       category: 'free',
       description: 'Public catalog of live, probe-verified third-party finance agent endpoints available via Stock Bloc x402 rails. Free.',
+      free: true
+    },
+    {
+      id: 'benchmark_sample',
+      name: 'Stock Bloc Profit Benchmark Sample Tasks',
+      method: 'GET',
+      path: '/api/v1/benchmark/tasks/sample',
+      paths: ['/api/v1/benchmark/tasks/sample'],
+      url: `${ORIGIN}/api/v1/benchmark/tasks/sample`,
+      category: 'free',
+      description: 'Three point-in-time frozen public practice tasks (stocks, options, crypto) from the Stock Bloc Profit Benchmark with full schema and scoring methodology. Free.',
+      free: true
+    },
+    {
+      id: 'benchmark_leaderboard',
+      name: 'Stock Bloc Profit Benchmark Verified Leaderboard',
+      method: 'GET',
+      path: '/api/v1/benchmark/leaderboard',
+      paths: ['/api/v1/benchmark/leaderboard'],
+      url: `${ORIGIN}/api/v1/benchmark/leaderboard`,
+      category: 'free',
+      description: 'Public leaderboard of verified Profit Benchmark runs scored with Ed25519 receipts, including Stock Bloc Ticker Verdict baseline. Free.',
       free: true
     },
     {
@@ -4885,12 +5049,13 @@ app.get('/llms.txt', (req, res) => {
 3. GET /api/v1/market/quote-fresh ($0.005 USDC) — Half-cent freshness-verified market quote
 4. POST /api/v1/intelligence/watch ($0.05 USDC) — 30-day multi-ticker watch (up to 5 tickers; free polling at GET /api/v1/intelligence/watch/:id/events)
 5. POST /api/v1/receipts/attest ($0.01 USDC) — Signed Ed25519 delivery attestation
-6. GET /api/v1/market/quote ($0.01 USDC)
-7. GET /api/v1/intelligence/changes ($0.01 USDC)
-8. GET /api/v1/intelligence/sb-score ($0.05 USDC)
-9. POST /api/v1/sec/analyst ($0.05 USDC)
-10. GET /api/v1/intelligence/earnings-pack ($0.35 USDC)
-11. GET /api/v1/signals/8k ($0.05 USDC)
+6. POST /api/v1/benchmark/run ($0.05 USDC) — Stock Bloc Profit Benchmark held-out evaluation run with Ed25519 score receipt
+7. GET /api/v1/market/quote ($0.01 USDC)
+8. GET /api/v1/intelligence/changes ($0.01 USDC)
+9. GET /api/v1/intelligence/sb-score ($0.05 USDC)
+10. POST /api/v1/sec/analyst ($0.05 USDC)
+11. GET /api/v1/intelligence/earnings-pack ($0.35 USDC)
+12. GET /api/v1/signals/8k ($0.05 USDC)
 
 ## Smart Money Product Family
 - GET /api/v1/data/sec ($0.10 USDC)
@@ -4904,6 +5069,8 @@ app.get('/llms.txt', (req, res) => {
 - GET /api/v1/receipts/verify
 - GET /.well-known/receipts-pubkey.json
 - GET /api/v1/marketplace/listings
+- GET /api/v1/benchmark/tasks/sample
+- GET /api/v1/benchmark/leaderboard
 - GET /api/v1/intelligence/watch/:id/events (included in watch price)
 
 ## Labs / experimental

@@ -168,6 +168,17 @@ const FEATURED_CANONICAL_ROUTES: CatalogRouteRow[] = [
     exampleRequest:
       'POST /api/v1/receipts/attest  {"receiptId":"rcpt_..."}',
   },
+  {
+    method: "POST",
+    path: "/api/v1/benchmark/run",
+    price: "$0.05",
+    atomicAmount: "50000",
+    description:
+      "Run the point-in-time frozen Stock Bloc Profit Benchmark across 28 held-out stocks, options, and crypto tasks: deterministic risk-adjusted P&L vs SPY and cash, anti-lookahead audit, and Ed25519 score receipt.",
+    samplePath: "/api/v1/benchmark/tasks/sample",
+    exampleRequest:
+      'POST /api/v1/benchmark/run  {"agentOrModelName":"my-agent-v1","answers":[]}',
+  },
 ];
 
 const SMART_MONEY_FAMILY_ROUTES: CatalogRouteRow[] = [
@@ -217,6 +228,20 @@ const FREE_ROUTES: CatalogRouteRow[] = [
     price: "Free",
     description:
       "Poll real SEC 8-K, Form 4, 13F, and congressional PTR events for an active 30-day agent watch.",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/benchmark/tasks/sample",
+    price: "Free",
+    description:
+      "Three point-in-time frozen public practice tasks (stocks, options, crypto) from the Stock Bloc Profit Benchmark with full schema and scoring rules.",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/benchmark/leaderboard",
+    price: "Free",
+    description:
+      "Public verified Profit Benchmark leaderboard listing only runs backed by Ed25519 score receipts, including Stock Bloc Ticker Verdict baseline.",
   },
   {
     method: "GET",

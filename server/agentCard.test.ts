@@ -31,7 +31,7 @@ describe('/.well-known/agent-card.json A2A discovery endpoint', () => {
       payTo: '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708',
       priceRangeUsd: '0.005-0.35',
     });
-    expect(res.body.skills).toHaveLength(12);
+    expect(res.body.skills).toHaveLength(13);
     expect(res.body.skills[0].id).toBe('ticker-verdict');
   });
 });

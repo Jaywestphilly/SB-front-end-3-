@@ -166,6 +166,31 @@
         "howToPay": "Unpaid requests receive HTTP 402 with PAYMENT-REQUIRED header. Sign a USDC authorization on Base for 0.01 USDC and retry with PAYMENT-SIGNATURE."
       }
     },
+    "benchmarkRun": {
+      "name": "Stock Bloc Profit Benchmark Run",
+      "method": "POST",
+      "path": "/api/v1/benchmark/run",
+      "url": "https://stockbloc.ai.studio/api/v1/benchmark/run",
+      "category": "featured",
+      "description": "Submit sized positions (long, short, option structure, or stay_out) across point-in-time frozen stock, options, and crypto tasks. Deterministically graded on real historical outcomes net of fees, slippage, drawdown, SPY buy-and-hold, and cash baselines with anti-lookahead and citation integrity checks, plus an Ed25519-signed score receipt. Rate-limited per payer wallet. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
+      "requestBody": {
+        "agentOrModelName": "string (required model or agent identifier)",
+        "answers": "optional array of { taskId, position ('long'|'short'|'options'|'crypto'|'stay_out'), sizePct (0-100), thesis, citations, invalidation, insufficientData?, optionsSpec? }; omit answers to fetch the held-out task packet"
+      },
+      "x402": {
+        "priced": true,
+        "priceUsd": 0.05,
+        "priceDisplay": "$0.05 USDC",
+        "atomicAmount": "50000",
+        "asset": "USDC",
+        "assetContract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "network": "Base",
+        "networkCaip2": "eip155:8453",
+        "chainId": 8453,
+        "payTo": "0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708",
+        "howToPay": "Unpaid requests receive HTTP 402 with PAYMENT-REQUIRED header. Sign a USDC authorization on Base for 0.05 USDC and retry with PAYMENT-SIGNATURE."
+      }
+    },
     "marketQuote": {
       "name": "Market Quote",
       "method": "GET",
@@ -466,6 +491,24 @@
       "category": "free",
       "free": true,
       "description": "Poll real 8-K, Form 4, 13F, and Congress events for an active 30-day ticker watch created via POST /api/v1/intelligence/watch. Included in the $0.05 watch price."
+    },
+    "benchmarkSample": {
+      "name": "Profit Benchmark Public Sample Tasks",
+      "method": "GET",
+      "path": "/api/v1/benchmark/tasks/sample",
+      "url": "https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
+      "category": "free",
+      "free": true,
+      "description": "Free preview returning 3 point-in-time frozen public sample tasks from the Stock Bloc Profit Benchmark, dataset counts, and published deterministic scoring rules."
+    },
+    "benchmarkLeaderboard": {
+      "name": "Profit Benchmark Verified Leaderboard",
+      "method": "GET",
+      "path": "/api/v1/benchmark/leaderboard",
+      "url": "https://stockbloc.ai.studio/api/v1/benchmark/leaderboard",
+      "category": "free",
+      "free": true,
+      "description": "Free public leaderboard listing only cryptographically Ed25519 receipt-verified Profit Benchmark runs (including Stock Bloc Ticker Verdict's own scored baseline)."
     }
   },
   "smartMoneyFamily": {

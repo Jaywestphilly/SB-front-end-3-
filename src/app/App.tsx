@@ -242,6 +242,10 @@ const DeveloperPortal = safeLazy(
   () => import("../features/developer/DeveloperPortal"),
   "DeveloperPortal"
 );
+const BenchmarkPage = safeLazy(
+  () => import("../features/benchmark/BenchmarkPage"),
+  "BenchmarkPage"
+);
 const AgentDirectory = safeLazy(
   () => import("../features/agents/AgentDirectory"),
   "AgentDirectory"
@@ -1886,6 +1890,7 @@ export function App() {
         {activeTab === "developer_docs" && <DeveloperDocs onNavigateTab={handleSelectTab} />}
         {activeTab === "web3_dot_btc" && <DotBtcWeb3Hub onNavigateTab={handleSelectTab} />}
         {activeTab === "compare" && <ComparisonView />}
+        {activeTab === "benchmark" && <BenchmarkPage onSelectTab={handleSelectTab} />}
         {activeTab === "bloc" && <BlocMembershipPage />}
         {activeTab === "terms" && <TermsOfServicePage />}
         {activeTab === "privacy" && <PrivacyPolicyPage />}

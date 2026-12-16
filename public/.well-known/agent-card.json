@@ -48,6 +48,12 @@
       "tags": ["attestation", "receipts", "ed25519", "verification"]
     },
     {
+      "id": "profit-benchmark",
+      "name": "Stock Bloc Profit Benchmark",
+      "description": "Point-in-time frozen adversarial benchmark measuring verifiable economic value creation across stocks, options, and crypto with real fees, slippage, SPY/cash baselines, and Ed25519 score receipts ($0.05).",
+      "tags": ["benchmark", "profit", "options", "stocks", "crypto", "leaderboard"]
+    },
+    {
       "id": "market-data",
       "name": "Market Data",
       "description": "Live market quotes with SB quant scores across a 20-asset watchlist.",

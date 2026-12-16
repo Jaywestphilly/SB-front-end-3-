@@ -29,12 +29,13 @@
 | 3 | `GET /api/v1/market/quote-fresh` | `$0.005` | `5000` | Half-cent freshness-verified market quote: price, 24h change, as-of timestamp, source, market status, `ageSeconds`, and `stale` flag. | `/api/v1/market/quote-fresh/sample` |
 | 4 | `POST /api/v1/intelligence/watch` | `$0.05` | `50000` | 30-day watch on up to 5 US tickers for real `8k`, `form4`, `13f`, and `congress` events. Free polling at `GET /api/v1/intelligence/watch/:id/events` plus optional HTTPS webhook. | `/api/v1/intelligence/watch/sample` |
 | 5 | `POST /api/v1/receipts/attest` | `$0.01` | `10000` | Submit a Stock Bloc `receipt`, `receiptId`, or `payloadHash` for an Ed25519-signed attestation confirming what was delivered and when (or honest signed `found: false`). | `/api/v1/receipts/attest/sample` |
-| 6 | `GET /api/v1/market/quote` | `$0.01` | `10000` | Current stock price, 24h change, and volume for a ticker (US, Hong Kong, India). Unknown tickers return free `404`. | `/api/v1/market/quote/sample` |
-| 7 | `GET /api/v1/intelligence/changes` | `$0.01` | `10000` | Per-ticker change detector since a timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and 13F filings (clamped to 90d). | `/api/v1/intelligence/changes/sample` |
-| 8 | `GET /api/v1/intelligence/sb-score` | `$0.05` | `50000` | 0-100 quantitative Stock Bloc Score with 5-factor breakdown (Momentum, Trend, RSI, Volume, Volatility). | `/api/v1/intelligence/sb-score/sample` |
-| 9 | `POST /api/v1/sec/analyst` | `$0.05` | `50000` | Stock Bloc SEC Analyst: risk-factor diff and XBRL financial changes between latest 10-K or 10-Q and prior filing (`mode=diff`, `compact=true`). | `/api/v1/sec/analyst/sample` |
-| 10 | `GET /api/v1/intelligence/earnings-pack` | `$0.35` | `350000` | One-call Earnings Prep Pack combining 13F institutional holdings, latest 10-K/10-Q filing audit, and structured thesis memo. | `/api/v1/intelligence/earnings-pack/sample` |
-| 11 | `GET /api/v1/signals/8k` | `$0.05` | `50000` | Per-ticker or watchlist (max 20) SEC EDGAR Form 8-K event monitor with item codes, plain-English `itemLabels`, `filingUrl`, and filing-text summary. | `/api/v1/signals/8k/sample` |
+| 6 | `POST /api/v1/benchmark/run` | `$0.05` | `50000` | **Stock Bloc Profit Benchmark**: Submit sized positions or `stay_out` across point-in-time frozen stock, options, and crypto tasks; scored deterministically against real market returns, SPY buy-and-hold, cash, fees, slippage, and anti-lookahead rules with an Ed25519 score receipt. | `/api/v1/benchmark/tasks/sample` |
+| 7 | `GET /api/v1/market/quote` | `$0.01` | `10000` | Current stock price, 24h change, and volume for a ticker (US, Hong Kong, India). Unknown tickers return free `404`. | `/api/v1/market/quote/sample` |
+| 8 | `GET /api/v1/intelligence/changes` | `$0.01` | `10000` | Per-ticker change detector since a timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and 13F filings (clamped to 90d). | `/api/v1/intelligence/changes/sample` |
+| 9 | `GET /api/v1/intelligence/sb-score` | `$0.05` | `50000` | 0-100 quantitative Stock Bloc Score with 5-factor breakdown (Momentum, Trend, RSI, Volume, Volatility). | `/api/v1/intelligence/sb-score/sample` |
+| 10 | `POST /api/v1/sec/analyst` | `$0.05` | `50000` | Stock Bloc SEC Analyst: risk-factor diff and XBRL financial changes between latest 10-K or 10-Q and prior filing (`mode=diff`, `compact=true`). | `/api/v1/sec/analyst/sample` |
+| 11 | `GET /api/v1/intelligence/earnings-pack` | `$0.35` | `350000` | One-call Earnings Prep Pack combining 13F institutional holdings, latest 10-K/10-Q filing audit, and structured thesis memo. | `/api/v1/intelligence/earnings-pack/sample` |
+| 12 | `GET /api/v1/signals/8k` | `$0.05` | `50000` | Per-ticker or watchlist (max 20) SEC EDGAR Form 8-K event monitor with item codes, plain-English `itemLabels`, `filingUrl`, and filing-text summary. | `/api/v1/signals/8k/sample` |
 
 ---
 
@@ -60,6 +61,8 @@ Unified conviction-flow endpoints answering who with conviction is buying or sel
 | `GET /.well-known/receipts-pubkey.json` | Free | Public Ed25519 signing key (PEM + JWK) for offline receipt verification. |
 | `GET /api/v1/marketplace/listings` | Free | Public catalog of approved, probe-verified third-party finance endpoints sold through Stock Bloc x402 rails. |
 | `GET /api/v1/data-status` | Free | Live data freshness and real last-fetch timestamps for market, SEC, news, space telemetry, 13F, Form 4 insider, House disclosures, and Senate disclosures (with `chamberStatus`). |
+| `GET /api/v1/benchmark/tasks/sample` | Free | Three point-in-time frozen public sample tasks from the Stock Bloc Profit Benchmark plus dataset summary and published scoring methodology. |
+| `GET /api/v1/benchmark/leaderboard` | Free | Public Profit Benchmark leaderboard showing only Ed25519 receipt-verified runs (including Stock Bloc Ticker Verdict's own scored baseline). |
 
 ---
 
