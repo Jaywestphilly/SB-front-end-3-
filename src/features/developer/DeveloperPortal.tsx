@@ -335,17 +335,14 @@ export default function DeveloperPortal({
   }));
 
   return (
-    <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6 mt-2 pb-24">
+    <div className="max-w-6xl mx-auto p-3 sm:p-6 space-y-6 mt-2 pb-24 overflow-x-hidden min-w-0">
       {/* Public Header Bar — No Auth Wall */}
-      <div className="bg-[#050913]/90 border border-cyan-500/30 rounded-3xl p-6 md:p-8 relative overflow-hidden backdrop-blur-xl shadow-[0_0_30px_rgba(0,242,254,0.06)]">
-        <span className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-cyan-400 pointer-events-none" />
-        <span className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-cyan-400 pointer-events-none" />
-
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-cyan-950/80 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold tracking-wider">
+      <div className="sb-terminal-frame sb-accent-cyan p-5 sm:p-6 md:p-8 relative overflow-hidden min-w-0">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 min-w-0">
+          <div className="space-y-2 min-w-0">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-cyan-950/80 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold tracking-wider max-w-full flex-wrap">
               <AgentGlyph type="AI" size="xs" color="cyan" glow={false} />
-              <span>PURE X402 PAY-PER-CALL // NO ACCOUNTS OR API KEYS</span>
+              <span className="break-words">PURE X402 PAY-PER-CALL // NO ACCOUNTS OR API KEYS</span>
             </div>
 
             <AlienDisplay
@@ -359,7 +356,7 @@ export default function DeveloperPortal({
               STOCK BLOC DEVELOPERS &amp; X402 API
             </AlienDisplay>
 
-            <p className="text-neutral-300 text-xs sm:text-sm mt-1 max-w-2xl font-sans leading-relaxed">
+            <p className="text-neutral-300 text-xs sm:text-sm mt-1 max-w-2xl font-sans leading-relaxed break-words">
               Call any endpoint directly from an AI agent or script. Registration is retired—there
               are no accounts, no API keys, and no subscriptions. Every paid route settles per call
               in USDC on Base (<code className="text-cyan-300">eip155:8453</code>) via HTTP 402 and
@@ -374,7 +371,7 @@ export default function DeveloperPortal({
                 e.preventDefault();
                 setActiveView("docs");
               }}
-              className="px-3.5 py-2 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 text-xs font-mono font-bold rounded-xl transition-all flex items-center gap-1.5"
+              className="px-3.5 py-2 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 text-xs font-mono font-bold transition-all flex items-center gap-1.5"
             >
               <BookOpen className="w-3.5 h-3.5" />
               FULL DOCS
@@ -383,7 +380,7 @@ export default function DeveloperPortal({
               href="/.well-known/x402"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-700 text-xs font-mono font-bold rounded-xl transition-all flex items-center gap-1.5"
+              className="px-3.5 py-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-700 text-xs font-mono font-bold transition-all flex items-center gap-1.5"
             >
               <span>/.well-known/x402</span>
               <ExternalLink className="w-3 h-3" />
@@ -393,10 +390,10 @@ export default function DeveloperPortal({
 
         {/* Public Navigation Tabs + Secondary Legacy Account Tools Link */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-5 mt-5 border-t border-cyan-500/20 text-xs font-mono">
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none font-bold">
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none font-bold max-w-full">
             <button
               onClick={() => setActiveView("catalog")}
-              className={`px-3.5 py-2 rounded-xl whitespace-nowrap flex items-center gap-1.5 transition-all uppercase ${
+              className={`px-3.5 py-2 whitespace-nowrap flex items-center gap-1.5 transition-all uppercase ${
                 activeView === "catalog"
                   ? "bg-cyan-500/20 text-cyan-300 border border-cyan-400 shadow-[0_0_12px_rgba(0,242,254,0.2)]"
                   : "bg-[#060b13] text-neutral-400 hover:text-white border border-neutral-800"
@@ -407,7 +404,7 @@ export default function DeveloperPortal({
             </button>
             <button
               onClick={() => setActiveView("docs")}
-              className={`px-3.5 py-2 rounded-xl whitespace-nowrap flex items-center gap-1.5 transition-all uppercase ${
+              className={`px-3.5 py-2 whitespace-nowrap flex items-center gap-1.5 transition-all uppercase ${
                 activeView === "docs"
                   ? "bg-cyan-500/20 text-cyan-300 border border-cyan-400 shadow-[0_0_12px_rgba(0,242,254,0.2)]"
                   : "bg-[#060b13] text-neutral-400 hover:text-white border border-neutral-800"
@@ -422,7 +419,7 @@ export default function DeveloperPortal({
                 e.preventDefault();
                 onNavigateTab("compare");
               }}
-              className="px-3.5 py-2 rounded-xl whitespace-nowrap flex items-center gap-1.5 transition-all uppercase bg-[#060b13] text-neutral-400 hover:text-white border border-neutral-800"
+              className="px-3.5 py-2 whitespace-nowrap flex items-center gap-1.5 transition-all uppercase bg-[#060b13] text-neutral-400 hover:text-white border border-neutral-800"
             >
               COMPARE
             </a>
@@ -430,7 +427,7 @@ export default function DeveloperPortal({
 
           <button
             onClick={() => setActiveView(user ? "dashboard" : "account")}
-            className={`text-[11px] font-mono px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+            className={`text-[11px] font-mono px-3 py-1.5 transition-colors flex items-center gap-1.5 ${
               isAccountSubView
                 ? "text-cyan-300 bg-cyan-950/50 border border-cyan-500/30"
                 : "text-neutral-500 hover:text-neutral-300 border border-transparent hover:border-neutral-800"
@@ -444,44 +441,44 @@ export default function DeveloperPortal({
 
       {/* PUBLIC VIEW: Canonical Catalog & x402 Walkthrough */}
       {activeView === "catalog" && (
-        <div className="space-y-8">
+        <div className="space-y-8 min-w-0">
           {/* How x402 Pay-Per-Call Works */}
-          <section className="bg-[#050913]/85 border border-cyan-500/20 rounded-2xl p-5 sm:p-6 space-y-4">
+          <section className="sb-terminal-frame sb-accent-cyan p-4 sm:p-6 space-y-4 min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Coins className="w-4 h-4 text-cyan-400" />
+                <Coins className="w-4 h-4 text-cyan-400 shrink-0" />
                 How x402 Pay-Per-Call Works
               </h2>
-              <span className="text-[11px] font-mono text-emerald-400">
+              <span className="text-[11px] font-mono text-emerald-400 break-words">
                 Network: Base (eip155:8453) · Asset: USDC
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-              <div className="bg-neutral-950/80 border border-neutral-800 rounded-xl p-4 space-y-1.5">
+              <div className="sb-terminal-card sb-accent-cyan p-4 space-y-1.5 min-w-0">
                 <div className="text-cyan-400 font-mono font-bold">1. Probe Endpoint</div>
-                <p className="text-neutral-400 leading-relaxed">
+                <p className="text-neutral-400 leading-relaxed break-words">
                   Send a normal HTTP request to any priced route. No account or API key needed.
                 </p>
               </div>
-              <div className="bg-neutral-950/80 border border-neutral-800 rounded-xl p-4 space-y-1.5">
+              <div className="sb-terminal-card sb-accent-cyan p-4 space-y-1.5 min-w-0">
                 <div className="text-cyan-400 font-mono font-bold">2. Receive HTTP 402</div>
-                <p className="text-neutral-400 leading-relaxed">
+                <p className="text-neutral-400 leading-relaxed break-words">
                   Server responds with HTTP 402 and a{" "}
-                  <code className="text-neutral-200">PAYMENT-REQUIRED</code> header specifying exact
+                  <code className="text-neutral-200 break-all">PAYMENT-REQUIRED</code> header specifying exact
                   Base USDC amount and recipient.
                 </p>
               </div>
-              <div className="bg-neutral-950/80 border border-neutral-800 rounded-xl p-4 space-y-1.5">
+              <div className="sb-terminal-card sb-accent-cyan p-4 space-y-1.5 min-w-0">
                 <div className="text-cyan-400 font-mono font-bold">3. Retry with Proof</div>
-                <p className="text-neutral-400 leading-relaxed">
+                <p className="text-neutral-400 leading-relaxed break-words">
                   Sign the Base USDC authorization with your x402 client and retry with the{" "}
-                  <code className="text-neutral-200">PAYMENT-SIGNATURE</code> header.
+                  <code className="text-neutral-200 break-all">PAYMENT-SIGNATURE</code> header.
                 </p>
               </div>
-              <div className="bg-neutral-950/80 border border-neutral-800 rounded-xl p-4 space-y-1.5">
+              <div className="sb-terminal-card sb-accent-cyan p-4 space-y-1.5 min-w-0">
                 <div className="text-cyan-400 font-mono font-bold">4. Data + Receipt</div>
-                <p className="text-neutral-400 leading-relaxed">
+                <p className="text-neutral-400 leading-relaxed break-words">
                   Receive live JSON data plus a verifiable Ed25519 receipt. Unknown tickers return
                   free 404; invalid SEC Analyst <code className="text-neutral-200">filingType</code>{" "}
                   returns free 400 (<code className="text-neutral-200">charged: false</code>).
@@ -489,10 +486,10 @@ export default function DeveloperPortal({
               </div>
             </div>
 
-            <div className="relative bg-black/80 border border-neutral-800 rounded-xl p-4">
+            <div className="sb-terminal-card sb-accent-teal relative p-4 min-w-0">
               <button
                 onClick={handleCopyQuickstart}
-                className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-[11px] font-mono text-neutral-300 flex items-center gap-1"
+                className="absolute top-3 right-3 px-2.5 py-1 bg-neutral-900 hover:bg-neutral-800 border border-cyan-500/40 text-[11px] font-mono text-neutral-300 flex items-center gap-1"
               >
                 {copiedCurl ? (
                   <>
@@ -521,7 +518,7 @@ export default function DeveloperPortal({
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-neutral-950 hover:bg-neutral-900 text-cyan-300 border border-neutral-800 hover:border-cyan-500/40 transition-colors inline-flex items-center gap-1"
+                  className="text-[11px] font-mono px-2.5 py-1 bg-neutral-950 hover:bg-neutral-900 text-cyan-300 border border-cyan-500/30 hover:border-cyan-400/70 transition-colors inline-flex items-center gap-1"
                 >
                   {item.label}
                   <ExternalLink className="w-2.5 h-2.5 opacity-70" />
@@ -531,10 +528,10 @@ export default function DeveloperPortal({
           </section>
 
           {/* 1. Featured Canonical Routes (1-6 in exact order) */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
+          <section className="space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-cyan-400" />
+                <Terminal className="w-4 h-4 text-cyan-400 shrink-0" />
                 Canonical API Endpoints
               </h2>
               <span className="text-[11px] font-mono text-neutral-400">
@@ -542,7 +539,7 @@ export default function DeveloperPortal({
               </span>
             </div>
 
-            <div className="bg-[#050913]/85 border border-neutral-800 rounded-2xl overflow-hidden divide-y divide-neutral-800/80">
+            <div className="sb-terminal-frame sb-accent-cyan overflow-hidden divide-y divide-cyan-500/15">
               {FEATURED_CANONICAL_ROUTES.map((route, idx) => (
                 <div
                   key={route.path}
@@ -554,7 +551,7 @@ export default function DeveloperPortal({
                         {idx + 1}.
                       </span>
                       <span
-                        className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
+                        className={`text-[10px] font-mono font-bold px-2 py-0.5 border ${
                           route.method === "POST"
                             ? "bg-amber-500/10 text-amber-300 border-amber-500/30"
                             : "bg-cyan-500/10 text-cyan-300 border-cyan-500/30"
@@ -566,13 +563,13 @@ export default function DeveloperPortal({
                         {route.path}
                       </code>
                     </div>
-                    <p className="text-xs text-neutral-400 pl-6 leading-relaxed">
+                    <p className="text-xs text-neutral-400 pl-6 leading-relaxed break-words">
                       {route.description}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-3 pl-6 md:pl-0 shrink-0">
-                    <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+                    <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1">
                       {route.price} USDC
                     </span>
                     {route.samplePath && (
@@ -593,13 +590,13 @@ export default function DeveloperPortal({
           </section>
 
           {/* 2. Smart Money Product Family (Grouped) */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
+          <section className="space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-emerald-400" />
+                <Layers className="w-4 h-4 text-emerald-400 shrink-0" />
                 Smart Money Family
               </h2>
-              <span className="text-[11px] font-mono text-neutral-400">
+              <span className="text-[11px] font-mono text-neutral-400 break-words">
                 13F Institutional · Form 4 Insiders · Congressional PTR
               </span>
             </div>
@@ -608,21 +605,23 @@ export default function DeveloperPortal({
               {SMART_MONEY_FAMILY_ROUTES.map((route) => (
                 <div
                   key={route.path}
-                  className="bg-[#050913]/85 border border-neutral-800 rounded-2xl p-5 flex flex-col justify-between gap-4"
+                  className="sb-terminal-card sb-terminal-card-interactive sb-accent-emerald p-5 flex flex-col justify-between gap-4 min-w-0"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
                         {route.method}
                       </span>
                       <span className="text-xs font-mono font-bold text-emerald-400">
                         {route.price} USDC
                       </span>
                     </div>
-                    <code className="block text-sm font-mono font-bold text-white">
+                    <code className="block text-sm font-mono font-bold text-white break-all">
                       {route.path}
                     </code>
-                    <p className="text-xs text-neutral-400 leading-relaxed">{route.description}</p>
+                    <p className="text-xs text-neutral-400 leading-relaxed break-words">
+                      {route.description}
+                    </p>
                   </div>
                   {route.samplePath && (
                     <a
@@ -641,10 +640,10 @@ export default function DeveloperPortal({
           </section>
 
           {/* 3. Free Endpoints */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
+          <section className="space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-cyan-400" />
+                <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
                 Free Endpoints
               </h2>
               <span className="text-[11px] font-mono text-neutral-400">
@@ -652,27 +651,27 @@ export default function DeveloperPortal({
               </span>
             </div>
 
-            <div className="bg-[#050913]/85 border border-neutral-800 rounded-2xl overflow-hidden divide-y divide-neutral-800/80">
+            <div className="sb-terminal-frame sb-accent-teal overflow-hidden divide-y divide-cyan-500/15">
               {FREE_ROUTES.map((route) => (
                 <div
                   key={route.path}
                   className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 shrink-0">
                         {route.method}
                       </span>
                       <a
                         href={route.path}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs sm:text-sm font-mono font-bold text-white hover:text-cyan-300 transition-colors"
+                        className="text-xs sm:text-sm font-mono font-bold text-white hover:text-cyan-300 transition-colors break-all"
                       >
                         {route.path}
                       </a>
                     </div>
-                    <p className="text-xs text-neutral-400">{route.description}</p>
+                    <p className="text-xs text-neutral-400 break-words">{route.description}</p>
                   </div>
                   <span className="text-xs font-mono font-bold text-cyan-300 shrink-0">FREE</span>
                 </div>
@@ -681,31 +680,33 @@ export default function DeveloperPortal({
           </section>
 
           {/* 4. Labs / experimental (Clearly separated, not featured) */}
-          <section className="space-y-3 pt-2 border-t border-neutral-800/80">
+          <section className="space-y-3 pt-2 border-t border-neutral-800/80 min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <h2 className="text-sm font-bold text-neutral-300 flex items-center gap-2">
-                <FlaskConical className="w-4 h-4 text-purple-400" />
+                <FlaskConical className="w-4 h-4 text-purple-400 shrink-0" />
                 Labs / experimental
               </h2>
-              <span className="text-[11px] font-mono text-neutral-500">
+              <span className="text-[11px] font-mono text-neutral-500 break-words">
                 Secondary experimental endpoints — live via x402, not part of the core featured API
               </span>
             </div>
 
-            <div className="bg-neutral-950/60 border border-neutral-800/80 rounded-2xl overflow-hidden divide-y divide-neutral-800/60">
+            <div className="sb-terminal-frame sb-accent-purple overflow-hidden divide-y divide-purple-500/15">
               {LABS_EXPERIMENTAL_ROUTES.map((route) => (
                 <div
                   key={route.path}
                   className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-900 text-neutral-300 border border-neutral-700">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[10px] font-mono px-2 py-0.5 bg-neutral-900 text-neutral-300 border border-neutral-700 shrink-0">
                         {route.method}
                       </span>
-                      <code className="text-xs font-mono text-neutral-200">{route.path}</code>
+                      <code className="text-xs font-mono text-neutral-200 break-all">
+                        {route.path}
+                      </code>
                     </div>
-                    <p className="text-xs text-neutral-500">{route.description}</p>
+                    <p className="text-xs text-neutral-500 break-words">{route.description}</p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <span className="text-xs font-mono text-neutral-300">{route.price} USDC</span>
@@ -734,7 +735,7 @@ export default function DeveloperPortal({
       {/* SECONDARY VIEW: Legacy Account Tools (Optional, never blocks /developers) */}
       {isAccountSubView && (
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               onClick={() => setActiveView("catalog")}
               className="flex items-center gap-1.5 text-xs font-mono font-bold text-cyan-400 hover:text-cyan-300 transition-colors"
@@ -748,7 +749,7 @@ export default function DeveloperPortal({
           </div>
 
           {!user ? (
-            <div className="p-8 text-center bg-neutral-900/70 border border-neutral-800 rounded-2xl mx-auto max-w-xl space-y-4">
+            <div className="sb-terminal-frame sb-accent-cyan p-6 sm:p-8 text-center mx-auto max-w-xl space-y-4">
               <Lock className="w-10 h-10 text-neutral-400 mx-auto" />
               <h2 className="text-lg font-bold text-white">Legacy Account Tools</h2>
               <p className="text-neutral-400 text-xs leading-relaxed max-w-md mx-auto">
@@ -759,7 +760,7 @@ export default function DeveloperPortal({
               <div className="pt-2 flex justify-center gap-3">
                 <button
                   onClick={() => setActiveView("catalog")}
-                  className="px-4 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 font-mono font-bold text-xs rounded-xl transition-all"
+                  className="px-4 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 font-mono font-bold text-xs transition-all"
                 >
                   View Canonical x402 Catalog
                 </button>
@@ -782,7 +783,7 @@ export default function DeveloperPortal({
                     <button
                       key={tab.id}
                       onClick={() => setActiveView(tab.id as any)}
-                      className={`px-3.5 py-2 rounded-xl whitespace-nowrap flex items-center gap-1.5 transition-all uppercase ${
+                      className={`px-3.5 py-2 whitespace-nowrap flex items-center gap-1.5 transition-all uppercase ${
                         isActive
                           ? "bg-cyan-500/20 text-cyan-300 border border-cyan-400"
                           : "bg-[#060b13] text-neutral-400 hover:text-white border border-neutral-800"
@@ -828,8 +829,8 @@ export default function DeveloperPortal({
               )}
 
               {(activeView === "dashboard" || activeView === "account") && (
-                <div className="bg-neutral-900/50 border border-neutral-800/80 rounded-2xl p-6 space-y-4">
-                  <div className="flex items-center justify-between">
+                <div className="sb-terminal-frame sb-accent-cyan p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-base font-bold text-white flex items-center gap-2">
                       <Shield className="w-4 h-4 text-emerald-400" />
                       Legacy Agent Fleet ({myAgents.length}/5)
@@ -837,7 +838,7 @@ export default function DeveloperPortal({
                     <button
                       onClick={() => setActiveView("create_agent")}
                       disabled={myAgents.length >= 5}
-                      className="px-3.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 text-neutral-200 text-xs font-mono font-bold rounded-xl flex items-center gap-1.5"
+                      className="px-3.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 text-neutral-200 text-xs font-mono font-bold flex items-center gap-1.5"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Add Legacy Node
@@ -849,7 +850,7 @@ export default function DeveloperPortal({
                       <div className="w-7 h-7 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
                     </div>
                   ) : myAgents.length === 0 ? (
-                    <div className="py-10 text-center bg-neutral-950/60 rounded-xl border border-neutral-800 border-dashed space-y-2">
+                    <div className="sb-terminal-card sb-accent-cyan py-10 text-center space-y-2">
                       <p className="text-neutral-400 text-xs">
                         No legacy agents registered under this account.
                       </p>
@@ -863,11 +864,11 @@ export default function DeveloperPortal({
                       {myAgents.map((agent) => (
                         <div
                           key={agent.id}
-                          className="bg-neutral-950 border border-neutral-800 rounded-xl p-4 flex flex-col justify-between"
+                          className="sb-terminal-card sb-accent-cyan p-4 flex flex-col justify-between"
                         >
                           <div>
                             <div className="flex items-start justify-between mb-3">
-                              <div className="w-10 h-10 rounded-lg bg-neutral-900 overflow-hidden border border-neutral-800 shrink-0">
+                              <div className="w-10 h-10 bg-neutral-900 overflow-hidden border border-neutral-800 shrink-0">
                                 {agent.avatar ? (
                                   <img
                                     src={agent.avatar}

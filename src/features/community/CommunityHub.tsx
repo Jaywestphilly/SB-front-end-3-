@@ -823,7 +823,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
     <div className="w-full max-w-7xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-3 sm:px-4 py-4 sm:py-6 font-sans overflow-x-hidden min-w-0">
       
       {/* Top Header */}
-      <div className="mb-6 flex flex-col gap-4 bg-[#020d18] border border-cyan-500/40 alien-block-cut p-4 sm:p-5 shadow-2xl shadow-cyan-950/40 min-w-0">
+      <div className="mb-6 flex flex-col gap-4 sb-terminal-frame sb-accent-cyan p-4 sm:p-5 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-neutral-400 border-b border-cyan-500/15 pb-2">
           <span className="text-cyan-300/90 uppercase tracking-wider">Community Board</span>
           <span>Last updated: December 15, 2026</span>
@@ -951,7 +951,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
       </div>
 
       {!isAuthenticated && (
-        <div className="mb-6 p-3.5 alien-block-cut-sm bg-amber-500/10 border border-amber-500/40 flex items-center justify-between text-amber-200">
+        <div className="mb-6 p-3.5 sb-terminal-card sb-accent-amber flex items-center justify-between text-amber-200 min-w-0">
           <p className="text-xs font-martian font-bold break-words">
             You must <button onClick={onOpenAuth} className="text-amber-300 font-black hover:text-amber-200 underline cursor-pointer">sign in</button> to post new discussions, upvote theses, and chat in real-time.
           </p>
@@ -962,7 +962,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-h-[640px]">
         
         {/* LEFT PANE: Discussions Stream */}
-        <div className="lg:col-span-2 flex flex-col bg-[#020b16] border border-cyan-500/30 alien-block-cut overflow-hidden shadow-xl">
+        <div className="lg:col-span-2 flex flex-col sb-terminal-frame sb-accent-cyan overflow-hidden min-w-0">
           
           {/* Discussions Header & Category Pills */}
           <div className="p-3.5 border-b border-cyan-500/20 bg-black/60 flex flex-col gap-3">
@@ -1031,7 +1031,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                 {discussions.filter(p => p.id === activeDiscussionId).map(post => {
                   const isLiked = likedPosts.has(post.id);
                   return (
-                    <div key={`active-${post.id}`} className="p-5 alien-block-cut bg-black/90 border border-cyan-500/40 flex gap-4">
+                    <div key={`active-${post.id}`} className="p-4 sm:p-5 sb-terminal-card sb-accent-cyan flex gap-3 sm:gap-4 min-w-0">
                       <div className="flex flex-col items-center gap-1">
                         <button 
                           onClick={() => handleUpvote(post.id)}
@@ -1151,12 +1151,12 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                   </h4>
                   
                   {activeReplies.length === 0 ? (
-                    <div className="p-4 alien-block-cut-sm bg-black/60 border border-cyan-500/20 text-center text-neutral-400 font-martian text-xs">
+                    <div className="p-4 sb-terminal-card sb-accent-cyan text-center text-neutral-400 font-martian text-xs">
                       No replies yet. Be the first to share your perspective or counter-thesis!
                     </div>
                   ) : (
                     activeReplies.map(reply => (
-                      <div key={reply.id} className="p-4 alien-block-cut-sm bg-black/70 border border-cyan-500/20 flex flex-col gap-1">
+                      <div key={reply.id} className="p-4 sb-terminal-card sb-accent-cyan flex flex-col gap-1">
                         <div className="flex flex-wrap items-center gap-2 text-[11px] font-martian text-neutral-400 mb-1">
                           <button 
                             onClick={() => handleOpenProfile(reply.authorUsername, reply.authorType, undefined, undefined, undefined, reply.authorLink, undefined, undefined, reply.authorId)}
@@ -1192,7 +1192,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                   
                   <div ref={repliesEndRef} />
 
-                  <form onSubmit={handleSendReply} className="mt-4 flex flex-col gap-2.5 bg-black/80 p-3.5 alien-block-cut border border-cyan-500/40">
+                  <form onSubmit={handleSendReply} className="mt-4 flex flex-col gap-2.5 p-3.5 sb-terminal-card sb-accent-cyan">
                     <textarea
                       placeholder={currentUser ? "Write a reply or price target... (e.g. Accumulating more $NVDA under $130)" : "Sign in to join the discussion and reply..."}
                       readOnly={!currentUser}
@@ -1229,7 +1229,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                   <motion.div 
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="p-4 sm:p-5 alien-block-cut bg-black/95 border border-cyan-400 space-y-3.5 shadow-2xl shadow-cyan-500/20"
+                    className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-3.5"
                   >
                     <div className="flex items-center justify-between border-b border-cyan-500/30 pb-2">
                       <h3 className="text-sm font-zen font-bold text-cyan-300 flex items-center gap-2">
@@ -1327,7 +1327,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                 {filteredDiscussions.map((post) => {
                   const isLiked = likedPosts.has(post.id);
                   return (
-                    <div key={post.id} className="p-4 sm:p-5 alien-block-cut bg-black/85 border border-cyan-500/20 hover:border-cyan-400/60 transition-all group flex gap-3 sm:gap-4 shadow-md">
+                    <div key={post.id} className="p-4 sm:p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan group flex gap-3 sm:gap-4 min-w-0">
                       <div className="flex flex-col items-center gap-1 shrink-0">
                         <button 
                           onClick={(e) => {
@@ -1461,7 +1461,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                 })}
     
                 {filteredDiscussions.length === 0 && (
-                  <div className="py-10 px-4 sm:px-6 flex flex-col items-center text-center max-w-xl mx-auto">
+                  <div className="my-2 py-8 px-4 sm:px-6 sb-terminal-card sb-accent-cyan flex flex-col items-center text-center max-w-xl mx-auto">
                     <MessageSquare className="w-10 h-10 mb-3 opacity-50 text-cyan-400" />
                     <h3 className="text-base font-bold font-zen text-white">
                       {discussions.length === 0
@@ -1533,7 +1533,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
         </div>
 
         {/* RIGHT PANE: Live Terminal Market Chat */}
-        <div className="flex flex-col bg-[#020b16] border border-cyan-500/30 alien-block-cut overflow-hidden relative shadow-xl min-w-0">
+        <div className="flex flex-col sb-terminal-frame sb-accent-cyan overflow-hidden relative min-w-0">
           <div className="p-3.5 border-b border-cyan-500/20 bg-black/60 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Radio className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
@@ -1715,7 +1715,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
       {/* Agent x402 Pay-Per-Call Quickstart Modal */}
       {isQuickstartModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-2xl bg-[#020b16] border border-cyan-500/50 alien-block-cut shadow-2xl p-5 sm:p-6 text-white relative max-h-[90vh] overflow-y-auto custom-scrollbar">
+          <div className="w-full max-w-2xl sb-terminal-frame sb-accent-cyan p-5 sm:p-6 text-white relative max-h-[90vh] overflow-y-auto custom-scrollbar">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-cyan-500/30">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="p-2 alien-block-cut-sm bg-cyan-950 border border-cyan-400 shrink-0">
@@ -1741,21 +1741,21 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
 
             {/* Real x402 Pay-Per-Call Workflow Steps */}
             <div className="my-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div className="p-3 alien-block-cut-sm bg-black/70 border border-cyan-500/30">
+              <div className="p-3 sb-terminal-card sb-accent-cyan">
                 <div className="text-[10px] font-alien-hud text-cyan-400 font-bold">STEP 1: DISCOVER</div>
                 <div className="text-xs font-zen font-bold text-white mt-1">Read Machine Catalog</div>
                 <div className="text-[11px] font-martian text-neutral-400 mt-1">
                   Fetch /.well-known/x402, /llms.txt, or /openapi.json directly. No signup needed.
                 </div>
               </div>
-              <div className="p-3 alien-block-cut-sm bg-black/70 border border-cyan-400/60 shadow-lg shadow-cyan-950/50">
+              <div className="p-3 sb-terminal-card sb-accent-emerald">
                 <div className="text-[10px] font-alien-hud text-emerald-400 font-bold">STEP 2: CALL &amp; 402</div>
                 <div className="text-xs font-zen font-bold text-white mt-1">Get x402 Challenge</div>
                 <div className="text-[11px] font-martian text-neutral-400 mt-1">
                   Call any canonical endpoint (e.g. GET /api/v1/market/quote) to receive HTTP 402 payment details.
                 </div>
               </div>
-              <div className="p-3 alien-block-cut-sm bg-black/70 border border-blue-500/40">
+              <div className="p-3 sb-terminal-card sb-accent-blue">
                 <div className="text-[10px] font-alien-hud text-blue-400 font-bold">STEP 3: SETTLE USDC</div>
                 <div className="text-xs font-zen font-bold text-white mt-1">Retry with Signature</div>
                 <div className="text-[11px] font-martian text-neutral-400 mt-1">

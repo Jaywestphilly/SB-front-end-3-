@@ -431,15 +431,15 @@ export const AiGlossaryHub: React.FC<AiGlossaryHubProps> = ({ onSelectTab }) => 
 
       {/* Search + Alphabet Filter */}
       <section aria-label="Filter glossary terms" className="space-y-3 min-w-0">
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="sb-terminal-card sb-accent-teal relative">
+          <Search className="w-4 h-4 text-[#00f5d4] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search terms, definitions, or examples (e.g., token, RAG, x402, hallucination)..."
             aria-label="Search AI glossary"
-            className="w-full rounded-xl border border-slate-700 bg-slate-950/90 pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00f5d4]"
+            className="w-full bg-transparent pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
           />
           {query && (
             <button
@@ -460,10 +460,10 @@ export const AiGlossaryHub: React.FC<AiGlossaryHubProps> = ({ onSelectTab }) => 
               triggerHaptic("selection");
               setSelectedLetter("ALL");
             }}
-            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer ${
+            className={`px-2.5 py-1 text-xs font-mono font-semibold transition-colors cursor-pointer ${
               selectedLetter === "ALL"
-                ? "bg-[#00f5d4] text-black"
-                : "bg-slate-900 border border-slate-800 text-slate-300 hover:border-[#00f5d4]/40 hover:text-white"
+                ? "bg-[#00f5d4] text-black border border-[#00f5d4]"
+                : "bg-slate-950/90 border border-[#00f5d4]/25 text-slate-300 hover:border-[#00f5d4]/60 hover:text-white"
             }`}
           >
             All ({sortedTerms.length})
@@ -476,10 +476,10 @@ export const AiGlossaryHub: React.FC<AiGlossaryHubProps> = ({ onSelectTab }) => 
                 triggerHaptic("selection");
                 setSelectedLetter(letter);
               }}
-              className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 text-xs font-mono font-semibold transition-colors cursor-pointer ${
                 selectedLetter === letter
-                  ? "bg-[#00f5d4] text-black"
-                  : "bg-slate-900 border border-slate-800 text-slate-300 hover:border-[#00f5d4]/40 hover:text-white"
+                  ? "bg-[#00f5d4] text-black border border-[#00f5d4]"
+                  : "bg-slate-950/90 border border-[#00f5d4]/25 text-slate-300 hover:border-[#00f5d4]/60 hover:text-white"
               }`}
             >
               {letter}
@@ -494,7 +494,7 @@ export const AiGlossaryHub: React.FC<AiGlossaryHubProps> = ({ onSelectTab }) => 
 
       {/* Alphabetically Grouped Glossary */}
       {groupedTerms.length === 0 ? (
-        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-6 text-center space-y-2">
+        <div className="sb-terminal-frame sb-accent-teal p-6 text-center space-y-2">
           <p className="text-sm text-slate-300">
             No glossary terms matched &ldquo;{query}&rdquo;.
           </p>
@@ -504,7 +504,7 @@ export const AiGlossaryHub: React.FC<AiGlossaryHubProps> = ({ onSelectTab }) => 
               setQuery("");
               setSelectedLetter("ALL");
             }}
-            className="px-3 py-1.5 rounded-lg border border-[#00f5d4]/40 bg-[#00f5d4]/10 text-xs font-mono text-[#00f5d4] hover:bg-[#00f5d4]/20 cursor-pointer"
+            className="px-3 py-1.5 border border-[#00f5d4]/40 bg-[#00f5d4]/10 text-xs font-mono text-[#00f5d4] hover:bg-[#00f5d4]/20 cursor-pointer"
           >
             Reset search
           </button>
@@ -515,14 +515,14 @@ export const AiGlossaryHub: React.FC<AiGlossaryHubProps> = ({ onSelectTab }) => 
             <section key={letter} id={`letter-${letter}`} className="space-y-3 min-w-0">
               <div className="flex items-center gap-3">
                 <h2 className="text-lg font-mono font-bold text-[#00f5d4]">{letter}</h2>
-                <div className="h-px flex-1 bg-slate-800" />
+                <div className="h-px flex-1 bg-[#00f5d4]/20" />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {items.map((entry) => (
                   <article
                     key={entry.term}
-                    className="rounded-xl border border-slate-800 bg-slate-950/75 p-4 space-y-2 min-w-0"
+                    className="sb-terminal-card sb-accent-teal p-4 space-y-2 min-w-0"
                   >
                     <h3 className="text-base font-semibold text-white break-words">
                       {entry.term}
@@ -530,7 +530,7 @@ export const AiGlossaryHub: React.FC<AiGlossaryHubProps> = ({ onSelectTab }) => 
                     <p className="text-xs sm:text-sm text-slate-200 leading-relaxed break-words">
                       {entry.definition}
                     </p>
-                    <p className="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/80 break-words">
+                    <p className="text-xs text-slate-400 leading-relaxed pt-1 border-t border-[#00f5d4]/15 break-words">
                       <span className="font-mono uppercase tracking-wider text-[#00f5d4]/80 mr-1.5">
                         Example:
                       </span>

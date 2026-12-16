@@ -235,7 +235,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
             <a
               key={item.href}
               href={item.href}
-              className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-slate-200 hover:border-[#00f5d4]/50 hover:text-[#00f5d4] transition-colors truncate"
+              className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal px-3 py-2 text-slate-200 hover:text-[#00f5d4] truncate"
             >
               {item.label}
             </a>
@@ -243,7 +243,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
           <a
             href="/education/ai-glossary"
             onClick={(e) => handleNav(e, "ai_glossary")}
-            className="rounded-lg border border-[#00f5d4]/30 bg-[#00f5d4]/10 px-3 py-2 text-[#00f5d4] hover:bg-[#00f5d4]/20 transition-colors flex items-center justify-between gap-1"
+            className="sb-terminal-card sb-terminal-card-interactive sb-accent-cyan px-3 py-2 text-[#00f5d4] flex items-center justify-between gap-1"
           >
             <span className="truncate">Open AI Glossary</span>
             <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -254,7 +254,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
       {/* LESSON 1 */}
       <article
         id="lesson-1"
-        className="scroll-mt-24 rounded-2xl border border-slate-800 bg-slate-950/70 p-5 sm:p-7 space-y-5 min-w-0"
+        className="scroll-mt-24 sb-terminal-frame sb-accent-teal p-5 sm:p-7 space-y-5 min-w-0"
       >
         <div className="space-y-1">
           <div className="text-xs font-mono uppercase tracking-widest text-[#00f5d4]">
@@ -295,7 +295,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#00f5d4]/30 bg-[#00f5d4]/5 p-4 space-y-1.5">
+        <div className="sb-terminal-card sb-accent-teal p-4 space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
             <Clock className="w-4 h-4 shrink-0" />
             <span>Try this in under 10 minutes</span>
@@ -313,7 +313,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
       {/* LESSON 2 */}
       <article
         id="lesson-2"
-        className="scroll-mt-24 rounded-2xl border border-slate-800 bg-slate-950/70 p-5 sm:p-7 space-y-5 min-w-0"
+        className="scroll-mt-24 sb-terminal-frame sb-accent-teal p-5 sm:p-7 space-y-5 min-w-0"
       >
         <div className="space-y-1">
           <div className="text-xs font-mono uppercase tracking-widest text-[#00f5d4]">
@@ -333,7 +333,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
           {AI_TOOL_CATEGORIES.map((tool) => (
             <div
               key={tool.id}
-              className="rounded-xl border border-slate-800 bg-black/50 p-4 space-y-2.5 min-w-0"
+              className="sb-terminal-card sb-accent-teal p-4 space-y-2.5 min-w-0"
             >
               <h3 className="text-base font-semibold text-white break-words">{tool.name}</h3>
               <dl className="space-y-2 text-xs sm:text-sm">
@@ -366,7 +366,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
           ))}
         </div>
 
-        <div className="rounded-xl border border-[#00f5d4]/30 bg-[#00f5d4]/5 p-4 space-y-1.5">
+        <div className="sb-terminal-card sb-accent-teal p-4 space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
             <Clock className="w-4 h-4 shrink-0" />
             <span>Try this in under 10 minutes</span>
@@ -382,7 +382,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
       {/* LESSON 3 */}
       <article
         id="lesson-3"
-        className="scroll-mt-24 rounded-2xl border border-slate-800 bg-slate-950/70 p-5 sm:p-7 space-y-5 min-w-0"
+        className="scroll-mt-24 sb-terminal-frame sb-accent-teal p-5 sm:p-7 space-y-5 min-w-0"
       >
         <div className="space-y-1">
           <div className="text-xs font-mono uppercase tracking-widest text-[#00f5d4]">
@@ -400,28 +400,28 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-          <div className="rounded-xl border border-slate-800 bg-black/40 p-4 space-y-1">
+          <div className="sb-terminal-card sb-accent-teal p-4 space-y-1">
             <h3 className="font-semibold text-white">1. Give context</h3>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
               Say who this is for, what your goal is, and any limits (budget, time, tone). Without
               context, AI gives a generic answer.
             </p>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-black/40 p-4 space-y-1">
+          <div className="sb-terminal-card sb-accent-teal p-4 space-y-1">
             <h3 className="font-semibold text-white">2. Give an example</h3>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
               Paste one short sample of the style or structure you want. Showing one example beats
               writing two paragraphs of instructions.
             </p>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-black/40 p-4 space-y-1">
+          <div className="sb-terminal-card sb-accent-teal p-4 space-y-1">
             <h3 className="font-semibold text-white">3. Ask for a format</h3>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
               Specify whether you want 5 bullets, a comparison table, a 100-word email, or a
               step-by-step checklist.
             </p>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-black/40 p-4 space-y-1">
+          <div className="sb-terminal-card sb-accent-teal p-4 space-y-1">
             <h3 className="font-semibold text-white">4. Iterate in follow-ups</h3>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
               Treat the first reply as a rough draft. Reply with concrete fixes like "cut the
@@ -442,7 +442,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
               return (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-slate-800 bg-black/60 p-4 space-y-2.5 min-w-0"
+                  className="sb-terminal-card sb-accent-cyan p-4 space-y-2.5 min-w-0"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
@@ -454,7 +454,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
                     <button
                       type="button"
                       onClick={() => handleCopy(item.id, item.prompt)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#00f5d4]/40 bg-[#00f5d4]/10 hover:bg-[#00f5d4]/20 text-xs font-mono font-semibold text-[#00f5d4] transition-colors cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#00f5d4]/40 bg-[#00f5d4]/10 hover:bg-[#00f5d4]/20 text-xs font-mono font-semibold text-[#00f5d4] transition-colors cursor-pointer shrink-0"
                     >
                       {isCopied ? (
                         <>
@@ -469,7 +469,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
                       )}
                     </button>
                   </div>
-                  <pre className="text-xs font-mono text-slate-200 bg-slate-950 border border-slate-800 rounded-lg p-3 whitespace-pre-wrap break-words overflow-x-auto">
+                  <pre className="text-xs font-mono text-slate-200 bg-slate-950/90 border border-[#00f5d4]/20 p-3 whitespace-pre-wrap break-words overflow-x-auto">
                     {item.prompt}
                   </pre>
                 </div>
@@ -478,7 +478,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#00f5d4]/30 bg-[#00f5d4]/5 p-4 space-y-1.5">
+        <div className="sb-terminal-card sb-accent-teal p-4 space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
             <Clock className="w-4 h-4 shrink-0" />
             <span>Try this in under 10 minutes</span>
@@ -494,7 +494,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
       {/* LESSON 4 */}
       <article
         id="lesson-4"
-        className="scroll-mt-24 rounded-2xl border border-slate-800 bg-slate-950/70 p-5 sm:p-7 space-y-5 min-w-0"
+        className="scroll-mt-24 sb-terminal-frame sb-accent-teal p-5 sm:p-7 space-y-5 min-w-0"
       >
         <div className="space-y-1">
           <div className="text-xs font-mono uppercase tracking-widest text-[#00f5d4]">
@@ -530,7 +530,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
         </div>
 
         {/* Worked Example: Stock Bloc Real Prices */}
-        <div className="rounded-xl border border-slate-800 bg-black/60 p-4 sm:p-5 space-y-3 min-w-0">
+        <div className="sb-terminal-card sb-accent-cyan p-4 sm:p-5 space-y-3 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm sm:text-base font-semibold text-white">
               Worked Example: How an Agent Uses Stock Bloc via x402
@@ -554,13 +554,13 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs font-mono">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
+                <tr className="border-b border-[#00f5d4]/25 text-slate-400">
                   <th className="py-2 pr-3 font-semibold">Product</th>
                   <th className="py-2 pr-3 font-semibold">Endpoint</th>
                   <th className="py-2 font-semibold whitespace-nowrap">Price</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-[#00f5d4]/15">
                 {STOCK_BLOC_AGENT_PRICES.map((item) => (
                   <tr key={item.route} className="align-top">
                     <td className="py-2 pr-3 text-slate-200 font-sans font-medium">
@@ -583,7 +583,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#00f5d4]/30 bg-[#00f5d4]/5 p-4 space-y-1.5">
+        <div className="sb-terminal-card sb-accent-teal p-4 space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
             <Clock className="w-4 h-4 shrink-0" />
             <span>Try this in under 10 minutes</span>
@@ -608,7 +608,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
       {/* LESSON 5 */}
       <article
         id="lesson-5"
-        className="scroll-mt-24 rounded-2xl border border-slate-800 bg-slate-950/70 p-5 sm:p-7 space-y-5 min-w-0"
+        className="scroll-mt-24 sb-terminal-frame sb-accent-teal p-5 sm:p-7 space-y-5 min-w-0"
       >
         <div className="space-y-1">
           <div className="text-xs font-mono uppercase tracking-widest text-[#00f5d4]">
@@ -621,7 +621,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          <div className="rounded-xl border border-rose-500/25 bg-rose-950/15 p-4 space-y-1.5">
+          <div className="sb-terminal-card sb-accent-rose p-4 space-y-1.5">
             <h3 className="font-semibold text-white">Never paste secrets</h3>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
               Do not paste passwords, Social Security numbers, bank account or routing numbers,
@@ -629,7 +629,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
               into a chat box. Redact personal details first.
             </p>
           </div>
-          <div className="rounded-xl border border-amber-500/25 bg-amber-950/15 p-4 space-y-1.5">
+          <div className="sb-terminal-card sb-accent-amber p-4 space-y-1.5">
             <h3 className="font-semibold text-white">Verify every number AI gives you</h3>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
               Never move money, file taxes, or place a trade based on a number an AI generated from
@@ -637,14 +637,14 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
               verified market feeds.
             </p>
           </div>
-          <div className="rounded-xl border border-emerald-500/25 bg-emerald-950/15 p-4 space-y-1.5">
+          <div className="sb-terminal-card sb-accent-emerald p-4 space-y-1.5">
             <h3 className="font-semibold text-white">Use free tiers first</h3>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
               Every major chat assistant, search tool, and open-course library offers a free tier.
               Spend at least two weeks on free tiers until you hit a real limit you care about.
             </p>
           </div>
-          <div className="rounded-xl border border-slate-700 bg-black/50 p-4 space-y-1.5">
+          <div className="sb-terminal-card sb-accent-teal p-4 space-y-1.5">
             <h3 className="font-semibold text-white">Watch out for subscription creep</h3>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
               Many AI startups sell $20/month "wrappers" that do the exact same thing as a general
@@ -654,7 +654,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#00f5d4]/30 bg-[#00f5d4]/5 p-4 space-y-1.5">
+        <div className="sb-terminal-card sb-accent-teal p-4 space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
             <Clock className="w-4 h-4 shrink-0" />
             <span>Try this in under 10 minutes</span>
@@ -668,7 +668,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
       </article>
 
       {/* Next Step Footer */}
-      <footer className="rounded-2xl border border-[#00f5d4]/25 bg-slate-950/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <footer className="sb-terminal-frame sb-accent-teal p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1 min-w-0">
           <div className="text-xs font-mono uppercase tracking-wider text-[#00f5d4]">
             Next Recommended Track
@@ -680,7 +680,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
         <a
           href="/education/ai-glossary"
           onClick={(e) => handleNav(e, "ai_glossary")}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00f5d4] text-black font-mono font-bold text-xs uppercase tracking-wider hover:bg-[#3bfae0] transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#00f5d4] text-black font-mono font-bold text-xs uppercase tracking-wider hover:bg-[#3bfae0] transition-colors shrink-0"
         >
           <span>Open AI Glossary</span>
           <ArrowRight className="w-4 h-4" />

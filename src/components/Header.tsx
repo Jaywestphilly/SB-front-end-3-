@@ -380,90 +380,88 @@ export const Header: React.FC<HeaderProps> = ({
         className="absolute inset-x-0 top-0 h-[2px] xeno-conduit-rail pointer-events-none"
       />
 
-      <div className="max-w-[1800px] mx-auto px-2.5 sm:px-5 h-[60px] flex items-center justify-between gap-2 sm:gap-3 relative">
-        {/* Left: Brand Identity + Live Data Status Button (always visible on desktop and mobile) */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <a
-            href="/"
-            className="flex items-center gap-2 sm:gap-2.5 shrink-0 group cursor-pointer"
-            onClick={(e) => {
-              if (!isPlainLeftClick(e)) return;
-              e.preventDefault();
-              triggerHaptic("selection");
-              if (onSelectTab) onSelectTab("what_changed");
-              else onOpenLinktree();
-            }}
-            title="Stock Bloc — What Changed"
-          >
-            <div className="relative">
-              <StockBlocLogo
-                size="md"
-                showText={false}
-                className="group-hover:scale-105 transition-transform duration-200 drop-shadow-[0_0_12px_rgba(0,245,212,0.5)]"
-              />
+      <div className="max-w-[1800px] mx-auto px-2.5 sm:px-5 py-2 sm:py-0 sm:h-[60px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-3 relative">
+        {/* Brand Identity */}
+        <a
+          href="/"
+          className="order-1 flex items-center gap-2 sm:gap-2.5 shrink-0 group cursor-pointer"
+          onClick={(e) => {
+            if (!isPlainLeftClick(e)) return;
+            e.preventDefault();
+            triggerHaptic("selection");
+            if (onSelectTab) onSelectTab("what_changed");
+            else onOpenLinktree();
+          }}
+          title="Stock Bloc — What Changed"
+        >
+          <div className="relative">
+            <StockBlocLogo
+              size="md"
+              showText={false}
+              className="group-hover:scale-105 transition-transform duration-200 drop-shadow-[0_0_12px_rgba(0,245,212,0.5)]"
+            />
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="font-display text-xs sm:text-base tracking-[0.14em] sm:tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors flex items-center gap-1 leading-none xeno-neon-text">
+                STOCK BLOC<span className="text-[#00f5d4]">.</span>
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-display text-xs sm:text-base tracking-[0.14em] sm:tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors flex items-center gap-1 leading-none xeno-neon-text">
-                  STOCK BLOC<span className="text-[#00f5d4]">.</span>
-                </span>
-              </div>
-              <p className="hidden sm:flex text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
-                <span>QUANT TERMINAL</span>
-                {!compact && timeStr && (
-                  <>
-                    <span className="text-cyan-600">·</span>
-                    <span className="text-amber-300/90 tabular-nums-strict">
-                      {timeStr}
-                    </span>
-                  </>
-                )}
-              </p>
-            </div>
-          </a>
+            <p className="hidden sm:flex text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
+              <span>QUANT TERMINAL</span>
+              {!compact && timeStr && (
+                <>
+                  <span className="text-cyan-600">·</span>
+                  <span className="text-amber-300/90 tabular-nums-strict">
+                    {timeStr}
+                  </span>
+                </>
+              )}
+            </p>
+          </div>
+        </a>
 
-          {/* Live Data Status Button — one quiet line, visible on both desktop and mobile */}
-          {!compact && (
-            <div className="flex items-center pl-2 sm:pl-3 border-l border-[#00f5d4]/25 min-w-0">
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic("selection");
-                  if (onOpenDataStatus) onOpenDataStatus();
-                }}
-                aria-label={`Data feed status: ${liveStatus.label}`}
-                data-status-severity={liveStatus.severity}
-                className={`xeno-clip-sm px-2 sm:px-2.5 py-1 border text-[10px] font-mono font-semibold tracking-normal flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap max-w-[230px] sm:max-w-[300px] ${
+        {/* Live Data Status Button — below header row on mobile (<640px) so it never overlaps icons; inline on desktop */}
+        {!compact && (
+          <div className="order-3 sm:order-2 w-full sm:w-auto sm:mr-auto md:mr-0 flex items-center pt-1.5 sm:pt-0 border-t border-[#00f5d4]/15 sm:border-t-0 sm:pl-3 sm:border-l sm:border-[#00f5d4]/25 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("selection");
+                if (onOpenDataStatus) onOpenDataStatus();
+              }}
+              aria-label={`Data feed status: ${liveStatus.label}`}
+              data-status-severity={liveStatus.severity}
+              className={`xeno-clip-sm px-2 sm:px-2.5 py-1 border text-[10px] font-mono font-semibold tracking-normal flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap max-w-full sm:max-w-[300px] min-w-0 ${
+                liveStatus.severity === "fresh"
+                  ? "bg-[#041d24]/80 text-[#00ff9d] border-[#00ff9d]/35 hover:border-[#00ff9d]/70"
+                  : liveStatus.severity === "delayed"
+                    ? "bg-amber-950/70 text-amber-300 border-amber-500/55 hover:border-amber-400"
+                    : liveStatus.severity === "unavailable"
+                      ? "bg-rose-950/70 text-rose-200 border-rose-500/55 hover:border-rose-400"
+                      : "bg-slate-900/80 text-slate-300 border-slate-600/50 hover:border-slate-400"
+              }`}
+              title={liveStatus.title}
+            >
+              <span
+                aria-hidden="true"
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                   liveStatus.severity === "fresh"
-                    ? "bg-[#041d24]/80 text-[#00ff9d] border-[#00ff9d]/35 hover:border-[#00ff9d]/70"
+                    ? "bg-[#00ff9d]"
                     : liveStatus.severity === "delayed"
-                      ? "bg-amber-950/70 text-amber-300 border-amber-500/55 hover:border-amber-400"
+                      ? "bg-amber-400"
                       : liveStatus.severity === "unavailable"
-                        ? "bg-rose-950/70 text-rose-200 border-rose-500/55 hover:border-rose-400"
-                        : "bg-slate-900/80 text-slate-300 border-slate-600/50 hover:border-slate-400"
+                        ? "bg-rose-400"
+                        : "bg-slate-400"
                 }`}
-                title={liveStatus.title}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                    liveStatus.severity === "fresh"
-                      ? "bg-[#00ff9d]"
-                      : liveStatus.severity === "delayed"
-                        ? "bg-amber-400"
-                        : liveStatus.severity === "unavailable"
-                          ? "bg-rose-400"
-                          : "bg-slate-400"
-                  }`}
-                />
-                <span className="tabular-nums-strict truncate">{liveStatus.label}</span>
-              </button>
-            </div>
-          )}
-        </div>
+              />
+              <span className="tabular-nums-strict truncate">{liveStatus.label}</span>
+            </button>
+          </div>
+        )}
 
         {/* Center: Command Search Trigger (⌘K) */}
-        <div className="hidden md:flex flex-1 max-w-md mx-2">
+        <div className="hidden md:flex md:order-3 flex-1 max-w-md mx-2">
           <button
             type="button"
             onClick={() => {
@@ -486,7 +484,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Mobile Quick Actions & Hamburger (< 640px) */}
-        <div className="flex sm:hidden items-center gap-1.5">
+        <div className="order-2 flex sm:hidden items-center gap-1.5 shrink-0 ml-auto">
           <button
             type="button"
             onClick={() => {
@@ -516,7 +514,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right: Workstation Actions (>= 640px) */}
-        <div className="hidden sm:flex items-center gap-2 shrink-0">
+        <div className="hidden sm:flex sm:order-4 items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {

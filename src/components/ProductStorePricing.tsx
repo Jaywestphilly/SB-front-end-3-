@@ -180,17 +180,14 @@ export const ProductStorePricing: React.FC<Props> = ({
       style={{ paddingBottom: "calc(10rem + env(safe-area-inset-bottom, 0px))" }}
     >
       {/* Top Banner Header */}
-      <div className="bg-[#020a16] border-2 border-emerald-500/50 alien-block-cut p-4 sm:p-8 shadow-2xl relative overflow-hidden min-w-0">
-        <div className="hud-corner-tl border-emerald-400" />
-        <div className="hud-corner-tr border-emerald-400" />
-
+      <div className="sb-terminal-frame sb-accent-emerald p-4 sm:p-8 relative overflow-hidden min-w-0">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 min-w-0">
           <div className="space-y-2 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-1 rounded alien-block-cut-sm">
+              <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-1 alien-block-cut-sm">
                 Stock Bloc Books &amp; Store
               </span>
-              <span className="text-[10px] font-bold text-cyan-300 uppercase tracking-widest bg-cyan-950/60 border border-cyan-500/40 px-2.5 py-1 rounded alien-block-cut-sm">
+              <span className="text-[10px] font-bold text-cyan-300 uppercase tracking-widest bg-cyan-950/60 border border-cyan-500/40 px-2.5 py-1 alien-block-cut-sm">
                 Stripe Payments Live
               </span>
               <span className="text-[11px] font-mono text-neutral-400">
@@ -207,7 +204,7 @@ export const ProductStorePricing: React.FC<Props> = ({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className="p-3 bg-emerald-500/10 border border-emerald-500/40 rounded-xl text-center">
+            <div className="sb-terminal-card sb-accent-emerald p-3 text-center">
               <div className="text-[10px] text-neutral-400 font-sans">STORE DELIVERY</div>
               <div className="text-xs font-black font-tech text-emerald-400 uppercase flex items-center gap-1.5 justify-center mt-0.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400" />
@@ -220,21 +217,21 @@ export const ProductStorePricing: React.FC<Props> = ({
 
       {/* SECTION 1: DIGITAL PLAYBOOKS ($47 / $97) */}
       <div className="space-y-6">
-        <div className="flex items-center justify-between border-b border-amber-500/30 pb-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-amber-500/20 border border-amber-400 rounded alien-block-cut-sm text-amber-400">
+        <div className="flex items-center justify-between border-b border-amber-500/30 pb-3 gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2 bg-amber-500/20 border border-amber-400 alien-block-cut-sm text-amber-400 shrink-0">
               <BookOpen className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-xl font-black font-tech text-white uppercase tracking-wide">
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-black font-tech text-white uppercase tracking-wide break-words">
                 1. DIGITAL WEALTH & ALPHA PLAYBOOKS
               </h2>
-              <p className="text-xs text-neutral-300 font-sans">
+              <p className="text-xs text-neutral-300 font-sans break-words">
                 Field-tested manuals with fillable templates, SEC scrapers, and underwriting models.
               </p>
             </div>
           </div>
-          <span className="text-xs text-amber-300 font-tech font-bold hidden sm:inline-block">
+          <span className="text-xs text-amber-300 font-tech font-bold hidden sm:inline-block shrink-0">
             INSTANT PDF DOWNLOAD
           </span>
         </div>
@@ -244,22 +241,19 @@ export const ProductStorePricing: React.FC<Props> = ({
           {playbooksList.map((pb) => (
             <div
               key={pb.id}
-              className="bg-[#020a14] border-2 border-amber-500/40 hover:border-amber-400 alien-block-cut p-6 shadow-xl transition-all duration-300 flex flex-col justify-between group relative"
+              className="sb-terminal-card sb-terminal-card-interactive sb-accent-amber p-5 sm:p-6 flex flex-col justify-between group relative min-w-0"
             >
-              <div className="hud-corner-tl border-amber-500/40" />
-              <div className="hud-corner-tr border-amber-500/40" />
-
               <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest bg-amber-950/60 border border-amber-500/40 px-2 py-0.5 rounded">
+                <div className="flex items-center justify-between mb-3 gap-2">
+                  <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest bg-amber-950/60 border border-amber-500/40 px-2 py-0.5">
                     MASTER PLAYBOOK
                   </span>
-                  <span className="text-2xl font-black text-amber-300 font-tech">
+                  <span className="text-2xl font-black text-amber-300 font-tech shrink-0">
                     {pb.displayPrice}
                   </span>
                 </div>
 
-                <h3 className="text-base font-black text-white font-tech uppercase tracking-wide mb-3 group-hover:text-amber-300 transition-colors">
+                <h3 className="text-base font-black text-white font-tech uppercase tracking-wide mb-3 group-hover:text-amber-300 transition-colors break-words">
                   {pb.title}
                 </h3>
 
@@ -267,7 +261,7 @@ export const ProductStorePricing: React.FC<Props> = ({
                   {pb.features.map((feat, idx) => (
                     <div key={idx} className="flex items-start gap-2 text-xs text-neutral-300 font-sans">
                       <Check className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
+                      <span className="break-words">{feat}</span>
                     </div>
                   ))}
                 </div>
@@ -296,26 +290,24 @@ export const ProductStorePricing: React.FC<Props> = ({
         </div>
 
         {/* Trilogy Bundle Special Card */}
-        <div className="bg-gradient-to-r from-amber-950/80 via-[#0b1b2d] to-amber-950/80 border-2 border-amber-400 alien-block-cut p-6 sm:p-8 relative shadow-2xl overflow-hidden text-center space-y-4">
-          <div className="absolute -right-8 -top-8 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-400 text-black font-black font-tech text-xs uppercase tracking-widest alien-block-cut-sm shadow-md">
-            <Star className="w-3.5 h-3.5 text-black fill-black" />
+        <div className="sb-terminal-frame sb-accent-amber p-5 sm:p-8 relative overflow-hidden text-center space-y-4 min-w-0">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-400 text-black font-black font-tech text-xs uppercase tracking-widest alien-block-cut-sm shadow-md max-w-full flex-wrap justify-center">
+            <Star className="w-3.5 h-3.5 text-black fill-black shrink-0" />
             <span>BEST VALUE: COMPLETE TRILOGY BUNDLE</span>
-            <Star className="w-3.5 h-3.5 text-black fill-black" />
+            <Star className="w-3.5 h-3.5 text-black fill-black shrink-0" />
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black font-tech text-white uppercase tracking-wider">
+          <h2 className="text-xl sm:text-3xl font-black font-tech text-white uppercase tracking-wider break-words">
             THE COMPLETE STOCK BLOC TRILOGY PLAYBOOK BUNDLE
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 font-sans max-w-xl mx-auto">
+          <p className="text-xs sm:text-sm text-neutral-300 font-sans max-w-xl mx-auto break-words">
             Get all 3 master tactical playbooks (13F Whale Tracking, Credit 800+ Dispute, and REIT Cash Flow Matrix). Save $44 instantly compared to buying separately.
           </p>
 
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <span className="text-sm text-neutral-500 line-through font-mono">$141 VALUE</span>
             <span className="text-4xl font-black text-amber-300 font-tech">$5</span>
-            <span className="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded font-bold font-mono">
+            <span className="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 font-bold font-mono">
               PRICED TO SELL FLASH SPECIAL
             </span>
           </div>
@@ -343,21 +335,21 @@ export const ProductStorePricing: React.FC<Props> = ({
 
       {/* SECTION 2: AI AGENT API KEY CREDIT REFILL BUNDLES */}
       <div className="space-y-6 pt-4">
-        <div className="flex items-center justify-between border-b border-emerald-500/30 pb-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-500/20 border border-emerald-400 rounded alien-block-cut-sm text-emerald-300">
+        <div className="flex items-center justify-between border-b border-emerald-500/30 pb-3 gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2 bg-emerald-500/20 border border-emerald-400 alien-block-cut-sm text-emerald-300 shrink-0">
               <Zap className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-xl font-black font-tech text-white uppercase tracking-wide">
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-black font-tech text-white uppercase tracking-wide break-words">
                 2. AI AGENT API KEY CREDIT REFILL BUNDLES
               </h2>
-              <p className="text-xs text-neutral-300 font-sans">
+              <p className="text-xs text-neutral-300 font-sans break-words">
                 Metered API credits for autonomous trading subagents calling <span className="text-emerald-300 font-mono">/api/v1/sec/job</span> and <span className="text-emerald-300 font-mono">/api/v1/agent/quant-sim</span>.
               </p>
             </div>
           </div>
-          <span className="text-xs text-emerald-400 font-tech font-bold hidden sm:inline-block">
+          <span className="text-xs text-emerald-400 font-tech font-bold hidden sm:inline-block shrink-0">
             METERED AGENT ACCESS
           </span>
         </div>
@@ -366,30 +358,25 @@ export const ProductStorePricing: React.FC<Props> = ({
           {apiBundles.map((bundle, idx) => (
             <div
               key={bundle.id}
-              className={`bg-[#020f18] border-2 alien-block-cut p-6 shadow-xl transition-all duration-300 flex flex-col justify-between group relative ${
-                idx === 0
-                  ? "border-emerald-400 shadow-emerald-500/20"
-                  : "border-emerald-500/40 hover:border-emerald-400"
+              className={`sb-terminal-card sb-terminal-card-interactive sb-accent-emerald p-5 sm:p-6 flex flex-col justify-between group relative min-w-0 ${
+                idx === 0 ? "!border-emerald-400/75" : ""
               }`}
             >
-              <div className="hud-corner-tl border-emerald-400" />
-              <div className="hud-corner-tr border-emerald-400" />
-
               <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/60 border border-emerald-500/40 px-2 py-0.5 rounded">
+                <div className="flex items-center justify-between mb-3 gap-2">
+                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/60 border border-emerald-500/40 px-2 py-0.5">
                     {idx === 0 ? "RECOMMENDED FOR SEC JOBS" : (idx === 1 ? "POPULAR FOR AGENTS" : "API CREDIT BUNDLE")}
                   </span>
-                  <span className="text-2xl font-black text-emerald-300 font-tech">
+                  <span className="text-2xl font-black text-emerald-300 font-tech shrink-0">
                     {bundle.displayPrice}
                   </span>
                 </div>
 
-                <h3 className="text-base font-black text-white font-tech uppercase tracking-wide mb-2 group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-base font-black text-white font-tech uppercase tracking-wide mb-2 group-hover:text-emerald-300 transition-colors break-words">
                   {bundle.title}
                 </h3>
 
-                <div className="p-2.5 bg-neutral-950 rounded-lg border border-neutral-800 text-center mb-4">
+                <div className="p-2.5 bg-neutral-950/80 border border-emerald-500/25 text-center mb-4">
                   <span className="text-xs font-bold text-neutral-400">INCLUDED CREDITS: </span>
                   <span className="text-sm font-black text-emerald-400 font-mono">
                     {bundle.creditsGranted?.toLocaleString()} REQUESTS
@@ -400,7 +387,7 @@ export const ProductStorePricing: React.FC<Props> = ({
                   {bundle.features.map((feat, idx) => (
                     <div key={idx} className="flex items-start gap-2 text-xs text-neutral-300 font-sans">
                       <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
+                      <span className="break-words">{feat}</span>
                     </div>
                   ))}
                 </div>

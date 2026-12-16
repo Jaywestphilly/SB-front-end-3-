@@ -385,7 +385,7 @@ Instructions:
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6 p-3 sm:p-4 text-white font-sans overflow-x-hidden min-w-0">
       {/* HEADER BANNER */}
-      <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-cyan-950 via-neutral-900 to-purple-950 border border-cyan-500/40 shadow-2xl relative overflow-hidden min-w-0">
+      <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-purple relative overflow-hidden min-w-0">
         <div className="absolute top-0 right-0 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 bg-cyan-500/15 px-3 py-1 rounded-full border border-cyan-500/30 flex items-center gap-1.5">
@@ -429,6 +429,7 @@ Instructions:
         <div className="pt-3">
           <ResponsiveSubTabNav
             title="AI Revolution Hub Modules"
+            accent="purple"
             activeTab={activeTab}
             onChange={(tabId) => setActiveTab(tabId as any)}
             tabs={[
@@ -542,7 +543,7 @@ Instructions:
       {/* TAB 1: AGENTIC INTENT SETTLEMENT ENGINE */}
       {activeTab === "intent_engine" && (
         <div className="space-y-6 animate-in fade-in duration-300">
-          <div className="p-6 rounded-3xl bg-neutral-900/90 border border-cyan-500/30 shadow-2xl space-y-6 relative overflow-hidden">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan space-y-6 relative overflow-hidden min-w-0">
             <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none" />
             
             {/* Engine Header */}
@@ -729,10 +730,10 @@ Instructions:
       {activeTab === "prompting" && (
         <div className="space-y-6">
           {/* THE MASTER PROMPTING FRAMEWORK */}
-          <div className="p-6 rounded-3xl bg-neutral-900/90 border border-white/15 space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-purple space-y-4 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-lg font-black text-white flex items-center gap-2 animate-periodic-text-glitch">
-                <Lightbulb className="w-5 h-5 text-amber-400" />
+                <Lightbulb className="w-5 h-5 text-amber-400 shrink-0" />
                 The C.A.R.E.S. Master Prompting Framework
               </h3>
               <span className="text-xs font-mono font-bold text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/30">
@@ -748,7 +749,7 @@ Instructions:
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-              <div className="p-3.5 rounded-2xl bg-black/40 border border-cyan-500/30 space-y-1">
+              <div className="p-3.5 sb-terminal-card sb-accent-cyan space-y-1">
                 <span className="text-cyan-300 font-mono font-black text-sm block">
                   C Context
                 </span>
@@ -758,7 +759,7 @@ Instructions:
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-black/40 border border-purple-500/30 space-y-1">
+              <div className="p-3.5 sb-terminal-card sb-accent-purple space-y-1">
                 <span className="text-purple-300 font-mono font-black text-sm block">
                   A Action / Role
                 </span>
@@ -768,7 +769,7 @@ Instructions:
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-black/40 border border-emerald-500/30 space-y-1">
+              <div className="p-3.5 sb-terminal-card sb-accent-emerald space-y-1">
                 <span className="text-emerald-300 font-mono font-black text-sm block">
                   R Requirements
                 </span>
@@ -778,7 +779,7 @@ Instructions:
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-black/40 border border-amber-500/30 space-y-1">
+              <div className="p-3.5 sb-terminal-card sb-accent-amber space-y-1">
                 <span className="text-amber-300 font-mono font-black text-sm block">
                   E Examples
                 </span>
@@ -788,7 +789,7 @@ Instructions:
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-black/40 border border-indigo-500/30 space-y-1">
+              <div className="p-3.5 sb-terminal-card sb-accent-indigo space-y-1">
                 <span className="text-indigo-300 font-mono font-black text-sm block">
                   S Structure
                 </span>
@@ -809,7 +810,7 @@ Instructions:
 
             <div className="space-y-4">
               {/* PROMPT 1: CODE REVIEW & REFACTOR */}
-              <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3">
+              <div className="p-4 sm:p-5 sb-terminal-card sb-accent-cyan space-y-3 min-w-0">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-mono font-bold uppercase text-cyan-300 bg-cyan-500/20 px-2.5 py-0.5 rounded border border-cyan-500/30">
@@ -862,7 +863,7 @@ C) Explanation of optimizations made.`}
               </div>
 
               {/* PROMPT 2: FINANCIAL & DEEP MARKET RESEARCH */}
-              <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3">
+              <div className="p-4 sm:p-5 sb-terminal-card sb-accent-emerald space-y-3 min-w-0">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-mono font-bold uppercase text-emerald-300 bg-emerald-500/20 px-2.5 py-0.5 rounded border border-emerald-500/30">
@@ -915,7 +916,7 @@ Output in a concise Markdown memo with bullet points and key financial ratios.`}
               </div>
 
               {/* PROMPT 3: VIRAL CONTENT & MARKETING */}
-              <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3">
+              <div className="p-4 sm:p-5 sb-terminal-card sb-accent-purple space-y-3 min-w-0">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-mono font-bold uppercase text-purple-300 bg-purple-500/20 px-2.5 py-0.5 rounded border border-purple-500/30">
@@ -976,10 +977,10 @@ Tone: Authoritative, punchy, conversational, no fluff or generic SaaS buzzwords.
       {/* TAB 2: TOP TOOLS DIRECTORY */}
       {activeTab === "tools" && (
         <div className="space-y-6">
-          <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-2">
-            <div className="flex items-center justify-between">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                <Wand2 className="w-5 h-5 text-cyan-400" />
+                <Wand2 className="w-5 h-5 text-cyan-400 shrink-0" />
                 Curated Directory of World Class Tools
               </h3>
               <span className="text-xs font-mono text-cyan-300 bg-cyan-500/20 px-2.5 py-1 rounded border border-cyan-500/30">
@@ -996,7 +997,7 @@ Tone: Authoritative, punchy, conversational, no fluff or generic SaaS buzzwords.
             {aiToolsDirectory.map((tool, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3 flex flex-col justify-between hover:border-cyan-500/40 transition-all"
+                className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan space-y-3 flex flex-col justify-between min-w-0"
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
@@ -1056,10 +1057,10 @@ Tone: Authoritative, punchy, conversational, no fluff or generic SaaS buzzwords.
       {activeTab === "build_apps" && (
         <div className="space-y-6">
           {/* BUILD ROADMAP CARD */}
-          <div className="p-6 rounded-3xl bg-neutral-900/90 border border-white/15 space-y-5">
-            <div className="flex items-center justify-between">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-emerald space-y-5 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                <Code2 className="w-5 h-5 text-emerald-400" />
+                <Code2 className="w-5 h-5 text-emerald-400 shrink-0" />
                 Step by Step Blueprint: Building Your First App / Agent
               </h3>
               <span className="text-xs font-mono text-emerald-300 bg-emerald-500/20 px-2.5 py-1 rounded border border-emerald-500/30">
@@ -1069,8 +1070,8 @@ Tone: Authoritative, punchy, conversational, no fluff or generic SaaS buzzwords.
 
             <div className="space-y-4 text-xs">
               {/* STEP 1 */}
-              <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2">
-                <div className="flex items-center justify-between">
+              <div className="p-4 sb-terminal-card sb-accent-cyan space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <strong className="text-cyan-300 font-bold text-sm">
                     Step 1: Obtain API Keys & Environment Setup
                   </strong>
@@ -1095,8 +1096,8 @@ Tone: Authoritative, punchy, conversational, no fluff or generic SaaS buzzwords.
               </div>
 
               {/* STEP 2 */}
-              <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2">
-                <div className="flex items-center justify-between">
+              <div className="p-4 sb-terminal-card sb-accent-emerald space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <strong className="text-emerald-300 font-bold text-sm">
                     Step 2: Install Official SDK (@google/genai)
                   </strong>
@@ -1120,7 +1121,7 @@ const response = await ai.models.generateContent({
               </div>
 
               {/* STEP 3 */}
-              <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2">
+              <div className="p-4 sb-terminal-card sb-accent-purple space-y-2">
                 <strong className="text-purple-300 font-bold text-sm block">
                   Step 3: Enable Agent Function Calling & Tools
                 </strong>
@@ -1133,7 +1134,7 @@ const response = await ai.models.generateContent({
               </div>
 
               {/* STEP 4 */}
-              <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2">
+              <div className="p-4 sb-terminal-card sb-accent-amber space-y-2">
                 <strong className="text-amber-300 font-bold text-sm block">
                   Step 4: Deploy & Scale
                 </strong>
@@ -1150,7 +1151,7 @@ const response = await ai.models.generateContent({
 
       {/* TAB 4: INTERACTIVE PROMPT BUILDER */}
       {activeTab === "prompt_generator" && (
-        <div className="p-6 rounded-3xl bg-neutral-900/90 border border-white/15 space-y-6">
+        <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-amber space-y-6 min-w-0">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-extrabold text-white flex items-center gap-2">
@@ -1170,7 +1171,7 @@ const response = await ai.models.generateContent({
           {/* Config Controls */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             {/* Task Type */}
-            <div className="space-y-1.5 p-3.5 rounded-2xl bg-black/40 border border-white/10">
+            <div className="space-y-1.5 p-3.5 sb-terminal-card sb-accent-cyan">
               <label className="text-neutral-300 font-bold block">
                 1. Select Domain Task:
               </label>
@@ -1192,7 +1193,7 @@ const response = await ai.models.generateContent({
             </div>
 
             {/* Model Target */}
-            <div className="space-y-1.5 p-3.5 rounded-2xl bg-black/40 border border-white/10">
+            <div className="space-y-1.5 p-3.5 sb-terminal-card sb-accent-purple">
               <label className="text-neutral-300 font-bold block">
                 2. Target Model / Tool:
               </label>
@@ -1211,7 +1212,7 @@ const response = await ai.models.generateContent({
             </div>
 
             {/* Complexity */}
-            <div className="space-y-1.5 p-3.5 rounded-2xl bg-black/40 border border-white/10">
+            <div className="space-y-1.5 p-3.5 sb-terminal-card sb-accent-emerald">
               <label className="text-neutral-300 font-bold block">
                 3. Depth Level:
               </label>
@@ -1279,16 +1280,16 @@ const response = await ai.models.generateContent({
       {/* TAB 5: HUMANITY & IMPACT */}
       {activeTab === "impact" && (
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-neutral-900/90 border border-white/15 space-y-6">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-purple space-y-6 min-w-0">
             {/* Impact Section 1: Data Centers & Water */}
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <Globe className="w-5 h-5 text-cyan-400" />
+                <Globe className="w-5 h-5 text-cyan-400 shrink-0" />
                 <h3 className="text-xl font-extrabold text-white">
                   Data Centers: Empowering Local Economies & Water Neutrality
                 </h3>
               </div>
-              <div className="p-5 rounded-2xl bg-black/60 border border-cyan-500/20 space-y-4">
+              <div className="p-4 sm:p-5 sb-terminal-card sb-accent-cyan space-y-4">
                 <p className="text-sm text-neutral-300 leading-relaxed font-medium">
                   A common misconception is that data centers "drain" local
                   water supplies. In reality, modern hyperscale data centers
@@ -1339,7 +1340,7 @@ const response = await ai.models.generateContent({
                   Robotics & Autonomous Safety
                 </h3>
               </div>
-              <div className="p-5 rounded-2xl bg-black/60 border border-amber-500/20 space-y-4">
+              <div className="p-4 sm:p-5 sb-terminal-card sb-accent-amber space-y-4">
                 <p className="text-sm text-neutral-300 leading-relaxed font-medium">
                   Autonomous vehicles (like Tesla FSD and Waymo) don't text,
                   don't get tired, and don't drive intoxicated. By eliminating
@@ -1384,7 +1385,7 @@ const response = await ai.models.generateContent({
                   Post-Labor Economics: Driving Down Costs
                 </h3>
               </div>
-              <div className="p-5 rounded-2xl bg-black/60 border border-purple-500/20 space-y-4">
+              <div className="p-4 sm:p-5 sb-terminal-card sb-accent-purple space-y-4">
                 <p className="text-sm text-neutral-300 leading-relaxed font-medium">
                   When human labor is removed from the supply chain, the cost of
                   goods and services collapses. If and robotics can farm,

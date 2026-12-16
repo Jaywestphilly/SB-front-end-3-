@@ -440,7 +440,7 @@ export const AiValueChainHeatmap: React.FC = () => {
   return (
     <div className="w-full space-y-6 text-white font-sans overflow-x-hidden min-w-0">
       {/* REPORT HEADER EXHIBIT BANNER */}
-      <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-[#020d1a] via-[#05162a] to-[#010915] border border-amber-500/40 shadow-2xl relative overflow-hidden min-w-0">
+      <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-amber relative overflow-hidden min-w-0">
         <div className="absolute -top-12 -right-12 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -466,7 +466,7 @@ export const AiValueChainHeatmap: React.FC = () => {
 
         {/* TOP LEVEL CHOKEPOINT METRICS — 3D Interactive Telemetry Tiles */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 mt-4 border-t border-cyan-500/20">
-          <LiquidGlassSurface accent="amber" interactive className="rounded-2xl p-3.5">
+          <LiquidGlassSurface accent="amber" interactive className="sb-terminal-card sb-terminal-card-interactive sb-accent-amber p-3.5 min-w-0">
             <div className="flex flex-col">
               <span className="text-[10px] font-mono text-slate-300 uppercase tracking-wider">
                 #1 Constraint
@@ -481,7 +481,7 @@ export const AiValueChainHeatmap: React.FC = () => {
             </div>
           </LiquidGlassSurface>
 
-          <LiquidGlassSurface accent="cyan" interactive className="rounded-2xl p-3.5">
+          <LiquidGlassSurface accent="cyan" interactive className="sb-terminal-card sb-terminal-card-interactive sb-accent-cyan p-3.5 min-w-0">
             <div className="flex flex-col">
               <span className="text-[10px] font-mono text-slate-300 uppercase tracking-wider">
                 Dominant Foundry
@@ -496,7 +496,7 @@ export const AiValueChainHeatmap: React.FC = () => {
             </div>
           </LiquidGlassSurface>
 
-          <LiquidGlassSurface accent="emerald" interactive className="rounded-2xl p-3.5">
+          <LiquidGlassSurface accent="emerald" interactive className="sb-terminal-card sb-terminal-card-interactive sb-accent-emerald p-3.5 min-w-0">
             <div className="flex flex-col">
               <span className="text-[10px] font-mono text-slate-300 uppercase tracking-wider">
                 Thermal Shift
@@ -511,7 +511,7 @@ export const AiValueChainHeatmap: React.FC = () => {
             </div>
           </LiquidGlassSurface>
 
-          <LiquidGlassSurface accent="purple" interactive className="rounded-2xl p-3.5">
+          <LiquidGlassSurface accent="purple" interactive className="sb-terminal-card sb-terminal-card-interactive sb-accent-purple p-3.5 min-w-0">
             <div className="flex flex-col">
               <span className="text-[10px] font-mono text-slate-300 uppercase tracking-wider">
                 Monopoly CapEx
@@ -529,7 +529,7 @@ export const AiValueChainHeatmap: React.FC = () => {
       </div>
 
       {/* CONTROLS & FILTER BAR */}
-      <div className="p-4 rounded-2xl bg-neutral-900/90 border border-cyan-500/20 flex flex-wrap items-center justify-between gap-3 shadow-xl backdrop-blur-md">
+      <div className="p-4 sb-terminal-card sb-accent-cyan flex flex-wrap items-center justify-between gap-3">
         {/* Search Input */}
         <div className="flex items-center gap-2 bg-black/60 border border-white/10 rounded-xl px-3 py-1.5 flex-1 min-w-[220px]">
           <Search className="w-4 h-4 text-cyan-400 shrink-0" />
@@ -618,7 +618,7 @@ export const AiValueChainHeatmap: React.FC = () => {
       </div>
 
       {/* QUICK STACK LEVEL SELECTOR */}
-      <div className="p-3.5 rounded-2xl bg-[#020b16] border border-cyan-500/20 space-y-2">
+      <div className="p-3.5 sb-terminal-card sb-accent-cyan space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
             <Layers className="w-3.5 h-3.5" />
@@ -691,14 +691,14 @@ export const AiValueChainHeatmap: React.FC = () => {
       {viewMode === "tree" && (
         <div className="space-y-6">
           {/* SECTION 1: POWER & UTILITY FOUNDATION */}
-          <div className="liquid-glass-slab p-5 rounded-2xl border border-amber-500/35 shadow-xl space-y-3">
-            <div className="flex items-center justify-between border-b border-amber-500/20 pb-2">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-amber space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 shrink-0">
                   <Zap className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-base font-black text-amber-200">
+                <div className="min-w-0">
+                  <h3 className="text-base font-black text-amber-200 break-words">
                     LAYER 1: Power Generation, Grid & Nuclear Co-location
                   </h3>
                   <p className="text-[11px] text-neutral-400">
@@ -706,14 +706,14 @@ export const AiValueChainHeatmap: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 rounded-lg">
+              <span className="px-2.5 py-1 text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 rounded-lg shrink-0">
                 High Risk Bottleneck
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {/* Nuclear */}
-              <div className="p-3.5 rounded-xl bg-black/60 border border-amber-500/20 space-y-2">
+              <div className="p-3.5 sb-terminal-card sb-accent-amber space-y-2 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
                     <ShieldAlert className="w-3.5 h-3.5" /> Nuclear Power Plant
@@ -738,7 +738,7 @@ export const AiValueChainHeatmap: React.FC = () => {
               </div>
 
               {/* Grid & Renewables */}
-              <div className="p-3.5 rounded-xl bg-black/60 border border-amber-500/20 space-y-2">
+              <div className="p-3.5 sb-terminal-card sb-accent-amber space-y-2 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
                     <Grid className="w-3.5 h-3.5" /> Grid & Renewable Storage
@@ -763,7 +763,7 @@ export const AiValueChainHeatmap: React.FC = () => {
               </div>
 
               {/* Generators & Fuel Cells */}
-              <div className="p-3.5 rounded-xl bg-black/60 border border-amber-500/20 space-y-2">
+              <div className="p-3.5 sb-terminal-card sb-accent-amber space-y-2 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
                     <Flame className="w-3.5 h-3.5" /> Fuel Cells & Prime Backup
@@ -790,14 +790,14 @@ export const AiValueChainHeatmap: React.FC = () => {
           </div>
 
           {/* SECTION 2: SEMICONDUCTOR MANUFACTURING & FABRICATION */}
-          <div className="liquid-glass-slab p-5 rounded-2xl border border-cyan-500/35 shadow-xl space-y-3">
-            <div className="flex items-center justify-between border-b border-cyan-500/20 pb-2">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/40">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-500/20 pb-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-2 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 shrink-0">
                   <Cpu className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-base font-black text-cyan-200">
+                <div className="min-w-0">
+                  <h3 className="text-base font-black text-cyan-200 break-words">
                     LAYER 2: Semiconductor Equipment, Foundries & IC Design
                   </h3>
                   <p className="text-[11px] text-neutral-400">
@@ -805,14 +805,14 @@ export const AiValueChainHeatmap: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 rounded-lg">
+              <span className="px-2.5 py-1 text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 rounded-lg shrink-0">
                 Silicon Core
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {/* Semi Cap Equipment */}
-              <div className="p-3.5 rounded-xl bg-black/60 border border-cyan-500/20 space-y-2">
+              <div className="p-3.5 sb-terminal-card sb-accent-cyan space-y-2 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
                     Semi Capital Equipment
@@ -837,7 +837,7 @@ export const AiValueChainHeatmap: React.FC = () => {
               </div>
 
               {/* Foundry & OSAT */}
-              <div className="p-3.5 rounded-xl bg-black/60 border border-cyan-500/20 space-y-2">
+              <div className="p-3.5 sb-terminal-card sb-accent-cyan space-y-2 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
                     Foundry & Packaging (OSAT)
@@ -862,7 +862,7 @@ export const AiValueChainHeatmap: React.FC = () => {
               </div>
 
               {/* IC Design & Custom Silicon */}
-              <div className="p-3.5 rounded-xl bg-black/60 border border-cyan-500/20 space-y-2">
+              <div className="p-3.5 sb-terminal-card sb-accent-cyan space-y-2 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
                     IC Design & Custom Silicon
@@ -889,14 +889,14 @@ export const AiValueChainHeatmap: React.FC = () => {
           </div>
 
           {/* SECTION 3: SERVER BRANDS, LIQUID COOLING & NETWORKING */}
-          <div className="liquid-glass-slab p-5 rounded-2xl border border-purple-500/35 shadow-xl space-y-3">
-            <div className="flex items-center justify-between border-b border-purple-500/20 pb-2">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-purple-500/20 text-purple-400 border border-purple-500/40">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-purple space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-500/20 pb-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-2 rounded-xl bg-purple-500/20 text-purple-400 border border-purple-500/40 shrink-0">
                   <Server className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-base font-black text-purple-200">
+                <div className="min-w-0">
+                  <h3 className="text-base font-black text-purple-200 break-words">
                     LAYER 3: Server ODMs, Liquid Cooling & High-Speed Networks
                   </h3>
                   <p className="text-[11px] text-neutral-400">
@@ -904,14 +904,14 @@ export const AiValueChainHeatmap: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 rounded-lg">
+              <span className="px-2.5 py-1 text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 rounded-lg shrink-0">
                 Cluster Assembly
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {/* Liquid Cooling & Power */}
-              <div className="p-3.5 rounded-xl bg-black/60 border border-purple-500/20 space-y-2">
+              <div className="p-3.5 sb-terminal-card sb-accent-purple space-y-2 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-purple-300 uppercase tracking-wider">
                     Liquid Cooling & Thermal
@@ -936,7 +936,7 @@ export const AiValueChainHeatmap: React.FC = () => {
               </div>
 
               {/* Server ODMs & OEMs */}
-              <div className="p-3.5 rounded-xl bg-black/60 border border-purple-500/20 space-y-2">
+              <div className="p-3.5 sb-terminal-card sb-accent-purple space-y-2 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-purple-300 uppercase tracking-wider">
                     Server ODMs & OEMs
@@ -961,7 +961,7 @@ export const AiValueChainHeatmap: React.FC = () => {
               </div>
 
               {/* Networking & Optical */}
-              <div className="p-3.5 rounded-xl bg-black/60 border border-purple-500/20 space-y-2">
+              <div className="p-3.5 sb-terminal-card sb-accent-purple space-y-2 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-purple-300 uppercase tracking-wider">
                     Networking & DCI Optics
@@ -995,7 +995,7 @@ export const AiValueChainHeatmap: React.FC = () => {
           {filteredData.map((co, idx) => (
             <div
               key={`${co.company}-${idx}`}
-              className="p-4 rounded-2xl bg-neutral-950/80 border border-white/10 hover:border-cyan-500/40 transition-all space-y-2 flex flex-col justify-between group shadow-lg"
+              className="p-4 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan space-y-2 flex flex-col justify-between group min-w-0"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -1031,7 +1031,7 @@ export const AiValueChainHeatmap: React.FC = () => {
       {/* VIEW MODE: 8-LAYER STACK EXPLAINER */}
       {viewMode === "stack_explainer" && (
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-gradient-to-br from-[#0c0a1d] via-[#100c28] to-[#04020a] border border-amber-500/30 shadow-2xl relative overflow-hidden">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-amber relative overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
               <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
@@ -1055,10 +1055,8 @@ export const AiValueChainHeatmap: React.FC = () => {
               return (
                 <div
                   key={layer.level}
-                  className={`p-5 rounded-2xl bg-black/60 border transition-all shadow-xl space-y-3.5 ${
-                    isExpanded
-                      ? `${layer.borderColor} ring-1 ring-amber-400/50 bg-gradient-to-b ${layer.bgGradient}`
-                      : `${layer.borderColor} hover:border-white/30`
+                  className={`p-4 sm:p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-purple space-y-3.5 min-w-0 ${
+                    isExpanded ? "sb-accent-amber" : ""
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -1152,7 +1150,7 @@ export const AiValueChainHeatmap: React.FC = () => {
       {/* VIEW MODE: HYPERSCALERS AUDIT & MATRIX */}
       {viewMode === "hyperscalers" && (
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-gradient-to-br from-[#120726] via-[#1a0c38] to-[#080214] border border-purple-500/40 shadow-2xl relative overflow-hidden">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-purple relative overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
               <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40 flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5 text-purple-300" />
@@ -1274,7 +1272,7 @@ export const AiValueChainHeatmap: React.FC = () => {
             ].map((hyp) => (
               <div
                 key={hyp.ticker}
-                className={`p-5 rounded-2xl bg-black/60 border ${hyp.color} space-y-3 shadow-xl`}
+                className="p-4 sm:p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-purple space-y-3 min-w-0"
               >
                 <div className="flex items-start justify-between">
                   <div>
@@ -1342,7 +1340,7 @@ export const AiValueChainHeatmap: React.FC = () => {
 
       {/* VIEW MODE 3: SEARCHABLE FULL TABLE */}
       {viewMode === "table" && (
-        <div className="overflow-x-auto rounded-2xl border border-white/10 bg-black/60 shadow-2xl">
+        <div className="overflow-x-auto sb-terminal-frame sb-accent-cyan">
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-900/90 text-neutral-400 font-mono uppercase text-[10px] border-b border-white/10">
               <tr>
@@ -1388,7 +1386,7 @@ export const AiValueChainHeatmap: React.FC = () => {
       )}
 
       {/* RECHARTS DISTRIBUTION VISUALIZATION */}
-      <div className="p-5 rounded-2xl bg-neutral-900/80 border border-white/10 space-y-4">
+      <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-4 min-w-0">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
             <h3 className="font-bold text-sm text-white flex items-center gap-2">

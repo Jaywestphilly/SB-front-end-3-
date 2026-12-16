@@ -660,6 +660,186 @@
 }
 
 /* ==========================================================================
+   STOCK BLOC SHARED TERMINAL FRAME SYSTEM (.sb-terminal-frame / .sb-terminal-card)
+   Cut-corner chamfered terminal frames with layered neon edge glow, deep
+   gradient backing, diagonal chamfer bevel borders, and corner accents.
+   Accent color is parameterized per page via .sb-accent-* modifiers.
+   ========================================================================== */
+.sb-terminal-frame,
+.sb-terminal-card {
+  --sb-frame-rgb: 0, 245, 212;
+  --sb-frame-rgb-2: 0, 229, 255;
+  --sb-cut: 14px;
+  --sb-cut-diag: 9.9px;
+  position: relative;
+  border-radius: 0 !important;
+  background:
+    radial-gradient(
+      90% 65% at 0% 0%,
+      rgba(var(--sb-frame-rgb), 0.11) 0%,
+      rgba(var(--sb-frame-rgb), 0.03) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      70% 55% at 100% 100%,
+      rgba(var(--sb-frame-rgb-2), 0.08) 0%,
+      transparent 68%
+    ),
+    linear-gradient(155deg, rgba(6, 16, 30, 0.94) 0%, rgba(3, 9, 18, 0.97) 58%, rgba(2, 6, 12, 0.99) 100%);
+  border: 1px solid rgba(var(--sb-frame-rgb), 0.42);
+  box-shadow:
+    inset 0 0 26px rgba(var(--sb-frame-rgb), 0.1),
+    inset 0 1px 0 rgba(var(--sb-frame-rgb), 0.36),
+    inset 0 -1px 0 rgba(var(--sb-frame-rgb-2), 0.2),
+    0 14px 36px -18px rgba(0, 0, 0, 0.9);
+  clip-path: polygon(
+    var(--sb-cut) 0,
+    calc(100% - var(--sb-cut)) 0,
+    100% var(--sb-cut),
+    100% calc(100% - var(--sb-cut)),
+    calc(100% - var(--sb-cut)) 100%,
+    var(--sb-cut) 100%,
+    0 calc(100% - var(--sb-cut)),
+    0 var(--sb-cut)
+  );
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+.sb-terminal-card {
+  --sb-cut: 10px;
+  --sb-cut-diag: 7.07px;
+  background:
+    radial-gradient(
+      85% 65% at 0% 0%,
+      rgba(var(--sb-frame-rgb), 0.09) 0%,
+      transparent 66%
+    ),
+    linear-gradient(160deg, rgba(5, 14, 26, 0.92) 0%, rgba(2, 8, 16, 0.96) 100%);
+  border-color: rgba(var(--sb-frame-rgb), 0.34);
+  box-shadow:
+    inset 0 0 18px rgba(var(--sb-frame-rgb), 0.08),
+    inset 0 1px 0 rgba(var(--sb-frame-rgb), 0.28),
+    inset 0 -1px 0 rgba(var(--sb-frame-rgb-2), 0.14);
+}
+
+/* Crisp 45-degree chamfer neon bevel edges & subtle corner ticks */
+.sb-terminal-frame::before,
+.sb-terminal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    /* Top-left 45° chamfer bevel */
+    linear-gradient(
+      135deg,
+      transparent calc(var(--sb-cut-diag) - 0.5px),
+      rgba(var(--sb-frame-rgb), 0.78) var(--sb-cut-diag),
+      rgba(var(--sb-frame-rgb), 0.78) calc(var(--sb-cut-diag) + 1.6px),
+      transparent calc(var(--sb-cut-diag) + 2.2px)
+    ) top left / calc(var(--sb-cut) + 6px) calc(var(--sb-cut) + 6px) no-repeat,
+    /* Top-right 45° chamfer bevel */
+    linear-gradient(
+      225deg,
+      transparent calc(var(--sb-cut-diag) - 0.5px),
+      rgba(var(--sb-frame-rgb), 0.78) var(--sb-cut-diag),
+      rgba(var(--sb-frame-rgb), 0.78) calc(var(--sb-cut-diag) + 1.6px),
+      transparent calc(var(--sb-cut-diag) + 2.2px)
+    ) top right / calc(var(--sb-cut) + 6px) calc(var(--sb-cut) + 6px) no-repeat,
+    /* Bottom-left 45° chamfer bevel */
+    linear-gradient(
+      45deg,
+      transparent calc(var(--sb-cut-diag) - 0.5px),
+      rgba(var(--sb-frame-rgb-2), 0.65) var(--sb-cut-diag),
+      rgba(var(--sb-frame-rgb-2), 0.65) calc(var(--sb-cut-diag) + 1.6px),
+      transparent calc(var(--sb-cut-diag) + 2.2px)
+    ) bottom left / calc(var(--sb-cut) + 6px) calc(var(--sb-cut) + 6px) no-repeat,
+    /* Bottom-right 45° chamfer bevel */
+    linear-gradient(
+      315deg,
+      transparent calc(var(--sb-cut-diag) - 0.5px),
+      rgba(var(--sb-frame-rgb-2), 0.65) var(--sb-cut-diag),
+      rgba(var(--sb-frame-rgb-2), 0.65) calc(var(--sb-cut-diag) + 1.6px),
+      transparent calc(var(--sb-cut-diag) + 2.2px)
+    ) bottom right / calc(var(--sb-cut) + 6px) calc(var(--sb-cut) + 6px) no-repeat;
+}
+
+/* Top specular neon rail accent */
+.sb-terminal-frame::after,
+.sb-terminal-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--sb-cut) + 6px);
+  right: calc(var(--sb-cut) + 6px);
+  height: 1px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--sb-frame-rgb), 0.85) 0%,
+    rgba(var(--sb-frame-rgb-2), 0.25) 28%,
+    rgba(var(--sb-frame-rgb), 0.14) 50%,
+    rgba(var(--sb-frame-rgb-2), 0.25) 72%,
+    rgba(var(--sb-frame-rgb), 0.85) 100%
+  );
+}
+
+.sb-terminal-card-interactive:hover,
+.sb-terminal-card-interactive:focus-visible {
+  border-color: rgba(var(--sb-frame-rgb), 0.78);
+  box-shadow:
+    inset 0 0 28px rgba(var(--sb-frame-rgb), 0.18),
+    inset 0 1px 0 rgba(var(--sb-frame-rgb), 0.58),
+    inset 0 -1px 0 rgba(var(--sb-frame-rgb-2), 0.34);
+}
+
+/* Page Accent Presets — preserve each section's native palette */
+.sb-accent-teal {
+  --sb-frame-rgb: 0, 245, 212;
+  --sb-frame-rgb-2: 16, 185, 129;
+}
+
+.sb-accent-cyan {
+  --sb-frame-rgb: 0, 229, 255;
+  --sb-frame-rgb-2: 0, 245, 212;
+}
+
+.sb-accent-purple {
+  --sb-frame-rgb: 168, 85, 247;
+  --sb-frame-rgb-2: 129, 140, 248;
+}
+
+.sb-accent-indigo {
+  --sb-frame-rgb: 129, 140, 248;
+  --sb-frame-rgb-2: 168, 85, 247;
+}
+
+.sb-accent-emerald {
+  --sb-frame-rgb: 16, 185, 129;
+  --sb-frame-rgb-2: 0, 245, 212;
+}
+
+.sb-accent-amber {
+  --sb-frame-rgb: 245, 158, 11;
+  --sb-frame-rgb-2: 234, 88, 12;
+}
+
+.sb-accent-blue {
+  --sb-frame-rgb: 59, 130, 246;
+  --sb-frame-rgb-2: 0, 229, 255;
+}
+
+.sb-accent-rose {
+  --sb-frame-rgb: 244, 63, 94;
+  --sb-frame-rgb-2: 251, 113, 133;
+}
+
+/* ==========================================================================
    ACCESSIBILITY: PREFERS-REDUCED-MOTION OVERRIDES
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
@@ -672,7 +852,9 @@
   .xeno-spin-rev-slow,
   .xeno-conduit-rail,
   .xeno-beacon-ring,
-  .xeno-reticle-orbit {
+  .xeno-reticle-orbit,
+  .sb-terminal-frame,
+  .sb-terminal-card {
     transition: none !important;
     animation: none !important;
     transform: none !important;

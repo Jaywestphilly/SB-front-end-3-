@@ -151,31 +151,31 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
   }, [loanPrincipalM, sofrBaseRatePct, lenderSpreadBps, upfrontOidFeePct, loanTenorYears]);
 
   return (
-    <div className="space-y-6 text-white animate-fadeIn">
+    <div className="space-y-6 text-white animate-fadeIn overflow-x-hidden min-w-0">
       {/* 1. HERO BANNER */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#12081c] via-[#1a0f2b] to-[#0a0512] border border-purple-500/30 shadow-2xl relative overflow-hidden">
+      <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-purple relative overflow-hidden min-w-0">
         <div className="absolute -right-10 -top-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-4 relative z-10 min-w-0">
+          <div className="space-y-1.5 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                <Landmark className="w-3 h-3 text-purple-400" />
+                <Landmark className="w-3 h-3 text-purple-400 shrink-0" />
                 Shadow Banking & Institutional Credit
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-black uppercase tracking-wider">
                 CMBS Delinquency Monitor
               </span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
-              <CreditCard className="w-6 h-6 text-purple-400" />
-              CMBS Delinquency Radar & Private Credit Spread Intelligence
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2 break-words">
+              <CreditCard className="w-6 h-6 text-purple-400 shrink-0" />
+              <span>CMBS Delinquency Radar & Private Credit Spread Intelligence</span>
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed break-words">
               Track real-time securitized debt stress across Commercial Mortgage-Backed Securities (CMBS), <strong>10.5%+ Private Credit direct lending yields</strong> (SOFR + 600 bps), and emerging institutional On-Chain RWA credit funds ($BUIDL, $USDY).
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/60 border border-purple-500/30 text-right min-w-[210px]">
+          <div className="p-4 sb-terminal-card sb-accent-purple text-right w-full sm:w-auto sm:min-w-[210px]">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
               Private Credit All-In Yield
             </span>
@@ -193,18 +193,18 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
       {/* 2. CMBS DELINQUENCY BAR CHART & YIELD SPECTRUM */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* CMBS Delinquency Bar Chart */}
-        <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <div>
+        <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-indigo space-y-4 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div className="min-w-0">
               <h3 className="text-sm font-black uppercase tracking-wider text-blue-300 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-blue-400" />
+                <AlertTriangle className="w-4 h-4 text-blue-400 shrink-0" />
                 CMBS 30+ Day Delinquency Rates by Sector (%)
               </h3>
               <p className="text-xs text-neutral-400 mt-0.5">
                 Office delinquencies surged to historical highs due to remote work & post-2022 rate resets
               </p>
             </div>
-            <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-blue-950 text-blue-300 border border-blue-500/30">
+            <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-blue-950 text-blue-300 border border-blue-500/30 shrink-0">
               Delinquency %
             </span>
           </div>
@@ -239,7 +239,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
         </div>
 
         {/* Credit Yield Spectrum Comparison */}
-        <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+        <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-purple space-y-4 min-w-0">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-purple-300 flex items-center gap-2">
@@ -286,21 +286,21 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
       </div>
 
       {/* 3. INTERACTIVE PRIVATE CREDIT DIRECT LENDING UNDERWRITER */}
-      <div className="p-6 rounded-3xl bg-black/70 border border-purple-500/30 space-y-6">
+      <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-purple space-y-6 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-mono uppercase text-purple-400 font-extrabold bg-purple-950/60 px-2 py-0.5 rounded border border-purple-500/30">
                 Direct Lending Deal Sizer
               </span>
               <span className="text-xs font-mono text-neutral-400">Floating-Rate Senior Secured Loan</span>
             </div>
-            <h3 className="text-lg font-black text-white mt-1">
+            <h3 className="text-lg font-black text-white mt-1 break-words">
               Private Credit Senior Debt Sizer & Effective IRR Calculator
             </h3>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-neutral-900 border border-purple-500/30 text-right">
+          <div className="p-2.5 sb-terminal-card sb-accent-purple text-right">
             <span className="text-[10px] text-neutral-400 uppercase">Effective Lender IRR</span>
             <div className="text-base font-black text-emerald-400">
               {calculatedCredit.effectiveIrrPct.toFixed(2)}% Net IRR
@@ -311,7 +311,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
         {/* Sliders */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {/* Loan Principal */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="p-4 sb-terminal-card sb-accent-purple space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Loan Principal ($M)</span>
               <span className="font-mono font-black text-purple-300">${loanPrincipalM}M</span>
@@ -332,7 +332,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
           </div>
 
           {/* SOFR Base Rate */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="p-4 sb-terminal-card sb-accent-cyan space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">SOFR Floating Base</span>
               <span className="font-mono font-black text-cyan-300">{sofrBaseRatePct}%</span>
@@ -353,7 +353,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
           </div>
 
           {/* Lender Margin Spread */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="p-4 sb-terminal-card sb-accent-emerald space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Credit Spread (bps)</span>
               <span className="font-mono font-black text-emerald-400">+{lenderSpreadBps} bps ({calculatedCredit.spreadPct}%)</span>
@@ -374,7 +374,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
           </div>
 
           {/* Upfront OID Fee */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="p-4 sb-terminal-card sb-accent-amber space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Upfront OID Fee</span>
               <span className="font-mono font-black text-amber-300">{upfrontOidFeePct}% (${calculatedCredit.upfrontOidIncomeM.toFixed(2)}M)</span>
@@ -397,25 +397,25 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
 
         {/* Scorecard */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-1.5">
+          <div className="p-4 sb-terminal-card sb-accent-purple space-y-1.5">
             <span className="text-[10px] uppercase font-bold text-neutral-400">All-in Coupon Yield</span>
             <div className="text-2xl font-black text-purple-300">{calculatedCredit.allInCouponRate.toFixed(2)}% / yr</div>
             <p className="text-[11px] text-neutral-400">Floating rate reset quarterly</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-1.5">
+          <div className="p-4 sb-terminal-card sb-accent-emerald space-y-1.5">
             <span className="text-[10px] uppercase font-bold text-neutral-400">Annual Interest Cash Flow</span>
             <div className="text-2xl font-black text-emerald-400">${calculatedCredit.annualInterestIncomeM.toFixed(2)}M / yr</div>
             <p className="text-[11px] text-neutral-400">Direct cash flow to fund LPs</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-1.5">
+          <div className="p-4 sb-terminal-card sb-accent-amber space-y-1.5">
             <span className="text-[10px] uppercase font-bold text-neutral-400">Upfront Closing Fee (OID)</span>
             <div className="text-2xl font-black text-amber-300">${calculatedCredit.upfrontOidIncomeM.toFixed(2)}M</div>
             <p className="text-[11px] text-neutral-400">Received at origination close</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-cyan-500/30 space-y-1.5">
+          <div className="p-4 sb-terminal-card sb-accent-cyan space-y-1.5">
             <span className="text-[10px] uppercase font-bold text-cyan-400">Total Lifetime Fund Revenue</span>
             <div className="text-2xl font-black text-cyan-300">${calculatedCredit.totalLifetimeIncomeM.toFixed(2)}M</div>
             <p className="text-[11px] text-neutral-400">Over {loanTenorYears}-year loan maturity</p>
@@ -424,11 +424,11 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
       </div>
 
       {/* 4. ON-CHAIN TOKENIZED REAL WORLD ASSET (RWA) CREDIT MATRIX */}
-      <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+      <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-purple space-y-4 min-w-0">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
             <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
-              <Coins className="w-4 h-4 text-cyan-400" />
+              <Coins className="w-4 h-4 text-cyan-400 shrink-0" />
               On-Chain Tokenized Real World Asset (RWA) Credit Matrix
             </h3>
             <p className="text-xs text-neutral-400 mt-0.5">
@@ -439,29 +439,29 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {TOKENIZED_RWA_CREDIT.map((item) => (
-            <div key={item.token} className="p-4 rounded-2xl bg-neutral-900/80 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
+            <div key={item.token} className="p-4 sb-terminal-card sb-terminal-card-interactive sb-accent-purple space-y-3 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono font-black text-purple-300 text-base">${item.token}</span>
-                    <span className="text-xs font-bold text-white">{item.name}</span>
+                    <span className="text-xs font-bold text-white break-words">{item.name}</span>
                   </div>
                   <span className="text-[10px] text-neutral-400">{item.issuer}</span>
                 </div>
-                <div className="text-right">
+                <div className="text-right shrink-0">
                   <div className="text-xs font-mono font-black text-emerald-400">{item.yieldApy}% APY</div>
                   <div className="text-[10px] text-neutral-400">${item.aumM}M AUM</div>
                 </div>
               </div>
 
               <div className="pt-2 border-t border-white/10 space-y-1 text-[11px]">
-                <div className="flex justify-between">
-                  <span className="text-neutral-400">Underlying Collateral:</span>
-                  <span className="font-mono text-neutral-200 text-right">{item.underlying}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-neutral-400 shrink-0">Underlying Collateral:</span>
+                  <span className="font-mono text-neutral-200 text-right break-words">{item.underlying}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-neutral-400">Blockchain Networks:</span>
-                  <span className="font-mono text-cyan-300">{item.network}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-neutral-400 shrink-0">Blockchain Networks:</span>
+                  <span className="font-mono text-cyan-300 text-right break-words">{item.network}</span>
                 </div>
               </div>
             </div>

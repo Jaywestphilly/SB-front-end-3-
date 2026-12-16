@@ -207,7 +207,7 @@ https://stockbloc.ai.studio/real-estate
   return (
     <div className="p-3 sm:p-4 space-y-6 max-w-[1400px] mx-auto text-white overflow-x-hidden min-w-0">
       {/* Header Banner */}
-      <div className="relative p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-emerald-950 via-neutral-900 to-cyan-950 border border-emerald-500/30 shadow-2xl space-y-3 overflow-hidden min-w-0">
+      <div className="relative p-4 sm:p-6 sb-terminal-frame sb-accent-emerald space-y-3 overflow-hidden min-w-0">
         <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -233,6 +233,7 @@ https://stockbloc.ai.studio/real-estate
         <div className="pt-2">
           <ResponsiveSubTabNav
             title="Real Estate Hub Modules"
+            accent="emerald"
             activeTab={activeTab}
             onChange={(tabId) => {
               const id = tabId as string;
@@ -351,7 +352,7 @@ https://stockbloc.ai.studio/real-estate
       {activeTab === "calculator" && (
         <div className="space-y-6">
           {/* Output Summary Card */}
-          <div className="p-4 sm:p-6 rounded-3xl bg-neutral-900/90 border border-white/15 shadow-2xl space-y-4 relative overflow-hidden min-w-0">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-emerald space-y-4 relative overflow-hidden min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-neutral-400 font-bold uppercase tracking-wider">
                 Projected Monthly Net Cash Flow
@@ -383,7 +384,7 @@ https://stockbloc.ai.studio/real-estate
 
             {/* Core Metrics Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/10">
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/10 min-w-0">
+              <div className="p-3 sb-terminal-card sb-accent-emerald min-w-0">
                 <span className="text-[10px] text-neutral-400 font-semibold block">
                   Cap Rate
                 </span>
@@ -392,7 +393,7 @@ https://stockbloc.ai.studio/real-estate
                 </span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/10 min-w-0">
+              <div className="p-3 sb-terminal-card sb-accent-cyan min-w-0">
                 <span className="text-[10px] text-neutral-400 font-semibold block">
                   Cash-on-Cash ROI
                 </span>
@@ -401,7 +402,7 @@ https://stockbloc.ai.studio/real-estate
                 </span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/10 min-w-0">
+              <div className="p-3 sb-terminal-card sb-accent-emerald min-w-0">
                 <span className="text-[10px] text-neutral-400 font-semibold block">
                   Monthly Mortgage
                 </span>
@@ -433,7 +434,7 @@ https://stockbloc.ai.studio/real-estate
           </div>
 
           {/* Interactive Inputs Form */}
-          <div className="p-6 rounded-3xl bg-neutral-900/80 border border-white/10 space-y-5">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-emerald space-y-5 min-w-0">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Calculator className="w-4 h-4 text-emerald-400" />
               Property & Financing Parameters
@@ -574,7 +575,7 @@ https://stockbloc.ai.studio/real-estate
       {activeTab === "first_home" && (
         <div className="space-y-6">
           {/* Main Hero Card for HUD & Down Payment Assistance */}
-          <div className="p-6 rounded-3xl bg-gradient-to-br from-cyan-950 via-neutral-900 to-emerald-950 border border-cyan-500/40 shadow-xl space-y-4 relative overflow-hidden">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan space-y-4 relative overflow-hidden min-w-0">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 bg-cyan-500/15 px-3 py-1 rounded-full border border-cyan-500/30 flex items-center gap-1.5">
                 <Landmark className="w-3.5 h-3.5 text-cyan-300" />
@@ -650,7 +651,7 @@ https://stockbloc.ai.studio/real-estate
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* HomeReady / Home Possible */}
-              <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-emerald space-y-3 min-w-0">
                 <div className="flex items-start justify-between">
                   <span className="text-[10px] font-mono font-bold uppercase text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30">
                     3% Down Payment
@@ -680,7 +681,7 @@ https://stockbloc.ai.studio/real-estate
               </div>
 
               {/* FHA Loans */}
-              <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-blue space-y-3 min-w-0">
                 <div className="flex items-start justify-between">
                   <span className="text-[10px] font-mono font-bold uppercase text-blue-300 bg-blue-500/20 px-2 py-0.5 rounded border border-blue-500/30">
                     3.5% Down Payment
@@ -709,7 +710,7 @@ https://stockbloc.ai.studio/real-estate
               </div>
 
               {/* VA Loans */}
-              <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-amber space-y-3 min-w-0">
                 <div className="flex items-start justify-between">
                   <span className="text-[10px] font-mono font-bold uppercase text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30">
                     0% Down • No PMI
@@ -739,7 +740,7 @@ https://stockbloc.ai.studio/real-estate
               </div>
 
               {/* USDA Rural Development */}
-              <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan space-y-3 min-w-0">
                 <div className="flex items-start justify-between">
                   <span className="text-[10px] font-mono font-bold uppercase text-cyan-300 bg-cyan-500/20 px-2 py-0.5 rounded border border-cyan-500/30">
                     0% Down Suburban/Rural
@@ -770,10 +771,10 @@ https://stockbloc.ai.studio/real-estate
           </div>
 
           {/* Free Homebuyer Education Course */}
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-950/80 via-neutral-900 to-slate-900 border border-indigo-500/30 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-indigo space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-indigo-400" />
+                <BookOpen className="w-5 h-5 text-indigo-400 shrink-0" />
                 Free HUD-Approved Homebuyer Education Certificate
               </h3>
               <span className="text-xs text-emerald-400 font-mono font-bold">
@@ -787,7 +788,7 @@ https://stockbloc.ai.studio/real-estate
               course. Fannie Mae offers this course 100% free online.
             </p>
 
-            <div className="pt-2 flex items-center justify-between">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] text-neutral-400 font-mono">
                 Fannie Mae HomeView® Free Course
               </span>
@@ -804,7 +805,7 @@ https://stockbloc.ai.studio/real-estate
           </div>
 
           {/* Step by Step Homebuying Roadmap */}
-          <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-4">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-emerald space-y-4 min-w-0">
             <h3 className="text-base font-extrabold text-white flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />
               5-Step First-Time Homebuyer Master Roadmap
@@ -906,7 +907,7 @@ https://stockbloc.ai.studio/real-estate
               return (
                 <div
                   key={strat.id}
-                  className="p-5 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-3 transition-all"
+                  className="p-4 sm:p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-emerald space-y-3 min-w-0"
                 >
                   <div
                     onClick={() =>
@@ -967,7 +968,7 @@ https://stockbloc.ai.studio/real-estate
       
         {activeTab === "live_macro" && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="bg-neutral-900/50 border border-white/5 p-6 rounded-2xl">
+            <div className="sb-terminal-frame sb-accent-emerald p-4 sm:p-6 min-w-0">
               <h2 className="text-xl font-bold text-white mb-2">Live Real Estate Macro Data</h2>
               <p className="text-sm text-neutral-400 mb-6">Real-time data sourced from the Federal Reserve Economic Data (FRED) API.</p>
               
@@ -978,24 +979,24 @@ https://stockbloc.ai.studio/real-estate
                 </div>
               ) : macroData ? (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-4 rounded-xl bg-black/40 border border-white/5">
+                  <div className="p-4 sb-terminal-card sb-accent-emerald">
                     <h3 className="text-sm font-bold text-neutral-400 uppercase tracking-wider mb-2">30-Year Fixed Mortgage</h3>
                     <div className="text-3xl font-black text-white">{macroData.mortgage?.[0]?.value}%</div>
                     <p className="text-xs text-neutral-500 mt-2">Last updated: {macroData.mortgage?.[0]?.date}</p>
                   </div>
-                  <div className="p-4 rounded-xl bg-black/40 border border-white/5">
+                  <div className="p-4 sb-terminal-card sb-accent-emerald">
                     <h3 className="text-sm font-bold text-neutral-400 uppercase tracking-wider mb-2">Housing Starts</h3>
                     <div className="text-3xl font-black text-white">{macroData.housingStarts?.[0]?.value}K</div>
                     <p className="text-xs text-neutral-500 mt-2">New privately-owned housing units (Annual Rate)<br/>Last updated: {macroData.housingStarts?.[0]?.date}</p>
                   </div>
-                  <div className="p-4 rounded-xl bg-black/40 border border-white/5">
+                  <div className="p-4 sb-terminal-card sb-accent-emerald">
                     <h3 className="text-sm font-bold text-neutral-400 uppercase tracking-wider mb-2">Case-Shiller Index</h3>
                     <div className="text-3xl font-black text-white">{macroData.caseShiller?.[0]?.value}</div>
                     <p className="text-xs text-neutral-500 mt-2">National Home Price Index<br/>Last updated: {macroData.caseShiller?.[0]?.date}</p>
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-red-900/20 text-red-400 text-sm">Failed to load macro data.</div>
+                <div className="p-4 sb-terminal-card sb-accent-rose text-red-400 text-sm">Failed to load macro data.</div>
               )}
             </div>
           </div>
@@ -1028,7 +1029,7 @@ https://stockbloc.ai.studio/real-estate
               <div
                 key={stock.symbol}
                 onClick={() => onSelectStock(stock)}
-                className="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all flex items-center justify-between cursor-pointer active:scale-98"
+                className="p-4 sb-terminal-card sb-terminal-card-interactive sb-accent-emerald flex items-center justify-between cursor-pointer active:scale-98 min-w-0"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-black text-emerald-300 text-sm">

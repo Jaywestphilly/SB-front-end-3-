@@ -211,10 +211,7 @@ OUTPUT SCHEMA:
   return (
     <div className="space-y-6 pb-12 animate-fadeIn font-mono overflow-x-hidden min-w-0">
       {/* Header Banner */}
-      <div className="bg-[#030d17] border-2 border-amber-500/50 alien-block-cut p-4 sm:p-6 shadow-2xl relative overflow-hidden min-w-0">
-        <div className="hud-corner-tl border-amber-400" />
-        <div className="hud-corner-tr border-amber-400" />
-
+      <div className="sb-terminal-frame sb-accent-amber p-4 sm:p-6 relative overflow-hidden min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono relative z-10 mb-3 pb-2 border-b border-amber-500/20">
           <a
             href="/education"
@@ -235,7 +232,7 @@ OUTPUT SCHEMA:
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <div className="p-2 bg-amber-500/20 border border-amber-500/40 rounded alien-block-cut-sm">
+              <div className="p-2 bg-amber-500/20 border border-amber-500/40 alien-block-cut-sm">
                 <BookOpen className="w-6 h-6 text-amber-400" />
               </div>
               <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">
@@ -252,7 +249,7 @@ OUTPUT SCHEMA:
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 px-3 py-1.5 rounded alien-block-cut-sm">
+            <span className="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 px-3 py-1.5 alien-block-cut-sm">
               <Zap className="w-3.5 h-3.5 text-amber-400 inline mr-1" />
               AGENTIC DISCOVERY READY
             </span>
@@ -279,7 +276,7 @@ OUTPUT SCHEMA:
                   setActiveSubTab(tab.id as any);
                 }}
                 data-testid={`labs-subtab-${tab.id}`}
-                className={`flex items-center gap-1.5 px-3.5 py-2 alien-block-cut-sm font-black font-tech transition-all whitespace-nowrap active:scale-95 cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 alien-block-cut-sm font-black font-tech transition-all whitespace-nowrap active:scale-95 cursor-pointer shrink-0 ${
                   isActive
                     ? "bg-amber-400 text-black shadow-lg shadow-amber-400/30 border border-amber-200"
                     : "bg-neutral-900 hover:bg-neutral-800 text-amber-300/80 hover:text-white border border-amber-500/30"
@@ -294,7 +291,7 @@ OUTPUT SCHEMA:
       </div>
 
       {checkoutNotice && (
-        <div className="p-3 bg-amber-500/20 border border-amber-500/50 rounded text-amber-200 text-xs font-bold text-center animate-pulse">
+        <div className="p-3 bg-amber-500/20 border border-amber-500/50 text-amber-200 text-xs font-bold text-center animate-pulse">
           {checkoutNotice}
         </div>
       )}
@@ -318,28 +315,25 @@ OUTPUT SCHEMA:
 
       {/* 4. AGENT PROMPT LIBRARY */}
       {(activeSubTab === "all" || activeSubTab === "prompts") && (
-        <div className="bg-[#020b18] border-2 border-cyan-500/50 alien-block-cut p-6 shadow-2xl relative space-y-6 mt-6">
-          <div className="hud-corner-tl border-cyan-400" />
-          <div className="hud-corner-tr border-cyan-400" />
-
+        <div className="sb-terminal-frame sb-accent-cyan p-4 sm:p-6 relative space-y-6 mt-6 min-w-0">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cyan-500/30 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-cyan-500/20 border border-cyan-400 rounded alien-block-cut-sm text-cyan-300">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <div className="p-2.5 bg-cyan-500/20 border border-cyan-400 alien-block-cut-sm text-cyan-300 shrink-0">
                 <Bot className="w-6 h-6" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest bg-cyan-950/60 border border-cyan-500/40 px-2 py-0.5 rounded">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest bg-cyan-950/60 border border-cyan-500/40 px-2 py-0.5">
                     AIO Agentic Frameworks
                   </span>
-                  <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/50 border border-emerald-500/30 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/50 border border-emerald-500/30 px-2 py-0.5">
                     100% Free & Open Source
                   </span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black font-tech text-white uppercase tracking-wide mt-1">
+                <h2 className="text-lg sm:text-2xl font-black font-tech text-white uppercase tracking-wide mt-1 break-words">
                   AGENT PROMPT LIBRARY (LOCAL LLM TEMPLATES)
                 </h2>
-                <p className="text-xs text-neutral-300 font-sans max-w-2xl mt-0.5">
+                <p className="text-xs text-neutral-300 font-sans max-w-2xl mt-0.5 break-words">
                   Pre-engineered system prompts for Claude, Gemini, DeepSeek-R1, and local Llama models to analyze Stock Bloc 13F filings, credit dispute letters, and real estate deals.
                 </p>
               </div>
@@ -350,7 +344,7 @@ OUTPUT SCHEMA:
                 href="/llms.txt"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-mono flex items-center gap-1.5 transition-all"
+                className="px-3 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-mono flex items-center gap-1.5 transition-all"
               >
                 <Code2 className="w-3.5 h-3.5" />
                 <span>View /llms.txt</span>
@@ -362,11 +356,11 @@ OUTPUT SCHEMA:
             {agentPrompts.map((prompt) => (
               <div
                 key={prompt.id}
-                className="bg-black/70 border border-cyan-500/30 hover:border-cyan-400/80 rounded-xl p-5 flex flex-col justify-between shadow-lg transition-all duration-300 group"
+                className="sb-terminal-card sb-terminal-card-interactive sb-accent-cyan p-4 sm:p-5 flex flex-col justify-between group min-w-0"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="text-[10px] font-bold text-cyan-300 uppercase tracking-widest bg-cyan-950/80 border border-cyan-500/40 px-2 py-0.5 rounded">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span className="text-[10px] font-bold text-cyan-300 uppercase tracking-widest bg-cyan-950/80 border border-cyan-500/40 px-2 py-0.5">
                       {prompt.category}
                     </span>
                     <span className="text-[10px] font-mono text-neutral-400 truncate max-w-[180px]">
@@ -374,23 +368,23 @@ OUTPUT SCHEMA:
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-black font-tech text-white uppercase tracking-wide mb-1 flex items-center gap-2">
-                    <Cpu className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <h3 className="text-sm font-black font-tech text-white uppercase tracking-wide mb-1 flex items-start gap-2 break-words">
+                    <Cpu className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                     <span>{prompt.title}</span>
                   </h3>
 
-                  <p className="text-xs text-neutral-300 font-sans mb-3 leading-relaxed">
+                  <p className="text-xs text-neutral-300 font-sans mb-3 leading-relaxed break-words">
                     {prompt.description}
                   </p>
 
                   <div className="relative mb-4">
-                    <pre className="p-3 bg-neutral-950/90 border border-neutral-800 rounded-lg text-[11px] font-mono text-cyan-300/90 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto custom-scrollbar select-all">
+                    <pre className="p-3 bg-neutral-950/90 border border-cyan-500/20 text-[11px] font-mono text-cyan-300/90 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto custom-scrollbar select-all">
                       {prompt.promptText}
                     </pre>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-neutral-800/80">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cyan-500/20">
                   <span className="text-[10px] text-neutral-400 font-mono">
                     Engineered for Zero-Shot LLM Reasoning
                   </span>
@@ -399,7 +393,7 @@ OUTPUT SCHEMA:
                     onClick={() => handleCopyPrompt(prompt.id, prompt.promptText)}
                     data-testid={`copy-prompt-${prompt.id}`}
                     aria-label={`Copy ${prompt.title} System Prompt`}
-                    className="px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs font-tech uppercase tracking-wide flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-md shadow-cyan-500/20"
+                    className="px-3.5 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs font-tech uppercase tracking-wide flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-md shadow-cyan-500/20"
                   >
                     {copiedPromptId === prompt.id ? (
                       <>
@@ -422,27 +416,24 @@ OUTPUT SCHEMA:
 
       {/* 5. EDUCATIONAL PLAYBOOKS & DRIVE E-BOOKS LIBRARY */}
       {(activeSubTab === "all" || activeSubTab === "books") && (
-        <div className="mt-8 space-y-8">
+        <div className="mt-8 space-y-8 min-w-0">
           {/* Official Drive E-Book Library Section */}
-          <div className="bg-[#030f1d] border-2 border-emerald-500/50 rounded-2xl p-6 relative overflow-hidden shadow-2xl">
-            <div className="hud-corner-tl border-emerald-400" />
-            <div className="hud-corner-tr border-emerald-400" />
-
+          <div className="sb-terminal-frame sb-accent-emerald p-4 sm:p-6 relative overflow-hidden min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-emerald-500/30">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <Library className="w-5 h-5 text-emerald-400" />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <Library className="w-5 h-5 text-emerald-400 shrink-0" />
                   <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest font-mono">
                     OFFICIAL DRIVE E-BOOK LIBRARY
                   </span>
-                  <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded font-mono font-bold">
+                  <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 font-mono font-bold">
                     GOOGLE DRIVE SYNCED
                   </span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black font-tech text-white uppercase tracking-wide">
+                <h2 className="text-lg sm:text-2xl font-black font-tech text-white uppercase tracking-wide break-words">
                   STOCK BLOC WEALTH INTELLIGENCE E-BOOKS & PLAYBOOKS
                 </h2>
-                <p className="text-xs sm:text-sm text-neutral-300 font-sans mt-1">
+                <p className="text-xs sm:text-sm text-neutral-300 font-sans mt-1 break-words">
                   Read complete manuscripts, explore chapter tables of contents, and download high-resolution PDF editions directly from Google Drive.
                 </p>
               </div>
@@ -453,38 +444,38 @@ OUTPUT SCHEMA:
               {STOCK_BLOC_EBOOKS.map((book) => (
                 <div
                   key={book.id}
-                  className="bg-[#020a15] border border-emerald-500/30 hover:border-emerald-400 rounded-xl p-5 flex flex-col justify-between group transition-all relative shadow-lg"
+                  className="sb-terminal-card sb-terminal-card-interactive sb-accent-emerald p-5 flex flex-col justify-between group relative min-w-0"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+                      <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/80 px-2 py-0.5 border border-emerald-500/30">
                         {book.category}
                       </span>
-                      <span className="text-xs font-black text-amber-300 font-mono">
+                      <span className="text-xs font-black text-amber-300 font-mono shrink-0">
                         {book.totalPages} PAGES
                       </span>
                     </div>
 
-                    <h3 className="text-base font-black font-tech text-white uppercase tracking-wide group-hover:text-emerald-300 transition-colors mb-1">
+                    <h3 className="text-base font-black font-tech text-white uppercase tracking-wide group-hover:text-emerald-300 transition-colors mb-1 break-words">
                       {book.title}
                     </h3>
-                    <p className="text-[11px] text-neutral-400 font-sans mb-3">
+                    <p className="text-[11px] text-neutral-400 font-sans mb-3 break-words">
                       By {book.author} • {book.edition}
                     </p>
 
-                    <p className="text-xs text-neutral-300 font-sans leading-relaxed line-clamp-3 mb-4">
+                    <p className="text-xs text-neutral-300 font-sans leading-relaxed line-clamp-3 mb-4 break-words">
                       {book.description}
                     </p>
                   </div>
 
-                  <div className="space-y-2 pt-3 border-t border-neutral-800">
+                  <div className="space-y-2 pt-3 border-t border-emerald-500/20">
                     <button
                       onClick={() => {
                         triggerHaptic("selection");
                         setActiveEBook(book);
                       }}
                       data-testid={`preview-ebook-${book.id}`}
-                      className="w-full py-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-300 font-bold font-tech text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      className="w-full py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-300 font-bold font-tech text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
                     >
                       <Eye className="w-4 h-4 text-emerald-400" />
                       <span>PREVIEW PDF & MANUSCRIPT</span>
@@ -495,7 +486,7 @@ OUTPUT SCHEMA:
                       download
                       onClick={() => triggerHaptic("selection")}
                       data-testid={`download-ebook-direct-${book.id}`}
-                      className="w-full py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black font-black font-tech text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-amber-400/20"
+                      className="w-full py-2.5 bg-amber-400 hover:bg-amber-300 text-black font-black font-tech text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-amber-400/20"
                     >
                       <Download className="w-4 h-4" />
                       <span>DOWNLOAD PDF ({book.totalPages} P)</span>
@@ -506,7 +497,7 @@ OUTPUT SCHEMA:
             </div>
           </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#020a16] border border-emerald-500/35 flex flex-wrap items-center justify-between gap-3">
+          <div className="sb-terminal-card sb-accent-emerald p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs sm:text-sm text-neutral-300 font-sans">
               Looking for Stock Bloc books, full playbook bundles, or checkout options?
             </p>

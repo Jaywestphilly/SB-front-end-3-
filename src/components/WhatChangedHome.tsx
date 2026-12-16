@@ -495,7 +495,7 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
 
         {/* Single Ticker Search Bar */}
         <div ref={searchContainerRef} className="relative">
-          <div className="relative flex items-center bg-[#04141d]/90 border border-[#00f5d4]/35 focus-within:border-[#00f5d4] transition-colors shadow-[0_12px_36px_-16px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(0,245,212,0.18)]">
+          <div className="sb-terminal-card sb-accent-teal relative flex items-center focus-within:!border-[#00f5d4] transition-colors">
             <Search
               className="w-4 h-4 text-[#00f5d4] ml-4 shrink-0 pointer-events-none"
               aria-hidden="true"
@@ -511,7 +511,7 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
               onKeyDown={handleSearchKeyDown}
               placeholder="Search ticker (e.g. NVDA, AAPL, ANT, TSLA)..."
               aria-label="Search ticker"
-              className="w-full bg-transparent px-3.5 py-3.5 text-sm sm:text-base font-mono text-white placeholder-slate-400 focus:outline-none"
+              className="w-full bg-transparent px-3.5 py-3.5 text-sm sm:text-base font-mono text-white placeholder-slate-400 focus:outline-none min-w-0"
             />
             {searchValue.trim().length > 0 && (
               <button
@@ -528,7 +528,7 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
             <div
               role="listbox"
               aria-label="Matching tickers"
-              className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-[#04141d]/98 border border-[#00f5d4]/40 backdrop-blur-xl shadow-2xl divide-y divide-[#00f5d4]/12 max-h-72 overflow-y-auto"
+              className="sb-terminal-frame sb-accent-teal absolute left-0 right-0 top-full mt-1.5 z-30 backdrop-blur-xl divide-y divide-[#00f5d4]/12 max-h-72 overflow-y-auto"
             >
               {searchMatches.length > 0 ? (
                 searchMatches.map((stk, idx) => (
@@ -577,8 +577,8 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
       </header>
 
       {/* Single Chronological Feed: What Changed This Week */}
-      <section aria-labelledby="what-changed-feed-heading" className="space-y-3">
-        <div className="flex items-center justify-between border-b border-[#00f5d4]/20 pb-3">
+      <section aria-labelledby="what-changed-feed-heading" className="space-y-3 min-w-0">
+        <div className="flex items-center justify-between border-b border-[#00f5d4]/20 pb-3 gap-2">
           <h2
             id="what-changed-feed-heading"
             className="text-sm sm:text-base font-display font-bold text-[#e6fbff] tracking-wide"
@@ -593,7 +593,7 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
                 loadFeed(true);
               }}
               disabled={isRefreshing}
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-300/80 hover:text-[#00f5d4] transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-300/80 hover:text-[#00f5d4] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -607,7 +607,7 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
         {loading ? (
           <div
             aria-label="Loading recent changes"
-            className="border border-[#00f5d4]/20 bg-[#04141d]/65 divide-y divide-[#00f5d4]/12"
+            className="sb-terminal-frame sb-accent-teal divide-y divide-[#00f5d4]/12"
           >
             {[0, 1, 2, 3].map((idx) => (
               <div
@@ -626,15 +626,15 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
           /* Error State with Retry Action */
           <div
             role="alert"
-            className="border border-rose-500/35 bg-[#080d14]/90 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            className="sb-terminal-frame sb-accent-rose p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-3 min-w-0">
               <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <p className="text-sm font-sans font-medium text-white">
+              <div className="space-y-1 min-w-0">
+                <p className="text-sm font-sans font-medium text-white break-words">
                   {error}
                 </p>
-                <p className="text-xs font-sans text-slate-400">
+                <p className="text-xs font-sans text-slate-400 break-words">
                   Unable to reach the filings feed. You can still search any ticker above.
                 </p>
               </div>
@@ -652,19 +652,19 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
           </div>
         ) : feedRows.length === 0 ? (
           /* Clean Empty Card matching the real daily-triggers windowHours and asOf timestamp */
-          <div className="border border-[#00f5d4]/20 bg-[#04141d]/70 p-8 text-center space-y-2">
-            <p className="text-sm sm:text-base font-sans text-slate-200">
+          <div className="sb-terminal-frame sb-accent-teal p-6 sm:p-8 text-center space-y-2">
+            <p className="text-sm sm:text-base font-sans text-slate-200 break-words">
               No material filings in the last {windowHours} hours.
             </p>
             {formatCheckedTimeEt(feedAsOf) && (
-              <p className="text-xs font-mono text-slate-400">
+              <p className="text-xs font-mono text-slate-400 break-words">
                 {formatCheckedTimeEt(feedAsOf)}
               </p>
             )}
           </div>
         ) : (
           /* Chronological Feed Rows — At Most 3 Elements Per Row: Ticker, 1-Line Plain-English Description, Optional Real Delta Badge */
-          <ul className="border border-[#00f5d4]/25 bg-[#04141d]/75 divide-y divide-[#00f5d4]/14">
+          <ul className="space-y-2.5">
             {feedRows.map((row) => (
               <li key={row.id}>
                 <button
@@ -680,11 +680,11 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
                       onSelectTickerSymbol(row.ticker);
                     }
                   }}
-                  className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-4 hover:bg-[#00f5d4]/8 focus-visible:outline-none focus-visible:bg-[#00f5d4]/12 transition-colors cursor-pointer group"
+                  className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 sm:gap-4 focus-visible:outline-none cursor-pointer group"
                 >
-                  <div className="flex items-center gap-4 min-w-0 flex-1">
+                  <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
                     {/* 1. Ticker */}
-                    <span className="font-mono font-bold text-sm text-[#00f5d4] group-hover:text-white transition-colors w-16 shrink-0 tabular-nums-strict">
+                    <span className="font-mono font-bold text-sm text-[#00f5d4] group-hover:text-white transition-colors w-14 sm:w-16 shrink-0 tabular-nums-strict">
                       {row.ticker}
                     </span>
 

@@ -89,10 +89,10 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
         <a
           href={featuredTrack.path}
           onClick={(e) => handleNavigate(e, featuredTrack)}
-          className="group block rounded-2xl border-2 border-[#00f5d4]/45 bg-gradient-to-br from-[#04141f] via-[#06111c] to-[#030912] p-5 sm:p-7 hover:border-[#00f5d4] hover:shadow-[0_0_28px_rgba(0,245,212,0.14)] transition-all min-w-0"
+          className="sb-terminal-frame sb-terminal-card-interactive sb-accent-teal group block p-5 sm:p-7 min-w-0"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#00f5d4]/15 border border-[#00f5d4]/40 text-[11px] font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#00f5d4]/15 border border-[#00f5d4]/40 text-[11px] font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
               {featuredTrack.badge}
             </span>
@@ -113,18 +113,18 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-xs font-mono text-slate-300">
-            <div className="rounded-lg bg-black/40 border border-white/10 px-3 py-2">
+            <div className="bg-black/45 border border-[#00f5d4]/25 px-3 py-2">
               5 ordered lessons &bull; plain English
             </div>
-            <div className="rounded-lg bg-black/40 border border-white/10 px-3 py-2">
+            <div className="bg-black/45 border border-[#00f5d4]/25 px-3 py-2">
               6 tool categories &bull; 3 copyable prompts
             </div>
-            <div className="rounded-lg bg-black/40 border border-white/10 px-3 py-2">
+            <div className="bg-black/45 border border-[#00f5d4]/25 px-3 py-2">
               One 10-minute exercise per lesson
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#00f5d4]/20">
             <span className="text-xs font-mono text-slate-400 break-all">
               {featuredTrack.path}
             </span>
@@ -153,14 +153,14 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
                 key={track.id}
                 href={track.path}
                 onClick={(e) => handleNavigate(e, track)}
-                className="group flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/75 p-5 hover:border-[#00f5d4]/50 hover:bg-slate-900/70 transition-all min-w-0"
+                className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal group flex flex-col justify-between p-5 min-w-0"
               >
                 <div className="space-y-3 min-w-0">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="p-2 rounded-lg bg-[#00f5d4]/10 text-[#00f5d4] border border-[#00f5d4]/20 shrink-0">
+                    <div className="p-2 bg-[#00f5d4]/10 text-[#00f5d4] border border-[#00f5d4]/30 shrink-0">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300 shrink-0">
+                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-slate-950/90 border border-[#00f5d4]/30 text-slate-200 shrink-0">
                       {track.badge}
                     </span>
                   </div>
@@ -175,7 +175,7 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-2 min-w-0">
+                <div className="mt-4 pt-3 border-t border-[#00f5d4]/15 space-y-2 min-w-0">
                   <div className="text-[11px] font-mono text-slate-400">
                     Last updated: {track.lastUpdatedLabel}
                   </div>
@@ -194,7 +194,7 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
       </section>
 
       {/* Advanced Track Link to AI Revolution Tools & Infrastructure */}
-      <section aria-labelledby="advanced-track-heading" className="space-y-3 min-w-0 pt-2 border-t border-slate-800/80">
+      <section aria-labelledby="advanced-track-heading" className="space-y-3 min-w-0 pt-2 border-t border-[#00f5d4]/15">
         <h2
           id="advanced-track-heading"
           className="text-xs font-mono uppercase tracking-[0.2em] text-slate-400"
@@ -209,11 +209,11 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
             triggerHaptic("selection");
             onSelectTab("ai_revolution");
           }}
-          className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-950/75 p-5 hover:border-[#00f5d4]/50 hover:bg-slate-900/70 transition-all min-w-0"
+          className="sb-terminal-card sb-terminal-card-interactive sb-accent-cyan group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 min-w-0"
         >
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-950/70 border border-cyan-500/30 text-cyan-300">
+              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-cyan-950/70 border border-cyan-500/35 text-cyan-300">
                 Advanced Track
               </span>
               <span className="text-[11px] font-mono text-slate-400">

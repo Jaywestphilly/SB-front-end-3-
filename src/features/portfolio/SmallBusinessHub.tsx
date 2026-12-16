@@ -376,7 +376,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6 p-3 sm:p-4 text-white font-mono select-none overflow-x-hidden min-w-0">
       {/* HEADER BANNER */}
-      <div className="p-4 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-950 via-neutral-900 to-cyan-950 border border-cyan-500/40 shadow-2xl relative overflow-hidden min-w-0">
+      <div className="p-4 sm:p-8 sb-terminal-frame sb-accent-cyan relative overflow-hidden min-w-0">
         <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono mb-3 pb-2 border-b border-cyan-500/15 relative z-10">
@@ -413,6 +413,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
         <div className="pt-3">
           <ResponsiveSubTabNav
             title="Small Business Hub Modules"
+            accent="cyan"
             activeTab={activeTab}
             onChange={(tabId) => setActiveTab(tabId as any)}
             tabs={[
@@ -471,7 +472,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
       {activeTab === "formation" && (
         <div className="space-y-6">
           {/* FREE IRS EIN WARNING BANNER */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-amber-950/40 border border-amber-500/40 space-y-3 min-w-0">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-amber space-y-3 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2.5 py-1 rounded border border-amber-500/30 flex items-center gap-1">
                 <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -523,7 +524,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3 flex flex-col justify-between">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-emerald space-y-3 flex flex-col justify-between min-w-0">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono font-bold uppercase text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30">
@@ -553,7 +554,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3 flex flex-col justify-between">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan space-y-3 flex flex-col justify-between min-w-0">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono font-bold uppercase text-cyan-300 bg-cyan-500/20 px-2 py-0.5 rounded border border-cyan-500/30">
@@ -583,7 +584,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3 flex flex-col justify-between">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-purple space-y-3 flex flex-col justify-between min-w-0">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono font-bold uppercase text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded border border-purple-500/30">
@@ -616,7 +617,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
           </div>
 
           {/* Mandatory FinCEN BOI Card */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-950/80 via-neutral-900 to-slate-900 border border-indigo-500/30 space-y-3 min-w-0">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-indigo space-y-3 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2 break-words min-w-0">
                 <ShieldCheck className="w-5 h-5 text-indigo-400 shrink-0" />
@@ -656,7 +657,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
       {activeTab === "business_credit" && (
         <div className="space-y-6">
           {/* Interactive Progress Bar */}
-          <div className="p-4 sm:p-6 rounded-3xl bg-neutral-900/90 border border-cyan-500/40 space-y-3 shadow-xl min-w-0">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan space-y-3 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5 min-w-0">
                 <span className="text-xs font-mono font-bold text-cyan-400 uppercase tracking-widest flex items-center gap-1.5">
@@ -692,10 +693,8 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 <div
                   key={step.id}
                   onClick={() => toggleStep(step.id)}
-                  className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
-                    isChecked
-                      ? "bg-emerald-950/20 border-emerald-500/40 shadow-md shadow-emerald-950/30"
-                      : "bg-neutral-900/80 border-white/10 hover:border-cyan-500/30"
+                  className={`p-4 sb-terminal-card sb-terminal-card-interactive cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 min-w-0 ${
+                    isChecked ? "sb-accent-emerald" : "sb-accent-cyan"
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -754,7 +753,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
       {activeTab === "grants_directory" && (
         <div className="space-y-6">
           {/* Search & Category Filter Bar */}
-          <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-4">
+          <div className="p-4 sm:p-5 sb-terminal-card sb-accent-cyan space-y-4">
             <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
               <div className="relative w-full sm:w-72">
                 <Search className="w-4 h-4 text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -798,7 +797,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
             {filteredGrants.map((grant) => (
               <div
                 key={grant.id}
-                className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-3 flex flex-col justify-between hover:border-emerald-500/40 transition-all shadow-lg"
+                className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-emerald space-y-3 flex flex-col justify-between min-w-0"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
@@ -850,7 +849,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
       {activeTab === "valuation_calc" && (
         <div className="space-y-6">
           {/* SECTION A: BUSINESS VALUATION BY INDUSTRY MULTIPLE */}
-          <div className="p-6 rounded-3xl bg-neutral-900/90 border border-cyan-500/40 space-y-5 shadow-xl">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan space-y-5 min-w-0">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-300 bg-cyan-500/20 px-2.5 py-1 rounded border border-cyan-500/30">
@@ -934,7 +933,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
           </div>
 
           {/* SECTION B: CASH RUNWAY & MONTHLY BURN RATE ENGINE */}
-          <div className="p-6 rounded-3xl bg-neutral-900/90 border border-emerald-500/40 space-y-5 shadow-xl">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-emerald space-y-5 min-w-0">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 px-2.5 py-1 rounded border border-emerald-500/30">
@@ -1023,7 +1022,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
           </div>
 
           {/* SECTION C: STARTUP CAP TABLE & SAFE ESTIMATOR */}
-          <div className="p-6 rounded-3xl bg-neutral-900/90 border border-amber-500/40 space-y-4 shadow-xl">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-amber space-y-4 min-w-0">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2.5 py-1 rounded border border-amber-500/30">
@@ -1103,10 +1102,10 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
       {/* TAB 5: STARTUP TO M&A / IPO ROADMAP */}
       {activeTab === "startup_roadmap" && (
         <div className="space-y-6">
-          <div className="p-5 rounded-2xl bg-neutral-900/90 border border-white/15 space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-4 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                <Rocket className="w-5 h-5 text-cyan-400" />
+                <Rocket className="w-5 h-5 text-cyan-400 shrink-0" />
                 The 4-Stage Startup Lifecycle: From Idea to Nasdaq IPO / M&A Exit
               </h3>
               <span className="text-xs font-mono text-cyan-300 bg-cyan-500/20 px-2.5 py-1 rounded border border-cyan-500/30">
@@ -1115,7 +1114,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2">
+              <div className="p-4 sb-terminal-card sb-accent-cyan space-y-2">
                 <span className="text-xs font-bold text-cyan-400 uppercase font-mono">Stage 1: Pre-Seed / Seed</span>
                 <h4 className="text-sm font-bold text-white">Entity, MVP & YC SAFE Rounds</h4>
                 <p className="text-xs text-neutral-300 leading-relaxed">
@@ -1123,7 +1122,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2">
+              <div className="p-4 sb-terminal-card sb-accent-emerald space-y-2">
                 <span className="text-xs font-bold text-emerald-400 uppercase font-mono">Stage 2: Series A & Scaling</span>
                 <h4 className="text-sm font-bold text-white">Product-Market Fit & Priced Preferred Round</h4>
                 <p className="text-xs text-neutral-300 leading-relaxed">
@@ -1131,7 +1130,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2">
+              <div className="p-4 sb-terminal-card sb-accent-indigo space-y-2">
                 <span className="text-xs font-bold text-indigo-400 uppercase font-mono">Stage 3: Growth & Series B/C</span>
                 <h4 className="text-sm font-bold text-white">Market Dominance & International Expansion</h4>
                 <p className="text-xs text-neutral-300 leading-relaxed">
@@ -1139,7 +1138,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2">
+              <div className="p-4 sb-terminal-card sb-accent-amber space-y-2">
                 <span className="text-xs font-bold text-amber-400 uppercase font-mono">Stage 4: Liquidity Exit</span>
                 <h4 className="text-sm font-bold text-white">Strategic M&A Acquisition or Nasdaq / NYSE S-1 IPO</h4>
                 <p className="text-xs text-neutral-300 leading-relaxed">

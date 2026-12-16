@@ -31,6 +31,7 @@ interface ResponsiveSubTabNavProps<T extends string> {
   onChange: (id: T) => void;
   title?: string;
   className?: string;
+  accent?: "teal" | "cyan" | "purple" | "indigo" | "emerald" | "amber" | "blue";
 }
 
 export function ResponsiveSubTabNav<T extends string>({
@@ -39,6 +40,7 @@ export function ResponsiveSubTabNav<T extends string>({
   onChange,
   title = "SUB-SYSTEM DIRECTORY",
   className = "",
+  accent = "cyan",
 }: ResponsiveSubTabNavProps<T>) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -49,6 +51,7 @@ export function ResponsiveSubTabNav<T extends string>({
 
   const activeIndex = tabs.findIndex((t) => t.id === activeTab);
   const currentTab = tabs[activeIndex] || tabs[0];
+  const accentClass = `sb-accent-${accent}`;
 
   const checkScroll = () => {
     if (scrollContainerRef.current) {
@@ -64,14 +67,14 @@ export function ResponsiveSubTabNav<T extends string>({
     return () => window.removeEventListener("resize", checkScroll);
   }, [tabs]);
 
-  // Scroll active tab into view in the pill bar
+  // Scroll active tab into view cleanly without clipping either edge on narrow screens
   useEffect(() => {
     if (scrollContainerRef.current) {
       const activeEl = scrollContainerRef.current.querySelector(
         `[data-tab-id="${activeTab}"]`
       ) as HTMLElement | null;
       if (activeEl) {
-        activeEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        activeEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
       }
       checkScroll();
     }
@@ -106,83 +109,64 @@ export function ResponsiveSubTabNav<T extends string>({
   );
 
   return (
-    <div className={`w-full space-y-2 font-mono select-none ${className}`}>
-      {/* 
-        WATCHLIST-IDENTICAL FUTURISTIC MASTER HEADER CARD
-        Features: alien-block-cut chamfered corners, vivid cyan laser glow, 
-        emerald stream edge beam, Orbitron glyphs, and high-tech telemetry badges
+    <div className={`w-full max-w-full min-w-0 space-y-2 font-mono select-none ${className}`}>
+      {/*
+        SHARED TERMINAL MASTER HEADER CARD
+        Cut-corner frame with wrapping mobile title so long labels never clip mid-word at 390px
       */}
-      <div className="relative w-full overflow-hidden my-0.5 group/nav-card">
-        {/* Left Data Stream Edge Accent Beam */}
-        <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-cyan-400 via-emerald-400 to-cyan-600/0 opacity-90 z-20 pointer-events-none" />
-
+      <div className="relative w-full min-w-0 overflow-hidden my-0.5 group/nav-card">
         <div
           onClick={() => {
             triggerHaptic("selection");
             setIsModalOpen(true);
           }}
-          className="relative z-10 w-full px-3.5 py-2.5 sm:px-4 sm:py-3 alien-block-cut cursor-pointer transition-all duration-300 group hover:scale-[1.008] active:scale-[0.99]"
-          style={{
-            background:
-              "radial-gradient(ellipse at 35% 50%, rgba(0, 242, 255, 0.16) 0%, rgba(0, 255, 136, 0.06) 45%, rgba(4, 15, 24, 0.96) 85%)",
-            border: "1.5px solid rgba(0, 242, 255, 0.65)",
-            boxShadow:
-              "0 0 22px rgba(0, 242, 255, 0.35), inset 0 0 16px rgba(0, 255, 136, 0.12)",
-          }}
+          className={`sb-terminal-frame sb-terminal-card-interactive ${accentClass} relative z-10 w-full px-3.5 py-2.5 sm:px-4 sm:py-3 cursor-pointer group active:scale-[0.995]`}
         >
-          {/* Subtle Cyber Grid & HUD Lines */}
-          <div className="hud-corner-tl" />
-          <div className="hud-corner-tr" />
-          <div className="hud-corner-bl" />
-          <div className="hud-corner-br" />
-          <div className="scan-beam-line opacity-25" />
-
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 relative z-10">
-            {/* ACTIVE MODULE TELEMETRY & GLYPH TITLE */}
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/70 text-cyan-300 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(0,242,255,0.4)] group-hover:border-cyan-300 group-hover:scale-105 transition-all">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 relative z-10 min-w-0">
+            {/* ACTIVE MODULE TELEMETRY & WRAPPING TITLE */}
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(0,242,255,0.28)] group-hover:border-cyan-300 transition-all">
                 {currentTab?.icon || <Layers className="w-4 h-4 text-cyan-300" />}
               </div>
 
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  {/* Watchlist-style telemetry score badge */}
-                  <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-cyan-950/80 text-cyan-300 border border-cyan-400/60 shadow-[0_0_8px_rgba(0,242,255,0.3)] flex items-center gap-1 font-orbitron">
+                  <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 bg-cyan-950/80 text-cyan-300 border border-cyan-400/50 flex items-center gap-1 font-orbitron">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     SB {String(activeIndex + 1).padStart(2, "0")} / {String(tabs.length).padStart(2, "0")}
                   </span>
 
                   {currentTab?.badge ? (
-                    <span className="text-[9px] px-2 py-0.5 rounded font-black tracking-wide bg-amber-400/20 text-amber-300 border border-amber-400/50 shadow-[0_0_8px_rgba(245,158,11,0.3)]">
+                    <span className="text-[9px] px-2 py-0.5 font-black tracking-wide bg-amber-400/20 text-amber-300 border border-amber-400/50">
                       ★ {currentTab.badge}
                     </span>
                   ) : (
-                    <span className="text-[9px] px-2 py-0.5 rounded font-black tracking-wide bg-emerald-400/20 text-emerald-300 border border-emerald-400/50">
+                    <span className="text-[9px] px-2 py-0.5 font-black tracking-wide bg-emerald-400/20 text-emerald-300 border border-emerald-400/50">
                       ⚡ LIVE
                     </span>
                   )}
                 </div>
 
-                <div className="text-xs sm:text-sm font-black text-white truncate group-hover:text-cyan-200 transition-colors flex items-center gap-1.5 mt-0.5">
-                  <span className="font-alien tracking-wide drop-shadow-[0_0_8px_rgba(0,242,255,0.6)]">
+                <div className="text-xs sm:text-sm font-black text-white group-hover:text-cyan-200 transition-colors flex items-start sm:items-center gap-1.5 mt-1 min-w-0">
+                  <span className="font-display tracking-wide whitespace-normal break-words leading-snug">
                     {currentTab?.label}
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-cyan-400 group-hover:translate-y-0.5 transition-transform shrink-0" />
+                  <ChevronDown className="w-3.5 h-3.5 text-cyan-400 group-hover:translate-y-0.5 transition-transform shrink-0 mt-0.5 sm:mt-0" />
                 </div>
               </div>
             </div>
 
-            {/* WATCHLIST-STYLE STEPPER & DIRECTORY BUTTONS */}
-            <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+            {/* STEPPER & DIRECTORY BUTTONS */}
+            <div className="flex items-center justify-end gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
               <button
                 onClick={handlePrev}
                 disabled={activeIndex <= 0}
                 aria-label="Previous Module"
                 title="Previous Module"
-                className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all ${
+                className={`w-8 h-8 border flex items-center justify-center transition-all ${
                   activeIndex <= 0
                     ? "opacity-20 border-white/5 text-neutral-600 cursor-not-allowed"
-                    : "bg-neutral-900/90 border-cyan-400/40 text-cyan-300 hover:border-cyan-300 hover:bg-cyan-500/20 active:scale-90 cursor-pointer shadow-[0_0_8px_rgba(0,242,255,0.25)]"
+                    : "bg-neutral-900/90 border-cyan-400/40 text-cyan-300 hover:border-cyan-300 hover:bg-cyan-500/20 active:scale-90 cursor-pointer shadow-[0_0_8px_rgba(0,242,255,0.2)]"
                 }`}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -193,10 +177,10 @@ export function ResponsiveSubTabNav<T extends string>({
                 disabled={activeIndex >= tabs.length - 1}
                 aria-label="Next Module"
                 title="Next Module"
-                className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all ${
+                className={`w-8 h-8 border flex items-center justify-center transition-all ${
                   activeIndex >= tabs.length - 1
                     ? "opacity-20 border-white/5 text-neutral-600 cursor-not-allowed"
-                    : "bg-neutral-900/90 border-cyan-400/40 text-cyan-300 hover:border-cyan-300 hover:bg-cyan-500/20 active:scale-90 cursor-pointer shadow-[0_0_8px_rgba(0,242,255,0.25)]"
+                    : "bg-neutral-900/90 border-cyan-400/40 text-cyan-300 hover:border-cyan-300 hover:bg-cyan-500/20 active:scale-90 cursor-pointer shadow-[0_0_8px_rgba(0,242,255,0.2)]"
                 }`}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -207,7 +191,7 @@ export function ResponsiveSubTabNav<T extends string>({
                   triggerHaptic("selection");
                   setIsModalOpen(true);
                 }}
-                className="px-3 py-1.5 rounded-xl bg-cyan-950/80 hover:bg-cyan-900/90 border border-cyan-400/70 text-cyan-200 font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_12px_rgba(0,242,255,0.3)] active:scale-95 transition-all cursor-pointer font-orbitron"
+                className="px-3 py-1.5 bg-cyan-950/80 hover:bg-cyan-900/90 border border-cyan-400/60 text-cyan-200 font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_12px_rgba(0,242,255,0.25)] active:scale-95 transition-all cursor-pointer font-orbitron"
               >
                 <Grid className="w-3.5 h-3.5 text-cyan-400" />
                 <span>GRID</span>
@@ -217,29 +201,28 @@ export function ResponsiveSubTabNav<T extends string>({
         </div>
       </div>
 
-      {/* 
-        WATCHLIST-STYLE HORIZONTAL SUBTAB PILL TRACK
-        Features: alien-block-cut-sm cards, vivid neon outlines, glowing active states
+      {/*
+        HORIZONTAL SUBTAB TRACK — tabs scale & wrap cleanly on 390px without dual-edge clipping
       */}
-      <div className="relative group">
+      <div className="relative group w-full min-w-0">
         {/* Left Scroll Gradient Cue */}
         {canScrollLeft && (
-          <div className="absolute left-0 top-0 bottom-0 w-10 bg-gradient-to-r from-[#030914] via-[#030914]/90 to-transparent z-20 pointer-events-none flex items-center pl-1">
-            <ChevronLeft className="w-4 h-4 text-cyan-400 animate-pulse" />
+          <div className="absolute left-0 top-0 bottom-0 w-5 sm:w-10 bg-gradient-to-r from-[#030914] via-[#030914]/85 to-transparent z-20 pointer-events-none flex items-center pl-0.5 sm:pl-1">
+            <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400 animate-pulse" />
           </div>
         )}
 
         {/* Right Scroll Gradient Cue */}
         {canScrollRight && (
-          <div className="absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-[#030914] via-[#030914]/90 to-transparent z-20 pointer-events-none flex items-center justify-end pr-1">
-            <ChevronRight className="w-4 h-4 text-cyan-400 animate-pulse" />
+          <div className="absolute right-0 top-0 bottom-0 w-5 sm:w-10 bg-gradient-to-l from-[#030914] via-[#030914]/85 to-transparent z-20 pointer-events-none flex items-center justify-end pr-0.5 sm:pr-1">
+            <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400 animate-pulse" />
           </div>
         )}
 
         <div
           ref={scrollContainerRef}
           onScroll={checkScroll}
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 scroll-smooth"
+          className="flex items-stretch sm:items-center gap-2 overflow-x-auto no-scrollbar py-1 scroll-smooth"
         >
           {tabs.map((tab) => {
             const isSelected = tab.id === activeTab;
@@ -248,27 +231,19 @@ export function ResponsiveSubTabNav<T extends string>({
                 key={tab.id}
                 data-tab-id={tab.id}
                 onClick={() => handleSelect(tab.id)}
-                className={`px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 cursor-pointer shrink-0 flex items-center gap-1.5 alien-block-cut-sm relative ${
+                className={`sb-terminal-card sb-terminal-card-interactive ${accentClass} px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold active:scale-95 cursor-pointer shrink-0 flex items-center gap-1.5 relative max-w-[calc(100vw-2.5rem)] sm:max-w-none text-left ${
                   isSelected
-                    ? "bg-cyan-500/20 text-white border-2 border-cyan-400 shadow-[0_0_16px_rgba(0,242,255,0.5)] font-orbitron"
-                    : "bg-[#040f18]/85 text-neutral-300 hover:text-white border border-cyan-500/30 hover:border-cyan-400/60 hover:bg-[#061826]"
+                    ? "text-white !border-[rgba(var(--sb-frame-rgb),0.88)] font-orbitron"
+                    : "text-neutral-300 hover:text-white"
                 }`}
-                style={{
-                  background: isSelected
-                    ? "radial-gradient(ellipse at center, rgba(0, 242, 255, 0.25) 0%, rgba(4, 15, 24, 0.95) 80%)"
-                    : "rgba(4, 15, 24, 0.85)",
-                  boxShadow: isSelected
-                    ? "0 0 16px rgba(0, 242, 255, 0.4), inset 0 0 10px rgba(0, 255, 136, 0.15)"
-                    : "0 0 8px rgba(0, 242, 255, 0.05)",
-                }}
               >
-                {tab.icon}
-                <span className="whitespace-nowrap font-medium tracking-wide">
+                {tab.icon && <span className="shrink-0">{tab.icon}</span>}
+                <span className="whitespace-normal sm:whitespace-nowrap break-words leading-snug font-medium tracking-wide">
                   {tab.label}
                 </span>
                 {tab.badge && (
                   <span
-                    className={`text-[9px] px-1.5 py-0.2 rounded font-black tracking-tight shrink-0 ${
+                    className={`text-[9px] px-1.5 py-0.5 font-black tracking-tight shrink-0 ${
                       isSelected
                         ? "bg-amber-400/30 text-amber-300 border border-amber-400/60"
                         : "bg-amber-400/15 text-amber-300/80 border border-amber-400/30"
@@ -283,22 +258,15 @@ export function ResponsiveSubTabNav<T extends string>({
         </div>
       </div>
 
-      {/* 
-        WATCHLIST-MATCHING CYBERDECK DIRECTORY MODAL
-        Identical to CommandPalette in styling: Obsidian glass, glowing cyan border,
-        item cards with neon icons, badges, and bottom command navigation footer.
+      {/*
+        CYBERDECK DIRECTORY MODAL
       */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
           <div
-            className="relative w-full max-w-2xl bg-[#040f18] border border-cyan-500/60 rounded-2xl shadow-2xl shadow-cyan-950/80 overflow-hidden font-mono text-neutral-100 alien-card"
-            style={{
-              border: "1.5px solid rgba(0, 242, 255, 0.7)",
-              boxShadow:
-                "0 0 30px rgba(0, 242, 255, 0.35), inset 0 0 20px rgba(0, 255, 136, 0.08)",
-            }}
+            className={`sb-terminal-frame ${accentClass} relative w-full max-w-2xl overflow-hidden font-mono text-neutral-100`}
           >
-            {/* Top Search Input matching CommandPalette exactly */}
+            {/* Top Search Input */}
             <div className="relative flex items-center px-4 py-3.5 border-b border-cyan-500/30 bg-black/60">
               <Search className="w-5 h-5 text-cyan-400 shrink-0 mr-3" />
               <input
@@ -315,7 +283,7 @@ export function ResponsiveSubTabNav<T extends string>({
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="p-1 hover:bg-cyan-900/30 rounded text-cyan-400 mr-2"
+                  className="p-1 hover:bg-cyan-900/30 text-cyan-400 mr-2"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -325,9 +293,9 @@ export function ResponsiveSubTabNav<T extends string>({
                   triggerHaptic("selection");
                   setIsModalOpen(false);
                 }}
-                className="p-1 hover:bg-red-950/40 rounded text-neutral-400 hover:text-red-400"
+                className="p-1 hover:bg-red-950/40 text-neutral-400 hover:text-red-400"
               >
-                <span className="text-xs font-bold border border-neutral-700 px-1.5 py-0.5 rounded text-neutral-300">
+                <span className="text-xs font-bold border border-neutral-700 px-1.5 py-0.5 text-neutral-300">
                   ESC
                 </span>
               </button>
@@ -351,27 +319,31 @@ export function ResponsiveSubTabNav<T extends string>({
                       key={tab.id}
                       onClick={() => handleSelect(tab.id)}
                       onMouseEnter={() => setSelectedIndex(index)}
-                      className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${
+                      className={`flex items-center justify-between gap-2 p-3 cursor-pointer transition-all ${
                         isSelected
                           ? "bg-cyan-950/70 border border-cyan-400/80 shadow-lg shadow-cyan-950/50"
                           : "hover:bg-cyan-950/30 border border-transparent"
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0 pr-2">
-                        <div className="p-2 rounded-lg bg-black/60 border border-cyan-500/40 shrink-0 text-cyan-300">
+                      <div className="flex items-start sm:items-center gap-3 min-w-0 pr-2 flex-1">
+                        <div className="p-2 bg-black/60 border border-cyan-500/40 shrink-0 text-cyan-300">
                           {tab.icon || <Layers className="w-4 h-4 text-cyan-400" />}
                         </div>
-                        <div className="truncate">
-                          <div className="text-sm font-bold text-white flex items-center gap-2">
-                            <span className="font-orbitron">{tab.label}</span>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
+                            <span className="font-orbitron whitespace-normal break-words leading-snug">
+                              {tab.label}
+                            </span>
                             {tab.badge && (
-                              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border uppercase tracking-wider bg-amber-500/20 text-amber-300 border-amber-500/40">
+                              <span className="text-[9px] font-mono px-1.5 py-0.5 border uppercase tracking-wider bg-amber-500/20 text-amber-300 border-amber-500/40 shrink-0">
                                 {tab.badge}
                               </span>
                             )}
                           </div>
                           {tab.description && (
-                            <p className="text-xs text-neutral-400 truncate">{tab.description}</p>
+                            <p className="text-xs text-neutral-400 whitespace-normal break-words mt-0.5">
+                              {tab.description}
+                            </p>
                           )}
                         </div>
                       </div>
@@ -387,23 +359,23 @@ export function ResponsiveSubTabNav<T extends string>({
               )}
             </div>
 
-            {/* Bottom Hotkey Help Footer matching CommandPalette */}
-            <div className="px-4 py-2.5 bg-black/80 border-t border-cyan-500/30 flex items-center justify-between text-[10px] text-cyan-400/80 font-mono">
+            {/* Bottom Hotkey Help Footer */}
+            <div className="px-4 py-2.5 bg-black/80 border-t border-cyan-500/30 flex items-center justify-between gap-2 text-[10px] text-cyan-400/80 font-mono flex-wrap">
               <div className="flex items-center gap-3">
                 <span>
-                  <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 rounded text-cyan-300">
+                  <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 text-cyan-300">
                     ↑↓
                   </kbd>{" "}
                   Navigate
                 </span>
                 <span>
-                  <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 rounded text-cyan-300">
+                  <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 text-cyan-300">
                     ↵
                   </kbd>{" "}
                   Select
                 </span>
                 <span>
-                  <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 rounded text-cyan-300">
+                  <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 text-cyan-300">
                     ESC
                   </kbd>{" "}
                   Close
