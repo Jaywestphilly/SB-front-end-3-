@@ -28,12 +28,17 @@ Stock Bloc natively implements the open **x402 Payment Protocol** (v2) powered b
 
 ## Featured Canonical Routes
 
-1. **Market Quote** (`GET /api/v1/market/quote`): **$0.01 USDC** (`10000` atomic units) — Current stock price, 24h change, and volume for a ticker (US, Hong Kong, India). Free sample: `GET /api/v1/market/quote/sample`
-2. **Per-Ticker Change Detector** (`GET /api/v1/intelligence/changes`): **$0.01 USDC** (`10000` atomic units) — What changed for a ticker since an ISO timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and 13F filings (clamped to 90 days max). Free sample: `GET /api/v1/intelligence/changes/sample`
-3. **Stock Bloc SB Score** (`GET /api/v1/intelligence/sb-score`): **$0.05 USDC** (`50000` atomic units) — 0–100 quantitative score with 5-factor breakdown (Momentum, Trend, RSI, Volume, Volatility). Free sample: `GET /api/v1/intelligence/sb-score/sample`
-4. **Stock Bloc SEC Analyst** (`POST /api/v1/sec/analyst`): **$0.05 USDC** (`50000` atomic units) — What changed in a company's latest `10-K` or `10-Q` risk factors vs the prior filing: added, removed, and changed items with quotes, XBRL financial changes, and `riskDelta` summary (`mode=diff`, `compact=true`). Free sample: `GET /api/v1/sec/analyst/sample`
-5. **Earnings Prep Pack Bundle** (`GET /api/v1/intelligence/earnings-pack`): **$0.35 USDC** (`350000` atomic units) — One-call bundle combining SEC 13F institutional holdings, latest 10-K/10-Q filing audit, and structured investment thesis memo. Free sample: `GET /api/v1/intelligence/earnings-pack/sample`
-6. **SEC Form 8-K Event Monitor** (`GET /api/v1/signals/8k`): **$0.05 USDC** (`50000` atomic units) — Per-ticker or watchlist (max 20) Form 8-K monitor from SEC EDGAR with item codes, plain-English `itemLabels`, `filingUrl`, and filing-text summary. Free sample: `GET /api/v1/signals/8k/sample`
+1. **Ticker Verdict (Flagship)** (`GET /api/v1/intelligence/verdict`): **$0.02 USDC** (`20000` atomic units) — Deterministic A–F verdict (0–100) for US stocks (`?ticker=NVDA`), tokenized stocks (`NVDAX`/`bNVDA`), and major crypto (`?asset=BTC`) with 3–5 real-data reasons, per-input freshness, and Ed25519 delivery receipt. Free sample: `GET /api/v1/intelligence/verdict/sample`
+2. **SEC Filing Ping** (`GET /api/v1/intelligence/filing-ping`): **$0.005 USDC** (`5000` atomic units) — Fast half-cent SEC EDGAR submission check: latest filing form, date, accession, EDGAR URL, `materialChangedSince`, and freshness stamp. Free sample: `GET /api/v1/intelligence/filing-ping/sample`
+3. **Freshness-Verified Quote** (`GET /api/v1/market/quote-fresh`): **$0.005 USDC** (`5000` atomic units) — Half-cent market quote with price, 24h change, as-of timestamp, source, market status, `ageSeconds`, and explicit `stale` flag. Free sample: `GET /api/v1/market/quote-fresh/sample`
+4. **30-Day Agent Ticker Watch** (`POST /api/v1/intelligence/watch`): **$0.05 USDC** (`50000` atomic units) — Register a 30-day watch on up to 5 US tickers for real `8k`, `form4`, `13f`, and `congress` events. Includes free polling at `GET /api/v1/intelligence/watch/:id/events` plus optional HTTPS webhook. Free sample: `GET /api/v1/intelligence/watch/sample`
+5. **Signed Delivery Receipt Attestation** (`POST /api/v1/receipts/attest`): **$0.01 USDC** (`10000` atomic units) — Submit a `receipt`, `receiptId`, or SHA-256 `payloadHash` for an Ed25519-signed attestation confirming what was delivered and when (or honest signed `found: false`). Free sample: `GET /api/v1/receipts/attest/sample`
+6. **Market Quote** (`GET /api/v1/market/quote`): **$0.01 USDC** (`10000` atomic units) — Current stock price, 24h change, and volume for a ticker (US, Hong Kong, India). Free sample: `GET /api/v1/market/quote/sample`
+7. **Per-Ticker Change Detector** (`GET /api/v1/intelligence/changes`): **$0.01 USDC** (`10000` atomic units) — What changed for a ticker since an ISO timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and 13F filings (clamped to 90 days max). Free sample: `GET /api/v1/intelligence/changes/sample`
+8. **Stock Bloc SB Score** (`GET /api/v1/intelligence/sb-score`): **$0.05 USDC** (`50000` atomic units) — 0–100 quantitative score with 5-factor breakdown (Momentum, Trend, RSI, Volume, Volatility). Free sample: `GET /api/v1/intelligence/sb-score/sample`
+9. **Stock Bloc SEC Analyst** (`POST /api/v1/sec/analyst`): **$0.05 USDC** (`50000` atomic units) — What changed in a company's latest `10-K` or `10-Q` risk factors vs the prior filing: added, removed, and changed items with quotes, XBRL financial changes, and `riskDelta` summary (`mode=diff`, `compact=true`). Free sample: `GET /api/v1/sec/analyst/sample`
+10. **Earnings Prep Pack Bundle** (`GET /api/v1/intelligence/earnings-pack`): **$0.35 USDC** (`350000` atomic units) — One-call bundle combining SEC 13F institutional holdings, latest 10-K/10-Q filing audit, and structured investment thesis memo. Free sample: `GET /api/v1/intelligence/earnings-pack/sample`
+11. **SEC Form 8-K Event Monitor** (`GET /api/v1/signals/8k`): **$0.05 USDC** (`50000` atomic units) — Per-ticker or watchlist (max 20) Form 8-K monitor from SEC EDGAR with item codes, plain-English `itemLabels`, `filingUrl`, and filing-text summary. Free sample: `GET /api/v1/signals/8k/sample`
 
 ---
 
@@ -46,7 +51,9 @@ Unified conviction-flow endpoints for institutional, insider, and congressional 
 
 ---
 
-## Free Endpoints (Always Available)
+## Free Endpoints & MCP Discovery (Always Available)
+- **MCP Server Manifest** (`GET /.well-known/mcp.json`, RPC `POST /api/mcp/rpc`): Free — Exposes the full Stock Bloc catalog as MCP tools; paid tools settle via x402 USDC on Base with no API key.
+- **Agent Watch Events Poll** (`GET /api/v1/intelligence/watch/:id/events`): Free — Included in the `$0.05` 30-day watch price.
 - **SEC Daily Triggers** (`GET /api/v1/signals/daily-triggers`): Free — Real SEC events from the last 24 hours on the watchlist (new 10-K, 10-Q, or 8-K filings) with the paid route to inspect each.
 - **Verify Delivery Receipt** (`GET /api/v1/receipts/verify?receiptId=rcpt_...` or `POST /api/v1/receipts/verify`): Free — Cryptographic verification of Ed25519 Verified Delivery Receipts attached to every paid x402 response.
 - **Public Ed25519 Receipt Key** (`GET /.well-known/receipts-pubkey.json`): Free — Public Ed25519 key (PEM + JWK) for offline receipt verification.

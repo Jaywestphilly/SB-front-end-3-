@@ -125,6 +125,46 @@ export interface VerifyReceiptResult {
   reason?: string;
 }
 
+export interface AttestedDeliverySummary {
+  receiptId: string;
+  endpoint: string;
+  ticker: string | null;
+  payer: string;
+  payTo: string;
+  amountUsd: number;
+  paymentTxHash: string;
+  payloadHash: string;
+  payloadBytes: number | null;
+  challengedAt: string;
+  paidAt: string;
+  deliveredAt: string;
+}
+
+export interface UnsignedReceiptAttestation {
+  attestationId: string;
+  found: boolean;
+  status: 'attested' | 'signature_only' | 'invalid_signature' | 'not_found';
+  attestedAt: string;
+  issuer: typeof RECEIPT_ISSUER;
+  keyId: string;
+  algorithm: typeof RECEIPT_ALGORITHM;
+  canonicalization: string;
+  publicKeyUrl: string;
+  verifyEndpoint: string;
+  lookup: {
+    receiptId?: string;
+    payloadHash?: string;
+  };
+  recordMatched: boolean;
+  signatureValid: boolean | null;
+  delivered: AttestedDeliverySummary | null;
+  statement: string;
+}
+
+export interface ReceiptAttestation extends UnsignedReceiptAttestation {
+  attestationSignature: string;
+}
+
 // ============================================================================
 // CANONICAL JSON & SHA-256 HELPERS
 // ============================================================================
@@ -315,6 +355,7 @@ export function getPublicReceiptKey(): PublicReceiptKeyInfo {
 const MAX_IN_MEMORY_RECEIPTS = 2000;
 const MAX_STORED_PAYLOAD_BYTES = 450 * 1024; // stay safely under Firestore 1 MiB doc limit
 const storedRecordById = new Map<string, StoredReceiptRecord>();
+const storedRecordIdByPayloadHash = new Map<string, string>();
 const receiptOrder: string[] = [];
 let receiptDbIsolatedForTest = false;
 
@@ -334,6 +375,7 @@ export function getRecentChallengeTimestamp(endpointKey: string): string | undef
 
 export function clearVerifiedReceiptsStore(): void {
   storedRecordById.clear();
+  storedRecordIdByPayloadHash.clear();
   receiptOrder.length = 0;
   recentChallengeTimestamps.clear();
   receiptDbIsolatedForTest = true;
@@ -401,10 +443,23 @@ export function issueVerifiedDeliveryReceipt(input: IssueReceiptInput): Verified
   };
 
   storedRecordById.set(receiptId, storedRecord);
+  storedRecordIdByPayloadHash.set(payloadHash.toLowerCase(), receiptId);
+  if (canonicalPayloadHash) {
+    storedRecordIdByPayloadHash.set(canonicalPayloadHash.toLowerCase(), receiptId);
+  }
   receiptOrder.unshift(receiptId);
   if (receiptOrder.length > MAX_IN_MEMORY_RECEIPTS) {
     const evicted = receiptOrder.pop();
-    if (evicted) storedRecordById.delete(evicted);
+    if (evicted) {
+      const old = storedRecordById.get(evicted);
+      storedRecordById.delete(evicted);
+      if (old?.recordedPayloadHash) {
+        storedRecordIdByPayloadHash.delete(old.recordedPayloadHash.toLowerCase());
+      }
+      if (old?.canonicalPayloadHash) {
+        storedRecordIdByPayloadHash.delete(old.canonicalPayloadHash.toLowerCase());
+      }
+    }
   }
 
   // Persist to Firestore (same db store as agent keys and wallets)
@@ -458,6 +513,53 @@ async function getStoredReceiptRecord(receiptId: string): Promise<StoredReceiptR
 export async function getVerifiedReceipt(receiptId: string): Promise<VerifiedDeliveryReceipt | null> {
   const rec = await getStoredReceiptRecord(receiptId);
   return rec?.receipt || null;
+}
+
+async function getStoredReceiptRecordByPayloadHash(payloadHash: string): Promise<StoredReceiptRecord | null> {
+  if (!payloadHash || typeof payloadHash !== 'string') return null;
+  const norm = payloadHash.trim().toLowerCase();
+  if (!norm) return null;
+
+  const indexedId = storedRecordIdByPayloadHash.get(norm);
+  if (indexedId) {
+    const rec = storedRecordById.get(indexedId);
+    if (rec) return rec;
+  }
+
+  for (const rec of storedRecordById.values()) {
+    if (
+      rec.recordedPayloadHash?.toLowerCase() === norm ||
+      rec.canonicalPayloadHash?.toLowerCase() === norm ||
+      rec.receipt?.payloadHash?.toLowerCase() === norm
+    ) {
+      storedRecordIdByPayloadHash.set(norm, rec.receiptId);
+      return rec;
+    }
+  }
+
+  if (receiptDbIsolatedForTest) return null;
+
+  try {
+    const snap = await db.collection('verified_delivery_receipts').get();
+    if (snap && Array.isArray(snap.docs)) {
+      for (const doc of snap.docs) {
+        const data = doc.data() as any;
+        const recHash = String(data?.recordedPayloadHash || data?.receipt?.payloadHash || data?.payloadHash || '').toLowerCase();
+        const canonHash = String(data?.canonicalPayloadHash || '').toLowerCase();
+        if (recHash === norm || canonHash === norm) {
+          if (data?.receipt?.receiptId) {
+            const record = data as StoredReceiptRecord;
+            storedRecordById.set(record.receiptId, record);
+            storedRecordIdByPayloadHash.set(norm, record.receiptId);
+            return record;
+          }
+        }
+      }
+    }
+  } catch {
+    // Non-fatal
+  }
+  return null;
 }
 
 export interface ListReceiptsFilter {
@@ -761,6 +863,191 @@ export async function verifyDeliveryReceipt(params: {
 }
 
 // ============================================================================
+// SIGNED RECEIPT ATTESTATION SERVICE (POST /api/v1/receipts/attest, $0.01 USDC)
+// ============================================================================
+
+function signAttestation(unsigned: UnsignedReceiptAttestation): ReceiptAttestation {
+  const key = loadOrCreateSigningKey();
+  const canonicalMessage = Buffer.from(canonicalJsonStringify(unsigned), 'utf8');
+  const attestationSignature = crypto.sign(null, canonicalMessage, key.privateKey).toString('base64');
+  return {
+    ...unsigned,
+    attestationSignature
+  };
+}
+
+export function verifyAttestationSignature(attestation: ReceiptAttestation): boolean {
+  if (!attestation || typeof attestation !== 'object' || !attestation.attestationSignature) {
+    return false;
+  }
+  try {
+    const key = loadOrCreateSigningKey();
+    const { attestationSignature, ...unsigned } = attestation;
+    const canonicalMessage = Buffer.from(canonicalJsonStringify(unsigned), 'utf8');
+    const sigBuf = Buffer.from(attestationSignature, 'base64');
+    return crypto.verify(null, canonicalMessage, key.publicKey, sigBuf);
+  } catch {
+    return false;
+  }
+}
+
+export async function attestDeliveryReceipt(params: {
+  receipt?: VerifiedDeliveryReceipt;
+  receiptId?: string;
+  payloadHash?: string;
+}): Promise<ReceiptAttestation> {
+  const key = loadOrCreateSigningKey();
+  const attestedAt = new Date().toISOString();
+  const attestationId = `att_${crypto.randomBytes(12).toString('hex')}`;
+
+  const lookupReceiptId =
+    (typeof params.receiptId === 'string' && params.receiptId.trim()) ||
+    (typeof params.receipt?.receiptId === 'string' && params.receipt.receiptId.trim()) ||
+    undefined;
+  const lookupPayloadHash =
+    (typeof params.payloadHash === 'string' && params.payloadHash.trim().toLowerCase()) ||
+    undefined;
+
+  let storedRecord: StoredReceiptRecord | null = null;
+  if (lookupReceiptId) {
+    storedRecord = await getStoredReceiptRecord(lookupReceiptId);
+  }
+  if (!storedRecord && lookupPayloadHash) {
+    storedRecord = await getStoredReceiptRecordByPayloadHash(lookupPayloadHash);
+  }
+
+  const candidateReceipt: VerifiedDeliveryReceipt | null = storedRecord?.receipt || params.receipt || null;
+
+  // Honest signed not-found when no stored record and no caller-provided receipt object
+  if (!candidateReceipt || typeof candidateReceipt !== 'object' || !candidateReceipt.signature || !candidateReceipt.payloadHash) {
+    return signAttestation({
+      attestationId,
+      found: false,
+      status: 'not_found',
+      attestedAt,
+      issuer: RECEIPT_ISSUER,
+      keyId: key.keyId,
+      algorithm: RECEIPT_ALGORITHM,
+      canonicalization: 'canonical JSON (sorted keys, no whitespace)',
+      publicKeyUrl: RECEIPT_PUBKEY_URL,
+      verifyEndpoint: `${RECEIPT_VERIFY_BASE_URL}/verify`,
+      lookup: {
+        ...(lookupReceiptId ? { receiptId: lookupReceiptId } : {}),
+        ...(lookupPayloadHash ? { payloadHash: lookupPayloadHash } : {})
+      },
+      recordMatched: false,
+      signatureValid: null,
+      delivered: null,
+      statement: 'No matching Stock Bloc delivery receipt record was found for the supplied receiptId or payloadHash.'
+    });
+  }
+
+  // Verify the receipt's Ed25519 signature against Stock Bloc's public key
+  const unsignedReceipt = stripSignature(candidateReceipt);
+  const canonicalReceiptBytes = Buffer.from(canonicalJsonStringify(unsignedReceipt), 'utf8');
+  let signatureValid = false;
+  try {
+    const sigBuf = Buffer.from(candidateReceipt.signature, 'base64');
+    signatureValid = crypto.verify(null, canonicalReceiptBytes, key.publicKey, sigBuf);
+  } catch {
+    signatureValid = false;
+  }
+
+  // If caller provided both receipt and payloadHash, confirm they match
+  if (
+    lookupPayloadHash &&
+    candidateReceipt.payloadHash.toLowerCase() !== lookupPayloadHash &&
+    storedRecord?.canonicalPayloadHash?.toLowerCase() !== lookupPayloadHash
+  ) {
+    return signAttestation({
+      attestationId,
+      found: false,
+      status: 'not_found',
+      attestedAt,
+      issuer: RECEIPT_ISSUER,
+      keyId: key.keyId,
+      algorithm: RECEIPT_ALGORITHM,
+      canonicalization: 'canonical JSON (sorted keys, no whitespace)',
+      publicKeyUrl: RECEIPT_PUBKEY_URL,
+      verifyEndpoint: `${RECEIPT_VERIFY_BASE_URL}/verify`,
+      lookup: {
+        ...(lookupReceiptId ? { receiptId: lookupReceiptId } : {}),
+        payloadHash: lookupPayloadHash
+      },
+      recordMatched: false,
+      signatureValid,
+      delivered: null,
+      statement: 'Supplied payloadHash does not match the recorded delivery receipt payloadHash.'
+    });
+  }
+
+  const delivered: AttestedDeliverySummary = {
+    receiptId: candidateReceipt.receiptId,
+    endpoint: candidateReceipt.endpoint,
+    ticker: candidateReceipt.ticker ?? null,
+    payer: candidateReceipt.payer,
+    payTo: candidateReceipt.payTo,
+    amountUsd: candidateReceipt.amountUsd,
+    paymentTxHash: candidateReceipt.paymentTxHash,
+    payloadHash: candidateReceipt.payloadHash,
+    payloadBytes: storedRecord ? storedRecord.payloadBytes : null,
+    challengedAt: candidateReceipt.challengedAt,
+    paidAt: candidateReceipt.paidAt,
+    deliveredAt: candidateReceipt.deliveredAt
+  };
+
+  if (!signatureValid) {
+    return signAttestation({
+      attestationId,
+      found: Boolean(storedRecord),
+      status: 'invalid_signature',
+      attestedAt,
+      issuer: RECEIPT_ISSUER,
+      keyId: key.keyId,
+      algorithm: RECEIPT_ALGORITHM,
+      canonicalization: 'canonical JSON (sorted keys, no whitespace)',
+      publicKeyUrl: RECEIPT_PUBKEY_URL,
+      verifyEndpoint: `${RECEIPT_VERIFY_BASE_URL}/verify`,
+      lookup: {
+        ...(lookupReceiptId ? { receiptId: lookupReceiptId } : {}),
+        ...(lookupPayloadHash ? { payloadHash: lookupPayloadHash } : {})
+      },
+      recordMatched: Boolean(storedRecord),
+      signatureValid: false,
+      delivered: null,
+      statement: 'Ed25519 signature verification failed; Stock Bloc cannot attest to the integrity of this receipt.'
+    });
+  }
+
+  const recordMatched = Boolean(storedRecord);
+  const tickerClause = delivered.ticker ? ` for ${delivered.ticker}` : '';
+  const statement = recordMatched
+    ? `Stock Bloc attests that delivery receipt ${delivered.receiptId} was issued for ${delivered.endpoint}${tickerClause}, settled $${delivered.amountUsd.toFixed(delivered.amountUsd < 0.01 ? 3 : 2)} USDC (tx ${delivered.paymentTxHash}), and delivered payload SHA-256 ${delivered.payloadHash} at ${delivered.deliveredAt}.`
+    : `Stock Bloc verifies the Ed25519 signature on receipt ${delivered.receiptId} for ${delivered.endpoint}${tickerClause} (delivered ${delivered.deliveredAt}, payload SHA-256 ${delivered.payloadHash}); no local storage record was present in this process.`;
+
+  return signAttestation({
+    attestationId,
+    found: true,
+    status: recordMatched ? 'attested' : 'signature_only',
+    attestedAt,
+    issuer: RECEIPT_ISSUER,
+    keyId: storedRecord?.keyId || key.keyId,
+    algorithm: RECEIPT_ALGORITHM,
+    canonicalization: 'canonical JSON (sorted keys, no whitespace)',
+    publicKeyUrl: RECEIPT_PUBKEY_URL,
+    verifyEndpoint: `${RECEIPT_VERIFY_BASE_URL}/verify`,
+    lookup: {
+      ...(lookupReceiptId ? { receiptId: lookupReceiptId } : {}),
+      ...(lookupPayloadHash ? { payloadHash: lookupPayloadHash } : {})
+    },
+    recordMatched,
+    signatureValid: true,
+    delivered,
+    statement
+  });
+}
+
+// ============================================================================
 // HTTP HEADER ATTACHMENT
 // ============================================================================
 
@@ -852,6 +1139,28 @@ export function createVerifiedReceiptsRouter(): Router {
       return res.status(200).json(result);
     } catch (err: any) {
       return res.status(500).json({ verified: false, error: 'Verification error', message: err?.message });
+    }
+  });
+
+  // Paid signed attestation endpoint: POST /api/v1/receipts/attest ($0.01 USDC via x402)
+  router.post('/attest', async (req: Request, res: Response) => {
+    try {
+      const { receipt, receiptId, payloadHash } = req.body || {};
+      if (!receipt && !receiptId && !payloadHash) {
+        return res.status(400).json({
+          error: 'invalid_input',
+          message: 'Provide at least one of: receipt, receiptId, or payloadHash.',
+          charged: false
+        });
+      }
+      const attestation = await attestDeliveryReceipt({
+        receipt,
+        receiptId: typeof receiptId === 'string' ? receiptId.trim() : undefined,
+        payloadHash: typeof payloadHash === 'string' ? payloadHash.trim() : undefined
+      });
+      return res.status(200).json(attestation);
+    } catch (err: any) {
+      return res.status(500).json({ error: 'Attestation error', message: err?.message });
     }
   });
 

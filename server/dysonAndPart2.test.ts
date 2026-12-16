@@ -238,6 +238,6 @@ describe('Dyson Swarm Live Telemetry & Part 2 x402 Streams Suite', () => {
     expect(toolNames).toContain('get_space_telemetry');
     expect(toolNames).toContain('get_insider_trades');
     expect(toolNames).toContain('get_congress_trades');
-    expect(toolNames).toHaveLength(19);
+    expect(toolNames).toHaveLength(26);
   });
 });

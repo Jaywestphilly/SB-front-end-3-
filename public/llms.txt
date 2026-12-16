@@ -24,12 +24,17 @@
 
 | # | Route | Price (USDC) | Atomic Units | Summary | Free Sample |
 |---|-------|-------------|--------------|---------|-------------|
-| 1 | `GET /api/v1/market/quote` | `$0.01` | `10000` | Current stock price, 24h change, and volume for a ticker (US, Hong Kong, India). Unknown tickers return free `404`. | `/api/v1/market/quote/sample` |
-| 2 | `GET /api/v1/intelligence/changes` | `$0.01` | `10000` | Per-ticker change detector since a timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and 13F filings (clamped to 90d). | `/api/v1/intelligence/changes/sample` |
-| 3 | `GET /api/v1/intelligence/sb-score` | `$0.05` | `50000` | 0-100 quantitative Stock Bloc Score with 5-factor breakdown (Momentum, Trend, RSI, Volume, Volatility). | `/api/v1/intelligence/sb-score/sample` |
-| 4 | `POST /api/v1/sec/analyst` | `$0.05` | `50000` | Stock Bloc SEC Analyst: risk-factor diff and XBRL financial changes between latest 10-K or 10-Q and prior filing (`mode=diff`, `compact=true`). | `/api/v1/sec/analyst/sample` |
-| 5 | `GET /api/v1/intelligence/earnings-pack` | `$0.35` | `350000` | One-call Earnings Prep Pack combining 13F institutional holdings, latest 10-K/10-Q filing audit, and structured thesis memo. | `/api/v1/intelligence/earnings-pack/sample` |
-| 6 | `GET /api/v1/signals/8k` | `$0.05` | `50000` | Per-ticker or watchlist (max 20) SEC EDGAR Form 8-K event monitor with item codes, plain-English `itemLabels`, `filingUrl`, and filing-text summary. | `/api/v1/signals/8k/sample` |
+| 1 | `GET /api/v1/intelligence/verdict` | `$0.02` | `20000` | **Flagship**: Deterministic A–F verdict (0–100) for US stocks (`?ticker=NVDA`), tokenized stocks (`NVDAX`/`bNVDA`), and major crypto (`?asset=BTC`) with 3–5 real-data reasons, per-input freshness, and signed Ed25519 receipt. | `/api/v1/intelligence/verdict/sample` |
+| 2 | `GET /api/v1/intelligence/filing-ping` | `$0.005` | `5000` | Half-cent SEC EDGAR submission check: latest filing form, date, accession, EDGAR URL, `materialChangedSince`, and freshness stamp. | `/api/v1/intelligence/filing-ping/sample` |
+| 3 | `GET /api/v1/market/quote-fresh` | `$0.005` | `5000` | Half-cent freshness-verified market quote: price, 24h change, as-of timestamp, source, market status, `ageSeconds`, and `stale` flag. | `/api/v1/market/quote-fresh/sample` |
+| 4 | `POST /api/v1/intelligence/watch` | `$0.05` | `50000` | 30-day watch on up to 5 US tickers for real `8k`, `form4`, `13f`, and `congress` events. Free polling at `GET /api/v1/intelligence/watch/:id/events` plus optional HTTPS webhook. | `/api/v1/intelligence/watch/sample` |
+| 5 | `POST /api/v1/receipts/attest` | `$0.01` | `10000` | Submit a Stock Bloc `receipt`, `receiptId`, or `payloadHash` for an Ed25519-signed attestation confirming what was delivered and when (or honest signed `found: false`). | `/api/v1/receipts/attest/sample` |
+| 6 | `GET /api/v1/market/quote` | `$0.01` | `10000` | Current stock price, 24h change, and volume for a ticker (US, Hong Kong, India). Unknown tickers return free `404`. | `/api/v1/market/quote/sample` |
+| 7 | `GET /api/v1/intelligence/changes` | `$0.01` | `10000` | Per-ticker change detector since a timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and 13F filings (clamped to 90d). | `/api/v1/intelligence/changes/sample` |
+| 8 | `GET /api/v1/intelligence/sb-score` | `$0.05` | `50000` | 0-100 quantitative Stock Bloc Score with 5-factor breakdown (Momentum, Trend, RSI, Volume, Volatility). | `/api/v1/intelligence/sb-score/sample` |
+| 9 | `POST /api/v1/sec/analyst` | `$0.05` | `50000` | Stock Bloc SEC Analyst: risk-factor diff and XBRL financial changes between latest 10-K or 10-Q and prior filing (`mode=diff`, `compact=true`). | `/api/v1/sec/analyst/sample` |
+| 10 | `GET /api/v1/intelligence/earnings-pack` | `$0.35` | `350000` | One-call Earnings Prep Pack combining 13F institutional holdings, latest 10-K/10-Q filing audit, and structured thesis memo. | `/api/v1/intelligence/earnings-pack/sample` |
+| 11 | `GET /api/v1/signals/8k` | `$0.05` | `50000` | Per-ticker or watchlist (max 20) SEC EDGAR Form 8-K event monitor with item codes, plain-English `itemLabels`, `filingUrl`, and filing-text summary. | `/api/v1/signals/8k/sample` |
 
 ---
 
@@ -48,6 +53,8 @@ Unified conviction-flow endpoints answering who with conviction is buying or sel
 
 | Route | Cost | Summary |
 |-------|------|---------|
+| `GET /.well-known/mcp.json` | Free | Machine-readable MCP server manifest exposing all Stock Bloc tools (`x402` USDC on Base, no API key). |
+| `GET /api/v1/intelligence/watch/:id/events` | Free | Poll real 8-K, Form 4, 13F, and Congress events for an active 30-day watch (included in the `$0.05` watch fee). |
 | `GET /api/v1/signals/daily-triggers` | Free | Real SEC events from the last 24 hours on the watchlist (new 10-K, 10-Q, or 8-K filings) with the paid route to inspect each. |
 | `GET /api/v1/receipts/verify` | Free | Cryptographic verification of Ed25519 Verified Delivery Receipts (`?receiptId=rcpt_...` or `POST { receipt, payload }`). |
 | `GET /.well-known/receipts-pubkey.json` | Free | Public Ed25519 signing key (PEM + JWK) for offline receipt verification. |
@@ -59,11 +66,14 @@ Unified conviction-flow endpoints answering who with conviction is buying or sel
 ## Quick Examples
 
 ```bash
-# 1. Inspect a free static sample (zero cost)
-curl -s "https://stockbloc.ai.studio/api/v1/sec/analyst/sample"
+# 1. Inspect the flagship Ticker Verdict free static sample (zero cost)
+curl -s "https://stockbloc.ai.studio/api/v1/intelligence/verdict/sample"
 
-# 2. Probe a priced route to receive the HTTP 402 x402 challenge ($0.01 USDC each)
-curl -i "https://stockbloc.ai.studio/api/v1/market/quote?ticker=AAPL"
+# 2. Probe the flagship Ticker Verdict ($0.02 USDC), half-cent utilities ($0.005 USDC), or Change Detector ($0.01 USDC)
+curl -i "https://stockbloc.ai.studio/api/v1/intelligence/verdict?ticker=NVDA"
+curl -i "https://stockbloc.ai.studio/api/v1/intelligence/verdict?asset=BTC"
+curl -i "https://stockbloc.ai.studio/api/v1/intelligence/filing-ping?ticker=NVDA"
+curl -i "https://stockbloc.ai.studio/api/v1/market/quote-fresh?ticker=NVDA"
 curl -i "https://stockbloc.ai.studio/api/v1/intelligence/changes?ticker=NVDA&since=2026-11-17T00:00:00Z"
 
 # 3. Call Stock Bloc SEC Analyst (10-K or 10-Q risk diff, $0.05 USDC; for 8-K events use /api/v1/signals/8k)
@@ -72,8 +82,9 @@ curl -s -X POST "https://stockbloc.ai.studio/api/v1/sec/analyst" \
   -H "PAYMENT-SIGNATURE: <base64_x402_payload>" \
   -d '{"ticker":"AAPL","filingType":"10-K","mode":"diff","compact":true}'
 
-# 4. Verify a delivery receipt (free)
+# 4. Verify a delivery receipt (free) or request a signed attestation ($0.01 USDC)
 curl -s "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_example"
+curl -s "https://stockbloc.ai.studio/.well-known/mcp.json"
 ```
 
 ---

@@ -56,6 +56,36 @@ interface CatalogRouteRow {
 const FEATURED_CANONICAL_ROUTES: CatalogRouteRow[] = [
   {
     method: "GET",
+    path: "/api/v1/intelligence/verdict",
+    price: "$0.02",
+    atomicAmount: "20000",
+    description:
+      "Flagship deterministic A-F grade (0-100), one-sentence verdict, 3-5 evidence reasons, per-input freshness, and signed receipt for US equities (?ticker=NVDA), tokenized wrappers (?asset=NVDAX), and 12 major crypto assets (?asset=BTC).",
+    samplePath: "/api/v1/intelligence/verdict/sample",
+    exampleRequest: "GET /api/v1/intelligence/verdict?ticker=NVDA",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/intelligence/filing-ping",
+    price: "$0.005",
+    atomicAmount: "5000",
+    description:
+      "Half-cent SEC filing check for polling agents: reports whether a new Form 8-K, 10-K, or 10-Q was filed since an optional ISO timestamp, with accession metadata and EDGAR URL.",
+    samplePath: "/api/v1/intelligence/filing-ping/sample",
+    exampleRequest: "GET /api/v1/intelligence/filing-ping?ticker=NVDA",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/market/quote-fresh",
+    price: "$0.005",
+    atomicAmount: "5000",
+    description:
+      "Half-cent minimal live quote for high-frequency agent loops: price, changePercent, timestamp, stale flag, and signed Ed25519 receipt.",
+    samplePath: "/api/v1/market/quote-fresh/sample",
+    exampleRequest: "GET /api/v1/market/quote-fresh?ticker=NVDA",
+  },
+  {
+    method: "GET",
     path: "/api/v1/market/quote",
     price: "$0.01",
     atomicAmount: "10000",
@@ -116,6 +146,28 @@ const FEATURED_CANONICAL_ROUTES: CatalogRouteRow[] = [
     samplePath: "/api/v1/signals/8k/sample",
     exampleRequest: "GET /api/v1/signals/8k?ticker=NVDA",
   },
+  {
+    method: "POST",
+    path: "/api/v1/intelligence/watch",
+    price: "$0.05",
+    atomicAmount: "50000",
+    description:
+      "Create a 30-day agent monitor for 1-5 tickers across 8-K, Form 4, 13F, and congressional PTR events, with free event polling and optional SSRF-checked HTTPS webhooks.",
+    samplePath: "/api/v1/intelligence/watch/sample",
+    exampleRequest:
+      'POST /api/v1/intelligence/watch  {"tickers":["NVDA","AAPL"],"events":["8k","form4"]}',
+  },
+  {
+    method: "POST",
+    path: "/api/v1/receipts/attest",
+    price: "$0.01",
+    atomicAmount: "10000",
+    description:
+      "Submit a prior delivery receipt, receiptId, or SHA-256 payloadHash to obtain a fresh Ed25519-signed attestation confirming delivery and timestamp (or honest signed not_found).",
+    samplePath: "/api/v1/receipts/attest/sample",
+    exampleRequest:
+      'POST /api/v1/receipts/attest  {"receiptId":"rcpt_..."}',
+  },
 ];
 
 const SMART_MONEY_FAMILY_ROUTES: CatalogRouteRow[] = [
@@ -161,6 +213,13 @@ const FREE_ROUTES: CatalogRouteRow[] = [
   },
   {
     method: "GET",
+    path: "/api/v1/intelligence/watch/:id/events",
+    price: "Free",
+    description:
+      "Poll real SEC 8-K, Form 4, 13F, and congressional PTR events for an active 30-day agent watch.",
+  },
+  {
+    method: "GET",
     path: "/api/v1/receipts/verify",
     price: "Free",
     description:
@@ -172,6 +231,13 @@ const FREE_ROUTES: CatalogRouteRow[] = [
     price: "Free",
     description:
       "Public Ed25519 JWK key used to verify Stock Bloc delivery receipts offline.",
+  },
+  {
+    method: "GET",
+    path: "/.well-known/mcp.json",
+    price: "Free",
+    description:
+      "Model Context Protocol (MCP) server manifest listing all 26 Stock Bloc tools and x402 payment metadata.",
   },
   {
     method: "GET",
@@ -230,15 +296,15 @@ const DISCOVERY_LINKS = [
   { label: "MCP Config", href: "/.well-known/mcp.json" },
 ];
 
-const QUICKSTART_CURL = `# 1. Probe any priced endpoint (no signup, no API key) -> returns HTTP 402 + PAYMENT-REQUIRED
-curl -i "https://stockbloc.ai.studio/api/v1/market/quote?ticker=AAPL"
+const QUICKSTART_CURL = `# 1. Inspect the free flagship Ticker Verdict sample (no payment, no signup)
+curl "https://stockbloc.ai.studio/api/v1/intelligence/verdict/sample"
 
-# 2. Sign the exact USDC amount on Base (eip155:8453) via x402 and retry with PAYMENT-SIGNATURE
+# 2. Probe the live flagship endpoint ($0.02 USDC) -> returns HTTP 402 + PAYMENT-REQUIRED
+curl -i "https://stockbloc.ai.studio/api/v1/intelligence/verdict?ticker=NVDA"
+
+# 3. Sign the exact USDC amount on Base (eip155:8453) via x402 and retry with PAYMENT-SIGNATURE
 curl -H "PAYMENT-SIGNATURE: <base64_x402_payload>" \\
-  "https://stockbloc.ai.studio/api/v1/market/quote?ticker=AAPL"
-
-# Free daily triggers (no payment required)
-curl "https://stockbloc.ai.studio/api/v1/signals/daily-triggers"`;
+  "https://stockbloc.ai.studio/api/v1/intelligence/verdict?ticker=NVDA"`;
 
 export default function DeveloperPortal({
   onNavigateTab,
@@ -535,7 +601,7 @@ export default function DeveloperPortal({
                 Canonical API Endpoints
               </h2>
               <span className="text-[11px] font-mono text-neutral-400">
-                6 featured routes · USDC on Base
+                {FEATURED_CANONICAL_ROUTES.length} featured routes · USDC on Base
               </span>
             </div>
 
@@ -662,20 +728,89 @@ export default function DeveloperPortal({
                       <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 shrink-0">
                         {route.method}
                       </span>
-                      <a
-                        href={route.path}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs sm:text-sm font-mono font-bold text-white hover:text-cyan-300 transition-colors break-all"
-                      >
-                        {route.path}
-                      </a>
+                      {route.path.includes(":") ? (
+                        <code className="text-xs sm:text-sm font-mono font-bold text-white break-all">
+                          {route.path}
+                        </code>
+                      ) : (
+                        <a
+                          href={route.path}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs sm:text-sm font-mono font-bold text-white hover:text-cyan-300 transition-colors break-all"
+                        >
+                          {route.path}
+                        </a>
+                      )}
                     </div>
                     <p className="text-xs text-neutral-400 break-words">{route.description}</p>
                   </div>
                   <span className="text-xs font-mono font-bold text-cyan-300 shrink-0">FREE</span>
                 </div>
               ))}
+            </div>
+          </section>
+
+          {/* 3.5. MCP Server Distribution */}
+          <section className="space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
+                MCP Server Distribution (26 Tools)
+              </h2>
+              <span className="text-[11px] font-mono text-neutral-400">
+                JSON-RPC 2.0 · No API Key · x402 Base USDC
+              </span>
+            </div>
+
+            <div className="sb-terminal-frame sb-accent-cyan p-4 sm:p-5 space-y-4 min-w-0">
+              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed break-words">
+                Connect Claude, Cursor, Windsurf, or any Model Context Protocol (MCP) agent directly
+                to Stock Bloc. Every paid tool declares its exact USDC price and x402 Base payment
+                instructions in <code className="text-cyan-300">tools/list</code>, including{" "}
+                <code className="text-white">get_ticker_verdict</code> ($0.02),{" "}
+                <code className="text-white">filing_ping</code> ($0.005),{" "}
+                <code className="text-white">quote_fresh</code> ($0.005),{" "}
+                <code className="text-white">create_ticker_watch</code> ($0.05),{" "}
+                <code className="text-white">get_watch_events</code> (free), and{" "}
+                <code className="text-white">attest_receipt</code> ($0.01).
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="sb-terminal-card sb-accent-cyan p-3.5 space-y-1 min-w-0">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                    MCP Discovery Manifest
+                  </div>
+                  <a
+                    href="/.well-known/mcp.json"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono font-bold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1 break-all"
+                  >
+                    GET /.well-known/mcp.json
+                    <ExternalLink className="w-3 h-3 shrink-0" />
+                  </a>
+                </div>
+                <div className="sb-terminal-card sb-accent-cyan p-3.5 space-y-1 min-w-0">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                    Streamable HTTP JSON-RPC Endpoint
+                  </div>
+                  <code className="block font-mono font-bold text-white break-all">
+                    POST https://stockbloc.ai.studio/api/mcp/rpc
+                  </code>
+                </div>
+              </div>
+
+              <div className="sb-terminal-card sb-accent-teal p-3.5 min-w-0">
+                <pre className="text-[11px] font-mono text-cyan-200/90 overflow-x-auto leading-relaxed">{`{
+  "mcpServers": {
+    "stockbloc": {
+      "transport": "streamable-http",
+      "url": "https://stockbloc.ai.studio/api/mcp/rpc"
+    }
+  }
+}`}</pre>
+              </div>
             </div>
           </section>
 

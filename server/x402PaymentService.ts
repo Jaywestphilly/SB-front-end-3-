@@ -48,7 +48,11 @@ export interface X402PricedEndpoint {
     | 'sec_events'
     | 'intelligence_delta'
     | 'space_telemetry'
-    | 'insider_congress';
+    | 'insider_congress'
+    | 'verdict'
+    | 'agent_utility'
+    | 'monitoring'
+    | 'attestation';
   priceUsd: number;
   priceDisplay: string;
   atomicAmount: string; // 6 decimal string
@@ -265,6 +269,83 @@ export const PRICED_ENDPOINTS: Record<string, X402PricedEndpoint> = {
     exampleRequest: {
       method: 'GET',
       url: 'https://stockbloc.ai.studio/api/v1/data/congress?ticker=NVDA'
+    }
+  },
+  // Ticker Verdict & Crypto Bridge Flagship ($0.02 USDC)
+  verdict: {
+    id: 'verdict',
+    name: 'Stock Bloc Ticker Verdict (Flagship)',
+    category: 'verdict',
+    priceUsd: 0.02,
+    priceDisplay: '$0.02',
+    atomicAmount: '20000',
+    description: "Deterministic A-F ticker verdict (0-100) for US stocks, tokenized stocks (NVDAX/bNVDA), and major crypto (?asset=BTC) with 3-5 real-data reasons, per-input freshness, and Ed25519 receipt. $0.02. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/verdict/sample",
+    exampleRequest: {
+      method: 'GET',
+      url: 'https://stockbloc.ai.studio/api/v1/intelligence/verdict?ticker=NVDA'
+    }
+  },
+  // Half-Cent Repeat Utility: SEC Filing Ping ($0.005 USDC)
+  filing_ping: {
+    id: 'filing_ping',
+    name: 'Stock Bloc SEC Filing Ping Utility',
+    category: 'agent_utility',
+    priceUsd: 0.005,
+    priceDisplay: '$0.005',
+    atomicAmount: '5000',
+    description: "Fast SEC EDGAR check for a ticker: latest filing type, date, accession, EDGAR URL, whether anything material changed since ?since=ISO, and freshness stamp. $0.005. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/filing-ping/sample",
+    exampleRequest: {
+      method: 'GET',
+      url: 'https://stockbloc.ai.studio/api/v1/intelligence/filing-ping?ticker=NVDA'
+    }
+  },
+  // Half-Cent Repeat Utility: Freshness-Verified Quote ($0.005 USDC)
+  quote_fresh: {
+    id: 'quote_fresh',
+    name: 'Stock Bloc Freshness-Verified Market Quote',
+    category: 'agent_utility',
+    priceUsd: 0.005,
+    priceDisplay: '$0.005',
+    atomicAmount: '5000',
+    description: "Freshness-verified market quote: price, 24h change, as-of timestamp, source, market status, age seconds, and explicit stale flag. $0.005. Free sample: https://stockbloc.ai.studio/api/v1/market/quote-fresh/sample",
+    exampleRequest: {
+      method: 'GET',
+      url: 'https://stockbloc.ai.studio/api/v1/market/quote-fresh?ticker=NVDA'
+    }
+  },
+  // Agent Monitoring: 30-Day Multi-Ticker Watch ($0.05 USDC)
+  watch: {
+    id: 'watch',
+    name: 'Stock Bloc 30-Day Agent Ticker Watch',
+    category: 'monitoring',
+    priceUsd: 0.05,
+    priceDisplay: '$0.05',
+    atomicAmount: '50000',
+    description: "Register a 30-day watch on up to 5 US tickers for real 8-K, Form 4, 13F, and Congress events. Free polling at GET /api/v1/intelligence/watch/:id/events plus optional HTTPS webhook. $0.05. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/watch/sample",
+    exampleRequest: {
+      method: 'POST',
+      url: 'https://stockbloc.ai.studio/api/v1/intelligence/watch',
+      body: {
+        tickers: ['NVDA', 'AAPL'],
+        events: ['8k', 'form4', '13f', 'congress']
+      }
+    }
+  },
+  // Verification & Signed Attestation Service ($0.01 USDC)
+  receipts_attest: {
+    id: 'receipts_attest',
+    name: 'Stock Bloc Signed Delivery Receipt Attestation',
+    category: 'attestation',
+    priceUsd: 0.01,
+    priceDisplay: '$0.01',
+    atomicAmount: '10000',
+    description: "Submit a Stock Bloc receipt, receiptId, or payloadHash to receive an Ed25519-signed attestation confirming what was delivered and when (or honest signed not_found). $0.01. Free sample: https://stockbloc.ai.studio/api/v1/receipts/attest/sample",
+    exampleRequest: {
+      method: 'POST',
+      url: 'https://stockbloc.ai.studio/api/v1/receipts/attest',
+      body: {
+        receiptId: 'rcpt_sample'
+      }
     }
   }
 };
@@ -773,6 +854,184 @@ export const BAZAAR_DISCOVERY_EXTENSIONS: Record<string, { bazaar: any }> = {
         ]
       }
     }
+  }),
+
+  verdict: declareDiscovery({
+    method: 'GET',
+    input: { ticker: 'NVDA' },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ticker: { type: 'string', description: 'US equity ticker or tokenized stock wrapper (e.g. NVDA, NVDAX, bNVDA)' },
+        asset: { type: 'string', description: 'Major supported crypto asset (e.g. BTC, ETH, SOL) or tokenized stock' }
+      },
+      additionalProperties: false
+    },
+    output: {
+      example: {
+        status: 'success',
+        ticker: 'NVDA',
+        company: 'NVIDIA CORP',
+        assetClass: 'equity',
+        asOf: 'ISO 8601 string',
+        grade: 'A | B | C | D | F',
+        score: 76,
+        verdict: 'One-sentence deterministic verdict tied to real inputs.',
+        reasons: ['Reason tied to SB Score', 'Reason tied to Smart Money', 'Reason tied to SEC filing'],
+        signals: {
+          priceContext: { price: 190.0, changePercent: 1.8 },
+          sbScore: { available: true, score: 78, signalLabel: 'ACCUMULATE' },
+          smartMoney: { thirteenF: {}, insiderForm4: {}, congress: {} },
+          latestFiling: { available: true, form: '8-K' }
+        },
+        inputFreshness: [],
+        methodology: { version: 'VERDICT_V1', deterministic: true },
+        disclaimer: 'NOT FINANCIAL ADVICE.'
+      }
+    }
+  }),
+
+  filing_ping: declareDiscovery({
+    method: 'GET',
+    input: { ticker: 'NVDA' },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ticker: { type: 'string', description: 'US stock ticker (e.g. NVDA)' },
+        since: { type: 'string', description: 'Optional ISO-8601 cutoff timestamp to check for material changes' }
+      },
+      required: ['ticker'],
+      additionalProperties: false
+    },
+    output: {
+      example: {
+        status: 'success',
+        ticker: 'NVDA',
+        companyName: 'NVIDIA CORP',
+        cik: '0001045810',
+        asOf: 'ISO 8601 string',
+        since: 'ISO 8601 string or null',
+        materialChangedSince: false,
+        latestFiling: {
+          form: '8-K',
+          filingDate: 'YYYY-MM-DD',
+          acceptanceDateTime: 'ISO 8601 string',
+          accessionNumber: 'string',
+          filingUrl: 'string'
+        },
+        freshness: {
+          source: 'SEC EDGAR Submissions API',
+          status: 'fresh',
+          stale: false
+        }
+      }
+    }
+  }),
+
+  quote_fresh: declareDiscovery({
+    method: 'GET',
+    input: { ticker: 'NVDA' },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ticker: { type: 'string', description: 'US stock, tokenized stock, or supported crypto symbol (e.g. NVDA, BTC)' }
+      },
+      required: ['ticker'],
+      additionalProperties: false
+    },
+    output: {
+      example: {
+        status: 'success',
+        ticker: 'NVDA',
+        name: 'NVIDIA Corporation',
+        price: 190.25,
+        change: 2.15,
+        changePercent: 1.14,
+        asOf: 'ISO 8601 string',
+        source: 'Yahoo Finance Chart API',
+        marketStatus: 'open | closed',
+        ageSeconds: 4,
+        stale: false
+      }
+    }
+  }),
+
+  watch: declareDiscovery({
+    method: 'POST',
+    bodyType: 'json',
+    input: { tickers: ['NVDA', 'AAPL'], events: ['8k', 'form4', '13f', 'congress'] },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tickers: {
+          type: 'array',
+          items: { type: 'string' },
+          minItems: 1,
+          maxItems: 5,
+          description: 'Up to 5 US stock tickers to monitor for 30 days'
+        },
+        events: {
+          type: 'array',
+          items: { type: 'string', enum: ['8k', 'form4', '13f', 'congress'] },
+          description: 'Filing event feeds to monitor (defaults to all four)'
+        },
+        webhookUrl: {
+          type: 'string',
+          description: 'Optional public HTTPS URL for event notifications (private/local IPs rejected)'
+        }
+      },
+      required: ['tickers'],
+      additionalProperties: false
+    },
+    output: {
+      example: {
+        status: 'active',
+        watchId: 'watch_abc123',
+        tickers: ['NVDA', 'AAPL'],
+        events: ['8k', 'form4', '13f', 'congress'],
+        durationDays: 30,
+        createdAt: 'ISO 8601 string',
+        expiresAt: 'ISO 8601 string',
+        pollUrl: 'https://stockbloc.ai.studio/api/v1/intelligence/watch/watch_abc123/events'
+      }
+    }
+  }),
+
+  receipts_attest: declareDiscovery({
+    method: 'POST',
+    bodyType: 'json',
+    input: { receiptId: 'rcpt_sample' },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        receiptId: { type: 'string', description: 'Stock Bloc receipt ID (rcpt_...)' },
+        payloadHash: { type: 'string', description: '64-character SHA-256 hex digest of a delivered payload' },
+        receipt: { type: 'object', description: 'Full signed Stock Bloc VerifiedDeliveryReceipt object' }
+      },
+      additionalProperties: false
+    },
+    output: {
+      example: {
+        attestationId: 'att_abc123',
+        found: true,
+        status: 'attested | signature_only | invalid_signature | not_found',
+        attestedAt: 'ISO 8601 string',
+        issuer: 'Stock Bloc',
+        algorithm: 'Ed25519',
+        recordMatched: true,
+        signatureValid: true,
+        delivered: {
+          receiptId: 'rcpt_sample',
+          endpoint: '/api/v1/intelligence/verdict',
+          ticker: 'NVDA',
+          amountUsd: 0.02,
+          payloadHash: 'sha256_hex',
+          deliveredAt: 'ISO 8601 string'
+        },
+        statement: 'string',
+        attestationSignature: 'base64 Ed25519 signature'
+      }
+    }
   })
 };
 
@@ -851,6 +1110,24 @@ export const X402_ROUTE_PATHS: Record<string, string[]> = {
   data_congress: [
     '/api/v1/data/congress',
     '/api/data/congress'
+  ],
+  verdict: [
+    '/api/v1/intelligence/verdict',
+    '/api/intelligence/verdict'
+  ],
+  filing_ping: [
+    '/api/v1/intelligence/filing-ping',
+    '/api/intelligence/filing-ping'
+  ],
+  quote_fresh: [
+    '/api/v1/market/quote-fresh',
+    '/api/market/quote-fresh'
+  ],
+  watch: [
+    '/api/v1/intelligence/watch'
+  ],
+  receipts_attest: [
+    '/api/v1/receipts/attest'
   ]
 };
 
@@ -1048,6 +1325,32 @@ export function matchPricedEndpoint(path: string, method: string = 'GET'): X402P
     return null;
   }
 
+  // Ticker Verdict & Crypto Bridge Flagship ($0.02 USDC)
+  if (normalized === '/api/v1/intelligence/verdict' || normalized === '/api/intelligence/verdict') {
+    return PRICED_ENDPOINTS.verdict;
+  }
+
+  // Half-Cent Repeat Utility: SEC Filing Ping ($0.005 USDC)
+  if (normalized === '/api/v1/intelligence/filing-ping' || normalized === '/api/intelligence/filing-ping') {
+    return PRICED_ENDPOINTS.filing_ping;
+  }
+
+  // Half-Cent Repeat Utility: Freshness-Verified Quote ($0.005 USDC)
+  // MUST be matched BEFORE normalized.startsWith('/api/v1/market/quote')
+  if (normalized === '/api/v1/market/quote-fresh' || normalized === '/api/market/quote-fresh') {
+    return PRICED_ENDPOINTS.quote_fresh;
+  }
+
+  // Agent Monitoring: 30-Day Watch creation ($0.05 USDC). Polling GET /watch/:id/events is FREE.
+  if (normalized === '/api/v1/intelligence/watch') {
+    return PRICED_ENDPOINTS.watch;
+  }
+
+  // Verification / Attestation Service ($0.01 USDC)
+  if (normalized === '/api/v1/receipts/attest') {
+    return PRICED_ENDPOINTS.receipts_attest;
+  }
+
   // SEC 8-K Material Event Intelligence ($0.05 USDC)
   if (normalized === '/api/v1/sec/8k-events' || normalized === '/api/sec/8k-events') {
     return PRICED_ENDPOINTS.sec_8k_events;
@@ -1240,8 +1543,10 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
         const extractTicker = (): string | null => {
           const raw =
             (req.query?.ticker as string) ||
+            (req.query?.asset as string) ||
             (req.query?.symbol as string) ||
             (req.body?.ticker as string) ||
+            (Array.isArray(req.body?.tickers) && req.body.tickers.length > 0 ? String(req.body.tickers[0]) : undefined) ||
             (req.params?.symbol as string) ||
             (req.params?.ticker as string);
           return typeof raw === 'string' && raw.trim().length > 0 ? raw.trim().toUpperCase() : null;

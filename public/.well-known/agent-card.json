@@ -2,7 +2,7 @@
   "name": "Stock Bloc",
   "description": "Financial intelligence API for AI agents: real-time market data, SEC filing analysis, 13F intelligence, quant scores, forecasts, research memos, and strategy evaluation. Pay per call in USDC on Base via x402. No subscription, no free credits.",
   "url": "https://stockbloc.ai.studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocolVersion": "0.3.0",
   "capabilities": {
     "streaming": false,
@@ -20,9 +20,33 @@
     "network": "eip155:8453",
     "asset": "USDC",
     "payTo": "0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708",
-    "priceRangeUsd": "0.01-0.35"
+    "priceRangeUsd": "0.005-0.35"
   },
   "skills": [
+    {
+      "id": "ticker-verdict",
+      "name": "Ticker Verdict & Crypto Bridge",
+      "description": "Deterministic A-F verdict (0-100) for US stocks, tokenized stocks (NVDAX/bNVDA), and major crypto (?asset=BTC) with real-data reasons, freshness, and Ed25519 receipt ($0.02).",
+      "tags": ["verdict", "stocks", "crypto", "tokenized-stocks", "sec"]
+    },
+    {
+      "id": "half-cent-utilities",
+      "name": "Half-Cent Agent Utilities",
+      "description": "Fast $0.005 SEC filing-ping and freshness-verified quote-fresh checks for autonomous loops.",
+      "tags": ["filing-ping", "quote-fresh", "utilities", "sec"]
+    },
+    {
+      "id": "agent-watch",
+      "name": "30-Day Agent Ticker Watch",
+      "description": "Monitor up to 5 US tickers for real 8-K, Form 4, 13F, and Congress events via free polling or HTTPS webhook ($0.05).",
+      "tags": ["monitoring", "watch", "sec", "webhooks"]
+    },
+    {
+      "id": "receipt-attestation",
+      "name": "Signed Delivery Receipt Attestation",
+      "description": "Ed25519-signed attestation confirming what Stock Bloc delivered and when for a receiptId or SHA-256 payloadHash ($0.01).",
+      "tags": ["attestation", "receipts", "ed25519", "verification"]
+    },
     {
       "id": "market-data",
       "name": "Market Data",

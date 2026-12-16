@@ -58,6 +58,9 @@ import {
 } from './server/verifiedReceiptsService.js';
 import { createMarketplaceRailRouter } from './server/marketplaceRailService.js';
 import { getMarketplaceWalletAddress } from './server/marketplacePayoutService.js';
+import { buildLiveVerdict } from './server/verdictService.js';
+import { fetchFilingPing, fetchFreshQuoteUtility } from './server/utilitiesService.js';
+import { createAgentWatch, pollWatchEvents } from './server/watchService.js';
 import { renderPublicPageHtml, generateSitemapXml } from './server/seoRoutes.js';
 import {
   FRESHNESS_THRESHOLDS_SECONDS,
@@ -255,6 +258,36 @@ app.get(['/api/v1/data/congress/sample', '/api/data/congress/sample'], (_req, re
   return res.status(200).json(STATIC_SAMPLES.data_congress);
 });
 
+app.get(['/api/v1/intelligence/verdict/sample', '/api/intelligence/verdict/sample'], (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('X-Stock-Bloc-Sample', 'true');
+  return res.status(200).json(STATIC_SAMPLES.verdict);
+});
+
+app.get(['/api/v1/intelligence/filing-ping/sample', '/api/intelligence/filing-ping/sample'], (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('X-Stock-Bloc-Sample', 'true');
+  return res.status(200).json(STATIC_SAMPLES.filing_ping);
+});
+
+app.get(['/api/v1/market/quote-fresh/sample', '/api/market/quote-fresh/sample'], (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('X-Stock-Bloc-Sample', 'true');
+  return res.status(200).json(STATIC_SAMPLES.quote_fresh);
+});
+
+app.get('/api/v1/intelligence/watch/sample', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('X-Stock-Bloc-Sample', 'true');
+  return res.status(200).json(STATIC_SAMPLES.watch);
+});
+
+app.get('/api/v1/receipts/attest/sample', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('X-Stock-Bloc-Sample', 'true');
+  return res.status(200).json(STATIC_SAMPLES.receipts_attest);
+});
+
 app.get('/.well-known/x402list.txt', (_req, res) => {
   res.setHeader('Content-Type', 'text/plain');
   return res.status(200).send('x402list-verify-ZYKyA4-o5e_y370ZiumJz1gXUMqMmnkK66p-z9S09Os');
@@ -395,6 +428,101 @@ app.get(['/api/v1/intelligence/changes', '/api/intelligence/changes'], async (re
       status: 'error',
       error: 'intelligence_changes_unavailable',
       message: err?.message || 'Failed to compute ticker intelligence changes.'
+    });
+  }
+});
+
+// Flagship Ticker Verdict & Crypto Bridge ($0.02 USDC via x402)
+app.get(['/api/v1/intelligence/verdict', '/api/intelligence/verdict'], async (req, res) => {
+  try {
+    const ticker = (req.query.ticker as string) || (req.query.symbol as string) || undefined;
+    const asset = (req.query.asset as string) || undefined;
+    const { status, body } = await buildLiveVerdict({ ticker, asset });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(status).json(body);
+  } catch (err: any) {
+    return res.status(503).json({
+      status: 'error',
+      error: 'verdict_unavailable',
+      message: err?.message || 'Failed to compute ticker verdict.',
+      charged: false
+    });
+  }
+});
+
+// Half-Cent Repeat Utility: SEC Filing Ping ($0.005 USDC via x402)
+app.get(['/api/v1/intelligence/filing-ping', '/api/intelligence/filing-ping'], async (req, res) => {
+  try {
+    const ticker = (req.query.ticker as string) || (req.query.symbol as string) || undefined;
+    const since = req.query.since !== undefined ? String(req.query.since) : undefined;
+    const { status, body } = await fetchFilingPing({ ticker, since });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(status).json(body);
+  } catch (err: any) {
+    return res.status(503).json({
+      status: 'error',
+      error: 'filing_ping_unavailable',
+      message: err?.message || 'SEC EDGAR filing ping temporarily unavailable.',
+      charged: false
+    });
+  }
+});
+
+// Half-Cent Repeat Utility: Freshness-Verified Quote ($0.005 USDC via x402)
+app.get(['/api/v1/market/quote-fresh', '/api/market/quote-fresh'], async (req, res) => {
+  try {
+    const ticker = (req.query.ticker as string) || (req.query.symbol as string) || (req.query.asset as string) || undefined;
+    const { status, body } = await fetchFreshQuoteUtility({ ticker });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(status).json(body);
+  } catch (err: any) {
+    return res.status(503).json({
+      status: 'error',
+      error: 'quote_fresh_unavailable',
+      message: err?.message || 'Live market quote temporarily unavailable.',
+      charged: false
+    });
+  }
+});
+
+// Agent Monitoring: 30-Day Ticker Watch ($0.05 USDC via x402)
+app.post('/api/v1/intelligence/watch', async (req: any, res) => {
+  try {
+    const { tickers, events, webhookUrl } = req.body || {};
+    const payer = req.x402Payment?.payer || '0x0000000000000000000000000000000000000000';
+    const paymentTxHash = req.x402Payment?.txHash || null;
+    const { status, body } = await createAgentWatch({
+      tickers,
+      events,
+      webhookUrl,
+      payer,
+      paymentTxHash
+    });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(status).json(body);
+  } catch (err: any) {
+    return res.status(500).json({
+      status: 'error',
+      error: 'watch_creation_failed',
+      message: err?.message || 'Failed to create agent watch.'
+    });
+  }
+});
+
+// Agent Monitoring: Free Poll Endpoint included in Watch price
+app.get('/api/v1/intelligence/watch/:id/events', async (req, res) => {
+  try {
+    const watchId = String(req.params.id || '').trim();
+    const since = req.query.since !== undefined ? String(req.query.since) : undefined;
+    const unreadOnly = String(req.query.unread || '').toLowerCase() === 'true';
+    const { status, body } = await pollWatchEvents(watchId, { since, unreadOnly });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(status).json(body);
+  } catch (err: any) {
+    return res.status(503).json({
+      status: 'error',
+      error: 'watch_poll_unavailable',
+      message: err?.message || 'Failed to poll watch events.'
     });
   }
 });
@@ -583,6 +711,78 @@ app.get('/.well-known/x402', (_req, res) => {
 
   const featuredEndpoints = [
     buildPricedEntry({
+      id: 'verdict',
+      epKey: 'verdict',
+      name: 'Ticker Verdict (Flagship)',
+      method: 'GET',
+      path: '/api/v1/intelligence/verdict',
+      category: 'featured',
+      featured: true,
+      description: 'Flagship deterministic A-F ticker verdict (0-100) for US equities (?ticker=NVDA), tokenized stocks (?ticker=NVDAX/bNVDA), and major crypto (?asset=BTC) with 3-5 real-data reasons, per-input freshness, and Ed25519 delivery receipt. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/verdict/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/intelligence/verdict?ticker=NVDA`
+      }
+    }),
+    buildPricedEntry({
+      id: 'filing_ping',
+      epKey: 'filing_ping',
+      name: 'SEC Filing Ping ($0.005 Utility)',
+      method: 'GET',
+      path: '/api/v1/intelligence/filing-ping',
+      category: 'featured',
+      featured: true,
+      description: 'Half-cent SEC EDGAR submission check: latest filing form, date, accession, EDGAR URL, materialChangedSince flag, and freshness stamp. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/filing-ping/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/intelligence/filing-ping?ticker=NVDA`
+      }
+    }),
+    buildPricedEntry({
+      id: 'quote_fresh',
+      epKey: 'quote_fresh',
+      name: 'Freshness-Verified Quote ($0.005 Utility)',
+      method: 'GET',
+      path: '/api/v1/market/quote-fresh',
+      category: 'featured',
+      featured: true,
+      description: 'Half-cent freshness-verified market quote: price, 24h change, as-of timestamp, source, market status, age seconds, and stale boolean flag. Free sample: https://stockbloc.ai.studio/api/v1/market/quote-fresh/sample',
+      exampleRequest: {
+        method: 'GET',
+        url: `${ORIGIN}/api/v1/market/quote-fresh?ticker=NVDA`
+      }
+    }),
+    buildPricedEntry({
+      id: 'watch',
+      epKey: 'watch',
+      name: '30-Day Agent Ticker Watch',
+      method: 'POST',
+      path: '/api/v1/intelligence/watch',
+      category: 'featured',
+      featured: true,
+      description: 'Register a 30-day watch on up to 5 US tickers for real 8-K, Form 4, 13F, and Congress events. Free polling at GET /api/v1/intelligence/watch/:id/events plus optional HTTPS webhook. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/watch/sample',
+      exampleRequest: {
+        method: 'POST',
+        url: `${ORIGIN}/api/v1/intelligence/watch`,
+        body: { tickers: ['NVDA', 'AAPL'], events: ['8k', 'form4', '13f', 'congress'] }
+      }
+    }),
+    buildPricedEntry({
+      id: 'receipts_attest',
+      epKey: 'receipts_attest',
+      name: 'Signed Delivery Receipt Attestation',
+      method: 'POST',
+      path: '/api/v1/receipts/attest',
+      category: 'featured',
+      featured: true,
+      description: 'Submit a Stock Bloc receipt, receiptId, or payloadHash to receive an Ed25519-signed attestation of what was delivered and when (or honest signed not_found). Free sample: https://stockbloc.ai.studio/api/v1/receipts/attest/sample',
+      exampleRequest: {
+        method: 'POST',
+        url: `${ORIGIN}/api/v1/receipts/attest`,
+        body: { receiptId: 'rcpt_sample_01' }
+      }
+    }),
+    buildPricedEntry({
       id: 'market_quote',
       epKey: 'market_data',
       name: 'Market Quote',
@@ -751,6 +951,17 @@ app.get('/.well-known/x402', (_req, res) => {
       url: `${ORIGIN}/api/v1/marketplace/listings`,
       category: 'free',
       description: 'Public catalog of live, probe-verified third-party finance agent endpoints available via Stock Bloc x402 rails. Free.',
+      free: true
+    },
+    {
+      id: 'watch_events',
+      name: 'Agent Watch Events Poll',
+      method: 'GET',
+      path: '/api/v1/intelligence/watch/:id/events',
+      paths: ['/api/v1/intelligence/watch/:id/events'],
+      url: `${ORIGIN}/api/v1/intelligence/watch/:id/events`,
+      category: 'free',
+      description: 'Poll real 8-K, Form 4, 13F, and Congress filing events for an active 30-day watch created via POST /api/v1/intelligence/watch. Free (included in watch price).',
       free: true
     }
   ];
@@ -4669,24 +4880,31 @@ app.get('/llms.txt', (req, res) => {
 > Pure x402 pay-per-call in USDC on Base (eip155:8453). No API keys or registration required.
 
 ## Featured Canonical Routes
-1. GET /api/v1/market/quote ($0.01 USDC)
-2. GET /api/v1/intelligence/changes ($0.01 USDC)
-3. GET /api/v1/intelligence/sb-score ($0.05 USDC)
-4. POST /api/v1/sec/analyst ($0.05 USDC)
-5. GET /api/v1/intelligence/earnings-pack ($0.35 USDC)
-6. GET /api/v1/signals/8k ($0.05 USDC)
+1. GET /api/v1/intelligence/verdict ($0.02 USDC) — Flagship A-F verdict for US stocks, tokenized stocks (NVDAX/bNVDA), and major crypto (?asset=BTC)
+2. GET /api/v1/intelligence/filing-ping ($0.005 USDC) — Half-cent SEC EDGAR filing check
+3. GET /api/v1/market/quote-fresh ($0.005 USDC) — Half-cent freshness-verified market quote
+4. POST /api/v1/intelligence/watch ($0.05 USDC) — 30-day multi-ticker watch (up to 5 tickers; free polling at GET /api/v1/intelligence/watch/:id/events)
+5. POST /api/v1/receipts/attest ($0.01 USDC) — Signed Ed25519 delivery attestation
+6. GET /api/v1/market/quote ($0.01 USDC)
+7. GET /api/v1/intelligence/changes ($0.01 USDC)
+8. GET /api/v1/intelligence/sb-score ($0.05 USDC)
+9. POST /api/v1/sec/analyst ($0.05 USDC)
+10. GET /api/v1/intelligence/earnings-pack ($0.35 USDC)
+11. GET /api/v1/signals/8k ($0.05 USDC)
 
 ## Smart Money Product Family
 - GET /api/v1/data/sec ($0.10 USDC)
 - GET /api/v1/data/insider ($0.02 USDC)
 - GET /api/v1/data/congress ($0.02 USDC)
 
-## Free Endpoints
+## Free Endpoints & MCP Discovery
+- GET /.well-known/mcp.json (MCP manifest)
 - GET /api/v1/data-status
 - GET /api/v1/signals/daily-triggers
 - GET /api/v1/receipts/verify
 - GET /.well-known/receipts-pubkey.json
 - GET /api/v1/marketplace/listings
+- GET /api/v1/intelligence/watch/:id/events (included in watch price)
 
 ## Labs / experimental
 - GET /api/v1/space/telemetry ($0.05 USDC)
@@ -4710,28 +4928,22 @@ app.get(['/mcp.json', '/api/v1/mcp-config.json'], (req, res) => {
         env: {
           STOCK_BLOC_URL: baseUrl,
         },
-        description: "Stock Bloc Financial Data & SEC Intelligence MCP Server (x402 USDC on Base)",
-        version: "2.3.0",
-        tools: [
-          "get_stock_quote",
-          "get_intelligence_changes",
-          "get_sb_score_history",
-          "sec_analyst",
-          "get_sec_8k_events",
-          "search_13f_whale_filings",
-          "get_insider_trades",
-          "get_congress_trades",
-          "get_daily_triggers",
-          "get_data_status",
-          "get_space_telemetry",
-          "evaluate_tsunami_strategy"
-        ]
+        description: "Stock Bloc Financial Data & SEC Intelligence MCP Server (x402 USDC on Base, no API key)",
+        version: "2.4.0",
+        payment: {
+          protocol: "x402",
+          network: "eip155:8453",
+          asset: "USDC",
+          apiKeyRequired: false
+        },
+        tools: MCP_TOOLS.map((t) => t.name)
       }
     },
     httpServer: {
       url: `${baseUrl}/api/mcp/rpc`,
       type: "json-rpc-2.0",
-      description: "Direct HTTP JSON-RPC 2.0 MCP Endpoint"
+      manifestUrl: `${baseUrl}/.well-known/mcp.json`,
+      description: "Direct HTTP JSON-RPC 2.0 MCP Endpoint (paid tools settle via x402 USDC on Base, no API key)"
     }
   });
 });
@@ -4742,8 +4954,15 @@ app.get(['/api/mcp/rpc', '/mcp'], (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.json({
     name: "stock-bloc-mcp-server",
-    version: "2.2.0",
+    version: "2.4.0",
     protocolVersion: "2024-11-05",
+    manifestUrl: "https://stockbloc.ai.studio/.well-known/mcp.json",
+    payment: {
+      protocol: "x402",
+      network: "eip155:8453",
+      asset: "USDC",
+      apiKeyRequired: false
+    },
     description: "Stock Bloc MCP Server. POST JSON-RPC 2.0 requests to this endpoint."
   });
 });
@@ -4802,6 +5021,9 @@ app.get('/.well-known/glama.json', (_req, res) => {
 
 // MCP Server Manifest Endpoint
 app.get('/.well-known/mcp.json', (req, res) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Cache-Control', 'public, max-age=300');
   const functions: Record<string, { description: string; parameters: any }> = {};
   for (const tool of MCP_TOOLS) {
     functions[tool.name] = {
@@ -4813,8 +5035,16 @@ app.get('/.well-known/mcp.json', (req, res) => {
   res.json({
     "mcpVersion": "1.0",
     "name": "stock-bloc",
-    "version": "2.2.0",
-    "description": "Stock Bloc MCP server: market data, SEC 13F/filings, quant scores, forecasts for autonomous agents. Paid REST endpoints use x402 (USDC, Base eip155:8453).",
+    "version": "2.4.0",
+    "description": "Stock Bloc MCP server: Ticker Verdict ($0.02), half-cent utilities ($0.005), 30-day ticker watches ($0.05), signed receipt attestations ($0.01), SEC filings, Smart Money, and quant scores. Paid tools use x402 USDC on Base (eip155:8453) with no API key.",
+    "payment": {
+      "protocol": "x402",
+      "version": "v2",
+      "network": "eip155:8453",
+      "asset": "USDC",
+      "apiKeyRequired": false,
+      "registrationRequired": false
+    },
     "transport": {
       "type": "streamable-http",
       "url": "https://stockbloc.ai.studio/api/mcp/rpc"
@@ -4822,8 +5052,10 @@ app.get('/.well-known/mcp.json', (req, res) => {
     "discovery": {
       "x402": "https://stockbloc.ai.studio/.well-known/x402",
       "manifest": "https://stockbloc.ai.studio/agents/manifest.json",
-      "openapi": "https://stockbloc.ai.studio/api/v1/openapi.json"
+      "openapi": "https://stockbloc.ai.studio/api/v1/openapi.json",
+      "receiptsPubkey": "https://stockbloc.ai.studio/.well-known/receipts-pubkey.json"
     },
+    "tools": MCP_TOOLS,
     functions
   });
 });

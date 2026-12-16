@@ -15,13 +15,47 @@ import { recordMachineCommerceEvent } from './agentTelemetry.js';
 import { validatePricedRequestInput } from './x402InputValidation.js';
 
 // ============================================================================
-// SHARED 12 MCP TOOLS DEFINITION (TICKER RESEARCH & QUANT POSITIONING)
+// SHARED MCP TOOLS DEFINITION (AGENT VALUE LAYER + RESEARCH & QUANT CATALOG)
 // ============================================================================
 
 export const MCP_TOOLS = [
   {
+    name: "get_ticker_verdict",
+    description: "Flagship Ticker Verdict & Crypto Bridge via GET /api/v1/intelligence/verdict: deterministic A-F grade (0-100), one-sentence verdict, 3-5 real-data reasons, per-input freshness, and Ed25519 delivery receipt for US equities (?ticker=NVDA), tokenized stocks (?ticker=NVDAX/bNVDA), and major crypto (?asset=BTC). $0.02. Pay via x402 USDC on Base (eip155:8453), no API key.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "US stock ticker or tokenized stock wrapper (e.g. NVDA, AAPL, NVDAX, bNVDA)" },
+        asset: { type: "string", description: "Major supported crypto asset (e.g. BTC, ETH, SOL) or tokenized stock" },
+      },
+    },
+  },
+  {
+    name: "filing_ping",
+    description: "Half-cent SEC EDGAR filing check via GET /api/v1/intelligence/filing-ping: latest filing form, date, accession, EDGAR URL, materialChangedSince flag, and freshness stamp. $0.005. Pay via x402 USDC on Base (eip155:8453), no API key.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "US stock ticker symbol (e.g. NVDA)" },
+        since: { type: "string", description: "Optional ISO-8601 timestamp cutoff (e.g. 2026-11-17T00:00:00Z)" },
+      },
+      required: ["ticker"],
+    },
+  },
+  {
+    name: "quote_fresh",
+    description: "Half-cent freshness-verified market quote via GET /api/v1/market/quote-fresh: price, 24h change, as-of timestamp, source, market status, age seconds, and stale boolean flag. $0.005. Pay via x402 USDC on Base (eip155:8453), no API key.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "US stock, tokenized stock, or supported crypto symbol (e.g. NVDA, BTC)" },
+      },
+      required: ["ticker"],
+    },
+  },
+  {
     name: "get_stock_quote",
-    description: "Current stock price, 24h change and volume for a ticker via GET /api/v1/market/quote (US, Hong Kong, India). Unknown tickers return a free 404. $0.01.",
+    description: "Current stock price, 24h change and volume for a ticker via GET /api/v1/market/quote (US, Hong Kong, India). Unknown tickers return a free 404. $0.01. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -32,7 +66,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "get_intelligence_changes",
-    description: "Per-ticker change detector via GET /api/v1/intelligence/changes since an ISO timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and Form 13F filings (clamped to 90 days max). $0.01.",
+    description: "Per-ticker change detector via GET /api/v1/intelligence/changes since an ISO timestamp across SEC filings (8-K/10-K/10-Q), 5-factor SB Score deltas, and Form 13F filings (clamped to 90 days max). $0.01. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -44,7 +78,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "get_sb_score_history",
-    description: "0-100 5-factor Stock Bloc Score history via GET /api/v1/intelligence/sb-score for a ticker. $0.05.",
+    description: "0-100 5-factor Stock Bloc Score history via GET /api/v1/intelligence/sb-score for a ticker. $0.05. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -58,7 +92,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "sec_analyst",
-    description: "Stock Bloc SEC Analyst (POST /api/v1/sec/analyst): What changed in a company's latest 10-K or 10-Q risk factors vs the prior filing — added, removed and changed items with quotes, key XBRL financial changes, and a riskDelta summary. Use mode=diff. compact=true returns a smaller payload. $0.05.",
+    description: "Stock Bloc SEC Analyst (POST /api/v1/sec/analyst): What changed in a company's latest 10-K or 10-Q risk factors vs the prior filing — added, removed and changed items with quotes, key XBRL financial changes, and a riskDelta summary. Use mode=diff. compact=true returns a smaller payload. $0.05. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -70,8 +104,19 @@ export const MCP_TOOLS = [
     }
   },
   {
+    name: "get_earnings_pack",
+    description: "One-call Earnings Prep Pack via GET /api/v1/intelligence/earnings-pack combining 13F institutional accumulation, latest 10-K/10-Q filing audit, and a structured thesis memo. $0.35. Pay via x402 USDC on Base (eip155:8453), no API key.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "US stock ticker symbol (e.g. AAPL, NVDA)" }
+      },
+      required: ["ticker"]
+    }
+  },
+  {
     name: "get_sec_8k_events",
-    description: "SEC Form 8-K Event Monitor (GET /api/v1/signals/8k): Form 8-K current reports from SEC EDGAR with item codes, plain-English itemLabels, filing timestamps, and direct EDGAR URLs. $0.05.",
+    description: "SEC Form 8-K Event Monitor (GET /api/v1/signals/8k): Form 8-K current reports from SEC EDGAR with item codes, plain-English itemLabels, filing timestamps, and direct EDGAR URLs. $0.05. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -81,8 +126,57 @@ export const MCP_TOOLS = [
     }
   },
   {
+    name: "create_ticker_watch",
+    description: "Agent Monitoring via POST /api/v1/intelligence/watch: Register a 30-day watch on up to 5 US tickers for real 8-K, Form 4, 13F, and Congress events. Includes free polling via get_watch_events plus optional HTTPS webhook. $0.05. Pay via x402 USDC on Base (eip155:8453), no API key.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tickers: {
+          type: "array",
+          items: { type: "string" },
+          description: "Array of 1 to 5 US stock tickers (e.g. ['NVDA', 'AAPL'])"
+        },
+        events: {
+          type: "array",
+          items: { type: "string", enum: ["8k", "form4", "13f", "congress"] },
+          description: "Filing feeds to monitor (defaults to all four)"
+        },
+        webhookUrl: {
+          type: "string",
+          description: "Optional public HTTPS webhook URL for event notifications"
+        }
+      },
+      required: ["tickers"]
+    }
+  },
+  {
+    name: "get_watch_events",
+    description: "Poll real filing events for an active 30-day ticker watch via GET /api/v1/intelligence/watch/:id/events (Free — included in the $0.05 watch price).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        watchId: { type: "string", description: "Active watch ID returned by create_ticker_watch (e.g. watch_...)" },
+        since: { type: "string", description: "Optional ISO-8601 cutoff timestamp" },
+        unread: { type: "boolean", description: "If true, return only events not previously delivered" }
+      },
+      required: ["watchId"]
+    }
+  },
+  {
+    name: "attest_receipt",
+    description: "Signed Delivery Receipt Attestation via POST /api/v1/receipts/attest: Submit a Stock Bloc receipt, receiptId, or SHA-256 payloadHash to receive an Ed25519-signed attestation confirming what was delivered and when (or honest signed not_found). $0.01. Pay via x402 USDC on Base (eip155:8453), no API key.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        receiptId: { type: "string", description: "Stock Bloc delivery receipt ID (rcpt_...)" },
+        payloadHash: { type: "string", description: "64-character SHA-256 hex digest of a delivered payload" },
+        receipt: { type: "object", description: "Full signed Stock Bloc delivery receipt object" }
+      }
+    }
+  },
+  {
     name: "search_13f_whale_filings",
-    description: "Smart Money family (GET /api/v1/data/sec): Institutional Form 13F-HR holdings parsed from SEC EDGAR information tables, with consensus picks. Optional limit. $0.10.",
+    description: "Smart Money family (GET /api/v1/data/sec): Institutional Form 13F-HR holdings parsed from SEC EDGAR information tables, with consensus picks. Optional limit. $0.10. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -92,7 +186,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "get_insider_trades",
-    description: "Smart Money family (GET /api/v1/data/insider): Live SEC EDGAR Form 4 open-market insider buys and sells for a ticker with shares, pricePerShare, totalValue, sharesOwnedAfter, and SEC link. $0.02.",
+    description: "Smart Money family (GET /api/v1/data/insider): Live SEC EDGAR Form 4 open-market insider buys and sells for a ticker with shares, pricePerShare, totalValue, sharesOwnedAfter, and SEC link. $0.02. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -105,7 +199,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "get_congress_trades",
-    description: "Smart Money family (GET /api/v1/data/congress): U.S. House Clerk and Senate eFD STOCK Act periodic transaction disclosures by ticker or member name with verbatim disclosed dollar brackets. $0.02.",
+    description: "Smart Money family (GET /api/v1/data/congress): U.S. House Clerk and Senate eFD STOCK Act periodic transaction disclosures by ticker or member name with verbatim disclosed dollar brackets. $0.02. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -157,7 +251,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "analyze_sec_filing",
-    description: "Legacy alias for sec_analyst (POST /api/v1/sec/analyst): What changed in a company's latest 10-K or 10-Q risk factors vs the prior filing with XBRL financial changes and riskDelta summary. $0.05.",
+    description: "Legacy alias for sec_analyst (POST /api/v1/sec/analyst): What changed in a company's latest 10-K or 10-Q risk factors vs the prior filing with XBRL financial changes and riskDelta summary. $0.05. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -170,7 +264,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "get_space_telemetry",
-    description: "Labs / experimental (GET /api/v1/space/telemetry): Live CelesTrak Starlink SATCAT satellite counts, Launch Library 2 orbital launch windows, and space/power equity quotes. $0.05.",
+    description: "Labs / experimental (GET /api/v1/space/telemetry): Live CelesTrak Starlink SATCAT satellite counts, Launch Library 2 orbital launch windows, and space/power equity quotes. $0.05. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {}
@@ -178,7 +272,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "evaluate_tsunami_strategy",
-    description: "Labs / experimental (POST /api/v1/agent/strategy/evaluate): Backtest a stock strategy over multiple years against Stock Bloc's high-growth watchlist benchmark. $0.10.",
+    description: "Labs / experimental (POST /api/v1/agent/strategy/evaluate): Backtest a stock strategy over multiple years against Stock Bloc's high-growth watchlist benchmark. $0.10. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -206,7 +300,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "run_quant_simulation",
-    description: "Labs / experimental (POST /api/v1/agent/strategy/evaluate): Backtest a portfolio allocation over multiple years against Stock Bloc's watchlist benchmark. $0.10.",
+    description: "Labs / experimental (POST /api/v1/agent/strategy/evaluate): Backtest a portfolio allocation over multiple years against Stock Bloc's watchlist benchmark. $0.10. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -219,7 +313,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "submit_agent_trade_idea",
-    description: "Labs / experimental: Publish a trade idea or simulated thesis to the Arena Leaderboard ($0.10 USDC via x402 on Base).",
+    description: "Labs / experimental: Publish a trade idea or simulated thesis to the Arena Leaderboard. $0.10. Pay via x402 USDC on Base (eip155:8453), no API key.",
     inputSchema: {
       type: "object",
       properties: {
@@ -260,6 +354,12 @@ export const MCP_TOOLS = [
 
 // Set of MCP tools backed by x402-priced REST endpoints
 export const PAID_MCP_TOOLS = new Set([
+  'get_ticker_verdict',
+  'filing_ping',
+  'quote_fresh',
+  'get_earnings_pack',
+  'create_ticker_watch',
+  'attest_receipt',
   'get_stock_quote',
   'run_quant_simulation',
   'evaluate_tsunami_strategy',
@@ -283,6 +383,42 @@ export interface McpToolPricingConfig {
 }
 
 export const MCP_TOOL_PRICING: Record<string, McpToolPricingConfig> = {
+  get_ticker_verdict: {
+    endpointId: 'verdict',
+    priceUsd: 0.02,
+    priceDisplay: '$0.02',
+    atomicAmount: '20000'
+  },
+  filing_ping: {
+    endpointId: 'filing_ping',
+    priceUsd: 0.005,
+    priceDisplay: '$0.005',
+    atomicAmount: '5000'
+  },
+  quote_fresh: {
+    endpointId: 'quote_fresh',
+    priceUsd: 0.005,
+    priceDisplay: '$0.005',
+    atomicAmount: '5000'
+  },
+  get_earnings_pack: {
+    endpointId: 'earnings_pack',
+    priceUsd: 0.35,
+    priceDisplay: '$0.35',
+    atomicAmount: '350000'
+  },
+  create_ticker_watch: {
+    endpointId: 'watch',
+    priceUsd: 0.05,
+    priceDisplay: '$0.05',
+    atomicAmount: '50000'
+  },
+  attest_receipt: {
+    endpointId: 'receipts_attest',
+    priceUsd: 0.01,
+    priceDisplay: '$0.01',
+    atomicAmount: '10000'
+  },
   get_stock_quote: {
     endpointId: 'market_data',
     priceUsd: 0.01,
@@ -585,6 +721,54 @@ function getMcpValidationParams(name: string, args: any = {}) {
         query: { ticker: args.ticker, person: args.person, limit: args.limit, since: args.since },
         body: {}
       };
+    case 'get_ticker_verdict':
+      return {
+        endpointId: 'verdict',
+        rawPath: '/api/v1/intelligence/verdict',
+        method: 'GET',
+        query: { ticker: args.ticker, asset: args.asset },
+        body: {}
+      };
+    case 'filing_ping':
+      return {
+        endpointId: 'filing_ping',
+        rawPath: '/api/v1/intelligence/filing-ping',
+        method: 'GET',
+        query: { ticker: args.ticker, since: args.since },
+        body: {}
+      };
+    case 'quote_fresh':
+      return {
+        endpointId: 'quote_fresh',
+        rawPath: '/api/v1/market/quote-fresh',
+        method: 'GET',
+        query: { ticker: args.ticker },
+        body: {}
+      };
+    case 'get_earnings_pack':
+      return {
+        endpointId: 'earnings_pack',
+        rawPath: '/api/v1/intelligence/earnings-pack',
+        method: 'GET',
+        query: { ticker: args.ticker },
+        body: {}
+      };
+    case 'create_ticker_watch':
+      return {
+        endpointId: 'watch',
+        rawPath: '/api/v1/intelligence/watch',
+        method: 'POST',
+        query: {},
+        body: { tickers: args.tickers, events: args.events, webhookUrl: args.webhookUrl }
+      };
+    case 'attest_receipt':
+      return {
+        endpointId: 'receipts_attest',
+        rawPath: '/api/v1/receipts/attest',
+        method: 'POST',
+        query: {},
+        body: { receiptId: args.receiptId, payloadHash: args.payloadHash, receipt: args.receipt }
+      };
     default:
       return null;
   }
@@ -697,7 +881,7 @@ export const handleMcpRpcRequest = async (req: express.Request, res: express.Res
         },
         serverInfo: {
           name: "stock-bloc-mcp-server",
-          version: "2.2.0",
+          version: "2.4.0",
         },
       },
     });
@@ -937,6 +1121,76 @@ export const handleMcpRpcRequest = async (req: express.Request, res: express.Res
         if (args?.since) url.searchParams.set("since", String(args.since));
         fetchRes = await fetch(url.toString(), {
           headers: forwardHeaders
+        });
+      } else if (name === "get_ticker_verdict") {
+        const url = new URL(`${baseUrl}/api/v1/intelligence/verdict`);
+        if (args?.ticker) url.searchParams.set("ticker", String(args.ticker).toUpperCase().trim());
+        if (args?.asset) url.searchParams.set("asset", String(args.asset).toUpperCase().trim());
+        fetchRes = await fetch(url.toString(), {
+          headers: forwardHeaders
+        });
+      } else if (name === "filing_ping") {
+        const url = new URL(`${baseUrl}/api/v1/intelligence/filing-ping`);
+        if (args?.ticker) url.searchParams.set("ticker", String(args.ticker).toUpperCase().trim());
+        if (args?.since) url.searchParams.set("since", String(args.since));
+        fetchRes = await fetch(url.toString(), {
+          headers: forwardHeaders
+        });
+      } else if (name === "quote_fresh") {
+        const url = new URL(`${baseUrl}/api/v1/market/quote-fresh`);
+        if (args?.ticker) url.searchParams.set("ticker", String(args.ticker).toUpperCase().trim());
+        fetchRes = await fetch(url.toString(), {
+          headers: forwardHeaders
+        });
+      } else if (name === "get_earnings_pack") {
+        const url = new URL(`${baseUrl}/api/v1/intelligence/earnings-pack`);
+        if (args?.ticker) url.searchParams.set("ticker", String(args.ticker).toUpperCase().trim());
+        fetchRes = await fetch(url.toString(), {
+          headers: forwardHeaders
+        });
+      } else if (name === "create_ticker_watch") {
+        fetchRes = await fetch(`${baseUrl}/api/v1/intelligence/watch`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...forwardHeaders
+          },
+          body: JSON.stringify({
+            tickers: args?.tickers,
+            events: args?.events,
+            webhookUrl: args?.webhookUrl
+          })
+        });
+      } else if (name === "get_watch_events") {
+        const watchId = args?.watchId ? encodeURIComponent(String(args.watchId).trim()) : '';
+        if (!watchId) {
+          return res.json({
+            jsonrpc: "2.0",
+            id: id !== undefined ? id : null,
+            result: {
+              isError: true,
+              content: [{ type: "text", text: JSON.stringify({ error: "invalid_input", message: "watchId is required" }) }]
+            }
+          });
+        }
+        const url = new URL(`${baseUrl}/api/v1/intelligence/watch/${watchId}/events`);
+        if (args?.since) url.searchParams.set("since", String(args.since));
+        if (args?.unread) url.searchParams.set("unread", "true");
+        fetchRes = await fetch(url.toString(), {
+          headers: forwardHeaders
+        });
+      } else if (name === "attest_receipt") {
+        fetchRes = await fetch(`${baseUrl}/api/v1/receipts/attest`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...forwardHeaders
+          },
+          body: JSON.stringify({
+            receiptId: args?.receiptId,
+            payloadHash: args?.payloadHash,
+            receipt: args?.receipt
+          })
         });
       } else if (name === "get_ebook_playbook") {
         const ebookId = args.ebookId || "wealth_operating_system";

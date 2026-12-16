@@ -21,7 +21,7 @@ describe('/.well-known/agent-card.json A2A discovery endpoint', () => {
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/application\/json/);
     expect(res.body).toHaveProperty('name', 'Stock Bloc');
-    expect(res.body).toHaveProperty('version', '1.0.0');
+    expect(res.body).toHaveProperty('version', '1.1.0');
     expect(res.body).toHaveProperty('protocolVersion', '0.3.0');
     expect(res.body.payment).toEqual({
       protocol: 'x402',
@@ -29,8 +29,9 @@ describe('/.well-known/agent-card.json A2A discovery endpoint', () => {
       network: 'eip155:8453',
       asset: 'USDC',
       payTo: '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708',
-      priceRangeUsd: '0.01-0.35',
+      priceRangeUsd: '0.005-0.35',
     });
-    expect(res.body.skills).toHaveLength(8);
+    expect(res.body.skills).toHaveLength(12);
+    expect(res.body.skills[0].id).toBe('ticker-verdict');
   });
 });

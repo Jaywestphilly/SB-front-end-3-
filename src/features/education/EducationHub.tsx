@@ -134,6 +134,37 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
             </span>
           </div>
         </a>
+
+        {/* Free Sample Payload Callout for AI Basics Readers */}
+        <a
+          href="/api/v1/intelligence/verdict/sample"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal group mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 min-w-0"
+        >
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-[#00f5d4]/15 border border-[#00f5d4]/40 text-[#00f5d4] font-bold">
+                Free Live Example
+              </span>
+              <code className="text-[11px] font-mono text-slate-400 break-all">
+                /api/v1/intelligence/verdict/sample
+              </code>
+            </div>
+            <h3 className="text-sm sm:text-base font-semibold text-white group-hover:text-[#00f5d4] transition-colors break-words">
+              See What an AI Agent Receives: Free Ticker Verdict Sample
+            </h3>
+            <p className="text-xs text-slate-300 leading-relaxed max-w-2xl break-words">
+              Reading Lesson 4 in AI Basics? Open a real sample JSON response showing an A-F grade,
+              evidence reasons, source freshness flags, and a signed delivery receipt — free to
+              inspect with no account.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#00f5d4] shrink-0">
+            <span>Inspect Sample JSON</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </a>
       </section>
 
       {/* All Other Education Tracks */}

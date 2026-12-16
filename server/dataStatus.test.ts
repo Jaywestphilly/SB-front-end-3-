@@ -174,11 +174,16 @@ describe('Data freshness thresholds and real per-source telemetry', () => {
     expect(manifest.endpoints.dataStatus.free).toBe(true);
     expect(manifest.endpoints.dataStatus.x402).toBeUndefined();
 
-    // Featured canonical routes order untouched
+    // Featured canonical routes order with Verdict flagship first + Agent Value Layer routes
     const featuredPaths = Object.values(manifest.endpoints)
       .filter((ep: any) => ep.category === 'featured')
       .map((ep: any) => ep.path);
     expect(featuredPaths).toEqual([
+      '/api/v1/intelligence/verdict',
+      '/api/v1/intelligence/filing-ping',
+      '/api/v1/market/quote-fresh',
+      '/api/v1/intelligence/watch',
+      '/api/v1/receipts/attest',
       '/api/v1/market/quote',
       '/api/v1/intelligence/changes',
       '/api/v1/intelligence/sb-score',

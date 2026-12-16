@@ -1,4 +1,17 @@
 import { lookupTickerCik } from './secTickerLookup.js';
+import {
+  resolveVerdictTarget,
+  matchSupportedCrypto,
+  matchSupportedTokenizedStock,
+  listSupportedCryptoSymbols,
+  listSupportedTokenizedSymbols,
+} from './verdictService.js';
+import {
+  WATCH_MAX_TICKERS,
+  WATCH_ALLOWED_EVENTS,
+  normalizeWatchEvents,
+  validateWebhookUrl,
+} from './watchService.js';
 
 export interface ValidationSuccess {
   valid: true;
@@ -1382,6 +1395,455 @@ export async function validatePricedRequestInput(
           charged: false
         };
       }
+    }
+
+    return { valid: true };
+  }
+
+  // 15. verdict (GET /api/v1/intelligence/verdict)
+  if (endpointId === 'verdict') {
+    if (normMethod !== 'GET') {
+      return {
+        valid: false,
+        status: 405,
+        code: 'METHOD_NOT_ALLOWED',
+        error: 'Method Not Allowed. verdict requires GET.',
+        message: 'Method Not Allowed. verdict requires GET.',
+        allowHeader: 'GET',
+        charged: false
+      };
+    }
+
+    const rawTicker = query?.ticker !== undefined ? String(query.ticker).trim() : (query?.symbol !== undefined ? String(query.symbol).trim() : '');
+    const rawAsset = query?.asset !== undefined ? String(query.asset).trim() : '';
+
+    if (!rawTicker && !rawAsset) {
+      if (pre402Probe) {
+        return { valid: true };
+      }
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: 'Provide query parameter "ticker" (e.g. ?ticker=NVDA or ?ticker=NVDAX) or "asset" (e.g. ?asset=BTC).',
+        message: 'Provide query parameter "ticker" (e.g. ?ticker=NVDA or ?ticker=NVDAX) or "asset" (e.g. ?asset=BTC).',
+        field: 'ticker',
+        example: {
+          method: 'GET',
+          url: 'https://stockbloc.ai.studio/api/v1/intelligence/verdict?ticker=NVDA'
+        },
+        charged: false
+      };
+    }
+
+    const candidate = rawTicker || rawAsset;
+    if (!isValidSymbolFormat(candidate)) {
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: `Invalid symbol format: "${candidate}".`,
+        message: `Invalid symbol format: "${candidate}".`,
+        field: rawTicker ? 'ticker' : 'asset',
+        charged: false
+      };
+    }
+
+    const target = await resolveVerdictTarget({
+      ticker: rawTicker || undefined,
+      asset: rawAsset || undefined
+    });
+    if (target.ok === false) {
+      const failed = target as Extract<typeof target, { ok: false }>;
+      return {
+        valid: false,
+        status: failed.status,
+        code: failed.error.toUpperCase(),
+        error: failed.error,
+        message: failed.message,
+        customJson: {
+          error: failed.error,
+          message: failed.message,
+          ...(failed.supportedCryptoAssets ? { supportedCryptoAssets: failed.supportedCryptoAssets } : {}),
+          ...(failed.supportedTokenizedStocks ? { supportedTokenizedStocks: failed.supportedTokenizedStocks } : {}),
+          charged: false
+        },
+        charged: false
+      };
+    }
+
+    return { valid: true };
+  }
+
+  // 16. filing_ping (GET /api/v1/intelligence/filing-ping)
+  if (endpointId === 'filing_ping') {
+    if (normMethod !== 'GET') {
+      return {
+        valid: false,
+        status: 405,
+        code: 'METHOD_NOT_ALLOWED',
+        error: 'Method Not Allowed. filing_ping requires GET.',
+        message: 'Method Not Allowed. filing_ping requires GET.',
+        allowHeader: 'GET',
+        charged: false
+      };
+    }
+
+    if (query?.since !== undefined && String(query.since).trim().length > 0) {
+      const rawSince = String(query.since).trim();
+      const parsed = Date.parse(rawSince);
+      if (!/^\d{4}-\d{2}-\d{2}/.test(rawSince) || Number.isNaN(parsed)) {
+        return {
+          valid: false,
+          status: 400,
+          code: 'INVALID_INPUT',
+          error: 'Invalid "since" timestamp. Provide a valid ISO-8601 timestamp (e.g. 2026-11-17T00:00:00Z).',
+          message: 'Invalid "since" timestamp. Provide a valid ISO-8601 timestamp (e.g. 2026-11-17T00:00:00Z).',
+          field: 'since',
+          charged: false
+        };
+      }
+    }
+
+    const rawTicker = query?.ticker ?? query?.symbol;
+    const tickerStr = rawTicker !== undefined ? String(rawTicker).trim() : '';
+
+    if (!tickerStr) {
+      if (pre402Probe) {
+        return { valid: true };
+      }
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: 'Query parameter "ticker" is required (e.g. ?ticker=NVDA).',
+        message: 'Query parameter "ticker" is required (e.g. ?ticker=NVDA).',
+        field: 'ticker',
+        example: {
+          method: 'GET',
+          url: 'https://stockbloc.ai.studio/api/v1/intelligence/filing-ping?ticker=NVDA'
+        },
+        charged: false
+      };
+    }
+
+    if (!isValidSymbolFormat(tickerStr)) {
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: `Invalid ticker format: "${tickerStr}".`,
+        message: `Invalid ticker format: "${tickerStr}".`,
+        field: 'ticker',
+        charged: false
+      };
+    }
+
+    try {
+      const { cik, secReachable } = await lookupTickerCik(tickerStr);
+      if (!cik && secReachable) {
+        return {
+          valid: false,
+          status: 404,
+          code: 'UNKNOWN_TICKER',
+          error: 'unknown_ticker',
+          message: `Ticker "${tickerStr.toUpperCase()}" was not found in U.S. SEC EDGAR directory.`,
+          customJson: {
+            error: 'unknown_ticker',
+            message: `Ticker "${tickerStr.toUpperCase()}" was not found in U.S. SEC EDGAR directory.`,
+            charged: false
+          },
+          charged: false
+        };
+      }
+    } catch {}
+
+    return { valid: true };
+  }
+
+  // 17. quote_fresh (GET /api/v1/market/quote-fresh)
+  if (endpointId === 'quote_fresh') {
+    if (normMethod !== 'GET') {
+      return {
+        valid: false,
+        status: 405,
+        code: 'METHOD_NOT_ALLOWED',
+        error: 'Method Not Allowed. quote_fresh requires GET.',
+        message: 'Method Not Allowed. quote_fresh requires GET.',
+        allowHeader: 'GET',
+        charged: false
+      };
+    }
+
+    const rawTicker = query?.ticker ?? query?.symbol ?? query?.asset;
+    const tickerStr = rawTicker !== undefined ? String(rawTicker).trim() : '';
+
+    if (!tickerStr) {
+      if (pre402Probe) {
+        return { valid: true };
+      }
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: 'Query parameter "ticker" is required (e.g. ?ticker=NVDA).',
+        message: 'Query parameter "ticker" is required (e.g. ?ticker=NVDA).',
+        field: 'ticker',
+        example: {
+          method: 'GET',
+          url: 'https://stockbloc.ai.studio/api/v1/market/quote-fresh?ticker=NVDA'
+        },
+        charged: false
+      };
+    }
+
+    if (!isValidSymbolFormat(tickerStr)) {
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: `Invalid ticker format: "${tickerStr}".`,
+        message: `Invalid ticker format: "${tickerStr}".`,
+        field: 'ticker',
+        charged: false
+      };
+    }
+
+    // Allow supported crypto assets and tokenized stock wrappers directly; otherwise check SEC directory
+    const isCrypto = Boolean(matchSupportedCrypto(tickerStr));
+    const tokenized = matchSupportedTokenizedStock(tickerStr);
+    if (!isCrypto) {
+      const lookupSym = tokenized ? tokenized.underlyingTicker : tickerStr;
+      try {
+        const { cik, secReachable } = await lookupTickerCik(lookupSym);
+        if (!cik && secReachable) {
+          return {
+            valid: false,
+            status: 404,
+            code: 'UNKNOWN_TICKER',
+            error: 'unknown_ticker',
+            message: `Ticker "${tickerStr.toUpperCase()}" was not found in U.S. SEC EDGAR directory.`,
+            customJson: {
+              error: 'unknown_ticker',
+              message: `Ticker "${tickerStr.toUpperCase()}" was not found in U.S. SEC EDGAR directory.`,
+              supportedCryptoAssets: listSupportedCryptoSymbols(),
+              supportedTokenizedStocks: listSupportedTokenizedSymbols(),
+              charged: false
+            },
+            charged: false
+          };
+        }
+      } catch {}
+    }
+
+    return { valid: true };
+  }
+
+  // 18. watch (POST /api/v1/intelligence/watch)
+  if (endpointId === 'watch') {
+    if (normMethod !== 'POST') {
+      return {
+        valid: false,
+        status: 405,
+        code: 'METHOD_NOT_ALLOWED',
+        error: 'Method Not Allowed. watch requires POST.',
+        message: 'Method Not Allowed. watch requires POST.',
+        allowHeader: 'POST',
+        charged: false
+      };
+    }
+
+    const { tickers, events, webhookUrl } = body || {};
+    const hasTickers = tickers !== undefined;
+    const hasEvents = events !== undefined;
+    const hasWebhook = webhookUrl !== undefined && webhookUrl !== null && String(webhookUrl).trim() !== '';
+
+    if (hasEvents) {
+      const evCheck = normalizeWatchEvents(events);
+      if (!evCheck.valid) {
+        return {
+          valid: false,
+          status: 400,
+          code: 'INVALID_INPUT',
+          error: evCheck.error || 'Invalid watch events.',
+          message: evCheck.error || 'Invalid watch events.',
+          field: 'events',
+          customJson: {
+            error: 'invalid_events',
+            message: evCheck.error,
+            allowedEvents: [...WATCH_ALLOWED_EVENTS],
+            charged: false
+          },
+          charged: false
+        };
+      }
+    }
+
+    if (hasWebhook) {
+      const whCheck = validateWebhookUrl(webhookUrl);
+      if (!whCheck.valid) {
+        return {
+          valid: false,
+          status: 400,
+          code: 'INVALID_INPUT',
+          error: whCheck.error || 'Invalid webhookUrl.',
+          message: whCheck.error || 'Invalid webhookUrl.',
+          field: 'webhookUrl',
+          customJson: {
+            error: 'invalid_webhook_url',
+            message: whCheck.error,
+            charged: false
+          },
+          charged: false
+        };
+      }
+    }
+
+    if (!hasTickers) {
+      if (pre402Probe) {
+        return { valid: true };
+      }
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: `Field "tickers" is required (array of 1 to ${WATCH_MAX_TICKERS} US tickers).`,
+        message: `Field "tickers" is required (array of 1 to ${WATCH_MAX_TICKERS} US tickers).`,
+        field: 'tickers',
+        example: {
+          method: 'POST',
+          url: 'https://stockbloc.ai.studio/api/v1/intelligence/watch',
+          body: { tickers: ['NVDA', 'AAPL'], events: ['8k', 'form4', '13f', 'congress'] }
+        },
+        charged: false
+      };
+    }
+
+    if (!Array.isArray(tickers) || tickers.length === 0 || tickers.length > WATCH_MAX_TICKERS) {
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: `Field "tickers" must be an array containing 1 to ${WATCH_MAX_TICKERS} US tickers.`,
+        message: `Field "tickers" must be an array containing 1 to ${WATCH_MAX_TICKERS} US tickers.`,
+        field: 'tickers',
+        charged: false
+      };
+    }
+
+    const cleaned = Array.from(new Set(tickers.map((t: any) => String(t || '').trim().toUpperCase()).filter(Boolean)));
+    if (cleaned.length === 0 || cleaned.length > WATCH_MAX_TICKERS) {
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: `Field "tickers" must contain 1 to ${WATCH_MAX_TICKERS} non-empty US tickers.`,
+        message: `Field "tickers" must contain 1 to ${WATCH_MAX_TICKERS} non-empty US tickers.`,
+        field: 'tickers',
+        charged: false
+      };
+    }
+
+    for (const sym of cleaned) {
+      if (!isValidSymbolFormat(sym)) {
+        return {
+          valid: false,
+          status: 400,
+          code: 'INVALID_INPUT',
+          error: `Invalid ticker format in "tickers": "${sym}".`,
+          message: `Invalid ticker format in "tickers": "${sym}".`,
+          field: 'tickers',
+          charged: false
+        };
+      }
+    }
+
+    try {
+      const checks = await Promise.all(cleaned.map((sym) => lookupTickerCik(sym)));
+      const secReachable = checks.some((c) => c.secReachable);
+      const unknown = cleaned.filter((_, idx) => !checks[idx].cik);
+      if (secReachable && unknown.length > 0) {
+        return {
+          valid: false,
+          status: 404,
+          code: 'UNKNOWN_TICKER',
+          error: 'unknown_ticker',
+          message: `Ticker(s) not found in U.S. SEC EDGAR directory: ${unknown.join(', ')}.`,
+          customJson: {
+            error: 'unknown_ticker',
+            unknownTickers: unknown,
+            message: `Ticker(s) not found in U.S. SEC EDGAR directory: ${unknown.join(', ')}.`,
+            charged: false
+          },
+          charged: false
+        };
+      }
+    } catch {}
+
+    return { valid: true };
+  }
+
+  // 19. receipts_attest (POST /api/v1/receipts/attest)
+  if (endpointId === 'receipts_attest') {
+    if (normMethod !== 'POST') {
+      return {
+        valid: false,
+        status: 405,
+        code: 'METHOD_NOT_ALLOWED',
+        error: 'Method Not Allowed. receipts_attest requires POST.',
+        message: 'Method Not Allowed. receipts_attest requires POST.',
+        allowHeader: 'POST',
+        charged: false
+      };
+    }
+
+    const { receipt, receiptId, payloadHash } = body || {};
+    const hasReceipt = receipt !== undefined && receipt !== null;
+    const hasReceiptId = receiptId !== undefined && receiptId !== null && String(receiptId).trim() !== '';
+    const hasPayloadHash = payloadHash !== undefined && payloadHash !== null && String(payloadHash).trim() !== '';
+
+    if (hasReceipt && (typeof receipt !== 'object' || Array.isArray(receipt))) {
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: 'Field "receipt" must be a JSON object.',
+        message: 'Field "receipt" must be a JSON object.',
+        field: 'receipt',
+        charged: false
+      };
+    }
+
+    if (hasPayloadHash && !/^[a-fA-F0-9]{64}$/.test(String(payloadHash).trim())) {
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: 'Field "payloadHash" must be a valid 64-character SHA-256 hex digest.',
+        message: 'Field "payloadHash" must be a valid 64-character SHA-256 hex digest.',
+        field: 'payloadHash',
+        charged: false
+      };
+    }
+
+    if (!hasReceipt && !hasReceiptId && !hasPayloadHash) {
+      if (pre402Probe) {
+        return { valid: true };
+      }
+      return {
+        valid: false,
+        status: 400,
+        code: 'INVALID_INPUT',
+        error: 'Provide at least one of: "receipt", "receiptId", or "payloadHash".',
+        message: 'Provide at least one of: "receipt", "receiptId", or "payloadHash".',
+        field: 'receiptId',
+        example: {
+          method: 'POST',
+          url: 'https://stockbloc.ai.studio/api/v1/receipts/attest',
+          body: { receiptId: 'rcpt_sample' }
+        },
+        charged: false
+      };
     }
 
     return { valid: true };

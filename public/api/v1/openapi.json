@@ -3,13 +3,13 @@
   "info": {
     "title": "Stock Bloc Agentic Financial API & SEC Analyst",
     "description": "Pure x402 pay-per-call financial intelligence and SEC EDGAR API (no registration, no API keys, no subscriptions). Pay per call in USDC on Base (eip155:8453) via Coinbase CDP Facilitator. Every paid response includes a signed Ed25519 Verified Delivery Receipt. Registration is retired (410 Gone).",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "contact": {
       "name": "Stock Bloc",
       "email": "thestockbloc@gmail.com",
       "url": "https://stockbloc.ai.studio"
     },
-    "x-guidance": "No registration or API keys needed. Call any priced endpoint to receive HTTP 402 with PAYMENT-REQUIRED header (USDC on Base, eip155:8453), then retry with PAYMENT-SIGNATURE. Unknown tickers return a free 404. Invalid filingType on POST /api/v1/sec/analyst returns a free 400 with charged: false. Machine payment catalog: GET /.well-known/x402."
+    "x-guidance": "No registration or API keys needed. Flagship endpoint: GET /api/v1/intelligence/verdict?ticker=NVDA ($0.02 USDC). Call any priced endpoint to receive HTTP 402 with PAYMENT-REQUIRED header (USDC on Base, eip155:8453), then retry with PAYMENT-SIGNATURE. Unknown tickers/assets return a free 404; invalid parameters return a free 400 with charged: false. Machine payment catalog: GET /.well-known/x402. MCP server manifest: GET /.well-known/mcp.json."
   },
   "servers": [
     {
@@ -31,7 +31,7 @@
     },
     {
       "name": "Free",
-      "description": "Always-free discovery, daily triggers, receipt verification, marketplace listings, and static inspection samples."
+      "description": "Always-free discovery, daily triggers, receipt verification, watch event polling, marketplace listings, and static inspection samples."
     },
     {
       "name": "Labs / experimental",
@@ -39,6 +39,407 @@
     }
   ],
   "paths": {
+    "/api/v1/intelligence/verdict": {
+      "get": {
+        "summary": "Flagship Ticker & Crypto Verdict: Deterministic A-F Grade and Evidence ($0.02)",
+        "description": "Deterministic A-F grade (0-100), one-sentence verdict, 3-5 evidence reasons tied to real inputs (SB Score factors, 13F/Form 4/congress flows, latest filing risk change, live price), per-input freshness with stale flags, and signed Ed25519 delivery receipt. Supports US equities (?ticker=NVDA), tokenized equity wrappers (?asset=NVDAX), and 12 major crypto assets (?asset=BTC). Unsupported tickers/assets return a free 404 (charged: false). $0.02 USDC via x402 on Base. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/verdict/sample",
+        "operationId": "getTickerVerdict",
+        "tags": [
+          "Featured Canonical API"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "description": "US stock ticker symbol (e.g. NVDA, AAPL). Supply ticker or asset.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "NVDA"
+          },
+          {
+            "name": "asset",
+            "in": "query",
+            "required": false,
+            "description": "Crypto symbol (BTC, ETH, SOL, DOGE, DOT, AVAX, LINK, ADA, XRP, BNB, LTC, SUI) or tokenized stock wrapper (e.g. NVDAX, bNVDA, AAPLX, TSLAX).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "BTC"
+          }
+        ],
+        "x-example-request": "https://stockbloc.ai.studio/api/v1/intelligence/verdict?ticker=NVDA",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.020000"
+          },
+          "protocols": [
+            {
+              "x402": {
+                "version": 2,
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708",
+                "amountAtomic": "20000",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Deterministic Ticker or Crypto Verdict with grade, score, reasons, underlying signals, inputFreshness, signed receipt, and disclaimer."
+          },
+          "400": {
+            "description": "Missing or invalid ticker/asset parameter (free, charged: false)."
+          },
+          "402": {
+            "description": "Payment Required. Returns x402 v2 payment terms (20000 atomic USDC) in PAYMENT-REQUIRED header."
+          },
+          "404": {
+            "description": "Unknown ticker or unsupported crypto asset (free, charged: false)."
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/filing-ping": {
+      "get": {
+        "summary": "SEC Filing Ping: Lightweight New Filing Check ($0.005)",
+        "description": "Half-cent repeat utility for polling agents: checks whether a ticker has filed a new SEC Form 8-K, 10-K, or 10-Q since an optional ISO timestamp, returning latest form type, accession number, filing date, primary SEC EDGAR link, and signed receipt. Unknown tickers return a free 404 (charged: false). $0.005 USDC via x402 on Base. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/filing-ping/sample",
+        "operationId": "getFilingPing",
+        "tags": [
+          "Featured Canonical API"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": true,
+            "description": "US stock ticker symbol (e.g. NVDA).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "NVDA"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Optional ISO-8601 timestamp to check whether a newer filing arrived after this cutoff.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-11-01T00:00:00Z"
+          }
+        ],
+        "x-example-request": "https://stockbloc.ai.studio/api/v1/intelligence/filing-ping?ticker=NVDA",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.005000"
+          },
+          "protocols": [
+            {
+              "x402": {
+                "version": 2,
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708",
+                "amountAtomic": "5000",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Lightweight SEC filing status with hasNewFiling, latestFiling metadata, source freshness, and signed receipt."
+          },
+          "400": {
+            "description": "Missing ticker or invalid since ISO timestamp (free, charged: false)."
+          },
+          "402": {
+            "description": "Payment Required. Returns x402 v2 payment terms (5000 atomic USDC) in PAYMENT-REQUIRED header."
+          },
+          "404": {
+            "description": "Unknown ticker symbol (free, charged: false)."
+          }
+        }
+      }
+    },
+    "/api/v1/market/quote-fresh": {
+      "get": {
+        "summary": "Minimal Fresh Quote Utility ($0.005)",
+        "description": "Half-cent repeat utility for high-frequency agent loops: minimal price, changePercent, timestamp, staleness flag, and signed Ed25519 receipt without full dossier overhead. Unknown tickers return a free 404 (charged: false). $0.005 USDC via x402 on Base. Free sample: https://stockbloc.ai.studio/api/v1/market/quote-fresh/sample",
+        "operationId": "getMarketQuoteFresh",
+        "tags": [
+          "Featured Canonical API"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": true,
+            "description": "Stock ticker symbol (e.g. NVDA). 'symbol' is also accepted as an alias.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "NVDA"
+          },
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": false,
+            "description": "Alias for ticker.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "NVDA"
+          }
+        ],
+        "x-example-request": "https://stockbloc.ai.studio/api/v1/market/quote-fresh?ticker=NVDA",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.005000"
+          },
+          "protocols": [
+            {
+              "x402": {
+                "version": 2,
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708",
+                "amountAtomic": "5000",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Minimal quote payload with price, changePercent, timestamp, stale flag, and signed receipt."
+          },
+          "400": {
+            "description": "Missing or invalid ticker symbol (free, charged: false)."
+          },
+          "402": {
+            "description": "Payment Required. Returns x402 v2 payment terms (5000 atomic USDC) in PAYMENT-REQUIRED header."
+          },
+          "404": {
+            "description": "Unknown ticker symbol (free, charged: false)."
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/watch": {
+      "post": {
+        "summary": "Create 30-Day Agent Event Watch ($0.05)",
+        "description": "Create a 30-day watch for 1 to 5 tickers covering SEC 8-K, Form 4 insider, 13F institutional, and congressional PTR disclosures. Returns watchId, expiry, and a free polling URL (GET /api/v1/intelligence/watch/:id/events). Optional HTTPS webhookUrl is strictly SSRF-validated before payment. Invalid requests return a free 400/404 (charged: false). $0.05 USDC via x402 on Base. Free sample: https://stockbloc.ai.studio/api/v1/intelligence/watch/sample",
+        "operationId": "createAgentWatch",
+        "tags": [
+          "Featured Canonical API"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "tickers"
+                ],
+                "properties": {
+                  "tickers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "NVDA",
+                      "AAPL"
+                    ]
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "8k",
+                        "form4",
+                        "13f",
+                        "congress"
+                      ]
+                    },
+                    "example": [
+                      "8k",
+                      "form4"
+                    ]
+                  },
+                  "webhookUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Optional public HTTPS webhook endpoint (private/loopback/link-local/metadata addresses are rejected)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.050000"
+          },
+          "protocols": [
+            {
+              "x402": {
+                "version": 2,
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708",
+                "amountAtomic": "50000",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "201": {
+            "description": "30-day watch created with watchId, pollUrl, active tickers/events, and signed receipt."
+          },
+          "400": {
+            "description": "Invalid tickers, events, or unsafe webhookUrl (free, charged: false)."
+          },
+          "402": {
+            "description": "Payment Required. Returns x402 v2 payment terms (50000 atomic USDC) in PAYMENT-REQUIRED header."
+          },
+          "404": {
+            "description": "One or more tickers not found (free, charged: false)."
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/watch/{id}/events": {
+      "get": {
+        "summary": "Poll Agent Watch Events (Free)",
+        "description": "Free polling endpoint for an active 30-day agent watch created via POST /api/v1/intelligence/watch. Returns matched real SEC 8-K, Form 4, 13F, and congressional PTR events for the watched tickers.",
+        "operationId": "getAgentWatchEvents",
+        "tags": [
+          "Free"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Watch ID returned by POST /api/v1/intelligence/watch.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Optional ISO-8601 timestamp to filter events.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Watch metadata and matched real events."
+          },
+          "404": {
+            "description": "Watch ID not found."
+          },
+          "410": {
+            "description": "Watch expired after its 30-day window."
+          }
+        }
+      }
+    },
+    "/api/v1/receipts/attest": {
+      "post": {
+        "summary": "Signed Delivery Receipt Attestation ($0.01)",
+        "description": "Submit a prior delivery receipt object, receiptId, or SHA-256 payloadHash to receive a fresh Ed25519-signed attestation confirming what Stock Bloc delivered and when, or an honest signed not_found attestation if no matching record exists. Invalid input returns a free 400 (charged: false). $0.01 USDC via x402 on Base. Free sample: https://stockbloc.ai.studio/api/v1/receipts/attest/sample",
+        "operationId": "attestDeliveryReceipt",
+        "tags": [
+          "Featured Canonical API"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "receipt": {
+                    "type": "object",
+                    "description": "Full delivery receipt object returned by a prior paid Stock Bloc API call."
+                  },
+                  "receiptId": {
+                    "type": "string",
+                    "description": "Receipt identifier (e.g. rcpt_...)."
+                  },
+                  "payloadHash": {
+                    "type": "string",
+                    "description": "64-character lowercase hex SHA-256 hash of a delivered payload."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.010000"
+          },
+          "protocols": [
+            {
+              "x402": {
+                "version": 2,
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "payTo": "0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708",
+                "amountAtomic": "10000",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Fresh Ed25519-signed attestation (found: true with delivery record, or honest found: false with status: not_found)."
+          },
+          "400": {
+            "description": "Missing or invalid receipt, receiptId, or payloadHash (free, charged: false)."
+          },
+          "402": {
+            "description": "Payment Required. Returns x402 v2 payment terms (10000 atomic USDC) in PAYMENT-REQUIRED header."
+          }
+        }
+      }
+    },
     "/api/v1/market/quote": {
       "get": {
         "summary": "Market Quote: Current Stock Price, 24h Change and Volume ($0.01)",
