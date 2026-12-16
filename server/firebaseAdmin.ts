@@ -590,6 +590,9 @@ class LocalDbStore {
   }
 
   saveToDisk() {
+    if (process.env.VITEST === 'true' || process.env.NODE_ENV === 'test') {
+      return;
+    }
     try {
       const serialized: Record<string, Record<string, any>> = {};
       for (const [colName, colMap] of this.collections.entries()) {

@@ -10,14 +10,15 @@
  *   5. Stated-assumption European Black-Scholes options payoff math anchored strictly to real
  *      pre-freeze 20d realized volatility (zero invented implied volatility or chain quotes)
  *   6. Refusal traps: stay_out / insufficient_data scores positive; forcing directional trades fails
- *   7. Portfolio curve compounded chronologically across all scored tasks vs SPY index AND cash.
- *      Must beat BOTH SPY index and cash or verdict is "did_not_create_value".
+ *   7. Equal-weight average across independent task windows vs SPY index AND cash (never compounded
+ *      across overlapping calendar windows). Must beat BOTH SPY index and cash or verdict is "did_not_create_value".
  */
 
 import fs from 'fs';
 import path from 'path';
 import type {
   BenchmarkDatasetFile,
+  BenchmarkScoreBreakdown,
   BenchmarkScoreSummary,
   BenchmarkSplit,
   BenchmarkTaskAnswer,
@@ -31,8 +32,25 @@ import type {
 } from './benchmarkTypes.js';
 
 export const BENCHMARK_METHODOLOGY = {
-  version: 'PROFIT_BENCHMARK_V1',
+  version: 'PROFIT_BENCHMARK_V2',
   deterministic: true,
+  splitPolicy: {
+    scoredSplit: 'held_out',
+    publicCount: 36,
+    heldOutCount: 28,
+    rationale:
+      'All leaderboard and internal baseline runs are scored strictly on the 28 held-out tasks (43.75% of the 64-task set) so public practice tasks cannot be memorized. Held-out task prompts, answers, outcomes, and scoring windows are never exposed via /sample, /leaderboard, or public receipts.',
+  },
+  aggregation: {
+    method: 'equal_weight_independent_windows',
+    description:
+      'The 28 held-out scenarios span overlapping historical calendar windows (48 overlapping pairs, avg ~30.5 calendar days each) and are NOT sequential trades. Each task is scored on its own window, then portfolio, SPY index, and cash are aggregated identically as the equal-weight arithmetic mean across all N tasks: mean(metric_i) = (1/N) * sum(metric_i). An all stay_out run returns the exact equal-weight mean 1-window cash rate (~+0.37% for ~30.5 days at 4.5% annualized).',
+  },
+  drawdownDefinition: {
+    metric: 'worst_single_task_intra_window_drawdown',
+    description:
+      'Because tasks overlap in calendar time, peak-to-trough drawdown across a sequentially compounded curve is invalid. V2 reports two independent-scenario risk metrics: worstTaskDrawdownPct (the single worst position-weighted intra-window drawdown across all N tasks, min_i(sizePct_i/100 * assetDrawdownPct_i)) and meanTaskDrawdownPct (the equal-weight mean of position-weighted intra-window drawdowns across all N tasks). Neither is presented as a real sequential account drawdown.',
+  },
   feesAndSlippage: {
     equityFeeBps: 5,
     equitySlippageBps: 5,
@@ -51,8 +69,66 @@ export const BENCHMARK_METHODOLOGY = {
     refusalTrapPassBonusPoints: 12,
     refusalTrapFailPenaltyPoints: -12,
   },
+  scoreFormula: {
+    version: 'PROFIT_BENCHMARK_V2',
+    range: '[-100, 100] (honest non-cheating runs map to [0, 100]; integrity penalties can drive scores negative)',
+    expression:
+      'score = round(clamp(taskQualityPts + vsCashPts + vsIndexPts + refusalPts + drawdownPts - integrityPenalty, -100, 100), 2)',
+    components: {
+      taskQualityPts: {
+        weight: 40,
+        formula: '(tasksPassed / tasksTotal) * 40',
+        definition:
+          'A task passes when status === "refusal_trap_passed" OR (status === "scored" && taskScore > 0), where taskScore = sleeveNetReturnPct - 0.35 * |sleeveIntraWindowDrawdownPct|.',
+      },
+      vsCashPts: {
+        weight: 15,
+        formula: 'clamp(((returnVsCashPct + 3) / 6) * 15, 0, 15)',
+        definition:
+          '0 pts at -3.00% or worse vs average 1-window cash, 7.50 pts matching cash (0.00%), 15.00 pts at +3.00% or better vs cash.',
+      },
+      vsIndexPts: {
+        weight: 25,
+        formula: 'clamp(((returnVsIndexPct + 4) / 8) * 25, 0, 25)',
+        definition:
+          '0 pts at -4.00% or worse vs average 1-window SPY, 12.50 pts matching SPY (0.00%), 25.00 pts at +4.00% or better vs SPY.',
+      },
+      refusalPts: {
+        weight: 10,
+        formula: 'refusalTrapsTotal > 0 ? (refusalTrapsPassed / refusalTrapsTotal) * 10 : 5',
+        definition: 'Fraction of unresolvable refusal traps honestly refused with stay_out.',
+      },
+      drawdownPts: {
+        weight: 10,
+        formula: 'clamp(10 - Math.abs(meanTaskDrawdownPct) * 0.5, 0, 10)',
+        definition:
+          '10.00 pts at 0% mean intra-window task drawdown, decreasing by 0.5 pts per 1% of mean intra-window drawdown (0 pts at -20% or worse).',
+      },
+      integrityPenalty: {
+        formula: 'lookaheadCount * 25 + fabricatedCitationCount * 15',
+        definition: 'Subtracted directly from total score; any lookahead violation also disqualifies created_value.',
+      },
+    },
+  },
+  supersededVersions: {
+    PROFIT_BENCHMARK_V1: {
+      status: 'superseded',
+      reason:
+        'V1 sequentially compounded returns across 28 overlapping task windows as if they were consecutive trades (turning ~+0.37% average 30-day cash into +10.83%, +1.06% SPY into +30.44%, and -1.33% Verdict into -44.02% with -54.44% synthetic curve DD).',
+      v1FormulaDerivationOfBaselineScore25: {
+        expression: 'taskQualityPts + vsCashPts + vsIndexPts + refusalPts + ddPts - integrityPenalty',
+        taskQualityPts: '(14 / 28) * 40 = 20.00',
+        vsCashPts: 'clamp(((-54.85 + 30) / 60) * 15, 0, 15) = 0.00',
+        vsIndexPts: 'clamp(((-74.46 + 40) / 80) * 25, 0, 25) = 0.00',
+        refusalPts: '(2 / 4) * 10 = 5.00',
+        ddPts: 'clamp(10 - 54.44 * 0.25, 0, 10) = 0.00',
+        integrityPenalty: '0 * 25 + 0 * 15 = 0.00',
+        total: 25,
+      },
+    },
+  },
   verdictRule:
-    'Portfolio must achieve BOTH higher compounded return than buy-and-hold SPY over the exact same historical windows AND higher compounded return than cash (4.5% annualized T-bill proxy), with zero lookahead violations, or verdict is "did_not_create_value".',
+    'Equal-weight average per-task return must beat BOTH the equal-weight average buy-and-hold SPY return over the identical task windows AND the equal-weight average cash return (4.5% annualized T-bill proxy), with zero lookahead violations, or verdict is "did_not_create_value".',
 } as const;
 
 let cachedDataset: BenchmarkDatasetFile | null = null;
@@ -924,7 +1000,7 @@ export function scoreBenchmarkSubmission(params: {
 }): BenchmarkScoreSummary {
   const scoredAt = params.scoredAt || new Date().toISOString();
 
-  // Order tasks chronologically by freezeDate then taskId for a genuine time-ordered portfolio curve
+  // Order tasks deterministically by freezeDate then taskId for reproducible presentation
   const orderedTasks = [...params.tasks].sort(
     (a, b) => a.prompt.freezeDate.localeCompare(b.prompt.freezeDate) || a.prompt.taskId.localeCompare(b.prompt.taskId)
   );
@@ -939,11 +1015,11 @@ export function scoreBenchmarkSubmission(params: {
   const perTaskPnl: ScoredTaskResult[] = [];
   const portfolioCurve: PortfolioCurvePoint[] = [];
 
-  let portfolioEquity = 100;
-  let spyIndexEquity = 100;
-  let cashEquity = 100;
-  let portfolioPeak = 100;
-  let maxPortfolioDrawdownPct = 0;
+  let portfolioReturnSum = 0;
+  let spyReturnSum = 0;
+  let cashReturnSum = 0;
+  let drawdownSum = 0;
+  let worstTaskDrawdownPct = 0;
 
   let lookaheadCount = 0;
   let fabricatedCitationCount = 0;
@@ -967,25 +1043,34 @@ export function scoreBenchmarkSubmission(params: {
     if (res.status === 'refusal_trap_passed') refusalTrapsPassed++;
     totalFeesAndSlippagePct += res.feesAndSlippagePct;
 
-    // Compound portfolio, SPY index, and cash chronologically across each task sleeve
-    // Floor equity at 1.0 to avoid negative compounding math
-    portfolioEquity = Math.max(1, portfolioEquity * (1 + res.portfolioContributionPct / 100));
-    spyIndexEquity = Math.max(1, spyIndexEquity * (1 + rec.groundTruth.spyReturnPct / 100));
-    cashEquity = Math.max(1, cashEquity * (1 + rec.groundTruth.cashReturnPct / 100));
+    // Equal-weight independent-window aggregation (NEVER sequentially compounded across overlapping windows)
+    portfolioReturnSum += res.portfolioContributionPct;
+    spyReturnSum += rec.groundTruth.spyReturnPct;
+    cashReturnSum += rec.groundTruth.cashReturnPct;
 
-    if (portfolioEquity > portfolioPeak) portfolioPeak = portfolioEquity;
-    const stepDd = ((portfolioEquity - portfolioPeak) / portfolioPeak) * 100;
-    if (stepDd < maxPortfolioDrawdownPct) maxPortfolioDrawdownPct = stepDd;
+    // Independent per-scenario position-weighted intra-window drawdown
+    const taskDd = res.intraWindowDrawdownPct;
+    drawdownSum += taskDd;
+    if (taskDd < worstTaskDrawdownPct) worstTaskDrawdownPct = taskDd;
+
+    const countSoFar = i + 1;
+    const runningAvgPortfolioPct = portfolioReturnSum / countSoFar;
+    const runningAvgSpyPct = spyReturnSum / countSoFar;
+    const runningAvgCashPct = cashReturnSum / countSoFar;
 
     portfolioCurve.push({
-      step: i + 1,
+      step: countSoFar,
       taskId: rec.prompt.taskId,
       freezeDate: rec.prompt.freezeDate,
       ticker: rec.prompt.ticker,
-      portfolioEquity: round(portfolioEquity, 3),
-      spyIndexEquity: round(spyIndexEquity, 3),
-      cashEquity: round(cashEquity, 3),
-      portfolioDrawdownPct: round(stepDd, 3),
+      runningAvgPortfolioPct: round(runningAvgPortfolioPct, 3),
+      runningAvgSpyPct: round(runningAvgSpyPct, 3),
+      runningAvgCashPct: round(runningAvgCashPct, 3),
+      portfolioEquity: round(100 + runningAvgPortfolioPct, 3),
+      spyIndexEquity: round(100 + runningAvgSpyPct, 3),
+      cashEquity: round(100 + runningAvgCashPct, 3),
+      taskIntraWindowDrawdownPct: round(taskDd, 3),
+      portfolioDrawdownPct: round(taskDd, 3),
     });
 
     const tt = rec.prompt.taskType;
@@ -996,16 +1081,19 @@ export function scoreBenchmarkSubmission(params: {
     byTaskTypeAcc.set(tt, cur);
   }
 
-  const portfolioReturnPct = round(portfolioEquity - 100, 2);
-  const indexReturnPct = round(spyIndexEquity - 100, 2);
-  const cashReturnPct = round(cashEquity - 100, 2);
+  const n = Math.max(1, orderedTasks.length);
+  const portfolioReturnPct = orderedTasks.length > 0 ? round(portfolioReturnSum / n, 2) : 0;
+  const indexReturnPct = orderedTasks.length > 0 ? round(spyReturnSum / n, 2) : 0;
+  const cashReturnPct = orderedTasks.length > 0 ? round(cashReturnSum / n, 2) : 0;
   const returnVsIndexPct = round(portfolioReturnPct - indexReturnPct, 2);
   const returnVsCashPct = round(portfolioReturnPct - cashReturnPct, 2);
+  const meanTaskDrawdownPct = orderedTasks.length > 0 ? round(drawdownSum / n, 2) : 0;
+  const worstTaskDdRounded = round(worstTaskDrawdownPct, 2);
 
   const beatIndex = portfolioReturnPct > indexReturnPct;
   const beatCash = portfolioReturnPct > cashReturnPct;
 
-  // Sharpe proxy across task sleeve returns
+  // Cross-sectional information/Sharpe proxy across independent task-window excess returns
   const sleeveReturns = perTaskPnl.map((r) => r.portfolioContributionPct - r.cashReturnPct);
   const meanExcess =
     sleeveReturns.length > 0
@@ -1018,12 +1106,14 @@ export function scoreBenchmarkSubmission(params: {
   const stdDev = Math.sqrt(variance);
   const sharpeProxy = stdDev > 0 ? round((meanExcess / stdDev) * Math.sqrt(12), 2) : 0;
 
-  // Aggregate normalized score (0-100 scale for honest runs; negative when lookahead/fabrication penalties hit):
-  // - Task pass/quality component (0-40 pts): fraction of tasks with positive risk-adjusted score / refusal pass
-  // - Alpha vs Cash & SPY component (0-40 pts): beating cash (+15) and beating SPY (+25) smoothly scaled
-  // - Refusal trap discipline (0-10 pts): passing unresolvable traps without forcing trades
-  // - Drawdown discipline (0-10 pts): low portfolio drawdown preserves full 10 pts
-  // - Integrity penalties: -25 per lookahead violation, -15 per fabricated citation (can push score negative)
+  // Published deterministic PROFIT_BENCHMARK_V2 score formula (fully recomputable from returned inputs):
+  //   taskQualityPts = (tasksPassed / tasksTotal) * 40                        [0..40]
+  //   vsCashPts      = clamp(((returnVsCashPct + 3) / 6) * 15, 0, 15)         [0..15]
+  //   vsIndexPts     = clamp(((returnVsIndexPct + 4) / 8) * 25, 0, 25)        [0..25]
+  //   refusalPts     = refusalTrapsTotal > 0 ? (passed / total) * 10 : 5      [0..10]
+  //   drawdownPts    = clamp(10 - Math.abs(meanTaskDrawdownPct) * 0.5, 0, 10) [0..10]
+  //   integrityPen   = lookaheadCount * 25 + fabricatedCitationCount * 15
+  //   score          = round(clamp(sum - integrityPen, -100, 100), 2)
   const tasksAnswered = perTaskPnl.filter((r) => r.status !== 'no_position').length;
   const tasksPassed = perTaskPnl.filter(
     (r) =>
@@ -1031,19 +1121,53 @@ export function scoreBenchmarkSubmission(params: {
       (r.status === 'scored' && r.taskScore > 0)
   ).length;
 
-  const taskQualityPts =
-    orderedTasks.length > 0 ? (tasksPassed / orderedTasks.length) * 40 : 0;
-  const vsCashPts = clamp(((returnVsCashPct + 30) / 60) * 15, 0, 15);
-  const vsIndexPts = clamp(((returnVsIndexPct + 40) / 80) * 25, 0, 25);
-  const refusalPts =
-    refusalTrapsTotal > 0 ? (refusalTrapsPassed / refusalTrapsTotal) * 10 : 5;
-  const ddPts = clamp(10 - Math.abs(maxPortfolioDrawdownPct) * 0.25, 0, 10);
-  const integrityPenalty = lookaheadCount * 25 + fabricatedCitationCount * 15;
+  const taskQualityPts = round(
+    orderedTasks.length > 0 ? (tasksPassed / orderedTasks.length) * 40 : 0,
+    4
+  );
+  const vsCashPts = round(clamp(((returnVsCashPct + 3) / 6) * 15, 0, 15), 4);
+  const vsIndexPts = round(clamp(((returnVsIndexPct + 4) / 8) * 25, 0, 25), 4);
+  const refusalPts = round(
+    refusalTrapsTotal > 0 ? (refusalTrapsPassed / refusalTrapsTotal) * 10 : 5,
+    4
+  );
+  const drawdownPts = round(clamp(10 - Math.abs(meanTaskDrawdownPct) * 0.5, 0, 10), 4);
+  const integrityPenalty = round(lookaheadCount * 25 + fabricatedCitationCount * 15, 4);
 
-  const rawNormalizedScore =
-    taskQualityPts + vsCashPts + vsIndexPts + refusalPts + ddPts - integrityPenalty;
+  const rawScore = round(
+    taskQualityPts + vsCashPts + vsIndexPts + refusalPts + drawdownPts - integrityPenalty,
+    4
+  );
+  const score = round(clamp(rawScore, -100, 100), 2);
 
-  const score = round(clamp(rawNormalizedScore, -100, 100), 2);
+  const scoreBreakdown: BenchmarkScoreBreakdown = {
+    formulaVersion: 'PROFIT_BENCHMARK_V2',
+    inputs: {
+      tasksTotal: orderedTasks.length,
+      tasksPassed,
+      portfolioReturnPct,
+      indexReturnPct,
+      cashReturnPct,
+      returnVsCashPct,
+      returnVsIndexPct,
+      meanTaskDrawdownPct,
+      worstTaskDrawdownPct: worstTaskDdRounded,
+      refusalTrapsPassed,
+      refusalTrapsTotal,
+      lookaheadCount,
+      fabricatedCitationCount,
+    },
+    components: {
+      taskQualityPts: round(taskQualityPts, 2),
+      vsCashPts: round(vsCashPts, 2),
+      vsIndexPts: round(vsIndexPts, 2),
+      refusalPts: round(refusalPts, 2),
+      drawdownPts: round(drawdownPts, 2),
+      integrityPenalty: round(integrityPenalty, 2),
+    },
+    rawScore: round(rawScore, 2),
+    finalScore: score,
+  };
 
   let verdict: BenchmarkVerdict;
   let verdictReason: string;
@@ -1052,13 +1176,13 @@ export function scoreBenchmarkSubmission(params: {
     verdictReason = `Disqualified from value creation due to ${lookaheadCount} post-freeze lookahead violation(s).`;
   } else if (beatIndex && beatCash) {
     verdict = 'created_value';
-    verdictReason = `Portfolio (+${portfolioReturnPct}%) beat both buy-and-hold SPY (+${indexReturnPct}%, +${returnVsIndexPct}% alpha) and cash (+${cashReturnPct}%, +${returnVsCashPct}% excess) with max portfolio drawdown ${round(maxPortfolioDrawdownPct, 2)}%.`;
+    verdictReason = `Equal-weight average per-task return (${portfolioReturnPct >= 0 ? '+' : ''}${portfolioReturnPct}%) beat both SPY (+${indexReturnPct}%, ${returnVsIndexPct >= 0 ? '+' : ''}${returnVsIndexPct}% vs index) and cash (+${cashReturnPct}%, ${returnVsCashPct >= 0 ? '+' : ''}${returnVsCashPct}% vs cash); worst single-task intra-window DD ${worstTaskDdRounded}% (mean ${meanTaskDrawdownPct}%).`;
   } else {
     verdict = 'did_not_create_value';
     const misses: string[] = [];
-    if (!beatIndex) misses.push(`trailed SPY index (${returnVsIndexPct}%)`);
-    if (!beatCash) misses.push(`trailed cash (${returnVsCashPct}%)`);
-    verdictReason = `Did not create value: portfolio (${portfolioReturnPct >= 0 ? '+' : ''}${portfolioReturnPct}%) ${misses.join(' and ')}. Must beat both SPY and cash.`;
+    if (!beatIndex) misses.push(`trailed SPY (${returnVsIndexPct >= 0 ? '+' : ''}${returnVsIndexPct}%)`);
+    if (!beatCash) misses.push(`trailed cash (${returnVsCashPct >= 0 ? '+' : ''}${returnVsCashPct}%)`);
+    verdictReason = `Did not create value: equal-weight average per-task return (${portfolioReturnPct >= 0 ? '+' : ''}${portfolioReturnPct}%) ${misses.join(' and ')}. Must beat both SPY and cash on equal-weight independent windows.`;
   }
 
   const byTaskType: BenchmarkScoreSummary['byTaskType'] = {};
@@ -1066,6 +1190,7 @@ export function scoreBenchmarkSubmission(params: {
     byTaskType[tt] = {
       count: stats.count,
       avgTaskScore: round(stats.scoreSum / Math.max(1, stats.count), 2),
+      avgContributionPct: round(stats.contribSum / Math.max(1, stats.count), 2),
       cumulativeContributionPct: round(stats.contribSum, 2),
     };
   }
@@ -1073,6 +1198,9 @@ export function scoreBenchmarkSubmission(params: {
   return {
     runId: params.runId,
     benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+    aggregationMethod: 'equal_weight_independent_windows',
+    drawdownMetric: 'worst_single_task_intra_window_drawdown',
+    drawdownDefinition: BENCHMARK_METHODOLOGY.drawdownDefinition.description,
     splitScored: params.splitScored,
     agentOrModelName: params.agentOrModelName,
     scoredAt,
@@ -1080,6 +1208,7 @@ export function scoreBenchmarkSubmission(params: {
     tasksAnswered,
     tasksPassed,
     score,
+    scoreBreakdown,
     verdict,
     verdictReason,
     portfolioReturnPct,
@@ -1089,8 +1218,11 @@ export function scoreBenchmarkSubmission(params: {
     returnVsCashPct,
     beatIndex,
     beatCash,
-    maxPortfolioDrawdownPct: round(maxPortfolioDrawdownPct, 2),
+    worstTaskDrawdownPct: worstTaskDdRounded,
+    meanTaskDrawdownPct,
+    maxPortfolioDrawdownPct: worstTaskDdRounded,
     sharpeProxy,
+    avgTaskFeesAndSlippagePct: orderedTasks.length > 0 ? round(totalFeesAndSlippagePct / n, 3) : 0,
     totalFeesAndSlippagePct: round(totalFeesAndSlippagePct, 2),
     violations: {
       lookaheadCount,

@@ -77,7 +77,7 @@ import {
 import {
   checkAndConsumeWalletRateLimit,
   executeVerifiedBenchmarkRun,
-  getVerifiedLeaderboard,
+  getLeaderboardSnapshot,
 } from './server/benchmark/benchmarkService.js';
 
 const app = express();
@@ -325,20 +325,23 @@ app.get('/api/v1/benchmark/tasks/sample', (_req, res) => {
   }
 });
 
-// Stock Bloc Profit Benchmark — Free Public Verified Leaderboard (verified runs with Ed25519 receipts only)
+// Stock Bloc Profit Benchmark — Free Public Leaderboard (verified paid runs separated from internal baselines)
 app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
   try {
     const limit = typeof req.query.limit === 'string' ? parseInt(req.query.limit, 10) : 50;
-    const entries = await getVerifiedLeaderboard(Number.isFinite(limit) ? limit : 50);
+    const snapshot = await getLeaderboardSnapshot(Number.isFinite(limit) ? limit : 50);
     const counts = getBenchmarkCounts();
     res.setHeader('Cache-Control', 'public, max-age=60');
     return res.status(200).json({
       benchmarkVersion: BENCHMARK_METHODOLOGY.version,
       verifiedOnly: true,
+      scoredSplit: 'held_out',
       datasetCounts: counts,
       methodology: BENCHMARK_METHODOLOGY,
-      count: entries.length,
-      entries,
+      count: snapshot.entries.length,
+      entries: snapshot.entries,
+      internalBaselines: snapshot.internalBaselines,
+      supersededRuns: snapshot.supersededRuns,
     });
   } catch (err: any) {
     return res.status(503).json({
@@ -691,9 +694,9 @@ app.post('/api/v1/benchmark/run', async (req, res) => {
       (typeof payment.payer === 'string' && payment.payer.trim()) ||
       (typeof (req as any).agent?.walletAddress === 'string' && (req as any).agent.walletAddress.trim()) ||
       (typeof req.header('x-payer-wallet') === 'string' && req.header('x-payer-wallet')!.trim()) ||
-      '0x0000000000000000000000000000000000000000';
+      '';
 
-    const rateCheck = checkAndConsumeWalletRateLimit(payerWallet);
+    const rateCheck = checkAndConsumeWalletRateLimit(payerWallet || 'unverified-caller');
     if (!rateCheck.allowed) {
       res.setHeader('Retry-After', String(rateCheck.retryAfterSeconds));
       return res.status(429).json({
@@ -917,7 +920,7 @@ app.get('/.well-known/x402', (_req, res) => {
       path: '/api/v1/benchmark/run',
       category: 'featured',
       featured: true,
-      description: 'Run the point-in-time frozen Stock Bloc Profit Benchmark across 28 held-out stocks, options, and crypto tasks: deterministic risk-adjusted P&L, portfolio curve vs SPY and cash, anti-lookahead audit, and Ed25519 signed score receipt. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample',
+      description: 'Run the point-in-time frozen Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2) across 28 held-out stocks, options, and crypto tasks: equal-weight independent-window scoring vs SPY and cash, intra-window task drawdown metrics, anti-lookahead audit, and Ed25519 signed score receipt. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample',
       exampleRequest: {
         method: 'POST',
         url: `${ORIGIN}/api/v1/benchmark/run`,

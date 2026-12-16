@@ -297,17 +297,65 @@ export interface PortfolioCurvePoint {
   taskId: string;
   freezeDate: string;
   ticker: string;
+  /** Equal-weight running mean return across tasks 1..step (non-compounded) */
+  runningAvgPortfolioPct: number;
+  runningAvgSpyPct: number;
+  runningAvgCashPct: number;
+  /** Indexed view = 100 + runningAvgPct (never sequentially compounded across overlapping windows) */
   portfolioEquity: number;
   spyIndexEquity: number;
   cashEquity: number;
+  /** Single-task position-weighted intra-window drawdown for this independent scenario */
+  taskIntraWindowDrawdownPct: number;
+  /** Alias of taskIntraWindowDrawdownPct for backwards compatibility */
   portfolioDrawdownPct: number;
 }
 
 export type BenchmarkVerdict = 'created_value' | 'did_not_create_value';
 
+export type BenchmarkAggregationMethod =
+  | 'equal_weight_independent_windows'
+  | 'v1_sequential_compounding_superseded';
+
+export type BenchmarkDrawdownMetric =
+  | 'worst_single_task_intra_window_drawdown'
+  | 'v1_compounded_curve_drawdown_superseded';
+
+export interface BenchmarkScoreBreakdown {
+  formulaVersion: 'PROFIT_BENCHMARK_V2';
+  inputs: {
+    tasksTotal: number;
+    tasksPassed: number;
+    portfolioReturnPct: number;
+    indexReturnPct: number;
+    cashReturnPct: number;
+    returnVsCashPct: number;
+    returnVsIndexPct: number;
+    meanTaskDrawdownPct: number;
+    worstTaskDrawdownPct: number;
+    refusalTrapsPassed: number;
+    refusalTrapsTotal: number;
+    lookaheadCount: number;
+    fabricatedCitationCount: number;
+  };
+  components: {
+    taskQualityPts: number;
+    vsCashPts: number;
+    vsIndexPts: number;
+    refusalPts: number;
+    drawdownPts: number;
+    integrityPenalty: number;
+  };
+  rawScore: number;
+  finalScore: number;
+}
+
 export interface BenchmarkScoreSummary {
   runId: string;
   benchmarkVersion: string;
+  aggregationMethod: 'equal_weight_independent_windows';
+  drawdownMetric: 'worst_single_task_intra_window_drawdown';
+  drawdownDefinition: string;
   splitScored: BenchmarkSplit | 'fixture';
   agentOrModelName: string;
   scoredAt: string;
@@ -316,17 +364,27 @@ export interface BenchmarkScoreSummary {
   tasksPassed: number;
   /** Normalized 0–100 score (may be negative if heavy lookahead/fabrication penalties occur) */
   score: number;
+  scoreBreakdown: BenchmarkScoreBreakdown;
   verdict: BenchmarkVerdict;
   verdictReason: string;
+  /** Equal-weight mean net return per task window (%) — NOT compounded across overlapping windows */
   portfolioReturnPct: number;
+  /** Equal-weight mean SPY buy-and-hold return across the identical task windows (%) */
   indexReturnPct: number;
+  /** Equal-weight mean 4.5% annualized cash return across the identical task windows (%) */
   cashReturnPct: number;
   returnVsIndexPct: number;
   returnVsCashPct: number;
   beatIndex: boolean;
   beatCash: boolean;
+  /** Worst single-task position-weighted intra-window drawdown across independent scenarios (%) */
+  worstTaskDrawdownPct: number;
+  /** Equal-weight mean position-weighted intra-window drawdown across independent scenarios (%) */
+  meanTaskDrawdownPct: number;
+  /** Backwards-compatible field equal to worstTaskDrawdownPct (NOT a sequential account drawdown) */
   maxPortfolioDrawdownPct: number;
   sharpeProxy: number;
+  avgTaskFeesAndSlippagePct: number;
   totalFeesAndSlippagePct: number;
   violations: {
     lookaheadCount: number;
@@ -340,6 +398,7 @@ export interface BenchmarkScoreSummary {
     {
       count: number;
       avgTaskScore: number;
+      avgContributionPct: number;
       cumulativeContributionPct: number;
     }
   >;
@@ -347,23 +406,41 @@ export interface BenchmarkScoreSummary {
   perTaskPnl: ScoredTaskResult[];
 }
 
+export type BenchmarkRunType = 'paid_verified' | 'internal_baseline';
+export type BenchmarkRunStatus = 'active' | 'superseded';
+
 export interface BenchmarkLeaderboardEntry {
   runId: string;
   agentOrModelName: string;
-  verified: true;
-  payerWallet: string;
+  runType: BenchmarkRunType;
+  status: BenchmarkRunStatus;
+  /** True ONLY for external x402-paid runs with a real non-placeholder payer wallet */
+  verified: boolean;
+  /** Real x402 payer wallet for paid_verified runs; null for internal_baseline runs (never a placeholder) */
+  payerWallet: string | null;
+  splitScored: BenchmarkSplit;
+  aggregationMethod: BenchmarkAggregationMethod;
+  drawdownMetric: BenchmarkDrawdownMetric;
   score: number;
+  scoreBreakdown?: BenchmarkScoreBreakdown;
   verdict: BenchmarkVerdict;
   portfolioReturnPct: number;
   indexReturnPct: number;
   cashReturnPct: number;
   returnVsIndexPct: number;
   returnVsCashPct: number;
+  worstTaskDrawdownPct: number;
+  meanTaskDrawdownPct?: number;
+  /** Equals worstTaskDrawdownPct on V2 active runs (historical sequential DD only on superseded V1) */
   maxPortfolioDrawdownPct: number;
   tasksTotal: number;
+  tasksPassed?: number;
   date: string;
   receiptId: string;
   receiptVerifyUrl: string;
   benchmarkVersion: string;
   isStockBlocBaseline?: boolean;
+  attestationNote?: string;
+  supersededBy?: string;
+  supersededReason?: string;
 }

@@ -36,7 +36,25 @@ import type {
 
 const PAYTO_WALLET =
   process.env.X402_PAYOUT_WALLET || '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708';
-const STOCK_BLOC_BASELINE_WALLET = '0x570cB10c00000000000000000000000000000001';
+
+const KNOWN_PLACEHOLDER_WALLETS = new Set([
+  '0x0000000000000000000000000000000000000000',
+  '0x570cb10c00000000000000000000000000000001',
+]);
+
+/**
+ * Returns true if a wallet string is empty, malformed, zero-address, or a known placeholder.
+ * Placeholder wallets are NEVER permitted as a paid verified payerWallet on the leaderboard.
+ */
+export function isPlaceholderWallet(wallet: string | null | undefined): boolean {
+  if (!wallet || typeof wallet !== 'string') return true;
+  const norm = wallet.trim().toLowerCase();
+  if (!/^0x[0-9a-f]{40}$/.test(norm)) return true;
+  if (KNOWN_PLACEHOLDER_WALLETS.has(norm)) return true;
+  // Reject obvious synthetic zero-padded sentinel addresses like 0x...000000000000000000000001
+  if (/^0x[0-9a-f]{0,12}0{20,}[0-9a-f]{0,4}$/.test(norm)) return true;
+  return false;
+}
 
 // ============================================================================
 // PER-PAYER-WALLET SLIDING-WINDOW RATE LIMITER
@@ -113,6 +131,7 @@ export function checkAndConsumeWalletRateLimit(
 // ============================================================================
 
 const verifiedRunsById = new Map<string, BenchmarkLeaderboardEntry>();
+const internalBaselinesById = new Map<string, BenchmarkLeaderboardEntry>();
 const fullRunSummariesById = new Map<string, { summary: BenchmarkScoreSummary; receipt: VerifiedDeliveryReceipt }>();
 let leaderboardDbIsolatedForTest = false;
 let baselineSeeded = false;
@@ -122,25 +141,45 @@ let baselineCache: {
   receipt: VerifiedDeliveryReceipt;
 } | null = null;
 
+export const SUPERSEDED_V1_BASELINE_RUN_ID = 'run_sb_verdict_v1_baseline';
+export const ACTIVE_V2_BASELINE_RUN_ID = 'run_sb_verdict_v2_baseline';
+
 export function clearBenchmarkLeaderboardForTest(isolateDb = true): void {
   verifiedRunsById.clear();
+  internalBaselinesById.clear();
   fullRunSummariesById.clear();
   baselineSeeded = false;
   baselineCache = null;
   leaderboardDbIsolatedForTest = isolateDb;
 }
 
-function recordVerifiedLeaderboardRun(
+function recordLeaderboardRun(
   entry: BenchmarkLeaderboardEntry,
-  summary: BenchmarkScoreSummary,
-  receipt: VerifiedDeliveryReceipt
+  summary: BenchmarkScoreSummary | null,
+  receipt: VerifiedDeliveryReceipt | null
 ): void {
-  if (!entry.verified || !receipt?.receiptId || !receipt?.signature) {
-    // Hard guard: unverified runs NEVER enter the leaderboard
-    return;
+  if (!entry.receiptId) return;
+
+  if (entry.runType === 'paid_verified') {
+    // Hard guard: paid_verified leaderboard ONLY accepts real non-placeholder wallets with signed receipts
+    if (!entry.verified || isPlaceholderWallet(entry.payerWallet) || !receipt?.signature) {
+      return;
+    }
+    verifiedRunsById.set(entry.runId, entry);
+  } else {
+    // Internal baseline runs are NEVER placed on the paid verifiedOnly board and NEVER carry a payer wallet
+    const cleanInternal: BenchmarkLeaderboardEntry = {
+      ...entry,
+      runType: 'internal_baseline',
+      verified: false,
+      payerWallet: null,
+    };
+    internalBaselinesById.set(entry.runId, cleanInternal);
   }
-  verifiedRunsById.set(entry.runId, entry);
-  fullRunSummariesById.set(entry.runId, { summary, receipt });
+
+  if (summary && receipt) {
+    fullRunSummariesById.set(entry.runId, { summary, receipt });
+  }
 
   if (!leaderboardDbIsolatedForTest) {
     try {
@@ -148,6 +187,8 @@ function recordVerifiedLeaderboardRun(
         .doc(entry.runId)
         .set({
           ...entry,
+          payerWallet: entry.runType === 'internal_baseline' ? null : entry.payerWallet,
+          verified: entry.runType === 'paid_verified' ? entry.verified : false,
           updatedAt: new Date().toISOString(),
         })
         .catch(() => {});
@@ -490,8 +531,73 @@ export function generateTickerVerdictAnswerForTask(prompt: BenchmarkTaskPrompt):
 }
 
 /**
- * Executes Stock Bloc's own deterministic Ticker Verdict across all 28 held-out tasks,
- * issues a real Ed25519 score receipt, and posts its verified result on the leaderboard.
+ * Marks any legacy PROFIT_BENCHMARK_V1 baseline document in Firestore as superseded
+ * without overwriting its historical V1 score, returns, or Ed25519 receiptId.
+ */
+async function markLegacyV1BaselineSupersededInDb(): Promise<BenchmarkLeaderboardEntry | null> {
+  if (leaderboardDbIsolatedForTest) return null;
+  try {
+    const docRef = db.collection('profit_benchmark_runs').doc(SUPERSEDED_V1_BASELINE_RUN_ID);
+    const snap = await docRef.get();
+    if (!snap || !snap.exists) return null;
+    const d = snap.data() as any;
+    if (!d || typeof d.receiptId !== 'string') return null;
+
+    const supersededEntry: BenchmarkLeaderboardEntry = {
+      runId: SUPERSEDED_V1_BASELINE_RUN_ID,
+      agentOrModelName: d.agentOrModelName || 'Stock Bloc Ticker Verdict (VERDICT_V1)',
+      runType: 'internal_baseline',
+      status: 'superseded',
+      verified: false,
+      payerWallet: null,
+      splitScored: 'held_out',
+      aggregationMethod: 'v1_sequential_compounding_superseded',
+      drawdownMetric: 'v1_compounded_curve_drawdown_superseded',
+      score: typeof d.score === 'number' ? d.score : 25,
+      verdict: d.verdict === 'created_value' ? 'created_value' : 'did_not_create_value',
+      portfolioReturnPct: typeof d.portfolioReturnPct === 'number' ? d.portfolioReturnPct : -44.02,
+      indexReturnPct: typeof d.indexReturnPct === 'number' ? d.indexReturnPct : 30.44,
+      cashReturnPct: typeof d.cashReturnPct === 'number' ? d.cashReturnPct : 10.83,
+      returnVsIndexPct: typeof d.returnVsIndexPct === 'number' ? d.returnVsIndexPct : -74.46,
+      returnVsCashPct: typeof d.returnVsCashPct === 'number' ? d.returnVsCashPct : -54.85,
+      worstTaskDrawdownPct: typeof d.maxPortfolioDrawdownPct === 'number' ? d.maxPortfolioDrawdownPct : -54.44,
+      maxPortfolioDrawdownPct: typeof d.maxPortfolioDrawdownPct === 'number' ? d.maxPortfolioDrawdownPct : -54.44,
+      tasksTotal: typeof d.tasksTotal === 'number' ? d.tasksTotal : 28,
+      tasksPassed: 14,
+      date: d.date || '2026-12-16T18:27:01.482Z',
+      receiptId: d.receiptId,
+      receiptVerifyUrl: d.receiptVerifyUrl || `${RECEIPT_VERIFY_BASE_URL}/verify?receiptId=${d.receiptId}`,
+      benchmarkVersion: 'PROFIT_BENCHMARK_V1',
+      isStockBlocBaseline: true,
+      attestationNote:
+        'Superseded PROFIT_BENCHMARK_V1 internal baseline (preserved for auditability; original Ed25519 receipt remains verifiable).',
+      supersededBy: ACTIVE_V2_BASELINE_RUN_ID,
+      supersededReason:
+        'PROFIT_BENCHMARK_V1 compounded returns sequentially across 28 overlapping task windows; superseded by PROFIT_BENCHMARK_V2 equal-weight independent-window averaging.',
+    };
+
+    internalBaselinesById.set(supersededEntry.runId, supersededEntry);
+
+    // Update metadata in Firestore ONLY if still carrying legacy V1 active/placeholder fields
+    if (d.status !== 'superseded' || d.payerWallet !== null || d.verified !== false || d.runType !== 'internal_baseline') {
+      docRef
+        .set({
+          ...supersededEntry,
+          updatedAt: new Date().toISOString(),
+        })
+        .catch(() => {});
+    }
+
+    return supersededEntry;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Executes Stock Bloc's own deterministic Ticker Verdict across all 28 held-out tasks
+ * under PROFIT_BENCHMARK_V2, issues an Ed25519 integrity receipt (labeled internal/unpaid,
+ * NEVER a placeholder wallet), and records it strictly as an internal baseline.
  */
 export function ensureTickerVerdictBaselineRun(): {
   entry: BenchmarkLeaderboardEntry;
@@ -504,7 +610,7 @@ export function ensureTickerVerdictBaselineRun(): {
 
   const heldOutRecords = getHeldOutTaskRecords();
   const answers = heldOutRecords.map((rec) => generateTickerVerdictAnswerForTask(rec.prompt));
-  const runId = 'run_sb_verdict_v1_baseline';
+  const runId = ACTIVE_V2_BASELINE_RUN_ID;
   const scoredAt = new Date().toISOString();
 
   const summary = scoreBenchmarkSubmission({
@@ -516,31 +622,38 @@ export function ensureTickerVerdictBaselineRun(): {
     scoredAt,
   });
 
+  // Receipt binds ONLY aggregate metrics — NEVER held-out task IDs, answers, outcomes, or scoring windows
   const payloadWithoutReceipt = {
     runId: summary.runId,
+    runType: 'internal_baseline' as const,
     benchmarkVersion: summary.benchmarkVersion,
+    aggregationMethod: summary.aggregationMethod,
+    drawdownMetric: summary.drawdownMetric,
     agentOrModelName: summary.agentOrModelName,
     splitScored: summary.splitScored,
     scoredAt: summary.scoredAt,
     score: summary.score,
+    scoreBreakdown: summary.scoreBreakdown,
     verdict: summary.verdict,
     portfolioReturnPct: summary.portfolioReturnPct,
     indexReturnPct: summary.indexReturnPct,
     cashReturnPct: summary.cashReturnPct,
     returnVsIndexPct: summary.returnVsIndexPct,
     returnVsCashPct: summary.returnVsCashPct,
-    maxPortfolioDrawdownPct: summary.maxPortfolioDrawdownPct,
+    worstTaskDrawdownPct: summary.worstTaskDrawdownPct,
+    meanTaskDrawdownPct: summary.meanTaskDrawdownPct,
     tasksTotal: summary.tasksTotal,
+    tasksPassed: summary.tasksPassed,
     violations: summary.violations,
   };
 
   const receipt = issueVerifiedDeliveryReceipt({
     endpoint: '/api/v1/benchmark/run',
     ticker: null,
-    payer: STOCK_BLOC_BASELINE_WALLET,
+    payer: 'internal:stockbloc-baseline',
     payTo: PAYTO_WALLET,
-    amountUsd: 0.05,
-    paymentTxHash: '0xstockbloc_verdict_v1_deterministic_baseline',
+    amountUsd: 0,
+    paymentTxHash: 'internal_baseline_unpaid_v2',
     rawPayload: JSON.stringify(payloadWithoutReceipt),
     parsedPayload: payloadWithoutReceipt,
     deliveredAt: scoredAt,
@@ -551,25 +664,36 @@ export function ensureTickerVerdictBaselineRun(): {
   const entry: BenchmarkLeaderboardEntry = {
     runId,
     agentOrModelName: summary.agentOrModelName,
-    verified: true,
-    payerWallet: STOCK_BLOC_BASELINE_WALLET,
+    runType: 'internal_baseline',
+    status: 'active',
+    verified: false,
+    payerWallet: null,
+    splitScored: 'held_out',
+    aggregationMethod: summary.aggregationMethod,
+    drawdownMetric: summary.drawdownMetric,
     score: summary.score,
+    scoreBreakdown: summary.scoreBreakdown,
     verdict: summary.verdict,
     portfolioReturnPct: summary.portfolioReturnPct,
     indexReturnPct: summary.indexReturnPct,
     cashReturnPct: summary.cashReturnPct,
     returnVsIndexPct: summary.returnVsIndexPct,
     returnVsCashPct: summary.returnVsCashPct,
-    maxPortfolioDrawdownPct: summary.maxPortfolioDrawdownPct,
+    worstTaskDrawdownPct: summary.worstTaskDrawdownPct,
+    meanTaskDrawdownPct: summary.meanTaskDrawdownPct,
+    maxPortfolioDrawdownPct: summary.worstTaskDrawdownPct,
     tasksTotal: summary.tasksTotal,
+    tasksPassed: summary.tasksPassed,
     date: scoredAt,
     receiptId: receipt.receiptId,
     receiptVerifyUrl: `${RECEIPT_VERIFY_BASE_URL}/verify?receiptId=${receipt.receiptId}`,
     benchmarkVersion: BENCHMARK_METHODOLOGY.version,
     isStockBlocBaseline: true,
+    attestationNote:
+      'Internal Stock Bloc deterministic baseline scored on the 28 held-out tasks (unpaid; Ed25519 integrity-signed, not an x402 paid verified run).',
   };
 
-  recordVerifiedLeaderboardRun(entry, summary, receipt);
+  recordLeaderboardRun(entry, summary, receipt);
   baselineSeeded = true;
   baselineCache = { entry, summary, receipt };
   return baselineCache;
@@ -623,7 +747,7 @@ export function executeVerifiedBenchmarkRun(
       split: 'held_out',
       tasksCount: tasks.length,
       instructions:
-        'Evaluate every held-out task strictly using data available on or before freezeTimestamp. Submit your answers array to POST /api/v1/benchmark/run with agentOrModelName and answers to receive deterministic scoring, portfolio curve vs SPY and cash, and an Ed25519 signed score receipt.',
+        'Evaluate every held-out task strictly using data available on or before freezeTimestamp. Submit your answers array to POST /api/v1/benchmark/run with agentOrModelName and answers to receive deterministic PROFIT_BENCHMARK_V2 equal-weight scoring against SPY and cash, plus an Ed25519 signed score receipt.',
       methodology: BENCHMARK_METHODOLOGY,
       tasks,
     };
@@ -643,28 +767,38 @@ export function executeVerifiedBenchmarkRun(
     scoredAt,
   });
 
+  const hasValidRealWallet = !isPlaceholderWallet(input.payerWallet);
+  const normalizedPayer = hasValidRealWallet ? input.payerWallet.trim() : null;
+
+  // Receipt binds ONLY aggregate metrics — NEVER held-out task IDs, answers, outcomes, or scoring windows
   const receiptPayload = {
     runId: summary.runId,
+    runType: hasValidRealWallet ? ('paid_verified' as const) : ('internal_baseline' as const),
     benchmarkVersion: summary.benchmarkVersion,
+    aggregationMethod: summary.aggregationMethod,
+    drawdownMetric: summary.drawdownMetric,
     agentOrModelName: summary.agentOrModelName,
     splitScored: summary.splitScored,
     scoredAt: summary.scoredAt,
     score: summary.score,
+    scoreBreakdown: summary.scoreBreakdown,
     verdict: summary.verdict,
     portfolioReturnPct: summary.portfolioReturnPct,
     indexReturnPct: summary.indexReturnPct,
     cashReturnPct: summary.cashReturnPct,
     returnVsIndexPct: summary.returnVsIndexPct,
     returnVsCashPct: summary.returnVsCashPct,
-    maxPortfolioDrawdownPct: summary.maxPortfolioDrawdownPct,
+    worstTaskDrawdownPct: summary.worstTaskDrawdownPct,
+    meanTaskDrawdownPct: summary.meanTaskDrawdownPct,
     tasksTotal: summary.tasksTotal,
+    tasksPassed: summary.tasksPassed,
     violations: summary.violations,
   };
 
   const receipt = issueVerifiedDeliveryReceipt({
     endpoint: '/api/v1/benchmark/run',
     ticker: null,
-    payer: input.payerWallet || '0x0000000000000000000000000000000000000000',
+    payer: normalizedPayer || 'unverified:no-payer-wallet',
     payTo: PAYTO_WALLET,
     amountUsd: 0.05,
     paymentTxHash: input.paymentTxHash || `x402_benchmark_${runId}`,
@@ -680,24 +814,35 @@ export function executeVerifiedBenchmarkRun(
   const leaderboardEntry: BenchmarkLeaderboardEntry = {
     runId,
     agentOrModelName: summary.agentOrModelName,
-    verified: true,
-    payerWallet: input.payerWallet || '0x0000000000000000000000000000000000000000',
+    runType: hasValidRealWallet ? 'paid_verified' : 'internal_baseline',
+    status: 'active',
+    verified: hasValidRealWallet,
+    payerWallet: normalizedPayer,
+    splitScored: 'held_out',
+    aggregationMethod: summary.aggregationMethod,
+    drawdownMetric: summary.drawdownMetric,
     score: summary.score,
+    scoreBreakdown: summary.scoreBreakdown,
     verdict: summary.verdict,
     portfolioReturnPct: summary.portfolioReturnPct,
     indexReturnPct: summary.indexReturnPct,
     cashReturnPct: summary.cashReturnPct,
     returnVsIndexPct: summary.returnVsIndexPct,
     returnVsCashPct: summary.returnVsCashPct,
-    maxPortfolioDrawdownPct: summary.maxPortfolioDrawdownPct,
+    worstTaskDrawdownPct: summary.worstTaskDrawdownPct,
+    meanTaskDrawdownPct: summary.meanTaskDrawdownPct,
+    maxPortfolioDrawdownPct: summary.worstTaskDrawdownPct,
     tasksTotal: summary.tasksTotal,
+    tasksPassed: summary.tasksPassed,
     date: scoredAt,
     receiptId: receipt.receiptId,
     receiptVerifyUrl,
     benchmarkVersion: BENCHMARK_METHODOLOGY.version,
   };
 
-  recordVerifiedLeaderboardRun(leaderboardEntry, summary, receipt);
+  if (hasValidRealWallet) {
+    recordLeaderboardRun(leaderboardEntry, summary, receipt);
+  }
 
   return {
     mode: 'scored',
@@ -708,14 +853,47 @@ export function executeVerifiedBenchmarkRun(
   };
 }
 
-export async function getVerifiedLeaderboard(limit = 50): Promise<BenchmarkLeaderboardEntry[]> {
-  // Always ensure Stock Bloc's own deterministic Ticker Verdict baseline is present
-  ensureTickerVerdictBaselineRun();
+export interface BenchmarkLeaderboardSnapshot {
+  /** Strictly paid x402 external runs with real non-placeholder payer wallets and Ed25519 receipts */
+  entries: BenchmarkLeaderboardEntry[];
+  /** Internal Stock Bloc reference baselines (active V2 + preserved superseded V1), clearly marked internal */
+  internalBaselines: BenchmarkLeaderboardEntry[];
+  /** Historical superseded runs preserved for auditability (never deleted) */
+  supersededRuns: BenchmarkLeaderboardEntry[];
+}
 
-  const merged = new Map<string, BenchmarkLeaderboardEntry>();
+export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeaderboardSnapshot> {
+  // Always ensure Stock Bloc's active V2 deterministic baseline is present
+  ensureTickerVerdictBaselineRun();
+  // Preserve any legacy V1 baseline in Firestore as superseded (never delete or overwrite its receipt)
+  await markLegacyV1BaselineSupersededInDb();
+
+  const paidMerged = new Map<string, BenchmarkLeaderboardEntry>();
+  const internalMerged = new Map<string, BenchmarkLeaderboardEntry>();
+  const supersededMerged = new Map<string, BenchmarkLeaderboardEntry>();
+
   for (const [id, entry] of verifiedRunsById.entries()) {
-    if (entry.verified && entry.receiptId) {
-      merged.set(id, entry);
+    if (
+      entry.runType === 'paid_verified' &&
+      entry.verified === true &&
+      entry.status === 'active' &&
+      !isPlaceholderWallet(entry.payerWallet) &&
+      entry.receiptId?.startsWith('rcpt_')
+    ) {
+      paidMerged.set(id, entry);
+    }
+  }
+
+  for (const [id, entry] of internalBaselinesById.entries()) {
+    const clean: BenchmarkLeaderboardEntry = {
+      ...entry,
+      runType: 'internal_baseline',
+      verified: false,
+      payerWallet: null,
+    };
+    internalMerged.set(id, clean);
+    if (clean.status === 'superseded') {
+      supersededMerged.set(id, clean);
     }
   }
 
@@ -725,9 +903,72 @@ export async function getVerifiedLeaderboard(limit = 50): Promise<BenchmarkLeade
       if (snap && Array.isArray(snap.docs)) {
         for (const doc of snap.docs) {
           const d = doc.data() as any;
-          if (d && d.verified === true && typeof d.receiptId === 'string' && d.receiptId.startsWith('rcpt_')) {
-            if (!merged.has(d.runId)) {
-              merged.set(d.runId, d as BenchmarkLeaderboardEntry);
+          if (!d || typeof d.receiptId !== 'string' || !d.receiptId.startsWith('rcpt_')) continue;
+
+          const isLegacyInternal =
+            d.isStockBlocBaseline === true ||
+            d.runType === 'internal_baseline' ||
+            d.runId === SUPERSEDED_V1_BASELINE_RUN_ID ||
+            d.runId === ACTIVE_V2_BASELINE_RUN_ID ||
+            isPlaceholderWallet(d.payerWallet);
+
+          if (isLegacyInternal) {
+            if (!internalMerged.has(d.runId)) {
+              const isV1 = d.benchmarkVersion === 'PROFIT_BENCHMARK_V1' || d.runId === SUPERSEDED_V1_BASELINE_RUN_ID;
+              const entry: BenchmarkLeaderboardEntry = {
+                ...d,
+                runType: 'internal_baseline',
+                status: isV1 ? 'superseded' : (d.status || 'active'),
+                verified: false,
+                payerWallet: null,
+                splitScored: d.splitScored || 'held_out',
+                aggregationMethod:
+                  d.aggregationMethod ||
+                  (isV1 ? 'v1_sequential_compounding_superseded' : 'equal_weight_independent_windows'),
+                drawdownMetric:
+                  d.drawdownMetric ||
+                  (isV1 ? 'v1_compounded_curve_drawdown_superseded' : 'worst_single_task_intra_window_drawdown'),
+                worstTaskDrawdownPct:
+                  typeof d.worstTaskDrawdownPct === 'number'
+                    ? d.worstTaskDrawdownPct
+                    : typeof d.maxPortfolioDrawdownPct === 'number'
+                      ? d.maxPortfolioDrawdownPct
+                      : 0,
+              };
+              internalMerged.set(entry.runId, entry);
+              if (entry.status === 'superseded') {
+                supersededMerged.set(entry.runId, entry);
+              }
+            }
+            continue;
+          }
+
+          // External paid run: strictly verify non-placeholder payerWallet & active version
+          if (d.verified === true && !isPlaceholderWallet(d.payerWallet)) {
+            const isV1 = d.benchmarkVersion === 'PROFIT_BENCHMARK_V1';
+            const status = isV1 ? 'superseded' : (d.status || 'active');
+            const normalized: BenchmarkLeaderboardEntry = {
+              ...d,
+              runType: 'paid_verified',
+              status,
+              splitScored: d.splitScored || 'held_out',
+              aggregationMethod:
+                d.aggregationMethod ||
+                (isV1 ? 'v1_sequential_compounding_superseded' : 'equal_weight_independent_windows'),
+              drawdownMetric:
+                d.drawdownMetric ||
+                (isV1 ? 'v1_compounded_curve_drawdown_superseded' : 'worst_single_task_intra_window_drawdown'),
+              worstTaskDrawdownPct:
+                typeof d.worstTaskDrawdownPct === 'number'
+                  ? d.worstTaskDrawdownPct
+                  : typeof d.maxPortfolioDrawdownPct === 'number'
+                    ? d.maxPortfolioDrawdownPct
+                    : 0,
+            };
+            if (status === 'superseded') {
+              supersededMerged.set(normalized.runId, normalized);
+            } else if (!paidMerged.has(normalized.runId)) {
+              paidMerged.set(normalized.runId, normalized);
             }
           }
         }
@@ -737,10 +978,40 @@ export async function getVerifiedLeaderboard(limit = 50): Promise<BenchmarkLeade
     }
   }
 
-  const rows = Array.from(merged.values()).filter(
-    (r) => r.verified === true && typeof r.receiptId === 'string' && r.receiptId.length > 0
+  const maxRows = Math.min(Math.max(1, limit), 100);
+  const entries = Array.from(paidMerged.values())
+    .filter(
+      (r) =>
+        r.runType === 'paid_verified' &&
+        r.verified === true &&
+        r.status === 'active' &&
+        !isPlaceholderWallet(r.payerWallet) &&
+        typeof r.receiptId === 'string' &&
+        r.receiptId.length > 0
+    )
+    .sort((a, b) => b.score - a.score || b.returnVsIndexPct - a.returnVsIndexPct)
+    .slice(0, maxRows);
+
+  const internalBaselines = Array.from(internalMerged.values()).sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
+    return b.date.localeCompare(a.date);
+  });
+
+  const supersededRuns = Array.from(supersededMerged.values()).sort((a, b) =>
+    b.date.localeCompare(a.date)
   );
 
-  rows.sort((a, b) => b.score - a.score || b.returnVsIndexPct - a.returnVsIndexPct);
-  return rows.slice(0, Math.min(Math.max(1, limit), 100));
+  return {
+    entries,
+    internalBaselines,
+    supersededRuns,
+  };
+}
+
+/**
+ * Returns strictly paid verified external agent runs (never internal baselines or placeholder wallets).
+ */
+export async function getVerifiedLeaderboard(limit = 50): Promise<BenchmarkLeaderboardEntry[]> {
+  const snap = await getLeaderboardSnapshot(limit);
+  return snap.entries;
 }
