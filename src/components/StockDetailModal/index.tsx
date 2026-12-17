@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { StockTicker, TimeFrame, PricePoint } from "../../types";
 import { fetchWithPaywallHandling } from "../../utils/apiClient";
 import { StockHeader } from "./StockHeader";
@@ -181,6 +181,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
   const [timeframe, setTimeframe] = useState<TimeFrame>("1D");
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [chartHistory, setChartHistory] = useState<PricePoint[] | null>(null);
+  const [chartLoading, setChartLoading] = useState<boolean>(false);
 
   const [sbScoreData, setSbScoreData] = useState<SbScoreApiResponse | null>(null);
   const [computedMarketCap, setComputedMarketCap] = useState<string | null>(null);
@@ -197,6 +198,8 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
   const [institutionalHolderCount, setInstitutionalHolderCount] = useState<number>(0);
 
   const symbol = stock?.symbol ? stock.symbol.toUpperCase() : "";
+  const stockNameRef = useRef<string>(stock?.name || "");
+  stockNameRef.current = stock?.name || "";
 
   // Close on Escape key
   useEffect(() => {
@@ -222,6 +225,9 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), CHART_FETCH_TIMEOUT_MS);
 
+    setChartHistory(null);
+    setChartLoading(true);
+
     (async () => {
       try {
         const res = await fetch(
@@ -243,6 +249,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
         if (active) setChartHistory(null);
       } finally {
         window.clearTimeout(timer);
+        if (active) setChartLoading(false);
       }
     })();
 
@@ -255,7 +262,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
 
   // Fetch all three Ticker Dossier blocks strictly from verified server-side live filing paths
   useEffect(() => {
-    if (!symbol || !stock) return;
+    if (!symbol) return;
     let active = true;
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), DOSSIER_FETCH_TIMEOUT_MS);
@@ -273,7 +280,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
     setTrackedFundsTotal(0);
     setInstitutionalHolderCount(0);
 
-    const nameParam = stock.name ? `?name=${encodeURIComponent(stock.name)}` : "";
+    const nameParam = stockNameRef.current ? `?name=${encodeURIComponent(stockNameRef.current)}` : "";
 
     (async () => {
       const [sbRes, dossierRes] = await Promise.all([
@@ -566,7 +573,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [symbol, stock]);
+  }, [symbol]);
 
   const points: PricePoint[] = useMemo(() => {
     if (chartHistory && chartHistory.length >= 2) return chartHistory;
@@ -607,11 +614,11 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={`${stock.symbol} Ticker Dossier`}
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#010509]/85 backdrop-blur-md"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 bg-[#010509]/85 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#020608] border border-[#00f5d4]/30 shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+        className="w-full max-w-4xl max-h-[92vh] overflow-y-auto custom-scrollbar bg-[#020608] border border-[#00f5d4]/30 shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
         onClick={(e) => e.stopPropagation()}
       >
         <StockHeader
@@ -624,6 +631,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
           points={points}
           stockBasePrice={stockBasePrice}
           sbScoreOverride={sbScoreData?.sbScore ?? null}
+          chartLoading={chartLoading}
         />
 
         <div className="p-4 sm:p-6 space-y-5">
@@ -636,6 +644,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
             hoverIndex={hoverIndex}
             setHoverIndex={setHoverIndex}
             isQuotePending={isQuotePending}
+            chartLoading={chartLoading}
           />
 
           {/* Block 1: SB Score (0-100 + 5-factor breakdown + real key metrics strip) */}

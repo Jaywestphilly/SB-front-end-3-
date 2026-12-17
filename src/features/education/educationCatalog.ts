@@ -114,6 +114,18 @@ export const EDUCATION_TRACKS: EducationTrackMeta[] = [
     lastUpdatedLabel: "December 15, 2026",
     ctaLabel: "Browse Lectures",
   },
+  {
+    id: "ai_revolution",
+    tab: "ai_revolution",
+    path: "/ai-revolution",
+    title: "AI & Tech",
+    badge: "AI DIRECTORY",
+    description:
+      "Curated AI tools directory, developer build guides, physical AI systems, and the archived July 24, 2026 AI value chain heatmap.",
+    lastUpdatedIso: "2026-12-15",
+    lastUpdatedLabel: "December 15, 2026",
+    ctaLabel: "Explore AI & Tech",
+  },
 ];
 
 export function getEducationTrack(id: string): EducationTrackMeta | undefined {

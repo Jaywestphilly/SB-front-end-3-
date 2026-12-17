@@ -37,20 +37,23 @@ describe("TopNavbar main nav menu", () => {
     expect(onSelectTab).toHaveBeenCalledWith("brand");
   });
 
-  it("reveals Real Estate, Credit, Education, Community, Books, AI & Tech, and Labs as real anchor links inside More", () => {
+  it("reveals the exact 6 pruned links inside More: Education, Real Estate, Credit, Community, Labs, Benchmark", () => {
     const onSelectTab = vi.fn();
     render(<TopNavbar activeTab="what_changed" onSelectTab={onSelectTab} />);
 
     fireEvent.click(screen.getByRole("button", { name: /^more/i }));
 
     const expectedMoreLinks: Array<[RegExp, string]> = [
+      [/education/i, "/education"],
       [/real estate/i, "/real-estate"],
       [/credit/i, "/credit-hub"],
-      [/education/i, "/education"],
       [/community/i, "/community"],
-      [/books/i, "/pricing"],
-      [/ai & tech/i, "/ai-revolution"],
+      [/labs/i, "/labs"],
+      [/benchmark/i, "/benchmark"],
     ];
+
+    const menuItems = screen.getAllByRole("menuitem");
+    expect(menuItems).toHaveLength(6);
 
     for (const [pattern, expectedHref] of expectedMoreLinks) {
       const item = screen.getByRole("menuitem", { name: pattern });
@@ -58,26 +61,23 @@ describe("TopNavbar main nav menu", () => {
       expect(item).toHaveAttribute("href", expectedHref);
     }
 
-    // Dyson Swarm and experimental tools must not appear directly in More
+    // Pruned items must NOT appear inside More
+    expect(screen.queryByRole("menuitem", { name: /books/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /ai & tech/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /defense/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /the bloc/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /about/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/dyson swarm/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/brier forecasts/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/leaderboard/i)).not.toBeInTheDocument();
 
     const labsLink = screen.getByRole("menuitem", { name: /labs/i });
-    expect(labsLink.tagName).toBe("A");
-    expect(labsLink).toHaveAttribute("href", "/labs");
-    expect(
-      screen.getByText(
-        "Experimental tools. The core terminal stays focused on market shifts and SEC intelligence."
-      )
-    ).toBeInTheDocument();
-
     fireEvent.click(labsLink);
     expect(onSelectTab).toHaveBeenCalledWith("labs");
   });
 
-  it("includes a Shop link that opens the Shopify collection in a new tab", () => {
-    render(<TopNavbar activeTab="brand" onSelectTab={vi.fn()} />);
+  it("includes a Shop link to Shopify and exposes Books & Store under the Shop menu", () => {
+    const onSelectTab = vi.fn();
+    render(<TopNavbar activeTab="brand" onSelectTab={onSelectTab} />);
 
     const shopLink = screen.getByRole("link", { name: /shop/i });
     expect(shopLink).toBeInTheDocument();
@@ -87,5 +87,11 @@ describe("TopNavbar main nav menu", () => {
     );
     expect(shopLink).toHaveAttribute("target", "_blank");
     expect(shopLink).toHaveAttribute("rel", "noopener noreferrer");
+
+    fireEvent.mouseEnter(shopLink.closest(".group")!);
+    const booksLink = screen.getByRole("menuitem", { name: /books & store/i });
+    expect(booksLink).toHaveAttribute("href", "/pricing");
+    fireEvent.click(booksLink);
+    expect(onSelectTab).toHaveBeenCalledWith("pricing");
   });
 });

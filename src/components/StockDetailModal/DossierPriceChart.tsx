@@ -11,6 +11,7 @@ interface DossierPriceChartProps {
   hoverIndex: number | null;
   setHoverIndex: (idx: number | null) => void;
   isQuotePending: boolean;
+  chartLoading?: boolean;
 }
 
 const TIMEFRAMES: TimeFrame[] = ["1D", "1W", "1M", "1Y", "ALL"];
@@ -23,6 +24,7 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
   hoverIndex,
   setHoverIndex,
   isQuotePending,
+  chartLoading = false,
 }) => {
   const svgWidth = 680;
   const svgHeight = 230;
@@ -172,7 +174,14 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
         )}
       </div>
 
-      {isQuotePending || validPoints.length < 2 ? (
+      {chartLoading && validPoints.length < 2 ? (
+        <div className="h-[200px] flex flex-col items-center justify-center text-center px-4 border border-[#00f5d4]/15 bg-[#020608]/80 space-y-2">
+          <div className="w-32 h-3 bg-cyan-950/80 animate-pulse" />
+          <p className="text-xs font-mono text-cyan-300/80">
+            Loading {timeframe} historical series…
+          </p>
+        </div>
+      ) : isQuotePending || validPoints.length < 2 ? (
         <div className="h-[200px] flex flex-col items-center justify-center text-center px-4 border border-[#00f5d4]/15 bg-[#020608]/80 space-y-1.5">
           <p className="text-sm font-mono font-bold text-amber-300">
             {formatQuoteDelayedLabel(stock.lastUpdatedIso)}

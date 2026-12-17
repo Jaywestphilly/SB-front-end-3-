@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { useMarketStore } from "../../stores/marketStore";
 import {
   Home,
   Percent,
@@ -74,13 +75,14 @@ const MORTGAGE_RATE_DISTRIBUTION = [
 ];
 
 const BUILDER_STOCKS = [
-  { ticker: "DHI", name: "D.R. Horton", price: 172.5, pe: 11.2, buydownShare: "78% of closings", margin: "22.4%", focus: "Entry-level & first-time buyers with permanent 4.99% buydowns" },
-  { ticker: "LEN", name: "Lennar Corp", price: 168.0, pe: 10.8, buydownShare: "82% of closings", margin: "21.8%", focus: "Everything's Included® + captive mortgage financing (Lennar Mortgage)" },
-  { ticker: "NVR", name: "NVR Inc. (Ryan Homes)", price: 8420.0, pe: 14.5, buydownShare: "65% of closings", margin: "24.6%", focus: "Asset-light lot option model with zero land holding risk" },
-  { ticker: "PHM", name: "PulteGroup", price: 124.8, pe: 9.9, buydownShare: "72% of closings", margin: "28.5%", focus: "Move-up & active adult communities with forward rate locks" }
+  { ticker: "DHI", name: "D.R. Horton", buydownShare: "78% of closings", margin: "22.4%", focus: "Entry-level & first-time buyers with permanent 4.99% buydowns" },
+  { ticker: "LEN", name: "Lennar Corp", buydownShare: "82% of closings", margin: "21.8%", focus: "Everything's Included® + captive mortgage financing (Lennar Mortgage)" },
+  { ticker: "NVR", name: "NVR Inc. (Ryan Homes)", buydownShare: "65% of closings", margin: "24.6%", focus: "Asset-light lot option model with zero land holding risk" },
+  { ticker: "PHM", name: "PulteGroup", buydownShare: "72% of closings", margin: "28.5%", focus: "Move-up & active adult communities with forward rate locks" }
 ];
 
 export const HousingAffordabilityMortgageEngine: React.FC = () => {
+  const { stocks } = useMarketStore();
   // Homebuilder Rate Buydown Interactive Simulator
   const [homePrice, setHomePrice] = useState<number>(450000); // $450,000 home
   const [downPaymentPct, setDownPaymentPct] = useState<number>(20); // 20% down
@@ -451,21 +453,32 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {BUILDER_STOCKS.map((stock) => (
-            <div key={stock.ticker} className="p-4 rounded-2xl bg-neutral-900/80 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-black text-emerald-400 text-base">{stock.ticker}</span>
-                    <span className="text-xs font-bold text-white">{stock.name}</span>
+          {BUILDER_STOCKS.map((stock) => {
+            const liveQuote = stocks.find((s) => s.symbol.toUpperCase() === stock.ticker.toUpperCase());
+            const hasLivePrice = Boolean(liveQuote && !liveQuote.quotePending && Number.isFinite(liveQuote.price) && liveQuote.price > 0);
+            return (
+              <div key={stock.ticker} className="p-4 rounded-2xl bg-neutral-900/80 border border-white/10 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-black text-emerald-400 text-base">{stock.ticker}</span>
+                      <span className="text-xs font-bold text-white">{stock.name}</span>
+                    </div>
+                    <span className="text-[10px] text-neutral-400">{stock.focus}</span>
                   </div>
-                  <span className="text-[10px] text-neutral-400">{stock.focus}</span>
+                  <div className="text-right">
+                    <div className="text-xs font-mono font-black text-white">
+                      {hasLivePrice
+                        ? `$${liveQuote!.price >= 1000 ? liveQuote!.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : liveQuote!.price.toFixed(2)}`
+                        : "Live quote on dossier"}
+                    </div>
+                    {hasLivePrice && (
+                      <div className={`text-[10px] font-mono ${liveQuote!.changePercent >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                        {liveQuote!.changePercent >= 0 ? "+" : ""}{liveQuote!.changePercent.toFixed(2)}%
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-xs font-mono font-black text-white">${stock.price}</div>
-                  <div className="text-[10px] text-neutral-400 font-mono">P/E: {stock.pe}x</div>
-                </div>
-              </div>
 
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-[11px] font-mono">
                 <div>
@@ -478,7 +491,8 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

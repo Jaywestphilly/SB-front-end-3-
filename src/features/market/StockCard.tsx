@@ -25,7 +25,12 @@ import { computeDeterministicSignal, getStockDataFreshness, getSBScoreColor } fr
 import { triggerHaptic } from "../../utils/haptics";
 import { useUserStore } from "../../stores/userStore";
 import { useMarketStore } from "../../stores/marketStore";
-import { getDataAgeText, formatQuoteDelayedLabel } from "../../utils/timeUtils";
+import {
+  getDataAgeText,
+  formatQuoteDelayedLabel,
+  getQuoteSessionInfo,
+  hasValidMarketCap,
+} from "../../utils/timeUtils";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -1490,6 +1495,20 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     {stock.changePercent.toFixed(2)}%
                   </span>
                 </div>
+                {(() => {
+                  const sessionInfo = getQuoteSessionInfo(
+                    stock.lastUpdatedIso || useMarketStore.getState().marketDataUpdatedAt,
+                    { symbol: stock.symbol }
+                  );
+                  return (
+                    <span
+                      data-testid="stock-card-quote-session"
+                      className="text-[9px] font-mono text-slate-400 mt-1 text-right leading-tight"
+                    >
+                      {sessionInfo.isTodayEt ? "Live" : "Last Close"} · {sessionInfo.asOfEt}
+                    </span>
+                  );
+                })()}
               </>
             )}
           </div>
@@ -1565,16 +1584,19 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   </span>
                 </div>
 
-                {/* Market Cap */}
-                <div
-                  className="hidden min-[380px]:flex items-center gap-1 shrink-0"
-                  title={`Market Cap: ${stock.marketCap || "—"}`}
-                >
-                  <span className="text-[8.5px] text-cyan-400/65 font-sans uppercase font-bold tracking-wider">
-                    CAP
-                  </span>
-                  <span className="text-slate-200 font-bold">{stock.marketCap || "—"}</span>
-                </div>
+                {/* Market Cap — hidden whenever value is missing or placeholder */}
+                {hasValidMarketCap(stock.marketCap) && (
+                  <div
+                    data-testid="stock-card-market-cap"
+                    className="hidden min-[380px]:flex items-center gap-1 shrink-0"
+                    title={`Market Cap: ${stock.marketCap}`}
+                  >
+                    <span className="text-[8.5px] text-cyan-400/65 font-sans uppercase font-bold tracking-wider">
+                      CAP
+                    </span>
+                    <span className="text-slate-200 font-bold">{stock.marketCap}</span>
+                  </div>
+                )}
 
                 {/* P/E Ratio */}
                 {stock.peRatio && stock.peRatio !== "N/A" && (

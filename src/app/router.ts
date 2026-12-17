@@ -37,7 +37,6 @@ export const ROUTE_MAP: Record<string, ViewTab> = {
   "/labs/backtest": "labs_backtest",
   "/labs/research": "labs_research",
   "/labs/arena": "labs_arena",
-  "/podcasts": "podcasts",
   "/education/youtube": "youtube",
   "/education/small-business": "small_business",
   "/ai": "ai_revolution",
@@ -78,8 +77,6 @@ export const ROUTE_MAP: Record<string, ViewTab> = {
   "/ai-basics": "ai_basics",
   "/ai-glossary": "ai_glossary",
   "/checkout/success": "checkout_success",
-  "/watch": "apple_watch",
-  "/apple-watch": "apple_watch",
 
   // Autonomous Agent Economy & Developer Routes
   "/developers": "developers",
@@ -180,6 +177,8 @@ export const LABS_LEGACY_REDIRECTS: Record<string, string> = {
   "/agents/arena": "/labs/arena",
   "/agents/leaderboard": "/labs/arena",
   "/books": "/pricing",
+  "/markets": "/watchlist",
+  "/shop": "/merch",
 };
 
 /**
@@ -233,7 +232,6 @@ export const TAB_TO_ROUTE: Record<ViewTab, string> = {
   dyson_swarm: "/labs/dyson-swarm",
   satellite_map: "/labs/satellite-map",
   war_gov_ufo: "/war-gov-ufo",
-  podcasts: "/podcasts",
   youtube: "/education/youtube",
   small_business: "/education/small-business",
   ai_insights: "/ai-insights",
@@ -246,7 +244,6 @@ export const TAB_TO_ROUTE: Record<ViewTab, string> = {
   earnings: "/intelligence/earnings",
   rankings: "/intelligence/rankings",
   heatmap: "/heatmap",
-  apple_watch: "/watch",
   developers: "/developers",
   developer_earnings: "/developers/earnings",
   agents: "/agents",
@@ -266,6 +263,7 @@ export const TAB_TO_ROUTE: Record<ViewTab, string> = {
   benchmark: "/benchmark",
   terms: "/terms",
   privacy: "/privacy",
+  not_found: "/404",
 };
 
 export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
@@ -288,7 +286,6 @@ export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
   dyson_swarm: "Stock Bloc Labs | Dyson Swarm & Orbital Telemetry",
   satellite_map: "Stock Bloc Labs | Orbital Satellite & Grid Radar",
   war_gov_ufo: "Stock Bloc | Defense Tech & Aerospace Intelligence",
-  podcasts: "Stock Bloc | Podcasts & Macro Intelligence",
   youtube: "Stock Bloc | Curated Market & Tech Video Briefings",
   small_business: "Stock Bloc | Small Business & QSBS Acquisition Hub",
   ai_insights: "Stock Bloc | AI Intent & Semiconductor Insights",
@@ -307,7 +304,6 @@ export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
   mit_courses: "Stock Bloc Education | University Lectures (MIT, Yale & Stanford)",
   docs: "Stock Bloc | Platform Reference Documentation",
   community: "Stock Bloc | Community Theses & Discussions",
-  apple_watch: "Stock Bloc | Apple Watch Glance & Complication Mode",
   developers: "Stock Bloc | Developers & x402 API Portal",
   developer_earnings: "Stock Bloc | Developer Settlement Ledger",
   agents: "Stock Bloc | Autonomous AI Agent Directory",
@@ -326,6 +322,7 @@ export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
   benchmark: "The Stock Bloc Value Bench | Verified Agent Trading Leaderboard",
   terms: "Stock Bloc Terms of Service",
   privacy: "Stock Bloc Privacy Policy",
+  not_found: "404 Not Found | Stock Bloc",
 };
 
 export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
@@ -361,7 +358,6 @@ export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
     "Interactive 3D Starlink orbital constellation globe paired with a global map of data centers, power substations, nuclear baseload sites, and semiconductor fabs.",
   war_gov_ufo:
     "Follow aerospace and defense prime contractors, government procurement disclosures, and public aerospace records.",
-  podcasts: "Curated macro podcasts, financial interviews, and economic briefing audio feeds.",
   youtube:
     "Watch curated market and technology video briefings from Stock Bloc (@stockbloc) alongside All-In Podcast, Peter Diamandis, Limitless, and Alexander Wissner-Gross.",
   small_business:
@@ -643,13 +639,24 @@ export function getRouteFromLocation(): RouteState {
     return { tab: "watchlist", isTerminalOpen: true, stockSymbol };
   }
 
-  // Handle direct /stock/:symbol route
-  if (path.startsWith("/stock/")) {
-    const pathParts = window.location.pathname.split("/");
-    if (pathParts[2]) {
-      stockSymbol = pathParts[2].trim().toUpperCase();
+  // Handle direct /ticker/:symbol and /stock/:symbol routes (both open ticker dossier cold)
+  if (path.startsWith("/ticker/") || path.startsWith("/stock/")) {
+    const pathParts = window.location.pathname.split("/").filter(Boolean);
+    if (pathParts.length === 2 && /^[A-Za-z0-9][A-Za-z0-9.\-^]{0,11}$/.test(decodeURIComponent(pathParts[1]).trim())) {
+      stockSymbol = decodeURIComponent(pathParts[1]).trim().toUpperCase();
+      return { tab: "watchlist", isTerminalOpen: false, stockSymbol };
     }
-    return { tab: "watchlist", isTerminalOpen: false, stockSymbol };
+    return { tab: "not_found", isTerminalOpen: false };
+  }
+
+  // Handle known client redirects when loaded directly without server 301 (e.g., static preview or SPA push)
+  const legacyRedirect = resolveLabsLegacyRedirect(path);
+  if (legacyRedirect) {
+    const cleanRedirectPath = legacyRedirect.split("?")[0].split("#")[0].toLowerCase();
+    const redirectedTab = ROUTE_MAP[cleanRedirectPath];
+    if (redirectedTab) {
+      return { tab: redirectedTab, isTerminalOpen: false, stockSymbol };
+    }
   }
 
   let tab = ROUTE_MAP[path];
@@ -699,7 +706,7 @@ export function getRouteFromLocation(): RouteState {
     }
   }
 
-  return { tab: tab || "what_changed", isTerminalOpen: false, stockSymbol, subTab };
+  return { tab: tab || "not_found", isTerminalOpen: false, stockSymbol, subTab };
 }
 
 const CANONICAL_ORIGIN = "https://stockbloc.ai.studio";
@@ -844,36 +851,98 @@ export function updateSubTabMetadata(basePath: string, subTab: string) {
 export function pushAppRoute(tab: ViewTab, isTerminalOpen = false, stockSymbol?: string | null) {
   if (typeof window === "undefined") return;
 
-  const cleanBasePath = isTerminalOpen ? "/watchlist" : TAB_TO_ROUTE[tab] || "/";
-  let targetPath = isTerminalOpen ? "/terminal" : TAB_TO_ROUTE[tab] || "/";
+  // Never overwrite an unknown URL when rendering the 404 Not Found state
+  if (tab === "not_found") {
+    document.title = TAB_TITLES.not_found || "404 Not Found | Stock Bloc";
+    updateMetaTag('meta[name="robots"]', "content", "noindex, nofollow");
+    updateMetaTag(
+      'meta[name="description"]',
+      "content",
+      "The requested Stock Bloc page or ticker route could not be found."
+    );
+    return;
+  }
 
-  // Append or preserve stock query parameter if a stock is actively inspected
+  const currentPathname = window.location.pathname.toLowerCase();
+  const isMerchPath = tab === "pricing" && currentPathname === "/merch";
+  const isDirectTickerPath =
+    Boolean(stockSymbol) &&
+    (currentPathname === `/ticker/${stockSymbol!.toLowerCase()}` ||
+      currentPathname === `/stock/${stockSymbol!.toLowerCase()}`);
+
+  const cleanBasePath = isTerminalOpen
+    ? "/terminal"
+    : isMerchPath
+    ? "/merch"
+    : TAB_TO_ROUTE[tab] || "/";
+  let targetPath = cleanBasePath;
+
+  // Append or preserve stock query parameter unless already on /ticker/:symbol or /stock/:symbol
   if (stockSymbol) {
     const cleanSymbol = encodeURIComponent(stockSymbol.toUpperCase());
-    targetPath = targetPath === "/" ? `/?stock=${cleanSymbol}` : `${targetPath}?stock=${cleanSymbol}`;
+    if (isDirectTickerPath) {
+      targetPath = window.location.pathname;
+    } else {
+      targetPath = targetPath === "/" ? `/?stock=${cleanSymbol}` : `${targetPath}?stock=${cleanSymbol}`;
+    }
   }
 
   const currentPathWithSearch = `${window.location.pathname}${window.location.search}`;
 
-  const meta = getShareMetadataForRoute(tab, undefined, stockSymbol ? { symbol: stockSymbol, name: stockSymbol, price: 0, change: 0, changePercent: 0, category: 'tsunami', sparkline: [], history: {} as any, marketCap: '', high52: 0, low52: 0, volume: '', description: '', tags: [] } : null);
+  const meta = isTerminalOpen
+    ? {
+        ...getShareMetadataForRoute(tab, undefined, null),
+        title: TAB_TITLES.terminal || "Stock Bloc | SB Quant Workstation Terminal",
+        description:
+          TAB_DESCRIPTIONS.terminal ||
+          "Interactive Stock Bloc terminal view for live ticker quotes, SB Scores, and SEC disclosures.",
+      }
+    : isMerchPath && !stockSymbol
+    ? {
+        ...getShareMetadataForRoute(tab, undefined, null),
+        title: "Stock Bloc | Official Merch, Books & Apparel",
+        description: "Shop official Stock Bloc apparel, merchandise, books, and wealth playbooks.",
+      }
+    : getShareMetadataForRoute(
+        tab,
+        undefined,
+        stockSymbol
+          ? {
+              symbol: stockSymbol,
+              name: stockSymbol,
+              price: 0,
+              change: 0,
+              changePercent: 0,
+              category: "tsunami",
+              sparkline: [],
+              history: {} as any,
+              marketCap: "",
+              high52: 0,
+              low52: 0,
+              volume: "",
+              description: "",
+              tags: [],
+            }
+          : null
+      );
 
   if (currentPathWithSearch !== targetPath) {
     // Prevent overwriting sub-tab routes when the base route matches and no stock is selected
     if (
       !stockSymbol &&
-      ((targetPath === "/credit" && window.location.pathname.startsWith("/credit/")) ||
-      (targetPath === "/real-estate" && window.location.pathname.startsWith("/real-estate/")) ||
-      (targetPath === "/labs/dyson-swarm" && window.location.pathname.startsWith("/labs/dyson-swarm/")) ||
-      (targetPath === "/labs/satellite-map" && window.location.pathname.startsWith("/labs/satellite-map/")) ||
-      (targetPath === "/research/dyson-swarm" && window.location.pathname.startsWith("/research/dyson-swarm/")) ||
-      (targetPath === "/dyson-swarm" && window.location.pathname.startsWith("/dyson-swarm/")) ||
-      (targetPath === "/satellite-map" && window.location.pathname.startsWith("/satellite-map/")) ||
-      (targetPath === "/research/ai-revolution" && window.location.pathname.startsWith("/research/ai-revolution/")) ||
-      (targetPath === "/ai-revolution" && window.location.pathname.startsWith("/ai-revolution/")) ||
-      (targetPath === "/intelligence" && window.location.pathname.startsWith("/intelligence/")) ||
-      (targetPath === "/war-gov-ufo" && window.location.pathname.startsWith("/war-gov-ufo/")) ||
-      (targetPath === "/agents" && window.location.pathname.startsWith("/agents/") && window.location.pathname !== "/agents/feed") ||
-      window.location.pathname.startsWith("/tools"))
+      ((targetPath === "/credit-hub" && (window.location.pathname.startsWith("/credit/") || window.location.pathname.startsWith("/credit-hub/"))) ||
+        (targetPath === "/real-estate" && window.location.pathname.startsWith("/real-estate/")) ||
+        (targetPath === "/labs/dyson-swarm" && window.location.pathname.startsWith("/labs/dyson-swarm/")) ||
+        (targetPath === "/labs/satellite-map" && window.location.pathname.startsWith("/labs/satellite-map/")) ||
+        (targetPath === "/research/dyson-swarm" && window.location.pathname.startsWith("/research/dyson-swarm/")) ||
+        (targetPath === "/dyson-swarm" && window.location.pathname.startsWith("/dyson-swarm/")) ||
+        (targetPath === "/satellite-map" && window.location.pathname.startsWith("/satellite-map/")) ||
+        (targetPath === "/research/ai-revolution" && window.location.pathname.startsWith("/research/ai-revolution/")) ||
+        (targetPath === "/ai-revolution" && window.location.pathname.startsWith("/ai-revolution/")) ||
+        (targetPath === "/intelligence" && window.location.pathname.startsWith("/intelligence/")) ||
+        (targetPath === "/war-gov-ufo" && window.location.pathname.startsWith("/war-gov-ufo/")) ||
+        (targetPath === "/agents" && window.location.pathname.startsWith("/agents/") && window.location.pathname !== "/agents/feed") ||
+        window.location.pathname.startsWith("/tools"))
     ) {
       // Don't push over existing sub-tab or tool route
     } else {
@@ -881,7 +950,9 @@ export function pushAppRoute(tab: ViewTab, isTerminalOpen = false, stockSymbol?:
     }
   }
 
-  const canonicalUrl = `${CANONICAL_ORIGIN}${cleanBasePath}`;
+  const canonicalUrl = stockSymbol && isDirectTickerPath
+    ? `${CANONICAL_ORIGIN}/ticker/${encodeURIComponent(stockSymbol.toUpperCase())}`
+    : `${CANONICAL_ORIGIN}${cleanBasePath}`;
 
   // Update document title, canonical URL (always clean path without query params), & description
   document.title = meta.title;

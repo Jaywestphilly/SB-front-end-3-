@@ -975,23 +975,29 @@ agentIntelligenceRouter.get(['/sb-score', '/signal'], async (req, res) => {
     const { fetchRealStockQuote } = await import('./marketQuoteService.js');
 
     const persisted = MarketDataService.loadPersistedData();
-    let found: any = persisted?.watchlist?.find((s: any) => s.symbol.toUpperCase() === rawTicker) ||
-      INITIAL_STOCKS.find((s: any) => s.symbol.toUpperCase() === rawTicker);
+    const persistedMatch: any = persisted?.watchlist?.find(
+      (s: any) => s.symbol.toUpperCase() === rawTicker && typeof s.price === 'number' && s.price > 0 && !s.quotePending
+    );
+    const metaMatch: any = INITIAL_STOCKS.find((s: any) => s.symbol.toUpperCase() === rawTicker);
+    let found: any = persistedMatch || null;
 
-    if (!found) {
+    if (!found || typeof found.price !== 'number' || found.price <= 0) {
       // Fetch live stock quote from upstream provider (supports US, .HK, .NS, .BO, Crypto)
       const liveQuote = await fetchRealStockQuote(rawTicker, false, 3500);
       if (liveQuote && typeof liveQuote.price === 'number' && liveQuote.price > 0) {
         found = {
+          ...(metaMatch || {}),
           symbol: liveQuote.symbol,
-          name: liveQuote.name || liveQuote.symbol,
+          name: liveQuote.name || metaMatch?.name || liveQuote.symbol,
           price: liveQuote.price,
           change: liveQuote.change,
+          changePercent: liveQuote.changePercent,
           percent_change: liveQuote.changePercent,
           high52: liveQuote.high52,
           low52: liveQuote.low52,
           volume: liveQuote.volume,
-          isRealTime: liveQuote.isRealTime
+          isRealTime: liveQuote.isRealTime,
+          quotePending: false
         };
       }
     }

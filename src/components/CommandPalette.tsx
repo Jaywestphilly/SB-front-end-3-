@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import {
   Search,
   X,
@@ -273,20 +273,39 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     });
   }, [stocks, onSelectTab, onSelectStock]);
 
-  // Filter items based on query
+  // Filter items based on query, prioritizing exact ticker symbol matches
   const filteredItems = useMemo(() => {
     const all = [...navHubItems, ...stockItems];
     if (!query.trim()) return all.slice(0, 10);
 
     const q = query.toLowerCase().trim();
-    return all.filter(
+    const matches = all.filter(
       (item) =>
         item.title.toLowerCase().includes(q) ||
         item.subtitle.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q) ||
         (item.keywords && item.keywords.toLowerCase().includes(q))
-    ).slice(0, 12);
+    );
+
+    const scoreItem = (item: CommandItem): number => {
+      if (item.id.startsWith("stock-")) {
+        const sym = item.id.slice("stock-".length).toLowerCase();
+        if (sym === q) return 0;
+        if (sym.startsWith(q)) return 1;
+      }
+      if (item.title.toLowerCase().startsWith(q)) return 2;
+      if (item.id.startsWith("stock-")) return 3;
+      return 4;
+    };
+
+    return matches.sort((a, b) => scoreItem(a) - scoreItem(b)).slice(0, 12);
   }, [navHubItems, stockItems, query]);
+
+  const executeItem = (item: CommandItem) => {
+    triggerHaptic("selection");
+    onClose();
+    item.action();
+  };
 
   // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -301,11 +320,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (filteredItems[selectedIndex]) {
-        triggerHaptic("selection");
-        filteredItems[selectedIndex].action();
-        onClose();
+        executeItem(filteredItems[selectedIndex]);
       }
     } else if (e.key === "Escape") {
+      e.preventDefault();
       onClose();
     }
   };
@@ -313,139 +331,152 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: -10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: -10 }}
-          transition={{ duration: 0.15 }}
-          className="relative w-full max-w-2xl bg-[#020608]/95 border border-[#00f5d4]/35 shadow-[0_24px_70px_-14px_rgba(0,0,0,0.95),0_0_40px_-12px_rgba(0,245,212,0.3)] overflow-hidden font-mono text-neutral-100 backdrop-blur-2xl"
-        >
-          {/* Micro-Beveled Alien Corner Brackets */}
-          <span className="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00f5d4] z-20" />
-          <span className="pointer-events-none absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#00f5d4] z-20" />
-          <span className="pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#00f5d4]/70 z-20" />
-          <span className="pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#00f5d4]/70 z-20" />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command Palette"
+      data-testid="command-palette-overlay"
+      onClick={onClose}
+      className="fixed inset-0 z-[70] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: -8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.14 }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-2xl bg-[#020608]/95 border border-[#00f5d4]/35 shadow-[0_24px_70px_-14px_rgba(0,0,0,0.95),0_0_40px_-12px_rgba(0,245,212,0.3)] overflow-hidden font-mono text-neutral-100 backdrop-blur-2xl"
+      >
+        {/* Micro-Beveled Alien Corner Brackets */}
+        <span className="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00f5d4] z-20" />
+        <span className="pointer-events-none absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#00f5d4] z-20" />
+        <span className="pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#00f5d4]/70 z-20" />
+        <span className="pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#00f5d4]/70 z-20" />
 
-          {/* Top Search Input */}
-          <div className="relative flex items-center px-4 py-3.5 border-b border-[#00f5d4]/25 bg-[#04141d]/75">
-            <Search className="w-5 h-5 text-[#00f5d4] shrink-0 mr-3" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setSelectedIndex(0);
-              }}
-              onKeyDown={handleKeyDown}
-              placeholder="Search tickers (ANT, NVDA, TSLA), Anthropic, AI & Tech, 13F funds..."
-              className="w-full bg-transparent text-sm sm:text-base text-cyan-50 placeholder-cyan-400/50 focus:outline-none font-mono"
-            />
-            {query && (
-              <button
-                onClick={() => setQuery("")}
-                className="p-1 hover:bg-[#00f5d4]/15 text-[#00f5d4] mr-2 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+        {/* Top Search Input */}
+        <div className="relative flex items-center px-4 py-3.5 border-b border-[#00f5d4]/25 bg-[#04141d]/75">
+          <Search className="w-5 h-5 text-[#00f5d4] shrink-0 mr-3" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder="Search tickers (ANT, NVDA, TSLA), Anthropic, AI & Tech, 13F funds..."
+            className="w-full bg-transparent text-sm sm:text-base text-cyan-50 placeholder-cyan-400/50 focus:outline-none font-mono"
+          />
+          {query && (
             <button
-              onClick={onClose}
-              className="p-1 hover:bg-rose-950/50 text-slate-400 hover:text-rose-300 cursor-pointer"
+              type="button"
+              aria-label="Clear search query"
+              onClick={() => setQuery("")}
+              className="p-1 hover:bg-[#00f5d4]/15 text-[#00f5d4] mr-2 cursor-pointer"
             >
-              <span className="text-xs font-bold border border-[#00f5d4]/30 px-1.5 py-0.5 text-[#00f5d4]">
-                ESC
-              </span>
+              <X className="w-4 h-4" />
             </button>
-          </div>
+          )}
+          <button
+            type="button"
+            aria-label="Close command palette"
+            onClick={onClose}
+            className="p-1 hover:bg-rose-950/50 text-slate-400 hover:text-rose-300 cursor-pointer"
+          >
+            <span className="text-xs font-bold border border-[#00f5d4]/30 px-1.5 py-0.5 text-[#00f5d4]">
+              ESC
+            </span>
+          </button>
+        </div>
 
-          {/* Results List */}
-          <div className="max-h-[380px] overflow-y-auto p-2 space-y-1 divide-y divide-cyan-950/40 custom-scrollbar">
-            {filteredItems.length === 0 ? (
-              <div className="p-8 text-center space-y-2">
-                <Search className="w-8 h-8 text-neutral-600 mx-auto animate-pulse" />
-                <p className="text-sm text-neutral-400">No matching intel found for "{query}"</p>
-                <p className="text-xs text-cyan-500/60">
-                  Try searching for symbols like NVDA, REITs, 13F, or Credit.
-                </p>
-              </div>
-            ) : (
-              filteredItems.map((item, index) => {
-                const isSelected = index === selectedIndex;
-                return (
-                  <div
-                    key={item.id}
-                    onClick={() => {
-                      triggerHaptic("selection");
-                      item.action();
-                      onClose();
-                    }}
-                    onMouseEnter={() => setSelectedIndex(index)}
-                    className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${
-                      isSelected
-                        ? "bg-cyan-950/70 border border-cyan-400/60 shadow-lg shadow-cyan-950/50"
-                        : "hover:bg-cyan-950/30 border border-transparent"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0 pr-2">
-                      <div className="p-2 rounded-lg bg-black/60 border border-cyan-500/30 shrink-0">
-                        {item.icon}
-                      </div>
-                      <div className="truncate">
-                        <div className="text-sm font-bold text-white flex items-center gap-2">
-                          <span>{item.title}</span>
-                          <span
-                            className={`text-[9px] font-mono px-1.5 py-0.5 rounded border uppercase tracking-wider ${item.badgeColor}`}
-                          >
-                            {item.category}
-                          </span>
-                        </div>
-                        <p className="text-xs text-neutral-400 truncate">{item.subtitle}</p>
-                      </div>
+        {/* Results List */}
+        <div
+          role="listbox"
+          aria-label="Command palette results"
+          className="max-h-[380px] overflow-y-auto p-2 space-y-1 divide-y divide-cyan-950/40 custom-scrollbar"
+        >
+          {filteredItems.length === 0 ? (
+            <div className="p-8 text-center space-y-2">
+              <Search className="w-8 h-8 text-neutral-600 mx-auto animate-pulse" />
+              <p className="text-sm text-neutral-400">No matching intel found for "{query}"</p>
+              <p className="text-xs text-cyan-500/60">
+                Try searching for symbols like NVDA, REITs, 13F, or Credit.
+              </p>
+            </div>
+          ) : (
+            filteredItems.map((item, index) => {
+              const isSelected = index === selectedIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  data-testid={`command-item-${item.id}`}
+                  onClick={() => executeItem(item)}
+                  onMouseEnter={() => setSelectedIndex(index)}
+                  className={`w-full text-left flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${
+                    isSelected
+                      ? "bg-cyan-950/70 border border-cyan-400/60 shadow-lg shadow-cyan-950/50"
+                      : "hover:bg-cyan-950/30 border border-transparent"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0 pr-2">
+                    <div className="p-2 rounded-lg bg-black/60 border border-cyan-500/30 shrink-0">
+                      {item.icon}
                     </div>
-
-                    <ArrowRight
-                      className={`w-4 h-4 shrink-0 transition-transform ${
-                        isSelected ? "text-cyan-400 translate-x-1" : "text-neutral-600"
-                      }`}
-                    />
+                    <div className="truncate">
+                      <div className="text-sm font-bold text-white flex items-center gap-2">
+                        <span>{item.title}</span>
+                        <span
+                          className={`text-[9px] font-mono px-1.5 py-0.5 rounded border uppercase tracking-wider ${item.badgeColor}`}
+                        >
+                          {item.category}
+                        </span>
+                      </div>
+                      <p className="text-xs text-neutral-400 truncate">{item.subtitle}</p>
+                    </div>
                   </div>
-                );
-              })
-            )}
-          </div>
 
-          {/* Bottom Hotkey Help Footer */}
-          <div className="px-4 py-2.5 bg-black/80 border-t border-cyan-500/30 flex items-center justify-between text-[10px] text-cyan-400/80 font-mono">
-            <div className="flex items-center gap-3">
-              <span>
-                <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 rounded text-cyan-300">
-                  ↑↓
-                </kbd>{" "}
-                Navigate
-              </span>
-              <span>
-                <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 rounded text-cyan-300">
-                  ↵
-                </kbd>{" "}
-                Select
-              </span>
-              <span>
-                <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 rounded text-cyan-300">
-                  ESC
-                </kbd>{" "}
-                Close
-              </span>
-            </div>
-            <div className="hidden sm:flex items-center gap-1 text-emerald-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>DATA MATRIX ONLINE</span>
-            </div>
+                  <ArrowRight
+                    className={`w-4 h-4 shrink-0 transition-transform ${
+                      isSelected ? "text-cyan-400 translate-x-1" : "text-neutral-600"
+                    }`}
+                  />
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Bottom Hotkey Help Footer */}
+        <div className="px-4 py-2.5 bg-black/80 border-t border-cyan-500/30 flex items-center justify-between text-[10px] text-cyan-400/80 font-mono">
+          <div className="flex items-center gap-3">
+            <span>
+              <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 rounded text-cyan-300">
+                ↑↓
+              </kbd>{" "}
+              Navigate
+            </span>
+            <span>
+              <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 rounded text-cyan-300">
+                ↵
+              </kbd>{" "}
+              Select
+            </span>
+            <span>
+              <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 rounded text-cyan-300">
+                ESC
+              </kbd>{" "}
+              Close
+            </span>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+          <div className="hidden sm:flex items-center gap-1 text-emerald-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span>DATA MATRIX ONLINE</span>
+          </div>
+        </div>
+      </motion.div>
+    </div>
   );
 };

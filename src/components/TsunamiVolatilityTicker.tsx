@@ -18,62 +18,7 @@ export interface VolatilitySpike {
   catalyst: string;
 }
 
-export const DEFAULT_VOLATILITY_SPIKES: VolatilitySpike[] = [
-  {
-    symbol: "AEHR",
-    name: "Aehr Test Systems",
-    price: 16.85,
-    changePercent: +7.94,
-    relativeVolume: 4.1,
-    volumeMillions: 4.8,
-    catalyst: "FOX-XP AI Silicon Photonics Order Surge",
-  },
-  {
-    symbol: "VST",
-    name: "Vistra Corp",
-    price: 88.45,
-    changePercent: +8.92,
-    relativeVolume: 4.8,
-    volumeMillions: 24.5,
-    catalyst: "Nuclear Power Purchase Agreement Surge",
-  },
-  {
-    symbol: "MSTR",
-    name: "MicroStrategy",
-    price: 1640.20,
-    changePercent: +12.45,
-    relativeVolume: 4.2,
-    volumeMillions: 18.2,
-    catalyst: "$2.0B Treasury BTC Purchase Announcement",
-  },
-  {
-    symbol: "NVDA",
-    name: "NVIDIA Corp",
-    price: 128.50,
-    changePercent: +4.85,
-    relativeVolume: 3.6,
-    volumeMillions: 142.8,
-    catalyst: "Blackwell GPU Production Acceleration",
-  },
-  {
-    symbol: "SMCI",
-    name: "Super Micro Computer",
-    price: 845.10,
-    changePercent: -14.20,
-    relativeVolume: 3.9,
-    volumeMillions: 31.4,
-    catalyst: "Direct Liquid Cooling Rack Volume Spike",
-  },
-  {
-    symbol: "PLTR",
-    name: "Palantir Tech",
-    price: 28.75,
-    changePercent: +6.30,
-    relativeVolume: 3.2,
-    volumeMillions: 64.1,
-    catalyst: "Government Defense AI Contract Win",
-  },
-];
+export const DEFAULT_VOLATILITY_SPIKES: VolatilitySpike[] = [];
 
 export const TsunamiVolatilityTicker: React.FC<TsunamiVolatilityTickerProps> = ({
   stocks,
@@ -82,39 +27,34 @@ export const TsunamiVolatilityTicker: React.FC<TsunamiVolatilityTickerProps> = (
   const [dismissed, setDismissed] = useState(false);
   const [selectedSpike, setSelectedSpike] = useState<VolatilitySpike | null>(null);
 
-  if (dismissed) return null;
+  // Derive volatility spikes strictly from live shared market quotes (never hardcoded seed prices)
+  const spikes: VolatilitySpike[] = React.useMemo(() => {
+    if (!stocks || stocks.length === 0) return [];
+    return stocks
+      .filter((s) => !s.quotePending && Number.isFinite(s.price) && s.price > 0 && Math.abs(s.changePercent) >= 2.0)
+      .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
+      .slice(0, 6)
+      .map((s) => ({
+        symbol: s.symbol,
+        name: s.name,
+        price: s.price,
+        changePercent: s.changePercent,
+        relativeVolume: Number((s.volumeVsAvgRatio && Number.isFinite(s.volumeVsAvgRatio) ? s.volumeVsAvgRatio : 1.0).toFixed(1)),
+        volumeMillions: s.volumeNum ? Number((s.volumeNum / 1e6).toFixed(1)) : 0,
+        catalyst: s.description || `${s.name} live intraday move`,
+      }));
+  }, [stocks]);
 
-  // Filter or augment spike data from stocks prop if available with RVOL > 3.0x
-  const spikes = DEFAULT_VOLATILITY_SPIKES;
+  if (dismissed || spikes.length === 0) return null;
 
   const handleTickerClick = (spike: VolatilitySpike) => {
     triggerHaptic("selection");
     setSelectedSpike(spike);
 
     if (onSelectStock) {
-      // Find matching stock object if available
       const match = stocks?.find((s) => s.symbol === spike.symbol);
       if (match) {
         onSelectStock(match);
-      } else {
-        onSelectStock({
-          symbol: spike.symbol,
-          name: spike.name,
-          price: spike.price,
-          change: spike.price * (spike.changePercent / 100),
-          changePercent: spike.changePercent,
-          volume: `${spike.volumeMillions}M`,
-          marketCap: "N/A",
-          peRatio: "25",
-          high52: spike.price * 1.2,
-          low52: spike.price * 0.7,
-          category: "tsunami",
-          sparkline: [],
-          history: { "1D": [], "1W": [], "1M": [], "1Y": [], "ALL": [] },
-          tags: [],
-          description: spike.catalyst,
-          quantMetrics: { momentumScore: 92 },
-        });
       }
     }
   };

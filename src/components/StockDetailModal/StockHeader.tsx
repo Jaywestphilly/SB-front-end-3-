@@ -23,6 +23,7 @@ export interface StockHeaderProps {
   points: PricePoint[];
   stockBasePrice: number;
   sbScoreOverride?: number | null;
+  chartLoading?: boolean;
 }
 
 export const StockHeader: React.FC<StockHeaderProps> = ({
@@ -35,26 +36,48 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
   points,
   stockBasePrice,
   sbScoreOverride,
+  chartLoading = false,
 }) => {
   const { starredTickers, toggleStarredTicker } = useUserStore();
   const isStarred = starredTickers.includes(stock.symbol);
 
+  const validPoints = points.filter(
+    (p) => typeof p.price === "number" && Number.isFinite(p.price) && p.price > 0
+  );
+  const hasRangeSeries = validPoints.length >= 2;
+
   const isQuotePending =
     (Boolean(stock.quotePending) || !stock.price || stock.price <= 0) &&
-    !(points && points.length > 0);
+    !hasRangeSeries;
   const isHovered =
     hoverIndex !== null && !isQuotePending && Boolean(hoveredPoint && hoveredPoint.price > 0);
+
+  const rangeStartPrice = hasRangeSeries ? validPoints[0].price : 0;
+  const rangeEndPrice = hasRangeSeries ? validPoints[validPoints.length - 1].price : 0;
+
   const currentPrice = isHovered && hoveredPoint
     ? hoveredPoint.price
     : stock.price > 0
       ? stock.price
-      : points && points.length > 0
-        ? points[points.length - 1].price
-        : 0;
+      : rangeEndPrice;
 
-  const basePrice = stockBasePrice || stock.price - stock.change;
-  const diff = isHovered ? currentPrice - basePrice : stock.change;
-  const diffPct = isHovered
+  const isMultiDayTimeframe = timeframe !== "1D";
+  const hasActiveWindowDelta = !isMultiDayTimeframe || hasRangeSeries;
+
+  const basePrice = isMultiDayTimeframe && hasRangeSeries
+    ? rangeStartPrice
+    : stockBasePrice || stock.price - stock.change;
+
+  const activeEndPrice = isHovered
+    ? currentPrice
+    : isMultiDayTimeframe && hasRangeSeries
+      ? rangeEndPrice
+      : stock.price;
+
+  const diff = isHovered || (isMultiDayTimeframe && hasRangeSeries)
+    ? activeEndPrice - basePrice
+    : stock.change;
+  const diffPct = isHovered || (isMultiDayTimeframe && hasRangeSeries)
     ? basePrice > 0
       ? (diff / basePrice) * 100
       : 0
@@ -201,21 +224,34 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
                 </div>
               </div>
               <div className="flex items-center gap-2 mt-1 flex-wrap">
+                {hasActiveWindowDelta ? (
+                  <span
+                    data-testid="stock-header-delta"
+                    className={`flex items-center font-bold text-sm font-mono tabular-nums-strict ${
+                      isDiffPositive ? "text-[#00ff9d]" : "text-rose-400"
+                    }`}
+                  >
+                    {isDiffPositive ? (
+                      <TrendingUp className="w-4 h-4 mr-1" />
+                    ) : (
+                      <TrendingDown className="w-4 h-4 mr-1" />
+                    )}
+                    {isDiffPositive ? "+" : "-"}${Math.abs(diff).toFixed(2)} (
+                    {isDiffPositive ? "+" : ""}
+                    {diffPct.toFixed(2)}%)
+                  </span>
+                ) : (
+                  <span
+                    data-testid="stock-header-delta"
+                    className="text-xs font-mono text-slate-400"
+                  >
+                    {chartLoading ? `Loading ${timeframe} change…` : `${timeframe} series unavailable`}
+                  </span>
+                )}
                 <span
-                  className={`flex items-center font-bold text-sm font-mono tabular-nums-strict ${
-                    isDiffPositive ? "text-[#00ff9d]" : "text-rose-400"
-                  }`}
+                  data-testid="stock-header-timeframe-label"
+                  className="text-xs text-slate-300 font-mono"
                 >
-                  {isDiffPositive ? (
-                    <TrendingUp className="w-4 h-4 mr-1" />
-                  ) : (
-                    <TrendingDown className="w-4 h-4 mr-1" />
-                  )}
-                  {isDiffPositive ? "+" : "-"}${Math.abs(diff).toFixed(2)} (
-                  {isDiffPositive ? "+" : ""}
-                  {diffPct.toFixed(2)}%)
-                </span>
-                <span className="text-xs text-slate-300 font-mono">
                   {isHovered
                     ? ""
                     : timeframe === "1D"

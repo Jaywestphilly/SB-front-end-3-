@@ -93,7 +93,33 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     priority: "0.9",
     inSitemap: true,
     indexable: true,
-    aliases: ["/stocks", "/terminal"],
+    aliases: ["/stocks"],
+  },
+  {
+    path: "/terminal",
+    title: "Stock Bloc | SB Quant Workstation Terminal",
+    description:
+      "Multi-panel quantitative workstation terminal with DES company overview, live ticker price charts, SEC filing telemetry, and side-by-side market screens.",
+    heading: "SB Quant Workstation Terminal",
+    summary:
+      "Full-screen multi-panel quantitative terminal backed by Stock Bloc's unified live market data feed, SEC EDGAR filings, and SB Score metrics.",
+    highlights: [
+      "Unified live market quotes shared across tape, watchlist, home, and terminal",
+      "DES overview, interactive price charts, and SEC filing telemetry panels",
+      "Single-screen and quad-screen workstation modes with instant ticker lookup",
+    ],
+    badge: "TERMINAL",
+    category: "Markets",
+    changefreq: "daily",
+    priority: "0.85",
+    lastmod: "2026-12-17",
+    inSitemap: true,
+    indexable: true,
+    relatedLinks: [
+      { href: "/watchlist", label: "Markets Watchlist" },
+      { href: "/13f-intel", label: "13F Hedge Fund & SEC Intel" },
+      { href: "/developers", label: "Developers & x402 Portal" },
+    ],
   },
   {
     path: "/13f-intel",
@@ -1013,7 +1039,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     indexable: true,
   },
 
-  // --- Additional Public Secondary Views (Unique metadata & crawlable content, secondary to core sitemap) ---
+  // --- Secondary Internal / Noindex Views (Reachable with unique metadata, explicitly noindex outside sitemap) ---
   {
     path: "/heatmap",
     title: "Stock Bloc | Market Sector Heatmap",
@@ -1028,7 +1054,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "daily",
     priority: "0.6",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
   },
   {
     path: "/intelligence/ipos",
@@ -1042,7 +1068,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "weekly",
     priority: "0.5",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
     aliases: ["/ipos"],
   },
   {
@@ -1057,7 +1083,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "weekly",
     priority: "0.5",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
     aliases: ["/ma"],
   },
   {
@@ -1072,7 +1098,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "daily",
     priority: "0.6",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
     aliases: ["/regulatory"],
   },
   {
@@ -1087,7 +1113,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "daily",
     priority: "0.6",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
     aliases: ["/earnings"],
   },
   {
@@ -1102,7 +1128,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "daily",
     priority: "0.6",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
     aliases: ["/rankings"],
   },
   {
@@ -1117,7 +1143,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "weekly",
     priority: "0.5",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
     aliases: ["/agents/directory"],
   },
   {
@@ -1132,7 +1158,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "weekly",
     priority: "0.5",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
     aliases: ["/exchange", "/bounties", "/marketplace", "/agents/economy"],
   },
   {
@@ -1147,7 +1173,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "daily",
     priority: "0.5",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
     aliases: ["/agent-feed", "/feed/agents"],
   },
   {
@@ -1162,7 +1188,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "monthly",
     priority: "0.5",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
     aliases: ["/docs"],
   },
   {
@@ -1177,7 +1203,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "weekly",
     priority: "0.5",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
   },
   {
     path: "/vacancy-empire",
@@ -1191,7 +1217,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     changefreq: "monthly",
     priority: "0.4",
     inSitemap: false,
-    indexable: true,
+    indexable: false,
   },
 
   // --- Non-Indexable Local/Session/Checkout Views ---
@@ -1287,18 +1313,91 @@ export function normalizeRoutePath(reqPath: string): string {
   return clean.replace(/\/+$/, "").toLowerCase() || "/";
 }
 
+export const NOT_FOUND_SEO_SPEC: SeoRouteSpec = {
+  path: "/404",
+  title: "404 Not Found | Stock Bloc",
+  description: "The requested Stock Bloc page or ticker route could not be found.",
+  heading: "404 — Page Not Found",
+  summary:
+    "No Stock Bloc module or ticker dossier exists at this URL. Return to What Changed, open the Markets Watchlist, or browse the Developers API portal.",
+  highlights: [
+    "Verify the URL path or ticker symbol",
+    "Browse live market quotes and SEC filings at /watchlist",
+    "Explore x402 API and MCP endpoints at /developers",
+  ],
+  badge: "404 NOT FOUND",
+  category: "System",
+  changefreq: "monthly",
+  priority: "0.1",
+  inSitemap: false,
+  indexable: false,
+  relatedLinks: [
+    { href: "/", label: "What Changed Home" },
+    { href: "/watchlist", label: "Markets Watchlist" },
+    { href: "/developers", label: "Developers & API Portal" },
+  ],
+};
+
+const VALID_TICKER_PATTERN = /^[A-Z0-9][A-Z0-9.\-^]{0,11}$/;
+
+function buildTickerSeoSpec(symbol: string): SeoRouteSpec {
+  const sym = symbol.toUpperCase();
+  return {
+    path: `/ticker/${sym}`,
+    title: `Stock Bloc | $${sym} Ticker Dossier & SEC Filings`,
+    description: `Live market quote, 5-factor SB Score, SEC 10-K/10-Q risk diff, and smart money 13F, Form 4, and congressional filings for $${sym}.`,
+    heading: `$${sym} Ticker Dossier`,
+    summary: `Inspect live market pricing, deterministic 5-factor SB Score, SEC EDGAR filing risk changes, and verified institutional 13F, Form 4 insider, and congressional disclosures for $${sym}.`,
+    highlights: [
+      `Live quote and multi-timeframe price performance for $${sym}`,
+      `SEC EDGAR 10-K, 10-Q, and 8-K risk factor diff`,
+      `Verified Form 13F-HR, Form 4 insider, and congressional transaction ledger`,
+    ],
+    badge: "TICKER DOSSIER",
+    category: "Markets",
+    changefreq: "daily",
+    priority: "0.7",
+    inSitemap: false,
+    indexable: true,
+    relatedLinks: [
+      { href: "/watchlist", label: "Markets Watchlist" },
+      { href: "/terminal", label: "SB Quant Terminal" },
+      { href: "/13f-intel", label: "13F Hedge Fund & SEC Intel" },
+    ],
+  };
+}
+
 export function resolveSeoRoute(reqPath: string): {
   spec: SeoRouteSpec;
   isAlias: boolean;
   isSubPath: boolean;
+  isNotFound: boolean;
 } {
   const normalized = normalizeRoutePath(reqPath);
   const exact = EXACT_ROUTE_MAP.get(normalized);
   if (exact) {
-    return { spec: exact.spec, isAlias: exact.isAlias, isSubPath: false };
+    return { spec: exact.spec, isAlias: exact.isAlias, isSubPath: false, isNotFound: false };
   }
 
-  // Prefix matching for sub-tab routes so they inherit their parent section's clean canonical metadata
+  // Handle direct /ticker/:symbol and /stock/:symbol deep links
+  if (normalized.startsWith("/ticker/") || normalized.startsWith("/stock/")) {
+    const isStockAlias = normalized.startsWith("/stock/");
+    const parts = normalized.split("/").filter(Boolean);
+    if (parts.length === 2) {
+      const rawSym = decodeURIComponent(parts[1]).trim().toUpperCase();
+      if (VALID_TICKER_PATTERN.test(rawSym)) {
+        return {
+          spec: buildTickerSeoSpec(rawSym),
+          isAlias: isStockAlias,
+          isSubPath: false,
+          isNotFound: false,
+        };
+      }
+    }
+    return { spec: NOT_FOUND_SEO_SPEC, isAlias: false, isSubPath: false, isNotFound: true };
+  }
+
+  // Prefix matching for valid sub-tab routes so they inherit their parent section's clean canonical metadata
   const prefixMap: Array<{ prefix: string; target: string }> = [
     { prefix: "/labs/dyson-swarm/", target: "/labs/dyson-swarm" },
     { prefix: "/labs/satellite-map/", target: "/labs/satellite-map" },
@@ -1311,22 +1410,22 @@ export function resolveSeoRoute(reqPath: string): {
     { prefix: "/war-gov-ufo/", target: "/war-gov-ufo" },
     { prefix: "/agents/exchange/", target: "/agents/exchange" },
     { prefix: "/agents/", target: "/agents" },
-    { prefix: "/stock/", target: "/watchlist" },
   ];
 
   for (const { prefix, target } of prefixMap) {
     if (normalized.startsWith(prefix)) {
       const parent = EXACT_ROUTE_MAP.get(target);
       if (parent) {
-        return { spec: parent.spec, isAlias: false, isSubPath: true };
+        return { spec: parent.spec, isAlias: false, isSubPath: true, isNotFound: false };
       }
     }
   }
 
   return {
-    spec: PUBLIC_SEO_ROUTES[0],
-    isAlias: normalized !== "/",
+    spec: NOT_FOUND_SEO_SPEC,
+    isAlias: false,
     isSubPath: false,
+    isNotFound: true,
   };
 }
 
@@ -1334,7 +1433,8 @@ export function shouldNoindexHtmlRequest(
   reqPath: string,
   query: Record<string, any>
 ): boolean {
-  const { spec, isAlias } = resolveSeoRoute(reqPath);
+  const { spec, isAlias, isNotFound } = resolveSeoRoute(reqPath);
+  if (isNotFound) return true;
   if (!spec.indexable) return true;
   if (query && Object.keys(query).length > 0) return true;
   if (isAlias) return true;
@@ -1414,8 +1514,8 @@ export function renderPublicPageHtml(
   templateHtml: string,
   reqPath: string,
   query: Record<string, any> = {}
-): { html: string; noindex: boolean; canonicalUrl: string; spec: SeoRouteSpec } {
-  const { spec } = resolveSeoRoute(reqPath);
+): { html: string; noindex: boolean; notFound: boolean; canonicalUrl: string; spec: SeoRouteSpec } {
+  const { spec, isNotFound } = resolveSeoRoute(reqPath);
   const canonicalUrl = `${CANONICAL_ORIGIN}${spec.path}`;
   const ogImageUrl = `${CANONICAL_ORIGIN}/api/og?title=${encodeURIComponent(
     spec.heading
@@ -1496,7 +1596,7 @@ export function renderPublicPageHtml(
     html = upsertHeadTag(
       html,
       /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="robots" content="noindex, follow" />`
+      `<meta name="robots" content="${isNotFound ? "noindex, nofollow" : "noindex, follow"}" />`
     );
   }
 
@@ -1514,7 +1614,7 @@ export function renderPublicPageHtml(
     );
   }
 
-  return { html, noindex, canonicalUrl, spec };
+  return { html, noindex, notFound: isNotFound, canonicalUrl, spec };
 }
 
 export function getSitemapRoutes(): SeoRouteSpec[] {

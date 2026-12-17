@@ -3,6 +3,35 @@
  */
 
 /**
+ * Returns true only when a market cap string represents a real, non-empty valuation.
+ * Rejects empty strings, dashes, "N/A", "Pending", and zero placeholders.
+ */
+export function hasValidMarketCap(cap?: string | null): boolean {
+  if (!cap) return false;
+  const trimmed = String(cap).trim();
+  if (!trimmed) return false;
+  const upper = trimmed.toUpperCase();
+  if (
+    upper === "—" ||
+    upper === "-" ||
+    upper === "--" ||
+    upper === "N/A" ||
+    upper === "NA" ||
+    upper === "PENDING" ||
+    upper === "NONE" ||
+    upper === "UNKNOWN" ||
+    upper === "0" ||
+    upper === "$0" ||
+    upper === "$0.00" ||
+    upper === "$0M" ||
+    upper === "$0B"
+  ) {
+    return false;
+  }
+  return /[1-9]/.test(trimmed);
+}
+
+/**
  * Format any date input to "YYYY-MM-DD HH:MM UTC"
  * Example: 2026-08-07 11:34 UTC
  */

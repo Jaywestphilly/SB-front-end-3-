@@ -33,6 +33,8 @@ import {
 } from "lucide-react";
 import { StockTicker } from "../types";
 import { triggerHaptic } from "../utils/haptics";
+import { getQuoteSessionInfo, hasValidMarketCap } from "../utils/timeUtils";
+import { useMarketStore } from "../stores/marketStore";
 
 interface BloombergTerminalModalProps {
   isOpen: boolean;
@@ -59,31 +61,103 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
   stocks,
   selectedStock,
 }) => {
+  const { marketDataUpdatedAt } = useMarketStore();
   const [activeCommand, setActiveCommand] = useState<CommandType>("DES");
   const [commandInput, setCommandInput] = useState("");
   const [terminalTheme, setTerminalTheme] = useState<"amber" | "matrix" | "cyan">("amber");
-  const [activeTicker, setActiveTicker] = useState<StockTicker>(
+  const [activeTickerState, setActiveTicker] = useState<StockTicker>(
     () =>
       selectedStock ||
       stocks[0] || {
         symbol: "NVDA",
         name: "NVIDIA Corporation",
-        price: 138.25,
-        change: 4.85,
-        changePercent: 3.63,
+        price: 0,
+        change: 0,
+        changePercent: 0,
+        quotePending: true,
         category: "tsunami",
-        sparkline: [130, 132, 131, 134, 136, 135, 138.25],
+        sparkline: [],
         history: { "1D": [], "1W": [], "1M": [], "1Y": [], ALL: [] },
-        marketCap: "$3.40T",
-        peRatio: "58.4",
-        dividendYield: "0.03%",
-        high52: 140.76,
-        low52: 45.1,
-        volume: "54.2M",
-        description: "Leader in hardware and GPUs.",
-        tags: ["", "GPUs"],
+        marketCap: "",
+        high52: 0,
+        low52: 0,
+        volume: "",
+        description: "Live market profile synced from Stock Bloc unified market feed.",
+        tags: [],
       },
   );
+  const [dossierMarketCap, setDossierMarketCap] = useState<string>("");
+
+  // Always derive activeTicker from the shared live stocks store so terminal and watchlist never show two prices
+  const activeTicker = useMemo<StockTicker>(() => {
+    const symUpper = activeTickerState.symbol.toUpperCase();
+    const liveMatch = stocks.find((s) => s.symbol.toUpperCase() === symUpper);
+    return liveMatch || activeTickerState;
+  }, [activeTickerState, stocks]);
+
+  const effectiveMarketCap = useMemo(() => {
+    if (hasValidMarketCap(activeTicker.marketCap)) return activeTicker.marketCap;
+    if (hasValidMarketCap(dossierMarketCap)) return dossierMarketCap;
+    return "";
+  }, [activeTicker.marketCap, dossierMarketCap]);
+
+  const isQuotePending =
+    Boolean(activeTicker.quotePending) || !Number.isFinite(activeTicker.price) || activeTicker.price <= 0;
+
+  const quoteSession = useMemo(
+    () => getQuoteSessionInfo(activeTicker.lastUpdatedIso || marketDataUpdatedAt, { symbol: activeTicker.symbol }),
+    [activeTicker.lastUpdatedIso, activeTicker.symbol, marketDataUpdatedAt]
+  );
+
+  // Fetch real market cap from live dossier API when missing on the watchlist row
+  useEffect(() => {
+    if (!isOpen || !activeTicker.symbol) return;
+    if (hasValidMarketCap(activeTicker.marketCap)) {
+      setDossierMarketCap("");
+      return;
+    }
+    let cancelled = false;
+    setDossierMarketCap("");
+    fetch(`/api/ui/dossier/${encodeURIComponent(activeTicker.symbol.toUpperCase())}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const capCandidate =
+          data?.quote?.marketCapFormatted ||
+          data?.quote?.marketCap ||
+          data?.fundamentals?.marketCapFormatted ||
+          data?.marketCap ||
+          "";
+        if (hasValidMarketCap(capCandidate)) {
+          setDossierMarketCap(String(capCandidate));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, activeTicker.symbol, activeTicker.marketCap]);
+
+  const liveTapeTickers = useMemo(() => {
+    const preferred = ["SPY", "QQQ", "NVDA", "AAPL", "MSFT", "BTC-USD", "BTC", "ETH-USD"];
+    const found: StockTicker[] = [];
+    for (const sym of preferred) {
+      const m = stocks.find((s) => s.symbol.toUpperCase() === sym);
+      if (m && !found.some((x) => x.symbol === m.symbol)) {
+        found.push(m);
+      }
+      if (found.length >= 6) break;
+    }
+    if (found.length < 4) {
+      for (const s of stocks) {
+        if (!found.some((x) => x.symbol === s.symbol)) {
+          found.push(s);
+        }
+        if (found.length >= 6) break;
+      }
+    }
+    return found;
+  }, [stocks]);
 
   const [viewMode, setViewMode] = useState<"single" | "quad">("single");
   const [crtDepthMode, setCrtDepthMode] = useState(true);
@@ -458,43 +532,41 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
             </div>
           </div>
 
-          {/* REAL TIME MARKET TICKER TAPE */}
+          {/* REAL TIME MARKET TICKER TAPE (Unified live market store — zero hardcoded seed prices) */}
           <div className="flex items-center gap-4 text-[10px] overflow-x-auto no-scrollbar pt-1 font-mono border-t border-white/10 opacity-90">
-            <span className="text-amber-400 font-bold shrink-0">INDICES:</span>
-            <span className="shrink-0 flex items-center gap-1">
-              <span className="text-neutral-400">S&P 500</span>
-              <span className="font-bold text-emerald-400">
-                5,912.40 (+0.42%)
-              </span>
-            </span>
-            <span className="shrink-0 flex items-center gap-1">
-              <span className="text-neutral-400">NASDAQ 100</span>
-              <span className="font-bold text-emerald-400">
-                20,410.15 (+0.78%)
-              </span>
-            </span>
-            <span className="shrink-0 flex items-center gap-1">
-              <span className="text-neutral-400">US 10Y</span>
-              <span className="font-bold text-rose-400">4.22% (-3.1bps)</span>
-            </span>
-            <span className="shrink-0 flex items-center gap-1">
-              <span className="text-neutral-400">CRUDE WTI</span>
-              <span className="font-bold text-emerald-400">
-                $78.45 (+1.15%)
-              </span>
-            </span>
-            <span className="shrink-0 flex items-center gap-1">
-              <span className="text-neutral-400">GOLD</span>
-              <span className="font-bold text-emerald-400">
-                $2,740.10 (+0.35%)
-              </span>
-            </span>
-            <span className="shrink-0 flex items-center gap-1">
-              <span className="text-neutral-400">BITCOIN</span>
-              <span className="font-bold text-emerald-400">
-                $96,400 (+2.80%)
-              </span>
-            </span>
+            <span className="text-amber-400 font-bold shrink-0">LIVE FEED:</span>
+            {liveTapeTickers.map((t) => {
+              const pending = Boolean(t.quotePending) || !Number.isFinite(t.price) || t.price <= 0;
+              return (
+                <button
+                  key={t.symbol}
+                  type="button"
+                  onClick={() => handleSelectStockTicker(t)}
+                  className="shrink-0 flex items-center gap-1 hover:text-amber-300 transition-colors cursor-pointer"
+                >
+                  <span className="text-neutral-400">{t.symbol}</span>
+                  {pending ? (
+                    <span className="text-neutral-500 animate-pulse">Loading…</span>
+                  ) : (
+                    <span
+                      className={`font-bold ${
+                        t.changePercent >= 0 ? "text-emerald-400" : "text-rose-400"
+                      }`}
+                    >
+                      $
+                      {t.price >= 1000
+                        ? t.price.toLocaleString("en-US", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })
+                        : t.price.toFixed(2)}{" "}
+                      ({t.changePercent >= 0 ? "+" : ""}
+                      {t.changePercent.toFixed(2)}%)
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -578,17 +650,34 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
             <span className="text-xs text-neutral-300 font-bold hidden sm:inline">
               {activeTicker.name}
             </span>
-            <span className="text-sm font-bold text-white">
-              ${activeTicker.price.toFixed(2)}
-            </span>
-            <span
-              className={`text-xs font-bold flex items-center gap-0.5 ${activeTicker.change >= 0 ? "text-emerald-400" : "text-rose-400"}`}
-            >
-              {activeTicker.change >= 0 ? "+" : ""}
-              {activeTicker.change.toFixed(2)} (
-              {activeTicker.changePercent >= 0 ? "+" : ""}
-              {activeTicker.changePercent.toFixed(2)}%)
-            </span>
+            {isQuotePending ? (
+              <span className="text-xs font-mono text-amber-300/90 animate-pulse">
+                Loading live quote…
+              </span>
+            ) : (
+              <>
+                <span className="text-sm font-bold text-white tabular-nums-strict">
+                  $
+                  {activeTicker.price >= 1000
+                    ? activeTicker.price.toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })
+                    : activeTicker.price.toFixed(2)}
+                </span>
+                <span
+                  className={`text-xs font-bold flex items-center gap-0.5 tabular-nums-strict ${activeTicker.change >= 0 ? "text-emerald-400" : "text-rose-400"}`}
+                >
+                  {activeTicker.change >= 0 ? "+" : ""}
+                  {activeTicker.change.toFixed(2)} (
+                  {activeTicker.changePercent >= 0 ? "+" : ""}
+                  {activeTicker.changePercent.toFixed(2)}%)
+                </span>
+                <span className="text-[10px] font-mono text-neutral-400 hidden md:inline">
+                  {quoteSession.isTodayEt ? "Live" : "Last Close"} · as of {quoteSession.asOfEt}
+                </span>
+              </>
+            )}
           </div>
 
           {/* Ticker Quick Switcher & Copy Command Chips */}
@@ -748,30 +837,38 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-[11px]">
-                  <div>
-                    <span className="text-neutral-400">Market Cap:</span>{" "}
-                    <span className="font-bold text-white">
-                      {activeTicker.marketCap}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-neutral-400">P/E Ratio:</span>{" "}
-                    <span className="font-bold text-white">
-                      {activeTicker.peRatio || "N/A"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-neutral-400">52W Range:</span>{" "}
-                    <span className="font-bold text-white">
-                      ${activeTicker.low52} ${activeTicker.high52}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-neutral-400">Volume:</span>{" "}
-                    <span className="font-bold text-white">
-                      {activeTicker.volume}
-                    </span>
-                  </div>
+                  {effectiveMarketCap && (
+                    <div data-testid="terminal-des-quad-market-cap">
+                      <span className="text-neutral-400">Market Cap:</span>{" "}
+                      <span className="font-bold text-white">
+                        {effectiveMarketCap}
+                      </span>
+                    </div>
+                  )}
+                  {activeTicker.peRatio && activeTicker.peRatio !== "N/A" && (
+                    <div>
+                      <span className="text-neutral-400">P/E Ratio:</span>{" "}
+                      <span className="font-bold text-white">
+                        {activeTicker.peRatio}
+                      </span>
+                    </div>
+                  )}
+                  {activeTicker.high52 > 0 && activeTicker.low52 > 0 && (
+                    <div>
+                      <span className="text-neutral-400">52W Range:</span>{" "}
+                      <span className="font-bold text-white">
+                        ${activeTicker.low52.toFixed(2)} - ${activeTicker.high52.toFixed(2)}
+                      </span>
+                    </div>
+                  )}
+                  {activeTicker.volume && activeTicker.volume !== "—" && (
+                    <div>
+                      <span className="text-neutral-400">Volume:</span>{" "}
+                      <span className="font-bold text-white">
+                        {activeTicker.volume}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -781,29 +878,12 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
                   <span className="text-amber-400 font-bold">
                     PANEL 2: ANALYST RATINGS (ANR)
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-bold">
-                    CONSENSUS: BUY
+                  <span className="text-[10px] text-amber-300 font-bold">
+                    EXTERNAL FEED REQUIRED
                   </span>
                 </div>
-                <div className="text-[11px] space-y-1">
-                  <div className="flex justify-between">
-                    <span>Goldman Sachs:</span>{" "}
-                    <span className="text-emerald-400 font-bold">
-                      BUY ($165.00)
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Morgan Stanley:</span>{" "}
-                    <span className="text-emerald-400 font-bold">
-                      OVERWEIGHT ($160.00)
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>JPMorgan:</span>{" "}
-                    <span className="text-emerald-400 font-bold">
-                      BUY ($155.00)
-                    </span>
-                  </div>
+                <div className="text-[11px] text-neutral-400 leading-relaxed">
+                  Sell-side analyst price targets are not connected on this free feed. Use the Ticker Dossier SB Score, SEC Risk Diff, and 13F/Form 4 filings for verified primary data.
                 </div>
               </div>
 
@@ -872,41 +952,63 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
                       {activeTicker.description}
                     </p>
 
-                    {/* Ratio Table */}
+                    {/* Ratio Table — hide any metric without a verified value so no blank label renders */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-2">
-                      <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                        <span className="text-neutral-400 text-[10px] block">
-                          Market Capitalization
-                        </span>
-                        <strong className="text-white text-sm block font-mono">
-                          {activeTicker.marketCap}
-                        </strong>
-                      </div>
+                      {effectiveMarketCap && (
+                        <div
+                          data-testid="terminal-des-market-cap"
+                          className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1"
+                        >
+                          <span className="text-neutral-400 text-[10px] block">
+                            Market Capitalization
+                          </span>
+                          <strong className="text-white text-sm block font-mono">
+                            {effectiveMarketCap}
+                          </strong>
+                        </div>
+                      )}
+
+                      {activeTicker.peRatio && activeTicker.peRatio !== "N/A" && (
+                        <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
+                          <span className="text-neutral-400 text-[10px] block">
+                            P/E Ratio (TTM)
+                          </span>
+                          <strong className="text-white text-sm block font-mono">
+                            {activeTicker.peRatio}
+                          </strong>
+                        </div>
+                      )}
+
+                      {activeTicker.high52 > 0 && activeTicker.low52 > 0 && (
+                        <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
+                          <span className="text-neutral-400 text-[10px] block">
+                            52-Week Range
+                          </span>
+                          <strong className="text-white text-sm block font-mono">
+                            ${activeTicker.low52.toFixed(2)} - ${activeTicker.high52.toFixed(2)}
+                          </strong>
+                        </div>
+                      )}
+
+                      {activeTicker.volume && activeTicker.volume !== "—" && (
+                        <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
+                          <span className="text-neutral-400 text-[10px] block">
+                            Trading Volume
+                          </span>
+                          <strong className="text-white text-sm block font-mono">
+                            {activeTicker.volume}
+                          </strong>
+                        </div>
+                      )}
 
                       <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
                         <span className="text-neutral-400 text-[10px] block">
-                          P/E Ratio (TTM)
+                          Quote Session
                         </span>
-                        <strong className="text-white text-sm block font-mono">
-                          {activeTicker.peRatio || "52.1"}
-                        </strong>
-                      </div>
-
-                      <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                        <span className="text-neutral-400 text-[10px] block">
-                          52-Week Range
-                        </span>
-                        <strong className="text-white text-sm block font-mono">
-                          ${activeTicker.low52} ${activeTicker.high52}
-                        </strong>
-                      </div>
-
-                      <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                        <span className="text-neutral-400 text-[10px] block">
-                          Trading Volume
-                        </span>
-                        <strong className="text-white text-sm block font-mono">
-                          {activeTicker.volume}
+                        <strong className="text-cyan-300 text-xs block font-mono">
+                          {isQuotePending
+                            ? "Loading…"
+                            : `${quoteSession.isTodayEt ? "Live" : "Last Close"} · ${quoteSession.asOfEt}`}
                         </strong>
                       </div>
                     </div>
@@ -1353,41 +1455,40 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        WTI Crude Oil Spot
-                      </span>
-                      <strong className="text-emerald-400 text-base font-mono block">
-                        $78.45 / bbl (+1.15%)
-                      </strong>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        Gold Spot (oz)
-                      </span>
-                      <strong className="text-amber-400 text-base font-mono block">
-                        $2,740.10 / oz (+0.35%)
-                      </strong>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        US 10-Year Benchmark
-                      </span>
-                      <strong className="text-cyan-300 text-base font-mono block">
-                        4.22% (-3.1 bps)
-                      </strong>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        Bitcoin USD Spot
-                      </span>
-                      <strong className="text-emerald-400 text-base font-mono block">
-                        $96,400 (+2.80%)
-                      </strong>
-                    </div>
+                    {liveTapeTickers.slice(0, 4).map((t) => {
+                      const pending = Boolean(t.quotePending) || !Number.isFinite(t.price) || t.price <= 0;
+                      return (
+                        <div
+                          key={`comm-${t.symbol}`}
+                          className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-1"
+                        >
+                          <span className="text-neutral-400 text-[10px] block">
+                            {t.name} ({t.symbol})
+                          </span>
+                          {pending ? (
+                            <strong className="text-neutral-500 text-sm font-mono block animate-pulse">
+                              Loading live quote…
+                            </strong>
+                          ) : (
+                            <strong
+                              className={`text-base font-mono block ${
+                                t.changePercent >= 0 ? "text-emerald-400" : "text-rose-400"
+                              }`}
+                            >
+                              $
+                              {t.price >= 1000
+                                ? t.price.toLocaleString("en-US", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  })
+                                : t.price.toFixed(2)}{" "}
+                              ({t.changePercent >= 0 ? "+" : ""}
+                              {t.changePercent.toFixed(2)}%)
+                            </strong>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}

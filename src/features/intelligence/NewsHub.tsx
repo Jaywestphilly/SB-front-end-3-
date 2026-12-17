@@ -563,6 +563,57 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
       });
   }, []);
 
+  const [newsFeedHealth, setNewsFeedHealth] = useState<{
+    stale: boolean;
+    status: string;
+    ageText: string;
+    updatedAt?: string | null;
+  } | null>(null);
+
+  // Check /api/v1/data-status so stale or delayed news feeds display an honest badge with age
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let cancelled = false;
+    fetch("/api/v1/data-status")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const newsMeta = data.news || data.sources?.news;
+        if (!newsMeta) return;
+        const statusStr = String(newsMeta.status || "").toLowerCase();
+        const isStaleStatus =
+          Boolean(newsMeta.stale) ||
+          statusStr === "stale" ||
+          statusStr === "very_stale" ||
+          statusStr === "delayed" ||
+          statusStr === "degraded" ||
+          statusStr === "unavailable";
+        const ageSec =
+          typeof newsMeta.data_age_seconds === "number" && Number.isFinite(newsMeta.data_age_seconds)
+            ? newsMeta.data_age_seconds
+            : newsMeta.updated_at
+            ? Math.max(0, Math.floor((Date.now() - new Date(newsMeta.updated_at).getTime()) / 1000))
+            : null;
+        let ageText = "age unknown";
+        if (ageSec !== null && Number.isFinite(ageSec)) {
+          if (ageSec < 60) ageText = `${ageSec}s old`;
+          else if (ageSec < 3600) ageText = `${Math.floor(ageSec / 60)}m old`;
+          else if (ageSec < 86400) ageText = `${Math.floor(ageSec / 3600)}h old`;
+          else ageText = `${Math.floor(ageSec / 86400)}d old`;
+        }
+        setNewsFeedHealth({
+          stale: isStaleStatus,
+          status: statusStr || (isStaleStatus ? "stale" : "fresh"),
+          ageText,
+          updatedAt: newsMeta.updated_at || newsMeta.last_successful_fetch || null,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Sync background feed
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -641,10 +692,21 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-3 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className="px-2 py-0.5 bg-black border border-cyan-400 text-cyan-300 text-[10px] font-black rounded tracking-widest flex items-center gap-1">
-                <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-ping" />
-                LIVE UNIFIED STREAM
-              </span>
+              {newsFeedHealth?.stale ? (
+                <span
+                  data-testid="news-stale-badge"
+                  data-feed-status={newsFeedHealth.status}
+                  className="px-2 py-0.5 bg-amber-950/90 border border-amber-400/70 text-amber-200 text-[10px] font-black rounded tracking-widest flex items-center gap-1.5"
+                >
+                  <span className="w-1.5 h-1.5 bg-amber-400 rounded-full" />
+                  STALE FEED · {newsFeedHealth.status.toUpperCase()} ({newsFeedHealth.ageText})
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 bg-black border border-cyan-400 text-cyan-300 text-[10px] font-black rounded tracking-widest flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-ping" />
+                  LIVE UNIFIED STREAM
+                </span>
+              )}
               <a
                 href="https://www.youtube.com/@stockbloc"
                 target="_blank"

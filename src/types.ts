@@ -142,7 +142,6 @@ export type ViewTab =
   | "intelligence"
   | "dyson_swarm"
   | "satellite_map"
-  | "podcasts"
   | "real_estate"
   | "vacancy_empire"
   | "small_business"
@@ -170,7 +169,6 @@ export type ViewTab =
   | "ai_basics"
   | "ai_glossary"
   | "mit_courses"
-  | "apple_watch"
   | "developers"
   | "agents"
   | "agent_profile"
@@ -189,7 +187,8 @@ export type ViewTab =
   | "labs_arena"
   | "benchmark"
   | "terms"
-  | "privacy";
+  | "privacy"
+  | "not_found";
 
 export interface ApiKeyDetails {
   key: string;

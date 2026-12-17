@@ -101,19 +101,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   ];
 
   const moreMenu: MenuItem[] = [
+    { id: "education", label: "Education", icon: GraduationCap },
     { id: "real_estate", label: "Real Estate", icon: Building2 },
     { id: "credit", label: "Credit", icon: ShieldCheck },
-    { id: "education", label: "Education", icon: GraduationCap },
     { id: "community", label: "Community", icon: Users },
-    { id: "pricing", label: "Books & Store", icon: BookOpen },
-    { id: "ai_revolution", label: "AI & Tech", icon: Cpu },
-    { id: "war_gov_ufo", label: "Defense Tech & Aerospace", icon: ShieldAlert },
-    { id: "youtube", label: "YouTube Briefings", icon: Youtube },
-    { id: "terminal_guide", label: "Terminal Guide & Manual", icon: Terminal },
-    { id: "investopedia", label: "Investopedia Trading Sim", icon: Sparkles },
-    { id: "small_business", label: "Small Business & QSBS", icon: Briefcase },
-    { id: "bloc", label: "The Bloc", icon: Sparkles },
-    { id: "my_bloc", label: "My Bloc Portfolio", icon: UserCheck },
+    { id: "labs", label: "Labs", icon: FlaskConical },
+    { id: "benchmark", label: "Benchmark", icon: BarChart3 },
   ];
 
   const renderDropdown = (
@@ -285,6 +278,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     "compare",
   ].includes(activeTab);
   const isAboutActive = activeTab === "brand";
+  const isShopActive = activeTab === "pricing";
   const isMoreActive = [
     "real_estate",
     "vacancy_empire",
@@ -300,48 +294,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     "playbooks",
     "docs",
     "community",
-    "pricing",
     "ai_revolution",
     "ai_insights",
-    "war_gov_ufo",
-    "bloc",
-    "my_bloc",
+    "benchmark",
     ...LABS_TABS,
   ].includes(activeTab);
-
-  const isLabsActive = LABS_TABS.includes(activeTab);
-
-  const labsFooterLink = (
-    <div className="mt-2 pt-2 border-t border-[#00f5d4]/20">
-      <a
-        href="/labs"
-        role="menuitem"
-        onClick={(e) => {
-          if (!isPlainLeftClick(e)) return;
-          e.preventDefault();
-          triggerHaptic("selection");
-          setActiveDropdown(null);
-          onSelectTab("labs");
-        }}
-        className={`block w-full px-3 py-2 xeno-clip-sm text-left transition-all cursor-pointer group/labs ${
-          isLabsActive
-            ? "bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/50"
-            : "text-slate-300 hover:bg-[#00f5d4]/10 hover:text-white border border-transparent hover:border-[#00f5d4]/25"
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 font-sans font-semibold text-xs">
-            <FlaskConical className="w-3.5 h-3.5 text-cyan-400/80 shrink-0" />
-            <span>Labs</span>
-          </span>
-          <ChevronRight className="w-3.5 h-3.5 text-cyan-400/60 shrink-0 transition-transform group-hover/labs:translate-x-0.5" />
-        </div>
-        <p className="mt-1 text-[10.5px] leading-snug font-sans text-slate-400 whitespace-normal">
-          {LABS_NOTE}
-        </p>
-      </a>
-    </div>
-  );
 
   return (
     <nav
@@ -397,18 +354,105 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           true
         )}
 
-        {/* 4. SHOP */}
-        <a
-          href="https://thestockbloc.myshopify.com/collections/all"
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => triggerHaptic("selection")}
-          className="px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] xeno-cmd-btn text-cyan-100/90 hover:text-white transition-all"
-          title="Stock Bloc Merch Tees - Shopify Store"
+        {/* 4. SHOP (Merch + Books & Store) */}
+        <div
+          className="relative group"
+          onMouseEnter={() => setActiveDropdown("shop")}
+          onMouseLeave={() => setActiveDropdown(null)}
         >
-          <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-[#00f5d4]" />
-          <span>SHOP</span>
-        </a>
+          <a
+            href="https://thestockbloc.myshopify.com/collections/all"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-expanded={activeDropdown === "shop"}
+            aria-haspopup="menu"
+            onClick={() => triggerHaptic("selection")}
+            className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] transition-all ${
+              isShopActive
+                ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
+                : activeDropdown === "shop"
+                  ? "xeno-cmd-btn text-white border-[#00f5d4]/80"
+                  : "xeno-cmd-btn text-cyan-100/90 hover:text-white"
+            }`}
+            title="Stock Bloc Merch & Books Store"
+          >
+            <ShoppingBag
+              className={`w-3.5 h-3.5 shrink-0 ${
+                isShopActive ? "text-slate-950" : "text-[#00f5d4]"
+              }`}
+            />
+            <span>SHOP</span>
+            <ChevronDown
+              className={`w-3 h-3 transition-transform duration-200 ${
+                activeDropdown === "shop" ? "rotate-180 text-[#00f5d4]" : "opacity-75"
+              }`}
+            />
+          </a>
+
+          {activeDropdown === "shop" && (
+            <div
+              role="menu"
+              className="absolute top-full left-0 pt-2 min-w-[260px] w-max max-w-[320px] z-[50] animate-in fade-in slide-in-from-top-1 duration-150"
+            >
+              <div className="xeno-glow-shell">
+                <div className="xeno-dropdown-tray p-2 space-y-1 relative">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-4 top-0 h-[1.5px] xeno-conduit-rail pointer-events-none"
+                  />
+                  <a
+                    href="https://thestockbloc.myshopify.com/collections/all"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="menuitem"
+                    onClick={() => {
+                      triggerHaptic("selection");
+                      setActiveDropdown(null);
+                    }}
+                    className="w-full px-3 py-2 xeno-clip-sm text-left font-mono text-[11.5px] flex items-center justify-between gap-3 transition-all cursor-pointer whitespace-nowrap text-slate-200 hover:bg-[#00f5d4]/12 hover:text-white border border-transparent hover:border-[#00f5d4]/30"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="w-6 h-6 xeno-hex-pod bg-[#071b30] flex items-center justify-center shrink-0">
+                        <ShoppingBag className="w-3 h-3 text-cyan-300" />
+                      </span>
+                      <span className="font-sans font-semibold text-xs">
+                        Official Merch (Shopify)
+                      </span>
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-cyan-400/60" />
+                  </a>
+                  <a
+                    href="/pricing"
+                    role="menuitem"
+                    aria-current={activeTab === "pricing" ? "page" : undefined}
+                    onClick={(e) => {
+                      if (!isPlainLeftClick(e)) return;
+                      e.preventDefault();
+                      triggerHaptic("selection");
+                      setActiveDropdown(null);
+                      onSelectTab("pricing");
+                    }}
+                    className={`w-full px-3 py-2 xeno-clip-sm text-left font-mono text-[11.5px] flex items-center justify-between gap-3 transition-all cursor-pointer whitespace-nowrap ${
+                      activeTab === "pricing"
+                        ? "bg-[#00f5d4]/18 text-[#00f5d4] border border-[#00f5d4]/55 font-bold"
+                        : "text-slate-200 hover:bg-[#00f5d4]/12 hover:text-white border border-transparent hover:border-[#00f5d4]/30"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="w-6 h-6 xeno-hex-pod bg-[#071b30] flex items-center justify-center shrink-0">
+                        <BookOpen className="w-3 h-3 text-cyan-300" />
+                      </span>
+                      <span className="font-sans font-semibold text-xs">
+                        Books &amp; Store
+                      </span>
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-cyan-400/60" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* 5. ABOUT (Manifesto, Pillars & Brand Overview) */}
         <a
@@ -436,7 +480,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           <span>ABOUT</span>
         </a>
 
-        {/* Secondary MORE Menu (Real Estate, Credit, Education, Community, Books, AI & Tech, plus quiet Labs link) */}
+        {/* Secondary MORE Menu (6 items max: Education, Real Estate, Credit, Community, Labs, Benchmark) */}
         {renderDropdown(
           "MORE",
           "more",
@@ -444,8 +488,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           moreMenu,
           isMoreActive,
           true,
-          false,
-          labsFooterLink
+          false
         )}
       </div>
     </nav>

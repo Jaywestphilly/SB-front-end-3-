@@ -19,12 +19,11 @@ import {
   Info,
   Building2,
   GraduationCap,
-  Cpu,
   FlaskConical,
+  Trophy,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { ViewTab } from "../types";
-import { LABS_NOTE } from "../features/labs/labsCatalog";
 import { TAB_TO_ROUTE } from "../app/router";
 
 const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
@@ -673,6 +672,21 @@ export const Header: React.FC<HeaderProps> = ({
             </a>
 
             <a
+              href={TAB_TO_ROUTE.pricing}
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("pricing");
+              }}
+              className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+            >
+              <BookOpen className="w-4 h-4 text-purple-300" />
+              <span>BOOKS &amp; STORE</span>
+            </a>
+
+            <a
               href={TAB_TO_ROUTE.brand}
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
@@ -688,12 +702,26 @@ export const Header: React.FC<HeaderProps> = ({
             </a>
           </div>
 
-          {/* Secondary More Links */}
+          {/* Secondary More Links (exact 6 items matching desktop MORE menu) */}
           <div className="pt-2 border-t border-[#00f5d4]/20">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2">
               More
             </div>
             <div className="grid grid-cols-2 gap-2">
+              <a
+                href={TAB_TO_ROUTE.education}
+                onClick={(e) => {
+                  if (!isPlainLeftClick(e)) return;
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onSelectTab) onSelectTab("education");
+                }}
+                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+              >
+                <GraduationCap className="w-3.5 h-3.5 text-cyan-300" />
+                <span>Education</span>
+              </a>
               <a
                 href={TAB_TO_ROUTE.real_estate}
                 onClick={(e) => {
@@ -723,20 +751,6 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>Credit</span>
               </a>
               <a
-                href={TAB_TO_ROUTE.education}
-                onClick={(e) => {
-                  if (!isPlainLeftClick(e)) return;
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("education");
-                }}
-                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
-              >
-                <GraduationCap className="w-3.5 h-3.5 text-cyan-300" />
-                <span>Education</span>
-              </a>
-              <a
                 href={TAB_TO_ROUTE.community}
                 onClick={(e) => {
                   if (!isPlainLeftClick(e)) return;
@@ -751,37 +765,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>Community</span>
               </a>
               <a
-                href={TAB_TO_ROUTE.pricing}
-                onClick={(e) => {
-                  if (!isPlainLeftClick(e)) return;
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("pricing");
-                }}
-                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
-              >
-                <BookOpen className="w-3.5 h-3.5 text-purple-300" />
-                <span>Books</span>
-              </a>
-              <a
-                href={TAB_TO_ROUTE.ai_revolution}
-                onClick={(e) => {
-                  if (!isPlainLeftClick(e)) return;
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("ai_revolution");
-                }}
-                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
-              >
-                <Cpu className="w-3.5 h-3.5 text-[#00e5ff]" />
-                <span>AI &amp; Tech</span>
-              </a>
-            </div>
-            <div className="mt-2 pt-2 border-t border-[#00f5d4]/15">
-              <a
-                href="/labs"
+                href={TAB_TO_ROUTE.labs}
                 onClick={(e) => {
                   if (!isPlainLeftClick(e)) return;
                   e.preventDefault();
@@ -789,15 +773,24 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("labs");
                 }}
-                className="block p-2.5 xeno-cmd-btn text-slate-300 hover:text-white transition-colors"
+                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
               >
-                <span className="flex items-center gap-2 text-xs font-sans font-semibold">
-                  <FlaskConical className="w-3.5 h-3.5 text-cyan-400/80 shrink-0" />
-                  <span>Labs</span>
-                </span>
-                <p className="mt-1 text-[10.5px] leading-snug font-sans text-slate-400">
-                  {LABS_NOTE}
-                </p>
+                <FlaskConical className="w-3.5 h-3.5 text-cyan-400/80" />
+                <span>Labs</span>
+              </a>
+              <a
+                href={TAB_TO_ROUTE.benchmark}
+                onClick={(e) => {
+                  if (!isPlainLeftClick(e)) return;
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onSelectTab) onSelectTab("benchmark");
+                }}
+                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+              >
+                <Trophy className="w-3.5 h-3.5 text-amber-300" />
+                <span>Benchmark</span>
               </a>
             </div>
           </div>

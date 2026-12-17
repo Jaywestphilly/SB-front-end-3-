@@ -6925,6 +6925,8 @@ const LABS_LEGACY_EXACT_REDIRECTS: Record<string, string> = {
   '/agents/arena': '/labs/arena',
   '/agents/leaderboard': '/labs/arena',
   '/books': '/pricing',
+  '/markets': '/watchlist',
+  '/shop': '/merch',
 };
 
 app.use((req, res, next) => {
@@ -6999,9 +7001,9 @@ async function startServer() {
           const transformedHtml = await vite.transformIndexHtml(req.originalUrl, rendered.html);
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
           if (rendered.noindex) {
-            res.setHeader('X-Robots-Tag', 'noindex, follow');
+            res.setHeader('X-Robots-Tag', rendered.notFound ? 'noindex, nofollow' : 'noindex, follow');
           }
-          return res.status(200).send(transformedHtml);
+          return res.status(rendered.notFound ? 404 : 200).send(transformedHtml);
         } catch (err) {
           vite.ssrFixStacktrace(err as Error);
           return next(err);
@@ -7020,9 +7022,9 @@ async function startServer() {
             const rendered = renderPublicPageHtml(rawTemplate, req.path, req.query as Record<string, any>);
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
             if (rendered.noindex) {
-              res.setHeader('X-Robots-Tag', 'noindex, follow');
+              res.setHeader('X-Robots-Tag', rendered.notFound ? 'noindex, nofollow' : 'noindex, follow');
             }
-            return res.status(200).send(rendered.html);
+            return res.status(rendered.notFound ? 404 : 200).send(rendered.html);
           }
           return res.sendFile(indexPath);
         });
@@ -7040,9 +7042,9 @@ async function startServer() {
           const rendered = renderPublicPageHtml(rawTemplate, req.path, req.query as Record<string, any>);
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
           if (rendered.noindex) {
-            res.setHeader('X-Robots-Tag', 'noindex, follow');
+            res.setHeader('X-Robots-Tag', rendered.notFound ? 'noindex, nofollow' : 'noindex, follow');
           }
-          return res.status(200).send(rendered.html);
+          return res.status(rendered.notFound ? 404 : 200).send(rendered.html);
         } catch (e) {
           return res.sendFile(indexPath);
         }

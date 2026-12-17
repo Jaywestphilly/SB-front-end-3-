@@ -185,10 +185,10 @@ const FALLBACK_WATCHLIST: DefenseWatchlistStock[] = [
   {
     ticker: "LMT",
     name: "Lockheed Martin Corp",
-    price: 468.20,
-    changePercent: 1.85,
-    marketCap: "$114.2B",
-    peRatio: 17.4,
+    price: 0,
+    changePercent: 0,
+    marketCap: "",
+    peRatio: 0,
     dividendYield: 2.75,
     dodBacklogBillions: 160.5,
     ytdContractAwardsMillions: 24850,
@@ -202,10 +202,10 @@ const FALLBACK_WATCHLIST: DefenseWatchlistStock[] = [
   {
     ticker: "NOC",
     name: "Northrop Grumman Corp",
-    price: 504.60,
-    changePercent: 2.10,
-    marketCap: "$75.8B",
-    peRatio: 19.8,
+    price: 0,
+    changePercent: 0,
+    marketCap: "",
+    peRatio: 0,
     dividendYield: 1.62,
     dodBacklogBillions: 84.2,
     ytdContractAwardsMillions: 16400,
@@ -219,10 +219,10 @@ const FALLBACK_WATCHLIST: DefenseWatchlistStock[] = [
   {
     ticker: "RTX",
     name: "RTX Corp (Raytheon)",
-    price: 120.40,
-    changePercent: 0.95,
-    marketCap: "$160.5B",
-    peRatio: 22.1,
+    price: 0,
+    changePercent: 0,
+    marketCap: "",
+    peRatio: 0,
     dividendYield: 2.10,
     dodBacklogBillions: 202.0,
     ytdContractAwardsMillions: 28900,
@@ -236,10 +236,10 @@ const FALLBACK_WATCHLIST: DefenseWatchlistStock[] = [
   {
     ticker: "PLTR",
     name: "Palantir Technologies",
-    price: 46.80,
-    changePercent: 4.80,
-    marketCap: "$102.4B",
-    peRatio: 84.5,
+    price: 0,
+    changePercent: 0,
+    marketCap: "",
+    peRatio: 0,
     dividendYield: 0.0,
     dodBacklogBillions: 8.5,
     ytdContractAwardsMillions: 2880,
@@ -253,10 +253,10 @@ const FALLBACK_WATCHLIST: DefenseWatchlistStock[] = [
   {
     ticker: "KTOS",
     name: "Kratos Defense & Security",
-    price: 25.90,
-    changePercent: 3.25,
-    marketCap: "$3.95B",
-    peRatio: 42.0,
+    price: 0,
+    changePercent: 0,
+    marketCap: "",
+    peRatio: 0,
     dividendYield: 0.0,
     dodBacklogBillions: 1.4,
     ytdContractAwardsMillions: 820,
@@ -270,10 +270,10 @@ const FALLBACK_WATCHLIST: DefenseWatchlistStock[] = [
   {
     ticker: "AVAV",
     name: "AeroVironment Inc",
-    price: 198.50,
-    changePercent: 5.40,
-    marketCap: "$5.6B",
-    peRatio: 52.1,
+    price: 0,
+    changePercent: 0,
+    marketCap: "",
+    peRatio: 0,
     dividendYield: 0.0,
     dodBacklogBillions: 1.1,
     ytdContractAwardsMillions: 950,
@@ -287,10 +287,10 @@ const FALLBACK_WATCHLIST: DefenseWatchlistStock[] = [
   {
     ticker: "GD",
     name: "General Dynamics",
-    price: 298.10,
-    changePercent: 1.15,
-    marketCap: "$81.2B",
-    peRatio: 18.2,
+    price: 0,
+    changePercent: 0,
+    marketCap: "",
+    peRatio: 0,
     dividendYield: 1.92,
     dodBacklogBillions: 93.6,
     ytdContractAwardsMillions: 19800,
@@ -304,9 +304,9 @@ const FALLBACK_WATCHLIST: DefenseWatchlistStock[] = [
   {
     ticker: "RKLB",
     name: "Rocket Lab USA",
-    price: 9.85,
-    changePercent: 6.20,
-    marketCap: "$4.9B",
+    price: 0,
+    changePercent: 0,
+    marketCap: "",
     peRatio: 0,
     dividendYield: 0.0,
     dodBacklogBillions: 1.05,
@@ -321,10 +321,10 @@ const FALLBACK_WATCHLIST: DefenseWatchlistStock[] = [
   {
     ticker: "LHX",
     name: "L3Harris Technologies",
-    price: 232.40,
-    changePercent: 1.40,
-    marketCap: "$43.8B",
-    peRatio: 18.9,
+    price: 0,
+    changePercent: 0,
+    marketCap: "",
+    peRatio: 0,
     dividendYield: 2.05,
     dodBacklogBillions: 33.5,
     ytdContractAwardsMillions: 8900,
@@ -338,10 +338,10 @@ const FALLBACK_WATCHLIST: DefenseWatchlistStock[] = [
   {
     ticker: "LDOS",
     name: "Leidos Holdings",
-    price: 158.20,
-    changePercent: 2.05,
-    marketCap: "$21.5B",
-    peRatio: 16.8,
+    price: 0,
+    changePercent: 0,
+    marketCap: "",
+    peRatio: 0,
     dividendYield: 0.98,
     dodBacklogBillions: 38.0,
     ytdContractAwardsMillions: 6700,
@@ -756,7 +756,22 @@ export const WarGovUfoHub: React.FC<WarGovUfoHubProps> = ({
           {/* Equity Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {filteredWatchlist.map((stock) => {
-              const isUp = stock.changePercent >= 0;
+              const liveMatch = allStocks.find(
+                (s) => s.symbol.toUpperCase() === stock.ticker.toUpperCase()
+              );
+              const livePrice =
+                liveMatch && !liveMatch.quotePending && liveMatch.price > 0
+                  ? liveMatch.price
+                  : stock.price > 0
+                  ? stock.price
+                  : null;
+              const liveChangePct =
+                liveMatch && !liveMatch.quotePending && liveMatch.price > 0
+                  ? liveMatch.changePercent
+                  : livePrice !== null
+                  ? stock.changePercent
+                  : null;
+              const isUp = (liveChangePct ?? 0) >= 0;
               return (
                 <div
                   key={stock.ticker}
@@ -778,15 +793,21 @@ export const WarGovUfoHub: React.FC<WarGovUfoHubProps> = ({
                     </div>
 
                     <div className="text-right font-mono">
-                      <span className="font-bold text-sm text-cyan-100">${stock.price.toFixed(2)}</span>
-                      <span
-                        className={`text-[10px] font-black block ${
-                          isUp ? "text-emerald-400" : "text-rose-400"
-                        }`}
-                      >
-                        {isUp ? "+" : ""}
-                        {stock.changePercent.toFixed(2)}%
-                      </span>
+                      {livePrice !== null ? (
+                        <>
+                          <span className="font-bold text-sm text-cyan-100">${livePrice.toFixed(2)}</span>
+                          <span
+                            className={`text-[10px] font-black block ${
+                              isUp ? "text-emerald-400" : "text-rose-400"
+                            }`}
+                          >
+                            {isUp ? "+" : ""}
+                            {(liveChangePct ?? 0).toFixed(2)}%
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-[10px] text-slate-400 font-mono">Quote pending</span>
+                      )}
                     </div>
                   </div>
 

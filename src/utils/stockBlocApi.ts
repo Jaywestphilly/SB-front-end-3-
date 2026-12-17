@@ -25,28 +25,9 @@ export interface StockBlocMarketData {
 
 export async function getStockBlocMarketData(): Promise<StockBlocMarketData> {
   const BASELINE: StockBlocMarketData = {
-    updated_at: new Date().toISOString(),
-    tickers: [
-      { symbol: "SPCX", name: "Space Exploration Technologies Corp (Private Tender)", price: 112.00, change_pct: 1.25, status: "Tender Ref" },
-      { symbol: "BTC", name: "Bitcoin", price: 79800.00, change_pct: 3.12, status: "Active" },
-      { symbol: "DOT", name: "Polkadot", price: 0.92, change_pct: 5.74, status: "Active" }
-    ],
-    news: [
-      {
-        title: "SpaceX Secondary Valuation Reaches $210B as Private Tender Demand Surges",
-        source: "Reuters / Bloomberg",
-        url: "https://www.reuters.com",
-        summary: "Private trading benchmarks show SpaceX (using SPCX proxy identifier) valued at $210 billion as secondary market purchases reflect unprecedented demand for Falcon 9, Falcon Heavy, and Starlink constellations.",
-        published: new Date().toISOString()
-      },
-      {
-        title: "Citadel Securities Expands AI Integration Across Automated Market-Making Corridors",
-        source: "Financial Times / WSJ",
-        url: "https://www.ft.com",
-        summary: "Ken Griffin's Citadel Securities leverages proprietary deep learning networks to optimize algorithmic order routing, servicing a major portion of US retail equity and option volume.",
-        published: new Date().toISOString()
-      }
-    ]
+    updated_at: undefined,
+    tickers: [],
+    news: [],
   };
 
   try {

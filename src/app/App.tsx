@@ -3,7 +3,7 @@ import { useMarketStore } from "../stores/marketStore";
 import { useUserStore } from "../stores/userStore";
 import { useModalStore } from "../stores/modalStore";
 import { BackendWatchlistStock } from "../types";
-import { formatUtcTimestamp, isDataStale } from "../utils/timeUtils";
+import { formatUtcTimestamp, getQuoteSessionInfo, isDataStale } from "../utils/timeUtils";
 
 import React, { useState, useMemo, useRef, useEffect, Suspense, lazy, useCallback } from "react";
 import { AnimatePresence } from "motion/react";
@@ -25,6 +25,7 @@ import { TopNavbar } from "../components/TopNavbar";
 import { CommandPalette } from "../components/CommandPalette";
 import { TsunamiVolatilityTicker } from "../components/TsunamiVolatilityTicker";
 import { Footer } from "../components/Footer";
+import { NotFoundPage } from "../components/NotFoundPage";
 import { UsernamePromptModal } from "../components/UsernamePromptModal";
 import { NewUserOnboardingModal } from "../components/NewUserOnboardingModal";
 import { fetchWithPaywallHandling } from "../utils/apiClient";
@@ -367,17 +368,25 @@ export function App() {
   const { marketDataUpdatedAt } = useMarketStore();
   const { selectedStock, setSelectedStock } = useMarketStore();
 
-  const formattedDataUpdateTime = useMemo(() => {
-    const d = marketDataUpdatedAt ? new Date(marketDataUpdatedAt) : new Date();
-    if (isNaN(d.getTime())) return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  }, [marketDataUpdatedAt]);
+  const tapeQuoteSession = useMemo(
+    () => getQuoteSessionInfo(marketDataUpdatedAt),
+    [marketDataUpdatedAt]
+  );
+
+  // Keep selectedStock synchronized with the single shared live market store
+  const resolvedSelectedStock = useMemo(() => {
+    if (!selectedStock) return null;
+    const symUpper = selectedStock.symbol.toUpperCase();
+    const liveMatch = stocks.find((s) => s.symbol.toUpperCase() === symUpper);
+    return liveMatch || selectedStock;
+  }, [selectedStock, stocks]);
 
   // Route & High Contrast Initial State
   const initialRoute = useMemo(() => {
     return getRouteFromLocation();
   }, []);
   const [activeTab, setActiveTab] = useState<ViewTab>(initialRoute.tab);
+  const didAutoOpenRouteStockRef = useRef(false);
   const isAgentRoute = activeTab === "agents" || activeTab === "agent_feed";
   const isPricingRoute = activeTab === "pricing";
   const isReducedChromeRoute = isAgentRoute || isPricingRoute;
@@ -388,9 +397,10 @@ export function App() {
     if (initialRoute.isTerminalOpen) setIsBloombergTerminalOpen(true);
   }, [initialRoute.isTerminalOpen, setIsBloombergTerminalOpen]);
 
-  // Automatically open stock analysis card if a stock symbol is in the URL deep link
+  // Automatically open stock analysis card once if a stock symbol is in the cold URL deep link (/ticker/:symbol, /stock/:symbol, ?stock=)
   useEffect(() => {
-    if (initialRoute.stockSymbol && !selectedStock) {
+    if (initialRoute.stockSymbol && !didAutoOpenRouteStockRef.current) {
+      didAutoOpenRouteStockRef.current = true;
       const symUpper = initialRoute.stockSymbol.toUpperCase();
       const targetStock =
         stocks.find((s) => s.symbol.toUpperCase() === symUpper) ||
@@ -424,7 +434,7 @@ export function App() {
         });
       }
     }
-  }, [initialRoute.stockSymbol, stocks]);
+  }, [initialRoute.stockSymbol, stocks, setSelectedStock]);
   const { isDayMode, setIsDayMode } = useUserStore();
 
   const { watchlistSubTab, setWatchlistSubTab, starredTickers, toggleStarredTicker } = useUserStore();
@@ -562,6 +572,8 @@ export function App() {
 
   // Switch tab and default watchlist to tsunami list with route push
   const handleSelectTab = (tab: ViewTab) => {
+    setIsCommandPaletteOpen(false);
+    setIsSearchOpen(false);
     if (tab === "watchlist") {
       setSelectedCategory("tsunami");
       setWatchlistSubTab("tickers");
@@ -576,6 +588,8 @@ export function App() {
     (symbol: string) => {
       const symUpper = symbol.trim().toUpperCase().replace(/^\$/, "");
       if (!symUpper) return;
+      setIsCommandPaletteOpen(false);
+      setIsSearchOpen(false);
       const matched =
         stocks.find((s) => s.symbol.toUpperCase() === symUpper) ||
         INITIAL_STOCKS.find((s) => s.symbol.toUpperCase() === symUpper);
@@ -599,16 +613,16 @@ export function App() {
           "1Y": [],
           "ALL": [],
         },
-        marketCap: "—",
+        marketCap: "",
         high52: 0,
         low52: 0,
-        volume: "—",
+        volume: "",
         description: `SEC filings and market intelligence for ${symUpper}.`,
         tags: [],
         isPinned: false,
       });
     },
-    [stocks, setSelectedStock],
+    [stocks, setSelectedStock, setIsCommandPaletteOpen],
   );
 
   const handleOpenBloombergTerminal = () => {
@@ -1294,50 +1308,69 @@ export function App() {
           }`}
         >
           <span
-            className={`text-[9px] uppercase font-bold bg-[#061322] px-2 py-0.5 rounded-md border border-cyan-500/35 shrink-0 flex items-center gap-1.5 tracking-wider z-20 tabular-nums-strict ${
+            className={`text-[9px] uppercase font-bold bg-[#061322] px-2 py-0.5 rounded-md border shrink-0 flex items-center gap-1.5 tracking-wider z-20 tabular-nums-strict ${
               isSyncingLiveQuotes
                 ? "text-amber-300 border-amber-400"
-                : "text-[#00f5d4]"
+                : tapeQuoteSession.isTodayEt
+                ? "text-[#00f5d4] border-cyan-500/35"
+                : "text-amber-200 border-amber-400/35"
             }`}
           >
-            <Clock className="w-2.5 h-2.5 text-[#00f5d4] shrink-0" />
-            <span>LIVE · {formattedDataUpdateTime}</span>
+            <Clock className="w-2.5 h-2.5 shrink-0" />
+            <span>
+              {!marketDataUpdatedAt
+                ? "SYNCING FEED..."
+                : tapeQuoteSession.isTodayEt
+                ? `LIVE · as of ${tapeQuoteSession.asOfEt}`
+                : `LAST CLOSE · as of ${tapeQuoteSession.asOfEt}`}
+            </span>
           </span>
 
           <div className="overflow-hidden w-full relative flex items-center scroll-fade-mask-x">
             <div className="animate-marquee-scroll flex items-center gap-1.5 px-4">
-              {[...marqueeItems, ...marqueeItems].map((s, idx) => (
-                <button
-                  key={`${s.symbol}-${idx}`}
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    setSelectedStock(s);
-                  }}
-                  style={{ animationDelay: `${idx * 0.3}s` }}
-                  className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#061322]/75 hover:bg-[#0b2038] border border-cyan-500/20 hover:border-[#00f5d4]/55 text-slate-100 shrink-0 font-semibold active:scale-95 transition-all cursor-pointer text-[10.5px] leading-none tabular-nums-strict ${
-                    isSyncingLiveQuotes ? "glitch-border-refresh" : ""
-                  }`}
-                >
-                  <span className="font-bold text-cyan-100">${s.symbol}</span>
-                  <span className="font-mono text-slate-300">
-                    $
-                    {s.price >= 1000
-                      ? s.price.toLocaleString("en-US", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })
-                      : s.price.toFixed(2)}
-                  </span>
-                  <span
-                    className={`font-bold font-mono text-[10px] ${
-                      s.changePercent >= 0 ? "text-[#00ff9d]" : "text-rose-400"
+              {[...marqueeItems, ...marqueeItems].map((s, idx) => {
+                const isPendingQuote = Boolean(s.quotePending) || !Number.isFinite(s.price) || s.price <= 0;
+                return (
+                  <button
+                    key={`${s.symbol}-${idx}`}
+                    onClick={() => {
+                      triggerHaptic("selection");
+                      setSelectedStock(s);
+                    }}
+                    style={{ animationDelay: `${idx * 0.3}s` }}
+                    className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#061322]/75 hover:bg-[#0b2038] border border-cyan-500/20 hover:border-[#00f5d4]/55 text-slate-100 shrink-0 font-semibold active:scale-95 transition-all cursor-pointer text-[10.5px] leading-none tabular-nums-strict ${
+                      isSyncingLiveQuotes ? "glitch-border-refresh" : ""
                     }`}
                   >
-                    {s.changePercent >= 0 ? "+" : ""}
-                    {s.changePercent.toFixed(1)}%
-                  </span>
-                </button>
-              ))}
+                    <span className="font-bold text-cyan-100">${s.symbol}</span>
+                    {isPendingQuote ? (
+                      <span className="font-mono text-[9.5px] text-slate-400 animate-pulse">
+                        {s.symbol === "ANT" ? "Private" : "Loading…"}
+                      </span>
+                    ) : (
+                      <>
+                        <span className="font-mono text-slate-300">
+                          $
+                          {s.price >= 1000
+                            ? s.price.toLocaleString("en-US", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })
+                            : s.price.toFixed(2)}
+                        </span>
+                        <span
+                          className={`font-bold font-mono text-[10px] ${
+                            s.changePercent >= 0 ? "text-[#00ff9d]" : "text-rose-400"
+                          }`}
+                        >
+                          {s.changePercent >= 0 ? "+" : ""}
+                          {s.changePercent.toFixed(1)}%
+                        </span>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -1345,6 +1378,13 @@ export function App() {
 
       {/* Main Tab Views */}
       <main className="max-w-3xl md:max-w-6xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full px-2 sm:px-4 transition-all duration-300">
+        {activeTab === "not_found" && (
+          <NotFoundPage
+            requestedPath={typeof window !== "undefined" ? window.location.pathname : "/"}
+            onSelectTab={handleSelectTab}
+            onOpenSearch={() => setIsCommandPaletteOpen(true)}
+          />
+        )}
         {activeTab === "what_changed" && (
           <WhatChangedHome
             stocks={stocks}
@@ -1353,7 +1393,7 @@ export function App() {
           />
         )}
         <Suspense fallback={<HubLoadingFallback />}>
-          {(activeTab === "watchlist" || activeTab === "podcasts") && (
+          {activeTab === "watchlist" && (
           <div className="w-full">
             {/* Unified Watchlist Intelligence & Quick-Action Command Deck */}
             <WatchlistIntelligenceHeader
@@ -1467,7 +1507,7 @@ export function App() {
                   }}
                   className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
                     sortField === "changePercent" && sortDirection === "desc"
-                      ? "bg-[#00ff9d] text-slate-950 shadow-[0_0_16px_rgba(0,255,157,0.45)] border-[#a7f3d0] font-bold"
+                      ? "xeno-cmd-btn-emerald font-bold"
                       : "text-[#00ff9d] border-[#00ff9d]/30"
                   }`}
                   title="Sort by Top Gainers (% Change High to Low)"
@@ -1487,7 +1527,7 @@ export function App() {
                   }}
                   className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
                     sortField === "changePercent" && sortDirection === "asc"
-                      ? "bg-rose-400 text-slate-950 shadow-[0_0_16px_rgba(244,63,94,0.4)] border-rose-200 font-bold"
+                      ? "xeno-cmd-btn-rose font-bold"
                       : "text-rose-300 border-rose-500/35"
                   }`}
                   title="Sort by Top Losers (% Change Low to High)"
@@ -1533,7 +1573,7 @@ export function App() {
                   }}
                   className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
                     sortField === "rsi"
-                      ? "bg-[#a855f7] text-slate-950 shadow-[0_0_16px_rgba(168,85,247,0.45)] border-purple-200 font-bold"
+                      ? "xeno-cmd-btn-purple font-bold"
                       : "text-purple-300 border-[#a855f7]/35"
                   }`}
                   title="Sort by RSI Momentum"
@@ -1556,7 +1596,7 @@ export function App() {
                   }}
                   className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
                     sortField === "volatility"
-                      ? "bg-[#f59e0b] text-slate-950 shadow-[0_0_16px_rgba(245,158,11,0.45)] border-amber-200 font-bold"
+                      ? "xeno-cmd-btn-amber font-bold"
                       : "text-amber-300 border-[#f59e0b]/35"
                   }`}
                   title="Sort by Volatility"
@@ -1594,7 +1634,7 @@ export function App() {
                 <button
                   onClick={handleExportWatchlistCsv}
                   data-testid="export-watchlist-csv"
-                  className="xeno-cmd-btn px-2.5 py-1 bg-[#00ff9d]/90 hover:bg-[#00ff9d] text-slate-950 font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer transition-all active:scale-95 shadow-[0_0_16px_rgba(0,255,157,0.3)] border-[#a7f3d0]"
+                  className="xeno-cmd-btn xeno-cmd-btn-emerald px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer transition-all active:scale-95"
                   title="Export Watchlist to CSV File"
                 >
                   <Download className="w-3.5 h-3.5 text-slate-950" />
@@ -1936,7 +1976,7 @@ export function App() {
               </button>
             </div>
 
-            <div className="max-h-[300px] overflow-y-auto space-y-1">
+            <div className="max-h-[300px] overflow-y-auto custom-scrollbar space-y-1">
               {stocks
                 .filter(
                   (s) =>
@@ -1946,32 +1986,41 @@ export function App() {
                     s.name.toLowerCase().includes(searchQuery.toLowerCase()),
                 )
                 .slice(0, 8)
-                .map((s, idx) => (
-                  <div
-                    key={`${s.symbol}-${idx}`}
-                    onClick={() => {
-                      setSelectedStock(s);
-                      setIsSearchOpen(false);
-                    }}
-                    className="p-3 rounded-xl hover:bg-white/10 flex items-center justify-between cursor-pointer"
-                  >
-                    <div>
-                      <span className="font-bold text-white text-sm block">
-                        {s.symbol}
+                .map((s, idx) => {
+                  const isPending = Boolean(s.quotePending) || !Number.isFinite(s.price) || s.price <= 0;
+                  return (
+                    <div
+                      key={`${s.symbol}-${idx}`}
+                      onClick={() => {
+                        setIsSearchOpen(false);
+                        setIsCommandPaletteOpen(false);
+                        setSelectedStock(s);
+                      }}
+                      className="p-3 rounded-xl hover:bg-white/10 flex items-center justify-between cursor-pointer"
+                    >
+                      <div>
+                        <span className="font-bold text-white text-sm block">
+                          {s.symbol}
+                        </span>
+                        <span className="text-xs text-neutral-400">{s.name}</span>
+                      </div>
+                      <span className="font-mono font-bold text-xs text-white">
+                        {isPending
+                          ? s.symbol === "ANT"
+                            ? "Private"
+                            : "Loading…"
+                          : `$${
+                              s.price >= 1000
+                                ? s.price.toLocaleString("en-US", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  })
+                                : s.price.toFixed(2)
+                            }`}
                       </span>
-                      <span className="text-xs text-neutral-400">{s.name}</span>
                     </div>
-                    <span className="font-mono font-bold text-xs text-white">
-                      $
-                      {s.price >= 1000
-                        ? s.price.toLocaleString("en-US", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })
-                        : s.price.toFixed(2)}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
             </div>
           </div>
         </div>
@@ -1979,7 +2028,7 @@ export function App() {
 
       {/* Stock Detail Modal */}
       <StockDetailModal
-        stock={selectedStock}
+        stock={resolvedSelectedStock}
         onClose={() => setSelectedStock(null)}
         onTogglePin={handleTogglePin}
         onShare={handleOpenShareStock}
@@ -1994,7 +2043,7 @@ export function App() {
       <AiCopilotModal
         isOpen={isAiCopilotOpen}
         onClose={() => setIsAiCopilotOpen(false)}
-        activeTicker={selectedStock?.symbol}
+        activeTicker={resolvedSelectedStock?.symbol}
       />
 
       {/* Stock Bloc Brand Linktree Modal */}
@@ -2025,7 +2074,7 @@ export function App() {
         isOpen={isBloombergTerminalOpen}
         onClose={handleCloseBloombergTerminal}
         stocks={stocks}
-        selectedStock={selectedStock}
+        selectedStock={resolvedSelectedStock}
       />
 
       {/* Brokerage Referral Affiliate Network Modal */}
@@ -2041,10 +2090,15 @@ export function App() {
         onClose={() => setIsCommandPaletteOpen(false)}
         onSelectTab={handleSelectTab}
         onSelectStock={(stk) => {
+          setIsCommandPaletteOpen(false);
+          setIsSearchOpen(false);
           setSelectedStock(stk);
         }}
         stocks={stocks}
-        onOpenAiCopilot={() => setIsAiCopilotOpen(true)}
+        onOpenAiCopilot={() => {
+          setIsCommandPaletteOpen(false);
+          setIsAiCopilotOpen(true);
+        }}
       />
 
       {/* Data Status Audit Panel Modal */}

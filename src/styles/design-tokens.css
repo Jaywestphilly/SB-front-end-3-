@@ -432,38 +432,40 @@
 }
 
 /* Angular Sci-Fi Command Button */
-.xeno-cmd-btn {
-  position: relative;
-  background: linear-gradient(
-    180deg,
-    rgba(7, 22, 40, 0.88) 0%,
-    rgba(3, 11, 22, 0.94) 100%
-  );
-  border: 1px solid rgba(0, 245, 212, 0.28);
-  clip-path: polygon(
-    8px 0%,
-    100% 0%,
-    100% calc(100% - 8px),
-    calc(100% - 8px) 100%,
-    0% 100%,
-    0% 8px
-  );
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    box-shadow 200ms ease,
-    transform 150ms ease;
-}
+@layer components {
+  .xeno-cmd-btn {
+    position: relative;
+    background: linear-gradient(
+      180deg,
+      rgba(7, 22, 40, 0.88) 0%,
+      rgba(3, 11, 22, 0.94) 100%
+    );
+    border: 1px solid rgba(0, 245, 212, 0.28);
+    clip-path: polygon(
+      8px 0%,
+      100% 0%,
+      100% calc(100% - 8px),
+      calc(100% - 8px) 100%,
+      0% 100%,
+      0% 8px
+    );
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      box-shadow 200ms ease,
+      transform 150ms ease;
+  }
 
-.xeno-cmd-btn:hover {
-  background: linear-gradient(
-    180deg,
-    rgba(0, 245, 212, 0.18) 0%,
-    rgba(7, 25, 44, 0.95) 100%
-  );
-  border-color: rgba(0, 245, 212, 0.72);
-  box-shadow: 0 0 18px rgba(0, 245, 212, 0.26);
+  .xeno-cmd-btn:hover {
+    background: linear-gradient(
+      180deg,
+      rgba(0, 245, 212, 0.18) 0%,
+      rgba(7, 25, 44, 0.95) 100%
+    );
+    border-color: rgba(0, 245, 212, 0.72);
+    box-shadow: 0 0 18px rgba(0, 245, 212, 0.26);
+  }
 }
 
 .xeno-cmd-btn-active {
@@ -475,6 +477,47 @@
   border-color: #a5f3fc;
   color: #020814;
   box-shadow: 0 0 22px rgba(0, 245, 212, 0.48);
+}
+
+.xeno-cmd-btn-emerald {
+  background: linear-gradient(135deg, #00ff9d 0%, #10b981 100%);
+  border-color: #a7f3d0;
+  color: #020814;
+  box-shadow: 0 0 18px rgba(0, 255, 157, 0.42);
+}
+
+.xeno-cmd-btn-emerald:hover {
+  background: linear-gradient(135deg, #34ffc0 0%, #34d399 100%);
+  border-color: #d1fae5;
+  color: #020814;
+  box-shadow: 0 0 22px rgba(0, 255, 157, 0.55);
+}
+
+.xeno-cmd-btn-rose {
+  background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
+  border-color: #fecdd3;
+  color: #020814;
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.42);
+}
+
+.xeno-cmd-btn-rose:hover {
+  background: linear-gradient(135deg, #fda4af 0%, #fb7185 100%);
+  border-color: #ffe4e6;
+  color: #020814;
+}
+
+.xeno-cmd-btn-purple {
+  background: linear-gradient(135deg, #c084fc 0%, #a855f7 100%);
+  border-color: #e9d5ff;
+  color: #020814;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+}
+
+.xeno-cmd-btn-amber {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  border-color: #fde68a;
+  color: #020814;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
 }
 
 /* ==========================================================================

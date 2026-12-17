@@ -75,9 +75,22 @@ const CMBS_DELINQUENCY_RATES = [
   { sector: "Industrial / Logistics", delinquencyRate: 0.72, changeYoY: "+0.15%", risk: "Ultra-Low", color: "#10b981" }
 ];
 
+export const DEFAULT_PRIVATE_CREDIT_SOFR_PCT = 4.35;
+export const DEFAULT_PRIVATE_CREDIT_SPREAD_BPS = 600;
+export const DEFAULT_PRIVATE_CREDIT_ALL_IN_YIELD_PCT = Number(
+  (DEFAULT_PRIVATE_CREDIT_SOFR_PCT + DEFAULT_PRIVATE_CREDIT_SPREAD_BPS / 100).toFixed(2)
+);
+
 // Yield Comparison across Credit Asset Classes (%)
 const CREDIT_YIELD_SPECTRUM = [
-  { assetClass: "Private Credit Direct Lending", baseRate: 4.35, spread: 6.25, totalYield: 10.60, seniority: "1st Lien Senior Secured", color: "#a855f7" },
+  {
+    assetClass: "Private Credit Direct Lending",
+    baseRate: DEFAULT_PRIVATE_CREDIT_SOFR_PCT,
+    spread: DEFAULT_PRIVATE_CREDIT_SPREAD_BPS / 100,
+    totalYield: DEFAULT_PRIVATE_CREDIT_ALL_IN_YIELD_PCT,
+    seniority: "1st Lien Senior Secured",
+    color: "#a855f7",
+  },
   { assetClass: "Broadly Syndicated Loans (BSL)", baseRate: 4.35, spread: 4.15, totalYield: 8.50, seniority: "Senior Secured / Lev Loan", color: "#3b82f6" },
   { assetClass: "US High Yield ($HYG / $JNK)", baseRate: 4.20, spread: 3.40, totalYield: 7.60, seniority: "Subordinated / Unsecured", color: "#f59e0b" },
   { assetClass: "Investment Grade Corporate ($LQD)", baseRate: 4.20, spread: 1.15, totalYield: 5.35, seniority: "Senior Unsecured Corporate", color: "#06b6d4" },
@@ -127,8 +140,8 @@ const TOKENIZED_RWA_CREDIT = [
 export const CmbsPrivateCreditRadar: React.FC = () => {
   // Interactive Direct Lending Loan Underwriter
   const [loanPrincipalM, setLoanPrincipalM] = useState<number>(50); // $50M direct loan
-  const [sofrBaseRatePct, setSofrBaseRatePct] = useState<number>(4.35); // 4.35% SOFR
-  const [lenderSpreadBps, setLenderSpreadBps] = useState<number>(600); // 600 bps spread (6.0%)
+  const [sofrBaseRatePct, setSofrBaseRatePct] = useState<number>(DEFAULT_PRIVATE_CREDIT_SOFR_PCT); // 4.35% SOFR
+  const [lenderSpreadBps, setLenderSpreadBps] = useState<number>(DEFAULT_PRIVATE_CREDIT_SPREAD_BPS); // 600 bps spread (6.0%)
   const [upfrontOidFeePct, setUpfrontOidFeePct] = useState<number>(2.0); // 2.0% Original Issue Discount (OID)
   const [loanTenorYears, setLoanTenorYears] = useState<number>(5); // 5-year loan
 
@@ -171,7 +184,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
               <span>CMBS Delinquency Radar & Private Credit Spread Intelligence</span>
             </h2>
             <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed break-words">
-              Track real-time securitized debt stress across Commercial Mortgage-Backed Securities (CMBS), <strong>10.5%+ Private Credit direct lending yields</strong> (SOFR + 600 bps), and emerging institutional On-Chain RWA credit funds ($BUIDL, $USDY).
+              Track real-time securitized debt stress across Commercial Mortgage-Backed Securities (CMBS), <strong>{DEFAULT_PRIVATE_CREDIT_ALL_IN_YIELD_PCT.toFixed(2)}% Private Credit direct lending yields</strong> (SOFR + {DEFAULT_PRIVATE_CREDIT_SPREAD_BPS} bps), and emerging institutional On-Chain RWA credit funds ($BUIDL, $USDY).
             </p>
           </div>
 

@@ -36,7 +36,10 @@ import {
   Download,
   ShieldAlert,
 } from "lucide-react";
-import { CmbsPrivateCreditRadar } from "../credit/CmbsPrivateCreditRadar";
+import {
+  CmbsPrivateCreditRadar,
+  DEFAULT_PRIVATE_CREDIT_ALL_IN_YIELD_PCT,
+} from "../credit/CmbsPrivateCreditRadar";
 import { ResponsiveSubTabNav } from "../../components/ResponsiveSubTabNav";
 
 export const CreditBuildingHub: React.FC = () => {
@@ -312,7 +315,7 @@ https://stockbloc.ai.studio/credit-hub
             tabs={[
               {
                 id: "cmbs_private_credit",
-                label: "CMBS Delinquency & Private Credit (10.5%)",
+                label: `CMBS Delinquency & Private Credit (${DEFAULT_PRIVATE_CREDIT_ALL_IN_YIELD_PCT.toFixed(2)}%)`,
                 icon: <ShieldAlert className="w-3.5 h-3.5 text-purple-300" />,
                 badge: "Institutional",
                 colorScheme: "purple",
