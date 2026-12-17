@@ -15,7 +15,7 @@ import { computeDeterministicSignal } from "../utils/signalCalculator";
 import { StockCard } from "../features/market/StockCard";
 import { HeatmapView } from "../features/market/HeatmapView";
 import type { IntelligenceSubTab } from "../features/intelligence/MarketIntelligenceHub";
-import { WhatChangedHome } from "../components/WhatChangedHome";
+import { StockBlocHome } from "../components/StockBlocHome";
 import { AffiliateLink } from "../components/AffiliateLink";
 import { GlobalDisclaimerBar } from "../components/GlobalDisclaimerBar";
 import { NotFinancialAdviceTag } from "../components/NotFinancialAdviceTag";
@@ -1386,10 +1386,11 @@ export function App() {
           />
         )}
         {activeTab === "what_changed" && (
-          <WhatChangedHome
+          <StockBlocHome
             stocks={stocks}
             onSelectStock={(stk) => setSelectedStock(stk)}
             onSelectTickerSymbol={handleOpenTickerSymbol}
+            onSelectTab={handleSelectTab}
           />
         )}
         <Suspense fallback={<HubLoadingFallback />}>

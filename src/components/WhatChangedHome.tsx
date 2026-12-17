@@ -42,6 +42,7 @@ interface WhatChangedHomeProps {
   stocks: StockTicker[];
   onSelectStock: (stock: StockTicker) => void;
   onSelectTickerSymbol: (symbol: string) => void;
+  compact?: boolean;
 }
 
 const DEFAULT_WINDOW_HOURS = 24;
@@ -252,6 +253,7 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
   stocks,
   onSelectStock,
   onSelectTickerSymbol,
+  compact = false,
 }) => {
   const [searchValue, setSearchValue] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -520,12 +522,31 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
   };
 
   return (
-    <div className="sb-fold-container w-full max-w-3xl min-[900px]:max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-14 pb-16 space-y-8">
+    <div
+      className={
+        compact
+          ? "w-full space-y-5"
+          : "sb-fold-container w-full max-w-3xl min-[900px]:max-w-6xl mx-auto px-3 sm:px-6 pt-10 sm:pt-14 pb-16 space-y-8"
+      }
+    >
       {/* Headline */}
-      <header className="space-y-5">
-        <h1 className="text-3xl sm:text-4xl md:text-[2.75rem] font-black font-display text-[#f2faff] tracking-tight leading-[1.12] text-balance">
-          Know what changed before everyone else.
-        </h1>
+      <header className={compact ? "space-y-4" : "space-y-5"}>
+        {compact ? (
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div className="space-y-1">
+              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#00f5d4]/80">
+                SEC Filings &amp; Ticker Dossier
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black font-display text-[#f2faff] tracking-tight leading-tight text-balance">
+                Know what changed before everyone else.
+              </h2>
+            </div>
+          </div>
+        ) : (
+          <h1 className="text-3xl sm:text-4xl md:text-[2.75rem] font-black font-display text-[#f2faff] tracking-tight leading-[1.12] text-balance">
+            Know what changed before everyone else.
+          </h1>
+        )}
 
         {/* Single Ticker Search Bar */}
         <div ref={searchContainerRef} className="relative">

@@ -1,0 +1,1099 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertCircle,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Play,
+  RefreshCw,
+  ShoppingBag,
+  Trophy,
+  Youtube,
+} from "lucide-react";
+import { StockTicker, ViewTab } from "../types";
+import { MERCH_PRODUCTS, MerchProduct } from "./MerchSection";
+import { WhatChangedHome } from "./WhatChangedHome";
+import { triggerHaptic } from "../utils/haptics";
+
+export const STOCK_BLOC_CHANNEL_ID = "UCwNl7IKcxlC3fuA38VFReOw";
+export const STOCK_BLOC_YOUTUBE_URL = "https://youtube.com/@stockbloc";
+export const STOCK_BLOC_SUBSCRIBE_URL =
+  "https://youtube.com/@stockbloc?sub_confirmation=1";
+export const SHOPIFY_COLLECTION_URL =
+  "https://thestockbloc.myshopify.com/collections/all";
+
+export const BLOC_PICKS_CAROUSEL_IDS: readonly string[] = [
+  "neon-logo-tee",
+  "quiet-snow-hoodie",
+  "quiet-snow-crewneck",
+  "neon-two-tone-cap",
+  "rising-chart-bomber-jacket",
+  "zoom-out-oversized-heavyweight-hoodie",
+  "outline-logo-tee",
+  "quiet-snow-long-sleeve",
+];
+
+export const FEATURED_MERCH_IDS: readonly string[] = [
+  "few-understand-box-hoodie",
+  "bullish-patient-liquid-pick-two-tee",
+  "bitcoin-fixes-this-tee",
+  "stock-bloc-logo-corduroy-hat",
+  "rising-chart-aop-hoodie",
+  "hodl-chart-crossbody-bag",
+  "still-accumulating-tumbler",
+  "diamond-hands-beanie",
+];
+
+export interface StockBlocYouTubeVideo {
+  id: string;
+  youtubeId?: string;
+  videoUrl?: string;
+  title: string;
+  channelName?: string;
+  channelId?: string;
+  channelUrl?: string;
+  category?: string;
+  duration?: string;
+  views?: string;
+  publishedDate?: string;
+  thumbnailUrl?: string;
+  description?: string;
+  isShort?: boolean;
+  timestamp?: number;
+}
+
+interface YouTubeFeedPayload {
+  videos?: StockBlocYouTubeVideo[];
+  lastSyncedAt?: string;
+  error?: string;
+}
+
+interface LeaderboardEntryLite {
+  agentName?: string;
+  modelName?: string;
+  score?: number;
+  runType?: string;
+}
+
+interface LeaderboardPayloadLite {
+  displayVersion?: string;
+  benchmarkVersion?: string;
+  datasetCounts?: {
+    total?: number;
+    public?: number;
+    heldOut?: number;
+  };
+  count?: number;
+  entries?: LeaderboardEntryLite[];
+  internalBaselines?: LeaderboardEntryLite[];
+}
+
+export interface StockBlocHomeProps {
+  stocks: StockTicker[];
+  onSelectStock: (stock: StockTicker) => void;
+  onSelectTickerSymbol: (symbol: string) => void;
+  onSelectTab: (tab: ViewTab) => void;
+}
+
+/**
+ * Strictly accepts ONLY videos belonging to Jay's @stockbloc YouTube channel
+ * (UCwNl7IKcxlC3fuA38VFReOw). Every other creator/podcast is rejected.
+ */
+export function isStockBlocChannelVideo(
+  video: Partial<StockBlocYouTubeVideo> | null | undefined
+): video is StockBlocYouTubeVideo {
+  if (!video || typeof video.title !== "string" || !video.title.trim()) {
+    return false;
+  }
+
+  const id = String(video.id || "").trim();
+  const channelId = String(video.channelId || "").trim();
+  const channelName = String(video.channelName || "")
+    .trim()
+    .toLowerCase();
+  const publishedDate = String(video.publishedDate || "")
+    .trim()
+    .toLowerCase();
+  const channelUrl = String(video.channelUrl || "")
+    .trim()
+    .toLowerCase();
+
+  // Primary cryptographic/ID checks for Jay's @stockbloc channel
+  if (channelId === STOCK_BLOC_CHANNEL_ID) return true;
+  if (id.startsWith(`yt_${STOCK_BLOC_CHANNEL_ID}_`)) return true;
+  if (channelUrl.includes("@stockbloc") || channelUrl.includes(STOCK_BLOC_CHANNEL_ID.toLowerCase())) {
+    return true;
+  }
+
+  // Exact channelName or @stockbloc handle attribution from server RSS feed
+  if (channelName === "stock bloc" || channelName === "@stockbloc") return true;
+  if (publishedDate.includes("@stockbloc")) return true;
+
+  return false;
+}
+
+export function extractYouTubeVideoId(video: StockBlocYouTubeVideo): string | null {
+  if (video.youtubeId && /^[a-zA-Z0-9_-]{11}$/.test(video.youtubeId.trim())) {
+    return video.youtubeId.trim();
+  }
+  const url = String(video.videoUrl || "");
+  const watchMatch = url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+  if (watchMatch) return watchMatch[1];
+  const shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+  if (shortMatch) return shortMatch[1];
+  const shortsMatch = url.match(/\/shorts\/([a-zA-Z0-9_-]{11})/);
+  if (shortsMatch) return shortsMatch[1];
+  const idSuffix = String(video.id || "").match(
+    new RegExp(`^yt_${STOCK_BLOC_CHANNEL_ID}_([a-zA-Z0-9_-]{11})$`)
+  );
+  if (idSuffix) return idSuffix[1];
+  return null;
+}
+
+export function getVideoWatchUrl(video: StockBlocYouTubeVideo): string {
+  const vid = extractYouTubeVideoId(video);
+  if (vid) return `https://www.youtube.com/watch?v=${vid}`;
+  if (video.videoUrl && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(video.videoUrl)) {
+    return video.videoUrl;
+  }
+  return STOCK_BLOC_YOUTUBE_URL;
+}
+
+export function getVideoThumbnailUrl(video: StockBlocYouTubeVideo): string | null {
+  if (video.thumbnailUrl && /^https:\/\//i.test(video.thumbnailUrl.trim())) {
+    return video.thumbnailUrl.trim();
+  }
+  const vid = extractYouTubeVideoId(video);
+  return vid ? `https://img.youtube.com/vi/${vid}/hqdefault.jpg` : null;
+}
+
+function formatPublishedLabel(video: StockBlocYouTubeVideo): string {
+  const raw = String(video.publishedDate || "").trim();
+  if (raw) {
+    const cleaned = raw.replace(/^@stockbloc\s*[•·|-]\s*/i, "").trim();
+    if (cleaned) return cleaned;
+  }
+  if (typeof video.timestamp === "number" && Number.isFinite(video.timestamp) && video.timestamp > 0) {
+    const d = new Date(video.timestamp);
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    }
+  }
+  return "";
+}
+
+function resolveProductsById(ids: readonly string[]): MerchProduct[] {
+  const byId = new Map(MERCH_PRODUCTS.map((p) => [p.id, p]));
+  const result: MerchProduct[] = [];
+  for (const id of ids) {
+    const found = byId.get(id);
+    if (found) result.push(found);
+  }
+  return result;
+}
+
+export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
+  stocks,
+  onSelectStock,
+  onSelectTickerSymbol,
+  onSelectTab,
+}) => {
+  // ── 1. Live @stockbloc YouTube Feed State ──
+  const [videos, setVideos] = useState<StockBlocYouTubeVideo[]>([]);
+  const [videosLoading, setVideosLoading] = useState(true);
+  const [videosError, setVideosError] = useState<string | null>(null);
+  const [isPlayingHero, setIsPlayingHero] = useState(false);
+  const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({});
+
+  // ── 2. Bloc Picks Shopify Live Images State ──
+  const carouselProducts = useMemo(
+    () => resolveProductsById(BLOC_PICKS_CAROUSEL_IDS),
+    []
+  );
+  const featuredProducts = useMemo(
+    () => resolveProductsById(FEATURED_MERCH_IDS),
+    []
+  );
+  const allDisplayedProducts = useMemo(() => {
+    const seen = new Set<string>();
+    const combined: MerchProduct[] = [];
+    for (const item of [...carouselProducts, ...featuredProducts]) {
+      if (!seen.has(item.handle)) {
+        seen.add(item.handle);
+        combined.push(item);
+      }
+    }
+    return combined;
+  }, [carouselProducts, featuredProducts]);
+
+  const [shopifyImages, setShopifyImages] = useState<Record<string, string>>({});
+  const [failedMerchImages, setFailedMerchImages] = useState<Record<string, boolean>>({});
+  const carouselTrackRef = useRef<HTMLDivElement>(null);
+
+  // ── 3. Live Value Bench Leaderboard Strip State ──
+  const [benchData, setBenchData] = useState<LeaderboardPayloadLite | null>(null);
+  const [benchLoading, setBenchLoading] = useState(true);
+
+  const loadYouTubeFeed = useCallback(async () => {
+    setVideosLoading(true);
+    setVideosError(null);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 9000);
+
+    try {
+      const res = await fetch("/api/intel/youtube-feed", {
+        signal: controller.signal,
+        credentials: "same-origin",
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) {
+        throw new Error("Could not load @stockbloc videos right now.");
+      }
+
+      const payload = (await res.json()) as YouTubeFeedPayload;
+      const rawVideos = Array.isArray(payload?.videos) ? payload.videos : [];
+      const stockBlocOnly = rawVideos
+        .filter(isStockBlocChannelVideo)
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      setVideos(stockBlocOnly);
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      setVideos([]);
+      setVideosError(
+        err?.name === "AbortError"
+          ? "YouTube feed timed out."
+          : err?.message || "Could not load @stockbloc videos right now."
+      );
+    } finally {
+      setVideosLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadYouTubeFeed();
+  }, [loadYouTubeFeed]);
+
+  // Resolve real Shopify product photos from each product's public JSON endpoint
+  useEffect(() => {
+    let active = true;
+    if (typeof fetch !== "function") return;
+
+    allDisplayedProducts.forEach(async (item) => {
+      if (!item.handle) return;
+      try {
+        const res = await fetch(
+          `https://thestockbloc.myshopify.com/products/${item.handle}.json`
+        );
+        if (!res || !res.ok) return;
+        const data = await res.json();
+        const src = data?.product?.image?.src;
+        if (active && typeof src === "string" && src.trim().length > 0) {
+          setShopifyImages((prev) =>
+            prev[item.handle] === src ? prev : { ...prev, [item.handle]: src }
+          );
+        }
+      } catch {
+        // Dark-wall styled chamber renders cleanly without invented images
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [allDisplayedProducts]);
+
+  // Fetch live Value Bench leaderboard metrics (zero hardcoded scores)
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+    (async () => {
+      try {
+        const res = await fetch("/api/v1/benchmark/leaderboard", {
+          signal: controller.signal,
+          credentials: "same-origin",
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) {
+          if (active) setBenchData(null);
+          return;
+        }
+        const json = (await res.json()) as LeaderboardPayloadLite;
+        if (active) setBenchData(json);
+      } catch {
+        clearTimeout(timeoutId);
+        if (active) setBenchData(null);
+      } finally {
+        if (active) setBenchLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, []);
+
+  const latestVideo = videos[0] || null;
+  const recentVideos = useMemo(() => videos.slice(1, 7), [videos]);
+  const latestVideoId = latestVideo ? extractYouTubeVideoId(latestVideo) : null;
+  const latestThumbUrl = latestVideo ? getVideoThumbnailUrl(latestVideo) : null;
+  const latestDateLabel = latestVideo ? formatPublishedLabel(latestVideo) : "";
+  const latestViews =
+    latestVideo && typeof latestVideo.views === "string" && latestVideo.views.trim()
+      ? latestVideo.views.trim()
+      : "";
+  const latestDuration =
+    latestVideo && typeof latestVideo.duration === "string" && latestVideo.duration.trim()
+      ? latestVideo.duration.trim()
+      : "";
+
+  const scrollCarousel = useCallback((direction: "prev" | "next") => {
+    triggerHaptic("light");
+    const el = carouselTrackRef.current;
+    if (!el) return;
+    const step = Math.max(268, Math.round(el.clientWidth * 0.75));
+    const delta = direction === "next" ? step : -step;
+    if (typeof el.scrollBy === "function") {
+      el.scrollBy({ left: delta, behavior: "smooth" });
+    } else {
+      el.scrollLeft += delta;
+    }
+  }, []);
+
+  // Derive honest live Value Bench summary strictly from API payload
+  const liveBenchSummary = useMemo(() => {
+    if (!benchData) return null;
+    const verifiedEntries = Array.isArray(benchData.entries) ? benchData.entries : [];
+    const baselines = Array.isArray(benchData.internalBaselines)
+      ? benchData.internalBaselines
+      : [];
+
+    const topVerified = verifiedEntries.reduce<LeaderboardEntryLite | null>(
+      (best, curr) => {
+        if (typeof curr?.score !== "number" || !Number.isFinite(curr.score)) return best;
+        if (!best || typeof best.score !== "number" || curr.score > best.score) return curr;
+        return best;
+      },
+      null
+    );
+
+    const primaryBaseline =
+      baselines.find(
+        (b) => typeof b?.score === "number" && Number.isFinite(b.score)
+      ) || null;
+
+    const heldOutCount =
+      typeof benchData.datasetCounts?.heldOut === "number" &&
+      Number.isFinite(benchData.datasetCounts.heldOut)
+        ? benchData.datasetCounts.heldOut
+        : null;
+
+    const displayVersion =
+      typeof benchData.displayVersion === "string" && benchData.displayVersion.trim()
+        ? benchData.displayVersion.trim()
+        : "Value Bench V3";
+
+    return {
+      displayVersion,
+      verifiedCount: verifiedEntries.length,
+      topVerified,
+      primaryBaseline,
+      heldOutCount,
+    };
+  }, [benchData]);
+
+  return (
+    <div
+      data-testid="stockbloc-home"
+      className="sb-fold-container w-full max-w-3xl min-[900px]:max-w-6xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-16 space-y-12 sm:space-y-16"
+    >
+      {/* ═══════════════════════════════════════════════════════════════════════
+          SECTION 1 — HERO: JAY / STOCK BLOC YOUTUBE (@stockbloc ONLY)
+         ═══════════════════════════════════════════════════════════════════════ */}
+      <section aria-labelledby="sb-home-hero-heading" className="space-y-6">
+        <div
+          data-testid="home-hero-two-pane"
+          className="sb-fold-two-pane sb-fold-two-pane--weighted items-center"
+        >
+          {/* Left Pane: Editorial Headline & Subscribe CTA */}
+          <div className="sb-fold-pane-left space-y-5">
+            <div className="text-xs font-mono uppercase tracking-[0.22em] text-[#00f5d4]">
+              Jay &middot; @stockbloc on YouTube
+            </div>
+
+            <h1
+              id="sb-home-hero-heading"
+              className="text-[clamp(2.1rem,4.4vw,3.55rem)] font-black font-display text-[#f2faff] tracking-tight leading-[1.06] text-balance"
+            >
+              Stock Bloc.
+              <span className="block text-[#00f5d4] mt-1">
+                Markets, Filings &amp; Gear.
+              </span>
+            </h1>
+
+            <p className="text-sm sm:text-base font-sans text-[#cde2f0] leading-relaxed max-w-xl">
+              Watch Jay&apos;s latest deep dives directly from the{" "}
+              <span className="font-mono text-[#00f5d4]">@stockbloc</span>{" "}
+              channel, shop official Bloc Picks apparel, and check live SEC
+              filing triggers below.
+            </p>
+
+            {/* Primary & Secondary CTAs */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href={STOCK_BLOC_SUBSCRIBE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => triggerHaptic("selection")}
+                className="xeno-cmd-btn-emerald xeno-clip-sm min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer"
+              >
+                <Youtube className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Subscribe on YouTube</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </a>
+
+              <a
+                href="#bloc-picks"
+                onClick={() => triggerHaptic("light")}
+                className="xeno-cmd-btn min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 text-[#00f5d4] font-mono font-bold text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Shop Bloc Picks</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Right Pane: Latest @stockbloc Video Stage inside Credit Hub Frame */}
+          <div className="sb-fold-pane-right">
+            <div
+              data-testid="hero-latest-video-frame"
+              className="sb-terminal-frame sb-accent-teal p-3 sm:p-4 space-y-3.5"
+            >
+              {videosLoading ? (
+                <div
+                  aria-label="Loading latest @stockbloc video"
+                  className="space-y-3"
+                >
+                  <div className="aspect-video w-full bg-[#040d18] glass-skeleton-shimmer" />
+                  <div className="h-5 w-4/5 bg-[#00f5d4]/15 animate-pulse" />
+                  <div className="h-3.5 w-1/3 bg-slate-700/50 animate-pulse" />
+                </div>
+              ) : videosError || !latestVideo ? (
+                <div
+                  data-testid="hero-video-empty-state"
+                  className="aspect-video w-full bg-[#040a14] border border-[#00f5d4]/25 p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-4"
+                >
+                  <div className="space-y-1.5 max-w-sm">
+                    <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#00f5d4]">
+                      {videosError ? (
+                        <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                      ) : (
+                        <Youtube className="w-4 h-4 shrink-0" />
+                      )}
+                      <span>@stockbloc Channel</span>
+                    </div>
+                    <p className="text-sm font-sans text-slate-200">
+                      {videosError || "No @stockbloc uploads loaded yet."}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <a
+                      href={STOCK_BLOC_YOUTUBE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="xeno-cmd-btn-emerald xeno-clip-sm min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider"
+                    >
+                      <span>Open @stockbloc</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic("light");
+                        loadYouTubeFeed();
+                      }}
+                      className="xeno-cmd-btn min-h-[44px] px-4 py-2.5 inline-flex items-center gap-1.5 text-[#00f5d4] font-mono font-bold text-xs uppercase tracking-wider cursor-pointer"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>Retry</span>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* 16:9 Stage: Thumbnail + Large Play Button or Live Embed */}
+                  <div className="relative aspect-video w-full bg-[#030812] border border-[#00f5d4]/30 overflow-hidden">
+                    {isPlayingHero && latestVideoId ? (
+                      <iframe
+                        src={`https://www.youtube-nocookie.com/embed/${latestVideoId}?autoplay=1&rel=0`}
+                        title={latestVideo.title}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="w-full h-full border-0"
+                      />
+                    ) : (
+                      <div className="relative w-full h-full group">
+                        {latestThumbUrl && !failedThumbs[latestVideo.id] ? (
+                          <img
+                            src={latestThumbUrl}
+                            alt={latestVideo.title}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedThumbs((prev) => ({
+                                ...prev,
+                                [latestVideo.id]: true,
+                              }))
+                            }
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-[#061829] via-[#030b16] to-[#02050a] flex flex-col items-center justify-center p-6 text-center">
+                            <Youtube className="w-10 h-10 text-[#00f5d4]/60 mb-2" />
+                            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#00f5d4]/80">
+                              @stockbloc
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#02050a]/85 via-[#02050a]/25 to-transparent pointer-events-none" />
+
+                        {/* Large Play Button */}
+                        {latestVideoId ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic("selection");
+                              setIsPlayingHero(true);
+                            }}
+                            aria-label={`Play ${latestVideo.title}`}
+                            className="absolute inset-0 w-full h-full flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                          >
+                            <span className="w-20 h-20 sm:w-24 sm:h-24 xeno-clip-md bg-[#00f5d4] group-hover:bg-[#00ff9d] text-[#020814] flex items-center justify-center shadow-[0_0_32px_rgba(0,245,212,0.65)] transition-transform duration-200 group-hover:scale-105">
+                              <Play
+                                className="w-9 h-9 sm:w-10 sm:h-10 fill-current ml-1"
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </button>
+                        ) : (
+                          <a
+                            href={getVideoWatchUrl(latestVideo)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Watch ${latestVideo.title} on YouTube`}
+                            className="absolute inset-0 w-full h-full flex items-center justify-center"
+                          >
+                            <span className="w-20 h-20 sm:w-24 sm:h-24 xeno-clip-md bg-[#00f5d4] text-[#020814] flex items-center justify-center shadow-[0_0_32px_rgba(0,245,212,0.65)]">
+                              <Play
+                                className="w-9 h-9 sm:w-10 sm:h-10 fill-current ml-1"
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </a>
+                        )}
+
+                        <div className="absolute top-3 left-3 px-2.5 py-1 bg-[#020814]/90 border border-[#00f5d4]/50 text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#00f5d4]">
+                          Latest Upload
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Latest Video Metadata (Honest live fields only — omitted when absent) */}
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-0.5">
+                    <div className="space-y-1.5 min-w-0">
+                      <h2 className="text-base sm:text-lg font-sans font-bold text-[#f2faff] leading-snug line-clamp-2">
+                        {latestVideo.title}
+                      </h2>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-[#8fb2c9]">
+                        <span className="text-[#00f5d4]">@stockbloc</span>
+                        {latestDateLabel && <span>{latestDateLabel}</span>}
+                        {latestDuration && (
+                          <span className="tabular-nums-strict">{latestDuration}</span>
+                        )}
+                        {latestViews && (
+                          <span className="tabular-nums-strict">{latestViews}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <a
+                      href={getVideoWatchUrl(latestVideo)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => triggerHaptic("light")}
+                      className="xeno-cmd-btn min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4] shrink-0"
+                    >
+                      <span>Watch on YouTube</span>
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* ═════════════════════════════════════════════════════════════════════
+            SECTION 2 — RECENT @STOCKBLOC VIDEOS GRID
+           ═════════════════════════════════════════════════════════════════════ */}
+        {!videosLoading && recentVideos.length > 0 && (
+          <div
+            data-testid="recent-stockbloc-videos"
+            className="space-y-4 pt-2"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#00f5d4]/20 pb-3">
+              <div className="space-y-0.5">
+                <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#00f5d4]/80">
+                  @stockbloc Channel Feed
+                </div>
+                <h2 className="text-lg sm:text-xl font-black font-display text-[#f2faff] tracking-wide">
+                  Recent Videos
+                </h2>
+              </div>
+
+              <a
+                href={STOCK_BLOC_YOUTUBE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4] hover:text-[#00ff9d] transition-colors min-h-[44px]"
+              >
+                <span>All @stockbloc Videos</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {recentVideos.map((video) => {
+                const thumbUrl = getVideoThumbnailUrl(video);
+                const dateLabel = formatPublishedLabel(video);
+                const watchUrl = getVideoWatchUrl(video);
+                const videoViews =
+                  typeof video.views === "string" && video.views.trim()
+                    ? video.views.trim()
+                    : "";
+
+                return (
+                  <a
+                    key={video.id}
+                    href={watchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => triggerHaptic("light")}
+                    className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal group flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                  >
+                    <div className="relative aspect-video w-full bg-[#030812] overflow-hidden border-b border-[#00f5d4]/20">
+                      {thumbUrl && !failedThumbs[video.id] ? (
+                        <img
+                          src={thumbUrl}
+                          alt={video.title}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedThumbs((prev) => ({
+                              ...prev,
+                              [video.id]: true,
+                            }))
+                          }
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-[#061829] to-[#02050a] flex items-center justify-center">
+                          <Youtube className="w-8 h-8 text-[#00f5d4]/50" />
+                        </div>
+                      )}
+                      <div className="absolute bottom-2.5 right-2.5 w-9 h-9 bg-[#020814]/90 border border-[#00f5d4]/60 text-[#00f5d4] group-hover:bg-[#00f5d4] group-hover:text-[#020814] flex items-center justify-center transition-colors">
+                        <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
+                      </div>
+                    </div>
+
+                    <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 flex-1">
+                      <h3 className="text-sm font-sans font-bold text-[#f2faff] group-hover:text-[#00f5d4] transition-colors leading-snug line-clamp-2">
+                        {video.title}
+                      </h3>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#8fb2c9] pt-1 border-t border-[#00f5d4]/15">
+                        <span className="truncate">
+                          {dateLabel || "@stockbloc"}
+                          {videoViews ? ` · ${videoViews}` : ""}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[#00f5d4] shrink-0">
+                          <span>YouTube</span>
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          SECTION 3 — BLOC PICKS MERCH CAROUSEL (DARK WALL) & FEATURED PIECES
+         ═══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="bloc-picks"
+        aria-labelledby="bloc-picks-heading"
+        className="space-y-8 scroll-mt-24"
+      >
+        {/* Dark-Wall Carousel Container */}
+        <div className="sb-terminal-frame sb-accent-teal p-4 sm:p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#00f5d4]/20 pb-4">
+            <div className="space-y-1">
+              <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#00ff9d]">
+                Official Stock Bloc Apparel
+              </div>
+              <h2
+                id="bloc-picks-heading"
+                className="text-2xl sm:text-3xl font-black font-display text-[#f2faff] tracking-tight"
+              >
+                Bloc Picks
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Carousel Prev / Next Controls */}
+              <div className="flex items-center gap-1.5 mr-1">
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel("prev")}
+                  aria-label="Previous Bloc Picks"
+                  className="xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-[#00f5d4] cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollCarousel("next")}
+                  aria-label="Next Bloc Picks"
+                  className="xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-[#00f5d4] cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <a
+                href={SHOPIFY_COLLECTION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => triggerHaptic("selection")}
+                className="xeno-cmd-btn-emerald xeno-clip-sm min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider"
+              >
+                <span>Shop Collection</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          {/* Horizontal Dark-Wall Merch Carousel */}
+          <div
+            ref={carouselTrackRef}
+            data-testid="bloc-picks-carousel"
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2"
+          >
+            {carouselProducts.map((item) => {
+              const imgSrc = shopifyImages[item.handle];
+              const showImg = Boolean(imgSrc && !failedMerchImages[item.id]);
+
+              return (
+                <article
+                  key={item.id}
+                  className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal w-[250px] sm:w-[272px] shrink-0 snap-start p-3.5 flex flex-col justify-between gap-3.5"
+                >
+                  <div className="space-y-3">
+                    {/* Matte Dark-Wall Product Chamber */}
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block relative aspect-square w-full bg-[#050a11] border border-[#00f5d4]/20 overflow-hidden group"
+                    >
+                      {showImg ? (
+                        <img
+                          src={imgSrc}
+                          alt={item.name}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedMerchImages((prev) => ({
+                              ...prev,
+                              [item.id]: true,
+                            }))
+                          }
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-[radial-gradient(circle_at_50%_30%,rgba(0,245,212,0.12),#050a11_72%)] flex flex-col items-center justify-center p-4 text-center gap-2">
+                          <ShoppingBag
+                            className="w-7 h-7 text-[#00f5d4]/55"
+                            aria-hidden="true"
+                          />
+                          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#8fb2c9]">
+                            Stock Bloc Official
+                          </span>
+                        </div>
+                      )}
+                    </a>
+
+                    <div className="space-y-1">
+                      <h3 className="font-sans font-bold text-sm text-[#f2faff] leading-snug line-clamp-2 min-h-[2.5rem]">
+                        {item.name}
+                      </h3>
+                      <div className="text-base font-mono font-bold text-[#00f5d4] tabular-nums-strict">
+                        {item.price}
+                      </div>
+                    </div>
+                  </div>
+
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => triggerHaptic("selection")}
+                    className="xeno-cmd-btn min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-[#00f5d4] hover:text-[#f2faff] font-mono font-bold text-xs uppercase tracking-wider"
+                  >
+                    <span>Shop</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Featured Pieces Grid */}
+        <div data-testid="featured-pieces-grid" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#00f5d4]/20 pb-3">
+            <div className="space-y-0.5">
+              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#00f5d4]/80">
+                Curated Drops
+              </div>
+              <h3 className="text-lg sm:text-xl font-black font-display text-[#f2faff] tracking-wide">
+                Featured Pieces
+              </h3>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <a
+                href="/merch"
+                onClick={(e) => {
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  onSelectTab("pricing");
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#cde2f0] hover:text-[#00f5d4] transition-colors min-h-[44px]"
+              >
+                <span>Browse All {MERCH_PRODUCTS.length} Items</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {featuredProducts.map((item) => {
+              const imgSrc = shopifyImages[item.handle];
+              const showImg = Boolean(imgSrc && !failedMerchImages[item.id]);
+
+              return (
+                <article
+                  key={item.id}
+                  className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal p-3.5 flex flex-col justify-between gap-3.5"
+                >
+                  <div className="space-y-3">
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block relative aspect-square w-full bg-[#050a11] border border-[#00f5d4]/20 overflow-hidden group"
+                    >
+                      {showImg ? (
+                        <img
+                          src={imgSrc}
+                          alt={item.name}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedMerchImages((prev) => ({
+                              ...prev,
+                              [item.id]: true,
+                            }))
+                          }
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-[radial-gradient(circle_at_50%_30%,rgba(0,255,157,0.10),#050a11_72%)] flex flex-col items-center justify-center p-4 text-center gap-2">
+                          <ShoppingBag
+                            className="w-7 h-7 text-[#00f5d4]/50"
+                            aria-hidden="true"
+                          />
+                          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#8fb2c9]">
+                            Bloc Picks
+                          </span>
+                        </div>
+                      )}
+                    </a>
+
+                    <div className="space-y-1">
+                      <h4 className="font-sans font-bold text-sm text-[#f2faff] leading-snug line-clamp-2 min-h-[2.5rem]">
+                        {item.name}
+                      </h4>
+                      <div className="text-base font-mono font-bold text-[#00f5d4] tabular-nums-strict">
+                        {item.price}
+                      </div>
+                    </div>
+                  </div>
+
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => triggerHaptic("selection")}
+                    className="xeno-cmd-btn min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-[#00f5d4] hover:text-[#f2faff] font-mono font-bold text-xs uppercase tracking-wider"
+                  >
+                    <span>Shop</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          SECTION 4 — LIVE VALUE BENCH PROOF STRIP (ZERO HARDCODED SCORES)
+         ═══════════════════════════════════════════════════════════════════════ */}
+      <section aria-labelledby="value-bench-strip-heading">
+        <div
+          data-testid="value-bench-strip"
+          className="sb-terminal-frame sb-accent-emerald p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+        >
+          <div className="space-y-2 min-w-0">
+            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-[#00ff9d]">
+              <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>
+                {liveBenchSummary?.displayVersion || "Value Bench V3"} &middot; Free to Run
+              </span>
+            </div>
+
+            <h2
+              id="value-bench-strip-heading"
+              className="text-xl sm:text-2xl font-black font-display text-[#f2faff] tracking-tight text-balance"
+            >
+              The Stock Bloc Value Bench
+            </h2>
+
+            <p className="text-sm font-sans text-[#cde2f0] max-w-2xl">
+              Beat cash and the index on held-out financial tasks, or you did not
+              create value. Signed Ed25519 receipts, free public scoring.
+            </p>
+          </div>
+
+          {/* Live Metrics (strictly from /api/v1/benchmark/leaderboard; omitted if unavailable) */}
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6 shrink-0">
+            {benchLoading ? (
+              <div
+                aria-label="Loading live Value Bench stats"
+                className="flex items-center gap-4"
+              >
+                <div className="h-11 w-24 bg-[#00ff9d]/12 animate-pulse" />
+                <div className="h-11 w-24 bg-[#00ff9d]/12 animate-pulse" />
+              </div>
+            ) : (
+              liveBenchSummary && (
+                <div className="flex flex-wrap items-center gap-5 sm:gap-6 border-l border-[#00ff9d]/25 pl-4 sm:pl-6">
+                  {liveBenchSummary.topVerified &&
+                  typeof liveBenchSummary.topVerified.score === "number" ? (
+                    <div>
+                      <div className="text-[11px] font-mono uppercase tracking-wider text-[#8fb2c9]">
+                        Top Verified
+                      </div>
+                      <div className="text-xl sm:text-2xl font-mono font-bold text-[#00ff9d] tabular-nums-strict">
+                        {liveBenchSummary.topVerified.score.toFixed(2)}
+                      </div>
+                    </div>
+                  ) : liveBenchSummary.primaryBaseline &&
+                    typeof liveBenchSummary.primaryBaseline.score === "number" ? (
+                    <div>
+                      <div className="text-[11px] font-mono uppercase tracking-wider text-[#8fb2c9]">
+                        Verdict Baseline
+                      </div>
+                      <div className="text-xl sm:text-2xl font-mono font-bold text-[#00f5d4] tabular-nums-strict">
+                        {liveBenchSummary.primaryBaseline.score.toFixed(2)}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div>
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#8fb2c9]">
+                      Verified Runs
+                    </div>
+                    <div className="text-xl sm:text-2xl font-mono font-bold text-[#f2faff] tabular-nums-strict">
+                      {liveBenchSummary.verifiedCount}
+                    </div>
+                  </div>
+
+                  {liveBenchSummary.heldOutCount !== null && (
+                    <div>
+                      <div className="text-[11px] font-mono uppercase tracking-wider text-[#8fb2c9]">
+                        Held-Out Tasks
+                      </div>
+                      <div className="text-xl sm:text-2xl font-mono font-bold text-[#f2faff] tabular-nums-strict">
+                        {liveBenchSummary.heldOutCount}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )
+            )}
+
+            <a
+              href="/benchmark"
+              onClick={(e) => {
+                e.preventDefault();
+                triggerHaptic("selection");
+                onSelectTab("benchmark");
+              }}
+              className="xeno-cmd-btn-emerald xeno-clip-sm min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs uppercase tracking-wider shrink-0"
+            >
+              <span>View Value Bench</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          SECTION 5 — WHAT CHANGED (SECONDARY COMPACT BELOW THE FOLD)
+         ═══════════════════════════════════════════════════════════════════════ */}
+      <section
+        data-testid="home-what-changed-secondary"
+        aria-label="What Changed live SEC filings"
+        className="border-t border-[#00f5d4]/20 pt-8 sm:pt-10"
+      >
+        <WhatChangedHome
+          compact
+          stocks={stocks}
+          onSelectStock={onSelectStock}
+          onSelectTickerSymbol={onSelectTickerSymbol}
+        />
+      </section>
+    </div>
+  );
+};
+
+export default StockBlocHome;
