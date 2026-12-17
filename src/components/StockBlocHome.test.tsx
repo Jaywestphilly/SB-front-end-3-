@@ -149,26 +149,19 @@ describe("StockBlocHome — YouTube (@stockbloc only), Shopify Bloc Picks (16 li
       if (url.includes("/api/13f/filings")) {
         return makeJsonResponse({ funds: [] });
       }
-      if (url.includes("/collections/bloc-picks/products.json")) {
+      if (url.includes("/api/merch/bloc-picks")) {
         return makeJsonResponse({
+          collectionUrl: SHOPIFY_COLLECTION_URL,
+          source: "shopify_live",
+          fetchedAt: "2026-12-17T21:00:00.000Z",
+          count: BLOC_PICKS_PRODUCTS.length,
           products: BLOC_PICKS_PRODUCTS.map((p) => ({
+            id: p.id,
             title: p.name,
             handle: p.handle,
-            variants: [
-              {
-                price: p.price.replace(/^from\s+\$/i, "").replace(/^\$/, ""),
-              },
-              ...(p.price.startsWith("from ")
-                ? [
-                    {
-                      price: (
-                        parseFloat(p.price.replace(/^from\s+\$/i, "")) + 2
-                      ).toFixed(2),
-                    },
-                  ]
-                : []),
-            ],
-            images: [{ src: p.imageUrl }],
+            price: p.price,
+            image: p.imageUrl,
+            url: p.url,
           })),
         });
       }
@@ -302,9 +295,9 @@ describe("StockBlocHome — YouTube (@stockbloc only), Shopify Bloc Picks (16 li
     expect(within(featured).getByText("Stock Bloc Denim Bucket Hat")).toBeTruthy();
     expect(within(featured).getByText("$39.99")).toBeTruthy();
     expect(within(featured).getByText("Stock Bloc Rising Chart Letterman Jacket")).toBeTruthy();
-    expect(within(featured).getByText("from $91.99")).toBeTruthy();
+    expect(within(featured).getByText("$91.99")).toBeTruthy();
     expect(within(featured).getByText("Stock Bloc SB Bell Sherpa Jacket")).toBeTruthy();
-    expect(within(featured).getByText("from $104.99")).toBeTruthy();
+    expect(within(featured).getByText("$104.99")).toBeTruthy();
     expect(within(featured).getByText("Gothic Bell Front-Hit Tee")).toBeTruthy();
     expect(within(featured).getByText("City of Alpha Vintage Art Tee")).toBeTruthy();
     expect(within(featured).getByText("Diagonal Blueprint Front-Hit Tee")).toBeTruthy();
@@ -313,6 +306,13 @@ describe("StockBlocHome — YouTube (@stockbloc only), Shopify Bloc Picks (16 li
     expect(within(featured).getByText("$69.99")).toBeTruthy();
     expect(featured.querySelectorAll(".sb-terminal-card")).toHaveLength(8);
     expect(carousel.querySelectorAll(".sb-terminal-card")).toHaveLength(8);
+
+    // Confirm server-side /api/merch/bloc-picks endpoint was queried (not direct browser Shopify CORS)
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(([u]) => String(u).includes("/api/merch/bloc-picks"))
+      ).toBe(true);
+    });
 
     // Every product links to its exact Shopify handle URL and renders its dark-wall Shopify CDN image
     const ringBellImg = screen.getByAltText(

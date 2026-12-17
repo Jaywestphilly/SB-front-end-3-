@@ -21,8 +21,7 @@ export const STOCK_BLOC_SUBSCRIBE_URL =
   "https://youtube.com/@stockbloc?sub_confirmation=1";
 export const SHOPIFY_COLLECTION_URL =
   "https://thestockbloc.myshopify.com/collections/bloc-picks";
-export const SHOPIFY_COLLECTION_JSON_URL =
-  "https://thestockbloc.myshopify.com/collections/bloc-picks/products.json?limit=50";
+export const BLOC_PICKS_API_URL = "/api/merch/bloc-picks";
 
 export interface BlocPickProduct {
   id: string;
@@ -123,7 +122,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
   {
     id: "rising-chart-letterman-jacket",
     name: "Stock Bloc Rising Chart Letterman Jacket",
-    price: "from $91.99",
+    price: "$91.99",
     handle: "rising-chart-letterman-jacket",
     url: "https://thestockbloc.myshopify.com/products/rising-chart-letterman-jacket",
     imageUrl:
@@ -132,7 +131,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
   {
     id: "sb-bell-sherpa-jacket",
     name: "Stock Bloc SB Bell Sherpa Jacket",
-    price: "from $104.99",
+    price: "$104.99",
     handle: "sb-bell-sherpa-jacket",
     url: "https://thestockbloc.myshopify.com/products/sb-bell-sherpa-jacket",
     imageUrl:
@@ -209,11 +208,21 @@ interface YouTubeFeedPayload {
   error?: string;
 }
 
-interface ShopifyCollectionProductPayload {
+interface ServerBlocPicksProductPayload {
+  id?: string;
   title?: string;
+  name?: string;
   handle?: string;
-  variants?: Array<{ price?: string | number }>;
-  images?: Array<{ src?: string }>;
+  price?: string;
+  image?: string;
+  imageUrl?: string;
+  url?: string;
+}
+
+interface ServerBlocPicksResponsePayload {
+  collectionUrl?: string;
+  source?: string;
+  products?: ServerBlocPicksProductPayload[];
 }
 
 interface LeaderboardEntryLite {
@@ -334,19 +343,6 @@ function formatPublishedLabel(video: StockBlocYouTubeVideo): string {
   return "";
 }
 
-function formatShopifyPriceLabel(
-  variants?: Array<{ price?: string | number }>
-): string | null {
-  if (!Array.isArray(variants) || variants.length === 0) return null;
-  const nums = variants
-    .map((v) => parseFloat(String(v?.price ?? "")))
-    .filter((n) => Number.isFinite(n) && n > 0);
-  if (nums.length === 0) return null;
-  const min = Math.min(...nums);
-  const max = Math.max(...nums);
-  return min === max ? `$${min.toFixed(2)}` : `from $${min.toFixed(2)}`;
-}
-
 export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
   stocks,
   onSelectStock,
@@ -415,27 +411,31 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
     loadYouTubeFeed();
   }, [loadYouTubeFeed]);
 
-  // Sync live prices, handles, and dark-wall images from Shopify's Bloc Picks collection JSON
+  // Fetch live Shopify Bloc Picks via server-side cached endpoint (/api/merch/bloc-picks)
   useEffect(() => {
     let active = true;
     if (typeof fetch !== "function") return;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
 
     (async () => {
       try {
-        const res = await fetch(SHOPIFY_COLLECTION_JSON_URL);
+        const res = await fetch(BLOC_PICKS_API_URL, {
+          signal: controller.signal,
+          credentials: "same-origin",
+        });
+        clearTimeout(timeoutId);
         if (!res || !res.ok) return;
-        const data = (await res.json()) as {
-          products?: ShopifyCollectionProductPayload[];
-        };
+        const data = (await res.json()) as ServerBlocPicksResponsePayload;
         const raw = Array.isArray(data?.products) ? data.products : [];
         if (!active || raw.length === 0) return;
 
         const mapped: BlocPickProduct[] = [];
         for (const p of raw) {
           const handle = String(p?.handle || "").trim();
-          const name = String(p?.title || "").trim();
-          const price = formatShopifyPriceLabel(p?.variants);
-          const imageUrl = String(p?.images?.[0]?.src || "").trim();
+          const name = String(p?.title || p?.name || "").trim();
+          const price = String(p?.price || "").trim();
+          const imageUrl = String(p?.image || p?.imageUrl || "").trim();
           if (!handle || !name || !price) continue;
           mapped.push({
             id: handle,
@@ -450,12 +450,15 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
           setBlocPicks(mapped);
         }
       } catch {
-        // Verified Bloc Picks collection data remains active if Shopify blocks browser CORS
+        clearTimeout(timeoutId);
+        // Exact 16-item Bloc Picks fallback list stays active when fetch fails
       }
     })();
 
     return () => {
       active = false;
+      clearTimeout(timeoutId);
+      controller.abort();
     };
   }, []);
 

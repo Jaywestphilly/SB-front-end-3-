@@ -58,6 +58,7 @@ import {
 } from './server/verifiedReceiptsService.js';
 import { createMarketplaceRailRouter } from './server/marketplaceRailService.js';
 import { getMarketplaceWalletAddress } from './server/marketplacePayoutService.js';
+import { getBlocPicksMerch } from './server/blocPicksMerch.js';
 import { buildLiveVerdict } from './server/verdictService.js';
 import { fetchFilingPing, fetchFreshQuoteUtility } from './server/utilitiesService.js';
 import { createAgentWatch, pollWatchEvents } from './server/watchService.js';
@@ -4761,6 +4762,15 @@ app.post('/api/intel/youtube-feed/sync', async (req, res) => {
     lastSyncedAt: serverYouTubeLastSyncedAt,
     nextScheduledSyncAt: serverYouTubeNextSyncAt
   });
+});
+
+// Live Shopify Bloc Picks collection (server-side fetch with 5-minute TTL cache + exact 16-item fallback)
+app.get('/api/merch/bloc-picks', async (req, res) => {
+  const payload = await getBlocPicksMerch({
+    forceRefresh: req.query.force === 'true',
+  });
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.json(payload);
 });
 
 // Proxy Endpoints: Unified Market Data with sbScore, bloc, CSV export and ?bloc= filter
