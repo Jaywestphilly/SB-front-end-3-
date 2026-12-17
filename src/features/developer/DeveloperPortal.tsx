@@ -244,6 +244,13 @@ const FREE_ROUTES: CatalogRouteRow[] = [
   },
   {
     method: "GET",
+    path: "/api/v1/benchmark/charts",
+    price: "Free",
+    description:
+      "Live JSON feed powering all four /benchmark Value Bench charts: score over time with V2/V3 version eras and 40–60 target zone, value quadrant scatter with receipt links, 8-type task pass-rate heatmap, and non-refusal stay-out cash-hiding chart.",
+  },
+  {
+    method: "GET",
     path: "/api/v1/receipts/verify",
     price: "Free",
     description:

@@ -503,6 +503,15 @@
       "category": "free",
       "free": true,
       "description": "Free public leaderboard listing Ed25519 receipt-signed scored runs on The Stock Bloc Value Bench (Value Bench V3, 28 held-out tasks, free to run), with Stock Bloc Ticker Verdict's internal baseline shown separately."
+    },
+    "benchmarkCharts": {
+      "name": "The Stock Bloc Value Bench Charts JSON",
+      "method": "GET",
+      "path": "/api/v1/benchmark/charts",
+      "url": "https://stockbloc.ai.studio/api/v1/benchmark/charts",
+      "category": "free",
+      "free": true,
+      "description": "Free live JSON feed powering all four /benchmark Value Bench charts: score over time with V2/V3 version eras and 40–60 frontier target zone, value quadrant scatter with receipt links, 8-type task pass-rate heatmap, and non-refusal stay-out cash-hiding chart."
     }
   },
   "smartMoneyFamily": {

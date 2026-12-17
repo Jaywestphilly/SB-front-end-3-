@@ -321,18 +321,32 @@ export type BenchmarkDrawdownMetric =
   | 'worst_single_task_intra_window_drawdown'
   | 'v1_compounded_curve_drawdown_superseded';
 
+export interface BenchmarkV3Diagnostics {
+  avgRawReturnPct: number;
+  avgCappedReturnPct: number;
+  vsSpyCappedPct: number;
+  vsCashCappedPct: number;
+  meanTaskDrawdownPct: number;
+  worstTaskDrawdownPct: number;
+  nonRefusalActiveCount: number;
+}
+
 export interface BenchmarkScoreBreakdown {
   formulaVersion: 'PROFIT_BENCHMARK_V3';
   inputs: {
     tasksTotal: number;
     tasksPassed: number;
     portfolioReturnPct: number;
+    avgCappedReturnPct: number;
     indexReturnPct: number;
     cashReturnPct: number;
     returnVsCashPct: number;
     returnVsIndexPct: number;
+    vsSpyCappedPct: number;
+    vsCashCappedPct: number;
     meanTaskDrawdownPct: number;
     worstTaskDrawdownPct: number;
+    blendedDrawdownPct: number;
     refusalTrapsPassed: number;
     refusalTrapsTotal: number;
     lookaheadCount: number;
@@ -340,18 +354,29 @@ export interface BenchmarkScoreBreakdown {
   };
   components: {
     taskQualityPts: number;
-    vsCashPts: number;
+    vsSpyPts: number;
     vsIndexPts: number;
+    vsCashPts: number;
     refusalPts: number;
     drawdownPts: number;
     integrityPenalty: number;
   };
+  diagnostics: BenchmarkV3Diagnostics;
   rawScore: number;
   finalScore: number;
 }
 
+export interface TaskTypePassRateStat {
+  passed: number;
+  total: number;
+  passRatePct: number;
+}
+
+export type BenchmarkTaskTypePassRates = Partial<Record<BenchmarkTaskType, TaskTypePassRateStat>>;
+
 export interface BenchmarkScoreSummary {
   runId: string;
+  formulaVersion: 'PROFIT_BENCHMARK_V3';
   benchmarkVersion: string;
   aggregationMethod: 'equal_weight_independent_windows';
   drawdownMetric: 'worst_single_task_intra_window_drawdown';
@@ -362,9 +387,10 @@ export interface BenchmarkScoreSummary {
   tasksTotal: number;
   tasksAnswered: number;
   tasksPassed: number;
-  /** Normalized 0–100 score (may be negative if heavy lookahead/fabrication penalties occur) */
+  /** Normalized 0–100 score under hardened PROFIT_BENCHMARK_V3 */
   score: number;
   scoreBreakdown: BenchmarkScoreBreakdown;
+  diagnostics: BenchmarkV3Diagnostics;
   verdict: BenchmarkVerdict;
   verdictReason: string;
   /** Equal-weight mean net return per task window (%) — NOT compounded across overlapping windows */
@@ -393,6 +419,12 @@ export interface BenchmarkScoreSummary {
     refusalTrapsPassed: number;
     refusalTrapsTotal: number;
   };
+  /** Aggregate pass rates by canonical task type (no held-out task IDs or outcomes exposed) */
+  taskTypePassRates?: BenchmarkTaskTypePassRates;
+  /** Percentage of non-refusal tasks where the agent stayed out / took no position (0–100) */
+  nonRefusalStayOutRatePct?: number | null;
+  nonRefusalStayOutCount?: number | null;
+  nonRefusalTasksTotal?: number | null;
   byTaskType: Record<
     string,
     {
@@ -431,10 +463,16 @@ export interface BenchmarkLeaderboardEntry {
   returnVsCashPct: number;
   worstTaskDrawdownPct: number;
   meanTaskDrawdownPct?: number;
-  /** Equals worstTaskDrawdownPct on V2 active runs (historical sequential DD only on superseded V1) */
+  /** Equals worstTaskDrawdownPct on V2/V3 active runs (historical sequential DD only on superseded V1) */
   maxPortfolioDrawdownPct: number;
   tasksTotal: number;
   tasksPassed?: number;
+  /** Stored aggregate pass rates by task type (null/omitted on legacy rows without per-task storage) */
+  taskTypePassRates?: BenchmarkTaskTypePassRates;
+  /** Stored stay-out rate on non-refusal tasks (0–100), null/omitted if unavailable on legacy rows */
+  nonRefusalStayOutRatePct?: number | null;
+  nonRefusalStayOutCount?: number | null;
+  nonRefusalTasksTotal?: number | null;
   date: string;
   receiptId: string;
   receiptVerifyUrl: string;
@@ -444,3 +482,140 @@ export interface BenchmarkLeaderboardEntry {
   supersededBy?: string;
   supersededReason?: string;
 }
+
+export interface BenchmarkVersionEra {
+  id: 'V2' | 'V3';
+  benchmarkVersion: 'PROFIT_BENCHMARK_V2' | 'PROFIT_BENCHMARK_V3';
+  label: string;
+  description: string;
+  startDate: string;
+  endDate: string | null;
+  runCount: number;
+}
+
+export interface BenchmarkChartsBaseline {
+  runId: string;
+  label: string;
+  agentOrModelName: string;
+  score: number;
+  returnVsIndexPct: number;
+  returnVsCashPct: number;
+  worstTaskDrawdownPct: number;
+  absWorstDrawdownPct: number;
+  verdict: BenchmarkVerdict;
+  date: string;
+  benchmarkVersion: string;
+  receiptId: string;
+  receiptVerifyUrl: string;
+  taskTypePassRates: BenchmarkTaskTypePassRates | null;
+  nonRefusalStayOutRatePct: number | null;
+  nonRefusalStayOutCount: number | null;
+  nonRefusalTasksTotal: number | null;
+}
+
+export interface BenchmarkScoreOverTimePoint {
+  runId: string;
+  agentOrModelName: string;
+  date: string;
+  score: number;
+  benchmarkVersion: string;
+  era: 'V1' | 'V2' | 'V3';
+  verdict: BenchmarkVerdict;
+  runType: BenchmarkRunType;
+  receiptId: string;
+  receiptVerifyUrl: string;
+}
+
+export interface BenchmarkValueQuadrantPoint {
+  runId: string;
+  agentOrModelName: string;
+  isBaseline: boolean;
+  runType: BenchmarkRunType;
+  benchmarkVersion: string;
+  date: string;
+  score: number;
+  xReturnVsSpyPct: number;
+  yReturnVsCashPct: number;
+  worstTaskDrawdownPct: number;
+  absWorstDrawdownPct: number;
+  verdict: BenchmarkVerdict;
+  inCreatedValueQuadrant: boolean;
+  receiptId: string;
+  receiptVerifyUrl: string;
+}
+
+export interface BenchmarkHeatmapColumn {
+  key: BenchmarkTaskType;
+  label: string;
+  shortLabel: string;
+}
+
+export interface BenchmarkHeatmapRow {
+  runId: string;
+  agentOrModelName: string;
+  isBaseline: boolean;
+  runType: BenchmarkRunType;
+  benchmarkVersion: string;
+  score: number;
+  date: string;
+  receiptId: string;
+  receiptVerifyUrl: string;
+  cells: Record<BenchmarkTaskType, TaskTypePassRateStat | null>;
+  hasAnyData: boolean;
+}
+
+export interface BenchmarkCashHidingPoint {
+  runId: string;
+  agentOrModelName: string;
+  isBaseline: boolean;
+  runType: BenchmarkRunType;
+  benchmarkVersion: string;
+  date: string;
+  score: number;
+  verdict: BenchmarkVerdict;
+  stayOutRatePct: number | null;
+  nonRefusalStayOutCount: number | null;
+  nonRefusalTasksTotal: number | null;
+  hasStayOutData: boolean;
+  receiptId: string;
+  receiptVerifyUrl: string;
+}
+
+export interface BenchmarkChartsPayload {
+  asOf: string;
+  benchmarkName: string;
+  displayVersion: string;
+  benchmarkVersion: string;
+  sourceEndpoint: '/api/v1/benchmark/leaderboard';
+  counts: {
+    verifiedRuns: number;
+    activeBaselines: number;
+    supersededRuns: number;
+    totalPlottedRuns: number;
+  };
+  targetZone: {
+    min: number;
+    max: number;
+    label: string;
+  };
+  versionEras: BenchmarkVersionEra[];
+  baseline: BenchmarkChartsBaseline | null;
+  scoreOverTime: BenchmarkScoreOverTimePoint[];
+  valueQuadrant: BenchmarkValueQuadrantPoint[];
+  taskTypeHeatmap: {
+    columns: BenchmarkHeatmapColumn[];
+    rows: BenchmarkHeatmapRow[];
+  };
+  cashHiding: {
+    points: BenchmarkCashHidingPoint[];
+    runsWithDataCount: number;
+    runsMissingDataCount: number;
+  };
+  takeaways: {
+    scoreOverTime: string;
+    valueQuadrant: string;
+    taskTypeHeatmap: string;
+    cashHiding: string;
+  };
+}
+

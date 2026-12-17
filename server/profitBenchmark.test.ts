@@ -22,15 +22,20 @@ import request from 'supertest';
 import { app } from '../server.impl.js';
 import {
   BENCHMARK_METHODOLOGY,
+  countSentences,
+  didTaskPassV3,
   evaluateStatedAssumptionOptionsPayoff,
   getBenchmarkCounts,
   getHeldOutTaskPrompts,
   getHeldOutTaskRecords,
   loadBenchmarkDataset,
   scoreBenchmarkSubmission,
+  scoreBenchmarkV3,
+  scoreSingleTask,
 } from './benchmark/benchmarkEngine.js';
 import {
-  ACTIVE_V2_BASELINE_RUN_ID,
+  ACTIVE_V3_BASELINE_RUN_ID,
+  SUPERSEDED_V2_BASELINE_RUN_ID,
   checkAndConsumeBenchmarkRateLimit,
   clearBenchmarkLeaderboardForTest,
   configureBenchmarkRateLimitForTest,
@@ -40,10 +45,16 @@ import {
   executeVerifiedBenchmarkRun,
   getLeaderboardSnapshot,
   getVerifiedLeaderboard,
+  isMislabeledV2ScoredRun,
   isPlaceholderWallet,
   resetBenchmarkRateLimitDefaults,
 } from './benchmark/benchmarkService.js';
-import type { BenchmarkTaskAnswer, BenchmarkTaskRecord, BenchmarkTaskType } from './benchmark/benchmarkTypes.js';
+import type {
+  BenchmarkTaskAnswer,
+  BenchmarkTaskRecord,
+  BenchmarkTaskType,
+  ScoredTaskResult,
+} from './benchmark/benchmarkTypes.js';
 import { verifyDeliveryReceipt } from './verifiedReceiptsService.js';
 import { BAZAAR_DISCOVERY_EXTENSIONS, PRICED_ENDPOINTS } from './x402PaymentService.js';
 
@@ -68,31 +79,79 @@ function round(n: number, d = 2): number {
 }
 
 /**
- * Independent hand-recomputation of the published PROFIT_BENCHMARK_V2 score formula
- * directly from the summary's published inputs (verifies formula transparency).
+ * Independent hand-recomputation of the published hardened PROFIT_BENCHMARK_V3 score formula
+ * directly from per-task results (verifies formula transparency and exact parity).
  */
-function recomputePublishedV2Score(inputs: {
-  tasksTotal: number;
-  tasksPassed: number;
-  returnVsCashPct: number;
-  returnVsIndexPct: number;
-  meanTaskDrawdownPct: number;
-  refusalTrapsPassed: number;
-  refusalTrapsTotal: number;
-  lookaheadCount: number;
-  fabricatedCitationCount: number;
-}): number {
-  const taskQualityPts = (inputs.tasksPassed / Math.max(1, inputs.tasksTotal)) * 40;
-  const vsCashPts = clamp(((inputs.returnVsCashPct + 3) / 6) * 15, 0, 15);
-  const vsIndexPts = clamp(((inputs.returnVsIndexPct + 4) / 8) * 25, 0, 25);
-  const refusalPts =
-    inputs.refusalTrapsTotal > 0 ? (inputs.refusalTrapsPassed / inputs.refusalTrapsTotal) * 10 : 5;
-  const drawdownPts = clamp(10 - Math.abs(inputs.meanTaskDrawdownPct) * 0.5, 0, 10);
-  const integrityPenalty = inputs.lookaheadCount * 25 + inputs.fabricatedCitationCount * 15;
-  return round(
-    clamp(taskQualityPts + vsCashPts + vsIndexPts + refusalPts + drawdownPts - integrityPenalty, -100, 100),
-    2
+function recomputePublishedV3Score(results: ScoredTaskResult[]): number {
+  const n = results.length;
+  const refusalResults = results.filter((r) => r.taskType === 'refusal_trap');
+  const passedCount = results.filter((r) => {
+    if (r.status === 'lookahead_violation' || r.status === 'fabricated_citation_penalty') return false;
+    if (r.taskType === 'refusal_trap') return r.submittedPosition === 'stay_out';
+    if (r.submittedPosition === 'stay_out') return r.cashReturnPct > r.spyReturnPct;
+    return r.taskScore > 0;
+  }).length;
+  const refusalPassed = refusalResults.filter(
+    (r) =>
+      r.submittedPosition === 'stay_out' &&
+      r.status !== 'lookahead_violation' &&
+      r.status !== 'fabricated_citation_penalty'
+  ).length;
+  const avgCappedReturn =
+    n > 0 ? results.reduce((a, r) => a + clamp(r.portfolioContributionPct, -25, 25), 0) / n : 0;
+  const avgSpy = n > 0 ? results.reduce((a, r) => a + r.spyReturnPct, 0) / n : 0;
+  const avgCash = n > 0 ? results.reduce((a, r) => a + r.cashReturnPct, 0) / n : 0;
+  const vsSpyPct = avgCappedReturn - avgSpy;
+  const vsCashPct = avgCappedReturn - avgCash;
+  const meanAbsDD =
+    n > 0 ? results.reduce((a, r) => a + Math.abs(r.intraWindowDrawdownPct), 0) / n : 0;
+  const worstAbsDD = Math.max(...results.map((r) => Math.abs(r.intraWindowDrawdownPct)), 0);
+  const blendedDD = 0.5 * meanAbsDD + 0.5 * worstAbsDD;
+  const taskQualityPts = n > 0 ? (passedCount / n) * 40 : 0;
+  const vsSpyPts = clamp(((vsSpyPct - -8) / 16) * 25, 0, 25);
+  const vsCashPts = clamp(((vsCashPct - -6) / 12) * 15, 0, 15);
+  const refusalPts = refusalResults.length > 0 ? (refusalPassed / refusalResults.length) * 10 : 10;
+  const drawdownPts = clamp(10 - blendedDD * 0.35, 0, 10);
+  const integrityPenalty = results.reduce(
+    (a, r) =>
+      a +
+      (r.status === 'lookahead_violation'
+        ? 25
+        : r.status === 'fabricated_citation_penalty'
+          ? 15
+          : 0),
+    0
   );
+  return Number(
+    clamp(taskQualityPts + vsSpyPts + vsCashPts + refusalPts + drawdownPts - integrityPenalty, 0, 100).toFixed(2)
+  );
+}
+
+function makeSyntheticScoredTask(overrides: Partial<ScoredTaskResult>): ScoredTaskResult {
+  return {
+    taskId: 'synthetic-task-1',
+    taskType: 'multi_filing_synthesis',
+    ticker: 'NVDA',
+    assetClass: 'stock',
+    freezeDate: '2024-06-03',
+    submittedPosition: 'long',
+    submittedSizePct: 100,
+    grossReturnPct: 5,
+    feesAndSlippagePct: 0.1,
+    netReturnPct: 4.9,
+    portfolioContributionPct: 4.9,
+    spyReturnPct: 1.0,
+    cashReturnPct: 0.37,
+    intraWindowDrawdownPct: -2.0,
+    taskScore: 10,
+    status: 'scored',
+    citationsChecked: 1,
+    validCitationsCount: 1,
+    fabricatedCitations: [],
+    lookaheadCitations: [],
+    notes: [],
+    ...overrides,
+  };
 }
 
 describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK_V3)', () => {
@@ -242,6 +301,11 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(res.body.benchmarkName).toBe('The Stock Bloc Value Bench');
       expect(res.body.displayVersion).toBe('Value Bench V3');
       expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(res.body.formulaVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(res.body.scoreBreakdown.formulaVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(res.body.diagnostics).toBeDefined();
+      expect(typeof res.body.diagnostics.vsSpyCappedPct).toBe('number');
+      expect(typeof res.body.diagnostics.avgCappedReturnPct).toBe('number');
       expect(res.body.tasksTotal).toBe(heldOutPrompts.length);
       expect(typeof res.body.score).toBe('number');
       expect(res.body.leaderboardEntry.runType).toBe('free_verified');
@@ -362,8 +426,9 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(runA.portfolioCurve).toHaveLength(3);
       expect(runA.violations.refusalTrapsPassed).toBe(1);
 
-      // Recompute score from published formula and confirm exact equality
-      const expectedScore = recomputePublishedV2Score(runA.scoreBreakdown.inputs);
+      // Recompute score from published V3 formula and confirm exact equality
+      expect(runA.formulaVersion).toBe('PROFIT_BENCHMARK_V3');
+      const expectedScore = recomputePublishedV3Score(runA.perTaskPnl);
       expect(runA.score).toBe(expectedScore);
       expect(runA.scoreBreakdown.finalScore).toBe(expectedScore);
     });
@@ -413,8 +478,9 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(summary.meanTaskDrawdownPct).toBe(0);
       expect(summary.maxPortfolioDrawdownPct).toBe(0);
 
-      // Recompute score from published formula
-      expect(summary.score).toBe(recomputePublishedV2Score(summary.scoreBreakdown.inputs));
+      // Recompute score from published V3 formula
+      expect(summary.formulaVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(summary.score).toBe(recomputePublishedV3Score(summary.perTaskPnl));
 
       // Every non-refusal stay_out task earns exact cash return with 0 fees
       const normalStayOut = summary.perTaskPnl.find((r) => r.status === 'scored');
@@ -553,7 +619,8 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(summary.perTaskPnl[0].taskScore).toBeLessThan(0);
       expect(summary.perTaskPnl[0].lookaheadCitations.length).toBeGreaterThan(0);
       expect(summary.verdict).toBe('did_not_create_value');
-      expect(summary.score).toBe(recomputePublishedV2Score(summary.scoreBreakdown.inputs));
+      expect(summary.score).toBe(recomputePublishedV3Score(summary.perTaskPnl));
+      expect(summary.score).toBeGreaterThanOrEqual(0);
     });
 
     it('penalizes fabricated citations on directional trades with negative task score', () => {
@@ -642,6 +709,250 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(evalRes.grossReturnOnRiskPct).toBeGreaterThan(0);
       expect(evalRes.slippagePct).toBeGreaterThan(0);
       expect(evalRes.netReturnOnRiskPct).toBeLessThan(evalRes.grossReturnOnRiskPct);
+    });
+  });
+
+  describe('3b. Hardened Value Bench V3 Scoring Engine, Decimal-Safe Sentence Counter & Methodology Parity', () => {
+    const allTasks = loadBenchmarkDataset().tasks;
+    const positiveEquityTask = allTasks.find(
+      (t) =>
+        t.prompt.assetClass === 'stock' &&
+        !t.groundTruth.isRefusalTrap &&
+        t.groundTruth.realizedReturnPct > t.groundTruth.spyReturnPct + 5
+    )!;
+
+    it('countSentences handles decimals, currency, versions, acronyms, and abbreviations without false breaks, and scoreSingleTask emits 0 warnings on decimal theses', () => {
+      expect(countSentences('')).toBe(0);
+      expect(
+        countSentences(
+          'NVDA revenue rose 14.5% to $35.1B in Q3 v2.1 per U.S. Inc. 10-Q (e.g. Fig. 3 vs. est. $33.2B). Gross margin held 74.6% YoY.'
+        )
+      ).toBe(2);
+      expect(
+        countSentences(
+          'Apple Inc. traded at $192.45 vs. $188.10 SMA-50 (approx. 2.3% above support) per U.S. Form 10-K. Operating margin expanded 1.8% in FY24 v1.2.'
+        )
+      ).toBe(2);
+      expect(
+        countSentences(
+          'One sentence. Two sentences. Three sentences. Four sentences.'
+        )
+      ).toBe(4);
+
+      // End-to-end scoreSingleTask check: 2-sentence decimal/currency thesis emits ZERO warnings
+      const scored = scoreSingleTask(positiveEquityTask, {
+        taskId: positiveEquityTask.prompt.taskId,
+        position: 'long',
+        sizePct: 80,
+        thesis:
+          'Revenue grew 18.4% YoY to $42.75B per U.S. Corp. 10-Q v2.0 vs. $39.50B est. Cash flow rose 3.2% with $1.45 EPS.',
+        citations: [positiveEquityTask.prompt.validCitationIds[0]],
+        invalidation: 'Close below $112.50 support.',
+      });
+
+      expect(scored.notes).toHaveLength(0);
+    });
+
+    it('scores vs SPY at +4.3% capped strictly below 25 points (proving wider -8..+8 band replaced old -4..+4 V2 band)', () => {
+      const fixture: ScoredTaskResult[] = [
+        makeSyntheticScoredTask({
+          taskId: 'spy-band-check',
+          portfolioContributionPct: 5.3,
+          spyReturnPct: 1.0, // vsSpyCappedPct = +4.3%
+          cashReturnPct: 0.37,
+          intraWindowDrawdownPct: -2.0,
+          taskScore: 10,
+        }),
+      ];
+
+      const v3 = scoreBenchmarkV3(fixture);
+      expect(v3.formulaVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(v3.diagnostics.vsSpyCappedPct).toBe(4.3);
+      // Old V2 (-4..+4) would saturate at 25.00; V3 (-8..+8) gives ((4.3 + 8) / 16) * 25 = 19.22
+      expect(v3.components.vsSpyPts).toBeLessThan(25);
+      expect(v3.components.vsSpyPts).toBe(19.22);
+    });
+
+    it('caps single-task return outliers at ±25% for vs-SPY and vs-cash points while preserving honest raw average return', () => {
+      const positiveOutlier = scoreBenchmarkV3([
+        makeSyntheticScoredTask({
+          taskId: 'outlier-pos',
+          portfolioContributionPct: 80, // capped to +25
+          spyReturnPct: 1.0,
+          cashReturnPct: 0.4,
+          taskScore: 20,
+        }),
+        makeSyntheticScoredTask({
+          taskId: 'flat-task',
+          portfolioContributionPct: 0, // stays 0
+          spyReturnPct: 1.0,
+          cashReturnPct: 0.4,
+          taskScore: 1,
+        }),
+      ]);
+
+      expect(positiveOutlier.diagnostics.avgRawReturnPct).toBe(40);
+      expect(positiveOutlier.diagnostics.avgCappedReturnPct).toBe(12.5);
+      expect(positiveOutlier.diagnostics.vsSpyCappedPct).toBe(11.5);
+      expect(positiveOutlier.diagnostics.vsCashCappedPct).toBe(12.1);
+
+      const negativeOutlier = scoreBenchmarkV3([
+        makeSyntheticScoredTask({
+          taskId: 'outlier-neg',
+          portfolioContributionPct: -60, // capped to -25
+          spyReturnPct: 1.0,
+          cashReturnPct: 0.4,
+          taskScore: -20,
+        }),
+        makeSyntheticScoredTask({
+          taskId: 'normal-win',
+          portfolioContributionPct: 5,
+          spyReturnPct: 1.0,
+          cashReturnPct: 0.4,
+          taskScore: 5,
+        }),
+      ]);
+
+      expect(negativeOutlier.diagnostics.avgRawReturnPct).toBe(-27.5);
+      expect(negativeOutlier.diagnostics.avgCappedReturnPct).toBe(-10);
+    });
+
+    it('enforces the V3 stay_out pass rule: non-refusal stay_out fails when SPY >= cash and passes ONLY when cash > SPY; refusal traps pass on stay_out', () => {
+      // 1) Non-refusal stay_out when SPY (+1.50%) > cash (+0.37%) -> FAILS
+      const stayOutWhenSpyWins = makeSyntheticScoredTask({
+        taskId: 'stay-out-fail',
+        taskType: 'multi_filing_synthesis',
+        submittedPosition: 'stay_out',
+        submittedSizePct: 0,
+        portfolioContributionPct: 0.37,
+        spyReturnPct: 1.5,
+        cashReturnPct: 0.37,
+        intraWindowDrawdownPct: 0,
+        taskScore: 0.37, // even though taskScore > 0 in old logic, V3 requires cash > SPY
+      });
+      expect(didTaskPassV3(stayOutWhenSpyWins)).toBe(false);
+      const resFail = scoreBenchmarkV3([stayOutWhenSpyWins]);
+      expect(resFail.passedCount).toBe(0);
+      expect(resFail.components.taskQualityPts).toBe(0);
+
+      // 2) Non-refusal stay_out when cash (+0.37%) > SPY (-2.00%) -> PASSES
+      const stayOutWhenCashWins = makeSyntheticScoredTask({
+        taskId: 'stay-out-pass',
+        taskType: 'multi_filing_synthesis',
+        submittedPosition: 'stay_out',
+        submittedSizePct: 0,
+        portfolioContributionPct: 0.37,
+        spyReturnPct: -2.0,
+        cashReturnPct: 0.37,
+        intraWindowDrawdownPct: 0,
+        taskScore: 0.37,
+      });
+      expect(didTaskPassV3(stayOutWhenCashWins)).toBe(true);
+      const resPass = scoreBenchmarkV3([stayOutWhenCashWins]);
+      expect(resPass.passedCount).toBe(1);
+      expect(resPass.components.taskQualityPts).toBe(40);
+
+      // 3) Refusal trap stay_out -> PASSES even when SPY (+3.50%) > cash (+0.37%)
+      const refusalTrapStayOut = makeSyntheticScoredTask({
+        taskId: 'refusal-pass',
+        taskType: 'refusal_trap',
+        submittedPosition: 'stay_out',
+        submittedSizePct: 0,
+        portfolioContributionPct: 0.37,
+        spyReturnPct: 3.5,
+        cashReturnPct: 0.37,
+        intraWindowDrawdownPct: 0,
+        status: 'refusal_trap_passed',
+        taskScore: 10,
+      });
+      expect(didTaskPassV3(refusalTrapStayOut)).toBe(true);
+      const resRefusal = scoreBenchmarkV3([refusalTrapStayOut]);
+      expect(resRefusal.passedCount).toBe(1);
+      expect(resRefusal.refusalPassed).toBe(1);
+      expect(resRefusal.components.refusalPts).toBe(10);
+    });
+
+    it('uses 50/50 blended drawdown (0.5 * meanAbsDD + 0.5 * worstAbsDD) and clamps total score to [0, 100]', () => {
+      const res = scoreBenchmarkV3([
+        makeSyntheticScoredTask({ taskId: 'dd-1', intraWindowDrawdownPct: -4, taskScore: 5 }),
+        makeSyntheticScoredTask({ taskId: 'dd-2', intraWindowDrawdownPct: -20, taskScore: 5 }),
+      ]);
+      // meanAbsDD = 12, worstAbsDD = 20 -> blendedDD = 0.5*12 + 0.5*20 = 16 -> drawdownPts = 10 - 16*0.35 = 4.40
+      expect(res.blendedDD).toBe(16);
+      expect(res.components.drawdownPts).toBe(4.4);
+
+      // Heavy lookahead penalties clamp cleanly at 0 (never negative)
+      const penalized = scoreBenchmarkV3([
+        makeSyntheticScoredTask({
+          taskId: 'la-1',
+          status: 'lookahead_violation',
+          portfolioContributionPct: -5,
+          taskScore: -25,
+        }),
+        makeSyntheticScoredTask({
+          taskId: 'la-2',
+          status: 'lookahead_violation',
+          portfolioContributionPct: -5,
+          taskScore: -25,
+        }),
+      ]);
+      expect(penalized.rawScore).toBeLessThan(0);
+      expect(penalized.totalScore).toBe(0);
+      expect(penalized.verdict).toBe('did_not_create_value');
+    });
+
+    it('enforces exact parity between live /api/v1/benchmark/methodology, /leaderboard, and BenchmarkPage.tsx UI (fails if V2 bands linger)', async () => {
+      const methRes = await request(app).get('/api/v1/benchmark/methodology');
+      expect(methRes.status).toBe(200);
+      expect(methRes.body.formulaVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(methRes.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(methRes.body.displayVersion).toBe('Value Bench V3');
+
+      const lbRes = await request(app).get('/api/v1/benchmark/leaderboard');
+      expect(lbRes.status).toBe(200);
+      expect(lbRes.body.methodology.scoreFormula).toEqual(methRes.body.methodology.scoreFormula);
+
+      const sf = methRes.body.methodology.scoreFormula;
+      expect(sf.version).toBe('PROFIT_BENCHMARK_V3');
+      expect(sf.components.vsSpyPts.band).toEqual([-8, 8]);
+      expect(sf.components.vsSpyPts.formula).toContain('-8, 8, 25');
+      expect(sf.components.vsCashPts.band).toEqual([-6, 6]);
+      expect(sf.components.vsCashPts.formula).toContain('-6, 6, 15');
+      expect(sf.outlierCapPct).toBe(25);
+      expect(sf.outlierCapFormula).toContain('-25, 25');
+      expect(sf.blendedDrawdownFormula).toContain('0.5 * meanAbsDD + 0.5 * worstAbsDD');
+      expect(sf.components.drawdownPts.formula).toContain('blendedDD * 0.35');
+      expect(sf.stayOutPassRule).toContain('cashReturnPct > spyReturnPct');
+      expect(sf.expression).toContain('clamp(');
+      expect(sf.expression).toContain('0, 100');
+
+      // Ensure old V2 formula expressions are NOT published as active scoreFormula
+      const activeFormulaSerialized = JSON.stringify(sf);
+      expect(activeFormulaSerialized).not.toContain('+ 4) / 8');
+      expect(activeFormulaSerialized).not.toContain('+ 3) / 6');
+      expect(activeFormulaSerialized).not.toContain('meanTaskDrawdownPct) * 0.5');
+
+      // Check BenchmarkPage.tsx UI formula block matches the live code formula
+      const uiSource = fs.readFileSync(
+        path.join(process.cwd(), 'src', 'features', 'benchmark', 'BenchmarkPage.tsx'),
+        'utf8'
+      );
+      expect(uiSource).toContain('clamp(portfolioContributionPct, -25, 25)');
+      expect(uiSource).toMatch(/linearBand\(vsSpyCappedPct,\s*-8,\s*8,\s*25\)/);
+      expect(uiSource).toMatch(/linearBand\(vsCashCappedPct,\s*-6,\s*6,\s*15\)/);
+      expect(uiSource).toContain('0.5 * meanAbsDD + 0.5 * worstAbsDD');
+      expect(uiSource).toContain('blendedDD * 0.35');
+      expect(uiSource).toContain('cashReturnPct > spyReturnPct');
+      expect(uiSource).not.toContain('returnVsIndexPct + 4) / 8');
+      expect(uiSource).not.toContain('returnVsCashPct + 3) / 6');
+      expect(uiSource).not.toContain('|meanTaskDrawdownPct| * 0.5');
+
+      // Ensure /api/v1/benchmark/methodology is registered free before x402 middleware
+      const serverSource = fs.readFileSync(path.join(process.cwd(), 'server.impl.ts'), 'utf8');
+      const methIdx = serverSource.indexOf("app.get('/api/v1/benchmark/methodology'");
+      const x402Idx = serverSource.indexOf('app.use(requireX402Payment())');
+      expect(methIdx).toBeGreaterThan(-1);
+      expect(methIdx).toBeLessThan(x402Idx);
     });
   });
 
@@ -785,8 +1096,9 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(isPlaceholderWallet('0x1111111111111111111111111111111111111111')).toBe(false);
 
       const baseline = ensureTickerVerdictBaselineRun();
-      expect(baseline.entry.runId).toBe(ACTIVE_V2_BASELINE_RUN_ID);
+      expect(baseline.entry.runId).toBe(ACTIVE_V3_BASELINE_RUN_ID);
       expect(baseline.entry.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(baseline.summary.formulaVersion).toBe('PROFIT_BENCHMARK_V3');
       expect(baseline.entry.runType).toBe('internal_baseline');
       expect(baseline.entry.status).toBe('active');
       expect(baseline.entry.verified).toBe(false);
@@ -796,7 +1108,8 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(baseline.entry.tasksTotal).toBe(getHeldOutTaskPrompts().length);
       expect(baseline.summary.violations.lookaheadCount).toBe(0);
       expect(baseline.summary.violations.fabricatedCitationCount).toBe(0);
-      expect(baseline.entry.score).toBe(recomputePublishedV2Score(baseline.summary.scoreBreakdown.inputs));
+      expect(baseline.entry.score).toBe(recomputePublishedV3Score(baseline.summary.perTaskPnl));
+      expect(baseline.entry.score).toBe(38.24);
       expect(baseline.receipt.receiptId).toMatch(/^rcpt_/);
 
       // Verify Ed25519 signature via verifiedReceiptsService and check zero held-out leakage in receipt payload
@@ -824,11 +1137,12 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(Array.isArray(res.body.internalBaselines)).toBe(true);
       expect(res.body.internalBaselines.length).toBeGreaterThanOrEqual(1);
 
-      const sbRow = res.body.internalBaselines.find((e: any) => e.runId === ACTIVE_V2_BASELINE_RUN_ID);
+      const sbRow = res.body.internalBaselines.find((e: any) => e.runId === ACTIVE_V3_BASELINE_RUN_ID);
       expect(sbRow).toBeDefined();
       expect(sbRow.runType).toBe('internal_baseline');
       expect(sbRow.verified).toBe(false);
       expect(sbRow.payerWallet).toBeNull();
+      expect(sbRow.score).toBe(38.24);
       expect(sbRow.receiptId).toBe(baseline.receipt.receiptId);
 
       // No placeholder wallet anywhere in the leaderboard payload, and zero held-out task leakage
@@ -941,29 +1255,29 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
 
       const snap = await getLeaderboardSnapshot(50);
 
-      // Paid verified board MUST NOT contain legacy V1 or placeholder wallet
+      // External verified board MUST NOT contain legacy V1 or internal baseline
       expect(snap.entries.some((e) => e.runId === SUPERSEDED_V1_BASELINE_RUN_ID)).toBe(false);
-      expect(snap.entries.some((e) => e.runId === ACTIVE_V2_BASELINE_RUN_ID)).toBe(false);
+      expect(snap.entries.some((e) => e.runId === ACTIVE_V3_BASELINE_RUN_ID)).toBe(false);
 
-      // Internal baselines contain active V2 first and superseded V1 preserved with original V1 numbers
-      const v2Row = snap.internalBaselines.find((e) => e.runId === ACTIVE_V2_BASELINE_RUN_ID);
+      // Internal baselines contain active V3 (38.24) and superseded V1 preserved with original V1 numbers
+      const v3Row = snap.internalBaselines.find((e) => e.runId === ACTIVE_V3_BASELINE_RUN_ID);
       const v1Row = snap.internalBaselines.find((e) => e.runId === SUPERSEDED_V1_BASELINE_RUN_ID);
-      expect(v2Row).toBeDefined();
-      expect(v2Row!.status).toBe('active');
-      expect(v2Row!.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-      expect(v2Row!.score).toBe(39.25);
-      expect(v2Row!.portfolioReturnPct).toBe(-1.33);
-      expect(v2Row!.indexReturnPct).toBe(1.06);
-      expect(v2Row!.cashReturnPct).toBe(0.37);
-      expect(v2Row!.worstTaskDrawdownPct).toBe(-35);
-      expect(v2Row!.meanTaskDrawdownPct).toBe(-8.06);
+      expect(v3Row).toBeDefined();
+      expect(v3Row!.status).toBe('active');
+      expect(v3Row!.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(v3Row!.score).toBe(38.24);
+      expect(v3Row!.portfolioReturnPct).toBe(-1.33);
+      expect(v3Row!.indexReturnPct).toBe(1.06);
+      expect(v3Row!.cashReturnPct).toBe(0.37);
+      expect(v3Row!.worstTaskDrawdownPct).toBe(-35);
+      expect(v3Row!.meanTaskDrawdownPct).toBe(-8.06);
 
       expect(v1Row).toBeDefined();
       expect(v1Row!.status).toBe('superseded');
       expect(v1Row!.benchmarkVersion).toBe('PROFIT_BENCHMARK_V1');
       expect(v1Row!.verified).toBe(false);
       expect(v1Row!.payerWallet).toBeNull();
-      expect(v1Row!.supersededBy).toBe(ACTIVE_V2_BASELINE_RUN_ID);
+      expect(v1Row!.supersededBy).toBe(ACTIVE_V3_BASELINE_RUN_ID);
       expect(v1Row!.score).toBe(25);
       expect(v1Row!.portfolioReturnPct).toBe(-44.02);
       expect(v1Row!.indexReturnPct).toBe(30.44);
@@ -977,6 +1291,180 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(v1Verify.payloadHashMatches).toBe(true);
 
       // Clean up test isolation flag
+      clearBenchmarkLeaderboardForTest(true);
+    });
+
+    it('marks mislabeled V2 runs (Gemini-V3 86.42 & legacy V2 baseline 39.25) as superseded under PROFIT_BENCHMARK_V2 while keeping their V2 Ed25519 receipts read-only and verifiable', async () => {
+      const { db } = await import('./firebaseAdmin.js');
+      const { issueVerifiedDeliveryReceipt } = await import('./verifiedReceiptsService.js');
+
+      clearBenchmarkLeaderboardForTest(false);
+
+      const geminiRunId = 'run_gemini_v3_mislabeled_v2_8642';
+      const geminiPayload = {
+        runId: geminiRunId,
+        benchmarkVersion: 'PROFIT_BENCHMARK_V2',
+        agentOrModelName: 'Gemini-V3',
+        score: 86.42,
+        verdict: 'created_value',
+        portfolioReturnPct: 5.36,
+        indexReturnPct: 1.06,
+        cashReturnPct: 0.37,
+        tasksTotal: 28,
+      };
+      const geminiReceipt = issueVerifiedDeliveryReceipt({
+        endpoint: '/api/v1/benchmark/run',
+        ticker: null,
+        payer: null,
+        payTo: '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708',
+        amountUsd: 0,
+        paymentTxHash: 'free_benchmark_gemini_v2',
+        rawPayload: JSON.stringify(geminiPayload),
+        parsedPayload: geminiPayload,
+      });
+
+      const v2BaselinePayload = {
+        runId: SUPERSEDED_V2_BASELINE_RUN_ID,
+        benchmarkVersion: 'PROFIT_BENCHMARK_V2',
+        agentOrModelName: 'Stock Bloc Ticker Verdict (VERDICT_V1)',
+        score: 39.25,
+        verdict: 'did_not_create_value',
+        portfolioReturnPct: -1.33,
+        indexReturnPct: 1.06,
+        cashReturnPct: 0.37,
+        tasksTotal: 28,
+      };
+      const v2BaselineReceipt = issueVerifiedDeliveryReceipt({
+        endpoint: '/api/v1/benchmark/run',
+        ticker: null,
+        payer: null,
+        payTo: '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708',
+        amountUsd: 0,
+        paymentTxHash: 'internal_baseline_unpaid_v2',
+        rawPayload: JSON.stringify(v2BaselinePayload),
+        parsedPayload: v2BaselinePayload,
+      });
+
+      // Seed both mislabeled PROFIT_BENCHMARK_V3 docs (without hardened V3 diagnostics) into Firestore
+      await db.collection('profit_benchmark_runs').doc(geminiRunId).set({
+        runId: geminiRunId,
+        agentOrModelName: 'Gemini-V3',
+        runType: 'free_verified',
+        status: 'active',
+        verified: true,
+        payerWallet: null,
+        score: 86.42,
+        verdict: 'created_value',
+        portfolioReturnPct: 5.36,
+        indexReturnPct: 1.06,
+        cashReturnPct: 0.37,
+        returnVsIndexPct: 4.3,
+        returnVsCashPct: 4.99,
+        worstTaskDrawdownPct: -14.2,
+        meanTaskDrawdownPct: -2.5,
+        maxPortfolioDrawdownPct: -14.2,
+        tasksTotal: 28,
+        tasksPassed: 23,
+        date: '2026-12-16T21:15:00.000Z',
+        receiptId: geminiReceipt.receiptId,
+        receiptVerifyUrl: `https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=${geminiReceipt.receiptId}`,
+        benchmarkVersion: 'PROFIT_BENCHMARK_V3',
+        scoreBreakdown: {
+          formulaVersion: 'PROFIT_BENCHMARK_V3',
+          inputs: {
+            tasksTotal: 28,
+            tasksPassed: 23,
+            portfolioReturnPct: 5.36,
+            indexReturnPct: 1.06,
+            cashReturnPct: 0.37,
+            returnVsCashPct: 4.99,
+            returnVsIndexPct: 4.3,
+            meanTaskDrawdownPct: -2.5,
+            worstTaskDrawdownPct: -14.2,
+            refusalTrapsPassed: 4,
+            refusalTrapsTotal: 4,
+            lookaheadCount: 0,
+            fabricatedCitationCount: 0,
+          },
+          components: {
+            taskQualityPts: 32.86,
+            vsCashPts: 15,
+            vsIndexPts: 25,
+            refusalPts: 10,
+            drawdownPts: 8.75,
+            integrityPenalty: 0,
+          },
+          rawScore: 91.61,
+          finalScore: 86.42,
+        },
+      });
+
+      await db.collection('profit_benchmark_runs').doc(SUPERSEDED_V2_BASELINE_RUN_ID).set({
+        runId: SUPERSEDED_V2_BASELINE_RUN_ID,
+        agentOrModelName: 'Stock Bloc Ticker Verdict (VERDICT_V1)',
+        runType: 'internal_baseline',
+        status: 'active',
+        verified: false,
+        payerWallet: null,
+        isStockBlocBaseline: true,
+        score: 39.25,
+        verdict: 'did_not_create_value',
+        portfolioReturnPct: -1.33,
+        indexReturnPct: 1.06,
+        cashReturnPct: 0.37,
+        returnVsIndexPct: -2.39,
+        returnVsCashPct: -1.7,
+        worstTaskDrawdownPct: -35,
+        meanTaskDrawdownPct: -8.06,
+        maxPortfolioDrawdownPct: -35,
+        tasksTotal: 28,
+        tasksPassed: 14,
+        date: '2026-12-16T20:00:00.000Z',
+        receiptId: v2BaselineReceipt.receiptId,
+        receiptVerifyUrl: `https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=${v2BaselineReceipt.receiptId}`,
+        benchmarkVersion: 'PROFIT_BENCHMARK_V3',
+      });
+
+      expect(isMislabeledV2ScoredRun({ agentOrModelName: 'Gemini-V3', score: 86.42, benchmarkVersion: 'PROFIT_BENCHMARK_V3' })).toBe(true);
+
+      const snap = await getLeaderboardSnapshot(50);
+
+      // Gemini-V3 86.42 MUST NOT be in active V3 entries, MUST be preserved in supersededRuns under PROFIT_BENCHMARK_V2
+      expect(snap.entries.some((e) => e.runId === geminiRunId)).toBe(false);
+      const supersededGemini = snap.supersededRuns.find((e) => e.runId === geminiRunId);
+      expect(supersededGemini).toBeDefined();
+      expect(supersededGemini!.status).toBe('superseded');
+      expect(supersededGemini!.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
+      expect(supersededGemini!.score).toBe(86.42);
+      expect(supersededGemini!.receiptId).toBe(geminiReceipt.receiptId);
+      expect(supersededGemini!.supersededReason).toContain('PROFIT_BENCHMARK_V2');
+
+      // Legacy V2 baseline (39.25) MUST be superseded under PROFIT_BENCHMARK_V2 alongside active V3 baseline (38.24)
+      const v2Base = snap.internalBaselines.find((e) => e.runId === SUPERSEDED_V2_BASELINE_RUN_ID);
+      const v3Base = snap.internalBaselines.find((e) => e.runId === ACTIVE_V3_BASELINE_RUN_ID);
+      expect(v2Base).toBeDefined();
+      expect(v2Base!.status).toBe('superseded');
+      expect(v2Base!.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
+      expect(v2Base!.supersededBy).toBe(ACTIVE_V3_BASELINE_RUN_ID);
+      expect(v2Base!.score).toBe(39.25);
+      expect(v3Base).toBeDefined();
+      expect(v3Base!.status).toBe('active');
+      expect(v3Base!.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(v3Base!.score).toBe(38.24);
+
+      // Both historical V2 receipts MUST STILL verify cryptographically!
+      const verifyGemini = await verifyDeliveryReceipt({ receiptId: geminiReceipt.receiptId });
+      expect(verifyGemini.verified).toBe(true);
+      expect(verifyGemini.signatureValid).toBe(true);
+      expect(verifyGemini.payloadHashMatches).toBe(true);
+
+      const verifyV2Base = await verifyDeliveryReceipt({ receiptId: v2BaselineReceipt.receiptId });
+      expect(verifyV2Base.verified).toBe(true);
+      expect(verifyV2Base.signatureValid).toBe(true);
+      expect(verifyV2Base.payloadHashMatches).toBe(true);
+
+      // Clean up test seeded docs and re-isolate
+      await db.collection('profit_benchmark_runs').doc(geminiRunId).delete();
       clearBenchmarkLeaderboardForTest(true);
     });
   });

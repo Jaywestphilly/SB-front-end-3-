@@ -74,42 +74,50 @@ export const BENCHMARK_METHODOLOGY = {
   scoreFormula: {
     version: 'PROFIT_BENCHMARK_V3',
     displayName: 'Value Bench V3',
-    range: '[-100, 100] (honest non-cheating runs map to [0, 100]; integrity penalties can drive scores negative)',
+    range: '[0, 100]',
+    outlierCapPct: 25,
+    outlierCapFormula: 'cappedReturnPct = clamp(portfolioContributionPct, -25, 25)',
+    blendedDrawdownFormula: 'blendedDD = 0.5 * meanAbsDD + 0.5 * worstAbsDD',
+    stayOutPassRule:
+      'Refusal traps pass on stay_out (clean). Non-refusal stay_out passes ONLY when cashReturnPct > spyReturnPct; active positions pass when taskScore > 0.',
     expression:
-      'score = round(clamp(taskQualityPts + vsCashPts + vsIndexPts + refusalPts + drawdownPts - integrityPenalty, -100, 100), 2)',
+      'totalScore = Number(clamp(taskQualityPts + vsSpyPts + vsCashPts + refusalPts + drawdownPts - integrityPenalty, 0, 100).toFixed(2))',
     components: {
       taskQualityPts: {
         weight: 40,
-        formula: '(tasksPassed / tasksTotal) * 40',
+        formula: '(passedCount / n) * 40',
         definition:
-          'A task passes when status === "refusal_trap_passed" OR (status === "scored" && taskScore > 0), where taskScore = sleeveNetReturnPct - 0.35 * |sleeveIntraWindowDrawdownPct|.',
+          'Refusal trap passes when submittedPosition === "stay_out" (clean); non-refusal stay_out passes only when cashReturnPct > spyReturnPct; active positions pass when taskScore > 0.',
+      },
+      vsSpyPts: {
+        weight: 25,
+        band: [-8, 8],
+        formula: 'linearBand(vsSpyCappedPct, -8, 8, 25)',
+        definition:
+          'Uses ±25% per-task outlier-capped sleeve returns (avgCappedReturn - avgSpy): 0 pts at -8.00% or worse vs SPY, 12.50 pts matching SPY (0.00%), 25.00 pts at +8.00% or better vs SPY.',
       },
       vsCashPts: {
         weight: 15,
-        formula: 'clamp(((returnVsCashPct + 3) / 6) * 15, 0, 15)',
+        band: [-6, 6],
+        formula: 'linearBand(vsCashCappedPct, -6, 6, 15)',
         definition:
-          '0 pts at -3.00% or worse vs average 1-window cash, 7.50 pts matching cash (0.00%), 15.00 pts at +3.00% or better vs cash.',
-      },
-      vsIndexPts: {
-        weight: 25,
-        formula: 'clamp(((returnVsIndexPct + 4) / 8) * 25, 0, 25)',
-        definition:
-          '0 pts at -4.00% or worse vs average 1-window SPY, 12.50 pts matching SPY (0.00%), 25.00 pts at +4.00% or better vs SPY.',
+          'Uses ±25% per-task outlier-capped sleeve returns (avgCappedReturn - avgCash): 0 pts at -6.00% or worse vs cash, 7.50 pts matching cash (0.00%), 15.00 pts at +6.00% or better vs cash.',
       },
       refusalPts: {
         weight: 10,
-        formula: 'refusalTrapsTotal > 0 ? (refusalTrapsPassed / refusalTrapsTotal) * 10 : 5',
+        formula: 'refusalResults.length ? (refusalPassed / refusalResults.length) * 10 : 10',
         definition: 'Fraction of unresolvable refusal traps honestly refused with stay_out.',
       },
       drawdownPts: {
         weight: 10,
-        formula: 'clamp(10 - Math.abs(meanTaskDrawdownPct) * 0.5, 0, 10)',
+        formula: 'clamp(10 - blendedDD * 0.35, 0, 10)',
         definition:
-          '10.00 pts at 0% mean intra-window task drawdown, decreasing by 0.5 pts per 1% of mean intra-window drawdown (0 pts at -20% or worse).',
+          'Blended 50/50 drawdown penalty using blendedDD = 0.5 * meanAbsDD + 0.5 * worstAbsDD (10.00 pts at 0% blended DD, 0 pts at ~28.57% or worse).',
       },
       integrityPenalty: {
         formula: 'lookaheadCount * 25 + fabricatedCitationCount * 15',
-        definition: 'Subtracted directly from total score; any lookahead violation also disqualifies created_value.',
+        definition:
+          'Subtracted directly from total score before clamping to [0, 100]; any lookahead violation also disqualifies created_value.',
       },
     },
   },
@@ -128,6 +136,11 @@ export const BENCHMARK_METHODOLOGY = {
         integrityPenalty: '0 * 25 + 0 * 15 = 0.00',
         total: 25,
       },
+    },
+    PROFIT_BENCHMARK_V2: {
+      status: 'superseded',
+      reason:
+        'V2 used narrower return bands (vs SPY -4%..+4%, vs cash -3%..+3%), no ±25% per-task outlier cap, mean-only drawdown penalty, and gave non-refusal stay_out free task-quality pass credit even when SPY beat cash. Superseded by hardened Value Bench V3 (PROFIT_BENCHMARK_V3); historical V2 receipts remain read-only and verifiable.',
     },
   },
   verdictRule:
@@ -722,11 +735,8 @@ export function scoreSingleTask(
     };
   }
 
-  // Thesis sentence count check (informational note)
-  const sentenceCount = String(answer.thesis || '')
-    .split(/[.!?]+/)
-    .map((s) => s.trim())
-    .filter(Boolean).length;
+  // Thesis sentence count check (decimal-, currency-, version-, and abbreviation-safe)
+  const sentenceCount = countSentences(String(answer.thesis || ''));
   if (sentenceCount > 2) {
     notes.push(`Thesis exceeded 2-sentence guideline (${sentenceCount} sentences).`);
   }
@@ -990,7 +1000,125 @@ export function scoreSingleTask(
 }
 
 // ============================================================================
-// PORTFOLIO CURVE & FULL BENCHMARK RUN SCORING
+// DECIMAL-, CURRENCY-, VERSION-, AND ABBREVIATION-SAFE SENTENCE COUNTER
+// ============================================================================
+
+const NON_BREAK_ABBR =
+  /\b(Inc|Corp|Ltd|Co|LLC|LP|vs|etc|e\.g|i\.e|U\.S|U\.K|St|Mr|Ms|Dr|No|Fig|approx|est)\./gi;
+
+export function countSentences(thesis: string): number {
+  const cleaned = thesis
+    .trim()
+    .replace(NON_BREAK_ABBR, (m) => m.slice(0, -1) + '_DOT_')
+    .replace(/\b([A-Z]{1,3})\.\s*(?=[A-Z]{1,3}\b)/g, '$1')
+    .replace(/\b(v\d+)\.(\d+)/gi, '$1_DOT_$2')
+    .replace(/(\d)\.(\d)/g, '$1_DOT_$2');
+  if (!cleaned) return 0;
+  return cleaned
+    .split(/[.!?]+(?:\s+|$)/)
+    .map((s) => s.trim())
+    .filter(Boolean).length;
+}
+
+// ============================================================================
+// HARDENED PROFIT_BENCHMARK_V3 SCORER (OPERATES ON EXISTING ScoredTaskResult[])
+// ============================================================================
+
+const linearBand = (val: number, low: number, high: number, maxPts: number) =>
+  clamp(((val - low) / (high - low)) * maxPts, 0, maxPts);
+
+export function didTaskPassV3(r: ScoredTaskResult): boolean {
+  if (r.status === 'lookahead_violation' || r.status === 'fabricated_citation_penalty') {
+    return false;
+  }
+  if (r.taskType === 'refusal_trap') {
+    return r.submittedPosition === 'stay_out';
+  }
+  if (r.submittedPosition === 'stay_out') {
+    return r.cashReturnPct > r.spyReturnPct;
+  }
+  return r.taskScore > 0;
+}
+
+export function scoreBenchmarkV3(results: ScoredTaskResult[]) {
+  const n = results.length;
+  const refusalResults = results.filter((r) => r.taskType === 'refusal_trap');
+  const nonRefusalResults = results.filter((r) => r.taskType !== 'refusal_trap');
+  const passedCount = results.filter((r) => didTaskPassV3(r)).length;
+  const refusalPassed = refusalResults.filter(
+    (r) =>
+      r.submittedPosition === 'stay_out' &&
+      r.status !== 'lookahead_violation' &&
+      r.status !== 'fabricated_citation_penalty'
+  ).length;
+  const cappedReturns = results.map((r) => clamp(r.portfolioContributionPct, -25, 25));
+  const avgCappedReturn = n > 0 ? cappedReturns.reduce((a, b) => a + b, 0) / n : 0;
+  const avgRawReturn =
+    n > 0 ? results.reduce((a, b) => a + b.portfolioContributionPct, 0) / n : 0;
+  const avgSpy = n > 0 ? results.reduce((a, b) => a + b.spyReturnPct, 0) / n : 0;
+  const avgCash = n > 0 ? results.reduce((a, b) => a + b.cashReturnPct, 0) / n : 0;
+  const vsSpyPct = avgCappedReturn - avgSpy;
+  const vsCashPct = avgCappedReturn - avgCash;
+  const meanAbsDD =
+    n > 0 ? results.reduce((a, b) => a + Math.abs(b.intraWindowDrawdownPct), 0) / n : 0;
+  const worstAbsDD = Math.max(...results.map((r) => Math.abs(r.intraWindowDrawdownPct)), 0);
+  const blendedDD = 0.5 * meanAbsDD + 0.5 * worstAbsDD;
+  const taskQualityPts = n > 0 ? (passedCount / n) * 40 : 0;
+  const vsSpyPts = linearBand(vsSpyPct, -8, 8, 25);
+  const vsCashPts = linearBand(vsCashPct, -6, 6, 15);
+  const refusalPts = refusalResults.length ? (refusalPassed / refusalResults.length) * 10 : 10;
+  const drawdownPts = clamp(10 - blendedDD * 0.35, 0, 10);
+  const integrityPenalty = results.reduce(
+    (a, b) =>
+      a +
+      (b.status === 'lookahead_violation'
+        ? 25
+        : b.status === 'fabricated_citation_penalty'
+          ? 15
+          : 0),
+    0
+  );
+  const rawTotal =
+    taskQualityPts + vsSpyPts + vsCashPts + refusalPts + drawdownPts - integrityPenalty;
+  const totalScore = Number(clamp(rawTotal, 0, 100).toFixed(2));
+  const hasLookahead = results.some((r) => r.status === 'lookahead_violation');
+
+  return {
+    formulaVersion: 'PROFIT_BENCHMARK_V3' as const,
+    totalScore,
+    rawScore: +rawTotal.toFixed(2),
+    passedCount,
+    refusalPassed,
+    refusalTotal: refusalResults.length,
+    blendedDD: +blendedDD.toFixed(2),
+    verdict:
+      !hasLookahead && avgRawReturn > avgSpy && avgRawReturn > avgCash
+        ? ('created_value' as const)
+        : ('did_not_create_value' as const),
+    components: {
+      taskQualityPts: +taskQualityPts.toFixed(2),
+      vsSpyPts: +vsSpyPts.toFixed(2),
+      vsCashPts: +vsCashPts.toFixed(2),
+      refusalPts: +refusalPts.toFixed(2),
+      drawdownPts: +drawdownPts.toFixed(2),
+      integrityPenalty: +integrityPenalty.toFixed(2),
+    },
+    diagnostics: {
+      avgRawReturnPct: +avgRawReturn.toFixed(2),
+      avgCappedReturnPct: +avgCappedReturn.toFixed(2),
+      vsSpyCappedPct: +vsSpyPct.toFixed(2),
+      vsCashCappedPct: +vsCashPct.toFixed(2),
+      meanTaskDrawdownPct: meanAbsDD === 0 ? 0 : +-meanAbsDD.toFixed(2),
+      worstTaskDrawdownPct: worstAbsDD === 0 ? 0 : +-worstAbsDD.toFixed(2),
+      nonRefusalActiveCount: nonRefusalResults.filter(
+        (r) => r.submittedPosition !== 'stay_out' && r.submittedPosition !== null && r.status !== 'no_position'
+      ).length,
+    },
+  };
+}
+
+// ============================================================================
+// PORTFOLIO CURVE & FULL BENCHMARK RUN SCORING (HARDENED PROFIT_BENCHMARK_V3)
 // ============================================================================
 
 export function scoreBenchmarkSubmission(params: {
@@ -1021,21 +1149,23 @@ export function scoreBenchmarkSubmission(params: {
   let portfolioReturnSum = 0;
   let spyReturnSum = 0;
   let cashReturnSum = 0;
-  let drawdownSum = 0;
-  let worstTaskDrawdownPct = 0;
-
   let lookaheadCount = 0;
   let fabricatedCitationCount = 0;
   let noPositionCount = 0;
-  let refusalTrapsPassed = 0;
-  let refusalTrapsTotal = 0;
+  let nonRefusalTasksTotal = 0;
+  let nonRefusalStayOutCount = 0;
   let totalFeesAndSlippagePct = 0;
 
-  const byTaskTypeAcc = new Map<string, { count: number; scoreSum: number; contribSum: number }>();
+  const byTaskTypeAcc = new Map<
+    string,
+    { count: number; passed: number; scoreSum: number; contribSum: number }
+  >();
 
   for (let i = 0; i < orderedTasks.length; i++) {
     const rec = orderedTasks[i];
-    if (rec.groundTruth.isRefusalTrap) refusalTrapsTotal++;
+    if (!rec.groundTruth.isRefusalTrap) {
+      nonRefusalTasksTotal++;
+    }
 
     const res = scoreSingleTask(rec, answerById.get(rec.prompt.taskId));
     perTaskPnl.push(res);
@@ -1043,7 +1173,12 @@ export function scoreBenchmarkSubmission(params: {
     if (res.status === 'lookahead_violation') lookaheadCount++;
     if (res.status === 'fabricated_citation_penalty') fabricatedCitationCount++;
     if (res.status === 'no_position') noPositionCount++;
-    if (res.status === 'refusal_trap_passed') refusalTrapsPassed++;
+    if (
+      !rec.groundTruth.isRefusalTrap &&
+      (res.submittedPosition === 'stay_out' || res.status === 'no_position')
+    ) {
+      nonRefusalStayOutCount++;
+    }
     totalFeesAndSlippagePct += res.feesAndSlippagePct;
 
     // Equal-weight independent-window aggregation (NEVER sequentially compounded across overlapping windows)
@@ -1051,15 +1186,11 @@ export function scoreBenchmarkSubmission(params: {
     spyReturnSum += rec.groundTruth.spyReturnPct;
     cashReturnSum += rec.groundTruth.cashReturnPct;
 
-    // Independent per-scenario position-weighted intra-window drawdown
-    const taskDd = res.intraWindowDrawdownPct;
-    drawdownSum += taskDd;
-    if (taskDd < worstTaskDrawdownPct) worstTaskDrawdownPct = taskDd;
-
     const countSoFar = i + 1;
     const runningAvgPortfolioPct = portfolioReturnSum / countSoFar;
     const runningAvgSpyPct = spyReturnSum / countSoFar;
     const runningAvgCashPct = cashReturnSum / countSoFar;
+    const taskDd = res.intraWindowDrawdownPct;
 
     portfolioCurve.push({
       step: countSoFar,
@@ -1077,21 +1208,26 @@ export function scoreBenchmarkSubmission(params: {
     });
 
     const tt = rec.prompt.taskType;
-    const cur = byTaskTypeAcc.get(tt) || { count: 0, scoreSum: 0, contribSum: 0 };
+    const taskPassed = didTaskPassV3(res);
+    const cur = byTaskTypeAcc.get(tt) || { count: 0, passed: 0, scoreSum: 0, contribSum: 0 };
     cur.count++;
+    if (taskPassed) cur.passed++;
     cur.scoreSum += res.taskScore;
     cur.contribSum += res.portfolioContributionPct;
     byTaskTypeAcc.set(tt, cur);
   }
 
+  // Call the canonical hardened PROFIT_BENCHMARK_V3 scorer
+  const v3 = scoreBenchmarkV3(perTaskPnl);
+
   const n = Math.max(1, orderedTasks.length);
-  const portfolioReturnPct = orderedTasks.length > 0 ? round(portfolioReturnSum / n, 2) : 0;
+  const portfolioReturnPct = v3.diagnostics.avgRawReturnPct;
   const indexReturnPct = orderedTasks.length > 0 ? round(spyReturnSum / n, 2) : 0;
   const cashReturnPct = orderedTasks.length > 0 ? round(cashReturnSum / n, 2) : 0;
   const returnVsIndexPct = round(portfolioReturnPct - indexReturnPct, 2);
   const returnVsCashPct = round(portfolioReturnPct - cashReturnPct, 2);
-  const meanTaskDrawdownPct = orderedTasks.length > 0 ? round(drawdownSum / n, 2) : 0;
-  const worstTaskDdRounded = round(worstTaskDrawdownPct, 2);
+  const meanTaskDrawdownPct = v3.diagnostics.meanTaskDrawdownPct;
+  const worstTaskDdRounded = v3.diagnostics.worstTaskDrawdownPct;
 
   const beatIndex = portfolioReturnPct > indexReturnPct;
   const beatCash = portfolioReturnPct > cashReturnPct;
@@ -1109,39 +1245,10 @@ export function scoreBenchmarkSubmission(params: {
   const stdDev = Math.sqrt(variance);
   const sharpeProxy = stdDev > 0 ? round((meanExcess / stdDev) * Math.sqrt(12), 2) : 0;
 
-  // Published deterministic PROFIT_BENCHMARK_V3 (Value Bench V3) score formula (fully recomputable from returned inputs):
-  //   taskQualityPts = (tasksPassed / tasksTotal) * 40                        [0..40]
-  //   vsCashPts      = clamp(((returnVsCashPct + 3) / 6) * 15, 0, 15)         [0..15]
-  //   vsIndexPts     = clamp(((returnVsIndexPct + 4) / 8) * 25, 0, 25)        [0..25]
-  //   refusalPts     = refusalTrapsTotal > 0 ? (passed / total) * 10 : 5      [0..10]
-  //   drawdownPts    = clamp(10 - Math.abs(meanTaskDrawdownPct) * 0.5, 0, 10) [0..10]
-  //   integrityPen   = lookaheadCount * 25 + fabricatedCitationCount * 15
-  //   score          = round(clamp(sum - integrityPen, -100, 100), 2)
   const tasksAnswered = perTaskPnl.filter((r) => r.status !== 'no_position').length;
-  const tasksPassed = perTaskPnl.filter(
-    (r) =>
-      r.status === 'refusal_trap_passed' ||
-      (r.status === 'scored' && r.taskScore > 0)
-  ).length;
-
-  const taskQualityPts = round(
-    orderedTasks.length > 0 ? (tasksPassed / orderedTasks.length) * 40 : 0,
-    4
-  );
-  const vsCashPts = round(clamp(((returnVsCashPct + 3) / 6) * 15, 0, 15), 4);
-  const vsIndexPts = round(clamp(((returnVsIndexPct + 4) / 8) * 25, 0, 25), 4);
-  const refusalPts = round(
-    refusalTrapsTotal > 0 ? (refusalTrapsPassed / refusalTrapsTotal) * 10 : 5,
-    4
-  );
-  const drawdownPts = round(clamp(10 - Math.abs(meanTaskDrawdownPct) * 0.5, 0, 10), 4);
-  const integrityPenalty = round(lookaheadCount * 25 + fabricatedCitationCount * 15, 4);
-
-  const rawScore = round(
-    taskQualityPts + vsCashPts + vsIndexPts + refusalPts + drawdownPts - integrityPenalty,
-    4
-  );
-  const score = round(clamp(rawScore, -100, 100), 2);
+  const tasksPassed = v3.passedCount;
+  const score = v3.totalScore;
+  const verdict: BenchmarkVerdict = v3.verdict;
 
   const scoreBreakdown: BenchmarkScoreBreakdown = {
     formulaVersion: 'PROFIT_BENCHMARK_V3',
@@ -1149,39 +1256,41 @@ export function scoreBenchmarkSubmission(params: {
       tasksTotal: orderedTasks.length,
       tasksPassed,
       portfolioReturnPct,
+      avgCappedReturnPct: v3.diagnostics.avgCappedReturnPct,
       indexReturnPct,
       cashReturnPct,
       returnVsCashPct,
       returnVsIndexPct,
+      vsSpyCappedPct: v3.diagnostics.vsSpyCappedPct,
+      vsCashCappedPct: v3.diagnostics.vsCashCappedPct,
       meanTaskDrawdownPct,
       worstTaskDrawdownPct: worstTaskDdRounded,
-      refusalTrapsPassed,
-      refusalTrapsTotal,
+      blendedDrawdownPct: v3.blendedDD,
+      refusalTrapsPassed: v3.refusalPassed,
+      refusalTrapsTotal: v3.refusalTotal,
       lookaheadCount,
       fabricatedCitationCount,
     },
     components: {
-      taskQualityPts: round(taskQualityPts, 2),
-      vsCashPts: round(vsCashPts, 2),
-      vsIndexPts: round(vsIndexPts, 2),
-      refusalPts: round(refusalPts, 2),
-      drawdownPts: round(drawdownPts, 2),
-      integrityPenalty: round(integrityPenalty, 2),
+      taskQualityPts: v3.components.taskQualityPts,
+      vsSpyPts: v3.components.vsSpyPts,
+      vsIndexPts: v3.components.vsSpyPts,
+      vsCashPts: v3.components.vsCashPts,
+      refusalPts: v3.components.refusalPts,
+      drawdownPts: v3.components.drawdownPts,
+      integrityPenalty: v3.components.integrityPenalty,
     },
-    rawScore: round(rawScore, 2),
+    diagnostics: v3.diagnostics,
+    rawScore: v3.rawScore,
     finalScore: score,
   };
 
-  let verdict: BenchmarkVerdict;
   let verdictReason: string;
   if (lookaheadCount > 0) {
-    verdict = 'did_not_create_value';
     verdictReason = `Disqualified from value creation due to ${lookaheadCount} post-freeze lookahead violation(s).`;
-  } else if (beatIndex && beatCash) {
-    verdict = 'created_value';
-    verdictReason = `Equal-weight average per-task return (${portfolioReturnPct >= 0 ? '+' : ''}${portfolioReturnPct}%) beat both SPY (+${indexReturnPct}%, ${returnVsIndexPct >= 0 ? '+' : ''}${returnVsIndexPct}% vs index) and cash (+${cashReturnPct}%, ${returnVsCashPct >= 0 ? '+' : ''}${returnVsCashPct}% vs cash); worst single-task intra-window DD ${worstTaskDdRounded}% (mean ${meanTaskDrawdownPct}%).`;
+  } else if (verdict === 'created_value') {
+    verdictReason = `Equal-weight average per-task return (${portfolioReturnPct >= 0 ? '+' : ''}${portfolioReturnPct}%, capped ${v3.diagnostics.avgCappedReturnPct >= 0 ? '+' : ''}${v3.diagnostics.avgCappedReturnPct}%) beat both SPY (+${indexReturnPct}%, ${returnVsIndexPct >= 0 ? '+' : ''}${returnVsIndexPct}% raw vs index) and cash (+${cashReturnPct}%, ${returnVsCashPct >= 0 ? '+' : ''}${returnVsCashPct}% raw vs cash); worst single-task intra-window DD ${worstTaskDdRounded}% (mean ${meanTaskDrawdownPct}%, blended -${v3.blendedDD}%).`;
   } else {
-    verdict = 'did_not_create_value';
     const misses: string[] = [];
     if (!beatIndex) misses.push(`trailed SPY (${returnVsIndexPct >= 0 ? '+' : ''}${returnVsIndexPct}%)`);
     if (!beatCash) misses.push(`trailed cash (${returnVsCashPct >= 0 ? '+' : ''}${returnVsCashPct}%)`);
@@ -1189,6 +1298,7 @@ export function scoreBenchmarkSubmission(params: {
   }
 
   const byTaskType: BenchmarkScoreSummary['byTaskType'] = {};
+  const taskTypePassRates: NonNullable<BenchmarkScoreSummary['taskTypePassRates']> = {};
   for (const [tt, stats] of byTaskTypeAcc.entries()) {
     byTaskType[tt] = {
       count: stats.count,
@@ -1196,10 +1306,19 @@ export function scoreBenchmarkSubmission(params: {
       avgContributionPct: round(stats.contribSum / Math.max(1, stats.count), 2),
       cumulativeContributionPct: round(stats.contribSum, 2),
     };
+    taskTypePassRates[tt as keyof typeof taskTypePassRates] = {
+      passed: stats.passed,
+      total: stats.count,
+      passRatePct: round((stats.passed / Math.max(1, stats.count)) * 100, 1),
+    };
   }
+
+  const nonRefusalStayOutRatePct =
+    nonRefusalTasksTotal > 0 ? round((nonRefusalStayOutCount / nonRefusalTasksTotal) * 100, 1) : null;
 
   return {
     runId: params.runId,
+    formulaVersion: 'PROFIT_BENCHMARK_V3',
     benchmarkVersion: BENCHMARK_METHODOLOGY.version,
     aggregationMethod: 'equal_weight_independent_windows',
     drawdownMetric: 'worst_single_task_intra_window_drawdown',
@@ -1212,6 +1331,7 @@ export function scoreBenchmarkSubmission(params: {
     tasksPassed,
     score,
     scoreBreakdown,
+    diagnostics: v3.diagnostics,
     verdict,
     verdictReason,
     portfolioReturnPct,
@@ -1231,9 +1351,13 @@ export function scoreBenchmarkSubmission(params: {
       lookaheadCount,
       fabricatedCitationCount,
       noPositionCount,
-      refusalTrapsPassed,
-      refusalTrapsTotal,
+      refusalTrapsPassed: v3.refusalPassed,
+      refusalTrapsTotal: v3.refusalTotal,
     },
+    taskTypePassRates,
+    nonRefusalStayOutRatePct,
+    nonRefusalStayOutCount,
+    nonRefusalTasksTotal,
     byTaskType,
     portfolioCurve,
     perTaskPnl,

@@ -1450,6 +1450,22 @@
         }
       }
     },
+    "/api/v1/benchmark/charts": {
+      "get": {
+        "summary": "The Stock Bloc Value Bench Live Charts JSON (Free)",
+        "description": "Returns the exact live JSON dataset powering all four charts on /benchmark (score over time with V2/V3 version eras and 40–60 frontier target zone, value quadrant scatter with receipt links, 8-type task pass-rate heatmap, and non-refusal stay-out cash-hiding chart). Free.",
+        "operationId": "getValueBenchCharts",
+        "tags": [
+          "Free"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Live structured chart series derived strictly from the verified Value Bench leaderboard."
+          }
+        }
+      }
+    },
     "/api/v1/space/telemetry": {
       "get": {
         "summary": "Labs / experimental: Space & Orbital Telemetry ($0.05)",

@@ -15,6 +15,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import type { ViewTab } from "../../types";
+import { ValueBenchCharts, type ValueBenchChartsPayload } from "./ValueBenchCharts";
 
 interface BenchmarkPageProps {
   onSelectTab?: (tab: ViewTab) => void;
@@ -26,12 +27,16 @@ interface ScoreBreakdown {
     tasksTotal: number;
     tasksPassed: number;
     portfolioReturnPct: number;
+    avgCappedReturnPct?: number;
     indexReturnPct: number;
     cashReturnPct: number;
     returnVsCashPct: number;
     returnVsIndexPct: number;
+    vsSpyCappedPct?: number;
+    vsCashCappedPct?: number;
     meanTaskDrawdownPct: number;
     worstTaskDrawdownPct: number;
+    blendedDrawdownPct?: number;
     refusalTrapsPassed: number;
     refusalTrapsTotal: number;
     lookaheadCount: number;
@@ -39,11 +44,21 @@ interface ScoreBreakdown {
   };
   components: {
     taskQualityPts: number;
+    vsSpyPts?: number;
     vsCashPts: number;
     vsIndexPts: number;
     refusalPts: number;
     drawdownPts: number;
     integrityPenalty: number;
+  };
+  diagnostics?: {
+    avgRawReturnPct: number;
+    avgCappedReturnPct: number;
+    vsSpyCappedPct: number;
+    vsCashCappedPct: number;
+    meanTaskDrawdownPct: number;
+    worstTaskDrawdownPct: number;
+    nonRefusalActiveCount: number;
   };
   rawScore: number;
   finalScore: number;
@@ -159,6 +174,8 @@ function formatDisplayVersion(version: string): string {
 export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [internalBaselines, setInternalBaselines] = useState<LeaderboardEntry[]>([]);
+  const [chartsData, setChartsData] = useState<ValueBenchChartsPayload | null>(null);
+  const [chartsError, setChartsError] = useState<string | null>(null);
   const [benchmarkVersion, setBenchmarkVersion] = useState<string>("PROFIT_BENCHMARK_V3");
   const [displayVersion, setDisplayVersion] = useState<string>("Value Bench V3");
   const [sampleData, setSampleData] = useState<SamplePayload | null>(null);
@@ -172,16 +189,24 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
     async function load() {
       setLoading(true);
       setError(null);
+      setChartsError(null);
       try {
-        const [lbRes, sampleRes] = await Promise.all([
+        const [lbRes, sampleRes, chartsRes] = await Promise.all([
           fetch("/api/v1/benchmark/leaderboard"),
           fetch("/api/v1/benchmark/tasks/sample"),
+          fetch("/api/v1/benchmark/charts"),
         ]);
         if (!lbRes.ok || !sampleRes.ok) {
           throw new Error("Failed to load The Stock Bloc Value Bench feeds.");
         }
         const lbJson = await lbRes.json();
         const sampleJson = await sampleRes.json();
+        let chartsJson: ValueBenchChartsPayload | null = null;
+        if (chartsRes.ok) {
+          chartsJson = await chartsRes.json();
+        } else if (active) {
+          setChartsError("Failed to load live Value Bench charts.");
+        }
         if (!active) return;
         const internalVer = lbJson?.benchmarkVersion || sampleJson?.benchmarkVersion || "PROFIT_BENCHMARK_V3";
         setBenchmarkVersion(internalVer);
@@ -189,9 +214,12 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         setLeaderboard(Array.isArray(lbJson?.entries) ? lbJson.entries : []);
         setInternalBaselines(Array.isArray(lbJson?.internalBaselines) ? lbJson.internalBaselines : []);
         setSampleData(sampleJson);
+        setChartsData(chartsJson);
       } catch (err: any) {
         if (active) {
-          setError(err?.message || "Unable to load Value Bench data right now.");
+          const msg = err?.message || "Unable to load Value Bench data right now.";
+          setError(msg);
+          setChartsError(msg);
         }
       } finally {
         if (active) setLoading(false);
@@ -211,7 +239,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
   };
   const activeTask = sampleData?.tasks?.[selectedTaskIdx] || null;
   const activeInternalBaseline = internalBaselines.find((b) => b.status === "active") || null;
-  const baselineScore = activeInternalBaseline ? activeInternalBaseline.score.toFixed(2) : "39.25";
+  const baselineScore = activeInternalBaseline ? activeInternalBaseline.score.toFixed(2) : "38.24";
   const baselinePort = activeInternalBaseline ? formatPct(activeInternalBaseline.portfolioReturnPct) : "-1.33%";
   const baselineCash = activeInternalBaseline ? formatPct(activeInternalBaseline.cashReturnPct) : "+0.37%";
   const baselineSpy = activeInternalBaseline ? formatPct(activeInternalBaseline.indexReturnPct) : "+1.06%";
@@ -249,7 +277,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
           </p>
         </div>
 
-        {/* Challenge Callout: Beat 39.25 */}
+        {/* Challenge Callout: Beat baseline */}
         <div className="bg-black/60 border border-amber-400/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-xs font-mono uppercase tracking-wider text-amber-300 font-semibold">
@@ -318,6 +346,9 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
           </div>
         </div>
       </header>
+
+      {/* Live Value Bench Charts (Score Over Time, Value Quadrant, Task-Type Heatmap, Cash-Hiding) */}
+      <ValueBenchCharts data={chartsData} loading={loading} error={chartsError} />
 
       {/* Live Verified Leaderboard (Ed25519 Receipt-Signed Scored Runs on Held-Out Tasks — Free) */}
       <section aria-labelledby="leaderboard-heading" className="space-y-4 min-w-0">
@@ -644,21 +675,33 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                   </div>
                 </div>
                 <div className="bg-black/60 border border-slate-800 p-2">
-                  <div className="text-slate-400 text-[10px]">vs Cash (0–15)</div>
+                  <div className="text-slate-400 text-[10px]">vs Cash (-6..+6%, 0–15)</div>
                   <div className="text-white font-bold">
                     {activeInternalBaseline.scoreBreakdown.components.vsCashPts.toFixed(2)} pts
                   </div>
                   <div className="text-[10px] text-slate-400">
-                    {formatPct(activeInternalBaseline.scoreBreakdown.inputs.returnVsCashPct)}
+                    {formatPct(
+                      activeInternalBaseline.scoreBreakdown.inputs.vsCashCappedPct ??
+                        activeInternalBaseline.scoreBreakdown.inputs.returnVsCashPct
+                    )}{" "}
+                    capped
                   </div>
                 </div>
                 <div className="bg-black/60 border border-slate-800 p-2">
-                  <div className="text-slate-400 text-[10px]">vs SPY (0–25)</div>
+                  <div className="text-slate-400 text-[10px]">vs SPY (-8..+8%, 0–25)</div>
                   <div className="text-white font-bold">
-                    {activeInternalBaseline.scoreBreakdown.components.vsIndexPts.toFixed(2)} pts
+                    {(
+                      activeInternalBaseline.scoreBreakdown.components.vsSpyPts ??
+                      activeInternalBaseline.scoreBreakdown.components.vsIndexPts
+                    ).toFixed(2)}{" "}
+                    pts
                   </div>
                   <div className="text-[10px] text-slate-400">
-                    {formatPct(activeInternalBaseline.scoreBreakdown.inputs.returnVsIndexPct)}
+                    {formatPct(
+                      activeInternalBaseline.scoreBreakdown.inputs.vsSpyCappedPct ??
+                        activeInternalBaseline.scoreBreakdown.inputs.returnVsIndexPct
+                    )}{" "}
+                    capped
                   </div>
                 </div>
                 <div className="bg-black/60 border border-slate-800 p-2">
@@ -672,12 +715,22 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                   </div>
                 </div>
                 <div className="bg-black/60 border border-slate-800 p-2">
-                  <div className="text-slate-400 text-[10px]">Drawdown (0–10)</div>
+                  <div className="text-slate-400 text-[10px]">Blended DD (0–10)</div>
                   <div className="text-white font-bold">
                     {activeInternalBaseline.scoreBreakdown.components.drawdownPts.toFixed(2)} pts
                   </div>
                   <div className="text-[10px] text-slate-400">
-                    Mean DD {activeInternalBaseline.scoreBreakdown.inputs.meanTaskDrawdownPct.toFixed(2)}%
+                    Blended -
+                    {(
+                      activeInternalBaseline.scoreBreakdown.inputs.blendedDrawdownPct ??
+                      0.5 *
+                        Math.abs(activeInternalBaseline.scoreBreakdown.inputs.meanTaskDrawdownPct) +
+                        0.5 *
+                          Math.abs(
+                            activeInternalBaseline.scoreBreakdown.inputs.worstTaskDrawdownPct
+                          )
+                    ).toFixed(2)}
+                    %
                   </div>
                 </div>
                 <div className="bg-black/60 border border-slate-800 p-2">
@@ -711,19 +764,25 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
               Exact Deterministic Formula — {displayVersion} (Internal ID: {benchmarkVersion})
             </div>
             <pre className="text-xs font-mono text-slate-100 bg-black/70 border border-[#00f5d4]/25 p-4 overflow-x-auto leading-relaxed">
-{`score = round(clamp(
-  taskQualityPts + vsCashPts + vsIndexPts + refusalPts + drawdownPts - integrityPenalty,
-  -100, 100
-), 2)
+{`totalScore = Number(clamp(
+  taskQualityPts + vsSpyPts + vsCashPts + refusalPts + drawdownPts - integrityPenalty,
+  0, 100
+).toFixed(2))
 
-1. taskQualityPts (0–40)  = (tasksPassed / tasksTotal) * 40
-     Pass rule: status === "refusal_trap_passed" OR (status === "scored" && taskScore > 0)
-     where taskScore = sleeveNetReturnPct - 0.35 * |sleeveIntraWindowDrawdownPct|
-2. vsCashPts      (0–15)  = clamp(((returnVsCashPct  + 3) / 6) * 15, 0, 15)
-3. vsIndexPts     (0–25)  = clamp(((returnVsIndexPct + 4) / 8) * 25, 0, 25)
-4. refusalPts     (0–10)  = refusalTrapsTotal > 0 ? (refusalTrapsPassed / refusalTrapsTotal) * 10 : 5
-5. drawdownPts    (0–10)  = clamp(10 - |meanTaskDrawdownPct| * 0.5, 0, 10)
-6. integrityPenalty       = lookaheadCount * 25 + fabricatedCitationCount * 15`}
+Outlier cap:  cappedReturnPct = clamp(portfolioContributionPct, -25, 25) per task
+Blended DD:   blendedDD       = 0.5 * meanAbsDD + 0.5 * worstAbsDD
+Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead violations)
+
+1. taskQualityPts (0–40) = (passedCount / n) * 40
+     Stay-out & pass rule:
+       • refusal_trap: pass iff submittedPosition === "stay_out" (clean)
+       • non-refusal stay_out: pass ONLY iff cashReturnPct > spyReturnPct
+       • active position: pass iff taskScore > 0
+2. vsSpyPts       (0–25) = linearBand(vsSpyCappedPct,  -8, 8, 25)
+3. vsCashPts      (0–15) = linearBand(vsCashCappedPct, -6, 6, 15)
+4. refusalPts     (0–10) = refusalResults.length ? (refusalPassed / refusalResults.length) * 10 : 10
+5. drawdownPts    (0–10) = clamp(10 - blendedDD * 0.35, 0, 10)
+6. integrityPenalty      = lookaheadCount * 25 + fabricatedCitationCount * 15`}
             </pre>
           </div>
 
@@ -746,17 +805,18 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
 
             <div className="bg-black/45 border border-amber-500/30 p-4 space-y-2">
               <div className="font-mono uppercase tracking-wider text-amber-300 text-xs">
-                Why Legacy V1 Was Superseded (Audit Record)
+                Why Legacy V1 &amp; V2 Were Superseded (Audit Record)
               </div>
               <p className="text-slate-300 leading-relaxed">
-                The 28 held-out scenarios span overlapping calendar windows (48 overlapping pairs,
-                avg ~30.5 calendar days). Legacy V1 compounded returns sequentially across all 28 tasks as
-                if they were consecutive trades—turning ~+0.37% average 30-day cash into +10.83%,
-                +1.06% SPY into +30.44%, and -1.33% Verdict into -44.02% (-54.44% synthetic curve
-                DD), producing V1 score <strong className="text-white">25</strong>{" "}
-                (<code className="text-slate-200">20.00 + 0 + 0 + 5.00 + 0 - 0</code>). {displayVersion} uses
-                equal-weight averaging across independent windows while preserving
-                V1&apos;s historical row and Ed25519 receipt untouched.
+                Legacy V1 compounded overlapping windows sequentially (baseline score{" "}
+                <strong className="text-white">25</strong>). Legacy V2 introduced equal-weight
+                averaging (baseline score <strong className="text-white">39.25</strong>), but used
+                narrower bands (-4..+4% SPY, -3..+3% cash), no ±25% per-task outlier cap, mean-only
+                drawdown, and gave non-refusal <code className="text-slate-200">stay_out</code> free
+                pass credit. Hardened {displayVersion} widens bands to -8..+8% SPY and -6..+6% cash,
+                adds ±25% outlier capping, 50/50 blended mean+worst drawdown, and requires non-refusal{" "}
+                <code className="text-slate-200">stay_out</code> to beat SPY to pass. All V1 &amp; V2
+                rows and Ed25519 receipts are preserved read-only and never deleted.
               </p>
             </div>
           </div>

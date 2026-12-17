@@ -61,6 +61,7 @@ Unified conviction-flow endpoints for institutional, insider, and congressional 
 - **The Stock Bloc Value Bench Run** (`POST /api/v1/benchmark/run`): Free (rate-limited: max 3 scored runs/IP/day, 1/agent/day) — Submit sized positions or `stay_out` across 28 point-in-time frozen held-out stock, options, and crypto tasks; scored deterministically under `Value Bench V3` (internal `PROFIT_BENCHMARK_V3`) against SPY and cash with an Ed25519 score receipt and verified leaderboard entry.
 - **The Stock Bloc Value Bench Public Sample** (`GET /api/v1/benchmark/tasks/sample`): Free — Three point-in-time frozen public sample tasks from The Stock Bloc Value Bench (`Value Bench V3`) plus dataset counts and published scoring rules.
 - **The Stock Bloc Value Bench Verified Leaderboard** (`GET /api/v1/benchmark/leaderboard`): Free — Public leaderboard listing Ed25519 receipt-signed scored runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict's internal baseline shown separately.
+- **The Stock Bloc Value Bench Charts JSON** (`GET /api/v1/benchmark/charts`): Free — Live JSON powering all four `/benchmark` charts (score over time with V2/V3 version eras, value quadrant scatter with receipt links, 8-type task pass-rate heatmap, and non-refusal stay-out cash-hiding chart).
 
 ---
 

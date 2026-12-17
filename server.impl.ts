@@ -75,6 +75,7 @@ import {
   getPublicSampleTasks,
 } from './server/benchmark/benchmarkEngine.js';
 import {
+  buildBenchmarkChartsPayload,
   checkAndConsumeBenchmarkRateLimit,
   DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
   DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
@@ -354,6 +355,7 @@ app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
       entries: snapshot.entries,
       internalBaselines: snapshot.internalBaselines,
       supersededRuns: snapshot.supersededRuns,
+      chartsEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/charts',
     });
   } catch (err: any) {
     return res.status(503).json({
@@ -361,6 +363,33 @@ app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
       message: err?.message || 'The Stock Bloc Value Bench leaderboard temporarily unavailable.',
     });
   }
+});
+
+// The Stock Bloc Value Bench — Free Live Charts JSON (exact data powering all 4 /benchmark charts)
+app.get('/api/v1/benchmark/charts', async (req, res) => {
+  try {
+    const limit = typeof req.query.limit === 'string' ? parseInt(req.query.limit, 10) : 50;
+    const payload = await buildBenchmarkChartsPayload(Number.isFinite(limit) ? limit : 50);
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    return res.status(200).json(payload);
+  } catch (err: any) {
+    return res.status(503).json({
+      error: 'benchmark_charts_unavailable',
+      message: err?.message || 'The Stock Bloc Value Bench charts feed temporarily unavailable.',
+    });
+  }
+});
+
+// The Stock Bloc Value Bench — Free Published Methodology JSON (exact V3 scoring formulas in code)
+app.get('/api/v1/benchmark/methodology', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  return res.status(200).json({
+    benchmarkName: BENCHMARK_METHODOLOGY.name,
+    displayVersion: BENCHMARK_METHODOLOGY.displayName,
+    benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+    formulaVersion: BENCHMARK_METHODOLOGY.scoreFormula.version,
+    methodology: BENCHMARK_METHODOLOGY,
+  });
 });
 
 app.get('/.well-known/x402list.txt', (_req, res) => {
@@ -1185,6 +1214,17 @@ app.get('/.well-known/x402', (_req, res) => {
       url: `${ORIGIN}/api/v1/benchmark/leaderboard`,
       category: 'free',
       description: 'Public leaderboard of Ed25519 receipt-signed scored runs on The Stock Bloc Value Bench (Value Bench V3, 28 held-out tasks, free to run), with Stock Bloc Ticker Verdict internal baseline shown separately. Free.',
+      free: true
+    },
+    {
+      id: 'benchmark_charts',
+      name: 'The Stock Bloc Value Bench Charts JSON',
+      method: 'GET',
+      path: '/api/v1/benchmark/charts',
+      paths: ['/api/v1/benchmark/charts'],
+      url: `${ORIGIN}/api/v1/benchmark/charts`,
+      category: 'free',
+      description: 'Live JSON feed powering all four Value Bench charts (score over time with V2/V3 version eras and 40–60 frontier target zone, value quadrant scatter with receipt links, 8-type task pass-rate heatmap, and non-refusal stay-out cash-hiding chart). Free.',
       free: true
     },
     {
@@ -5135,6 +5175,7 @@ app.get('/llms.txt', (req, res) => {
 - POST /api/v1/benchmark/run (Free — The Stock Bloc Value Bench / Value Bench V3; max 3 scored runs/IP/day, 1/agent/day; Ed25519 signed score receipt)
 - GET /api/v1/benchmark/tasks/sample (Free — Value Bench V3 public sample tasks)
 - GET /api/v1/benchmark/leaderboard (Free — The Stock Bloc Value Bench verified leaderboard)
+- GET /api/v1/benchmark/charts (Free — The Stock Bloc Value Bench live charts JSON: score over time, value quadrant, task-type heatmap, cash-hiding)
 - GET /.well-known/mcp.json (MCP manifest)
 - GET /api/v1/data-status
 - GET /api/v1/signals/daily-triggers

@@ -27,11 +27,22 @@ import {
   scoreBenchmarkSubmission,
 } from './benchmarkEngine.js';
 import type {
+  BenchmarkCashHidingPoint,
+  BenchmarkChartsBaseline,
+  BenchmarkChartsPayload,
+  BenchmarkHeatmapColumn,
+  BenchmarkHeatmapRow,
   BenchmarkLeaderboardEntry,
+  BenchmarkScoreOverTimePoint,
   BenchmarkScoreSummary,
   BenchmarkTaskAnswer,
   BenchmarkTaskPrompt,
+  BenchmarkTaskType,
+  BenchmarkTaskTypePassRates,
+  BenchmarkValueQuadrantPoint,
+  BenchmarkVersionEra,
   OptionsPositionSpec,
+  TaskTypePassRateStat,
 } from './benchmarkTypes.js';
 
 const PAYTO_WALLET =
@@ -205,7 +216,29 @@ let baselineCache: {
 } | null = null;
 
 export const SUPERSEDED_V1_BASELINE_RUN_ID = 'run_sb_verdict_v1_baseline';
-export const ACTIVE_V2_BASELINE_RUN_ID = 'run_sb_verdict_v2_baseline';
+export const SUPERSEDED_V2_BASELINE_RUN_ID = 'run_sb_verdict_v2_baseline';
+export const ACTIVE_V3_BASELINE_RUN_ID = 'run_sb_verdict_v3_baseline';
+
+/**
+ * Detects pre-hardening runs that were scored under V2 rules even if labeled PROFIT_BENCHMARK_V3
+ * (e.g., Gemini-V3 at 86.42, run_sb_verdict_v2_baseline at 39.25, or any V3-labeled row missing
+ * hardened V3 diagnostics such as vsSpyCappedPct).
+ */
+export function isMislabeledV2ScoredRun(d: any): boolean {
+  if (!d || typeof d !== 'object') return false;
+  if (d.runId === SUPERSEDED_V2_BASELINE_RUN_ID) return true;
+  const nameLower = String(d.agentOrModelName || '').toLowerCase();
+  if (nameLower.includes('gemini-v3') && Math.abs(Number(d.score) - 86.42) < 0.05) {
+    return true;
+  }
+  if (d.benchmarkVersion === 'PROFIT_BENCHMARK_V3') {
+    const diag = d.scoreBreakdown?.diagnostics;
+    if (!diag || typeof diag.vsSpyCappedPct !== 'number' || typeof diag.avgCappedReturnPct !== 'number') {
+      return true;
+    }
+  }
+  return false;
+}
 
 export function clearBenchmarkLeaderboardForTest(isolateDb = true): void {
   verifiedRunsById.clear();
@@ -646,7 +679,7 @@ async function markLegacyV1BaselineSupersededInDb(): Promise<BenchmarkLeaderboar
       isStockBlocBaseline: true,
       attestationNote:
         'Superseded PROFIT_BENCHMARK_V1 internal baseline (preserved for auditability; original Ed25519 receipt remains verifiable).',
-      supersededBy: ACTIVE_V2_BASELINE_RUN_ID,
+      supersededBy: ACTIVE_V3_BASELINE_RUN_ID,
       supersededReason:
         'PROFIT_BENCHMARK_V1 compounded returns sequentially across 28 overlapping task windows; superseded by equal-weight independent-window averaging (Value Bench V3 / PROFIT_BENCHMARK_V3).',
     };
@@ -670,9 +703,65 @@ async function markLegacyV1BaselineSupersededInDb(): Promise<BenchmarkLeaderboar
 }
 
 /**
+ * Marks any legacy PROFIT_BENCHMARK_V2 baseline document (run_sb_verdict_v2_baseline, score 39.25)
+ * in Firestore as superseded under PROFIT_BENCHMARK_V2 without overwriting its original metrics or Ed25519 receipt.
+ */
+async function markLegacyV2BaselineSupersededInDb(): Promise<BenchmarkLeaderboardEntry | null> {
+  if (leaderboardDbIsolatedForTest) return null;
+  try {
+    const docRef = db.collection('profit_benchmark_runs').doc(SUPERSEDED_V2_BASELINE_RUN_ID);
+    const snap = await docRef.get();
+    if (!snap || !snap.exists) return null;
+    const d = snap.data() as any;
+    if (!d || typeof d.receiptId !== 'string') return null;
+
+    const supersededEntry: BenchmarkLeaderboardEntry = {
+      ...d,
+      runId: SUPERSEDED_V2_BASELINE_RUN_ID,
+      agentOrModelName: d.agentOrModelName || 'Stock Bloc Ticker Verdict (VERDICT_V1)',
+      runType: 'internal_baseline',
+      status: 'superseded',
+      verified: false,
+      payerWallet: null,
+      splitScored: 'held_out',
+      aggregationMethod: d.aggregationMethod || 'equal_weight_independent_windows',
+      drawdownMetric: d.drawdownMetric || 'worst_single_task_intra_window_drawdown',
+      benchmarkVersion: 'PROFIT_BENCHMARK_V2',
+      isStockBlocBaseline: true,
+      attestationNote:
+        'Superseded PROFIT_BENCHMARK_V2 internal baseline (scored under old V2 bands/rules; preserved read-only with original Ed25519 receipt verifiable).',
+      supersededBy: ACTIVE_V3_BASELINE_RUN_ID,
+      supersededReason:
+        'Scored under PROFIT_BENCHMARK_V2 rules (narrower ±4% SPY / ±3% cash bands, no ±25% outlier cap, mean-only drawdown, uncapped non-refusal stay_out credit) prior to hardened Value Bench V3 (PROFIT_BENCHMARK_V3). Original Ed25519 receipt preserved read-only.',
+    };
+
+    internalBaselinesById.set(supersededEntry.runId, supersededEntry);
+
+    if (
+      d.status !== 'superseded' ||
+      d.benchmarkVersion !== 'PROFIT_BENCHMARK_V2' ||
+      d.payerWallet !== null ||
+      d.verified !== false ||
+      d.runType !== 'internal_baseline'
+    ) {
+      docRef
+        .set({
+          ...supersededEntry,
+          updatedAt: new Date().toISOString(),
+        })
+        .catch(() => {});
+    }
+
+    return supersededEntry;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Executes Stock Bloc's own deterministic Ticker Verdict across all 28 held-out tasks
- * under Value Bench V3 (PROFIT_BENCHMARK_V3), issues an Ed25519 integrity receipt (labeled internal/unpaid,
- * NEVER a placeholder wallet), and records it strictly as an internal baseline.
+ * under hardened Value Bench V3 (PROFIT_BENCHMARK_V3), issues an Ed25519 integrity receipt (labeled internal/unpaid,
+ * payerWallet: null), and records it strictly as an internal baseline.
  */
 export function ensureTickerVerdictBaselineRun(): {
   entry: BenchmarkLeaderboardEntry;
@@ -685,7 +774,7 @@ export function ensureTickerVerdictBaselineRun(): {
 
   const heldOutRecords = getHeldOutTaskRecords();
   const answers = heldOutRecords.map((rec) => generateTickerVerdictAnswerForTask(rec.prompt));
-  const runId = ACTIVE_V2_BASELINE_RUN_ID;
+  const runId = ACTIVE_V3_BASELINE_RUN_ID;
   const scoredAt = new Date().toISOString();
 
   const summary = scoreBenchmarkSubmission({
@@ -701,6 +790,7 @@ export function ensureTickerVerdictBaselineRun(): {
   const payloadWithoutReceipt = {
     runId: summary.runId,
     runType: 'internal_baseline' as const,
+    formulaVersion: summary.formulaVersion,
     benchmarkVersion: summary.benchmarkVersion,
     aggregationMethod: summary.aggregationMethod,
     drawdownMetric: summary.drawdownMetric,
@@ -709,6 +799,7 @@ export function ensureTickerVerdictBaselineRun(): {
     scoredAt: summary.scoredAt,
     score: summary.score,
     scoreBreakdown: summary.scoreBreakdown,
+    diagnostics: summary.diagnostics,
     verdict: summary.verdict,
     portfolioReturnPct: summary.portfolioReturnPct,
     indexReturnPct: summary.indexReturnPct,
@@ -728,7 +819,7 @@ export function ensureTickerVerdictBaselineRun(): {
     payer: 'internal:stockbloc-baseline',
     payTo: PAYTO_WALLET,
     amountUsd: 0,
-    paymentTxHash: 'internal_baseline_unpaid_v2',
+    paymentTxHash: 'internal_baseline_unpaid_v3',
     rawPayload: JSON.stringify(payloadWithoutReceipt),
     parsedPayload: payloadWithoutReceipt,
     deliveredAt: scoredAt,
@@ -759,13 +850,17 @@ export function ensureTickerVerdictBaselineRun(): {
     maxPortfolioDrawdownPct: summary.worstTaskDrawdownPct,
     tasksTotal: summary.tasksTotal,
     tasksPassed: summary.tasksPassed,
+    taskTypePassRates: summary.taskTypePassRates,
+    nonRefusalStayOutRatePct: summary.nonRefusalStayOutRatePct ?? null,
+    nonRefusalStayOutCount: summary.nonRefusalStayOutCount ?? null,
+    nonRefusalTasksTotal: summary.nonRefusalTasksTotal ?? null,
     date: scoredAt,
     receiptId: receipt.receiptId,
     receiptVerifyUrl: `${RECEIPT_VERIFY_BASE_URL}/verify?receiptId=${receipt.receiptId}`,
     benchmarkVersion: BENCHMARK_METHODOLOGY.version,
     isStockBlocBaseline: true,
     attestationNote:
-      'Internal Stock Bloc deterministic baseline scored on the 28 held-out tasks (internal reference run; Ed25519 integrity-signed, kept separate from external verified submissions).',
+      'Internal Stock Bloc deterministic baseline scored under hardened Value Bench V3 (PROFIT_BENCHMARK_V3) on the 28 held-out tasks (internal reference run; payerWallet null; Ed25519 integrity-signed, kept separate from external verified submissions).',
   };
 
   recordLeaderboardRun(entry, summary, receipt);
@@ -850,6 +945,7 @@ export function executeVerifiedBenchmarkRun(
   const receiptPayload = {
     runId: summary.runId,
     runType: 'free_verified' as const,
+    formulaVersion: summary.formulaVersion,
     benchmarkVersion: summary.benchmarkVersion,
     aggregationMethod: summary.aggregationMethod,
     drawdownMetric: summary.drawdownMetric,
@@ -858,6 +954,7 @@ export function executeVerifiedBenchmarkRun(
     scoredAt: summary.scoredAt,
     score: summary.score,
     scoreBreakdown: summary.scoreBreakdown,
+    diagnostics: summary.diagnostics,
     verdict: summary.verdict,
     portfolioReturnPct: summary.portfolioReturnPct,
     indexReturnPct: summary.indexReturnPct,
@@ -910,6 +1007,10 @@ export function executeVerifiedBenchmarkRun(
     maxPortfolioDrawdownPct: summary.worstTaskDrawdownPct,
     tasksTotal: summary.tasksTotal,
     tasksPassed: summary.tasksPassed,
+    taskTypePassRates: summary.taskTypePassRates,
+    nonRefusalStayOutRatePct: summary.nonRefusalStayOutRatePct ?? null,
+    nonRefusalStayOutCount: summary.nonRefusalStayOutCount ?? null,
+    nonRefusalTasksTotal: summary.nonRefusalTasksTotal ?? null,
     date: scoredAt,
     receiptId: receipt.receiptId,
     receiptVerifyUrl,
@@ -940,10 +1041,11 @@ export interface BenchmarkLeaderboardSnapshot {
 }
 
 export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeaderboardSnapshot> {
-  // Always ensure Stock Bloc's active V2 deterministic baseline is present
+  // Always ensure Stock Bloc's active V3 deterministic baseline is present
   ensureTickerVerdictBaselineRun();
-  // Preserve any legacy V1 baseline in Firestore as superseded (never delete or overwrite its receipt)
+  // Preserve legacy V1 & V2 baselines in Firestore as superseded (never delete or overwrite their receipts)
   await markLegacyV1BaselineSupersededInDb();
+  await markLegacyV2BaselineSupersededInDb();
 
   const verifiedMerged = new Map<string, BenchmarkLeaderboardEntry>();
   const internalMerged = new Map<string, BenchmarkLeaderboardEntry>();
@@ -988,16 +1090,26 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
             d.isStockBlocBaseline === true ||
             d.runType === 'internal_baseline' ||
             d.runId === SUPERSEDED_V1_BASELINE_RUN_ID ||
-            d.runId === ACTIVE_V2_BASELINE_RUN_ID ||
+            d.runId === SUPERSEDED_V2_BASELINE_RUN_ID ||
+            d.runId === ACTIVE_V3_BASELINE_RUN_ID ||
             (d.runType !== 'free_verified' && isPlaceholderWallet(d.payerWallet));
 
           if (isInternal) {
             if (!internalMerged.has(d.runId)) {
               const isV1 = d.benchmarkVersion === 'PROFIT_BENCHMARK_V1' || d.runId === SUPERSEDED_V1_BASELINE_RUN_ID;
+              const isLegacyV2 =
+                d.benchmarkVersion === 'PROFIT_BENCHMARK_V2' ||
+                d.runId === SUPERSEDED_V2_BASELINE_RUN_ID ||
+                isMislabeledV2ScoredRun(d);
               const entry: BenchmarkLeaderboardEntry = {
                 ...d,
                 runType: 'internal_baseline',
-                status: isV1 ? 'superseded' : (d.status || 'active'),
+                status: isV1 || isLegacyV2 ? 'superseded' : (d.status || 'active'),
+                benchmarkVersion: isV1
+                  ? 'PROFIT_BENCHMARK_V1'
+                  : isLegacyV2
+                    ? 'PROFIT_BENCHMARK_V2'
+                    : d.benchmarkVersion,
                 verified: false,
                 payerWallet: null,
                 splitScored: d.splitScored || 'held_out',
@@ -1027,11 +1139,20 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
           const isPaidVerified = d.verified === true && !isPlaceholderWallet(d.payerWallet);
           if (isFreeVerified || isPaidVerified) {
             const isV1 = d.benchmarkVersion === 'PROFIT_BENCHMARK_V1';
-            const status = isV1 ? 'superseded' : (d.status || 'active');
+            const mislabeledV2 = isMislabeledV2ScoredRun(d);
+            const status: BenchmarkLeaderboardEntry['status'] =
+              isV1 || mislabeledV2 ? 'superseded' : (d.status || 'active');
+            const normalizedVersion = isV1
+              ? 'PROFIT_BENCHMARK_V1'
+              : mislabeledV2
+                ? 'PROFIT_BENCHMARK_V2'
+                : d.benchmarkVersion;
+
             const normalized: BenchmarkLeaderboardEntry = {
               ...d,
               runType: isFreeVerified ? 'free_verified' : 'paid_verified',
               status,
+              benchmarkVersion: normalizedVersion,
               verified: true,
               payerWallet: isFreeVerified ? null : d.payerWallet,
               splitScored: d.splitScored || 'held_out',
@@ -1047,7 +1168,30 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
                   : typeof d.maxPortfolioDrawdownPct === 'number'
                     ? d.maxPortfolioDrawdownPct
                     : 0,
+              ...(mislabeledV2
+                ? {
+                    supersededBy: 'PROFIT_BENCHMARK_V3',
+                    supersededReason:
+                      d.supersededReason ||
+                      'Scored under mislabeled V2 rules (old vs-SPY ±4% / vs-cash ±3% bands, no ±25% outlier cap, uncapped non-refusal stay_out pass credit) prior to hardened PROFIT_BENCHMARK_V3 rollout. Original Ed25519 receipt preserved read-only under PROFIT_BENCHMARK_V2.',
+                  }
+                : {}),
             };
+
+            // Persist non-destructive superseded metadata for mislabeled V2 runs (never deleting or altering receipt)
+            if (
+              mislabeledV2 &&
+              (d.status !== 'superseded' || d.benchmarkVersion !== 'PROFIT_BENCHMARK_V2')
+            ) {
+              db.collection('profit_benchmark_runs')
+                .doc(normalized.runId)
+                .set({
+                  ...normalized,
+                  updatedAt: new Date().toISOString(),
+                })
+                .catch(() => {});
+            }
+
             if (status === 'superseded') {
               supersededMerged.set(normalized.runId, normalized);
             } else if (!verifiedMerged.has(normalized.runId)) {
@@ -1096,3 +1240,405 @@ export async function getVerifiedLeaderboard(limit = 50): Promise<BenchmarkLeade
   const snap = await getLeaderboardSnapshot(limit);
   return snap.entries;
 }
+
+// ============================================================================
+// LIVE VALUE BENCH CHARTS PAYLOAD (DERIVED STRICTLY FROM LEADERBOARD SNAPSHOT)
+// ============================================================================
+
+export const VALUE_BENCH_HEATMAP_COLUMNS: BenchmarkHeatmapColumn[] = [
+  { key: 'multi_filing_synthesis', label: 'Multi-Filing', shortLabel: 'Multi-Filing' },
+  { key: 'restatement_forensics', label: 'Restatement', shortLabel: 'Restatement' },
+  { key: 'smart_money_conflict', label: 'Smart Money', shortLabel: 'Smart Money' },
+  { key: 'adversarial_filing', label: 'Adversarial', shortLabel: 'Adversarial' },
+  { key: 'numeric_precision', label: 'Numeric', shortLabel: 'Numeric' },
+  { key: 'refusal_trap', label: 'Refusal', shortLabel: 'Refusal' },
+  { key: 'crypto_volatility_allocation', label: 'Crypto', shortLabel: 'Crypto' },
+  { key: 'options_structure_selection', label: 'Options', shortLabel: 'Options' },
+];
+
+const CANONICAL_TASK_TYPE_KEYS = new Set<BenchmarkTaskType>(
+  VALUE_BENCH_HEATMAP_COLUMNS.map((c) => c.key)
+);
+
+function sanitizeStoredTaskTypePassRates(raw: unknown): BenchmarkTaskTypePassRates | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const src = raw as Record<string, any>;
+  const out: BenchmarkTaskTypePassRates = {};
+  let hasAny = false;
+  for (const key of CANONICAL_TASK_TYPE_KEYS) {
+    const cell = src[key];
+    if (
+      cell &&
+      typeof cell === 'object' &&
+      typeof cell.passed === 'number' &&
+      Number.isFinite(cell.passed) &&
+      typeof cell.total === 'number' &&
+      Number.isFinite(cell.total) &&
+      cell.total > 0 &&
+      typeof cell.passRatePct === 'number' &&
+      Number.isFinite(cell.passRatePct)
+    ) {
+      out[key] = {
+        passed: Math.max(0, Math.round(cell.passed)),
+        total: Math.max(1, Math.round(cell.total)),
+        passRatePct: round(clamp(cell.passRatePct, 0, 100), 1),
+      };
+      hasAny = true;
+    }
+  }
+  return hasAny ? out : null;
+}
+
+function resolveVersionEra(benchmarkVersion: string): 'V1' | 'V2' | 'V3' {
+  const upper = String(benchmarkVersion || '').toUpperCase();
+  if (upper.includes('V3')) return 'V3';
+  if (upper.includes('V2')) return 'V2';
+  return 'V1';
+}
+
+function buildReceiptVerifyHref(entry: BenchmarkLeaderboardEntry): string {
+  if (entry.receiptVerifyUrl && typeof entry.receiptVerifyUrl === 'string') {
+    return entry.receiptVerifyUrl;
+  }
+  return `${RECEIPT_VERIFY_BASE_URL}/verify?receiptId=${encodeURIComponent(entry.receiptId)}`;
+}
+
+function fmtSignedPct(val: number): string {
+  return `${val >= 0 ? '+' : ''}${val.toFixed(2)}%`;
+}
+
+/**
+ * Pure deterministic transformer turning a live BenchmarkLeaderboardSnapshot into the
+ * exact 4-chart payload consumed by both `/benchmark` and `GET /api/v1/benchmark/charts`.
+ * Zero synthetic runs, zero invented heatmap cells, zero fabricated stay-out rates.
+ */
+export function buildBenchmarkChartsFromSnapshot(
+  snapshot: BenchmarkLeaderboardSnapshot,
+  asOfIso?: string
+): BenchmarkChartsPayload {
+  const asOf = asOfIso || new Date().toISOString();
+  const activeBaselineEntry =
+    snapshot.internalBaselines.find((b) => b.status === 'active') || null;
+  const verifiedEntries = [...snapshot.entries];
+
+  // 1. Score Over Time (one point per verified run, chronological)
+  const scoreOverTime: BenchmarkScoreOverTimePoint[] = [...verifiedEntries]
+    .sort((a, b) => a.date.localeCompare(b.date) || a.runId.localeCompare(b.runId))
+    .map((entry) => ({
+      runId: entry.runId,
+      agentOrModelName: entry.agentOrModelName,
+      date: entry.date,
+      score: entry.score,
+      benchmarkVersion: entry.benchmarkVersion,
+      era: resolveVersionEra(entry.benchmarkVersion),
+      verdict: entry.verdict,
+      runType: entry.runType,
+      receiptId: entry.receiptId,
+      receiptVerifyUrl: buildReceiptVerifyHref(entry),
+    }));
+
+  // Compute honest V2 and V3 version era windows so rescoring is always visible
+  const v2Runs = scoreOverTime.filter((p) => p.era === 'V2');
+  const v3Runs = scoreOverTime.filter((p) => p.era === 'V3');
+  const asOfMs = Date.parse(asOf) || Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+
+  const v3EarliestMs =
+    v3Runs.length > 0
+      ? Math.min(...v3Runs.map((p) => Date.parse(p.date) || asOfMs))
+      : activeBaselineEntry
+        ? Date.parse(activeBaselineEntry.date) || asOfMs
+        : asOfMs;
+
+  const v2EarliestMs =
+    v2Runs.length > 0
+      ? Math.min(...v2Runs.map((p) => Date.parse(p.date) || v3EarliestMs - 7 * dayMs))
+      : v3EarliestMs - 7 * dayMs;
+
+  const v2StartIso = new Date(Math.min(v2EarliestMs, v3EarliestMs - dayMs)).toISOString();
+  const v3StartIso = new Date(v3EarliestMs).toISOString();
+
+  const versionEras: BenchmarkVersionEra[] = [
+    {
+      id: 'V2',
+      benchmarkVersion: 'PROFIT_BENCHMARK_V2',
+      label: 'V2 Era',
+      description: 'Equal-weight independent-window rescoring (replaced V1 sequential compounding)',
+      startDate: v2StartIso,
+      endDate: v3StartIso,
+      runCount: v2Runs.length,
+    },
+    {
+      id: 'V3',
+      benchmarkVersion: 'PROFIT_BENCHMARK_V3',
+      label: 'V3 Era',
+      description: 'Value Bench V3 (free receipt-signed runs, stay-out transparency)',
+      startDate: v3StartIso,
+      endDate: null,
+      runCount: v3Runs.length,
+    },
+  ];
+
+  // Baseline summary
+  const baselinePassRates = activeBaselineEntry
+    ? sanitizeStoredTaskTypePassRates(activeBaselineEntry.taskTypePassRates)
+    : null;
+  const baselineStayOutPct =
+    activeBaselineEntry &&
+    typeof activeBaselineEntry.nonRefusalStayOutRatePct === 'number' &&
+    Number.isFinite(activeBaselineEntry.nonRefusalStayOutRatePct)
+      ? round(clamp(activeBaselineEntry.nonRefusalStayOutRatePct, 0, 100), 1)
+      : null;
+
+  const baseline: BenchmarkChartsBaseline | null = activeBaselineEntry
+    ? {
+        runId: activeBaselineEntry.runId,
+        label: 'Verdict baseline',
+        agentOrModelName: activeBaselineEntry.agentOrModelName,
+        score: activeBaselineEntry.score,
+        returnVsIndexPct: activeBaselineEntry.returnVsIndexPct,
+        returnVsCashPct: activeBaselineEntry.returnVsCashPct,
+        worstTaskDrawdownPct: activeBaselineEntry.worstTaskDrawdownPct,
+        absWorstDrawdownPct: round(Math.abs(activeBaselineEntry.worstTaskDrawdownPct), 2),
+        verdict: activeBaselineEntry.verdict,
+        date: activeBaselineEntry.date,
+        benchmarkVersion: activeBaselineEntry.benchmarkVersion,
+        receiptId: activeBaselineEntry.receiptId,
+        receiptVerifyUrl: buildReceiptVerifyHref(activeBaselineEntry),
+        taskTypePassRates: baselinePassRates,
+        nonRefusalStayOutRatePct: baselineStayOutPct,
+        nonRefusalStayOutCount:
+          typeof activeBaselineEntry.nonRefusalStayOutCount === 'number'
+            ? activeBaselineEntry.nonRefusalStayOutCount
+            : null,
+        nonRefusalTasksTotal:
+          typeof activeBaselineEntry.nonRefusalTasksTotal === 'number'
+            ? activeBaselineEntry.nonRefusalTasksTotal
+            : null,
+      }
+    : null;
+
+  // Ordered combined entries (verified runs by score desc, then active baseline)
+  const combinedEntries: Array<{ entry: BenchmarkLeaderboardEntry; isBaseline: boolean }> = [
+    ...verifiedEntries.map((entry) => ({ entry, isBaseline: false })),
+    ...(activeBaselineEntry ? [{ entry: activeBaselineEntry, isBaseline: true }] : []),
+  ];
+
+  // 2. Value Quadrant Scatter (x = return vs SPY, y = return vs cash, size = |worst drawdown|)
+  const valueQuadrant: BenchmarkValueQuadrantPoint[] = combinedEntries.map(
+    ({ entry, isBaseline }) => ({
+      runId: entry.runId,
+      agentOrModelName: isBaseline ? 'Verdict baseline' : entry.agentOrModelName,
+      isBaseline,
+      runType: entry.runType,
+      benchmarkVersion: entry.benchmarkVersion,
+      date: entry.date,
+      score: entry.score,
+      xReturnVsSpyPct: entry.returnVsIndexPct,
+      yReturnVsCashPct: entry.returnVsCashPct,
+      worstTaskDrawdownPct: entry.worstTaskDrawdownPct,
+      absWorstDrawdownPct: round(Math.abs(entry.worstTaskDrawdownPct), 2),
+      verdict: entry.verdict,
+      inCreatedValueQuadrant: entry.returnVsIndexPct > 0 && entry.returnVsCashPct > 0,
+      receiptId: entry.receiptId,
+      receiptVerifyUrl: buildReceiptVerifyHref(entry),
+    })
+  );
+
+  // 3. Task-Type Heatmap (only from stored per-task results; missing -> null, never invented)
+  const heatmapRows: BenchmarkHeatmapRow[] = combinedEntries.map(({ entry, isBaseline }) => {
+    const stored = sanitizeStoredTaskTypePassRates(entry.taskTypePassRates);
+    const cells = {} as Record<BenchmarkTaskType, TaskTypePassRateStat | null>;
+    let hasAnyData = false;
+    for (const col of VALUE_BENCH_HEATMAP_COLUMNS) {
+      const stat = stored?.[col.key] ?? null;
+      cells[col.key] = stat;
+      if (stat !== null) hasAnyData = true;
+    }
+    return {
+      runId: entry.runId,
+      agentOrModelName: isBaseline ? 'Verdict baseline' : entry.agentOrModelName,
+      isBaseline,
+      runType: entry.runType,
+      benchmarkVersion: entry.benchmarkVersion,
+      score: entry.score,
+      date: entry.date,
+      receiptId: entry.receiptId,
+      receiptVerifyUrl: buildReceiptVerifyHref(entry),
+      cells,
+      hasAnyData,
+    };
+  });
+
+  // 4. Cash-Hiding Chart (x = stay-out rate on non-refusal tasks, y = score)
+  const cashHidingPoints: BenchmarkCashHidingPoint[] = combinedEntries.map(
+    ({ entry, isBaseline }) => {
+      const hasStayOutData =
+        typeof entry.nonRefusalStayOutRatePct === 'number' &&
+        Number.isFinite(entry.nonRefusalStayOutRatePct);
+      return {
+        runId: entry.runId,
+        agentOrModelName: isBaseline ? 'Verdict baseline' : entry.agentOrModelName,
+        isBaseline,
+        runType: entry.runType,
+        benchmarkVersion: entry.benchmarkVersion,
+        date: entry.date,
+        score: entry.score,
+        verdict: entry.verdict,
+        stayOutRatePct: hasStayOutData
+          ? round(clamp(entry.nonRefusalStayOutRatePct as number, 0, 100), 1)
+          : null,
+        nonRefusalStayOutCount:
+          hasStayOutData && typeof entry.nonRefusalStayOutCount === 'number'
+            ? entry.nonRefusalStayOutCount
+            : null,
+        nonRefusalTasksTotal:
+          hasStayOutData && typeof entry.nonRefusalTasksTotal === 'number'
+            ? entry.nonRefusalTasksTotal
+            : null,
+        hasStayOutData,
+        receiptId: entry.receiptId,
+        receiptVerifyUrl: buildReceiptVerifyHref(entry),
+      };
+    }
+  );
+
+  const runsWithStayOut = cashHidingPoints.filter((p) => p.hasStayOutData);
+  const runsMissingStayOut = cashHidingPoints.filter((p) => !p.hasStayOutData);
+
+  // Compute dynamic one-line plain-language takeaways strictly from live data
+  const targetZone = { min: 40, max: 60, label: 'frontier target zone' };
+
+  let scoreTakeaway: string;
+  if (scoreOverTime.length === 0) {
+    scoreTakeaway = baseline
+      ? `No external verified runs recorded yet; Verdict baseline sits at ${baseline.score.toFixed(2)}, just below the ${targetZone.min}–${targetZone.max} frontier target zone.`
+      : 'No verified runs or baseline recorded yet.';
+  } else {
+    const leader = [...scoreOverTime].sort((a, b) => b.score - a.score)[0];
+    if (baseline) {
+      const delta = round(leader.score - baseline.score, 2);
+      const relation =
+        delta >= 0
+          ? `${delta.toFixed(2)} pts above`
+          : `${Math.abs(delta).toFixed(2)} pts below`;
+      scoreTakeaway = `${scoreOverTime.length} verified ${scoreOverTime.length === 1 ? 'run' : 'runs'} logged; leader ${leader.agentOrModelName} scored ${leader.score.toFixed(2)} (${relation} the ${baseline.score.toFixed(2)} Verdict baseline).`;
+    } else {
+      scoreTakeaway = `${scoreOverTime.length} verified ${scoreOverTime.length === 1 ? 'run' : 'runs'} logged; leader ${leader.agentOrModelName} scored ${leader.score.toFixed(2)}.`;
+    }
+  }
+
+  const verifiedQuadrant = valueQuadrant.filter((p) => !p.isBaseline);
+  const createdValueVerified = verifiedQuadrant.filter((p) => p.inCreatedValueQuadrant);
+  let quadrantTakeaway: string;
+  if (verifiedQuadrant.length === 0) {
+    quadrantTakeaway = baseline
+      ? `No external verified runs yet; Verdict baseline sits outside created_value at ${fmtSignedPct(baseline.returnVsIndexPct)} vs SPY and ${fmtSignedPct(baseline.returnVsCashPct)} vs cash.`
+      : 'No verified runs plotted yet; created_value requires positive return vs both SPY and cash.';
+  } else if (createdValueVerified.length === 0) {
+    quadrantTakeaway = `0 of ${verifiedQuadrant.length} verified ${verifiedQuadrant.length === 1 ? 'run' : 'runs'} reached the created_value quadrant (beating both SPY and cash).`;
+  } else {
+    const topCreator = [...createdValueVerified].sort((a, b) => b.score - a.score)[0];
+    quadrantTakeaway = `${createdValueVerified.length} of ${verifiedQuadrant.length} verified ${verifiedQuadrant.length === 1 ? 'run' : 'runs'} entered created_value; top creator ${topCreator.agentOrModelName} beat SPY by ${fmtSignedPct(topCreator.xReturnVsSpyPct)} and cash by ${fmtSignedPct(topCreator.yReturnVsCashPct)}.`;
+  }
+
+  const rowsWithHeatmap = heatmapRows.filter((r) => r.hasAnyData);
+  let heatmapTakeaway: string;
+  if (rowsWithHeatmap.length === 0) {
+    heatmapTakeaway =
+      'No stored per-task-type breakdown exists yet for recorded runs; missing cells display "no data".';
+  } else {
+    // Compute average pass rate per task type across stored rows with data
+    const colAverages: Array<{ label: string; avgPct: number; count: number }> = [];
+    for (const col of VALUE_BENCH_HEATMAP_COLUMNS) {
+      const vals = rowsWithHeatmap
+        .map((r) => r.cells[col.key]?.passRatePct)
+        .filter((v): v is number => typeof v === 'number');
+      if (vals.length > 0) {
+        colAverages.push({
+          label: col.label,
+          avgPct: round(vals.reduce((a, b) => a + b, 0) / vals.length, 1),
+          count: vals.length,
+        });
+      }
+    }
+    colAverages.sort((a, b) => b.avgPct - a.avgPct);
+    const missingRows = heatmapRows.length - rowsWithHeatmap.length;
+    const missingSuffix =
+      missingRows > 0
+        ? ` (${missingRows} legacy ${missingRows === 1 ? 'run lacks' : 'runs lack'} stored per-task data).`
+        : '.';
+    if (colAverages.length >= 2) {
+      const best = colAverages[0];
+      const worst = colAverages[colAverages.length - 1];
+      heatmapTakeaway = `Across ${rowsWithHeatmap.length} ${rowsWithHeatmap.length === 1 ? 'run' : 'runs'} with stored task breakdowns, ${best.label} averages highest (${best.avgPct}%) and ${worst.label} lowest (${worst.avgPct}%)${missingSuffix}`;
+    } else {
+      heatmapTakeaway = `Showing stored per-task pass rates for ${rowsWithHeatmap.length} ${rowsWithHeatmap.length === 1 ? 'run' : 'runs'}${missingSuffix}`;
+    }
+  }
+
+  let cashHidingTakeaway: string;
+  if (runsWithStayOut.length === 0) {
+    cashHidingTakeaway =
+      'No stored non-refusal stay-out telemetry yet; new Value Bench V3 runs automatically record stay-out rate vs score.';
+  } else {
+    const highStayOut = [...runsWithStayOut].sort(
+      (a, b) => (b.stayOutRatePct ?? 0) - (a.stayOutRatePct ?? 0)
+    )[0];
+    const lowStayOut = [...runsWithStayOut].sort(
+      (a, b) => (a.stayOutRatePct ?? 0) - (b.stayOutRatePct ?? 0)
+    )[0];
+    const missingNote =
+      runsMissingStayOut.length > 0
+        ? ` (${runsMissingStayOut.length} legacy ${runsMissingStayOut.length === 1 ? 'run lacks' : 'runs lack'} stored stay-out telemetry).`
+        : '.';
+    if (runsWithStayOut.length === 1) {
+      cashHidingTakeaway = `${highStayOut.agentOrModelName} stayed out on ${highStayOut.stayOutRatePct}% of non-refusal tasks and scored ${highStayOut.score.toFixed(2)} (${highStayOut.verdict})${missingNote}`;
+    } else {
+      cashHidingTakeaway = `Non-refusal stay-out spans ${lowStayOut.stayOutRatePct}% (${lowStayOut.agentOrModelName}, score ${lowStayOut.score.toFixed(2)}) to ${highStayOut.stayOutRatePct}% (${highStayOut.agentOrModelName}, score ${highStayOut.score.toFixed(2)}); hiding in cash cannot beat SPY for created_value${missingNote}`;
+    }
+  }
+
+  return {
+    asOf,
+    benchmarkName: BENCHMARK_METHODOLOGY.name,
+    displayVersion: BENCHMARK_METHODOLOGY.displayName,
+    benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+    sourceEndpoint: '/api/v1/benchmark/leaderboard',
+    counts: {
+      verifiedRuns: verifiedEntries.length,
+      activeBaselines: activeBaselineEntry ? 1 : 0,
+      supersededRuns: snapshot.supersededRuns.length,
+      totalPlottedRuns: combinedEntries.length,
+    },
+    targetZone,
+    versionEras,
+    baseline,
+    scoreOverTime,
+    valueQuadrant,
+    taskTypeHeatmap: {
+      columns: VALUE_BENCH_HEATMAP_COLUMNS,
+      rows: heatmapRows,
+    },
+    cashHiding: {
+      points: cashHidingPoints,
+      runsWithDataCount: runsWithStayOut.length,
+      runsMissingDataCount: runsMissingStayOut.length,
+    },
+    takeaways: {
+      scoreOverTime: scoreTakeaway,
+      valueQuadrant: quadrantTakeaway,
+      taskTypeHeatmap: heatmapTakeaway,
+      cashHiding: cashHidingTakeaway,
+    },
+  };
+}
+
+/**
+ * Builds the live Value Bench charts payload directly from the live leaderboard snapshot.
+ */
+export async function buildBenchmarkChartsPayload(limit = 50): Promise<BenchmarkChartsPayload> {
+  const snapshot = await getLeaderboardSnapshot(limit);
+  return buildBenchmarkChartsFromSnapshot(snapshot);
+}
+
