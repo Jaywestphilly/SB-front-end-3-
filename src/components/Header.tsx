@@ -372,14 +372,14 @@ export const Header: React.FC<HeaderProps> = ({
   const liveStatus = formatLiveStatusButton(dataStatus, statusError, statusLoading);
 
   return (
-    <header className="sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all relative overflow-hidden">
+    <header className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all relative overflow-hidden">
       {/* Top Plasma Conduit Line */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-[2px] xeno-conduit-rail pointer-events-none"
       />
 
-      <div className="max-w-[1800px] mx-auto px-2.5 sm:px-5 py-2 sm:py-0 sm:h-[60px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-3 relative">
+      <div className="sb-fold-header-inner max-w-[1800px] mx-auto px-2.5 sm:px-5 py-2 sm:py-0 sm:h-[60px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-3 relative">
         {/* Brand Identity */}
         <a
           href="/"
@@ -406,7 +406,7 @@ export const Header: React.FC<HeaderProps> = ({
                 STOCK BLOC<span className="text-[#00f5d4]">.</span>
               </span>
             </div>
-            <p className="hidden sm:flex text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
+            <p className="sb-fold-header-sub hidden sm:flex text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
               <span>QUANT TERMINAL</span>
               {!compact && timeStr && (
                 <>

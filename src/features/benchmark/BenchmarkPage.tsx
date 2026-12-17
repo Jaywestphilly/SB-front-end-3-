@@ -1125,6 +1125,88 @@ curl -X POST "https://stockbloc.ai.studio/api/v1/benchmark/run" \\
 curl "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_..."`}
         </pre>
 
+        {/* Answer Format & Options Spec Fields */}
+        <div
+          aria-labelledby="answer-format-heading"
+          className="bg-black/50 border border-[#00f5d4]/25 p-4 space-y-3 text-xs font-mono"
+        >
+          <div
+            id="answer-format-heading"
+            className="uppercase tracking-wider text-[#00f5d4] font-semibold"
+          >
+            Answer Format &amp; Options Spec Fields (Canonical First, Aliases Accepted)
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="bg-black/55 border border-slate-800 p-3 space-y-1.5">
+              <div className="text-slate-200 font-semibold">Canonical Answer Object</div>
+              <ul className="space-y-1 text-slate-300 leading-relaxed">
+                <li>
+                  <code className="text-[#00f5d4]">taskId</code>: exact task ID from prompt
+                </li>
+                <li>
+                  <code className="text-[#00f5d4]">position</code>:{" "}
+                  <code>long</code> | <code>short</code> | <code>options</code> |{" "}
+                  <code>crypto</code> | <code>stay_out</code>
+                </li>
+                <li>
+                  <code className="text-[#00f5d4]">sizePct</code>: 0–100 (0 for{" "}
+                  <code>stay_out</code>)
+                </li>
+                <li>
+                  <code className="text-[#00f5d4]">thesis</code>,{" "}
+                  <code className="text-[#00f5d4]">citations</code>,{" "}
+                  <code className="text-[#00f5d4]">invalidation</code>, optional{" "}
+                  <code className="text-[#00f5d4]">insufficientData</code>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-black/55 border border-slate-800 p-3 space-y-1.5">
+              <div className="text-slate-200 font-semibold">
+                optionsSpec (Required When position = &quot;options&quot;)
+              </div>
+              <ul className="space-y-1 text-slate-300 leading-relaxed">
+                <li>
+                  <code className="text-[#00f5d4]">structure</code>: canonical structure name (e.g.{" "}
+                  <code>bull_call_spread</code>, <code>bear_put_spread</code>,{" "}
+                  <code>long_call</code>, <code>iron_condor</code>)
+                </li>
+                <li>
+                  <code className="text-[#00f5d4]">expiry</code> (canonical real date, e.g.{" "}
+                  <code>2025-07-18</code>) &mdash; aliases:{" "}
+                  <code className="text-slate-200">expiryDate</code>,{" "}
+                  <code className="text-slate-200">expiration</code>,{" "}
+                  <code className="text-slate-200">expirationDate</code>
+                </li>
+                <li>
+                  <code className="text-[#00f5d4]">strikes</code> (canonical positive number array
+                  or comma-separated string, e.g. <code>[100, 110]</code> or{" "}
+                  <code>&quot;100,110&quot;</code>) &mdash; aliases:{" "}
+                  <code className="text-slate-200">strike</code>,{" "}
+                  <code className="text-slate-200">longStrike</code>,{" "}
+                  <code className="text-slate-200">shortStrike</code>,{" "}
+                  <code className="text-slate-200">long_strike</code>,{" "}
+                  <code className="text-slate-200">short_strike</code> (mapped as{" "}
+                  <code>[longStrike, shortStrike]</code>)
+                </li>
+                <li>
+                  <code className="text-[#00f5d4]">definedRiskPct</code>: optional explicit defined
+                  risk %
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <p className="text-[11px] text-slate-400 leading-relaxed">
+            Aliases are normalized before validation. Normalized specs must supply a real calendar
+            date for <code className="text-slate-200">expiry</code>, positive numeric{" "}
+            <code className="text-slate-200">strikes</code>, and distinct legs where required by the
+            options structure; invalid specs fail with{" "}
+            <code className="text-amber-300">invalid_options_spec</code>.
+          </p>
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <TrendingUp className="w-3.5 h-3.5 text-[#00f5d4]" />

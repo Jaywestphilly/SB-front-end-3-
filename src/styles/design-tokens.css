@@ -883,6 +883,218 @@
 }
 
 /* ==========================================================================
+   FOLDABLE, DUAL-SCREEN VIEWPORT SEGMENTS & LANDSCAPE PHONE LAYOUTS
+   - Normal phones (< 900px, single segment): unchanged single-column layout.
+   - Wide & unfolded screens (min-width: 900px, or unfolded portrait 840x900+):
+     two-pane grid with sticky detail/lesson pane.
+   - Dual-screen / unfolded vertical hinge (horizontal-viewport-segments: 2):
+     columns & safe padding aligned to env(viewport-segment-width/left) so
+     no text, buttons, or cards ever sit under the hinge or crease.
+   - Dual-screen horizontal hinge (vertical-viewport-segments: 2):
+     rows & safe padding aligned to env(viewport-segment-height/top).
+   - Landscape phones (max-height: 500px): compact header, reachable compact
+     bottom nav, and bottom main clearance so no content clips under nav.
+   ========================================================================== */
+:root {
+  --sb-hinge-width: 0px;
+  --sb-hinge-height: 0px;
+  --sb-hinge-safe-pad-x: 0px;
+  --sb-hinge-safe-pad-y: 0px;
+}
+
+.sb-fold-two-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.sb-fold-pane-left,
+.sb-fold-pane-right {
+  min-width: 0;
+}
+
+/* On normal single-column phones, secondary preview pane stays hidden so single-column flow is unchanged */
+.sb-fold-detail-pane {
+  display: none;
+}
+
+/* Wide desktop (min-width: 900px) & unfolded portrait foldables (e.g. 884x1104) */
+@media (min-width: 900px), (min-width: 840px) and (min-height: 900px) {
+  .sb-fold-two-pane {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .sb-fold-two-pane--weighted {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  }
+
+  .sb-fold-detail-pane {
+    display: block;
+    position: sticky;
+    top: 5.25rem;
+  }
+
+  .sb-fold-modal-panel {
+    max-width: 72rem;
+  }
+}
+
+/* Dual-screen & unfolded foldables with a vertical hinge (side-by-side segments) */
+@media (horizontal-viewport-segments: 2) {
+  :root {
+    --sb-segment-left-width: env(viewport-segment-width 0 0, 50%);
+    --sb-segment-right-width: env(viewport-segment-width 1 0, 50%);
+    --sb-segment-right-left: env(viewport-segment-left 1 0, 50%);
+    --sb-hinge-width: max(
+      0px,
+      calc(env(viewport-segment-left 1 0, 50%) - env(viewport-segment-width 0 0, 50%))
+    );
+    --sb-hinge-safe-pad-x: max(16px, var(--sb-hinge-width));
+  }
+
+  .sb-fold-main {
+    max-width: 100% !important;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .sb-fold-container {
+    max-width: 100% !important;
+  }
+
+  .sb-fold-two-pane,
+  .sb-fold-two-pane--weighted {
+    display: grid;
+    grid-template-columns:
+      minmax(0, calc(env(viewport-segment-width 0 0, 50%) - 1rem))
+      minmax(0, calc(env(viewport-segment-width 1 0, 50%) - 1rem));
+    column-gap: max(24px, var(--sb-hinge-width));
+    row-gap: 1.25rem;
+    align-items: start;
+    justify-content: space-between;
+  }
+
+  .sb-fold-pane-left {
+    padding-right: max(12px, var(--sb-hinge-safe-pad-x));
+  }
+
+  .sb-fold-pane-right {
+    padding-left: max(12px, var(--sb-hinge-safe-pad-x));
+  }
+
+  .sb-fold-detail-pane {
+    display: block;
+    position: sticky;
+    top: 5rem;
+  }
+
+  .sb-fold-modal-dialog {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .sb-fold-modal-panel {
+    max-width: calc(100vw - 1.5rem);
+  }
+}
+
+/* Dual-screen & foldables with a horizontal hinge (top/bottom segments) */
+@media (vertical-viewport-segments: 2) {
+  :root {
+    --sb-segment-top-height: env(viewport-segment-height 0 0, 50vh);
+    --sb-segment-bottom-top: env(viewport-segment-top 0 1, 50vh);
+    --sb-hinge-height: max(
+      0px,
+      calc(env(viewport-segment-top 0 1, 50vh) - env(viewport-segment-height 0 0, 50vh))
+    );
+    --sb-hinge-safe-pad-y: max(16px, var(--sb-hinge-height));
+  }
+
+  .sb-fold-two-pane,
+  .sb-fold-two-pane--weighted {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows:
+      minmax(0, calc(env(viewport-segment-height 0 0, 50vh) - var(--sb-hinge-safe-pad-y)))
+      minmax(0, 1fr);
+    row-gap: max(24px, var(--sb-hinge-height));
+    align-items: stretch;
+  }
+
+  .sb-fold-pane-left {
+    overflow-y: auto;
+    padding-bottom: max(12px, var(--sb-hinge-safe-pad-y));
+  }
+
+  .sb-fold-pane-right {
+    overflow-y: auto;
+    padding-top: max(12px, var(--sb-hinge-safe-pad-y));
+  }
+
+  .sb-fold-detail-pane {
+    display: block;
+    position: static;
+  }
+
+  .sb-fold-modal-panel {
+    max-height: calc(100vh - max(16px, var(--sb-hinge-height)));
+  }
+}
+
+/* Landscape phones (max-height: 500px, e.g. 844x390): shrink header, keep bottom nav compact & reachable, zero clipping */
+@media (max-height: 500px) {
+  .sb-fold-header .sb-fold-header-inner {
+    height: auto !important;
+    min-height: 40px;
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
+  }
+
+  .sb-fold-header .sb-fold-header-sub {
+    display: none !important;
+  }
+
+  .sb-fold-top-nav {
+    display: none !important;
+  }
+
+  .sb-fold-bottom-nav {
+    display: block !important;
+    bottom: 0.25rem !important;
+    width: min(96%, 640px) !important;
+    max-width: 640px !important;
+  }
+
+  .sb-fold-bottom-nav .xeno-dock-console {
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+  }
+
+  .sb-fold-bottom-nav .sb-fold-dock-btn {
+    min-height: 36px !important;
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
+    flex-direction: row !important;
+    gap: 0.35rem !important;
+  }
+
+  .sb-fold-main {
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .sb-fold-modal-dialog {
+    padding: 0.25rem !important;
+  }
+
+  .sb-fold-modal-panel {
+    max-height: calc(100vh - 0.5rem) !important;
+  }
+}
+
+/* ==========================================================================
    ACCESSIBILITY: PREFERS-REDUCED-MOTION OVERRIDES
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {

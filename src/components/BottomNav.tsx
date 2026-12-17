@@ -314,8 +314,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         aria-label="Mobile Bottom Navigation"
         className={
           demoted
-            ? "fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] w-[94%] max-w-[520px] font-mono select-none md:hidden opacity-95"
-            : "fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] w-[94%] max-w-[520px] font-mono select-none md:hidden"
+            ? "sb-fold-bottom-nav fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] w-[94%] max-w-[520px] font-mono select-none md:hidden opacity-95"
+            : "sb-fold-bottom-nav fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] w-[94%] max-w-[520px] font-mono select-none md:hidden"
         }
       >
         <div className="xeno-dock-wrap relative">
@@ -330,7 +330,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => triggerHaptic("selection")}
-                    className="xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border border-transparent text-slate-300 hover:text-white hover:bg-[#00f5d4]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                    className="sb-fold-dock-btn xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border border-transparent text-slate-300 hover:text-white hover:bg-[#00f5d4]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                     title="Stock Bloc Merch Store"
                   >
                     <Icon className="w-4 h-4 shrink-0 text-[#00f5d4]" />
@@ -352,7 +352,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       e.preventDefault();
                       handleNavigate(targetTab);
                     }}
-                    className={`xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
+                    className={`sb-fold-dock-btn xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
                       item.isActive
                         ? "border-[#00f5d4]/70 text-white bg-[#061c33]/90"
                         : "border-transparent text-slate-300 hover:text-white hover:bg-[#00f5d4]/10"
@@ -375,7 +375,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   type="button"
                   onClick={item.onClick}
                   aria-pressed={item.isActive}
-                  className={`xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
+                  className={`sb-fold-dock-btn xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
                     item.isActive
                       ? "border-[#00f5d4]/70 text-white bg-[#061c33]/90"
                       : "border-transparent text-slate-300 hover:text-white hover:bg-[#00f5d4]/10"

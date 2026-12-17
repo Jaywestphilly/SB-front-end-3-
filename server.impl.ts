@@ -70,6 +70,7 @@ import {
   normalizeIsoTimestamp,
 } from './server/dataStatusService.js';
 import {
+  BENCHMARK_ANSWER_FORMAT,
   BENCHMARK_METHODOLOGY,
   getBenchmarkCounts,
   getPublicSampleTasks,
@@ -317,6 +318,7 @@ app.get('/api/v1/benchmark/tasks/sample', (_req, res) => {
       tasksCount: tasks.length,
       datasetCounts: counts,
       methodology: BENCHMARK_METHODOLOGY,
+      answerFormat: BENCHMARK_ANSWER_FORMAT,
       runEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/run',
       runPriceUsd: 0,
       free: true,

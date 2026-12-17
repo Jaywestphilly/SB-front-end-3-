@@ -1377,7 +1377,7 @@ export function App() {
       )}
 
       {/* Main Tab Views */}
-      <main className="max-w-3xl md:max-w-6xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full px-2 sm:px-4 transition-all duration-300">
+      <main className="sb-fold-main max-w-3xl md:max-w-6xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full px-2 sm:px-4 transition-all duration-300">
         {activeTab === "not_found" && (
           <NotFoundPage
             requestedPath={typeof window !== "undefined" ? window.location.pathname : "/"}

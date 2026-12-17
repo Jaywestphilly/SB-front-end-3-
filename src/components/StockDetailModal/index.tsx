@@ -614,11 +614,11 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={`${stock.symbol} Ticker Dossier`}
-      className="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 bg-[#010509]/85 backdrop-blur-md"
+      className="sb-fold-modal-dialog fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 bg-[#010509]/85 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[92vh] overflow-y-auto custom-scrollbar bg-[#020608] border border-[#00f5d4]/30 shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+        className="sb-terminal-frame sb-accent-teal sb-fold-modal-panel w-full max-w-4xl max-h-[92vh] overflow-y-auto custom-scrollbar shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
         onClick={(e) => e.stopPropagation()}
       >
         <StockHeader
@@ -634,46 +634,54 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
           chartLoading={chartLoading}
         />
 
-        <div className="p-4 sm:p-6 space-y-5">
-          {/* Single Price Chart (1D / 1W / 1M / 1Y / ALL only) */}
-          <DossierPriceChart
-            stock={stock}
-            timeframe={timeframe}
-            setTimeframe={setTimeframe}
-            points={points}
-            hoverIndex={hoverIndex}
-            setHoverIndex={setHoverIndex}
-            isQuotePending={isQuotePending}
-            chartLoading={chartLoading}
-          />
+        <div className="p-4 sm:p-6">
+          <div data-testid="dossier-two-pane" className="sb-fold-two-pane">
+            {/* Left Pane (wide / unfolded / 2 segments): Price Chart + SB Score & Verdict */}
+            <div data-testid="dossier-pane-left" className="sb-fold-pane-left space-y-5">
+              {/* Single Price Chart (1D / 1W / 1M / 1Y / ALL only) */}
+              <DossierPriceChart
+                stock={stock}
+                timeframe={timeframe}
+                setTimeframe={setTimeframe}
+                points={points}
+                hoverIndex={hoverIndex}
+                setHoverIndex={setHoverIndex}
+                isQuotePending={isQuotePending}
+                chartLoading={chartLoading}
+              />
 
-          {/* Block 1: SB Score (0-100 + 5-factor breakdown + real key metrics strip) */}
-          <DossierSbScoreBlock
-            stock={stock}
-            sbScoreData={sbScoreData}
-            rsiFallback={rsiFallback}
-            computedMarketCap={computedMarketCap}
-            edgarRevenue={edgarRevenue}
-            isQuotePending={isQuotePending}
-          />
+              {/* Block 1: SB Score (0-100 + 5-factor breakdown + real key metrics strip) */}
+              <DossierSbScoreBlock
+                stock={stock}
+                sbScoreData={sbScoreData}
+                rsiFallback={rsiFallback}
+                computedMarketCap={computedMarketCap}
+                edgarRevenue={edgarRevenue}
+                isQuotePending={isQuotePending}
+              />
+            </div>
 
-          {/* Block 2: SEC Risk Diff */}
-          <DossierSecRiskDiffBlock
-            ticker={stock.symbol}
-            data={secDiffData}
-            loading={secDiffLoading}
-          />
+            {/* Right Pane (wide / unfolded / 2 segments): SEC Risk Diff + Unified Smart Money */}
+            <div data-testid="dossier-pane-right" className="sb-fold-pane-right space-y-5">
+              {/* Block 2: SEC Risk Diff */}
+              <DossierSecRiskDiffBlock
+                ticker={stock.symbol}
+                data={secDiffData}
+                loading={secDiffLoading}
+              />
 
-          {/* Block 3: Smart Money Unified Ledger (13F + Form 4 + Congress PTR) */}
-          <DossierSmartMoneyBlock
-            rows={smartMoneyRows}
-            loading={smartMoneyLoading}
-            chamberStatus={chamberStatus}
-            sourceNotices={sourceNotices}
-            sourceStatuses={sourceStatuses}
-            trackedFundsTotal={trackedFundsTotal}
-            institutionalHolderCount={institutionalHolderCount}
-          />
+              {/* Block 3: Smart Money Unified Ledger (13F + Form 4 + Congress PTR) */}
+              <DossierSmartMoneyBlock
+                rows={smartMoneyRows}
+                loading={smartMoneyLoading}
+                chamberStatus={chamberStatus}
+                sourceNotices={sourceNotices}
+                sourceStatuses={sourceStatuses}
+                trackedFundsTotal={trackedFundsTotal}
+                institutionalHolderCount={institutionalHolderCount}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>

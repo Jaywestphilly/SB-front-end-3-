@@ -303,7 +303,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   return (
     <nav
       ref={navRef}
-      className="hidden md:flex items-center justify-center px-3 py-2 liquid-glass-header border-t-0 overflow-visible font-martian text-xs select-none relative z-[30]"
+      className="sb-fold-top-nav hidden md:flex items-center justify-center px-3 py-2 liquid-glass-header border-t-0 overflow-visible font-martian text-xs select-none relative z-[30]"
       aria-label="Desktop Top Navigation"
     >
       <div className="max-w-[1800px] w-full flex items-center justify-center gap-2 flex-nowrap">

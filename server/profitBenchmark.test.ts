@@ -29,6 +29,7 @@ import {
   getHeldOutTaskPrompts,
   getHeldOutTaskRecords,
   loadBenchmarkDataset,
+  normalizeOptionsSpec,
   scoreBenchmarkSubmission,
   scoreBenchmarkV3,
   scoreSingleTask,
@@ -709,6 +710,262 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(evalRes.grossReturnOnRiskPct).toBeGreaterThan(0);
       expect(evalRes.slippagePct).toBeGreaterThan(0);
       expect(evalRes.netReturnOnRiskPct).toBeLessThan(evalRes.grossReturnOnRiskPct);
+    });
+
+    it('normalizes optionsSpec aliases (expiryDate, longStrike, shortStrike, snake_case, comma-separated strikes) and scores identically to canonical form', () => {
+      const assumptions = optionsTask.prompt.optionsAssumptions!;
+      const spot = assumptions.spotAtFreeze;
+      const k1 = Number(spot.toFixed(2));
+      const k2 = Number((spot * 1.1).toFixed(2));
+      const baseAnswer = {
+        taskId: optionsTask.prompt.taskId,
+        position: 'options' as const,
+        sizePct: 25,
+        thesis: `Defined-risk spread anchored to ${optionsTask.prompt.freezeDate} realized vol.`,
+        citations: [optionsTask.prompt.freezeDate],
+        invalidation: 'Invalidated if thesis breaks before expiry.',
+      };
+
+      // Unit check on normalizeOptionsSpec ordering & aliases
+      expect(
+        normalizeOptionsSpec({
+          structure: 'bull_call_spread',
+          expiryDate: assumptions.expiryDate,
+          longStrike: k1,
+          shortStrike: k2,
+          definedRiskPct: 25,
+        })
+      ).toEqual({
+        structure: 'bull_call_spread',
+        expiry: assumptions.expiryDate,
+        strikes: [k1, k2],
+        definedRiskPct: 25,
+      });
+
+      expect(
+        normalizeOptionsSpec({
+          structure: 'bear_put_spread',
+          expirationDate: assumptions.expiryDate,
+          long_strike: k2,
+          short_strike: k1,
+        })
+      ).toEqual({
+        structure: 'bear_put_spread',
+        expiry: assumptions.expiryDate,
+        strikes: [k2, k1],
+      });
+
+      expect(
+        normalizeOptionsSpec({
+          structure: 'bull_call_spread',
+          expiration: assumptions.expiryDate,
+          strikes: `${k1}, ${k2}`,
+        })
+      ).toEqual({
+        structure: 'bull_call_spread',
+        expiry: assumptions.expiryDate,
+        strikes: [k1, k2],
+      });
+
+      expect(
+        normalizeOptionsSpec({
+          structure: 'long_call',
+          expiryDate: assumptions.expiryDate,
+          strike: k1,
+        })
+      ).toEqual({
+        structure: 'long_call',
+        expiry: assumptions.expiryDate,
+        strikes: [k1],
+      });
+
+      // End-to-end scoreSingleTask parity: bull_call_spread canonical vs alias forms
+      const canonicalBull = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bull_call_spread',
+          expiry: assumptions.expiryDate,
+          strikes: [k1, k2],
+          definedRiskPct: 25,
+        },
+      });
+      const aliasBull = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bull_call_spread',
+          expiryDate: assumptions.expiryDate,
+          longStrike: k1,
+          shortStrike: k2,
+          definedRiskPct: 25,
+        },
+      });
+      const snakeBull = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bull_call_spread',
+          expirationDate: assumptions.expiryDate,
+          long_strike: k1,
+          short_strike: k2,
+          definedRiskPct: 25,
+        },
+      });
+      const csvBull = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bull_call_spread',
+          expiration: assumptions.expiryDate,
+          strikes: `${k1}, ${k2}`,
+          definedRiskPct: 25,
+        },
+      });
+
+      expect(canonicalBull.status).toBe('scored');
+      expect(aliasBull).toEqual(canonicalBull);
+      expect(snakeBull).toEqual(canonicalBull);
+      expect(csvBull).toEqual(canonicalBull);
+
+      // End-to-end scoreSingleTask parity: bear_put_spread where longStrike > shortStrike
+      const canonicalBear = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bear_put_spread',
+          expiry: assumptions.expiryDate,
+          strikes: [k1, k2],
+          definedRiskPct: 25,
+        },
+      });
+      const aliasBear = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bear_put_spread',
+          expiryDate: assumptions.expiryDate,
+          longStrike: k2,
+          shortStrike: k1,
+          definedRiskPct: 25,
+        },
+      });
+      expect(canonicalBear.status).toBe('scored');
+      expect(aliasBear).toEqual(canonicalBear);
+
+      // Single-leg strike alias vs canonical strikes array
+      const canonicalCall = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'long_call',
+          expiry: assumptions.expiryDate,
+          strikes: [k1],
+          definedRiskPct: 25,
+        },
+      });
+      const aliasCall = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'long_call',
+          expiryDate: assumptions.expiryDate,
+          strike: k1,
+          definedRiskPct: 25,
+        },
+      });
+      expect(canonicalCall.status).toBe('scored');
+      expect(aliasCall).toEqual(canonicalCall);
+    });
+
+    it('rejects invalid expiry dates, zero/negative strikes, and equal spread strikes with invalid_options_spec', () => {
+      const assumptions = optionsTask.prompt.optionsAssumptions!;
+      const spot = assumptions.spotAtFreeze;
+      const k1 = Number(spot.toFixed(2));
+      const k2 = Number((spot * 1.1).toFixed(2));
+      const baseAnswer = {
+        taskId: optionsTask.prompt.taskId,
+        position: 'options' as const,
+        sizePct: 25,
+        thesis: `Options test anchored to ${optionsTask.prompt.freezeDate}.`,
+        citations: [optionsTask.prompt.freezeDate],
+        invalidation: 'Invalidated on thesis break.',
+      };
+
+      // Invalid calendar dates (non-date text and impossible calendar date Feb 30)
+      const badDateText = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bull_call_spread',
+          expiryDate: 'not-a-date',
+          longStrike: k1,
+          shortStrike: k2,
+        },
+      });
+      expect(badDateText.status).toBe('invalid_options_spec');
+
+      const impossibleDate = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bull_call_spread',
+          expiry: '2025-02-30',
+          strikes: [k1, k2],
+        },
+      });
+      expect(impossibleDate.status).toBe('invalid_options_spec');
+
+      // Zero strike (canonical and alias forms)
+      const zeroSingleStrike = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'long_call',
+          expiry: assumptions.expiryDate,
+          strike: 0,
+        },
+      });
+      expect(zeroSingleStrike.status).toBe('invalid_options_spec');
+
+      const zeroSpreadStrike = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bull_call_spread',
+          expiryDate: assumptions.expiryDate,
+          longStrike: 0,
+          shortStrike: k2,
+        },
+      });
+      expect(zeroSpreadStrike.status).toBe('invalid_options_spec');
+
+      const negativeStrike = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bull_call_spread',
+          expiry: assumptions.expiryDate,
+          strikes: `-10, ${k2}`,
+        },
+      });
+      expect(negativeStrike.status).toBe('invalid_options_spec');
+
+      // Identical long and short strike on a spread must fail
+      const equalSpreadStrikes = scoreSingleTask(optionsTask, {
+        ...baseAnswer,
+        optionsSpec: {
+          structure: 'bull_call_spread',
+          expiryDate: assumptions.expiryDate,
+          longStrike: k1,
+          shortStrike: k1,
+        },
+      });
+      expect(equalSpreadStrikes.status).toBe('invalid_options_spec');
+    });
+
+    it('GET /api/v1/benchmark/tasks/sample documents canonical answerFormat fields first and accepted optionsSpec aliases', async () => {
+      const res = await request(app).get('/api/v1/benchmark/tasks/sample');
+      expect(res.status).toBe(200);
+      expect(res.body.answerFormat).toBeDefined();
+      expect(res.body.answerFormat.optionsSpec.canonical).toMatchObject({
+        structure: expect.any(String),
+        expiry: expect.any(String),
+        strikes: expect.any(String),
+      });
+      expect(res.body.answerFormat.optionsSpec.aliases.expiry).toEqual(
+        expect.arrayContaining(['expiryDate', 'expiration', 'expirationDate'])
+      );
+      expect(res.body.answerFormat.optionsSpec.aliases.strikes).toEqual(
+        expect.arrayContaining(['strike', 'longStrike', 'shortStrike', 'long_strike', 'short_strike'])
+      );
     });
   });
 

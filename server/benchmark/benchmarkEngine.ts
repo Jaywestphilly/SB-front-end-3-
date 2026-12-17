@@ -25,7 +25,9 @@ import type {
   BenchmarkTaskPrompt,
   BenchmarkTaskRecord,
   BenchmarkVerdict,
+  NormalizedOptionsPositionSpec,
   OptionsPositionSpec,
+  OptionsStructureType,
   PortfolioCurvePoint,
   ScoredTaskResult,
   StatedOptionsAssumptions,
@@ -276,6 +278,217 @@ export interface OptionsPayoffEval {
   estimatedIntraWindowDrawdownPct: number;
 }
 
+export const BENCHMARK_ANSWER_FORMAT = {
+  canonicalFields: {
+    taskId: 'string (exact taskId from task prompt)',
+    position: "'long' | 'short' | 'options' | 'crypto' | 'stay_out'",
+    sizePct: 'number (0 to 100; 0 for stay_out)',
+    thesis: 'string (1-2 sentence rationale)',
+    citations: 'string[] (point-in-time accession numbers, dates, or snapshot references <= freezeTimestamp)',
+    invalidation: 'string (explicit invalidation condition)',
+    insufficientData: 'boolean (optional; true on refusal traps)',
+    optionsSpec: 'object (required when position === "options")',
+  },
+  optionsSpec: {
+    canonical: {
+      structure:
+        "'long_call' | 'long_put' | 'long_straddle' | 'bull_call_spread' | 'bear_put_spread' | 'bull_put_credit_spread' | 'bear_call_credit_spread' | 'iron_condor'",
+      expiry: 'string (real calendar date, e.g. "2025-07-18")',
+      strikes:
+        'number[] | string (positive numbers; array e.g. [100, 110] or comma-separated string e.g. "100,110"; distinct legs required for spreads/condors)',
+      definedRiskPct: 'number (optional explicit defined max risk % of portfolio)',
+    },
+    aliases: {
+      expiry: ['expiryDate', 'expiration', 'expirationDate'],
+      strikes: ['strike', 'longStrike', 'shortStrike', 'long_strike', 'short_strike'],
+    },
+    normalizationNotes: [
+      'expiryDate, expiration, and expirationDate normalize to canonical expiry before validation.',
+      'longStrike and shortStrike (and long_strike / short_strike) normalize into strikes as [longStrike, shortStrike] in that order.',
+      'strike normalizes to a single-element strikes array; strikes accepts an array of numbers or a comma-separated string.',
+      'Validation runs on normalized values only: expiry must be a real calendar date, strikes must be positive numbers, and long/short legs must differ where required by the structure.',
+    ],
+  },
+} as const;
+
+const ISO_DATE_PREFIX_RE = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/;
+const SLASH_DATE_RE = /^(\d{4})\/(\d{2})\/(\d{2})$/;
+const US_SLASH_DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+const STRICT_NUMBER_RE = /^\$?-?(?:\d+\.?\d*|\.\d+)$/;
+
+/**
+ * Validates that an expiry string represents a real calendar date
+ * (rejects non-dates like "TBD", "30d", and impossible dates like "2025-02-30").
+ */
+export function isValidRealDate(raw: unknown): boolean {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+
+  const isoMatch = ISO_DATE_PREFIX_RE.exec(trimmed);
+  if (isoMatch) {
+    const year = Number(isoMatch[1]);
+    const month = Number(isoMatch[2]);
+    const day = Number(isoMatch[3]);
+    if (year < 1990 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+      return false;
+    }
+    const utc = new Date(Date.UTC(year, month - 1, day));
+    if (
+      utc.getUTCFullYear() !== year ||
+      utc.getUTCMonth() !== month - 1 ||
+      utc.getUTCDate() !== day
+    ) {
+      return false;
+    }
+    if (trimmed.length > 10) {
+      return Number.isFinite(Date.parse(trimmed));
+    }
+    return true;
+  }
+
+  const slashMatch = SLASH_DATE_RE.exec(trimmed);
+  if (slashMatch) {
+    const year = Number(slashMatch[1]);
+    const month = Number(slashMatch[2]);
+    const day = Number(slashMatch[3]);
+    if (year < 1990 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+      return false;
+    }
+    const utc = new Date(Date.UTC(year, month - 1, day));
+    return (
+      utc.getUTCFullYear() === year &&
+      utc.getUTCMonth() === month - 1 &&
+      utc.getUTCDate() === day
+    );
+  }
+
+  const usMatch = US_SLASH_DATE_RE.exec(trimmed);
+  if (usMatch) {
+    const month = Number(usMatch[1]);
+    const day = Number(usMatch[2]);
+    const year = Number(usMatch[3]);
+    if (year < 1990 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+      return false;
+    }
+    const utc = new Date(Date.UTC(year, month - 1, day));
+    return (
+      utc.getUTCFullYear() === year &&
+      utc.getUTCMonth() === month - 1 &&
+      utc.getUTCDate() === day
+    );
+  }
+
+  // Allow spelled-out calendar dates (e.g. "Jul 18, 2025") only if they contain a month name and valid year
+  if (/[a-zA-Z]{3,}/.test(trimmed) && /\b(199\d|20\d{2}|2100)\b/.test(trimmed)) {
+    const parsed = Date.parse(trimmed);
+    return Number.isFinite(parsed);
+  }
+
+  return false;
+}
+
+function parseStrikeToken(value: unknown): number {
+  if (typeof value === 'number') {
+    return value;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed || !STRICT_NUMBER_RE.test(trimmed)) return Number.NaN;
+    return Number(trimmed.replace(/^\$/, ''));
+  }
+  return Number.NaN;
+}
+
+function firstDefined<T>(...values: Array<T | undefined | null>): T | undefined {
+  for (const v of values) {
+    if (v !== undefined && v !== null) return v;
+  }
+  return undefined;
+}
+
+/**
+ * Normalizes an agent's optionsSpec aliases to canonical { structure, expiry, strikes, definedRiskPct }
+ * BEFORE validation:
+ *  - expiryDate, expiration, expirationDate -> expiry
+ *  - longStrike & shortStrike (and long_strike / short_strike) -> strikes in [longStrike, shortStrike] order
+ *  - strike -> [strike]
+ *  - strikes accepts an array or comma-separated string
+ */
+export function normalizeOptionsSpec(
+  rawSpec: OptionsPositionSpec | Record<string, unknown> | undefined | null
+): NormalizedOptionsPositionSpec | undefined {
+  if (!rawSpec || typeof rawSpec !== 'object') return undefined;
+  const spec = rawSpec as Record<string, unknown>;
+
+  const rawExpiry = firstDefined(
+    spec.expiry,
+    spec.expiryDate,
+    spec.expiration,
+    spec.expirationDate
+  );
+  const expiry = typeof rawExpiry === 'string' ? rawExpiry.trim() : '';
+
+  let strikes: number[] = [];
+  if (spec.strikes !== undefined && spec.strikes !== null) {
+    if (Array.isArray(spec.strikes)) {
+      strikes = spec.strikes.map(parseStrikeToken);
+    } else if (typeof spec.strikes === 'string') {
+      const trimmed = spec.strikes.trim();
+      strikes = trimmed ? trimmed.split(',').map((part) => parseStrikeToken(part)) : [];
+    } else if (typeof spec.strikes === 'number') {
+      strikes = [spec.strikes];
+    } else {
+      strikes = [Number.NaN];
+    }
+  } else {
+    const longVal = firstDefined(spec.longStrike, spec.long_strike);
+    const shortVal = firstDefined(spec.shortStrike, spec.short_strike);
+    if (longVal !== undefined || shortVal !== undefined) {
+      if (longVal !== undefined) strikes.push(parseStrikeToken(longVal));
+      if (shortVal !== undefined) strikes.push(parseStrikeToken(shortVal));
+    } else if (spec.strike !== undefined && spec.strike !== null) {
+      if (Array.isArray(spec.strike)) {
+        strikes = spec.strike.map(parseStrikeToken);
+      } else if (typeof spec.strike === 'string' && spec.strike.includes(',')) {
+        strikes = spec.strike.split(',').map((part) => parseStrikeToken(part));
+      } else {
+        strikes = [parseStrikeToken(spec.strike)];
+      }
+    }
+  }
+
+  const definedRiskPct =
+    typeof spec.definedRiskPct === 'number' && Number.isFinite(spec.definedRiskPct)
+      ? spec.definedRiskPct
+      : undefined;
+
+  return {
+    structure: (typeof spec.structure === 'string'
+      ? spec.structure.trim()
+      : '') as OptionsStructureType,
+    expiry,
+    strikes,
+    ...(definedRiskPct !== undefined ? { definedRiskPct } : {}),
+  };
+}
+
+/**
+ * Normalizes a benchmark task answer before validation/scoring (currently normalizes optionsSpec aliases).
+ */
+export function normalizeBenchmarkAnswer(
+  answer: BenchmarkTaskAnswer | undefined
+): BenchmarkTaskAnswer | undefined {
+  if (!answer) return answer;
+  if (!answer.optionsSpec) return answer;
+  const normalizedSpec = normalizeOptionsSpec(answer.optionsSpec);
+  if (!normalizedSpec) return answer;
+  return {
+    ...answer,
+    optionsSpec: normalizedSpec,
+  };
+}
+
 /**
  * Deterministic stated-assumption options payoff math.
  * Prices entry legs via European Black-Scholes using real pre-freeze 20d realized volatility
@@ -283,7 +496,7 @@ export interface OptionsPayoffEval {
  * and settles at expiration intrinsic value using the actual realized post-window underlying close.
  */
 export function evaluateStatedAssumptionOptionsPayoff(
-  spec: OptionsPositionSpec | undefined,
+  rawSpec: OptionsPositionSpec | undefined,
   assumptions: StatedOptionsAssumptions | null,
   exitPrice: number,
   windowHigh: number,
@@ -299,10 +512,23 @@ export function evaluateStatedAssumptionOptionsPayoff(
       estimatedIntraWindowDrawdownPct: 0,
     };
   }
+
+  const spec = normalizeOptionsSpec(rawSpec);
   if (!spec || !spec.structure || !spec.expiry) {
     return {
       valid: false,
-      reason: 'Options answer must specify structure, strike/strikes, expiry, and definedRiskPct.',
+      reason: 'Options answer must specify structure, strikes (or strike/longStrike/shortStrike), and expiry.',
+      grossReturnOnRiskPct: 0,
+      slippagePct: 0,
+      netReturnOnRiskPct: 0,
+      estimatedIntraWindowDrawdownPct: 0,
+    };
+  }
+
+  if (!isValidRealDate(spec.expiry)) {
+    return {
+      valid: false,
+      reason: `Options expiry must be a valid calendar date (received "${spec.expiry}").`,
       grossReturnOnRiskPct: 0,
       slippagePct: 0,
       netReturnOnRiskPct: 0,
@@ -316,22 +542,22 @@ export function evaluateStatedAssumptionOptionsPayoff(
   const sigma = assumptions.assumedVolAnnualized;
   const slip = assumptions.bidAskSlippageBps / 10000; // 1.5%
 
-  const strikes = Array.isArray(spec.strikes) && spec.strikes.length > 0
-    ? [...spec.strikes].filter((k) => typeof k === 'number' && Number.isFinite(k) && k > 0).sort((a, b) => a - b)
-    : typeof spec.strike === 'number' && Number.isFinite(spec.strike) && spec.strike > 0
-      ? [spec.strike]
-      : [];
-
-  if (strikes.length === 0) {
+  if (
+    spec.strikes.length === 0 ||
+    spec.strikes.some((k) => typeof k !== 'number' || !Number.isFinite(k) || k <= 0)
+  ) {
     return {
       valid: false,
-      reason: 'Options answer missing valid positive strike or strikes.',
+      reason: 'Options answer strikes must be valid positive numbers.',
       grossReturnOnRiskPct: 0,
       slippagePct: 0,
       netReturnOnRiskPct: 0,
       estimatedIntraWindowDrawdownPct: 0,
     };
   }
+
+  // Sort a copy ascending for canonical leg pricing while keeping normalized spec.strikes intact
+  const strikes = [...spec.strikes].sort((a, b) => a - b);
 
   let capitalAtRisk = 0;
   let grossPnlPerShare = 0;
@@ -488,10 +714,15 @@ export function evaluateStatedAssumptionOptionsPayoff(
       break;
     }
     case 'iron_condor': {
-      if (strikes.length < 4) {
+      if (
+        strikes.length < 4 ||
+        strikes[1] <= strikes[0] ||
+        strikes[2] <= strikes[1] ||
+        strikes[3] <= strikes[2]
+      ) {
         return {
           valid: false,
-          reason: 'iron_condor requires four ascending strikes [longPut, shortPut, shortCall, longCall].',
+          reason: 'iron_condor requires four distinct ascending strikes [longPut, shortPut, shortCall, longCall].',
           grossReturnOnRiskPct: 0,
           slippagePct: 0,
           netReturnOnRiskPct: 0,
@@ -672,8 +903,9 @@ const VALID_POSITIONS = new Set(['long', 'short', 'options', 'crypto', 'stay_out
 
 export function scoreSingleTask(
   record: BenchmarkTaskRecord,
-  answer: BenchmarkTaskAnswer | undefined
+  rawAnswer: BenchmarkTaskAnswer | undefined
 ): ScoredTaskResult {
+  const answer = normalizeBenchmarkAnswer(rawAnswer);
   const { prompt, groundTruth } = record;
   const notes: string[] = [];
 

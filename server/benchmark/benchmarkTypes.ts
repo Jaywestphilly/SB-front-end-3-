@@ -238,11 +238,28 @@ export interface BenchmarkDatasetFile {
 
 export interface OptionsPositionSpec {
   structure: OptionsStructureType;
-  /** Primary strike (or array of strikes sorted ascending for multi-leg structures) */
-  strike?: number;
-  strikes?: number[];
+  /** Canonical expiry date (YYYY-MM-DD or valid calendar date) */
+  expiry?: string;
+  /** Canonical array of positive strikes (or comma-separated numeric string) */
+  strikes?: number[] | string;
+  /** Explicit defined max risk as percent of portfolio */
+  definedRiskPct?: number;
+  /** Accepted expiry aliases (normalized to `expiry` before validation) */
+  expiryDate?: string;
+  expiration?: string;
+  expirationDate?: string;
+  /** Accepted strike aliases (normalized to `strikes` before validation) */
+  strike?: number | string;
+  longStrike?: number | string;
+  shortStrike?: number | string;
+  long_strike?: number | string;
+  short_strike?: number | string;
+}
+
+export interface NormalizedOptionsPositionSpec {
+  structure: OptionsStructureType;
   expiry: string;
-  /** Explicit defined max risk as percent of portfolio (required for options) */
+  strikes: number[];
   definedRiskPct?: number;
 }
 
