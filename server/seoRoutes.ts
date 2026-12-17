@@ -47,10 +47,10 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
   // --- Core Navigation Pages ---
   {
     path: "/",
-    title: "Stock Bloc | What Changed in Markets & SEC Filings",
+    title: "Stock Bloc | YouTube, Merch & Markets",
     description:
-      "Know what changed before everyone else. Track weekly SEC 10-K, 10-Q, and 8-K filing shifts, SB Score moves, and institutional disclosures.",
-    heading: "Know what changed before everyone else.",
+      "Watch Jay on the @stockbloc YouTube channel, shop official Bloc Picks merch, explore the free Value Bench, and track live SEC filing changes.",
+    heading: "Stock Bloc. Markets, Filings & Gear.",
     summary:
       "Stock Bloc tracks material SEC filing changes, 5-factor SB Score shifts, institutional 13F positions, Form 4 insider filings, and congressional periodic transaction reports in one plain-language terminal. Free to browse with no account required.",
     highlights: [

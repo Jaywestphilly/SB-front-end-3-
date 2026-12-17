@@ -12,7 +12,6 @@ import {
   Youtube,
 } from "lucide-react";
 import { StockTicker, ViewTab } from "../types";
-import { MERCH_PRODUCTS, MerchProduct } from "./MerchSection";
 import { WhatChangedHome } from "./WhatChangedHome";
 import { triggerHaptic } from "../utils/haptics";
 
@@ -21,28 +20,169 @@ export const STOCK_BLOC_YOUTUBE_URL = "https://youtube.com/@stockbloc";
 export const STOCK_BLOC_SUBSCRIBE_URL =
   "https://youtube.com/@stockbloc?sub_confirmation=1";
 export const SHOPIFY_COLLECTION_URL =
-  "https://thestockbloc.myshopify.com/collections/all";
+  "https://thestockbloc.myshopify.com/collections/bloc-picks";
+export const SHOPIFY_COLLECTION_JSON_URL =
+  "https://thestockbloc.myshopify.com/collections/bloc-picks/products.json?limit=50";
 
-export const BLOC_PICKS_CAROUSEL_IDS: readonly string[] = [
-  "neon-logo-tee",
-  "quiet-snow-hoodie",
-  "quiet-snow-crewneck",
-  "neon-two-tone-cap",
-  "rising-chart-bomber-jacket",
-  "zoom-out-oversized-heavyweight-hoodie",
-  "outline-logo-tee",
-  "quiet-snow-long-sleeve",
-];
+export interface BlocPickProduct {
+  id: string;
+  name: string;
+  price: string;
+  handle: string;
+  url: string;
+  imageUrl: string;
+}
 
-export const FEATURED_MERCH_IDS: readonly string[] = [
-  "few-understand-box-hoodie",
-  "bullish-patient-liquid-pick-two-tee",
-  "bitcoin-fixes-this-tee",
-  "stock-bloc-logo-corduroy-hat",
-  "rising-chart-aop-hoodie",
-  "hodl-chart-crossbody-bag",
-  "still-accumulating-tumbler",
-  "diamond-hands-beanie",
+/**
+ * Exact 16 products from the live Shopify Bloc Picks collection
+ * (https://thestockbloc.myshopify.com/collections/bloc-picks/products.json)
+ * with verified handles, live prices, and dark-wall Shopify CDN imagery.
+ */
+export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
+  {
+    id: "ring-the-bell-jacquard-crewneck",
+    name: "Ring The Bell Jacquard Crewneck",
+    price: "$124.99",
+    handle: "ring-the-bell-jacquard-crewneck",
+    url: "https://thestockbloc.myshopify.com/products/ring-the-bell-jacquard-crewneck",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/ring-the-bell-jacquard-crewneck_0.jpg?v=1797536888",
+  },
+  {
+    id: "market-close-jacquard-cardigan",
+    name: "Market Close Jacquard Cardigan",
+    price: "$119.99",
+    handle: "market-close-jacquard-cardigan",
+    url: "https://thestockbloc.myshopify.com/products/market-close-jacquard-cardigan",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/market-close-jacquard-cardigan_0.jpg?v=1797536904",
+  },
+  {
+    id: "philly-woodcut-hoodie",
+    name: "Philly Woodcut Hoodie",
+    price: "$89.99",
+    handle: "philly-woodcut-hoodie",
+    url: "https://thestockbloc.myshopify.com/products/philly-woodcut-hoodie",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/philly-woodcut-hoodie_0_4cc42904-7bf2-48b9-b8b0-fdd37098ac7b.jpg?v=1797538801",
+  },
+  {
+    id: "old-english-bell-hoodie",
+    name: "Old English Bell Hoodie",
+    price: "$119.99",
+    handle: "old-english-bell-hoodie",
+    url: "https://thestockbloc.myshopify.com/products/old-english-bell-hoodie",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/old-english-bell-hoodie_0.jpg?v=1797536857",
+  },
+  {
+    id: "bell-camo-crewneck",
+    name: "Bell Camo Crewneck",
+    price: "$99.99",
+    handle: "bell-camo-crewneck",
+    url: "https://thestockbloc.myshopify.com/products/bell-camo-crewneck",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/bell-camo-crewneck_0.jpg?v=1797536873",
+  },
+  {
+    id: "capital-carry-duffle",
+    name: "Capital Carry Duffle",
+    price: "$129.99",
+    handle: "capital-carry-duffle",
+    url: "https://thestockbloc.myshopify.com/products/capital-carry-duffle",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/capital-carry-duffle_0_72f6451d-445b-4bad-9583-809c079b3cee.jpg?v=1797538762",
+  },
+  {
+    id: "executive-crest-polo",
+    name: "Executive Crest Polo",
+    price: "$79.99",
+    handle: "executive-crest-polo",
+    url: "https://thestockbloc.myshopify.com/products/executive-crest-polo",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/executive-crest-polo_0.jpg?v=1797536997",
+  },
+  {
+    id: "graffiti-bell-tee-1",
+    name: "Graffiti Bell Tee",
+    price: "$49.99",
+    handle: "graffiti-bell-tee-1",
+    url: "https://thestockbloc.myshopify.com/products/graffiti-bell-tee-1",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/graffiti-bell-tee-1_0_788345a8-d495-4f01-9197-19ac32569180.jpg?v=1797541809",
+  },
+  {
+    id: "sb-bell-denim-bucket-hat",
+    name: "Stock Bloc Denim Bucket Hat",
+    price: "$39.99",
+    handle: "sb-bell-denim-bucket-hat",
+    url: "https://thestockbloc.myshopify.com/products/sb-bell-denim-bucket-hat",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/mockup-jay-studio-teal.jpg?v=1794317487",
+  },
+  {
+    id: "rising-chart-letterman-jacket",
+    name: "Stock Bloc Rising Chart Letterman Jacket",
+    price: "from $91.99",
+    handle: "rising-chart-letterman-jacket",
+    url: "https://thestockbloc.myshopify.com/products/rising-chart-letterman-jacket",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/mockup-jay-studio_48b40e69-8efe-40a4-9090-949032a29117.jpg?v=1794277875",
+  },
+  {
+    id: "sb-bell-sherpa-jacket",
+    name: "Stock Bloc SB Bell Sherpa Jacket",
+    price: "from $104.99",
+    handle: "sb-bell-sherpa-jacket",
+    url: "https://thestockbloc.myshopify.com/products/sb-bell-sherpa-jacket",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/mockup-jay-olive.jpg?v=1794280836",
+  },
+  {
+    id: "gothic-bell-front-hit-tee",
+    name: "Gothic Bell Front-Hit Tee",
+    price: "$54.99",
+    handle: "gothic-bell-front-hit-tee",
+    url: "https://thestockbloc.myshopify.com/products/gothic-bell-front-hit-tee",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/gothic-bell-front-hit-tee_0.jpg?v=1797537011",
+  },
+  {
+    id: "city-of-alpha-vintage-art-tee",
+    name: "City of Alpha Vintage Art Tee",
+    price: "$54.99",
+    handle: "city-of-alpha-vintage-art-tee",
+    url: "https://thestockbloc.myshopify.com/products/city-of-alpha-vintage-art-tee",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/city-of-alpha-vintage-art-tee_0.jpg?v=1797537028",
+  },
+  {
+    id: "diagonal-blueprint-front-hit-tee",
+    name: "Diagonal Blueprint Front-Hit Tee",
+    price: "$54.99",
+    handle: "diagonal-blueprint-front-hit-tee",
+    url: "https://thestockbloc.myshopify.com/products/diagonal-blueprint-front-hit-tee",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/diagonal-blueprint-front-hit-tee_0.jpg?v=1797537045",
+  },
+  {
+    id: "city-of-alpha-sweatsuit-hoodie",
+    name: "City of Alpha Sweatsuit Hoodie",
+    price: "$89.99",
+    handle: "city-of-alpha-sweatsuit-hoodie",
+    url: "https://thestockbloc.myshopify.com/products/city-of-alpha-sweatsuit-hoodie",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/city-of-alpha-sweatsuit-hoodie_0_05b25d2b-55b7-4976-ae4c-f77c7a195e65.jpg?v=1797538820",
+  },
+  {
+    id: "city-of-alpha-sweatsuit-sweatpants",
+    name: "City of Alpha Sweatsuit Sweatpants",
+    price: "$69.99",
+    handle: "city-of-alpha-sweatsuit-sweatpants",
+    url: "https://thestockbloc.myshopify.com/products/city-of-alpha-sweatsuit-sweatpants",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/city-of-alpha-sweatsuit-sweatpants_0.jpg?v=1797537075",
+  },
 ];
 
 export interface StockBlocYouTubeVideo {
@@ -67,6 +207,13 @@ interface YouTubeFeedPayload {
   videos?: StockBlocYouTubeVideo[];
   lastSyncedAt?: string;
   error?: string;
+}
+
+interface ShopifyCollectionProductPayload {
+  title?: string;
+  handle?: string;
+  variants?: Array<{ price?: string | number }>;
+  images?: Array<{ src?: string }>;
 }
 
 interface LeaderboardEntryLite {
@@ -187,14 +334,17 @@ function formatPublishedLabel(video: StockBlocYouTubeVideo): string {
   return "";
 }
 
-function resolveProductsById(ids: readonly string[]): MerchProduct[] {
-  const byId = new Map(MERCH_PRODUCTS.map((p) => [p.id, p]));
-  const result: MerchProduct[] = [];
-  for (const id of ids) {
-    const found = byId.get(id);
-    if (found) result.push(found);
-  }
-  return result;
+function formatShopifyPriceLabel(
+  variants?: Array<{ price?: string | number }>
+): string | null {
+  if (!Array.isArray(variants) || variants.length === 0) return null;
+  const nums = variants
+    .map((v) => parseFloat(String(v?.price ?? "")))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  if (nums.length === 0) return null;
+  const min = Math.min(...nums);
+  const max = Math.max(...nums);
+  return min === max ? `$${min.toFixed(2)}` : `from $${min.toFixed(2)}`;
 }
 
 export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
@@ -210,30 +360,15 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
   const [isPlayingHero, setIsPlayingHero] = useState(false);
   const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({});
 
-  // ── 2. Bloc Picks Shopify Live Images State ──
-  const carouselProducts = useMemo(
-    () => resolveProductsById(BLOC_PICKS_CAROUSEL_IDS),
-    []
-  );
-  const featuredProducts = useMemo(
-    () => resolveProductsById(FEATURED_MERCH_IDS),
-    []
-  );
-  const allDisplayedProducts = useMemo(() => {
-    const seen = new Set<string>();
-    const combined: MerchProduct[] = [];
-    for (const item of [...carouselProducts, ...featuredProducts]) {
-      if (!seen.has(item.handle)) {
-        seen.add(item.handle);
-        combined.push(item);
-      }
-    }
-    return combined;
-  }, [carouselProducts, featuredProducts]);
-
-  const [shopifyImages, setShopifyImages] = useState<Record<string, string>>({});
+  // ── 2. Live Shopify Bloc Picks Collection State (16 exact products) ──
+  const [blocPicks, setBlocPicks] = useState<BlocPickProduct[]>(() => [
+    ...BLOC_PICKS_PRODUCTS,
+  ]);
   const [failedMerchImages, setFailedMerchImages] = useState<Record<string, boolean>>({});
   const carouselTrackRef = useRef<HTMLDivElement>(null);
+
+  const carouselProducts = useMemo(() => blocPicks.slice(0, 8), [blocPicks]);
+  const featuredProducts = useMemo(() => blocPicks.slice(8, 16), [blocPicks]);
 
   // ── 3. Live Value Bench Leaderboard Strip State ──
   const [benchData, setBenchData] = useState<LeaderboardPayloadLite | null>(null);
@@ -280,34 +415,49 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
     loadYouTubeFeed();
   }, [loadYouTubeFeed]);
 
-  // Resolve real Shopify product photos from each product's public JSON endpoint
+  // Sync live prices, handles, and dark-wall images from Shopify's Bloc Picks collection JSON
   useEffect(() => {
     let active = true;
     if (typeof fetch !== "function") return;
 
-    allDisplayedProducts.forEach(async (item) => {
-      if (!item.handle) return;
+    (async () => {
       try {
-        const res = await fetch(
-          `https://thestockbloc.myshopify.com/products/${item.handle}.json`
-        );
+        const res = await fetch(SHOPIFY_COLLECTION_JSON_URL);
         if (!res || !res.ok) return;
-        const data = await res.json();
-        const src = data?.product?.image?.src;
-        if (active && typeof src === "string" && src.trim().length > 0) {
-          setShopifyImages((prev) =>
-            prev[item.handle] === src ? prev : { ...prev, [item.handle]: src }
-          );
+        const data = (await res.json()) as {
+          products?: ShopifyCollectionProductPayload[];
+        };
+        const raw = Array.isArray(data?.products) ? data.products : [];
+        if (!active || raw.length === 0) return;
+
+        const mapped: BlocPickProduct[] = [];
+        for (const p of raw) {
+          const handle = String(p?.handle || "").trim();
+          const name = String(p?.title || "").trim();
+          const price = formatShopifyPriceLabel(p?.variants);
+          const imageUrl = String(p?.images?.[0]?.src || "").trim();
+          if (!handle || !name || !price) continue;
+          mapped.push({
+            id: handle,
+            name,
+            price,
+            handle,
+            url: `https://thestockbloc.myshopify.com/products/${handle}`,
+            imageUrl,
+          });
+        }
+        if (active && mapped.length > 0) {
+          setBlocPicks(mapped);
         }
       } catch {
-        // Dark-wall styled chamber renders cleanly without invented images
+        // Verified Bloc Picks collection data remains active if Shopify blocks browser CORS
       }
-    });
+    })();
 
     return () => {
       active = false;
     };
-  }, [allDisplayedProducts]);
+  }, []);
 
   // Fetch live Value Bench leaderboard metrics (zero hardcoded scores)
   useEffect(() => {
@@ -755,7 +905,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#00f5d4]/20 pb-4">
             <div className="space-y-1">
               <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#00ff9d]">
-                Official Stock Bloc Apparel
+                Official Stock Bloc Apparel &middot; {blocPicks.length} Pieces
               </div>
               <h2
                 id="bloc-picks-heading"
@@ -793,7 +943,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 onClick={() => triggerHaptic("selection")}
                 className="xeno-cmd-btn-emerald xeno-clip-sm min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider"
               >
-                <span>Shop Collection</span>
+                <span>Shop Bloc Picks</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
@@ -806,8 +956,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
             className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2"
           >
             {carouselProducts.map((item) => {
-              const imgSrc = shopifyImages[item.handle];
-              const showImg = Boolean(imgSrc && !failedMerchImages[item.id]);
+              const showImg = Boolean(item.imageUrl && !failedMerchImages[item.id]);
 
               return (
                 <article
@@ -824,7 +973,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     >
                       {showImg ? (
                         <img
-                          src={imgSrc}
+                          src={item.imageUrl}
                           alt={item.name}
                           loading="lazy"
                           referrerPolicy="no-referrer"
@@ -843,7 +992,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                             aria-hidden="true"
                           />
                           <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#8fb2c9]">
-                            Stock Bloc Official
+                            Bloc Picks
                           </span>
                         </div>
                       )}
@@ -875,12 +1024,12 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
           </div>
         </div>
 
-        {/* Featured Pieces Grid */}
+        {/* Featured Pieces Grid (Remaining 8 Bloc Picks from the 16-piece Shopify collection) */}
         <div data-testid="featured-pieces-grid" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#00f5d4]/20 pb-3">
             <div className="space-y-0.5">
               <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#00f5d4]/80">
-                Curated Drops
+                Bloc Picks Collection
               </div>
               <h3 className="text-lg sm:text-xl font-black font-display text-[#f2faff] tracking-wide">
                 Featured Pieces
@@ -889,24 +1038,21 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
 
             <div className="flex items-center gap-4">
               <a
-                href="/merch"
-                onClick={(e) => {
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  onSelectTab("pricing");
-                }}
-                className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#cde2f0] hover:text-[#00f5d4] transition-colors min-h-[44px]"
+                href={SHOPIFY_COLLECTION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => triggerHaptic("selection")}
+                className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4] hover:text-[#00ff9d] transition-colors min-h-[44px]"
               >
-                <span>Browse All {MERCH_PRODUCTS.length} Items</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Shop All {blocPicks.length} Bloc Picks</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {featuredProducts.map((item) => {
-              const imgSrc = shopifyImages[item.handle];
-              const showImg = Boolean(imgSrc && !failedMerchImages[item.id]);
+              const showImg = Boolean(item.imageUrl && !failedMerchImages[item.id]);
 
               return (
                 <article
@@ -922,7 +1068,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     >
                       {showImg ? (
                         <img
-                          src={imgSrc}
+                          src={item.imageUrl}
                           alt={item.name}
                           loading="lazy"
                           referrerPolicy="no-referrer"

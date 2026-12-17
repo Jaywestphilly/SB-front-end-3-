@@ -267,7 +267,7 @@ export const TAB_TO_ROUTE: Record<ViewTab, string> = {
 };
 
 export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
-  what_changed: "Stock Bloc | What Changed in Markets & SEC Filings",
+  what_changed: "Stock Bloc | YouTube, Merch & Markets",
   web3_dot_btc: "Stock Bloc | Web3 Alpha & Base Settlement Rails",
   brand: "Stock Bloc | About & Manifesto",
   macro: "Stock Bloc | Macro Economic Briefings",
@@ -327,7 +327,7 @@ export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
 
 export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
   what_changed:
-    "Know what changed before everyone else. Track weekly SEC 10-K, 10-Q, and 8-K filing shifts, SB Score moves, and institutional disclosures.",
+    "Watch Jay on the @stockbloc YouTube channel, shop official Bloc Picks merch, explore the free Value Bench, and track live SEC filing changes.",
   bloc: "Learn about The Bloc weekly plain-language breakdowns of SEC filings, institutional 13F moves, and major market shifts.",
   brand:
     "Learn about Stock Bloc, its manifesto, and its mission to make SEC filings, institutional moves, credit, and real estate analysis accessible in plain language.",

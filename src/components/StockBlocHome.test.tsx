@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import {
   StockBlocHome,
+  BLOC_PICKS_PRODUCTS,
   isStockBlocChannelVideo,
   STOCK_BLOC_CHANNEL_ID,
   STOCK_BLOC_SUBSCRIBE_URL,
@@ -130,7 +131,7 @@ function makeJsonResponse(body: unknown, ok = true, status = 200): Response {
   } as unknown as Response;
 }
 
-describe("StockBlocHome — YouTube (@stockbloc only), Bloc Picks, Value Bench & What Changed", () => {
+describe("StockBlocHome — YouTube (@stockbloc only), Shopify Bloc Picks (16 live products), Value Bench & What Changed", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
@@ -148,13 +149,27 @@ describe("StockBlocHome — YouTube (@stockbloc only), Bloc Picks, Value Bench &
       if (url.includes("/api/13f/filings")) {
         return makeJsonResponse({ funds: [] });
       }
-      if (url.includes("thestockbloc.myshopify.com/products/")) {
-        const match = url.match(/products\/([^/.]+)\.json/);
-        const handle = match ? match[1] : "item";
+      if (url.includes("/collections/bloc-picks/products.json")) {
         return makeJsonResponse({
-          product: {
-            image: { src: `https://cdn.shopify.com/s/files/${handle}.jpg` },
-          },
+          products: BLOC_PICKS_PRODUCTS.map((p) => ({
+            title: p.name,
+            handle: p.handle,
+            variants: [
+              {
+                price: p.price.replace(/^from\s+\$/i, "").replace(/^\$/, ""),
+              },
+              ...(p.price.startsWith("from ")
+                ? [
+                    {
+                      price: (
+                        parseFloat(p.price.replace(/^from\s+\$/i, "")) + 2
+                      ).toFixed(2),
+                    },
+                  ]
+                : []),
+            ],
+            images: [{ src: p.imageUrl }],
+          })),
         });
       }
       return makeJsonResponse({}, false, 404);
@@ -205,30 +220,23 @@ describe("StockBlocHome — YouTube (@stockbloc only), Bloc Picks, Value Bench &
       />
     );
 
-    // Single H1 across the entire home screen
     const h1s = screen.getAllByRole("heading", { level: 1 });
     expect(h1s).toHaveLength(1);
 
-    // Subscribe CTA points to @stockbloc
     const subscribeLink = screen.getByRole("link", { name: /Subscribe on YouTube/i });
     expect(subscribeLink.getAttribute("href")).toBe(STOCK_BLOC_SUBSCRIBE_URL);
 
-    // Latest @stockbloc upload appears in hero
     await waitFor(() => {
       expect(
         screen.getByText(/NVDA 10-K Breakdown: What Changed Inside Data Center Risk/i)
       ).toBeTruthy();
     });
 
-    // Other creators from the mixed feed NEVER render
     expect(screen.queryByText(/All-In Podcast/i)).toBeNull();
     expect(screen.queryByText(/Peter Diamandis/i)).toBeNull();
-
-    // Honest stats: zero fabricated subscriber or view counts
     expect(screen.queryByText(/subscribers/i)).toBeNull();
     expect(screen.queryByText(/\b\d+[KM]\s+views\b/i)).toBeNull();
 
-    // Recent @stockbloc videos grid displays titles, dates, thumbnails, and direct YouTube links
     const recentGrid = screen.getByTestId("recent-stockbloc-videos");
     expect(
       within(recentGrid).getByText(/Space Data Centers & Power Grid Bottlenecks Explained/i)
@@ -241,7 +249,6 @@ describe("StockBlocHome — YouTube (@stockbloc only), Bloc Picks, Value Bench &
       )
     ).toBe(true);
 
-    // Large Play button mounts privacy-enhanced YouTube embed
     const playBtn = screen.getByRole("button", {
       name: /Play NVDA 10-K Breakdown/i,
     });
@@ -254,52 +261,89 @@ describe("StockBlocHome — YouTube (@stockbloc only), Bloc Picks, Value Bench &
     );
   });
 
-  it("renders Bloc Picks dark-wall carousel and Featured Pieces grid with real Shopify data and Credit Hub frames", async () => {
-    const onSelectTab = vi.fn();
+  it("renders all 16 live Shopify Bloc Picks products with exact prices, dark-wall images, handles, and removes stale merch", async () => {
+    expect(BLOC_PICKS_PRODUCTS).toHaveLength(16);
+
     render(
       <StockBlocHome
         stocks={MOCK_STOCKS}
         onSelectStock={vi.fn()}
         onSelectTickerSymbol={vi.fn()}
-        onSelectTab={onSelectTab}
+        onSelectTab={vi.fn()}
       />
     );
 
-    const collectionLink = screen.getByRole("link", { name: /Shop Collection/i });
-    expect(collectionLink.getAttribute("href")).toBe(SHOPIFY_COLLECTION_URL);
+    // Collection CTA links directly to /collections/bloc-picks
+    expect(SHOPIFY_COLLECTION_URL).toBe(
+      "https://thestockbloc.myshopify.com/collections/bloc-picks"
+    );
+    const collectionLinks = screen.getAllByRole("link", {
+      name: /Shop Bloc Picks|Shop All 16 Bloc Picks/i,
+    });
+    expect(
+      collectionLinks.some((a) => a.getAttribute("href") === SHOPIFY_COLLECTION_URL)
+    ).toBe(true);
 
-    // Carousel contains real MERCH_PRODUCTS items & prices
+    // Carousel contains products 1-8 with exact live prices & handles
     const carousel = screen.getByTestId("bloc-picks-carousel");
-    expect(within(carousel).getByText("Neon Logo Tee")).toBeTruthy();
-    expect(within(carousel).getByText("$54.99")).toBeTruthy();
-    expect(within(carousel).getByText("Rising Chart Bomber Jacket")).toBeTruthy();
-    expect(within(carousel).getByText("$99.99")).toBeTruthy();
+    expect(within(carousel).getByText("Ring The Bell Jacquard Crewneck")).toBeTruthy();
+    expect(within(carousel).getByText("$124.99")).toBeTruthy();
+    expect(within(carousel).getByText("Market Close Jacquard Cardigan")).toBeTruthy();
+    expect(within(carousel).getByText("Philly Woodcut Hoodie")).toBeTruthy();
+    expect(within(carousel).getByText("Old English Bell Hoodie")).toBeTruthy();
+    expect(within(carousel).getByText("Bell Camo Crewneck")).toBeTruthy();
+    expect(within(carousel).getByText("Capital Carry Duffle")).toBeTruthy();
+    expect(within(carousel).getByText("$129.99")).toBeTruthy();
+    expect(within(carousel).getByText("Executive Crest Polo")).toBeTruthy();
+    expect(within(carousel).getByText("Graffiti Bell Tee")).toBeTruthy();
+
+    // Featured pieces grid contains products 9-16 with exact live prices & handles
+    const featured = screen.getByTestId("featured-pieces-grid");
+    expect(within(featured).getByText("Stock Bloc Denim Bucket Hat")).toBeTruthy();
+    expect(within(featured).getByText("$39.99")).toBeTruthy();
+    expect(within(featured).getByText("Stock Bloc Rising Chart Letterman Jacket")).toBeTruthy();
+    expect(within(featured).getByText("from $91.99")).toBeTruthy();
+    expect(within(featured).getByText("Stock Bloc SB Bell Sherpa Jacket")).toBeTruthy();
+    expect(within(featured).getByText("from $104.99")).toBeTruthy();
+    expect(within(featured).getByText("Gothic Bell Front-Hit Tee")).toBeTruthy();
+    expect(within(featured).getByText("City of Alpha Vintage Art Tee")).toBeTruthy();
+    expect(within(featured).getByText("Diagonal Blueprint Front-Hit Tee")).toBeTruthy();
+    expect(within(featured).getByText("City of Alpha Sweatsuit Hoodie")).toBeTruthy();
+    expect(within(featured).getByText("City of Alpha Sweatsuit Sweatpants")).toBeTruthy();
+    expect(within(featured).getByText("$69.99")).toBeTruthy();
+    expect(featured.querySelectorAll(".sb-terminal-card")).toHaveLength(8);
+    expect(carousel.querySelectorAll(".sb-terminal-card")).toHaveLength(8);
+
+    // Every product links to its exact Shopify handle URL and renders its dark-wall Shopify CDN image
+    const ringBellImg = screen.getByAltText(
+      "Ring The Bell Jacquard Crewneck"
+    ) as HTMLImageElement;
+    expect(ringBellImg.src).toContain(
+      "cdn.shopify.com/s/files/1/0761/4251/0216/files/ring-the-bell-jacquard-crewneck_0.jpg"
+    );
+    expect(ringBellImg.getAttribute("referrerpolicy")).toBe("no-referrer");
+
+    const allLinks = screen.getAllByRole("link");
+    for (const product of BLOC_PICKS_PRODUCTS) {
+      expect(
+        allLinks.some(
+          (a) =>
+            a.getAttribute("href") ===
+            `https://thestockbloc.myshopify.com/products/${product.handle}`
+        ),
+        `Expected link for handle ${product.handle}`
+      ).toBe(true);
+    }
+
+    // Stale legacy merch MUST NOT appear on home screen
+    expect(screen.queryByText(/Neon Logo Tee/i)).toBeNull();
+    expect(screen.queryByText(/Quiet Snow/i)).toBeNull();
+    expect(screen.queryByText(/Rising Chart Bomber Jacket/i)).toBeNull();
+    expect(screen.queryByText(/Data Centers Need Space/i)).toBeNull();
 
     // Prev/Next carousel buttons are wired
-    const nextBtn = screen.getByRole("button", { name: /Next Bloc Picks/i });
-    const prevBtn = screen.getByRole("button", { name: /Previous Bloc Picks/i });
-    fireEvent.click(nextBtn);
-    fireEvent.click(prevBtn);
-
-    // Live Shopify image resolves into DOM
-    await waitFor(() => {
-      const teeImg = screen.getByAltText("Neon Logo Tee") as HTMLImageElement;
-      expect(teeImg.src).toBe(
-        "https://cdn.shopify.com/s/files/stock-bloc-neon-logo-tee.jpg"
-      );
-      expect(teeImg.getAttribute("referrerpolicy")).toBe("no-referrer");
-    });
-
-    // Featured pieces grid renders real pieces with Credit Hub .sb-terminal-card frames
-    const featured = screen.getByTestId("featured-pieces-grid");
-    expect(within(featured).getByText("Data Centers Need Space Box Hoodie")).toBeTruthy();
-    expect(within(featured).getByText("Bitcoin Fixes This Tee")).toBeTruthy();
-    expect(featured.querySelectorAll(".sb-terminal-card").length).toBeGreaterThanOrEqual(8);
-
-    // Browse All Items links to in-app merch/pricing tab
-    const browseAll = within(featured).getByRole("link", { name: /Browse All/i });
-    fireEvent.click(browseAll);
-    expect(onSelectTab).toHaveBeenCalledWith("pricing");
+    fireEvent.click(screen.getByRole("button", { name: /Next Bloc Picks/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Previous Bloc Picks/i }));
   });
 
   it("renders live Value Bench strip from leaderboard API and navigates to /benchmark", async () => {
@@ -347,7 +391,6 @@ describe("StockBlocHome — YouTube (@stockbloc only), Bloc Picks, Value Bench &
       ).toBeGreaterThanOrEqual(1);
     });
 
-    // Ensure hero also uses foldable two-pane wrapper
     expect(screen.getByTestId("home-hero-two-pane").className).toContain("sb-fold-two-pane");
   });
 
@@ -379,7 +422,6 @@ describe("StockBlocHome — YouTube (@stockbloc only), Bloc Picks, Value Bench &
       expect(screen.getByTestId("hero-video-empty-state")).toBeTruthy();
     });
 
-    // Zero hardcoded benchmark score fallback when API fails
     const strip = screen.getByTestId("value-bench-strip");
     expect(within(strip).queryByText("39.25")).toBeNull();
     expect(within(strip).queryByText("54.80")).toBeNull();
