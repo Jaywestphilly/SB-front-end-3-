@@ -322,7 +322,7 @@ export type BenchmarkDrawdownMetric =
   | 'v1_compounded_curve_drawdown_superseded';
 
 export interface BenchmarkScoreBreakdown {
-  formulaVersion: 'PROFIT_BENCHMARK_V2';
+  formulaVersion: 'PROFIT_BENCHMARK_V3';
   inputs: {
     tasksTotal: number;
     tasksPassed: number;

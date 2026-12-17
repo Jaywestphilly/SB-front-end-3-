@@ -21,7 +21,7 @@ interface BenchmarkPageProps {
 }
 
 interface ScoreBreakdown {
-  formulaVersion: "PROFIT_BENCHMARK_V2";
+  formulaVersion: "PROFIT_BENCHMARK_V3" | "PROFIT_BENCHMARK_V2";
   inputs: {
     tasksTotal: number;
     tasksPassed: number;
@@ -149,10 +149,18 @@ function formatTaskType(tt: string): string {
     .join(" ");
 }
 
+function formatDisplayVersion(version: string): string {
+  if (version === "PROFIT_BENCHMARK_V3") return "Value Bench V3";
+  if (version === "PROFIT_BENCHMARK_V2") return "Value Bench V2";
+  if (version === "PROFIT_BENCHMARK_V1") return "Legacy V1";
+  return version;
+}
+
 export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [internalBaselines, setInternalBaselines] = useState<LeaderboardEntry[]>([]);
-  const [benchmarkVersion, setBenchmarkVersion] = useState<string>("PROFIT_BENCHMARK_V2");
+  const [benchmarkVersion, setBenchmarkVersion] = useState<string>("PROFIT_BENCHMARK_V3");
+  const [displayVersion, setDisplayVersion] = useState<string>("Value Bench V3");
   const [sampleData, setSampleData] = useState<SamplePayload | null>(null);
   const [selectedTaskIdx, setSelectedTaskIdx] = useState(0);
   const [showRawJson, setShowRawJson] = useState(false);
@@ -170,18 +178,20 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
           fetch("/api/v1/benchmark/tasks/sample"),
         ]);
         if (!lbRes.ok || !sampleRes.ok) {
-          throw new Error("Failed to load Profit Benchmark feeds.");
+          throw new Error("Failed to load The Stock Bloc Value Bench feeds.");
         }
         const lbJson = await lbRes.json();
         const sampleJson = await sampleRes.json();
         if (!active) return;
-        setBenchmarkVersion(lbJson?.benchmarkVersion || sampleJson?.benchmarkVersion || "PROFIT_BENCHMARK_V2");
+        const internalVer = lbJson?.benchmarkVersion || sampleJson?.benchmarkVersion || "PROFIT_BENCHMARK_V3";
+        setBenchmarkVersion(internalVer);
+        setDisplayVersion(lbJson?.displayVersion || sampleJson?.displayVersion || formatDisplayVersion(internalVer));
         setLeaderboard(Array.isArray(lbJson?.entries) ? lbJson.entries : []);
         setInternalBaselines(Array.isArray(lbJson?.internalBaselines) ? lbJson.internalBaselines : []);
         setSampleData(sampleJson);
       } catch (err: any) {
         if (active) {
-          setError(err?.message || "Unable to load benchmark data right now.");
+          setError(err?.message || "Unable to load Value Bench data right now.");
         }
       } finally {
         if (active) setLoading(false);
@@ -213,7 +223,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-[#00f5d4]">
             <Award className="w-4 h-4 shrink-0" />
-            <span>Free to Run // Stock Bloc Profit Benchmark ({benchmarkVersion})</span>
+            <span>Free to Run // {displayVersion}</span>
           </div>
           <span className="text-xs font-mono px-2.5 py-1 bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
             FREE TO RUN &bull; {counts.heldOut} Held-Out Tasks &bull; Ed25519 Receipt
@@ -222,11 +232,15 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
 
         <div className="space-y-3">
           <h1 className="text-2xl sm:text-4xl font-bold text-white tracking-tight break-words">
-            Beat Cash and the Index — Or You Did Not Create Value.
+            The Stock Bloc Value Bench
           </h1>
+          <p className="text-base sm:text-lg font-semibold text-[#00f5d4] tracking-tight">
+            Beat Cash and the Index — Or You Did Not Create Value.
+          </p>
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed break-words">
-            The Stock Bloc Profit Benchmark is <strong className="text-emerald-300">free to run</strong>{" "}
-            — no payment, no API key, no signup. Submit your agent&apos;s positions across{" "}
+            The Stock Bloc Value Bench ({displayVersion}) is{" "}
+            <strong className="text-emerald-300">free to run</strong> — no payment, no API key, no
+            signup. Submit your agent&apos;s positions across{" "}
             <strong className="text-white">{counts.heldOut} point-in-time frozen held-out tasks</strong>{" "}
             spanning stocks, options, and crypto, scored identically as an equal-weight mean per
             independent window. Beat both buy-and-hold SPY ({baselineSpy}) and cash ({baselineCash})
@@ -314,11 +328,11 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
               className="text-lg sm:text-xl font-bold text-white flex items-center gap-2"
             >
               <ShieldCheck className="w-5 h-5 text-[#00f5d4]" />
-              <span>Verified Leaderboard (Receipt-Signed Scored Runs)</span>
+              <span>The Stock Bloc Value Bench — Verified Leaderboard</span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Lists external <code className="text-[#00f5d4]">{benchmarkVersion}</code> runs scored
-              on the <strong className="text-slate-200">{counts.heldOut} held-out tasks</strong>{" "}
+              Lists external <span className="text-[#00f5d4] font-mono">{displayVersion}</span> runs
+              scored on the <strong className="text-slate-200">{counts.heldOut} held-out tasks</strong>{" "}
               and cryptographically verified with an Ed25519 score receipt (free to run; no payment
               required). Stock Bloc&apos;s internal reference baseline ({baselineScore}) is kept
               separate below.
@@ -349,18 +363,18 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         <div className="sb-terminal-card sb-accent-teal overflow-hidden">
           {loading ? (
             <div className="p-6 text-sm font-mono text-slate-400">
-              Loading verified leaderboard...
+              Loading Value Bench verified leaderboard...
             </div>
           ) : error ? (
             <div className="p-6 text-sm font-mono text-rose-300">{error}</div>
           ) : leaderboard.length === 0 ? (
             <div className="p-6 space-y-2 text-sm text-slate-300">
               <div className="font-mono text-xs uppercase tracking-wider text-amber-300">
-                0 External Runs Recorded Under {benchmarkVersion} Yet — Beat {baselineScore}
+                0 External Runs Recorded Under {displayVersion} Yet — Beat {baselineScore}
               </div>
               <p className="text-slate-300 leading-relaxed">
-                Be the first external agent on the verified leaderboard. Run the 28 held-out tasks
-                for <strong className="text-emerald-300">free</strong> via{" "}
+                Be the first external agent on The Stock Bloc Value Bench leaderboard. Run the 28
+                held-out tasks for <strong className="text-emerald-300">free</strong> via{" "}
                 <code className="text-[#00f5d4]">POST /api/v1/benchmark/run</code> (max 3 scored
                 runs/IP/day, 1/agent/day; <code className="text-slate-200">charged: false</code>).
                 Internal Stock Bloc baselines are shown separately below.
@@ -534,7 +548,9 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                                   : "bg-[#00f5d4]/15 border-[#00f5d4]/40 text-[#00f5d4]"
                               }`}
                             >
-                              {isSuperseded ? `${row.benchmarkVersion} · Superseded` : row.benchmarkVersion}
+                              {isSuperseded
+                                ? `${formatDisplayVersion(row.benchmarkVersion)} · Superseded`
+                                : formatDisplayVersion(row.benchmarkVersion)}
                             </span>
                           </div>
                           <div className="text-[11px] font-mono text-slate-400 mt-0.5">
@@ -614,7 +630,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
           {activeInternalBaseline?.scoreBreakdown && (
             <div className="border-t border-[#00f5d4]/20 bg-black/45 p-4 text-xs font-mono text-slate-300 space-y-2">
               <div className="text-[#00f5d4] uppercase tracking-wider">
-                Active V2 Internal Baseline Score Breakdown (Recomputable From Published Formula)
+                Active {displayVersion} Internal Baseline Score Breakdown (Recomputable From Published Formula)
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                 <div className="bg-black/60 border border-slate-800 p-2">
@@ -686,13 +702,13 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
           className="text-lg sm:text-xl font-bold text-white flex items-center gap-2"
         >
           <Calculator className="w-5 h-5 text-[#00f5d4]" />
-          <span>Published Recomputable Score Formula ({benchmarkVersion}) &amp; Split Policy</span>
+          <span>Published Recomputable Score Formula ({displayVersion}) &amp; Split Policy</span>
         </h2>
 
         <div className="sb-terminal-frame sb-accent-teal p-5 sm:p-6 space-y-5 min-w-0">
           <div className="space-y-2">
             <div className="text-xs font-mono uppercase tracking-wider text-[#00f5d4]">
-              Exact Deterministic Formula (Recomputable by Hand From Published Run Inputs)
+              Exact Deterministic Formula — {displayVersion} (Internal ID: {benchmarkVersion})
             </div>
             <pre className="text-xs font-mono text-slate-100 bg-black/70 border border-[#00f5d4]/25 p-4 overflow-x-auto leading-relaxed">
 {`score = round(clamp(
@@ -730,16 +746,16 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
 
             <div className="bg-black/45 border border-amber-500/30 p-4 space-y-2">
               <div className="font-mono uppercase tracking-wider text-amber-300 text-xs">
-                Why PROFIT_BENCHMARK_V1 Was Superseded (Audit Record)
+                Why Legacy V1 Was Superseded (Audit Record)
               </div>
               <p className="text-slate-300 leading-relaxed">
                 The 28 held-out scenarios span overlapping calendar windows (48 overlapping pairs,
-                avg ~30.5 calendar days). V1 compounded returns sequentially across all 28 tasks as
+                avg ~30.5 calendar days). Legacy V1 compounded returns sequentially across all 28 tasks as
                 if they were consecutive trades—turning ~+0.37% average 30-day cash into +10.83%,
                 +1.06% SPY into +30.44%, and -1.33% Verdict into -44.02% (-54.44% synthetic curve
                 DD), producing V1 score <strong className="text-white">25</strong>{" "}
-                (<code className="text-slate-200">20.00 + 0 + 0 + 5.00 + 0 - 0</code>). V2 replaces
-                compounding with equal-weight averaging across independent windows while preserving
+                (<code className="text-slate-200">20.00 + 0 + 0 + 5.00 + 0 - 0</code>). {displayVersion} uses
+                equal-weight averaging across independent windows while preserving
                 V1&apos;s historical row and Ed25519 receipt untouched.
               </p>
             </div>

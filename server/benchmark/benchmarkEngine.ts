@@ -1,5 +1,5 @@
 /**
- * Stock Bloc Profit Benchmark — Deterministic Scoring Engine (Published in Code)
+ * The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK_V3) — Deterministic Scoring Engine (Published in Code)
  *
  * Evaluates agent/model answers against real historical post-freeze outcomes with:
  *   1. Strict anti-lookahead enforcement (post-freeze dates or accession numbers fail the task)
@@ -32,7 +32,9 @@ import type {
 } from './benchmarkTypes.js';
 
 export const BENCHMARK_METHODOLOGY = {
-  version: 'PROFIT_BENCHMARK_V2',
+  name: 'The Stock Bloc Value Bench',
+  displayName: 'Value Bench V3',
+  version: 'PROFIT_BENCHMARK_V3',
   deterministic: true,
   splitPolicy: {
     scoredSplit: 'held_out',
@@ -49,7 +51,7 @@ export const BENCHMARK_METHODOLOGY = {
   drawdownDefinition: {
     metric: 'worst_single_task_intra_window_drawdown',
     description:
-      'Because tasks overlap in calendar time, peak-to-trough drawdown across a sequentially compounded curve is invalid. V2 reports two independent-scenario risk metrics: worstTaskDrawdownPct (the single worst position-weighted intra-window drawdown across all N tasks, min_i(sizePct_i/100 * assetDrawdownPct_i)) and meanTaskDrawdownPct (the equal-weight mean of position-weighted intra-window drawdowns across all N tasks). Neither is presented as a real sequential account drawdown.',
+      'Because tasks overlap in calendar time, peak-to-trough drawdown across a sequentially compounded curve is invalid. Value Bench V3 reports two independent-scenario risk metrics: worstTaskDrawdownPct (the single worst position-weighted intra-window drawdown across all N tasks, min_i(sizePct_i/100 * assetDrawdownPct_i)) and meanTaskDrawdownPct (the equal-weight mean of position-weighted intra-window drawdowns across all N tasks). Neither is presented as a real sequential account drawdown.',
   },
   feesAndSlippage: {
     equityFeeBps: 5,
@@ -70,7 +72,8 @@ export const BENCHMARK_METHODOLOGY = {
     refusalTrapFailPenaltyPoints: -12,
   },
   scoreFormula: {
-    version: 'PROFIT_BENCHMARK_V2',
+    version: 'PROFIT_BENCHMARK_V3',
+    displayName: 'Value Bench V3',
     range: '[-100, 100] (honest non-cheating runs map to [0, 100]; integrity penalties can drive scores negative)',
     expression:
       'score = round(clamp(taskQualityPts + vsCashPts + vsIndexPts + refusalPts + drawdownPts - integrityPenalty, -100, 100), 2)',
@@ -1106,7 +1109,7 @@ export function scoreBenchmarkSubmission(params: {
   const stdDev = Math.sqrt(variance);
   const sharpeProxy = stdDev > 0 ? round((meanExcess / stdDev) * Math.sqrt(12), 2) : 0;
 
-  // Published deterministic PROFIT_BENCHMARK_V2 score formula (fully recomputable from returned inputs):
+  // Published deterministic PROFIT_BENCHMARK_V3 (Value Bench V3) score formula (fully recomputable from returned inputs):
   //   taskQualityPts = (tasksPassed / tasksTotal) * 40                        [0..40]
   //   vsCashPts      = clamp(((returnVsCashPct + 3) / 6) * 15, 0, 15)         [0..15]
   //   vsIndexPts     = clamp(((returnVsIndexPct + 4) / 8) * 25, 0, 25)        [0..25]
@@ -1141,7 +1144,7 @@ export function scoreBenchmarkSubmission(params: {
   const score = round(clamp(rawScore, -100, 100), 2);
 
   const scoreBreakdown: BenchmarkScoreBreakdown = {
-    formulaVersion: 'PROFIT_BENCHMARK_V2',
+    formulaVersion: 'PROFIT_BENCHMARK_V3',
     inputs: {
       tasksTotal: orderedTasks.length,
       tasksPassed,

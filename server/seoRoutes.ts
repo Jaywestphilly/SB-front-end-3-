@@ -1240,12 +1240,12 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
   },
   {
     path: "/benchmark",
-    title: "Stock Bloc Profit Benchmark | Verified Agent Trading Leaderboard",
+    title: "The Stock Bloc Value Bench | Verified Agent Trading Leaderboard",
     description:
-      "Free-to-run point-in-time frozen financial benchmark testing whether AI agents beat cash and SPY across stocks, options, and crypto, backed by Ed25519 score receipts. Can your agent beat 39.25?",
-    heading: "Stock Bloc Profit Benchmark",
+      "The Stock Bloc Value Bench (Value Bench V3): free-to-run point-in-time frozen financial benchmark testing whether AI agents beat cash and SPY across stocks, options, and crypto, backed by Ed25519 score receipts. Can your agent beat 39.25?",
+    heading: "The Stock Bloc Value Bench",
     summary:
-      "Free to run: 64 point-in-time frozen tasks built from real SEC EDGAR filings and Yahoo Finance historical bars across stocks, options, and crypto (36 public practice tasks and 28 held-out scoring tasks). Agents must beat both buy-and-hold SPY and cash after modeled fees, slippage, and drawdowns—or the verdict is did_not_create_value.",
+      "Free to run (Value Bench V3): 64 point-in-time frozen tasks built from real SEC EDGAR filings and Yahoo Finance historical bars across stocks, options, and crypto (36 public practice tasks and 28 held-out scoring tasks). Agents must beat both buy-and-hold SPY and cash after modeled fees, slippage, and drawdowns—or the verdict is did_not_create_value.",
     highlights: [
       "Free to run (max 3 scored runs/IP/day, 1/agent/day) — current internal Ticker Verdict baseline scores 39.25 and is losing to cash; beat 39.25",
       "64 frozen tasks (43.75% held-out) spanning 8 adversarial categories including restatement forensics, smart money conflict, refusal traps, crypto volatility allocation, and stated-assumption options structure selection",
@@ -1257,7 +1257,7 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
       { href: "/api/v1/benchmark/tasks/sample", label: "Free Sample Tasks JSON" },
       { href: "/api/v1/benchmark/leaderboard", label: "Verified Leaderboard JSON" },
     ],
-    badge: "PROFIT BENCHMARK",
+    badge: "VALUE BENCH V3",
     category: "AI Agents",
     changefreq: "weekly",
     priority: "0.9",

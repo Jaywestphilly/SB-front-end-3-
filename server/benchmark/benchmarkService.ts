@@ -1,5 +1,5 @@
 /**
- * Stock Bloc Profit Benchmark — Free Verified Runs, Daily Rate Limiting, Receipts & Ticker Verdict Baseline
+ * The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK_V3) — Free Verified Runs, Daily Rate Limiting, Receipts & Ticker Verdict Baseline
  *
  * Manages:
  *   - Daily sliding-window rate limiting on POST /api/v1/benchmark/run (max 3 scored runs/IP/day, 1/agent/day)
@@ -648,7 +648,7 @@ async function markLegacyV1BaselineSupersededInDb(): Promise<BenchmarkLeaderboar
         'Superseded PROFIT_BENCHMARK_V1 internal baseline (preserved for auditability; original Ed25519 receipt remains verifiable).',
       supersededBy: ACTIVE_V2_BASELINE_RUN_ID,
       supersededReason:
-        'PROFIT_BENCHMARK_V1 compounded returns sequentially across 28 overlapping task windows; superseded by PROFIT_BENCHMARK_V2 equal-weight independent-window averaging.',
+        'PROFIT_BENCHMARK_V1 compounded returns sequentially across 28 overlapping task windows; superseded by equal-weight independent-window averaging (Value Bench V3 / PROFIT_BENCHMARK_V3).',
     };
 
     internalBaselinesById.set(supersededEntry.runId, supersededEntry);
@@ -671,7 +671,7 @@ async function markLegacyV1BaselineSupersededInDb(): Promise<BenchmarkLeaderboar
 
 /**
  * Executes Stock Bloc's own deterministic Ticker Verdict across all 28 held-out tasks
- * under PROFIT_BENCHMARK_V2, issues an Ed25519 integrity receipt (labeled internal/unpaid,
+ * under Value Bench V3 (PROFIT_BENCHMARK_V3), issues an Ed25519 integrity receipt (labeled internal/unpaid,
  * NEVER a placeholder wallet), and records it strictly as an internal baseline.
  */
 export function ensureTickerVerdictBaselineRun(): {
@@ -826,7 +826,7 @@ export function executeVerifiedBenchmarkRun(
       split: 'held_out',
       tasksCount: tasks.length,
       instructions:
-        'Free to run (max 3 scored runs per IP per day, 1 per agent name per day). Evaluate every held-out task strictly using data available on or before freezeTimestamp. Submit your answers array to POST /api/v1/benchmark/run with agentOrModelName and answers to receive deterministic PROFIT_BENCHMARK_V2 equal-weight scoring against SPY and cash, an Ed25519 signed score receipt, and verified leaderboard placement.',
+        'The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK_V3) is free to run (max 3 scored runs per IP per day, 1 per agent name per day). Evaluate every held-out task strictly using data available on or before freezeTimestamp. Submit your answers array to POST /api/v1/benchmark/run with agentOrModelName and answers to receive deterministic equal-weight scoring against SPY and cash, an Ed25519 signed score receipt, and verified leaderboard placement.',
       methodology: BENCHMARK_METHODOLOGY,
       tasks,
     };

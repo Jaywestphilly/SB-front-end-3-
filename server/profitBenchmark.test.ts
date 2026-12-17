@@ -95,7 +95,7 @@ function recomputePublishedV2Score(inputs: {
   );
 }
 
-describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
+describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK_V3)', () => {
   beforeEach(() => {
     resetBenchmarkRateLimitDefaults();
   });
@@ -109,7 +109,9 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       const ds = loadBenchmarkDataset();
       const counts = getBenchmarkCounts();
 
-      expect(BENCHMARK_METHODOLOGY.version).toBe('PROFIT_BENCHMARK_V2');
+      expect(BENCHMARK_METHODOLOGY.name).toBe('The Stock Bloc Value Bench');
+      expect(BENCHMARK_METHODOLOGY.displayName).toBe('Value Bench V3');
+      expect(BENCHMARK_METHODOLOGY.version).toBe('PROFIT_BENCHMARK_V3');
       expect(ds.tasks.length).toBeGreaterThanOrEqual(60);
       expect(counts.total).toBe(ds.tasks.length);
       expect(counts.public + counts.heldOut).toBe(counts.total);
@@ -170,7 +172,10 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       expect(res.body.tasks).toHaveLength(3);
       expect(res.body.datasetCounts.total).toBeGreaterThanOrEqual(60);
       expect(res.body.datasetCounts.heldOutRatioPct).toBeGreaterThanOrEqual(40);
-      expect(res.body.methodology.version).toBe('PROFIT_BENCHMARK_V2');
+      expect(res.body.benchmarkName).toBe('The Stock Bloc Value Bench');
+      expect(res.body.displayVersion).toBe('Value Bench V3');
+      expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(res.body.methodology.version).toBe('PROFIT_BENCHMARK_V3');
 
       const heldOutIds = new Set(getHeldOutTaskRecords().map((r) => r.prompt.taskId));
       const serialized = JSON.stringify(res.body);
@@ -199,7 +204,9 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       expect(res.body.status).toBe('success');
       expect(res.body.mode).toBe('task_packet');
       expect(res.body.charged).toBe(false);
-      expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
+      expect(res.body.benchmarkName).toBe('The Stock Bloc Value Bench');
+      expect(res.body.displayVersion).toBe('Value Bench V3');
+      expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
       expect(res.body.tasksCount).toBe(getHeldOutTaskPrompts().length);
       expect(res.body.tasks).toHaveLength(getHeldOutTaskPrompts().length);
       expect(res.headers['payment-required']).toBeUndefined();
@@ -232,7 +239,9 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       expect(res.body.status).toBe('success');
       expect(res.body.mode).toBe('scored');
       expect(res.body.charged).toBe(false);
-      expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
+      expect(res.body.benchmarkName).toBe('The Stock Bloc Value Bench');
+      expect(res.body.displayVersion).toBe('Value Bench V3');
+      expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
       expect(res.body.tasksTotal).toBe(heldOutPrompts.length);
       expect(typeof res.body.score).toBe('number');
       expect(res.body.leaderboardEntry.runType).toBe('free_verified');
@@ -342,7 +351,7 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       });
 
       expect(runA).toEqual(runB);
-      expect(runA.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
+      expect(runA.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
       expect(runA.aggregationMethod).toBe('equal_weight_independent_windows');
       expect(runA.drawdownMetric).toBe('worst_single_task_intra_window_drawdown');
       expect(runA.beatIndex).toBe(true);
@@ -777,7 +786,7 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
 
       const baseline = ensureTickerVerdictBaselineRun();
       expect(baseline.entry.runId).toBe(ACTIVE_V2_BASELINE_RUN_ID);
-      expect(baseline.entry.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
+      expect(baseline.entry.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
       expect(baseline.entry.runType).toBe('internal_baseline');
       expect(baseline.entry.status).toBe('active');
       expect(baseline.entry.verified).toBe(false);
@@ -805,7 +814,9 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       // Check GET /api/v1/benchmark/leaderboard separates external verified entries (0) from internalBaselines (>=1)
       const res = await request(app).get('/api/v1/benchmark/leaderboard');
       expect(res.status).toBe(200);
-      expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
+      expect(res.body.benchmarkName).toBe('The Stock Bloc Value Bench');
+      expect(res.body.displayVersion).toBe('Value Bench V3');
+      expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
       expect(res.body.verifiedOnly).toBe(true);
       expect(res.body.scoredSplit).toBe('held_out');
       expect(Array.isArray(res.body.entries)).toBe(true);
@@ -939,7 +950,7 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       const v1Row = snap.internalBaselines.find((e) => e.runId === SUPERSEDED_V1_BASELINE_RUN_ID);
       expect(v2Row).toBeDefined();
       expect(v2Row!.status).toBe('active');
-      expect(v2Row!.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
+      expect(v2Row!.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
       expect(v2Row!.score).toBe(39.25);
       expect(v2Row!.portfolioReturnPct).toBe(-1.33);
       expect(v2Row!.indexReturnPct).toBe(1.06);
@@ -971,7 +982,7 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
   });
 
   describe('6. Surface, SEO, catalog & non-regression checks', () => {
-    it('publishes /api/v1/benchmark/run as Free in /.well-known/x402, manifest.json, OpenAPI, llms.txt, skill.md, and agent-card.json while keeping Verdict $0.02 and register 410', async () => {
+    it('publishes /api/v1/benchmark/run as Free under The Stock Bloc Value Bench (Value Bench V3) across all discovery files while keeping Verdict $0.02 and register 410', async () => {
       const x402Res = await request(app).get('/.well-known/x402');
       expect(x402Res.status).toBe(200);
 
@@ -979,12 +990,15 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       const benchEp = x402Res.body.endpoints.find((e: any) => e.path === '/api/v1/benchmark/run');
       expect(benchEp).toBeDefined();
       expect(benchEp.id).toBe('benchmark_run');
+      expect(benchEp.name).toBe('The Stock Bloc Value Bench Run');
       expect(benchEp.method).toBe('POST');
       expect(benchEp.category).toBe('free');
       expect(benchEp.free).toBe(true);
       expect(benchEp.priceUsd).toBe(0);
       expect(benchEp.priceDisplay).toBe('Free');
       expect(benchEp.accepts).toBeUndefined();
+      expect(benchEp.description).toContain('The Stock Bloc Value Bench');
+      expect(benchEp.description).toContain('Value Bench V3');
       expect(benchEp.rateLimits).toEqual({
         scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
         scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
@@ -1013,6 +1027,7 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       const parsedOpenapi = JSON.parse(openapi1);
       const runOp = parsedOpenapi.paths['/api/v1/benchmark/run'].post;
       expect(runOp).toBeDefined();
+      expect(runOp.summary).toContain('The Stock Bloc Value Bench');
       expect(runOp.tags).toContain('Free');
       expect(runOp['x-payment-info']).toBeUndefined();
       expect(runOp.responses['402']).toBeUndefined();
@@ -1023,6 +1038,7 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       const manifest = JSON.parse(
         fs.readFileSync(path.join(process.cwd(), 'public', 'agents', 'manifest.json'), 'utf8')
       );
+      expect(manifest.endpoints.benchmarkRun.name).toBe('The Stock Bloc Value Bench Run');
       expect(manifest.endpoints.benchmarkRun.free).toBe(true);
       expect(manifest.endpoints.benchmarkRun.priceUsd).toBe(0);
       expect(manifest.endpoints.benchmarkRun.priceDisplay).toBe('Free');
@@ -1030,10 +1046,13 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
 
       const llms = fs.readFileSync(path.join(process.cwd(), 'public', 'llms.txt'), 'utf8');
       expect(llms).toContain('| `POST /api/v1/benchmark/run` | Free |');
+      expect(llms).toContain('The Stock Bloc Value Bench');
+      expect(llms).toContain('Value Bench V3');
       expect(llms).toContain('/api/v1/benchmark/tasks/sample');
       expect(llms).toContain('/api/v1/benchmark/leaderboard');
 
       const skillMd = fs.readFileSync(path.join(process.cwd(), 'public', 'agents', 'skill.md'), 'utf8');
+      expect(skillMd).toContain('The Stock Bloc Value Bench Run');
       expect(skillMd).toContain('`POST /api/v1/benchmark/run`): Free');
 
       const agentCard = JSON.parse(
@@ -1041,7 +1060,9 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       );
       const benchSkill = agentCard.skills.find((s: any) => s.id === 'profit-benchmark');
       expect(benchSkill).toBeDefined();
+      expect(benchSkill.name).toBe('The Stock Bloc Value Bench');
       expect(benchSkill.description).not.toContain('$0.05');
+      expect(benchSkill.description).toContain('Value Bench V3');
       expect(benchSkill.description.toLowerCase()).toContain('free');
 
       const sitemap = fs.readFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'), 'utf8');

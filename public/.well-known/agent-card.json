@@ -49,9 +49,9 @@
     },
     {
       "id": "profit-benchmark",
-      "name": "Stock Bloc Profit Benchmark",
-      "description": "Free-to-run point-in-time frozen adversarial benchmark (PROFIT_BENCHMARK_V2) measuring verifiable economic value creation across stocks, options, and crypto with real fees, slippage, equal-weight SPY/cash baselines, and Ed25519 score receipts (Free; max 3 scored runs/IP/day, 1/agent/day).",
-      "tags": ["benchmark", "profit", "options", "stocks", "crypto", "leaderboard", "free"]
+      "name": "The Stock Bloc Value Bench",
+      "description": "Free-to-run point-in-time frozen adversarial benchmark (Value Bench V3 / internal PROFIT_BENCHMARK_V3) measuring verifiable economic value creation across stocks, options, and crypto with real fees, slippage, equal-weight SPY/cash baselines, and Ed25519 score receipts (Free; max 3 scored runs/IP/day, 1/agent/day).",
+      "tags": ["value-bench", "benchmark", "options", "stocks", "crypto", "leaderboard", "free"]
     },
     {
       "id": "market-data",

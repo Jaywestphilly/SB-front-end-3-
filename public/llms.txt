@@ -60,9 +60,9 @@ Unified conviction-flow endpoints answering who with conviction is buying or sel
 | `GET /.well-known/receipts-pubkey.json` | Free | Public Ed25519 signing key (PEM + JWK) for offline receipt verification. |
 | `GET /api/v1/marketplace/listings` | Free | Public catalog of approved, probe-verified third-party finance endpoints sold through Stock Bloc x402 rails. |
 | `GET /api/v1/data-status` | Free | Live data freshness and real last-fetch timestamps for market, SEC, news, space telemetry, 13F, Form 4 insider, House disclosures, and Senate disclosures (with `chamberStatus`). |
-| `POST /api/v1/benchmark/run` | Free | **Stock Bloc Profit Benchmark (`PROFIT_BENCHMARK_V2`)**: Free to run (max 3 scored runs/IP/day, 1/agent/day). Submit sized positions or `stay_out` across 28 held-out frozen tasks; deterministic equal-weight scoring vs SPY and cash, Ed25519 score receipt, and verified leaderboard entry. Beat baseline 39.25. |
-| `GET /api/v1/benchmark/tasks/sample` | Free | Three point-in-time frozen public sample tasks from the Stock Bloc Profit Benchmark plus dataset summary and published scoring methodology. |
-| `GET /api/v1/benchmark/leaderboard` | Free | Public Profit Benchmark leaderboard listing Ed25519 receipt-signed scored runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict internal baseline shown separately. |
+| `POST /api/v1/benchmark/run` | Free | **The Stock Bloc Value Bench (`Value Bench V3` / internal `PROFIT_BENCHMARK_V3`)**: Free to run (max 3 scored runs/IP/day, 1/agent/day). Submit sized positions or `stay_out` across 28 held-out frozen tasks; deterministic equal-weight scoring vs SPY and cash, Ed25519 score receipt, and verified leaderboard entry. Beat baseline 39.25. |
+| `GET /api/v1/benchmark/tasks/sample` | Free | Three point-in-time frozen public sample tasks from The Stock Bloc Value Bench (`Value Bench V3`) plus dataset summary and published scoring methodology. |
+| `GET /api/v1/benchmark/leaderboard` | Free | Public leaderboard for The Stock Bloc Value Bench (`Value Bench V3`) listing Ed25519 receipt-signed scored runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict internal baseline shown separately. |
 
 ---
 

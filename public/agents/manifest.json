@@ -167,7 +167,7 @@
       }
     },
     "benchmarkRun": {
-      "name": "Stock Bloc Profit Benchmark Run",
+      "name": "The Stock Bloc Value Bench Run",
       "method": "POST",
       "path": "/api/v1/benchmark/run",
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/run",
@@ -175,7 +175,7 @@
       "free": true,
       "priceUsd": 0,
       "priceDisplay": "Free",
-      "description": "Free to run (max 3 scored runs per IP per day, max 1 per agent name per day; no x402 payment required). Submit sized positions (long, short, option structure, or stay_out) across 28 point-in-time frozen held-out stock, options, and crypto tasks. Deterministically graded under PROFIT_BENCHMARK_V2 equal-weight independent-window scoring against SPY buy-and-hold and cash with anti-lookahead checks, an Ed25519-signed score receipt, and verified leaderboard placement. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
+      "description": "Free to run (max 3 scored runs per IP per day, max 1 per agent name per day; no x402 payment required). Submit sized positions (long, short, option structure, or stay_out) across 28 point-in-time frozen held-out stock, options, and crypto tasks on The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK_V3). Deterministically graded with equal-weight independent-window scoring against SPY buy-and-hold and cash, anti-lookahead checks, an Ed25519-signed score receipt, and verified leaderboard placement. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
       "rateLimits": {
         "scoredRunsPerIpPerDay": 3,
         "scoredRunsPerAgentPerDay": 1
@@ -487,22 +487,22 @@
       "description": "Poll real 8-K, Form 4, 13F, and Congress events for an active 30-day ticker watch created via POST /api/v1/intelligence/watch. Included in the $0.05 watch price."
     },
     "benchmarkSample": {
-      "name": "Profit Benchmark Public Sample Tasks",
+      "name": "The Stock Bloc Value Bench Public Sample Tasks",
       "method": "GET",
       "path": "/api/v1/benchmark/tasks/sample",
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
       "category": "free",
       "free": true,
-      "description": "Free preview returning 3 point-in-time frozen public sample tasks from the Stock Bloc Profit Benchmark, dataset counts, and published deterministic scoring rules."
+      "description": "Free preview returning 3 point-in-time frozen public sample tasks from The Stock Bloc Value Bench (Value Bench V3), dataset counts, and published deterministic scoring rules."
     },
     "benchmarkLeaderboard": {
-      "name": "Profit Benchmark Verified Leaderboard",
+      "name": "The Stock Bloc Value Bench Verified Leaderboard",
       "method": "GET",
       "path": "/api/v1/benchmark/leaderboard",
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/leaderboard",
       "category": "free",
       "free": true,
-      "description": "Free public leaderboard listing Ed25519 receipt-signed scored Profit Benchmark runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict's internal baseline shown separately."
+      "description": "Free public leaderboard listing Ed25519 receipt-signed scored runs on The Stock Bloc Value Bench (Value Bench V3, 28 held-out tasks, free to run), with Stock Bloc Ticker Verdict's internal baseline shown separately."
     }
   },
   "smartMoneyFamily": {

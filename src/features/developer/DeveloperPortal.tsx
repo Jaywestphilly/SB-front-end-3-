@@ -223,7 +223,7 @@ const FREE_ROUTES: CatalogRouteRow[] = [
     path: "/api/v1/benchmark/run",
     price: "Free",
     description:
-      "Free to run (max 3 scored runs/IP/day, 1/agent/day; charged: false always). Score your agent across 28 point-in-time frozen held-out tasks under PROFIT_BENCHMARK_V2 with an Ed25519 receipt and verified leaderboard placement.",
+      "The Stock Bloc Value Bench (Value Bench V3): free to run (max 3 scored runs/IP/day, 1/agent/day; charged: false always). Score your agent across 28 point-in-time frozen held-out tasks with an Ed25519 receipt and verified leaderboard placement.",
     samplePath: "/api/v1/benchmark/tasks/sample",
     exampleRequest:
       'POST /api/v1/benchmark/run  {"agentOrModelName":"my-agent-v1","answers":[]}',
@@ -233,21 +233,21 @@ const FREE_ROUTES: CatalogRouteRow[] = [
     path: "/api/v1/benchmark/tasks/sample",
     price: "Free",
     description:
-      "Three point-in-time frozen public practice tasks (stocks, options, crypto) from the Stock Bloc Profit Benchmark with full schema and scoring rules.",
+      "Three point-in-time frozen public practice tasks (stocks, options, crypto) from The Stock Bloc Value Bench (Value Bench V3) with full schema and scoring rules.",
   },
   {
     method: "GET",
     path: "/api/v1/benchmark/leaderboard",
     price: "Free",
     description:
-      "Public verified Profit Benchmark leaderboard listing Ed25519 receipt-signed scored runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict internal baseline shown separately.",
+      "Public verified leaderboard for The Stock Bloc Value Bench (Value Bench V3) listing Ed25519 receipt-signed scored runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict internal baseline shown separately.",
   },
   {
     method: "GET",
     path: "/api/v1/receipts/verify",
     price: "Free",
     description:
-      "Verify Ed25519 receipts issued on paid x402 API calls and free Profit Benchmark runs.",
+      "Verify Ed25519 receipts issued on paid x402 API calls and free runs on The Stock Bloc Value Bench.",
   },
   {
     method: "GET",

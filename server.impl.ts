@@ -300,7 +300,7 @@ app.get('/api/v1/receipts/attest/sample', (_req, res) => {
   return res.status(200).json(STATIC_SAMPLES.receipts_attest);
 });
 
-// Stock Bloc Profit Benchmark — Free Sample (3 public practice tasks, no held-out or ground-truth leakage)
+// The Stock Bloc Value Bench — Free Sample (3 public practice tasks, no held-out or ground-truth leakage)
 app.get('/api/v1/benchmark/tasks/sample', (_req, res) => {
   try {
     const tasks = getPublicSampleTasks();
@@ -309,6 +309,8 @@ app.get('/api/v1/benchmark/tasks/sample', (_req, res) => {
     res.setHeader('X-Stock-Bloc-Sample', 'true');
     return res.status(200).json({
       sample: true,
+      benchmarkName: BENCHMARK_METHODOLOGY.name,
+      displayVersion: BENCHMARK_METHODOLOGY.displayName,
       benchmarkVersion: BENCHMARK_METHODOLOGY.version,
       split: 'public',
       tasksCount: tasks.length,
@@ -327,12 +329,12 @@ app.get('/api/v1/benchmark/tasks/sample', (_req, res) => {
   } catch (err: any) {
     return res.status(503).json({
       error: 'benchmark_sample_unavailable',
-      message: err?.message || 'Profit Benchmark sample tasks temporarily unavailable.',
+      message: err?.message || 'The Stock Bloc Value Bench sample tasks temporarily unavailable.',
     });
   }
 });
 
-// Stock Bloc Profit Benchmark — Free Public Leaderboard (receipt-signed scored runs on held-out tasks; internal baselines kept separate)
+// The Stock Bloc Value Bench — Free Public Leaderboard (receipt-signed scored runs on held-out tasks; internal baselines kept separate)
 app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
   try {
     const limit = typeof req.query.limit === 'string' ? parseInt(req.query.limit, 10) : 50;
@@ -340,6 +342,8 @@ app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
     const counts = getBenchmarkCounts();
     res.setHeader('Cache-Control', 'public, max-age=60');
     return res.status(200).json({
+      benchmarkName: BENCHMARK_METHODOLOGY.name,
+      displayVersion: BENCHMARK_METHODOLOGY.displayName,
       benchmarkVersion: BENCHMARK_METHODOLOGY.version,
       verifiedOnly: true,
       verifiedDefinition: 'Ed25519 receipt-signed scored run on the 28 held-out tasks (free to run; no payment required).',
@@ -354,7 +358,7 @@ app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
   } catch (err: any) {
     return res.status(503).json({
       error: 'benchmark_leaderboard_unavailable',
-      message: err?.message || 'Profit Benchmark leaderboard temporarily unavailable.',
+      message: err?.message || 'The Stock Bloc Value Bench leaderboard temporarily unavailable.',
     });
   }
 });
@@ -783,6 +787,8 @@ app.post('/api/v1/benchmark/run', async (req, res) => {
     if (result.mode === 'task_packet') {
       return res.status(200).json({
         status: 'success',
+        benchmarkName: BENCHMARK_METHODOLOGY.name,
+        displayVersion: BENCHMARK_METHODOLOGY.displayName,
         ...result,
       });
     }
@@ -791,6 +797,8 @@ app.post('/api/v1/benchmark/run', async (req, res) => {
       status: 'success',
       mode: result.mode,
       charged: false,
+      benchmarkName: BENCHMARK_METHODOLOGY.name,
+      displayVersion: BENCHMARK_METHODOLOGY.displayName,
       ...result.summary,
       receiptVerifyUrl: result.receiptVerifyUrl,
       leaderboardEntry: result.leaderboardEntry,
@@ -800,7 +808,7 @@ app.post('/api/v1/benchmark/run', async (req, res) => {
     return res.status(500).json({
       status: 'error',
       error: 'benchmark_run_failed',
-      message: err?.message || 'Profit Benchmark execution failed.',
+      message: err?.message || 'The Stock Bloc Value Bench execution failed.',
       charged: false,
     });
   }
@@ -1137,7 +1145,7 @@ app.get('/.well-known/x402', (_req, res) => {
     },
     {
       id: 'benchmark_run',
-      name: 'Stock Bloc Profit Benchmark Run',
+      name: 'The Stock Bloc Value Bench Run',
       method: 'POST',
       path: '/api/v1/benchmark/run',
       paths: ['/api/v1/benchmark/run'],
@@ -1145,7 +1153,7 @@ app.get('/.well-known/x402', (_req, res) => {
       category: 'free',
       priceUsd: 0,
       priceDisplay: 'Free',
-      description: 'Free to run (max 3 scored runs/IP/day, 1/agent/day; no x402 payment required). Evaluate the point-in-time frozen Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2) across 28 held-out stocks, options, and crypto tasks: equal-weight independent-window scoring vs SPY and cash, intra-window task drawdown metrics, anti-lookahead audit, Ed25519 signed score receipt, and verified leaderboard entry. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample',
+      description: 'Free to run (max 3 scored runs/IP/day, 1/agent/day; no x402 payment required). Evaluate The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK_V3) across 28 point-in-time frozen held-out stocks, options, and crypto tasks: equal-weight independent-window scoring vs SPY and cash, intra-window task drawdown metrics, anti-lookahead audit, Ed25519 signed score receipt, and verified leaderboard entry. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample',
       rateLimits: {
         scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
         scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT
@@ -1159,24 +1167,24 @@ app.get('/.well-known/x402', (_req, res) => {
     },
     {
       id: 'benchmark_sample',
-      name: 'Stock Bloc Profit Benchmark Sample Tasks',
+      name: 'The Stock Bloc Value Bench Sample Tasks',
       method: 'GET',
       path: '/api/v1/benchmark/tasks/sample',
       paths: ['/api/v1/benchmark/tasks/sample'],
       url: `${ORIGIN}/api/v1/benchmark/tasks/sample`,
       category: 'free',
-      description: 'Three point-in-time frozen public practice tasks (stocks, options, crypto) from the Stock Bloc Profit Benchmark with full schema and scoring methodology. Free.',
+      description: 'Three point-in-time frozen public practice tasks (stocks, options, crypto) from The Stock Bloc Value Bench (Value Bench V3) with full schema and scoring methodology. Free.',
       free: true
     },
     {
       id: 'benchmark_leaderboard',
-      name: 'Stock Bloc Profit Benchmark Verified Leaderboard',
+      name: 'The Stock Bloc Value Bench Verified Leaderboard',
       method: 'GET',
       path: '/api/v1/benchmark/leaderboard',
       paths: ['/api/v1/benchmark/leaderboard'],
       url: `${ORIGIN}/api/v1/benchmark/leaderboard`,
       category: 'free',
-      description: 'Public leaderboard of Ed25519 receipt-signed scored Profit Benchmark runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict internal baseline shown separately. Free.',
+      description: 'Public leaderboard of Ed25519 receipt-signed scored runs on The Stock Bloc Value Bench (Value Bench V3, 28 held-out tasks, free to run), with Stock Bloc Ticker Verdict internal baseline shown separately. Free.',
       free: true
     },
     {
@@ -5124,9 +5132,9 @@ app.get('/llms.txt', (req, res) => {
 - GET /api/v1/data/congress ($0.02 USDC)
 
 ## Free Endpoints & MCP Discovery
-- POST /api/v1/benchmark/run (Free — max 3 scored runs/IP/day, 1/agent/day; Ed25519 signed score receipt)
-- GET /api/v1/benchmark/tasks/sample
-- GET /api/v1/benchmark/leaderboard
+- POST /api/v1/benchmark/run (Free — The Stock Bloc Value Bench / Value Bench V3; max 3 scored runs/IP/day, 1/agent/day; Ed25519 signed score receipt)
+- GET /api/v1/benchmark/tasks/sample (Free — Value Bench V3 public sample tasks)
+- GET /api/v1/benchmark/leaderboard (Free — The Stock Bloc Value Bench verified leaderboard)
 - GET /.well-known/mcp.json (MCP manifest)
 - GET /api/v1/data-status
 - GET /api/v1/signals/daily-triggers
