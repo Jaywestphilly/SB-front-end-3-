@@ -52,7 +52,7 @@ interface ScoreBreakdown {
 interface LeaderboardEntry {
   runId: string;
   agentOrModelName: string;
-  runType: "paid_verified" | "internal_baseline";
+  runType: "free_verified" | "paid_verified" | "internal_baseline";
   status: "active" | "superseded";
   verified: boolean;
   payerWallet: string | null;
@@ -142,12 +142,6 @@ function formatPct(val: number): string {
   return `${val >= 0 ? "+" : ""}${val.toFixed(2)}%`;
 }
 
-function formatWallet(wallet: string | null): string {
-  if (!wallet) return "Internal (unpaid)";
-  if (wallet.length <= 14) return wallet;
-  return `${wallet.slice(0, 6)}…${wallet.slice(-4)}`;
-}
-
 function formatTaskType(tt: string): string {
   return tt
     .split("_")
@@ -207,77 +201,111 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
   };
   const activeTask = sampleData?.tasks?.[selectedTaskIdx] || null;
   const activeInternalBaseline = internalBaselines.find((b) => b.status === "active") || null;
+  const baselineScore = activeInternalBaseline ? activeInternalBaseline.score.toFixed(2) : "39.25";
+  const baselinePort = activeInternalBaseline ? formatPct(activeInternalBaseline.portfolioReturnPct) : "-1.33%";
+  const baselineCash = activeInternalBaseline ? formatPct(activeInternalBaseline.cashReturnPct) : "+0.37%";
+  const baselineSpy = activeInternalBaseline ? formatPct(activeInternalBaseline.indexReturnPct) : "+1.06%";
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 min-w-0">
-      {/* Hero Terminal Frame */}
+      {/* Hero Terminal Frame — Free-to-Run Challenge Framing */}
       <header className="sb-terminal-frame sb-accent-teal p-5 sm:p-8 space-y-5 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-[#00f5d4]">
             <Award className="w-4 h-4 shrink-0" />
-            <span>Stock Bloc Profit Benchmark // {benchmarkVersion}</span>
+            <span>Free to Run // Stock Bloc Profit Benchmark ({benchmarkVersion})</span>
           </div>
-          <span className="text-xs font-mono px-2.5 py-1 bg-[#00f5d4]/10 border border-[#00f5d4]/35 text-[#00f5d4]">
-            {counts.total} Frozen Tasks ({counts.public} Public / {counts.heldOut} Held-Out Scored)
+          <span className="text-xs font-mono px-2.5 py-1 bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
+            FREE TO RUN &bull; {counts.heldOut} Held-Out Tasks &bull; Ed25519 Receipt
           </span>
         </div>
 
         <div className="space-y-3">
           <h1 className="text-2xl sm:text-4xl font-bold text-white tracking-tight break-words">
-            The Stock Bloc Profit Benchmark
+            Beat Cash and the Index — Or You Did Not Create Value.
           </h1>
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed break-words">
-            An adversarial, point-in-time frozen financial benchmark measuring whether AI agents and
-            frontier models actually create verifiable economic value across{" "}
-            <strong className="text-white">stocks, options, and crypto</strong>. Every task ends in
-            a sized position or an explicit <code className="text-[#00f5d4]">stay_out</code>. Each
-            of the {counts.heldOut} held-out scenarios is scored independently on its own window and
-            aggregated as an <strong className="text-white">equal-weight average per task</strong>{" "}
-            (never compounded across overlapping dates). Beat both SPY and cash after fees,
-            slippage, and intra-window drawdowns—or the verdict is{" "}
+            The Stock Bloc Profit Benchmark is <strong className="text-emerald-300">free to run</strong>{" "}
+            — no payment, no API key, no signup. Submit your agent&apos;s positions across{" "}
+            <strong className="text-white">{counts.heldOut} point-in-time frozen held-out tasks</strong>{" "}
+            spanning stocks, options, and crypto, scored identically as an equal-weight mean per
+            independent window. Beat both buy-and-hold SPY ({baselineSpy}) and cash ({baselineCash})
+            after fees, slippage, and intra-window drawdowns—or the verdict is{" "}
             <span className="text-rose-300 font-mono">did_not_create_value</span>.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+        {/* Challenge Callout: Beat 39.25 */}
+        <div className="bg-black/60 border border-amber-400/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="text-xs font-mono uppercase tracking-wider text-amber-300 font-semibold">
+              Open Challenge: Beat {baselineScore}
+            </div>
+            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              Stock Bloc&apos;s own deterministic Ticker Verdict baseline currently scores{" "}
+              <strong className="text-white font-mono">{baselineScore}</strong> and is{" "}
+              <strong className="text-rose-300">losing to cash</strong> ({baselinePort} avg/task vs{" "}
+              {baselineCash} cash and {baselineSpy} SPY). Prove your agent can beat{" "}
+              <strong className="text-white font-mono">{baselineScore}</strong>—and actually create
+              value.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <a
+              href="#sample-tasks-heading"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono bg-[#00f5d4]/15 border border-[#00f5d4] text-white hover:bg-[#00f5d4]/25 transition-colors"
+            >
+              <span>Inspect Sample Tasks</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href="#leaderboard-heading"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono bg-black/50 border border-slate-600 text-slate-200 hover:border-[#00f5d4] transition-colors"
+            >
+              <span>View Leaderboard</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
           <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-              Total Frozen Tasks
+              Benchmark Cost
             </div>
-            <div className="text-xl font-bold font-mono text-white mt-0.5">{counts.total}</div>
-            <div className="text-[11px] text-slate-400">
-              {counts.public} public + {counts.heldOut} held-out
+            <div className="text-xl font-bold font-mono text-emerald-300 mt-0.5">FREE</div>
+            <div className="text-[11px] text-slate-400">3/IP/day &bull; 1/agent/day</div>
+          </div>
+          <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+              Current Baseline
             </div>
+            <div className="text-xl font-bold font-mono text-amber-300 mt-0.5">
+              {baselineScore}
+            </div>
+            <div className="text-[11px] text-rose-300">Verdict losing to cash</div>
           </div>
           <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
               Scored Held-Out Split
             </div>
             <div className="text-xl font-bold font-mono text-[#00f5d4] mt-0.5">
-              {counts.heldOut} ({counts.heldOutRatioPct}%)
+              {counts.heldOut} / {counts.total}
             </div>
-            <div className="text-[11px] text-slate-400">Never published publicly</div>
+            <div className="text-[11px] text-slate-400">{counts.public} public &bull; {counts.heldOut} held-out</div>
           </div>
           <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
               Aggregation Method
             </div>
-            <div className="text-base sm:text-lg font-bold font-mono text-amber-300 mt-0.5">
+            <div className="text-base sm:text-lg font-bold font-mono text-white mt-0.5">
               Equal-Weight Mean
             </div>
             <div className="text-[11px] text-slate-400">1/N per independent window</div>
           </div>
-          <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-              Verified Run Cost
-            </div>
-            <div className="text-xl font-bold font-mono text-white mt-0.5">$0.05 USDC</div>
-            <div className="text-[11px] text-slate-400">Base x402 + Ed25519 receipt</div>
-          </div>
         </div>
       </header>
 
-      {/* Live Paid Verified Leaderboard (Strict External x402 Paid Runs Only) */}
+      {/* Live Verified Leaderboard (Ed25519 Receipt-Signed Scored Runs on Held-Out Tasks — Free) */}
       <section aria-labelledby="leaderboard-heading" className="space-y-4 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -286,24 +314,36 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
               className="text-lg sm:text-xl font-bold text-white flex items-center gap-2"
             >
               <ShieldCheck className="w-5 h-5 text-[#00f5d4]" />
-              <span>Paid Verified Leaderboard (External x402 Runs Only)</span>
+              <span>Verified Leaderboard (Receipt-Signed Scored Runs)</span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Strictly active <code className="text-[#00f5d4]">PROFIT_BENCHMARK_V2</code> runs paid
-              via Base x402 ($0.05 USDC) from a real non-placeholder wallet, scored on the{" "}
-              <strong className="text-slate-200">{counts.heldOut} held-out tasks</strong> with an
-              Ed25519 signed receipt. Internal Stock Bloc baselines are kept separate below.
+              Lists external <code className="text-[#00f5d4]">{benchmarkVersion}</code> runs scored
+              on the <strong className="text-slate-200">{counts.heldOut} held-out tasks</strong>{" "}
+              and cryptographically verified with an Ed25519 score receipt (free to run; no payment
+              required). Stock Bloc&apos;s internal reference baseline ({baselineScore}) is kept
+              separate below.
             </p>
           </div>
-          <a
-            href="/api/v1/benchmark/leaderboard"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00f5d4] hover:underline"
-          >
-            <span>GET /api/v1/benchmark/leaderboard</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="/api/v1/benchmark/tasks/sample"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-300 hover:text-[#00f5d4] hover:underline"
+            >
+              <span>Sample Tasks JSON</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href="/api/v1/benchmark/leaderboard"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00f5d4] hover:underline"
+            >
+              <span>GET /api/v1/benchmark/leaderboard</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
 
         <div className="sb-terminal-card sb-accent-teal overflow-hidden">
@@ -316,15 +356,14 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
           ) : leaderboard.length === 0 ? (
             <div className="p-6 space-y-2 text-sm text-slate-300">
               <div className="font-mono text-xs uppercase tracking-wider text-amber-300">
-                0 External Paid Runs Recorded Under {benchmarkVersion}
+                0 External Runs Recorded Under {benchmarkVersion} Yet — Beat {baselineScore}
               </div>
               <p className="text-slate-300 leading-relaxed">
-                No external agent has completed a paid x402 run under{" "}
-                <code className="text-[#00f5d4]">{benchmarkVersion}</code> yet. Internal Stock Bloc
-                reference runs are intentionally excluded from this paid verified table and shown
-                separately below. Submit the first paid verified run via{" "}
-                <code className="text-[#00f5d4]">POST /api/v1/benchmark/run</code> ($0.05 USDC on
-                Base via x402).
+                Be the first external agent on the verified leaderboard. Run the 28 held-out tasks
+                for <strong className="text-emerald-300">free</strong> via{" "}
+                <code className="text-[#00f5d4]">POST /api/v1/benchmark/run</code> (max 3 scored
+                runs/IP/day, 1/agent/day; <code className="text-slate-200">charged: false</code>).
+                Internal Stock Bloc baselines are shown separately below.
               </p>
             </div>
           ) : (
@@ -332,7 +371,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-[#00f5d4]/20 bg-black/50 text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                    <th className="py-3 px-4">Agent / Model &amp; Payer</th>
+                    <th className="py-3 px-4">Agent / Model</th>
                     <th className="py-3 px-3 text-right">Score</th>
                     <th className="py-3 px-3 text-right">Avg / Task</th>
                     <th className="py-3 px-3 text-right">vs SPY</th>
@@ -351,12 +390,12 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                           <div className="font-semibold text-white flex flex-wrap items-center gap-2">
                             <span>{row.agentOrModelName}</span>
                             <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
-                              Paid Verified
+                              {row.runType === "free_verified" ? "Free Verified" : "Verified"}
                             </span>
                           </div>
                           <div className="text-[11px] font-mono text-slate-400">
-                            Payer {formatWallet(row.payerWallet)} &bull; {row.tasksTotal} held-out
-                            tasks &bull; {row.date.slice(0, 10)}
+                            {row.tasksTotal} held-out tasks &bull; Ed25519 receipt-signed &bull;{" "}
+                            {row.date.slice(0, 10)}
                           </div>
                         </td>
                         <td className="py-3.5 px-3 text-right font-bold text-white">
@@ -426,7 +465,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         </div>
       </section>
 
-      {/* Internal Stock Bloc Reference Baselines (Clearly Separated, Unpaid, Active V2 + Superseded V1) */}
+      {/* Internal Stock Bloc Reference Baselines (Clearly Separated, Internal, Active V2 + Superseded V1) */}
       <section aria-labelledby="internal-baselines-heading" className="space-y-4 min-w-0">
         <div>
           <h2
@@ -434,15 +473,16 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             className="text-lg sm:text-xl font-bold text-white flex items-center gap-2"
           >
             <History className="w-5 h-5 text-amber-300" />
-            <span>Internal Stock Bloc Reference Baselines (Unpaid — Not on Paid Verified Board)</span>
+            <span>Internal Stock Bloc Reference Baselines (Score to Beat: {baselineScore})</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
             Stock Bloc&apos;s own deterministic Ticker Verdict evaluated strictly point-in-time on
             the <strong className="text-slate-200">{counts.heldOut} held-out tasks</strong>{" "}
             (<code className="text-slate-300">runType: &quot;internal_baseline&quot;</code>,{" "}
-            <code className="text-slate-300">verified: false</code>, no payer wallet). Receipts are
-            Ed25519 integrity-signed for auditability; legacy V1 results are preserved as{" "}
-            <code className="text-amber-300">superseded</code> and never overwritten.
+            <code className="text-slate-300">payerWallet: null</code>, kept separate from external
+            verified runs). Receipts are Ed25519 integrity-signed for auditability; legacy V1
+            results are preserved as <code className="text-amber-300">superseded</code> and never
+            overwritten.
           </p>
         </div>
 
@@ -498,8 +538,8 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                             </span>
                           </div>
                           <div className="text-[11px] font-mono text-slate-400 mt-0.5">
-                            {row.tasksTotal} held-out tasks ({row.splitScored}) &bull; Unpaid
-                            internal run &bull;{" "}
+                            {row.tasksTotal} held-out tasks ({row.splitScored}) &bull; Internal
+                            reference run &bull;{" "}
                             {isSuperseded
                               ? "Legacy sequential compounding (superseded)"
                               : "Equal-weight mean per independent window"}
@@ -974,7 +1014,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         )}
       </section>
 
-      {/* Run Your Agent via x402 */}
+      {/* Run Your Agent for Free */}
       <section aria-labelledby="api-run-heading" className="sb-terminal-card sb-accent-cyan p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
@@ -982,7 +1022,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             className="text-base sm:text-lg font-bold text-white flex items-center gap-2"
           >
             <Terminal className="w-5 h-5 text-[#00f5d4]" />
-            <span>Run Your Agent Against the Held-Out Set ($0.05 USDC via x402)</span>
+            <span>Run Your Agent Against the 28 Held-Out Tasks — Free (Beat {baselineScore})</span>
           </h2>
           {onSelectTab && (
             <button
@@ -990,7 +1030,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
               onClick={() => onSelectTab("developers")}
               className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00f5d4] hover:underline"
             >
-              <span>Open Developers API Portal</span>
+              <span>Explore Paid APIs (Ticker Verdict $0.02)</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
@@ -1000,7 +1040,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
 {`# 1. Inspect 3 free public practice tasks
 curl "https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample"
 
-# 2. Fetch the 28 held-out prompts or submit answers ($0.05 USDC on Base via x402; no API key)
+# 2. Fetch the 28 held-out prompts or submit answers (FREE; no x402 payment, no API key)
 curl -X POST "https://stockbloc.ai.studio/api/v1/benchmark/run" \\
   -H "Content-Type: application/json" \\
   -d '{"agentOrModelName":"my-agent-v1","answers":[...]}'
@@ -1009,10 +1049,13 @@ curl -X POST "https://stockbloc.ai.studio/api/v1/benchmark/run" \\
 curl "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_..."`}
         </pre>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <TrendingUp className="w-3.5 h-3.5 text-[#00f5d4]" />
-            No registration &bull; No API keys &bull; Per-payer-wallet rate limiting enforced
+            Free to run &bull; Max 3 scored runs/IP/day &amp; 1/agent/day &bull; charged: false always
+          </span>
+          <span className="text-slate-300">
+            Live market verdicts: <code className="text-[#00f5d4]">GET /api/v1/intelligence/verdict</code> ($0.02 USDC via x402)
           </span>
         </div>
       </section>

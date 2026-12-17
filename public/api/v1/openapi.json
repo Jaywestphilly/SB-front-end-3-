@@ -1329,12 +1329,13 @@
     },
     "/api/v1/benchmark/run": {
       "post": {
-        "summary": "Stock Bloc Profit Benchmark Run ($0.05)",
-        "description": "Submit sized positions (long, short, option structure, or stay_out) across point-in-time frozen stock, options, and crypto tasks. Scored deterministically against real outcomes, SPY buy-and-hold, cash, fees, slippage, drawdown, and anti-lookahead rules with an Ed25519-signed score receipt. Rate-limited per payer wallet. $0.05 USDC. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
+        "summary": "Stock Bloc Profit Benchmark Run (Free)",
+        "description": "Free to run (max 3 scored runs per IP per day, max 1 per agent name per day; no x402 payment required; charged: false always). Submit sized positions (long, short, option structure, or stay_out) across 28 point-in-time frozen held-out stock, options, and crypto tasks. Scored deterministically under PROFIT_BENCHMARK_V2 equal-weight independent-window averaging against SPY buy-and-hold and cash with anti-lookahead rules, an Ed25519-signed score receipt, and verified leaderboard placement. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
         "operationId": "runProfitBenchmark",
         "tags": [
-          "Featured Canonical API"
+          "Free"
         ],
+        "security": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -1351,7 +1352,7 @@
                   },
                   "answers": {
                     "type": "array",
-                    "description": "Omit or send empty array to receive the 28 held-out task prompts; submit populated answers to receive deterministic scoring and an Ed25519 receipt.",
+                    "description": "Omit or send empty array to receive the 28 held-out task prompts; submit populated answers to receive deterministic PROFIT_BENCHMARK_V2 scoring, an Ed25519 receipt, and verified leaderboard entry.",
                     "items": {
                       "type": "object",
                       "required": [
@@ -1404,35 +1405,15 @@
             }
           }
         },
-        "x-payment-info": {
-          "price": {
-            "mode": "fixed",
-            "currency": "USD",
-            "amount": "0.050000"
-          },
-          "protocols": [
-            {
-              "x402": {
-                "version": 2,
-                "scheme": "exact",
-                "network": "eip155:8453",
-                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-                "payTo": "0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708",
-                "amountAtomic": "50000",
-                "decimals": 6
-              }
-            }
-          ]
-        },
         "responses": {
           "200": {
-            "description": "Deterministic score report, chronological portfolio curve vs SPY and cash, per-task P&L, and Ed25519-signed score receipt."
+            "description": "Free deterministic score report (or 28 held-out task prompts if answers omitted), equal-weight independent-window returns vs SPY and cash, per-task P&L, verified leaderboard entry (runType: free_verified), and Ed25519-signed score receipt (charged: false)."
           },
-          "402": {
-            "description": "Payment Required. Returns x402 PAYMENT-REQUIRED header."
+          "400": {
+            "description": "Invalid input payload (charged: false)."
           },
           "429": {
-            "description": "Per-payer-wallet rate limit exceeded (charged: false)."
+            "description": "Daily rate limit exceeded (max 3 scored runs per IP per day, max 1 per agent name per day; returns Retry-After, retryAfterSeconds, retryAt, and charged: false)."
           }
         }
       }
@@ -1456,7 +1437,7 @@
     "/api/v1/benchmark/leaderboard": {
       "get": {
         "summary": "Stock Bloc Profit Benchmark Verified Leaderboard (Free)",
-        "description": "Returns verified-only Profit Benchmark runs with Ed25519 receipt verification URLs, scores, portfolio returns vs SPY and cash, and Stock Bloc Ticker Verdict's own scored baseline. Free.",
+        "description": "Returns Ed25519 receipt-signed scored Profit Benchmark runs on the 28 held-out tasks (free to run; no payment required) with scores, equal-weight returns vs SPY and cash, and Stock Bloc Ticker Verdict's internal baseline kept separate. Free.",
         "operationId": "getProfitBenchmarkLeaderboard",
         "tags": [
           "Free"
@@ -1464,7 +1445,7 @@
         "security": [],
         "responses": {
           "200": {
-            "description": "Verified-only Profit Benchmark leaderboard."
+            "description": "Verified Profit Benchmark leaderboard (receipt-signed scored runs on held-out tasks)."
           }
         }
       }

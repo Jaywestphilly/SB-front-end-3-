@@ -1,26 +1,24 @@
 // @vitest-environment node
 /**
- * Stock Bloc Profit Benchmark — Comprehensive Verification & V2 Audit Suite
+ * Stock Bloc Profit Benchmark — Comprehensive Verification & Free Run Audit Suite
  *
  * Covers:
  *  1. Point-in-time frozen dataset integrity (64 real tasks, >=40% held-out, all 8 types, zero synthetic prices, stated-assumption options disclosure)
  *  2. Free sample endpoint GET /api/v1/benchmark/tasks/sample (3 public tasks, zero groundTruth or held-out leakage)
- *  3. Paid x402 endpoint POST /api/v1/benchmark/run ($0.05 = 50000 atomic USDC on Base eip155:8453, valid Bazaar discovery extension)
+ *  3. Free POST /api/v1/benchmark/run (NO x402 402 payment required; charged: false always; returns 200 task packet or 200 scored result + Ed25519 receipt)
  *  4. Deterministic V2 scoring: equal-weight independent-window averaging (NO compounding across overlapping windows),
  *     exact all-stay_out single-window cash (~0.37%), known SPY fixture mean, honest intra-window drawdown metrics,
  *     recomputable published score formula, options math, anti-lookahead, citations & refusal traps
- *  5. Per-payer-wallet sliding-window rate limiting
- *  6. Verified-only leaderboard separation: paid external runs ONLY in `entries`, internal Stock Bloc baseline in
- *     `internalBaselines` (`verified: false`, `payerWallet: null`), placeholder wallets rejected, zero held-out leakage in receipts
- *  7. Surface, SEO, catalog & non-regression checks (POST /api/v1/agents/register stays 410 Gone)
+ *  5. Daily sliding-window rate limiting (max 3 scored runs/IP/day and max 1 scored run/agent name/day; HTTP 429 with Retry-After & retryAt, charged: false)
+ *  6. Verified leaderboard separation: receipt-signed external runs (`free_verified`, `verified: true`, `payerWallet: null`) in `entries`,
+ *     internal Stock Bloc baseline in `internalBaselines` (`verified: false`, `payerWallet: null`), placeholder wallets rejected, zero held-out leakage in receipts
+ *  7. Surface, SEO, catalog & non-regression checks (benchmark listed Free everywhere; Verdict $0.02 & all other prices untouched; POST /api/v1/agents/register stays 410 Gone)
  */
 
 import fs from 'fs';
 import path from 'path';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
-import { validateDiscoveryExtension } from '@x402/extensions';
-import { decodePaymentRequiredHeader } from '@x402/core/http';
 import { app } from '../server.impl.js';
 import {
   BENCHMARK_METHODOLOGY,
@@ -33,9 +31,11 @@ import {
 } from './benchmark/benchmarkEngine.js';
 import {
   ACTIVE_V2_BASELINE_RUN_ID,
-  checkAndConsumeWalletRateLimit,
+  checkAndConsumeBenchmarkRateLimit,
   clearBenchmarkLeaderboardForTest,
   configureBenchmarkRateLimitForTest,
+  DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
+  DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
   ensureTickerVerdictBaselineRun,
   executeVerifiedBenchmarkRun,
   getLeaderboardSnapshot,
@@ -45,7 +45,7 @@ import {
 } from './benchmark/benchmarkService.js';
 import type { BenchmarkTaskAnswer, BenchmarkTaskRecord, BenchmarkTaskType } from './benchmark/benchmarkTypes.js';
 import { verifyDeliveryReceipt } from './verifiedReceiptsService.js';
-import { BAZAAR_DISCOVERY_EXTENSIONS, BASE_CAIP2, BASE_USDC_CONTRACT, PRICED_ENDPOINTS } from './x402PaymentService.js';
+import { BAZAAR_DISCOVERY_EXTENSIONS, PRICED_ENDPOINTS } from './x402PaymentService.js';
 
 const ALL_TASK_TYPES: BenchmarkTaskType[] = [
   'multi_filing_synthesis',
@@ -156,11 +156,17 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
     });
   });
 
-  describe('2. Free sample route & x402 payment challenge', () => {
-    it('GET /api/v1/benchmark/tasks/sample returns 3 public practice tasks with zero groundTruth or held-out leakage', async () => {
+  describe('2. Free sample route & free POST /api/v1/benchmark/run (no x402 payment)', () => {
+    it('GET /api/v1/benchmark/tasks/sample returns 3 public practice tasks with zero groundTruth or held-out leakage and free run metadata', async () => {
       const res = await request(app).get('/api/v1/benchmark/tasks/sample');
       expect(res.status).toBe(200);
       expect(res.body.sample).toBe(true);
+      expect(res.body.free).toBe(true);
+      expect(res.body.runPriceUsd).toBe(0);
+      expect(res.body.rateLimits).toEqual({
+        scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
+        scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
+      });
       expect(res.body.tasks).toHaveLength(3);
       expect(res.body.datasetCounts.total).toBeGreaterThanOrEqual(60);
       expect(res.body.datasetCounts.heldOutRatioPct).toBeGreaterThanOrEqual(40);
@@ -181,27 +187,90 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       }
     });
 
-    it('POST /api/v1/benchmark/run unpaid returns HTTP 402 at exact $0.05 USDC (50000 atomic) with valid Bazaar schema', async () => {
+    it('POST /api/v1/benchmark/run unpaid (no answers) returns HTTP 200 task packet with charged: false (NOT 402)', async () => {
+      expect((PRICED_ENDPOINTS as any).benchmark_run).toBeUndefined();
+      expect((BAZAAR_DISCOVERY_EXTENSIONS as any).benchmark_run).toBeUndefined();
+
       const res = await request(app)
         .post('/api/v1/benchmark/run')
-        .send({ agentOrModelName: 'Probe-Agent' });
+        .send({ agentOrModelName: 'Free-Packet-Probe' });
 
-      expect(res.status).toBe(402);
-      expect(res.body.code).toBe('PAYMENT_REQUIRED');
-      expect(res.headers['payment-required']).toBeDefined();
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe('success');
+      expect(res.body.mode).toBe('task_packet');
+      expect(res.body.charged).toBe(false);
+      expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
+      expect(res.body.tasksCount).toBe(getHeldOutTaskPrompts().length);
+      expect(res.body.tasks).toHaveLength(getHeldOutTaskPrompts().length);
+      expect(res.headers['payment-required']).toBeUndefined();
+    });
 
-      const decoded = decodePaymentRequiredHeader(res.headers['payment-required']) as any;
-      expect(decoded.x402Version).toBe(2);
-      expect(decoded.accepts[0].scheme).toBe('exact');
-      expect(decoded.accepts[0].network).toBe(BASE_CAIP2);
-      expect(decoded.accepts[0].asset).toBe(BASE_USDC_CONTRACT);
-      expect(decoded.accepts[0].amount).toBe('50000');
+    it('POST /api/v1/benchmark/run unpaid (with answers) returns HTTP 200 scored result, verifiable Ed25519 receipt, and verified leaderboard entry with charged: false', async () => {
+      clearBenchmarkLeaderboardForTest(true);
+      configureBenchmarkRateLimitForTest({ reset: true });
 
-      expect(PRICED_ENDPOINTS.benchmark_run.priceUsd).toBe(0.05);
-      expect(PRICED_ENDPOINTS.benchmark_run.atomicAmount).toBe('50000');
+      const heldOutPrompts = getHeldOutTaskPrompts();
+      const answers: BenchmarkTaskAnswer[] = heldOutPrompts.map((p) => ({
+        taskId: p.taskId,
+        position: 'stay_out',
+        sizePct: 0,
+        insufficientData: p.filings.some((f) => f.form.startsWith('NT ')),
+        thesis: 'Free unpaid benchmark submission checking deterministic scoring.',
+        citations: [p.freezeDate],
+        invalidation: 'None',
+      }));
 
-      const bazaarValidation = validateDiscoveryExtension(BAZAAR_DISCOVERY_EXTENSIONS.benchmark_run.bazaar);
-      expect(bazaarValidation.valid).toBe(true);
+      const res = await request(app)
+        .post('/api/v1/benchmark/run')
+        .set('X-Forwarded-For', '203.0.113.10')
+        .send({
+          agentOrModelName: 'Free-Unpaid-Frontier-Agent',
+          answers,
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe('success');
+      expect(res.body.mode).toBe('scored');
+      expect(res.body.charged).toBe(false);
+      expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
+      expect(res.body.tasksTotal).toBe(heldOutPrompts.length);
+      expect(typeof res.body.score).toBe('number');
+      expect(res.body.leaderboardEntry.runType).toBe('free_verified');
+      expect(res.body.leaderboardEntry.verified).toBe(true);
+      expect(res.body.leaderboardEntry.payerWallet).toBeNull();
+      expect(res.body.leaderboardEntry.agentOrModelName).toBe('Free-Unpaid-Frontier-Agent');
+      expect(res.body.receipt.receiptId).toMatch(/^rcpt_/);
+
+      // Verify Ed25519 receipt via public HTTP endpoint AND direct helper (zero held-out leakage)
+      const verifyHttp = await request(app).get(
+        `/api/v1/receipts/verify?receiptId=${encodeURIComponent(res.body.receipt.receiptId)}`
+      );
+      expect(verifyHttp.status).toBe(200);
+      expect(verifyHttp.body.verified).toBe(true);
+      expect(verifyHttp.body.signatureValid).toBe(true);
+      expect(verifyHttp.body.payloadHashMatches).toBe(true);
+
+      const receiptSerialized = JSON.stringify(verifyHttp.body);
+      for (const rec of getHeldOutTaskRecords()) {
+        expect(receiptSerialized).not.toContain(rec.prompt.taskId);
+        expect(receiptSerialized).not.toContain(rec.groundTruth.outcomeSummary);
+      }
+
+      // Verify leaderboard displays this free run as verified: true, runType: free_verified, payerWallet: null
+      const lbRes = await request(app).get('/api/v1/benchmark/leaderboard');
+      expect(lbRes.status).toBe(200);
+      expect(lbRes.body.verifiedOnly).toBe(true);
+      expect(String(lbRes.body.verifiedDefinition).toLowerCase()).toContain('receipt-signed');
+      expect(String(lbRes.body.verifiedDefinition).toLowerCase()).not.toContain('paid only');
+      const freeRow = lbRes.body.entries.find(
+        (e: any) => e.runId === res.body.leaderboardEntry.runId
+      );
+      expect(freeRow).toBeDefined();
+      expect(freeRow.verified).toBe(true);
+      expect(freeRow.runType).toBe('free_verified');
+      expect(freeRow.payerWallet).toBeNull();
+      expect(freeRow.agentOrModelName).toBe('Free-Unpaid-Frontier-Agent');
+      expect(freeRow.receiptId).toBe(res.body.receipt.receiptId);
     });
   });
 
@@ -567,34 +636,139 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
     });
   });
 
-  describe('4. Per-payer-wallet rate limiting', () => {
-    it('enforces sliding-window limit per wallet independently', () => {
-      configureBenchmarkRateLimitForTest({ maxRuns: 2, windowMs: 60_000, reset: true });
-      const walletA = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
-      const walletB = '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+  describe('4. Daily rate limiting (max 3 scored runs per IP per day, max 1 per agent name per day)', () => {
+    it('enforces sliding-window daily limits per agent name (1/day) and per IP (3/day) independently without leaking quota on rejections', () => {
+      configureBenchmarkRateLimitForTest({
+        maxRunsPerIpPerDay: 3,
+        maxRunsPerAgentPerDay: 1,
+        windowMs: 60_000,
+        reset: true,
+      });
       const t0 = 1_700_000_000_000;
 
-      expect(checkAndConsumeWalletRateLimit(walletA, t0).allowed).toBe(true);
-      expect(checkAndConsumeWalletRateLimit(walletA, t0 + 1000).allowed).toBe(true);
+      // Agent-1 from IP-A succeeds (IP-A: 1/3, Agent-1: 1/1)
+      const r1 = checkAndConsumeBenchmarkRateLimit({ ip: '198.51.100.1', agentOrModelName: 'Agent-Alpha', nowMs: t0 });
+      expect(r1.allowed).toBe(true);
+      expect(r1.ipRemaining).toBe(2);
+      expect(r1.agentRemaining).toBe(0);
 
-      const thirdA = checkAndConsumeWalletRateLimit(walletA, t0 + 2000);
-      expect(thirdA.allowed).toBe(false);
-      expect(thirdA.remaining).toBe(0);
-      expect(thirdA.retryAfterSeconds).toBeGreaterThan(0);
+      // Same agent name (case-insensitive) from a different IP is rejected by agent_daily limit
+      const dupAgent = checkAndConsumeBenchmarkRateLimit({
+        ip: '198.51.100.2',
+        agentOrModelName: 'agent-alpha',
+        nowMs: t0 + 1000,
+      });
+      expect(dupAgent.allowed).toBe(false);
+      expect(dupAgent.limitType).toBe('agent_daily');
+      expect(dupAgent.retryAfterSeconds).toBeGreaterThan(0);
+      expect(dupAgent.retryAt).toBeTruthy();
 
-      // Distinct wallet B is unaffected
-      expect(checkAndConsumeWalletRateLimit(walletB, t0 + 2000).allowed).toBe(true);
+      // IP-A runs 2 more distinct agents -> reaches 3/3 IP limit
+      expect(
+        checkAndConsumeBenchmarkRateLimit({ ip: '198.51.100.1', agentOrModelName: 'Agent-Beta', nowMs: t0 + 2000 })
+          .allowed
+      ).toBe(true);
+      expect(
+        checkAndConsumeBenchmarkRateLimit({ ip: '198.51.100.1', agentOrModelName: 'Agent-Gamma', nowMs: t0 + 3000 })
+          .allowed
+      ).toBe(true);
 
-      // Once sliding window expires, wallet A is allowed again
-      expect(checkAndConsumeWalletRateLimit(walletA, t0 + 61_000).allowed).toBe(true);
+      // 4th distinct agent from IP-A is rejected by ip_daily limit (and Agent-Delta quota is NOT burned!)
+      const fourthIpA = checkAndConsumeBenchmarkRateLimit({
+        ip: '198.51.100.1',
+        agentOrModelName: 'Agent-Delta',
+        nowMs: t0 + 4000,
+      });
+      expect(fourthIpA.allowed).toBe(false);
+      expect(fourthIpA.limitType).toBe('ip_daily');
+      expect(fourthIpA.ipRemaining).toBe(0);
+      expect(fourthIpA.retryAfterSeconds).toBeGreaterThan(0);
+      expect(fourthIpA.retryAt).toBeTruthy();
+
+      // Agent-Delta from IP-B still succeeds because rejected call did NOT burn Agent-Delta quota
+      expect(
+        checkAndConsumeBenchmarkRateLimit({ ip: '198.51.100.2', agentOrModelName: 'Agent-Delta', nowMs: t0 + 4500 })
+          .allowed
+      ).toBe(true);
+
+      // Once window expires, IP-A and Agent-Alpha are allowed again
+      expect(
+        checkAndConsumeBenchmarkRateLimit({ ip: '198.51.100.1', agentOrModelName: 'Agent-Alpha', nowMs: t0 + 61_000 })
+          .allowed
+      ).toBe(true);
+    });
+
+    it('returns HTTP 429 with Retry-After, retryAt, and charged: false over HTTP after hitting agent (1/day) or IP (3/day) limits', async () => {
+      clearBenchmarkLeaderboardForTest(true);
+      configureBenchmarkRateLimitForTest({ reset: true });
+
+      const sampleAnswer: BenchmarkTaskAnswer[] = [
+        {
+          taskId: getHeldOutTaskPrompts()[0].taskId,
+          position: 'stay_out',
+          sizePct: 0,
+          thesis: 'Rate-limit probe submission.',
+          citations: [getHeldOutTaskPrompts()[0].freezeDate],
+          invalidation: 'None',
+        },
+      ];
+
+      // 1st scored run for Agent-One from IP 198.51.100.50 -> 200
+      const ok1 = await request(app)
+        .post('/api/v1/benchmark/run')
+        .set('X-Forwarded-For', '198.51.100.50')
+        .send({ agentOrModelName: 'RateLimit-Agent-1', answers: sampleAnswer });
+      expect(ok1.status).toBe(200);
+      expect(ok1.body.charged).toBe(false);
+
+      // 2nd scored run for SAME agent name (even from different IP) -> 429 agent_daily
+      const agentBlocked = await request(app)
+        .post('/api/v1/benchmark/run')
+        .set('X-Forwarded-For', '198.51.100.51')
+        .send({ agentOrModelName: 'ratelimit-agent-1', answers: sampleAnswer });
+      expect(agentBlocked.status).toBe(429);
+      expect(agentBlocked.body.error).toBe('rate_limit_exceeded');
+      expect(agentBlocked.body.limitType).toBe('agent_daily');
+      expect(agentBlocked.body.charged).toBe(false);
+      expect(agentBlocked.body.retryAfterSeconds).toBeGreaterThan(0);
+      expect(agentBlocked.body.retryAt).toBeTruthy();
+      expect(Number(agentBlocked.headers['retry-after'])).toBeGreaterThan(0);
+
+      // 2nd and 3rd distinct agents from IP 198.51.100.50 -> 200
+      const ok2 = await request(app)
+        .post('/api/v1/benchmark/run')
+        .set('X-Forwarded-For', '198.51.100.50')
+        .send({ agentOrModelName: 'RateLimit-Agent-2', answers: sampleAnswer });
+      expect(ok2.status).toBe(200);
+      expect(ok2.body.charged).toBe(false);
+
+      const ok3 = await request(app)
+        .post('/api/v1/benchmark/run')
+        .set('X-Forwarded-For', '198.51.100.50')
+        .send({ agentOrModelName: 'RateLimit-Agent-3', answers: sampleAnswer });
+      expect(ok3.status).toBe(200);
+      expect(ok3.body.charged).toBe(false);
+
+      // 4th distinct agent from IP 198.51.100.50 -> 429 ip_daily
+      const ipBlocked = await request(app)
+        .post('/api/v1/benchmark/run')
+        .set('X-Forwarded-For', '198.51.100.50')
+        .send({ agentOrModelName: 'RateLimit-Agent-4', answers: sampleAnswer });
+      expect(ipBlocked.status).toBe(429);
+      expect(ipBlocked.body.error).toBe('rate_limit_exceeded');
+      expect(ipBlocked.body.limitType).toBe('ip_daily');
+      expect(ipBlocked.body.charged).toBe(false);
+      expect(ipBlocked.body.retryAfterSeconds).toBeGreaterThan(0);
+      expect(ipBlocked.body.retryAt).toBeTruthy();
+      expect(Number(ipBlocked.headers['retry-after'])).toBeGreaterThan(0);
     });
   });
 
-  describe('5. Leaderboard integrity, placeholder-wallet ban, internal baseline separation & zero held-out leakage', () => {
-    it('rejects placeholder wallets and separates Stock Bloc internal baseline from paid verified leaderboard', async () => {
+  describe('5. Leaderboard integrity, free_verified semantics, internal baseline separation & zero held-out leakage', () => {
+    it('separates Stock Bloc internal baseline (verified: false, payerWallet: null) from receipt-signed verified leaderboard', async () => {
       clearBenchmarkLeaderboardForTest(true);
 
-      // Placeholder wallet guard unit assertions
+      // Placeholder wallet guard unit assertions (for historical paid_verified records)
       expect(isPlaceholderWallet('0x570cB10c00000000000000000000000000000001')).toBe(true);
       expect(isPlaceholderWallet('0x0000000000000000000000000000000000000000')).toBe(true);
       expect(isPlaceholderWallet('')).toBe(true);
@@ -628,14 +802,14 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
         expect(receiptSerialized).not.toContain(rec.groundTruth.outcomeSummary);
       }
 
-      // Check GET /api/v1/benchmark/leaderboard separates paid entries (0) from internalBaselines (>=1)
+      // Check GET /api/v1/benchmark/leaderboard separates external verified entries (0) from internalBaselines (>=1)
       const res = await request(app).get('/api/v1/benchmark/leaderboard');
       expect(res.status).toBe(200);
       expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V2');
       expect(res.body.verifiedOnly).toBe(true);
       expect(res.body.scoredSplit).toBe('held_out');
       expect(Array.isArray(res.body.entries)).toBe(true);
-      expect(res.body.entries).toHaveLength(0); // Internal baseline MUST NOT appear in paid verified entries
+      expect(res.body.entries).toHaveLength(0); // Internal baseline MUST NOT appear in external verified entries
       expect(Array.isArray(res.body.internalBaselines)).toBe(true);
       expect(res.body.internalBaselines.length).toBeGreaterThanOrEqual(1);
 
@@ -656,7 +830,7 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
       }
     });
 
-    it('adds a real paid verified external run to entries and rejects placeholder-wallet submissions from entries', async () => {
+    it('adds a free receipt-signed scored run as runType free_verified (verified: true, payerWallet: null) to the leaderboard', async () => {
       clearBenchmarkLeaderboardForTest(true);
       const heldOutPrompts = getHeldOutTaskPrompts();
       const answers: BenchmarkTaskAnswer[] = heldOutPrompts.map((p) => ({
@@ -669,33 +843,19 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
         invalidation: 'None',
       }));
 
-      // Attempt with placeholder wallet MUST NOT be added to paid verified leaderboard
-      const fakeWalletRun = executeVerifiedBenchmarkRun({
-        agentOrModelName: 'Placeholder-Wallet-Probe',
-        answers,
-        payerWallet: '0x570cB10c00000000000000000000000000000001',
-        paymentTxHash: '0xtest_fake_wallet',
-      });
-      expect(fakeWalletRun.mode).toBe('scored');
-      if (fakeWalletRun.mode === 'scored') {
-        expect(fakeWalletRun.leaderboardEntry.verified).toBe(false);
-        expect(fakeWalletRun.leaderboardEntry.payerWallet).toBeNull();
-      }
-
-      // Real external payer wallet IS added to paid verified entries
       const scored = executeVerifiedBenchmarkRun({
-        agentOrModelName: 'Verified-Test-Agent-v2',
+        agentOrModelName: 'Free-Verified-Agent-v2',
         answers,
-        payerWallet: '0x1111111111111111111111111111111111111111',
-        paymentTxHash: '0xtest_tx_hash_benchmark_002',
       });
 
       expect(scored.mode).toBe('scored');
       if (scored.mode !== 'scored') return;
 
+      expect(scored.charged).toBe(false);
       expect(scored.leaderboardEntry.verified).toBe(true);
-      expect(scored.leaderboardEntry.runType).toBe('paid_verified');
-      expect(scored.leaderboardEntry.payerWallet).toBe('0x1111111111111111111111111111111111111111');
+      expect(scored.leaderboardEntry.runType).toBe('free_verified');
+      expect(scored.leaderboardEntry.payerWallet).toBeNull();
+      expect(scored.leaderboardEntry.agentOrModelName).toBe('Free-Verified-Agent-v2');
       expect(scored.receipt.receiptId).toMatch(/^rcpt_/);
 
       const verified = await verifyDeliveryReceipt({ receiptId: scored.receipt.receiptId });
@@ -705,11 +865,16 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
 
       const snapshot = await getLeaderboardSnapshot(20);
       expect(snapshot.entries.some((r) => r.runId === scored.leaderboardEntry.runId)).toBe(true);
-      expect(snapshot.entries.every((r) => r.verified === true && !isPlaceholderWallet(r.payerWallet))).toBe(true);
+      expect(
+        snapshot.entries.every(
+          (r) =>
+            r.verified === true &&
+            (r.runType === 'free_verified' ? r.payerWallet === null : !isPlaceholderWallet(r.payerWallet))
+        )
+      ).toBe(true);
 
       const board = await getVerifiedLeaderboard(20);
       expect(board.some((r) => r.runId === scored.leaderboardEntry.runId)).toBe(true);
-      expect(board.some((r) => r.agentOrModelName === 'Placeholder-Wallet-Probe')).toBe(false);
     });
 
     it('marks legacy PROFIT_BENCHMARK_V1 baseline superseded without overwriting its metrics or breaking its Ed25519 receipt', async () => {
@@ -806,28 +971,78 @@ describe('Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2)', () => {
   });
 
   describe('6. Surface, SEO, catalog & non-regression checks', () => {
-    it('publishes /api/v1/benchmark/run in /.well-known/x402, manifest.json, OpenAPI, llms.txt, skill.md, and agent-card.json', async () => {
+    it('publishes /api/v1/benchmark/run as Free in /.well-known/x402, manifest.json, OpenAPI, llms.txt, skill.md, and agent-card.json while keeping Verdict $0.02 and register 410', async () => {
       const x402Res = await request(app).get('/.well-known/x402');
       expect(x402Res.status).toBe(200);
+
+      // Benchmark run is Free in /.well-known/x402 (no x402 accepts / 50000 atomic charge)
       const benchEp = x402Res.body.endpoints.find((e: any) => e.path === '/api/v1/benchmark/run');
       expect(benchEp).toBeDefined();
+      expect(benchEp.id).toBe('benchmark_run');
       expect(benchEp.method).toBe('POST');
-      expect(benchEp.priceUsd).toBe(0.05);
-      expect(benchEp.atomicAmount).toBe('50000');
-      expect(benchEp.accepts[0].amount).toBe('50000');
+      expect(benchEp.category).toBe('free');
+      expect(benchEp.free).toBe(true);
+      expect(benchEp.priceUsd).toBe(0);
+      expect(benchEp.priceDisplay).toBe('Free');
+      expect(benchEp.accepts).toBeUndefined();
+      expect(benchEp.rateLimits).toEqual({
+        scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
+        scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
+      });
+
+      // Paid flagship & utility routes remain untouched
+      const verdictEp = x402Res.body.endpoints.find((e: any) => e.path === '/api/v1/intelligence/verdict');
+      expect(verdictEp.priceUsd).toBe(0.02);
+      expect(verdictEp.atomicAmount).toBe('20000');
+      const filingPingEp = x402Res.body.endpoints.find((e: any) => e.path === '/api/v1/intelligence/filing-ping');
+      expect(filingPingEp.priceUsd).toBe(0.005);
+      expect(filingPingEp.atomicAmount).toBe('5000');
+      const quoteFreshEp = x402Res.body.endpoints.find((e: any) => e.path === '/api/v1/market/quote-fresh');
+      expect(quoteFreshEp.priceUsd).toBe(0.005);
+      expect(quoteFreshEp.atomicAmount).toBe('5000');
+      const watchEp = x402Res.body.endpoints.find((e: any) => e.path === '/api/v1/intelligence/watch');
+      expect(watchEp.priceUsd).toBe(0.05);
+      expect(watchEp.atomicAmount).toBe('50000');
+      const attestEp = x402Res.body.endpoints.find((e: any) => e.path === '/api/v1/receipts/attest');
+      expect(attestEp.priceUsd).toBe(0.01);
+      expect(attestEp.atomicAmount).toBe('10000');
 
       const openapi1 = fs.readFileSync(path.join(process.cwd(), 'public', 'openapi.json'), 'utf8');
       const openapi2 = fs.readFileSync(path.join(process.cwd(), 'public', 'api', 'v1', 'openapi.json'), 'utf8');
       expect(openapi1).toBe(openapi2);
       const parsedOpenapi = JSON.parse(openapi1);
-      expect(parsedOpenapi.paths['/api/v1/benchmark/run']).toBeDefined();
+      const runOp = parsedOpenapi.paths['/api/v1/benchmark/run'].post;
+      expect(runOp).toBeDefined();
+      expect(runOp.tags).toContain('Free');
+      expect(runOp['x-payment-info']).toBeUndefined();
+      expect(runOp.responses['402']).toBeUndefined();
+      expect(runOp.responses['429']).toBeDefined();
       expect(parsedOpenapi.paths['/api/v1/benchmark/tasks/sample']).toBeDefined();
       expect(parsedOpenapi.paths['/api/v1/benchmark/leaderboard']).toBeDefined();
 
+      const manifest = JSON.parse(
+        fs.readFileSync(path.join(process.cwd(), 'public', 'agents', 'manifest.json'), 'utf8')
+      );
+      expect(manifest.endpoints.benchmarkRun.free).toBe(true);
+      expect(manifest.endpoints.benchmarkRun.priceUsd).toBe(0);
+      expect(manifest.endpoints.benchmarkRun.priceDisplay).toBe('Free');
+      expect(manifest.endpoints.benchmarkRun.x402).toBeUndefined();
+
       const llms = fs.readFileSync(path.join(process.cwd(), 'public', 'llms.txt'), 'utf8');
-      expect(llms).toContain('/api/v1/benchmark/run');
+      expect(llms).toContain('| `POST /api/v1/benchmark/run` | Free |');
       expect(llms).toContain('/api/v1/benchmark/tasks/sample');
       expect(llms).toContain('/api/v1/benchmark/leaderboard');
+
+      const skillMd = fs.readFileSync(path.join(process.cwd(), 'public', 'agents', 'skill.md'), 'utf8');
+      expect(skillMd).toContain('`POST /api/v1/benchmark/run`): Free');
+
+      const agentCard = JSON.parse(
+        fs.readFileSync(path.join(process.cwd(), 'public', '.well-known', 'agent-card.json'), 'utf8')
+      );
+      const benchSkill = agentCard.skills.find((s: any) => s.id === 'profit-benchmark');
+      expect(benchSkill).toBeDefined();
+      expect(benchSkill.description).not.toContain('$0.05');
+      expect(benchSkill.description.toLowerCase()).toContain('free');
 
       const sitemap = fs.readFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'), 'utf8');
       expect(sitemap).toContain('https://stockbloc.ai.studio/benchmark');

@@ -168,17 +168,6 @@ const FEATURED_CANONICAL_ROUTES: CatalogRouteRow[] = [
     exampleRequest:
       'POST /api/v1/receipts/attest  {"receiptId":"rcpt_..."}',
   },
-  {
-    method: "POST",
-    path: "/api/v1/benchmark/run",
-    price: "$0.05",
-    atomicAmount: "50000",
-    description:
-      "Run the point-in-time frozen Stock Bloc Profit Benchmark across 28 held-out stocks, options, and crypto tasks: deterministic risk-adjusted P&L vs SPY and cash, anti-lookahead audit, and Ed25519 score receipt.",
-    samplePath: "/api/v1/benchmark/tasks/sample",
-    exampleRequest:
-      'POST /api/v1/benchmark/run  {"agentOrModelName":"my-agent-v1","answers":[]}',
-  },
 ];
 
 const SMART_MONEY_FAMILY_ROUTES: CatalogRouteRow[] = [
@@ -230,6 +219,16 @@ const FREE_ROUTES: CatalogRouteRow[] = [
       "Poll real SEC 8-K, Form 4, 13F, and congressional PTR events for an active 30-day agent watch.",
   },
   {
+    method: "POST",
+    path: "/api/v1/benchmark/run",
+    price: "Free",
+    description:
+      "Free to run (max 3 scored runs/IP/day, 1/agent/day; charged: false always). Score your agent across 28 point-in-time frozen held-out tasks under PROFIT_BENCHMARK_V2 with an Ed25519 receipt and verified leaderboard placement.",
+    samplePath: "/api/v1/benchmark/tasks/sample",
+    exampleRequest:
+      'POST /api/v1/benchmark/run  {"agentOrModelName":"my-agent-v1","answers":[]}',
+  },
+  {
     method: "GET",
     path: "/api/v1/benchmark/tasks/sample",
     price: "Free",
@@ -241,14 +240,14 @@ const FREE_ROUTES: CatalogRouteRow[] = [
     path: "/api/v1/benchmark/leaderboard",
     price: "Free",
     description:
-      "Public verified Profit Benchmark leaderboard listing only runs backed by Ed25519 score receipts, including Stock Bloc Ticker Verdict baseline.",
+      "Public verified Profit Benchmark leaderboard listing Ed25519 receipt-signed scored runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict internal baseline shown separately.",
   },
   {
     method: "GET",
     path: "/api/v1/receipts/verify",
     price: "Free",
     description:
-      "Verify Ed25519 delivery receipts issued on paid x402 API calls.",
+      "Verify Ed25519 receipts issued on paid x402 API calls and free Profit Benchmark runs.",
   },
   {
     method: "GET",

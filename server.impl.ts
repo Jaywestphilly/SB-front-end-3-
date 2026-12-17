@@ -75,7 +75,9 @@ import {
   getPublicSampleTasks,
 } from './server/benchmark/benchmarkEngine.js';
 import {
-  checkAndConsumeWalletRateLimit,
+  checkAndConsumeBenchmarkRateLimit,
+  DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
+  DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
   executeVerifiedBenchmarkRun,
   getLeaderboardSnapshot,
 } from './server/benchmark/benchmarkService.js';
@@ -312,8 +314,13 @@ app.get('/api/v1/benchmark/tasks/sample', (_req, res) => {
       tasksCount: tasks.length,
       datasetCounts: counts,
       methodology: BENCHMARK_METHODOLOGY,
-      paidRunEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/run',
-      paidRunPriceUsd: 0.05,
+      runEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/run',
+      runPriceUsd: 0,
+      free: true,
+      rateLimits: {
+        scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
+        scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
+      },
       leaderboardEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/leaderboard',
       tasks,
     });
@@ -325,7 +332,7 @@ app.get('/api/v1/benchmark/tasks/sample', (_req, res) => {
   }
 });
 
-// Stock Bloc Profit Benchmark — Free Public Leaderboard (verified paid runs separated from internal baselines)
+// Stock Bloc Profit Benchmark — Free Public Leaderboard (receipt-signed scored runs on held-out tasks; internal baselines kept separate)
 app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
   try {
     const limit = typeof req.query.limit === 'string' ? parseInt(req.query.limit, 10) : 50;
@@ -335,6 +342,7 @@ app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
     return res.status(200).json({
       benchmarkVersion: BENCHMARK_METHODOLOGY.version,
       verifiedOnly: true,
+      verifiedDefinition: 'Ed25519 receipt-signed scored run on the 28 held-out tasks (free to run; no payment required).',
       scoredSplit: 'held_out',
       datasetCounts: counts,
       methodology: BENCHMARK_METHODOLOGY,
@@ -689,31 +697,30 @@ app.get('/api/v1/space/telemetry', async (_req, res) => {
 
 app.post('/api/v1/benchmark/run', async (req, res) => {
   try {
-    const payment = (req as any).x402Payment || {};
-    const payerWallet =
-      (typeof payment.payer === 'string' && payment.payer.trim()) ||
-      (typeof (req as any).agent?.walletAddress === 'string' && (req as any).agent.walletAddress.trim()) ||
-      (typeof req.header('x-payer-wallet') === 'string' && req.header('x-payer-wallet')!.trim()) ||
-      '';
-
-    const rateCheck = checkAndConsumeWalletRateLimit(payerWallet || 'unverified-caller');
-    if (!rateCheck.allowed) {
-      res.setHeader('Retry-After', String(rateCheck.retryAfterSeconds));
-      return res.status(429).json({
-        status: 'error',
-        error: 'rate_limit_exceeded',
-        message: `Payer wallet rate limit exceeded (${rateCheck.limit} runs per ${rateCheck.windowSeconds}s). Retry after ${rateCheck.retryAfterSeconds}s.`,
-        retryAfterSeconds: rateCheck.retryAfterSeconds,
-        limit: rateCheck.limit,
-        remaining: 0,
-        charged: false,
-      });
+    const body = req.body || {};
+    if (body.answers !== undefined) {
+      if (!Array.isArray(body.answers)) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'INVALID_INPUT',
+          error: 'Field "answers" must be an array of task answer objects.',
+          message: 'Field "answers" must be an array of task answer objects.',
+          field: 'answers',
+          charged: false,
+        });
+      }
+      if (body.answers.length > 200) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'INVALID_INPUT',
+          error: 'Field "answers" exceeds maximum allowed entries (200).',
+          message: 'Field "answers" exceeds maximum allowed entries (200).',
+          field: 'answers',
+          charged: false,
+        });
+      }
     }
 
-    res.setHeader('X-RateLimit-Limit', String(rateCheck.limit));
-    res.setHeader('X-RateLimit-Remaining', String(rateCheck.remaining));
-
-    const body = req.body || {};
     const agentOrModelName =
       typeof body.agentOrModelName === 'string' && body.agentOrModelName.trim()
         ? body.agentOrModelName.trim()
@@ -721,12 +728,56 @@ app.post('/api/v1/benchmark/run', async (req, res) => {
           ? body.modelName.trim()
           : 'Anonymous Agent';
 
+    const hasSubmittedAnswers = Array.isArray(body.answers) && body.answers.length > 0;
+
+    // Rate-limit scored runs (max 3 per IP per day, max 1 per agent name per day) — always free (`charged: false`)
+    if (hasSubmittedAnswers) {
+      const forwardedFor = req.headers['x-forwarded-for'];
+      const clientIp =
+        (typeof forwardedFor === 'string'
+          ? forwardedFor.split(',')[0].trim()
+          : Array.isArray(forwardedFor)
+            ? forwardedFor[0]?.trim()
+            : '') ||
+        req.ip ||
+        req.socket?.remoteAddress ||
+        'unknown';
+
+      const rateCheck = checkAndConsumeBenchmarkRateLimit({
+        ip: clientIp,
+        agentOrModelName,
+      });
+
+      if (!rateCheck.allowed) {
+        res.setHeader('Retry-After', String(rateCheck.retryAfterSeconds));
+        return res.status(429).json({
+          status: 'error',
+          error: 'rate_limit_exceeded',
+          limitType: rateCheck.limitType,
+          message: rateCheck.message,
+          retryAfterSeconds: rateCheck.retryAfterSeconds,
+          retryAt: rateCheck.retryAt,
+          limits: {
+            scoredRunsPerIpPerDay: rateCheck.ipLimit,
+            scoredRunsPerAgentPerDay: rateCheck.agentLimit,
+          },
+          remaining: {
+            ip: rateCheck.ipRemaining,
+            agent: rateCheck.agentRemaining,
+          },
+          charged: false,
+        });
+      }
+
+      res.setHeader('X-RateLimit-IP-Limit', String(rateCheck.ipLimit));
+      res.setHeader('X-RateLimit-IP-Remaining', String(rateCheck.ipRemaining));
+      res.setHeader('X-RateLimit-Agent-Limit', String(rateCheck.agentLimit));
+      res.setHeader('X-RateLimit-Agent-Remaining', String(rateCheck.agentRemaining));
+    }
+
     const result = executeVerifiedBenchmarkRun({
       agentOrModelName,
-      answers: Array.isArray(body.answers) ? body.answers : undefined,
-      payerWallet,
-      paymentTxHash: payment.txHash || `x402_benchmark_${Date.now()}`,
-      paidAt: payment.settledAt || new Date().toISOString(),
+      answers: hasSubmittedAnswers ? body.answers : undefined,
     });
 
     if (result.mode === 'task_packet') {
@@ -739,6 +790,7 @@ app.post('/api/v1/benchmark/run', async (req, res) => {
     return res.status(200).json({
       status: 'success',
       mode: result.mode,
+      charged: false,
       ...result.summary,
       receiptVerifyUrl: result.receiptVerifyUrl,
       leaderboardEntry: result.leaderboardEntry,
@@ -913,21 +965,6 @@ app.get('/.well-known/x402', (_req, res) => {
       }
     }),
     buildPricedEntry({
-      id: 'benchmark_run',
-      epKey: 'benchmark_run',
-      name: 'Stock Bloc Profit Benchmark Run',
-      method: 'POST',
-      path: '/api/v1/benchmark/run',
-      category: 'featured',
-      featured: true,
-      description: 'Run the point-in-time frozen Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2) across 28 held-out stocks, options, and crypto tasks: equal-weight independent-window scoring vs SPY and cash, intra-window task drawdown metrics, anti-lookahead audit, and Ed25519 signed score receipt. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample',
-      exampleRequest: {
-        method: 'POST',
-        url: `${ORIGIN}/api/v1/benchmark/run`,
-        body: { agentOrModelName: 'my-trading-agent-v1', answers: [] }
-      }
-    }),
-    buildPricedEntry({
       id: 'market_quote',
       epKey: 'market_data',
       name: 'Market Quote',
@@ -1099,6 +1136,28 @@ app.get('/.well-known/x402', (_req, res) => {
       free: true
     },
     {
+      id: 'benchmark_run',
+      name: 'Stock Bloc Profit Benchmark Run',
+      method: 'POST',
+      path: '/api/v1/benchmark/run',
+      paths: ['/api/v1/benchmark/run'],
+      url: `${ORIGIN}/api/v1/benchmark/run`,
+      category: 'free',
+      priceUsd: 0,
+      priceDisplay: 'Free',
+      description: 'Free to run (max 3 scored runs/IP/day, 1/agent/day; no x402 payment required). Evaluate the point-in-time frozen Stock Bloc Profit Benchmark (PROFIT_BENCHMARK_V2) across 28 held-out stocks, options, and crypto tasks: equal-weight independent-window scoring vs SPY and cash, intra-window task drawdown metrics, anti-lookahead audit, Ed25519 signed score receipt, and verified leaderboard entry. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample',
+      rateLimits: {
+        scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
+        scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT
+      },
+      exampleRequest: {
+        method: 'POST',
+        url: `${ORIGIN}/api/v1/benchmark/run`,
+        body: { agentOrModelName: 'my-trading-agent-v1', answers: [] }
+      },
+      free: true
+    },
+    {
       id: 'benchmark_sample',
       name: 'Stock Bloc Profit Benchmark Sample Tasks',
       method: 'GET',
@@ -1117,7 +1176,7 @@ app.get('/.well-known/x402', (_req, res) => {
       paths: ['/api/v1/benchmark/leaderboard'],
       url: `${ORIGIN}/api/v1/benchmark/leaderboard`,
       category: 'free',
-      description: 'Public leaderboard of verified Profit Benchmark runs scored with Ed25519 receipts, including Stock Bloc Ticker Verdict baseline. Free.',
+      description: 'Public leaderboard of Ed25519 receipt-signed scored Profit Benchmark runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict internal baseline shown separately. Free.',
       free: true
     },
     {
@@ -5052,13 +5111,12 @@ app.get('/llms.txt', (req, res) => {
 3. GET /api/v1/market/quote-fresh ($0.005 USDC) — Half-cent freshness-verified market quote
 4. POST /api/v1/intelligence/watch ($0.05 USDC) — 30-day multi-ticker watch (up to 5 tickers; free polling at GET /api/v1/intelligence/watch/:id/events)
 5. POST /api/v1/receipts/attest ($0.01 USDC) — Signed Ed25519 delivery attestation
-6. POST /api/v1/benchmark/run ($0.05 USDC) — Stock Bloc Profit Benchmark held-out evaluation run with Ed25519 score receipt
-7. GET /api/v1/market/quote ($0.01 USDC)
-8. GET /api/v1/intelligence/changes ($0.01 USDC)
-9. GET /api/v1/intelligence/sb-score ($0.05 USDC)
-10. POST /api/v1/sec/analyst ($0.05 USDC)
-11. GET /api/v1/intelligence/earnings-pack ($0.35 USDC)
-12. GET /api/v1/signals/8k ($0.05 USDC)
+6. GET /api/v1/market/quote ($0.01 USDC)
+7. GET /api/v1/intelligence/changes ($0.01 USDC)
+8. GET /api/v1/intelligence/sb-score ($0.05 USDC)
+9. POST /api/v1/sec/analyst ($0.05 USDC)
+10. GET /api/v1/intelligence/earnings-pack ($0.35 USDC)
+11. GET /api/v1/signals/8k ($0.05 USDC)
 
 ## Smart Money Product Family
 - GET /api/v1/data/sec ($0.10 USDC)
@@ -5066,14 +5124,15 @@ app.get('/llms.txt', (req, res) => {
 - GET /api/v1/data/congress ($0.02 USDC)
 
 ## Free Endpoints & MCP Discovery
+- POST /api/v1/benchmark/run (Free — max 3 scored runs/IP/day, 1/agent/day; Ed25519 signed score receipt)
+- GET /api/v1/benchmark/tasks/sample
+- GET /api/v1/benchmark/leaderboard
 - GET /.well-known/mcp.json (MCP manifest)
 - GET /api/v1/data-status
 - GET /api/v1/signals/daily-triggers
 - GET /api/v1/receipts/verify
 - GET /.well-known/receipts-pubkey.json
 - GET /api/v1/marketplace/listings
-- GET /api/v1/benchmark/tasks/sample
-- GET /api/v1/benchmark/leaderboard
 - GET /api/v1/intelligence/watch/:id/events (included in watch price)
 
 ## Labs / experimental

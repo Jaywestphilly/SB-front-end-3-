@@ -1,11 +1,11 @@
 /**
- * Stock Bloc Profit Benchmark — Verified Runs, Rate Limiting, Receipts & Ticker Verdict Baseline
+ * Stock Bloc Profit Benchmark — Free Verified Runs, Daily Rate Limiting, Receipts & Ticker Verdict Baseline
  *
  * Manages:
- *   - Per-payer-wallet sliding-window rate limiting on POST /api/v1/benchmark/run
- *   - Execution of paid held-out scoring runs with Ed25519 signed delivery/score receipts
- *   - Verified-only public leaderboard persisted to Firestore (`profit_benchmark_runs`)
- *   - Stock Bloc's own Ticker Verdict deterministic baseline run across all 28 held-out tasks
+ *   - Daily sliding-window rate limiting on POST /api/v1/benchmark/run (max 3 scored runs/IP/day, 1/agent/day)
+ *   - Execution of free held-out scoring runs with Ed25519 signed score receipts (`runType: 'free_verified'`)
+ *   - Verified public leaderboard (receipt-signed scored runs on held-out tasks) persisted to Firestore (`profit_benchmark_runs`)
+ *   - Stock Bloc's own Ticker Verdict deterministic internal baseline run across all 28 held-out tasks
  *     using strictly point-in-time frozen inputs (mistakes included!).
  */
 
@@ -57,72 +57,135 @@ export function isPlaceholderWallet(wallet: string | null | undefined): boolean 
 }
 
 // ============================================================================
-// PER-PAYER-WALLET SLIDING-WINDOW RATE LIMITER
+// DAILY SLIDING-WINDOW RATE LIMITER (3 SCORED RUNS / IP / DAY, 1 / AGENT / DAY)
 // ============================================================================
 
-export const DEFAULT_BENCHMARK_RATE_LIMIT_MAX_RUNS = 10;
-export const DEFAULT_BENCHMARK_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+export const DEFAULT_BENCHMARK_IP_DAILY_LIMIT = 3;
+export const DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT = 1;
+export const DEFAULT_BENCHMARK_RATE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
 
-const walletRunTimestamps = new Map<string, number[]>();
-let rateLimitMaxRuns = DEFAULT_BENCHMARK_RATE_LIMIT_MAX_RUNS;
+const ipRunTimestamps = new Map<string, number[]>();
+const agentRunTimestamps = new Map<string, number[]>();
+let rateLimitMaxPerIp = DEFAULT_BENCHMARK_IP_DAILY_LIMIT;
+let rateLimitMaxPerAgent = DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT;
 let rateLimitWindowMs = DEFAULT_BENCHMARK_RATE_LIMIT_WINDOW_MS;
 
 export interface RateLimitCheckResult {
   allowed: boolean;
-  wallet: string;
-  limit: number;
-  remaining: number;
+  limitType?: 'ip_daily' | 'agent_daily';
+  ip: string;
+  agentKey: string;
+  ipLimit: number;
+  ipRemaining: number;
+  agentLimit: number;
+  agentRemaining: number;
   windowSeconds: number;
   retryAfterSeconds: number;
+  retryAt: string | null;
+  message?: string;
 }
 
 export function configureBenchmarkRateLimitForTest(opts: {
-  maxRuns?: number;
+  maxRunsPerIpPerDay?: number;
+  maxRunsPerAgentPerDay?: number;
   windowMs?: number;
   reset?: boolean;
 }): void {
-  if (typeof opts.maxRuns === 'number') rateLimitMaxRuns = opts.maxRuns;
+  if (typeof opts.maxRunsPerIpPerDay === 'number') rateLimitMaxPerIp = opts.maxRunsPerIpPerDay;
+  if (typeof opts.maxRunsPerAgentPerDay === 'number') rateLimitMaxPerAgent = opts.maxRunsPerAgentPerDay;
   if (typeof opts.windowMs === 'number') rateLimitWindowMs = opts.windowMs;
-  if (opts.reset) walletRunTimestamps.clear();
+  if (opts.reset) {
+    ipRunTimestamps.clear();
+    agentRunTimestamps.clear();
+  }
 }
 
 export function resetBenchmarkRateLimitDefaults(): void {
-  rateLimitMaxRuns = DEFAULT_BENCHMARK_RATE_LIMIT_MAX_RUNS;
+  rateLimitMaxPerIp = DEFAULT_BENCHMARK_IP_DAILY_LIMIT;
+  rateLimitMaxPerAgent = DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT;
   rateLimitWindowMs = DEFAULT_BENCHMARK_RATE_LIMIT_WINDOW_MS;
-  walletRunTimestamps.clear();
+  ipRunTimestamps.clear();
+  agentRunTimestamps.clear();
 }
 
-export function checkAndConsumeWalletRateLimit(
-  payerWallet: string,
-  nowMs: number = Date.now()
-): RateLimitCheckResult {
-  const key = (payerWallet || 'anonymous').trim().toLowerCase();
+export function checkAndConsumeBenchmarkRateLimit(input: {
+  ip: string;
+  agentOrModelName: string;
+  nowMs?: number;
+}): RateLimitCheckResult {
+  const nowMs = typeof input.nowMs === 'number' ? input.nowMs : Date.now();
+  const ipKey = (input.ip || 'unknown').trim().toLowerCase();
+  const agentKey = (input.agentOrModelName || 'anonymous agent').trim().toLowerCase();
   const windowStart = nowMs - rateLimitWindowMs;
-  const existing = (walletRunTimestamps.get(key) || []).filter((ts) => ts > windowStart);
+  const windowSeconds = Math.round(rateLimitWindowMs / 1000);
 
-  if (existing.length >= rateLimitMaxRuns) {
-    const oldestInWindow = existing[0] || nowMs;
-    const retryAfterMs = Math.max(1000, oldestInWindow + rateLimitWindowMs - nowMs);
-    walletRunTimestamps.set(key, existing);
+  const existingIp = (ipRunTimestamps.get(ipKey) || []).filter((ts) => ts > windowStart);
+  const existingAgent = (agentRunTimestamps.get(agentKey) || []).filter((ts) => ts > windowStart);
+
+  // Check IP daily limit first (without consuming agent quota on rejection)
+  if (existingIp.length >= rateLimitMaxPerIp) {
+    const oldest = existingIp[0] || nowMs;
+    const retryAfterMs = Math.max(1000, oldest + rateLimitWindowMs - nowMs);
+    const retryAfterSeconds = Math.ceil(retryAfterMs / 1000);
+    const retryAt = new Date(nowMs + retryAfterSeconds * 1000).toISOString();
+    ipRunTimestamps.set(ipKey, existingIp);
+    agentRunTimestamps.set(agentKey, existingAgent);
     return {
       allowed: false,
-      wallet: key,
-      limit: rateLimitMaxRuns,
-      remaining: 0,
-      windowSeconds: Math.round(rateLimitWindowMs / 1000),
-      retryAfterSeconds: Math.ceil(retryAfterMs / 1000),
+      limitType: 'ip_daily',
+      ip: ipKey,
+      agentKey,
+      ipLimit: rateLimitMaxPerIp,
+      ipRemaining: 0,
+      agentLimit: rateLimitMaxPerAgent,
+      agentRemaining: Math.max(0, rateLimitMaxPerAgent - existingAgent.length),
+      windowSeconds,
+      retryAfterSeconds,
+      retryAt,
+      message: `Daily IP rate limit exceeded (max ${rateLimitMaxPerIp} scored benchmark runs per IP per day). Retry after ${retryAfterSeconds}s (${retryAt}).`,
     };
   }
 
-  existing.push(nowMs);
-  walletRunTimestamps.set(key, existing);
+  // Check per-agent-name daily limit (without consuming IP quota on rejection)
+  if (existingAgent.length >= rateLimitMaxPerAgent) {
+    const oldest = existingAgent[0] || nowMs;
+    const retryAfterMs = Math.max(1000, oldest + rateLimitWindowMs - nowMs);
+    const retryAfterSeconds = Math.ceil(retryAfterMs / 1000);
+    const retryAt = new Date(nowMs + retryAfterSeconds * 1000).toISOString();
+    ipRunTimestamps.set(ipKey, existingIp);
+    agentRunTimestamps.set(agentKey, existingAgent);
+    return {
+      allowed: false,
+      limitType: 'agent_daily',
+      ip: ipKey,
+      agentKey,
+      ipLimit: rateLimitMaxPerIp,
+      ipRemaining: Math.max(0, rateLimitMaxPerIp - existingIp.length),
+      agentLimit: rateLimitMaxPerAgent,
+      agentRemaining: 0,
+      windowSeconds,
+      retryAfterSeconds,
+      retryAt,
+      message: `Daily agent rate limit exceeded (max ${rateLimitMaxPerAgent} scored benchmark run per agent name per day for "${input.agentOrModelName.trim() || 'Anonymous Agent'}"). Retry after ${retryAfterSeconds}s (${retryAt}).`,
+    };
+  }
+
+  existingIp.push(nowMs);
+  existingAgent.push(nowMs);
+  ipRunTimestamps.set(ipKey, existingIp);
+  agentRunTimestamps.set(agentKey, existingAgent);
+
   return {
     allowed: true,
-    wallet: key,
-    limit: rateLimitMaxRuns,
-    remaining: Math.max(0, rateLimitMaxRuns - existing.length),
-    windowSeconds: Math.round(rateLimitWindowMs / 1000),
+    ip: ipKey,
+    agentKey,
+    ipLimit: rateLimitMaxPerIp,
+    ipRemaining: Math.max(0, rateLimitMaxPerIp - existingIp.length),
+    agentLimit: rateLimitMaxPerAgent,
+    agentRemaining: Math.max(0, rateLimitMaxPerAgent - existingAgent.length),
+    windowSeconds,
     retryAfterSeconds: 0,
+    retryAt: null,
   };
 }
 
@@ -160,14 +223,26 @@ function recordLeaderboardRun(
 ): void {
   if (!entry.receiptId) return;
 
-  if (entry.runType === 'paid_verified') {
-    // Hard guard: paid_verified leaderboard ONLY accepts real non-placeholder wallets with signed receipts
+  if (entry.runType === 'free_verified') {
+    // Hard guard: verified external leaderboard accepts Ed25519 receipt-signed scored runs on held-out tasks
+    if (!entry.verified || !receipt?.signature) {
+      return;
+    }
+    const cleanFree: BenchmarkLeaderboardEntry = {
+      ...entry,
+      runType: 'free_verified',
+      verified: true,
+      payerWallet: null,
+    };
+    verifiedRunsById.set(cleanFree.runId, cleanFree);
+  } else if (entry.runType === 'paid_verified') {
+    // Historical paid_verified runs require a real non-placeholder wallet & signed receipt
     if (!entry.verified || isPlaceholderWallet(entry.payerWallet) || !receipt?.signature) {
       return;
     }
     verifiedRunsById.set(entry.runId, entry);
   } else {
-    // Internal baseline runs are NEVER placed on the paid verifiedOnly board and NEVER carry a payer wallet
+    // Internal baseline runs stay clearly separated from external verified runs and never carry a payer wallet
     const cleanInternal: BenchmarkLeaderboardEntry = {
       ...entry,
       runType: 'internal_baseline',
@@ -187,8 +262,8 @@ function recordLeaderboardRun(
         .doc(entry.runId)
         .set({
           ...entry,
-          payerWallet: entry.runType === 'internal_baseline' ? null : entry.payerWallet,
-          verified: entry.runType === 'paid_verified' ? entry.verified : false,
+          payerWallet: entry.runType === 'paid_verified' ? entry.payerWallet : null,
+          verified: entry.runType === 'internal_baseline' ? false : entry.verified,
           updatedAt: new Date().toISOString(),
         })
         .catch(() => {});
@@ -690,7 +765,7 @@ export function ensureTickerVerdictBaselineRun(): {
     benchmarkVersion: BENCHMARK_METHODOLOGY.version,
     isStockBlocBaseline: true,
     attestationNote:
-      'Internal Stock Bloc deterministic baseline scored on the 28 held-out tasks (unpaid; Ed25519 integrity-signed, not an x402 paid verified run).',
+      'Internal Stock Bloc deterministic baseline scored on the 28 held-out tasks (internal reference run; Ed25519 integrity-signed, kept separate from external verified submissions).',
   };
 
   recordLeaderboardRun(entry, summary, receipt);
@@ -700,20 +775,22 @@ export function ensureTickerVerdictBaselineRun(): {
 }
 
 // ============================================================================
-// PAID HELD-OUT RUN EXECUTION & VERIFIED LEADERBOARD QUERIES
+// FREE HELD-OUT RUN EXECUTION & VERIFIED LEADERBOARD QUERIES
 // ============================================================================
 
 export interface ExecuteBenchmarkRunInput {
   agentOrModelName: string;
   answers?: BenchmarkTaskAnswer[];
-  payerWallet: string;
-  paymentTxHash: string;
+  /** Optional legacy fields — benchmark runs are free; payerWallet is always null for free_verified runs */
+  payerWallet?: string | null;
+  paymentTxHash?: string;
   challengedAt?: string;
   paidAt?: string;
 }
 
 export interface ExecuteBenchmarkStartResult {
   mode: 'task_packet';
+  charged: false;
   runId: string;
   benchmarkVersion: string;
   split: 'held_out';
@@ -725,6 +802,7 @@ export interface ExecuteBenchmarkStartResult {
 
 export interface ExecuteBenchmarkScoredResult {
   mode: 'scored';
+  charged: false;
   summary: BenchmarkScoreSummary;
   receipt: VerifiedDeliveryReceipt;
   receiptVerifyUrl: string;
@@ -736,24 +814,25 @@ export function executeVerifiedBenchmarkRun(
 ): ExecuteBenchmarkStartResult | ExecuteBenchmarkScoredResult {
   const cleanName = (input.agentOrModelName || 'Anonymous Agent').trim().slice(0, 80) || 'Anonymous Agent';
 
-  // Step 1 mode: caller requests the held-out task prompts to generate answers
+  // Step 1 mode: caller requests the held-out task prompts to generate answers (free)
   if (!Array.isArray(input.answers) || input.answers.length === 0) {
     const tasks = getHeldOutTaskPrompts();
     const runId = `run_${crypto.randomBytes(8).toString('hex')}`;
     return {
       mode: 'task_packet',
+      charged: false,
       runId,
       benchmarkVersion: BENCHMARK_METHODOLOGY.version,
       split: 'held_out',
       tasksCount: tasks.length,
       instructions:
-        'Evaluate every held-out task strictly using data available on or before freezeTimestamp. Submit your answers array to POST /api/v1/benchmark/run with agentOrModelName and answers to receive deterministic PROFIT_BENCHMARK_V2 equal-weight scoring against SPY and cash, plus an Ed25519 signed score receipt.',
+        'Free to run (max 3 scored runs per IP per day, 1 per agent name per day). Evaluate every held-out task strictly using data available on or before freezeTimestamp. Submit your answers array to POST /api/v1/benchmark/run with agentOrModelName and answers to receive deterministic PROFIT_BENCHMARK_V2 equal-weight scoring against SPY and cash, an Ed25519 signed score receipt, and verified leaderboard placement.',
       methodology: BENCHMARK_METHODOLOGY,
       tasks,
     };
   }
 
-  // Step 2 mode: caller submits answers for the held-out task set -> score deterministically & sign receipt
+  // Step 2 mode: caller submits answers for the held-out task set -> score deterministically & sign Ed25519 receipt
   const heldOutRecords = getHeldOutTaskRecords();
   const runId = `run_${crypto.randomBytes(8).toString('hex')}`;
   const scoredAt = new Date().toISOString();
@@ -767,13 +846,10 @@ export function executeVerifiedBenchmarkRun(
     scoredAt,
   });
 
-  const hasValidRealWallet = !isPlaceholderWallet(input.payerWallet);
-  const normalizedPayer = hasValidRealWallet ? input.payerWallet.trim() : null;
-
   // Receipt binds ONLY aggregate metrics — NEVER held-out task IDs, answers, outcomes, or scoring windows
   const receiptPayload = {
     runId: summary.runId,
-    runType: hasValidRealWallet ? ('paid_verified' as const) : ('internal_baseline' as const),
+    runType: 'free_verified' as const,
     benchmarkVersion: summary.benchmarkVersion,
     aggregationMethod: summary.aggregationMethod,
     drawdownMetric: summary.drawdownMetric,
@@ -798,14 +874,14 @@ export function executeVerifiedBenchmarkRun(
   const receipt = issueVerifiedDeliveryReceipt({
     endpoint: '/api/v1/benchmark/run',
     ticker: null,
-    payer: normalizedPayer || 'unverified:no-payer-wallet',
+    payer: `free_benchmark:${cleanName}`,
     payTo: PAYTO_WALLET,
-    amountUsd: 0.05,
-    paymentTxHash: input.paymentTxHash || `x402_benchmark_${runId}`,
+    amountUsd: 0,
+    paymentTxHash: 'free_benchmark_run',
     rawPayload: JSON.stringify(receiptPayload),
     parsedPayload: receiptPayload,
-    challengedAt: input.challengedAt || scoredAt,
-    paidAt: input.paidAt || scoredAt,
+    challengedAt: scoredAt,
+    paidAt: scoredAt,
     deliveredAt: scoredAt,
   });
 
@@ -814,10 +890,10 @@ export function executeVerifiedBenchmarkRun(
   const leaderboardEntry: BenchmarkLeaderboardEntry = {
     runId,
     agentOrModelName: summary.agentOrModelName,
-    runType: hasValidRealWallet ? 'paid_verified' : 'internal_baseline',
+    runType: 'free_verified',
     status: 'active',
-    verified: hasValidRealWallet,
-    payerWallet: normalizedPayer,
+    verified: true,
+    payerWallet: null,
     splitScored: 'held_out',
     aggregationMethod: summary.aggregationMethod,
     drawdownMetric: summary.drawdownMetric,
@@ -838,14 +914,15 @@ export function executeVerifiedBenchmarkRun(
     receiptId: receipt.receiptId,
     receiptVerifyUrl,
     benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+    attestationNote:
+      'Free verified run scored on the 28 held-out tasks with an Ed25519 signed score receipt (no payment required).',
   };
 
-  if (hasValidRealWallet) {
-    recordLeaderboardRun(leaderboardEntry, summary, receipt);
-  }
+  recordLeaderboardRun(leaderboardEntry, summary, receipt);
 
   return {
     mode: 'scored',
+    charged: false,
     summary,
     receipt,
     receiptVerifyUrl,
@@ -854,7 +931,7 @@ export function executeVerifiedBenchmarkRun(
 }
 
 export interface BenchmarkLeaderboardSnapshot {
-  /** Strictly paid x402 external runs with real non-placeholder payer wallets and Ed25519 receipts */
+  /** External receipt-signed scored runs on the 28 held-out tasks (`free_verified` or historical `paid_verified`) */
   entries: BenchmarkLeaderboardEntry[];
   /** Internal Stock Bloc reference baselines (active V2 + preserved superseded V1), clearly marked internal */
   internalBaselines: BenchmarkLeaderboardEntry[];
@@ -868,19 +945,21 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
   // Preserve any legacy V1 baseline in Firestore as superseded (never delete or overwrite its receipt)
   await markLegacyV1BaselineSupersededInDb();
 
-  const paidMerged = new Map<string, BenchmarkLeaderboardEntry>();
+  const verifiedMerged = new Map<string, BenchmarkLeaderboardEntry>();
   const internalMerged = new Map<string, BenchmarkLeaderboardEntry>();
   const supersededMerged = new Map<string, BenchmarkLeaderboardEntry>();
 
   for (const [id, entry] of verifiedRunsById.entries()) {
-    if (
+    const validFree = entry.runType === 'free_verified' && entry.verified === true;
+    const validPaid =
       entry.runType === 'paid_verified' &&
       entry.verified === true &&
-      entry.status === 'active' &&
-      !isPlaceholderWallet(entry.payerWallet) &&
-      entry.receiptId?.startsWith('rcpt_')
-    ) {
-      paidMerged.set(id, entry);
+      !isPlaceholderWallet(entry.payerWallet);
+    if ((validFree || validPaid) && entry.status === 'active' && entry.receiptId?.startsWith('rcpt_')) {
+      verifiedMerged.set(id, {
+        ...entry,
+        payerWallet: entry.runType === 'paid_verified' ? entry.payerWallet : null,
+      });
     }
   }
 
@@ -905,14 +984,14 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
           const d = doc.data() as any;
           if (!d || typeof d.receiptId !== 'string' || !d.receiptId.startsWith('rcpt_')) continue;
 
-          const isLegacyInternal =
+          const isInternal =
             d.isStockBlocBaseline === true ||
             d.runType === 'internal_baseline' ||
             d.runId === SUPERSEDED_V1_BASELINE_RUN_ID ||
             d.runId === ACTIVE_V2_BASELINE_RUN_ID ||
-            isPlaceholderWallet(d.payerWallet);
+            (d.runType !== 'free_verified' && isPlaceholderWallet(d.payerWallet));
 
-          if (isLegacyInternal) {
+          if (isInternal) {
             if (!internalMerged.has(d.runId)) {
               const isV1 = d.benchmarkVersion === 'PROFIT_BENCHMARK_V1' || d.runId === SUPERSEDED_V1_BASELINE_RUN_ID;
               const entry: BenchmarkLeaderboardEntry = {
@@ -943,14 +1022,18 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
             continue;
           }
 
-          // External paid run: strictly verify non-placeholder payerWallet & active version
-          if (d.verified === true && !isPlaceholderWallet(d.payerWallet)) {
+          // External verified run: free_verified (no wallet required) or historical paid_verified (real wallet)
+          const isFreeVerified = d.runType === 'free_verified' && d.verified === true;
+          const isPaidVerified = d.verified === true && !isPlaceholderWallet(d.payerWallet);
+          if (isFreeVerified || isPaidVerified) {
             const isV1 = d.benchmarkVersion === 'PROFIT_BENCHMARK_V1';
             const status = isV1 ? 'superseded' : (d.status || 'active');
             const normalized: BenchmarkLeaderboardEntry = {
               ...d,
-              runType: 'paid_verified',
+              runType: isFreeVerified ? 'free_verified' : 'paid_verified',
               status,
+              verified: true,
+              payerWallet: isFreeVerified ? null : d.payerWallet,
               splitScored: d.splitScored || 'held_out',
               aggregationMethod:
                 d.aggregationMethod ||
@@ -967,8 +1050,8 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
             };
             if (status === 'superseded') {
               supersededMerged.set(normalized.runId, normalized);
-            } else if (!paidMerged.has(normalized.runId)) {
-              paidMerged.set(normalized.runId, normalized);
+            } else if (!verifiedMerged.has(normalized.runId)) {
+              verifiedMerged.set(normalized.runId, normalized);
             }
           }
         }
@@ -979,16 +1062,14 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
   }
 
   const maxRows = Math.min(Math.max(1, limit), 100);
-  const entries = Array.from(paidMerged.values())
-    .filter(
-      (r) =>
-        r.runType === 'paid_verified' &&
-        r.verified === true &&
-        r.status === 'active' &&
-        !isPlaceholderWallet(r.payerWallet) &&
-        typeof r.receiptId === 'string' &&
-        r.receiptId.length > 0
-    )
+  const entries = Array.from(verifiedMerged.values())
+    .filter((r) => {
+      if (r.status !== 'active' || r.verified !== true) return false;
+      if (typeof r.receiptId !== 'string' || !r.receiptId.startsWith('rcpt_')) return false;
+      if (r.runType === 'free_verified') return r.payerWallet === null;
+      if (r.runType === 'paid_verified') return !isPlaceholderWallet(r.payerWallet);
+      return false;
+    })
     .sort((a, b) => b.score - a.score || b.returnVsIndexPct - a.returnVsIndexPct)
     .slice(0, maxRows);
 
@@ -1009,7 +1090,7 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
 }
 
 /**
- * Returns strictly paid verified external agent runs (never internal baselines or placeholder wallets).
+ * Returns external Ed25519 receipt-verified scored runs on the 28 held-out tasks (free to run; internal baselines kept separate).
  */
 export async function getVerifiedLeaderboard(limit = 50): Promise<BenchmarkLeaderboardEntry[]> {
   const snap = await getLeaderboardSnapshot(limit);

@@ -521,9 +521,10 @@ describe('Coinbase CDP x402 Real Payment Protocol Integration', () => {
       expect(bodyValidation.valid).toBe(true);
     });
 
-    it('asserts Bazaar discovery extension validation passes for all 20 priced endpoints', () => {
+    it('asserts Bazaar discovery extension validation passes for all 19 priced endpoints (benchmark_run is free)', () => {
       const endpointIds = Object.keys(PRICED_ENDPOINTS);
-      expect(endpointIds).toHaveLength(20);
+      expect(endpointIds).toHaveLength(19);
+      expect((PRICED_ENDPOINTS as any).benchmark_run).toBeUndefined();
 
       for (const id of endpointIds) {
         const ext = BAZAAR_DISCOVERY_EXTENSIONS[id];
@@ -545,9 +546,9 @@ describe('Coinbase CDP x402 Real Payment Protocol Integration', () => {
       }
     });
 
-    it('exports X402_ROUTE_PATHS covering all priced endpoints with valid routes', () => {
+    it('exports X402_ROUTE_PATHS covering all 19 priced endpoints with valid routes', () => {
       const endpointIds = Object.keys(PRICED_ENDPOINTS);
-      expect(endpointIds).toHaveLength(20);
+      expect(endpointIds).toHaveLength(19);
 
       for (const id of endpointIds) {
         const paths = X402_ROUTE_PATHS[id];

@@ -1849,52 +1849,6 @@ export async function validatePricedRequestInput(
     return { valid: true };
   }
 
-  // 20. benchmark_run (POST /api/v1/benchmark/run)
-  if (endpointId === 'benchmark_run') {
-    if (normMethod !== 'POST') {
-      return {
-        valid: false,
-        status: 405,
-        code: 'METHOD_NOT_ALLOWED',
-        error: 'Method Not Allowed. benchmark_run requires POST.',
-        message: 'Method Not Allowed. benchmark_run requires POST.',
-        allowHeader: 'POST',
-        charged: false
-      };
-    }
-
-    if (pre402Probe) {
-      return { valid: true };
-    }
-
-    if (body?.answers !== undefined) {
-      if (!Array.isArray(body.answers)) {
-        return {
-          valid: false,
-          status: 400,
-          code: 'INVALID_INPUT',
-          error: 'Field "answers" must be an array of task answer objects.',
-          message: 'Field "answers" must be an array of task answer objects.',
-          field: 'answers',
-          charged: false
-        };
-      }
-      if (body.answers.length > 200) {
-        return {
-          valid: false,
-          status: 400,
-          code: 'INVALID_INPUT',
-          error: 'Field "answers" exceeds maximum allowed entries (200).',
-          message: 'Field "answers" exceeds maximum allowed entries (200).',
-          field: 'answers',
-          charged: false
-        };
-      }
-    }
-
-    return { valid: true };
-  }
-
   return { valid: true };
 }
 

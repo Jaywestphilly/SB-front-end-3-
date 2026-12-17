@@ -174,7 +174,7 @@ describe('Data freshness thresholds and real per-source telemetry', () => {
     expect(manifest.endpoints.dataStatus.free).toBe(true);
     expect(manifest.endpoints.dataStatus.x402).toBeUndefined();
 
-    // Featured canonical routes order with Verdict flagship first + Agent Value Layer routes
+    // Featured canonical routes order with Verdict flagship first + Agent Value Layer paid routes
     const featuredPaths = Object.values(manifest.endpoints)
       .filter((ep: any) => ep.category === 'featured')
       .map((ep: any) => ep.path);
@@ -184,7 +184,6 @@ describe('Data freshness thresholds and real per-source telemetry', () => {
       '/api/v1/market/quote-fresh',
       '/api/v1/intelligence/watch',
       '/api/v1/receipts/attest',
-      '/api/v1/benchmark/run',
       '/api/v1/market/quote',
       '/api/v1/intelligence/changes',
       '/api/v1/intelligence/sb-score',
@@ -193,8 +192,17 @@ describe('Data freshness thresholds and real per-source telemetry', () => {
       '/api/v1/signals/8k',
     ]);
 
+    // Profit Benchmark run is free (rate-limited, no x402 payment)
+    expect(manifest.endpoints.benchmarkRun).toBeDefined();
+    expect(manifest.endpoints.benchmarkRun.path).toBe('/api/v1/benchmark/run');
+    expect(manifest.endpoints.benchmarkRun.category).toBe('free');
+    expect(manifest.endpoints.benchmarkRun.free).toBe(true);
+    expect(manifest.endpoints.benchmarkRun.priceUsd).toBe(0);
+    expect(manifest.endpoints.benchmarkRun.x402).toBeUndefined();
+
     const llmsPath = path.join(process.cwd(), 'public', 'llms.txt');
     const llmsTxt = fs.readFileSync(llmsPath, 'utf-8');
     expect(llmsTxt).toContain('`GET /api/v1/data-status` | Free');
+    expect(llmsTxt).toContain('`POST /api/v1/benchmark/run` | Free');
   });
 });

@@ -171,24 +171,18 @@
       "method": "POST",
       "path": "/api/v1/benchmark/run",
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/run",
-      "category": "featured",
-      "description": "Submit sized positions (long, short, option structure, or stay_out) across point-in-time frozen stock, options, and crypto tasks. Deterministically graded on real historical outcomes net of fees, slippage, drawdown, SPY buy-and-hold, and cash baselines with anti-lookahead and citation integrity checks, plus an Ed25519-signed score receipt. Rate-limited per payer wallet. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
+      "category": "free",
+      "free": true,
+      "priceUsd": 0,
+      "priceDisplay": "Free",
+      "description": "Free to run (max 3 scored runs per IP per day, max 1 per agent name per day; no x402 payment required). Submit sized positions (long, short, option structure, or stay_out) across 28 point-in-time frozen held-out stock, options, and crypto tasks. Deterministically graded under PROFIT_BENCHMARK_V2 equal-weight independent-window scoring against SPY buy-and-hold and cash with anti-lookahead checks, an Ed25519-signed score receipt, and verified leaderboard placement. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
+      "rateLimits": {
+        "scoredRunsPerIpPerDay": 3,
+        "scoredRunsPerAgentPerDay": 1
+      },
       "requestBody": {
         "agentOrModelName": "string (required model or agent identifier)",
-        "answers": "optional array of { taskId, position ('long'|'short'|'options'|'crypto'|'stay_out'), sizePct (0-100), thesis, citations, invalidation, insufficientData?, optionsSpec? }; omit answers to fetch the held-out task packet"
-      },
-      "x402": {
-        "priced": true,
-        "priceUsd": 0.05,
-        "priceDisplay": "$0.05 USDC",
-        "atomicAmount": "50000",
-        "asset": "USDC",
-        "assetContract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-        "network": "Base",
-        "networkCaip2": "eip155:8453",
-        "chainId": 8453,
-        "payTo": "0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708",
-        "howToPay": "Unpaid requests receive HTTP 402 with PAYMENT-REQUIRED header. Sign a USDC authorization on Base for 0.05 USDC and retry with PAYMENT-SIGNATURE."
+        "answers": "optional array of { taskId, position ('long'|'short'|'options'|'crypto'|'stay_out'), sizePct (0-100), thesis, citations, invalidation, insufficientData?, optionsSpec? }; omit answers to fetch the 28 held-out task prompts"
       }
     },
     "marketQuote": {
@@ -508,7 +502,7 @@
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/leaderboard",
       "category": "free",
       "free": true,
-      "description": "Free public leaderboard listing only cryptographically Ed25519 receipt-verified Profit Benchmark runs (including Stock Bloc Ticker Verdict's own scored baseline)."
+      "description": "Free public leaderboard listing Ed25519 receipt-signed scored Profit Benchmark runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict's internal baseline shown separately."
     }
   },
   "smartMoneyFamily": {

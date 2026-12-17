@@ -406,7 +406,7 @@ export interface BenchmarkScoreSummary {
   perTaskPnl: ScoredTaskResult[];
 }
 
-export type BenchmarkRunType = 'paid_verified' | 'internal_baseline';
+export type BenchmarkRunType = 'free_verified' | 'paid_verified' | 'internal_baseline';
 export type BenchmarkRunStatus = 'active' | 'superseded';
 
 export interface BenchmarkLeaderboardEntry {
@@ -414,9 +414,9 @@ export interface BenchmarkLeaderboardEntry {
   agentOrModelName: string;
   runType: BenchmarkRunType;
   status: BenchmarkRunStatus;
-  /** True ONLY for external x402-paid runs with a real non-placeholder payer wallet */
+  /** True for external Ed25519 receipt-signed scored runs on the 28 held-out tasks (free to run; no payment required) */
   verified: boolean;
-  /** Real x402 payer wallet for paid_verified runs; null for internal_baseline runs (never a placeholder) */
+  /** Always null for free_verified and internal_baseline runs (never a placeholder wallet) */
   payerWallet: string | null;
   splitScored: BenchmarkSplit;
   aggregationMethod: BenchmarkAggregationMethod;

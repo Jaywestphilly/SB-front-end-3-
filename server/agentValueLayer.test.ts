@@ -738,14 +738,14 @@ describe('PART 7 & Non-Regression — Catalog Consistency, Existing Prices & 410
     expect(PRICED_ENDPOINTS.data_insider.atomicAmount).toBe('20000');
     expect(PRICED_ENDPOINTS.data_congress.atomicAmount).toBe('20000');
 
-    // New prices exact
+    // New prices exact (benchmark_run is free — not in PRICED_ENDPOINTS)
     expect(PRICED_ENDPOINTS.verdict.atomicAmount).toBe('20000');
     expect(PRICED_ENDPOINTS.filing_ping.atomicAmount).toBe('5000');
     expect(PRICED_ENDPOINTS.quote_fresh.atomicAmount).toBe('5000');
     expect(PRICED_ENDPOINTS.watch.atomicAmount).toBe('50000');
     expect(PRICED_ENDPOINTS.receipts_attest.atomicAmount).toBe('10000');
-    expect(PRICED_ENDPOINTS.benchmark_run.atomicAmount).toBe('50000');
-    expect(Object.keys(BAZAAR_DISCOVERY_EXTENSIONS)).toHaveLength(20);
+    expect((PRICED_ENDPOINTS as any).benchmark_run).toBeUndefined();
+    expect(Object.keys(BAZAAR_DISCOVERY_EXTENSIONS)).toHaveLength(19);
   });
 
   it('features GET /api/v1/intelligence/verdict first across /.well-known/x402, OpenAPI, llms.txt, skill.md, and agent-card.json', async () => {

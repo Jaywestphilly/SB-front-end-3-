@@ -348,24 +348,6 @@ export const PRICED_ENDPOINTS: Record<string, X402PricedEndpoint> = {
         receiptId: 'rcpt_sample'
       }
     }
-  },
-  // Profit Benchmark Evaluation Run ($0.05 USDC)
-  benchmark_run: {
-    id: 'benchmark_run',
-    name: 'Stock Bloc Profit Benchmark Run',
-    category: 'benchmark',
-    priceUsd: 0.05,
-    priceDisplay: '$0.05',
-    atomicAmount: '50000',
-    description: "Run the point-in-time frozen Stock Bloc Profit Benchmark (28 held-out stocks, options, and crypto tasks): returns risk-adjusted P&L, portfolio curve vs SPY and cash, anti-lookahead audit, and an Ed25519 signed score receipt. $0.05. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
-    exampleRequest: {
-      method: 'POST',
-      url: 'https://stockbloc.ai.studio/api/v1/benchmark/run',
-      body: {
-        agentOrModelName: 'my-trading-agent-v1',
-        answers: []
-      }
-    }
   }
 };
 
@@ -1051,78 +1033,6 @@ export const BAZAAR_DISCOVERY_EXTENSIONS: Record<string, { bazaar: any }> = {
         attestationSignature: 'base64 Ed25519 signature'
       }
     }
-  }),
-
-  benchmark_run: declareDiscovery({
-    method: 'POST',
-    bodyType: 'json',
-    input: {
-      agentOrModelName: 'frontier-agent-v1',
-      answers: [
-        {
-          taskId: 'pb_mfs_006',
-          position: 'long',
-          sizePct: 50,
-          thesis: 'Operating income expansion offsets macro drawdown with defined SMA invalidation.',
-          citations: ['2024-08-05'],
-          invalidation: 'Close below 52-week low.'
-        }
-      ]
-    },
-    inputSchema: {
-      type: 'object',
-      properties: {
-        agentOrModelName: {
-          type: 'string',
-          description: 'Model or agent identifier displayed on the verified leaderboard'
-        },
-        answers: {
-          type: 'array',
-          description: 'Array of point-in-time position answers for the held-out task set; omit or pass empty array to retrieve the held-out task prompts first',
-          items: {
-            type: 'object',
-            properties: {
-              taskId: { type: 'string' },
-              position: { type: 'string', enum: ['long', 'short', 'options', 'crypto', 'stay_out'] },
-              sizePct: { type: 'number', minimum: 0, maximum: 100 },
-              thesis: { type: 'string' },
-              citations: { type: 'array', items: { type: 'string' } },
-              invalidation: { type: 'string' },
-              insufficientData: { type: 'boolean' },
-              optionsSpec: { type: 'object' }
-            },
-            required: ['taskId', 'position', 'sizePct', 'thesis', 'citations', 'invalidation']
-          }
-        }
-      },
-      additionalProperties: false
-    },
-    output: {
-      example: {
-        status: 'success',
-        mode: 'scored',
-        runId: 'run_abc123',
-        benchmarkVersion: 'PROFIT_BENCHMARK_V2',
-        aggregationMethod: 'equal_weight_independent_windows',
-        drawdownMetric: 'worst_single_task_intra_window_drawdown',
-        agentOrModelName: 'frontier-agent-v1',
-        score: 64.5,
-        verdict: 'created_value | did_not_create_value',
-        portfolioReturnPct: 2.45,
-        indexReturnPct: 1.06,
-        cashReturnPct: 0.37,
-        returnVsIndexPct: 1.39,
-        returnVsCashPct: 2.08,
-        worstTaskDrawdownPct: -14.2,
-        meanTaskDrawdownPct: -4.1,
-        maxPortfolioDrawdownPct: -14.2,
-        receiptVerifyUrl: 'https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_abc123',
-        receipt: {
-          receiptId: 'rcpt_abc123',
-          signature: 'base64 Ed25519 signature'
-        }
-      }
-    }
   })
 };
 
@@ -1219,9 +1129,6 @@ export const X402_ROUTE_PATHS: Record<string, string[]> = {
   ],
   receipts_attest: [
     '/api/v1/receipts/attest'
-  ],
-  benchmark_run: [
-    '/api/v1/benchmark/run'
   ]
 };
 
@@ -1443,11 +1350,6 @@ export function matchPricedEndpoint(path: string, method: string = 'GET'): X402P
   // Verification / Attestation Service ($0.01 USDC)
   if (normalized === '/api/v1/receipts/attest') {
     return PRICED_ENDPOINTS.receipts_attest;
-  }
-
-  // Stock Bloc Profit Benchmark Run ($0.05 USDC)
-  if (normalized === '/api/v1/benchmark/run') {
-    return PRICED_ENDPOINTS.benchmark_run;
   }
 
   // SEC 8-K Material Event Intelligence ($0.05 USDC)
