@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Users, ShieldCheck, Search, AlertCircle } from "lucide-react";
+import { formatUtcTimestamp, isDataStale } from "../../utils/timeUtils";
 
 interface ConsensusHoldingRow {
   symbol: string | null;
@@ -16,6 +17,8 @@ export const WhaleConsensusMatrix: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [consensusRows, setConsensusRows] = useState<ConsensusHoldingRow[]>([]);
   const [macroSummary, setMacroSummary] = useState<string>("");
+  const [updatedAt, setUpdatedAt] = useState<string>("");
+  const [isStale, setIsStale] = useState<boolean>(false);
 
   useEffect(() => {
     let active = true;
@@ -28,9 +31,14 @@ export const WhaleConsensusMatrix: React.FC = () => {
         const rows = Array.isArray(json?.consensusHoldings) ? json.consensusHoldings : [];
         setConsensusRows(rows);
         setMacroSummary(typeof json?.macroSummary === "string" ? json.macroSummary : "");
+        const rawTime = json?.timestamp || json?.updated_at;
+        if (rawTime) {
+          setUpdatedAt(formatUtcTimestamp(rawTime));
+          setIsStale(isDataStale(rawTime));
+        }
       } catch {
         if (active) {
-          setError("13F institutional consensus data is temporarily unavailable.");
+          setError("13F institutional consensus data is currently unavailable.");
         }
       } finally {
         if (active) setLoading(false);
@@ -52,17 +60,28 @@ export const WhaleConsensusMatrix: React.FC = () => {
   });
 
   return (
-    <div className="space-y-5 font-mono text-cyan-100 pb-8">
-      <div className="p-5 bg-black/85 border border-cyan-500/40 space-y-3">
+    <div className="space-y-5 font-mono text-cyan-100 pb-8" data-testid="whale-consensus-panel">
+      <div className="sb-terminal-card sb-accent-teal alien-block-cut p-5 bg-[#020b14]/95 border border-cyan-500/40 space-y-3">
         <div className="flex items-start gap-3">
           <div className="p-3 bg-cyan-400 text-black font-black shrink-0">
             <Users className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <span className="text-[10px] font-black uppercase text-amber-300 bg-amber-500/10 px-2 py-0.5 border border-amber-500/30 inline-flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3 text-amber-400" />
-              SEC EDGAR 13F-HR OVERLAP
-            </span>
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-black uppercase">
+              <span className="text-amber-300 bg-amber-500/10 px-2 py-0.5 border border-amber-500/30 inline-flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-amber-400" />
+                Source: SEC EDGAR 13F-HR Overlap (preview)
+              </span>
+              {updatedAt ? (
+                <span className={`px-2 py-0.5 border ${isStale ? "bg-amber-500/15 text-amber-300 border-amber-400/40" : "bg-emerald-500/15 text-emerald-300 border-emerald-400/40"}`}>
+                  Updated: {updatedAt}
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 bg-amber-500/15 text-amber-300 border border-amber-400/40">
+                  {loading ? "Loading..." : "Unavailable"}
+                </span>
+              )}
+            </div>
             <h2 className="text-xl font-black text-white uppercase tracking-wider">
               13F Multi-Fund Consensus Overlap
             </h2>
@@ -85,24 +104,24 @@ export const WhaleConsensusMatrix: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="p-6 text-center text-xs text-slate-400 border border-cyan-500/20 bg-black/60">
+        <div className="sb-terminal-card alien-block-cut p-6 text-center text-xs text-slate-400 border border-cyan-500/20 bg-black/60">
           Loading verified SEC 13F overlap...
         </div>
       ) : error ? (
-        <div className="p-4 border border-amber-500/40 bg-amber-950/30 text-xs text-amber-200 flex items-center gap-2 font-sans">
+        <div className="sb-terminal-card alien-block-cut p-4 border border-amber-500/40 bg-amber-950/30 text-xs text-amber-200 flex items-center gap-2 font-sans">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
           <span>{error}</span>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="p-6 text-center text-xs text-slate-400 border border-cyan-500/20 bg-black/60 font-sans">
-          No multi-fund 13F overlap records matched.
+        <div className="sb-terminal-card alien-block-cut p-6 text-center text-xs text-slate-400 border border-cyan-500/20 bg-black/60 font-sans">
+          13F Multi-Fund Overlap Unavailable — no overlap records returned from the live feed.
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {filtered.map((item, idx) => (
             <div
               key={`${item.cusip || item.name}-${idx}`}
-              className="p-4 bg-black/80 border border-cyan-500/30 space-y-3"
+              className="sb-terminal-card alien-block-cut p-4 bg-[#020b14]/90 border border-cyan-500/30 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>

@@ -242,7 +242,9 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
           <a href="/education" className="text-cyan-300 hover:text-white underline underline-offset-2 transition-colors">
             &larr; Stock Bloc Education
           </a>
-          <span className="text-neutral-400">Last updated: December 14, 2026</span>
+          <span className="text-amber-300">
+            Dated Educational &amp; Historical Reference (Dec 14, 2026) · Hypothetical Examples Only — Not Live Data · Sources: Investopedia &amp; SEC EDGAR
+          </span>
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">

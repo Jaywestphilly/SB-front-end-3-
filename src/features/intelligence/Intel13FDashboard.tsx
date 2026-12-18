@@ -108,7 +108,7 @@ export const Intel13FDashboard: React.FC = () => {
   const [filterAction, setFilterAction] = useState<string>("ALL");
   const [copiedStatus, setCopiedStatus] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [secUpdatedAt, setSecUpdatedAt] = useState<string>(formatUtcTimestamp(new Date()));
+  const [secUpdatedAt, setSecUpdatedAt] = useState<string>("");
   const [secIsStale, setSecIsStale] = useState<boolean>(false);
   const [isUsingLocalFallback, setIsUsingLocalFallback] = useState<boolean>(false);
   const [isPaywall, setIsPaywall] = useState<boolean>(false);
@@ -280,24 +280,26 @@ export const Intel13FDashboard: React.FC = () => {
                   <ShieldCheck className="w-3 h-3 text-amber-400" />
                   SEC EDGAR FORM 13F-HR AUTOMATED FEED
                 </span>
-                {secIsStale ? (
-                  <span className="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 border border-amber-500/40 alien-block-cut-sm uppercase">
-                    STALE DATA (&gt;24H)
-                  </span>
+                {secUpdatedAt ? (
+                  <>
+                    {secIsStale ? (
+                      <span className="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 border border-amber-500/40 alien-block-cut-sm uppercase">
+                        STALE DATA (&gt;24H)
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 border border-emerald-500/30 alien-block-cut-sm">
+                        LIVE API SYNC ACTIVE
+                      </span>
+                    )}
+                    <span className="text-[10px] text-cyan-300 font-bold bg-cyan-950/60 px-2 py-0.5 border border-cyan-500/30 alien-block-cut-sm">
+                      Last updated: {secUpdatedAt}
+                    </span>
+                  </>
                 ) : (
-                  <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 border border-emerald-500/30 alien-block-cut-sm">
-                    LIVE API SYNC ACTIVE
+                  <span className="text-[10px] text-amber-300 font-bold bg-amber-500/15 px-2 py-0.5 border border-amber-500/40 alien-block-cut-sm uppercase">
+                    {loading ? "SYNCING LIVE 13F..." : "FEED UNAVAILABLE"}
                   </span>
                 )}
-                {isUsingLocalFallback && (
-                  <span className="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 border border-amber-500/40 alien-block-cut-sm uppercase flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3 text-amber-400" />
-                    LOCAL BACKEND PROXY (FALLBACK)
-                  </span>
-                )}
-                <span className="text-[10px] text-cyan-300 font-bold bg-cyan-950/60 px-2 py-0.5 border border-cyan-500/30 alien-block-cut-sm">
-                  Last updated: {secUpdatedAt}
-                </span>
               </div>
               <h1 className="text-xl sm:text-2xl font-black text-white uppercase tracking-wider">
                 13F Institutional Intelligence Dashboard
@@ -426,10 +428,10 @@ export const Intel13FDashboard: React.FC = () => {
         )}
       </div>
 
-      {isConfigError && funds.length === 0 && (
+      {!loading && funds.length === 0 && (
         <DataUnavailableState
           title="13F Intel Stream Unavailable"
-          message="SEC EDGAR data stream is temporarily unavailable while system uplink re-synchronizes."
+          message="SEC EDGAR 13F data stream is currently unavailable."
           onRetry={fetchFilings}
         />
       )}

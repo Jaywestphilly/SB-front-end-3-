@@ -10,6 +10,20 @@ import { DossierSbScoreBlock } from './StockDetailModal/DossierSbScoreBlock';
 import { StockHeader } from './StockDetailModal/StockHeader';
 import { MacroEconomicsBriefing } from '../features/intelligence/MacroEconomicsBriefing';
 import { MacroBriefingHub } from '../features/research/MacroBriefingHub';
+import { MarketIntelligenceHub } from '../features/intelligence/MarketIntelligenceHub';
+import { EarningsCalendar } from '../features/intelligence/EarningsCalendar';
+import { FinancialRankings } from '../features/intelligence/FinancialRankings';
+import { IpoTracker } from '../features/intelligence/IpoTracker';
+import { MaTracker } from '../features/intelligence/MaTracker';
+import { RegulatoryCaptureTracker } from '../features/intelligence/RegulatoryCaptureTracker';
+import { InterconnectionQueueRadar } from '../features/intelligence/InterconnectionQueueRadar';
+import { ReportRepository } from '../features/intelligence/ReportRepository';
+import { HedgeFund13F } from '../features/intelligence/HedgeFund13F';
+import { WhaleConsensusMatrix } from '../features/intelligence/WhaleConsensusMatrix';
+import { InvestopediaTab } from '../features/education/InvestopediaTab';
+import { FINANCIAL_RANKINGS_DATA, EARNINGS_CALENDAR_DATA } from '../data/earnings_and_financials';
+import { IPO_TRACKER_DATA, MA_TRACKER_DATA, REGULATORY_CAPTURE_DATA } from '../data/market_trackers';
+import { HEDGE_FUND_PROFILES, FILINGS_13F_DATA } from '../data/hedge_funds';
 import { computeDeterministicSignal } from '../utils/signalCalculator';
 import type { StockTicker, PricePoint, ChartSummary } from '../types';
 
@@ -467,5 +481,104 @@ describe('Chart Detail, ET Year Labels, Log Scale, and Terminal Honesty', () => 
     );
     assertNoHardcodedMacro(hubContainer.textContent || '');
     expect(hubContainer.querySelectorAll('.sb-terminal-card').length).toBeGreaterThan(0);
+  });
+
+  it('8. Hardcoded editorial arrays (rankings, earnings, IPOs, M&A, regulatory capture, 13F mock arrays) are completely purged from the bundle exports', () => {
+    expect(FINANCIAL_RANKINGS_DATA).toEqual([]);
+    expect(EARNINGS_CALENDAR_DATA).toEqual([]);
+    expect(IPO_TRACKER_DATA).toEqual([]);
+    expect(MA_TRACKER_DATA).toEqual([]);
+    expect(REGULATORY_CAPTURE_DATA).toEqual([]);
+    expect(HEDGE_FUND_PROFILES).toEqual([]);
+    expect(FILINGS_13F_DATA).toEqual([]);
+  });
+
+  it('9. All Market Intelligence Hub tabs render live-sourced data or honest Unavailable state with zero hardcoded Tesla earnings, company rankings, M&A spreads/antitrust risk, regulatory moat scores, IPO pipeline, or fake grid queues', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ error: 'Unavailable' }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    const FORBIDDEN_EDITORIAL = [
+      'Q2 2026',
+      '$0.48',
+      '$0.52',
+      '$24.6 Billion',
+      '$25.5 Billion',
+      '$620.4B',
+      '620.4',
+      '$35.0 Billion',
+      '$95B+',
+      'High Antitrust Risk',
+      '9.5/10',
+      '$15B+',
+      'Dominant Moat',
+      '$350B+',
+      'CoreWeave',
+      'Q-PJM-8841',
+      '835 MW',
+      '$210.0 Billion',
+      '$6.6B ARR',
+      '$72.8 BILLION',
+      '98/100',
+    ];
+
+    const assertCleanPanel = (container: HTMLElement, requireUnavailable = true) => {
+      const text = container.textContent || '';
+      for (const bad of FORBIDDEN_EDITORIAL) {
+        expect(text).not.toContain(bad);
+      }
+      if (requireUnavailable) {
+        expect(text).toMatch(/Unavailable/i);
+      }
+      expect(container.querySelectorAll('.sb-terminal-card').length).toBeGreaterThan(0);
+    };
+
+    const panels = [
+      <EarningsCalendar key="earn" />,
+      <FinancialRankings key="rank" />,
+      <IpoTracker key="ipo" />,
+      <MaTracker key="ma" />,
+      <RegulatoryCaptureTracker key="reg" />,
+      <InterconnectionQueueRadar key="queue" />,
+      <ReportRepository key="rep" />,
+    ];
+
+    for (const panel of panels) {
+      const { container } = render(panel);
+      assertCleanPanel(container, true);
+      cleanup();
+    }
+
+    const { container: hedgeContainer } = render(<HedgeFund13F />);
+    await waitFor(() => {
+      expect(hedgeContainer.textContent).toMatch(/Unavailable/i);
+    });
+    assertCleanPanel(hedgeContainer, true);
+    cleanup();
+
+    const { container: whaleContainer } = render(<WhaleConsensusMatrix />);
+    await waitFor(() => {
+      expect(whaleContainer.textContent).toMatch(/unavailable/i);
+    });
+    assertCleanPanel(whaleContainer, true);
+    cleanup();
+
+    const { container: hubContainer } = render(<MarketIntelligenceHub />);
+    expect(hubContainer.textContent).not.toContain('Q2/Q3 Live');
+    expect(hubContainer.textContent).not.toContain('Top 100');
+    expect(hubContainer.textContent).not.toContain('Antitrust Risk');
+    expect(hubContainer.textContent).not.toContain('Lobbying Intel');
+    expect(hubContainer.textContent).not.toContain('Live FERC / NRC');
+    expect(hubContainer.querySelectorAll('.sb-terminal-card').length).toBeGreaterThan(0);
+    cleanup();
+
+    const { container: eduContainer } = render(<InvestopediaTab />);
+    expect(eduContainer.textContent).toMatch(/Dated Educational & Historical Reference/i);
+    expect(eduContainer.textContent).toContain('Investopedia & SEC EDGAR');
+
+    fetchSpy.mockRestore();
   });
 });

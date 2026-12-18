@@ -8,8 +8,6 @@ import {
   Landmark,
   Sparkles,
   Zap,
-  Shield,
-  TrendingUp,
   Briefcase,
   BookOpen,
   FolderDown,
@@ -55,7 +53,6 @@ export const MarketIntelligenceHub: React.FC<MarketIntelligenceHubProps> = ({
   onSubTabChange,
   stocks,
   activeTicker,
-  onSelectStock,
 }) => {
   const [activeSubTab, setActiveSubTab] =
     useState<IntelligenceSubTab>(initialSubTab);
@@ -87,155 +84,126 @@ export const MarketIntelligenceHub: React.FC<MarketIntelligenceHubProps> = ({
     label: string;
     icon: React.ElementType;
     badge: string;
-    color: string;
   }[] = [
     {
       id: "interconnection_queue",
       label: "Power & ISO Queue Radar",
       icon: Zap,
-      badge: "Live FERC / NRC",
-      color: "from-amber-500/20 to-orange-500/20 text-amber-300 border-amber-500/30",
+      badge: "Unavailable",
     },
     {
       id: "report_repository",
       label: "Report Repository",
       icon: FolderDown,
-      badge: "PDF & Dossiers",
-      color: "from-cyan-500/20 to-blue-500/20 text-cyan-300 border-cyan-500/30",
+      badge: "13F & Portals",
     },
     {
       id: "macro_briefing",
       label: "Macro Economics Briefing",
       icon: Landmark,
-      badge: "Official Links",
-      color: "from-emerald-500/20 to-teal-500/20 text-emerald-300 border-emerald-500/30",
+      badge: "Unavailable",
     },
     {
       id: "whale_consensus",
       label: "Whale Consensus Matrix",
       icon: Sparkles,
-      badge: "45D Drift",
-      color: "from-purple-500/20 to-indigo-500/20 text-purple-300 border-purple-500/30",
+      badge: "Live 13F API",
     },
     {
       id: "intel_13f_dashboard",
       label: "13F Intel Dashboard",
       icon: Briefcase,
       badge: "Live 13F API",
-      color: "from-cyan-500/20 to-blue-500/20 text-cyan-300 border-cyan-500/30",
     },
     {
       id: "investopedia",
       label: "Free Game Matrix",
       icon: BookOpen,
-      badge: "Quick Study",
-      color:
-        "from-amber-500/20 to-yellow-500/20 text-amber-300 border-amber-500/30",
+      badge: "Educational",
     },
     {
       id: "hedge_funds",
       label: "13F Hedge Funds",
       icon: Briefcase,
-      badge: "Leopold 13F",
-      color: "from-cyan-500/20 to-blue-500/20 text-cyan-300 border-cyan-500/30",
+      badge: "Live 13F API",
     },
     {
       id: "earnings",
       label: "Earnings Calendar",
       icon: Calendar,
-      badge: "Q2/Q3 Live",
-      color: "from-cyan-500/20 to-blue-500/20 text-cyan-300 border-cyan-500/30",
+      badge: "Unavailable",
     },
     {
       id: "rankings",
       label: "Financial Leaderboards",
       icon: Trophy,
-      badge: "Top 100",
-      color:
-        "from-amber-500/20 to-yellow-500/20 text-amber-300 border-amber-500/30",
+      badge: "Unavailable",
     },
     {
       id: "ipos",
       label: "IPO Pipeline",
       icon: Rocket,
-      badge: "Upcoming",
-      color:
-        "from-purple-500/20 to-pink-500/20 text-purple-300 border-purple-500/30",
+      badge: "Unavailable",
     },
     {
       id: "ma",
       label: "M&A Deals",
       icon: Scale,
-      badge: "Antitrust Risk",
-      color:
-        "from-emerald-500/20 to-teal-500/20 text-emerald-300 border-emerald-500/30",
+      badge: "Unavailable",
     },
     {
       id: "regulatory",
       label: "Regulatory Capture",
       icon: Landmark,
-      badge: "Lobbying Intel",
-      color:
-        "from-blue-500/20 to-indigo-500/20 text-blue-300 border-blue-500/30",
+      badge: "Unavailable",
     },
   ];
 
   return (
-    <div className="w-full space-y-5 select-none pb-12">
+    <div className="w-full space-y-5 select-none pb-12" data-testid="market-intelligence-hub">
       {/* Consolidated Master Header */}
-      <div className="p-5 rounded-2xl bg-gradient-to-r from-neutral-900 via-indigo-950/60 to-neutral-900 border border-cyan-500/30 shadow-2xl relative overflow-hidden space-y-4">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none" />
-
+      <div className="sb-terminal-card sb-accent-teal alien-block-cut p-4 sm:p-5 bg-[#020b14]/95 border border-[#00f5d4]/35 shadow-2xl relative overflow-hidden space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
-                <Sparkles className="w-5 h-5 animate-pulse" />
-              </span>
-              <div>
-                <h1 className="text-xl sm:text-2xl font-black text-white tracking-wider uppercase flex items-center gap-2 animate-periodic-text-glitch">
-                  Market Intelligence Hub
-                </h1>
-                <p className="text-xs font-tech text-neutral-400 uppercase tracking-wide">
-                  Consolidated financial intelligence: Earnings, Leaderboards,
-                  IPOs, M&A Deals & Regulatory Tracking
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 text-neutral-300 text-xs font-mono flex items-center gap-2">
-              <Zap className="w-3.5 h-3.5 text-amber-400" />
-              <span>5 Core Data Streams</span>
+          <div className="flex items-start gap-2.5">
+            <span className="p-2 bg-[#00f5d4]/15 border border-[#00f5d4]/35 text-[#00f5d4] shrink-0">
+              <Sparkles className="w-5 h-5" />
+            </span>
+            <div>
+              <h1 className="text-lg sm:text-2xl font-black text-white tracking-wider uppercase">
+                Market Intelligence Hub
+              </h1>
+              <p className="text-xs font-sans text-slate-300 tracking-wide mt-0.5">
+                Live SEC Form 13F filings where connected, official primary-source portals, and dated educational modules.
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Consolidated Sub-Nav Pill Switcher */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-white/10">
+        {/* Consolidated Sub-Nav Switcher */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 border-t border-[#00f5d4]/20">
           {subTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeSubTab === tab.id;
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => handleSelectTab(tab.id)}
-                className={`px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-2 shrink-0 transition-all cursor-pointer border ${
+                className={`px-3 py-2 alien-block-cut-sm font-bold text-xs flex items-center gap-2 shrink-0 whitespace-nowrap transition-all cursor-pointer border ${
                   isActive
-                    ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-extrabold border-cyan-400 shadow-lg shadow-cyan-500/25 scale-[1.02]"
-                    : "bg-neutral-900/80 hover:bg-neutral-800 text-neutral-300 border-neutral-800 hover:border-neutral-700"
+                    ? "bg-[#00f5d4] text-slate-950 font-black border-[#00f5d4] shadow-lg shadow-[#00f5d4]/20"
+                    : "bg-[#020608]/90 hover:bg-[#04141d] text-slate-200 border-[#00f5d4]/20 hover:border-[#00f5d4]/50"
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 ${isActive ? "text-black" : "text-cyan-400"}`}
+                  className={`w-4 h-4 shrink-0 ${isActive ? "text-slate-950" : "text-[#00f5d4]"}`}
                 />
                 <span>{tab.label}</span>
                 <span
-                  className={`text-[9px] font-mono px-1.5 py-0.5 rounded-md ${
+                  className={`text-[10px] font-mono px-1.5 py-0.5 uppercase ${
                     isActive
-                      ? "bg-black/20 text-black font-black"
-                      : "bg-neutral-800 text-neutral-400 border border-neutral-700"
+                      ? "bg-black/20 text-slate-950 font-black"
+                      : "bg-[#04141d] text-slate-400 border border-white/10"
                   }`}
                 >
                   {tab.badge}
