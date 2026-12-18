@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { triggerHaptic } from "../../utils/haptics";
 import { computeDeterministicSignal, getSBScoreColor } from "../../utils/signalCalculator";
+import { formatChartTooltipDateEt } from "../../utils/chartFormatters";
 
 export interface StockHeaderProps {
   stock: StockTicker;
@@ -24,6 +25,7 @@ export interface StockHeaderProps {
   stockBasePrice: number;
   sbScoreOverride?: number | null;
   chartLoading?: boolean;
+  dossierUnavailable?: boolean;
 }
 
 export const StockHeader: React.FC<StockHeaderProps> = ({
@@ -37,6 +39,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
   stockBasePrice,
   sbScoreOverride,
   chartLoading = false,
+  dossierUnavailable = false,
 }) => {
   const { starredTickers, toggleStarredTicker } = useUserStore();
   const isStarred = starredTickers.includes(stock.symbol);
@@ -47,8 +50,9 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
   const hasRangeSeries = validPoints.length >= 2;
 
   const isQuotePending =
-    (Boolean(stock.quotePending) || !stock.price || stock.price <= 0) &&
-    !hasRangeSeries;
+    dossierUnavailable ||
+    ((Boolean(stock.quotePending) || !stock.price || stock.price <= 0) &&
+      !hasRangeSeries);
   const isHovered =
     hoverIndex !== null && !isQuotePending && Boolean(hoveredPoint && hoveredPoint.price > 0);
 
@@ -88,8 +92,9 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
     symbol: stock.symbol,
   });
 
-  const displayScore =
-    typeof sbScoreOverride === "number" && Number.isFinite(sbScoreOverride)
+  const displayScore: number | null = isQuotePending
+    ? null
+    : typeof sbScoreOverride === "number" && Number.isFinite(sbScoreOverride)
       ? Math.max(0, Math.min(100, Math.round(sbScoreOverride)))
       : typeof stock.sbScore === "number" && Number.isFinite(stock.sbScore) && stock.sbScore > 0
         ? Math.max(0, Math.min(100, Math.round(stock.sbScore)))
@@ -125,25 +130,29 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
               <span
                 className="relative flex h-2.5 w-2.5 shrink-0"
                 title={
-                  isQuotePending
-                    ? "Quote delayed"
-                    : quoteSession.isTodayEt
-                      ? "Live quote feed active"
-                      : quoteSession.pricePrefix || "Prior close"
+                  dossierUnavailable
+                    ? "Ticker unavailable"
+                    : isQuotePending
+                      ? "Quote delayed"
+                      : quoteSession.isTodayEt
+                        ? "Live quote feed active"
+                        : quoteSession.pricePrefix || "Prior close"
                 }
               >
                 <span
                   className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
-                    isQuotePending
-                      ? "bg-amber-400"
-                      : "bg-[#00ff9d]"
+                    dossierUnavailable
+                      ? "bg-rose-400"
+                      : isQuotePending
+                        ? "bg-amber-400"
+                        : "bg-[#00ff9d]"
                   }`}
                 />
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-none font-display">
                 {stock.symbol}
               </h2>
-              {!isQuotePending ? (
+              {!isQuotePending && displayScore !== null ? (
                 <div
                   className={`inline-flex items-center gap-1.5 px-2 py-0.5 border transition-all ${sbStyle.badgeClass}`}
                   title={`Stock Bloc Rating: ${displayScore}/100 (${sbStyle.tier})`}
@@ -153,11 +162,18 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
                     SB {displayScore}
                   </span>
                 </div>
+              ) : dossierUnavailable ? (
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-rose-400/45 bg-rose-500/12 text-rose-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+                  <span className="text-[10px] font-mono font-bold tracking-wider">
+                    Unavailable
+                  </span>
+                </div>
               ) : (
                 <div className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-amber-400/45 bg-amber-500/12 text-amber-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                   <span className="text-[10px] font-mono font-bold tracking-wider">
-                    Quote delayed
+                    {isQuotePending ? "Quote delayed" : "Score unavailable"}
                   </span>
                 </div>
               )}
@@ -191,7 +207,16 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
       {/* Price & Quote Date Header */}
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 px-4 sm:px-6 pt-4">
         <div>
-          {isQuotePending ? (
+          {dossierUnavailable ? (
+            <>
+              <div className="text-2xl sm:text-3xl font-bold tracking-tight font-mono text-rose-300">
+                Ticker unavailable
+              </div>
+              <div className="flex items-center gap-2 mt-1.5 flex-wrap text-xs font-mono text-slate-300">
+                No verified live market quote or SEC filing identity was found for {stock.symbol}.
+              </div>
+            </>
+          ) : isQuotePending ? (
             <>
               <div className="text-2xl sm:text-3xl font-bold tracking-tight font-mono text-amber-300">
                 Quote delayed
@@ -260,7 +285,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
                 </span>
                 {isHovered && hoveredPoint && (
                   <span className="text-xs text-[#00f5d4] font-mono bg-[#04141d] px-2.5 py-0.5 border border-[#00f5d4]/40">
-                    {hoveredPoint.time}
+                    {formatChartTooltipDateEt(hoveredPoint, timeframe)}
                   </span>
                 )}
               </div>

@@ -1,4 +1,13 @@
-export type TimeFrame = "1D" | "1W" | "1M" | "1Y" | "ALL";
+export type TimeFrame =
+  | "1D"
+  | "1W"
+  | "1M"
+  | "3M"
+  | "6M"
+  | "YTD"
+  | "1Y"
+  | "5Y"
+  | "ALL";
 
 export type SectorCategory =
   | "my_bloc" // My Bloc
@@ -15,18 +24,41 @@ export type SectorCategory =
 export interface PricePoint {
   time: string;
   price: number;
-  volume?: number;
+  timestamp?: number;
+  dateEt?: string;
+  fullDateEt?: string;
+  open?: number;
+  high?: number;
+  low?: number;
+  close?: number;
+  volume?: number | null;
+}
+
+export interface ChartSummary {
+  startDateEt: string | null;
+  endDateEt: string | null;
+  open: number | null;
+  high: number | null;
+  low: number | null;
+  close: number | null;
+  previousClose: number | null;
+  change: number | null;
+  changePercent: number | null;
+  volume: number | null;
+  high52: number | null;
+  low52: number | null;
 }
 
 export interface StockTicker {
   symbol: string;
   name: string;
   price: number;
+  previousClose?: number | null;
   change: number;
   changePercent: number;
   category: SectorCategory;
   sparkline: number[];
-  history: Record<TimeFrame, PricePoint[]>;
+  history: Partial<Record<TimeFrame, PricePoint[]>>;
   marketCap: string;
   peRatio?: string;
   dividendYield?: string;
@@ -38,13 +70,13 @@ export interface StockTicker {
   rsi?: number;
   isPinned?: boolean;
   tags: string[];
-  signalScore?: number;
-  sbScore?: number;
+  signalScore?: number | null;
+  sbScore?: number | null;
   signalLabel?: string;
   bloc?: string;
-  volumeNum?: number;
-  avgVolumeNum?: number;
-  volumeVsAvgRatio?: number;
+  volumeNum?: number | null;
+  avgVolumeNum?: number | null;
+  volumeVsAvgRatio?: number | null;
   lastUpdatedIso?: string;
   quotePending?: boolean;
   theme?: string;

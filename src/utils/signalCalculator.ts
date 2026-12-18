@@ -5,11 +5,13 @@ export interface SignalComponent {
   points: number; // max points contributed (e.g. 18 out of 25)
   maxPoints: number; // weight maximum (e.g. 25, 25, 15, 20, 15)
   detail: string;
+  available?: boolean;
 }
 
 export interface DeterministicSignal {
-  score: number;
-  label: "BULLISH" | "NEUTRAL" | "BEARISH" | "CAUTION";
+  score: number | null;
+  unavailable?: boolean;
+  label: "BULLISH" | "NEUTRAL" | "BEARISH" | "CAUTION" | "UNAVAILABLE";
   momentum: SignalComponent;
   trend: SignalComponent;
   volume: SignalComponent;
@@ -18,8 +20,8 @@ export interface DeterministicSignal {
 }
 
 export interface SBScoreColorStyle {
-  color: "green" | "blue" | "yellow" | "red";
-  tier: "BULLISH" | "MOD BULL" | "NEUTRAL" | "BEARISH";
+  color: "green" | "blue" | "yellow" | "red" | "slate";
+  tier: "BULLISH" | "MOD BULL" | "NEUTRAL" | "BEARISH" | "UNAVAILABLE";
   tierDescription: string;
   badgeClass: string;
   badgeStyle: {
@@ -47,8 +49,35 @@ export interface SBScoreColorStyle {
  * - Blue: 60-74 (Moderate Bullish)
  * - Yellow: 40-59 (Neutral / Consolidation)
  * - Red: <40 (Bearish / Caution)
+ * - Slate: null/undefined (Unavailable — insufficient real market data)
  */
-export function getSBScoreColor(score: number): SBScoreColorStyle {
+export function getSBScoreColor(score: number | null | undefined): SBScoreColorStyle {
+  if (score === null || score === undefined || !Number.isFinite(score)) {
+    return {
+      color: "slate",
+      tier: "UNAVAILABLE",
+      tierDescription: "Insufficient Verified Market Data",
+      badgeClass: "bg-slate-900/85 border-slate-600 text-slate-300",
+      badgeStyle: {
+        backgroundColor: "rgba(15, 23, 42, 0.9)",
+        borderColor: "#475569",
+        color: "#cbd5e1",
+        boxShadow: "none",
+      },
+      textClass: "text-slate-300",
+      borderClass: "border-slate-600/70",
+      bgClass: "bg-slate-900/85",
+      dotClass: "bg-slate-400",
+      glowClass: "",
+      implication: {
+        dayTrade: "Unavailable until live price and historical session data are verified.",
+        swingTrade: "Unavailable until live trend and range data are verified.",
+        longTermHold: "Unavailable — no synthetic default score is generated for missing data.",
+        summary: "SB Score unavailable because required real market metrics are missing."
+      }
+    };
+  }
+
   if (score >= 75) {
     return {
       color: "green",
@@ -148,172 +177,311 @@ export function getSBScoreColor(score: number): SBScoreColorStyle {
   }
 }
 
+function makeUnavailableSignal(): DeterministicSignal {
+  return {
+    score: null,
+    unavailable: true,
+    label: "UNAVAILABLE",
+    momentum: { name: "Momentum", points: 0, maxPoints: 25, detail: "RSI(14) unavailable", available: false },
+    trend: { name: "Trend", points: 0, maxPoints: 25, detail: "Moving averages unavailable", available: false },
+    volume: { name: "Volume", points: 0, maxPoints: 15, detail: "Average volume unavailable", available: false },
+    relativeStrength: { name: "Relative Strength", points: 0, maxPoints: 20, detail: "52-week range unavailable", available: false },
+    volatility: { name: "Volatility", points: 0, maxPoints: 15, detail: "Volatility unavailable", available: false },
+  };
+}
+
 /**
- * Deterministically computes the Stock Bloc Signal and component points breakdown from verified market metrics.
- * Formula: MOM 25, TREND 25, Rel Strength 20, VOL 15, Volatility 15, clamped 0–100.
+ * Deterministically computes the Stock Bloc Signal and component points breakdown from verified market metrics ONLY.
+ * Formula weights: MOM 25, TREND 25, Rel Strength 20, VOL 15, Volatility 15, scaled 0–100 across available real components.
+ * Never fabricates missing RSI, moving averages, volume ratios, 52-week percentiles, or volatility defaults.
+ * Returns score: null and label: "UNAVAILABLE" when a ticker has no verified price or no verifiable metrics.
  */
 export function computeDeterministicSignal(stock: StockTicker | any): DeterministicSignal {
-  const price = stock.price || 100;
-  const changePct = typeof stock.changePercent === "number" 
-    ? stock.changePercent 
-    : typeof stock.percent_change === "number" 
-      ? stock.percent_change 
-      : 0;
-  const quant = stock.quantMetrics || stock.quant;
-  const rsi = typeof stock.rsi === "number" 
-    ? stock.rsi 
-    : (quant?.rsi14 ?? 50);
-
-  // 1. Momentum (Max 25 pts)
-  let momentumPts = 12.5;
-  if (rsi >= 50 && rsi <= 70) {
-    momentumPts = 17.5 + ((rsi - 50) / 20) * 7.5; // 17.5 to 25
-  } else if (rsi > 70) {
-    momentumPts = 20 - ((rsi - 70) / 30) * 10; // overbought penalty
-  } else if (rsi < 30) {
-    momentumPts = 7.5; // oversold
-  } else {
-    momentumPts = 10 + ((rsi - 30) / 20) * 5;
+  if (!stock || typeof stock !== "object") {
+    return makeUnavailableSignal();
   }
-  if (changePct > 0) momentumPts = Math.min(25, momentumPts + Math.min(3.75, changePct * 0.5));
-  if (changePct < 0) momentumPts = Math.max(0, momentumPts - Math.min(3.75, Math.abs(changePct) * 0.5));
 
-  const momentumComp: SignalComponent = {
-    name: "Momentum",
-    points: Math.round(momentumPts),
-    maxPoints: 25,
-    detail: `RSI(14): ${rsi.toFixed(1)} with 1D change of ${changePct >= 0 ? '+' : ''}${changePct.toFixed(2)}%`
-  };
+  const price = typeof stock.price === "number" && Number.isFinite(stock.price) && stock.price > 0 ? stock.price : null;
+  if (price === null || stock.quotePending) {
+    return makeUnavailableSignal();
+  }
 
-  // 2. Trend (Max 25 pts)
-  let trendPts = 12.5;
-  const sma20 = quant?.sma20;
-  const sma50 = quant?.sma50;
-  const sma200 = quant?.sma200;
+  const changePct =
+    typeof stock.changePercent === "number" && Number.isFinite(stock.changePercent)
+      ? stock.changePercent
+      : typeof stock.percent_change === "number" && Number.isFinite(stock.percent_change)
+        ? stock.percent_change
+        : 0;
+  const quant = stock.quantMetrics || stock.quant;
 
-  let trendDetail = "Baseline trend alignment";
-  if (sma20 !== undefined && sma20 !== null) {
+  // 1. Momentum (Max 25 pts) — requires real RSI(14)
+  const rsiRaw =
+    typeof stock.rsi === "number" && Number.isFinite(stock.rsi)
+      ? stock.rsi
+      : typeof quant?.rsi14 === "number" && Number.isFinite(quant.rsi14)
+        ? quant.rsi14
+        : null;
+
+  let momentumComp: SignalComponent;
+  if (rsiRaw !== null) {
+    let momentumPts = 12.5;
+    if (rsiRaw >= 50 && rsiRaw <= 70) {
+      momentumPts = 17.5 + ((rsiRaw - 50) / 20) * 7.5;
+    } else if (rsiRaw > 70) {
+      momentumPts = 20 - ((rsiRaw - 70) / 30) * 10;
+    } else if (rsiRaw < 30) {
+      momentumPts = 7.5;
+    } else {
+      momentumPts = 10 + ((rsiRaw - 30) / 20) * 5;
+    }
+    if (changePct > 0) momentumPts = Math.min(25, momentumPts + Math.min(3.75, changePct * 0.5));
+    if (changePct < 0) momentumPts = Math.max(0, momentumPts - Math.min(3.75, Math.abs(changePct) * 0.5));
+
+    momentumComp = {
+      name: "Momentum",
+      points: Math.round(momentumPts),
+      maxPoints: 25,
+      detail: `RSI(14): ${rsiRaw.toFixed(1)} with 1D change of ${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%`,
+      available: true,
+    };
+  } else {
+    momentumComp = {
+      name: "Momentum",
+      points: 0,
+      maxPoints: 25,
+      detail: "RSI(14) unavailable",
+      available: false,
+    };
+  }
+
+  // 2. Trend (Max 25 pts) — requires real SMA or priceVsSma20Pct
+  const sma20 = typeof quant?.sma20 === "number" && Number.isFinite(quant.sma20) && quant.sma20 > 0 ? quant.sma20 : null;
+  const sma50 = typeof quant?.sma50 === "number" && Number.isFinite(quant.sma50) && quant.sma50 > 0 ? quant.sma50 : null;
+  const sma200 = typeof quant?.sma200 === "number" && Number.isFinite(quant.sma200) && quant.sma200 > 0 ? quant.sma200 : null;
+  const p20 = typeof quant?.priceVsSma20Pct === "number" && Number.isFinite(quant.priceVsSma20Pct) ? quant.priceVsSma20Pct : null;
+  const p50 = typeof quant?.priceVsSma50Pct === "number" && Number.isFinite(quant.priceVsSma50Pct) ? quant.priceVsSma50Pct : null;
+
+  let trendComp: SignalComponent;
+  if (sma20 !== null) {
     const above20 = price >= sma20;
-    const above50 = sma50 ? price >= sma50 : above20;
-    const above200 = sma200 ? price >= sma200 : above50;
+    const above50 = sma50 !== null ? price >= sma50 : above20;
+    const above200 = sma200 !== null ? price >= sma200 : above50;
 
-    if (above20 && above50 && above200) trendPts = 22 + Math.min(3, Math.max(0, changePct * 0.2));
-    else if (above20 && above50) trendPts = 17;
-    else if (above20) trendPts = 13;
-    else trendPts = 6;
+    let trendPts = 6;
+    let trendDetail = "Below 20D / 50D / 200D";
+    if (above20 && above50 && above200) {
+      trendPts = 22 + Math.min(3, Math.max(0, changePct * 0.2));
+      trendDetail = "Above 20D / 50D / 200D";
+    } else if (above20 && above50) {
+      trendPts = 17;
+      trendDetail = "Above 20D / 50D";
+    } else if (above20) {
+      trendPts = 13;
+      trendDetail = "Above 20D SMA";
+    }
 
-    if (above20 && above50 && above200) trendDetail = "Above 20D / 50D / 200D";
-    else if (above20 && above50) trendDetail = "Above 20D / 50D";
-    else if (above20) trendDetail = "Above 20D SMA";
-    else trendDetail = "Below 20D / 50D / 200D";
-  } else if (quant?.priceVsSma20Pct !== undefined && quant?.priceVsSma20Pct !== null) {
-    const p20 = quant.priceVsSma20Pct;
-    const p50 = quant.priceVsSma50Pct ?? p20;
-    if (p20 > 0 && p50 > 0) {
+    trendComp = {
+      name: "Trend",
+      points: Math.round(trendPts),
+      maxPoints: 25,
+      detail: trendDetail,
+      available: true,
+    };
+  } else if (p20 !== null) {
+    const effectiveP50 = p50 ?? p20;
+    let trendPts = 7;
+    let trendDetail = "Below Key Moving Averages";
+    if (p20 > 0 && effectiveP50 > 0) {
       trendPts = 22 + Math.min(3, Math.max(0, changePct * 0.2));
       trendDetail = "Above 20D / 50D Moving Averages";
     } else if (p20 > 0) {
       trendPts = 16;
       trendDetail = "Above 20D Moving Average";
-    } else {
-      trendPts = 7;
-      trendDetail = "Below Key Moving Averages";
     }
+    trendComp = {
+      name: "Trend",
+      points: Math.round(trendPts),
+      maxPoints: 25,
+      detail: trendDetail,
+      available: true,
+    };
+  } else {
+    trendComp = {
+      name: "Trend",
+      points: 0,
+      maxPoints: 25,
+      detail: "Moving averages unavailable",
+      available: false,
+    };
   }
 
-  const trendComp: SignalComponent = {
-    name: "Trend",
-    points: Math.round(trendPts),
-    maxPoints: 25,
-    detail: trendDetail
-  };
+  // 3. Volume (Max 15 pts) — requires real relative volume (never defaults to 1.0)
+  let volRatio: number | null =
+    typeof stock.volumeVsAvgRatio === "number" && Number.isFinite(stock.volumeVsAvgRatio) && stock.volumeVsAvgRatio > 0
+      ? stock.volumeVsAvgRatio
+      : typeof quant?.volumeVsAvg20Ratio === "number" && Number.isFinite(quant.volumeVsAvg20Ratio) && quant.volumeVsAvg20Ratio > 0
+        ? quant.volumeVsAvg20Ratio
+        : null;
 
-  // 3. Volume (Max 15 pts)
-  let volRatio = stock.volumeVsAvgRatio ?? quant?.volumeVsAvg20Ratio ?? 1.0;
-  if (!volRatio || volRatio === 0) {
-    if (stock.volumeNum && stock.avgVolumeNum && stock.avgVolumeNum > 0) {
+  if (volRatio === null) {
+    if (
+      typeof stock.volumeNum === "number" &&
+      typeof stock.avgVolumeNum === "number" &&
+      stock.volumeNum > 0 &&
+      stock.avgVolumeNum > 0
+    ) {
       volRatio = Number((stock.volumeNum / stock.avgVolumeNum).toFixed(2));
-    } else if (stock.volume && stock.avgVolume && stock.avgVolume > 0) {
+    } else if (
+      typeof stock.volume === "number" &&
+      typeof stock.avgVolume === "number" &&
+      stock.volume > 0 &&
+      stock.avgVolume > 0
+    ) {
       volRatio = Number((stock.volume / stock.avgVolume).toFixed(2));
-    } else {
-      volRatio = 1.0;
     }
   }
 
-  let volumePts = 7.5;
-  if (volRatio > 1.2 && changePct > 0) volumePts = 13 + Math.min(2, (volRatio - 1.2) * 2);
-  else if (volRatio >= 1.0) volumePts = 10;
-  else if (volRatio < 0.7) volumePts = 5;
+  let volumeComp: SignalComponent;
+  if (volRatio !== null) {
+    let volumePts = 7.5;
+    if (volRatio > 1.2 && changePct > 0) volumePts = 13 + Math.min(2, (volRatio - 1.2) * 2);
+    else if (volRatio >= 1.0) volumePts = 10;
+    else if (volRatio < 0.7) volumePts = 5;
 
-  const volumeComp: SignalComponent = {
-    name: "Volume",
-    points: Math.round(volumePts),
-    maxPoints: 15,
-    detail: `${typeof volRatio === 'number' ? volRatio.toFixed(2) : volRatio}x average volume`
-  };
-
-  // 4. Relative Strength / 52W Range (Max 20 pts)
-  const high52 = stock.high52 ?? quant?.high52;
-  const low52 = stock.low52 ?? quant?.low52;
-  let percentile52 = typeof quant?.percentile52Week === 'number' ? quant.percentile52Week : 50;
-  let rsDetail = "Midband range positioning";
-  if (high52 && low52 && high52 > low52) {
-    percentile52 = Math.round(((price - low52) / (high52 - low52)) * 100);
-    rsDetail = `${percentile52}th percentile of 52-week corridor`;
+    volumeComp = {
+      name: "Volume",
+      points: Math.round(volumePts),
+      maxPoints: 15,
+      detail: `${volRatio.toFixed(2)}x average volume`,
+      available: true,
+    };
+  } else {
+    volumeComp = {
+      name: "Volume",
+      points: 0,
+      maxPoints: 15,
+      detail: "Average volume unavailable",
+      available: false,
+    };
   }
 
-  let rsPts = 10;
-  if (percentile52 >= 70 && percentile52 <= 95) rsPts = 17 + ((percentile52 - 70) / 25) * 3;
-  else if (percentile52 > 95) rsPts = 16;
-  else if (percentile52 < 30) rsPts = 6;
-  else rsPts = 8 + ((percentile52 - 30) / 40) * 6;
+  // 4. Relative Strength / 52W Range (Max 20 pts) — requires real 52-week high/low or percentile52Week
+  const high52 =
+    typeof stock.high52 === "number" && Number.isFinite(stock.high52) && stock.high52 > 0
+      ? stock.high52
+      : typeof quant?.high52 === "number" && Number.isFinite(quant.high52) && quant.high52 > 0
+        ? quant.high52
+        : null;
+  const low52 =
+    typeof stock.low52 === "number" && Number.isFinite(stock.low52) && stock.low52 > 0
+      ? stock.low52
+      : typeof quant?.low52 === "number" && Number.isFinite(quant.low52) && quant.low52 > 0
+        ? quant.low52
+        : null;
 
-  const rsComp: SignalComponent = {
-    name: "Relative Strength",
-    points: Math.round(rsPts),
-    maxPoints: 20,
-    detail: rsDetail
-  };
+  let percentile52: number | null = null;
+  if (high52 !== null && low52 !== null && high52 > low52) {
+    percentile52 = Math.round(((price - low52) / (high52 - low52)) * 100);
+  } else if (typeof quant?.percentile52Week === "number" && Number.isFinite(quant.percentile52Week)) {
+    percentile52 = Math.round(quant.percentile52Week);
+  }
 
-  // 5. Volatility (Max 15 pts)
-  let volPts = 9;
-  const sparkline = stock.sparkline || [price];
-  const minSpark = Math.min(...sparkline, price);
-  const maxSpark = Math.max(...sparkline, price);
-  const approxVol = minSpark > 0 ? ((maxSpark - minSpark) / minSpark) * 100 : 10;
+  let rsComp: SignalComponent;
+  if (percentile52 !== null) {
+    let rsPts = 10;
+    if (percentile52 >= 70 && percentile52 <= 95) rsPts = 17 + ((percentile52 - 70) / 25) * 3;
+    else if (percentile52 > 95) rsPts = 16;
+    else if (percentile52 < 30) rsPts = 6;
+    else rsPts = 8 + ((percentile52 - 30) / 40) * 6;
 
-  if (approxVol < 15) volPts = 13;
-  else if (approxVol < 30) volPts = 10;
-  else if (approxVol < 50) volPts = 7;
-  else volPts = 4;
+    rsComp = {
+      name: "Relative Strength",
+      points: Math.round(rsPts),
+      maxPoints: 20,
+      detail: `${percentile52}th percentile of 52-week corridor`,
+      available: true,
+    };
+  } else {
+    rsComp = {
+      name: "Relative Strength",
+      points: 0,
+      maxPoints: 20,
+      detail: "52-week range unavailable",
+      available: false,
+    };
+  }
 
-  const volComp: SignalComponent = {
-    name: "Volatility",
-    points: Math.round(volPts),
-    maxPoints: 15,
-    detail: `Sparkline variance ~${approxVol.toFixed(1)}%`
-  };
+  // 5. Volatility (Max 15 pts) — requires real quant volatility or >= 3 valid sparkline points
+  const validSpark = Array.isArray(stock.sparkline)
+    ? stock.sparkline.filter((v: any) => typeof v === "number" && Number.isFinite(v) && v > 0)
+    : [];
+  const realQuantVol =
+    typeof quant?.volatility === "number" && Number.isFinite(quant.volatility) && quant.volatility >= 0
+      ? quant.volatility
+      : null;
 
-  // Composite Sum
-  const totalScore = Math.min(100, Math.max(0, 
-    momentumComp.points + trendComp.points + volumeComp.points + rsComp.points + volComp.points
-  ));
+  let volComp: SignalComponent;
+  if (realQuantVol !== null || validSpark.length >= 3) {
+    let approxVol: number;
+    let detailLabel: string;
+    if (validSpark.length >= 3) {
+      const minSpark = Math.min(...validSpark, price);
+      const maxSpark = Math.max(...validSpark, price);
+      approxVol = minSpark > 0 ? ((maxSpark - minSpark) / minSpark) * 100 : 0;
+      detailLabel = `Sparkline range ~${approxVol.toFixed(1)}%`;
+    } else {
+      approxVol = realQuantVol!;
+      detailLabel = `Annualized volatility ${approxVol.toFixed(1)}%`;
+    }
+
+    let volPts = 4;
+    if (approxVol < 15) volPts = 13;
+    else if (approxVol < 30) volPts = 10;
+    else if (approxVol < 50) volPts = 7;
+
+    volComp = {
+      name: "Volatility",
+      points: Math.round(volPts),
+      maxPoints: 15,
+      detail: detailLabel,
+      available: true,
+    };
+  } else {
+    volComp = {
+      name: "Volatility",
+      points: 0,
+      maxPoints: 15,
+      detail: "Volatility unavailable",
+      available: false,
+    };
+  }
+
+  const allComponents = [momentumComp, trendComp, volumeComp, rsComp, volComp];
+  const availableComponents = allComponents.filter((c) => c.available);
+  const availableMax = availableComponents.reduce((sum, c) => sum + c.maxPoints, 0);
+
+  if (availableMax === 0) {
+    return makeUnavailableSignal();
+  }
+
+  const availablePoints = availableComponents.reduce((sum, c) => sum + c.points, 0);
+  const totalScore = Math.min(100, Math.max(0, Math.round((availablePoints / availableMax) * 100)));
 
   let label: DeterministicSignal["label"] = "NEUTRAL";
-  if (totalScore >= 75) label = "BULLISH";
-  else if (totalScore >= 60) label = "BULLISH";
+  if (totalScore >= 60) label = "BULLISH";
   else if (totalScore >= 40) label = "NEUTRAL";
   else if (totalScore >= 25) label = "CAUTION";
   else label = "BEARISH";
 
   return {
     score: totalScore,
+    unavailable: false,
     label,
     momentum: momentumComp,
     trend: trendComp,
     volume: volumeComp,
     relativeStrength: rsComp,
-    volatility: volComp
+    volatility: volComp,
   };
 }
 

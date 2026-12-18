@@ -2,7 +2,7 @@
 import { useMarketStore } from "../stores/marketStore";
 import { useUserStore } from "../stores/userStore";
 import { useModalStore } from "../stores/modalStore";
-import { BackendWatchlistStock } from "../types";
+import { BackendWatchlistStock, PricePoint, TimeFrame } from "../types";
 import { formatUtcTimestamp, getQuoteSessionInfo, isDataStale } from "../utils/timeUtils";
 
 import React, { useState, useMemo, useRef, useEffect, Suspense, lazy, useCallback } from "react";
@@ -847,8 +847,8 @@ export function App() {
       // For all statistical and directional sort fields (SB Score, Gainers, Losers, Volume, RSI, Volatility, Price, Market Cap, etc.),
       // sort purely by the chosen metric across the ENTIRE watchlist
       if (sortField === "signal") {
-        const scoreA = computeDeterministicSignal(a).score;
-        const scoreB = computeDeterministicSignal(b).score;
+        const scoreA = computeDeterministicSignal(a).score ?? -1;
+        const scoreB = computeDeterministicSignal(b).score ?? -1;
         const diff = (scoreB - scoreA) * dir;
         if (diff !== 0) return diff;
         return ((b.changePercent || 0) - (a.changePercent || 0));
@@ -934,7 +934,7 @@ export function App() {
         `"${s.name.replace(/"/g, '""')}"`,
         s.price,
         s.changePercent,
-        sig.score,
+        sig.score ?? "",
         `"${blocName}"`,
         `"${sig.label}"`,
         `"${s.volume}"`,
@@ -1069,30 +1069,28 @@ export function App() {
             ? backendStock.sparkline.filter((p: any) => typeof p === "number" && !isNaN(p) && p > 0)
             : [];
 
-          const history1D = validSparkline.length >= 2
-            ? validSparkline.map((price: number, i: number) => ({
-                time: new Date(Date.now() - (validSparkline.length - 1 - i) * 60 * 60 * 1000).toISOString(),
-                price
-              }))
-            : [];
-          const syncedHistory = {
-             "1D": history1D,
-             "1W": history1D,
-             "1M": history1D,
-             "1Y": history1D,
-             "ALL": history1D
-          };
+          // Never fabricate multi-timeframe chart history from 7 sparkline points with invented timestamps
+          const syncedHistory: Partial<Record<TimeFrame, PricePoint[]>> = {};
 
-          const volVal = backendStock.volume || 0;
-          const avgVolVal = backendStock.avgVolume || volVal;
-          const volRatio = avgVolVal > 0 && volVal > 0 ? (volVal / avgVolVal).toFixed(2) : "1.00";
+          const volVal =
+            typeof backendStock.volume === "number" && Number.isFinite(backendStock.volume) && backendStock.volume > 0
+              ? backendStock.volume
+              : null;
+          const avgVolVal =
+            typeof backendStock.avgVolume === "number" && Number.isFinite(backendStock.avgVolume) && backendStock.avgVolume > 0
+              ? backendStock.avgVolume
+              : null;
+          const volRatio =
+            avgVolVal !== null && volVal !== null
+              ? Number((volVal / avgVolVal).toFixed(2))
+              : null;
           const formattedVol = !hasLivePrice
             ? "Pending"
-            : volVal >= 1_000_000_000 
+            : volVal !== null && volVal >= 1_000_000_000
             ? `${(volVal / 1_000_000_000).toFixed(2)}B`
-            : volVal >= 1_000_000
+            : volVal !== null && volVal >= 1_000_000
             ? `${(volVal / 1_000_000).toFixed(1)}M`
-            : volVal > 0
+            : volVal !== null && volVal > 0
             ? `${(volVal / 1_000).toFixed(0)}K`
             : "—";
 
@@ -1116,6 +1114,10 @@ export function App() {
             symbol: backendStock.symbol,
             name: backendStock.name || initMeta?.name || backendStock.symbol,
             price: hasLivePrice ? rawPrice : 0,
+            previousClose:
+              hasLivePrice && typeof backendStock.previousClose === "number" && backendStock.previousClose > 0
+                ? backendStock.previousClose
+                : null,
             change: hasLivePrice ? (backendStock.change ?? 0) : 0,
             changePercent: hasLivePrice ? (backendStock.percent_change ?? 0) : 0,
             quotePending: !hasLivePrice,
@@ -1148,7 +1150,7 @@ export function App() {
             volume: formattedVol,
             volumeNum: volVal,
             avgVolumeNum: avgVolVal,
-            volumeVsAvgRatio: parseFloat(volRatio),
+            volumeVsAvgRatio: volRatio,
             description: backendStock.analysis_summary || initMeta?.description || "",
             tags: mergedTags,
             isPinned: backendStock.pinned ?? initMeta?.isPinned ?? false,
@@ -1160,8 +1162,9 @@ export function App() {
             instHolders: backendStock.inst_holders,
             headlines: backendStock.headlines || [],
             news: backendStock.news || [],
-            signalScore: hasLivePrice ? backendStock.signal?.signalScore : undefined,
-            signalLabel: hasLivePrice ? backendStock.signal?.signalLabel : "Pending",
+            signalScore: hasLivePrice && typeof backendStock.signal?.signalScore === "number" ? backendStock.signal.signalScore : null,
+            sbScore: hasLivePrice && typeof backendStock.signal?.signalScore === "number" ? backendStock.signal.signalScore : null,
+            signalLabel: hasLivePrice ? (backendStock.signal?.signalLabel || "Unavailable") : "Unavailable",
             quantMetrics: hasLivePrice ? (backendStock.quant || null) : null,
             lastUpdatedIso
           });
@@ -1679,6 +1682,7 @@ export function App() {
                         onClick={() => {
                           setStocks(INITIAL_STOCKS);
                           setSelectedCategory("all");
+                          handleSyncLiveQuotes();
                           triggerHaptic("success");
                         }}
                         className="px-4 py-2 rounded-xl bg-cyan-500 text-black font-extrabold text-xs shadow-lg shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer"

@@ -122,21 +122,21 @@ const generateHeikinAshiCandlesticks = (
 
   if (!points || points.length === 0) {
     const spark =
-      stock.sparkline && stock.sparkline.length > 0
+      stock.sparkline && stock.sparkline.length >= 2
         ? stock.sparkline
-        : [stock.price * 0.98, stock.price * 1.02];
+        : [];
+    if (spark.length < 2) return [];
     const step = Math.max(1, Math.floor(spark.length / targetBars));
     for (let i = 0; i < spark.length; i += step) {
       const p = spark[i];
-      const prev = i > 0 ? spark[i - step] || p * 0.995 : p * 0.995;
+      const prev = i > 0 ? spark[i - step] ?? p : p;
       const open = prev;
       const close = p;
-      const spread = Math.max(0.04, open * 0.003);
       rawBars.push({
         open,
         close,
-        high: Math.max(open, close) + spread,
-        low: Math.min(open, close) - spread,
+        high: Math.max(open, close),
+        low: Math.min(open, close),
         time: `T${i + 1}`,
       });
       if (rawBars.length >= targetBars) break;
@@ -221,13 +221,12 @@ const generateCandlestickData = (
   const points = stock.history?.[timeframe] || [];
   let rawPrices: number[] = [];
 
-  if (points && points.length > 0) {
+  if (points && points.length >= 2) {
     rawPrices = points.map((p) => p.price);
-  } else if (stock.sparkline && stock.sparkline.length > 0) {
+  } else if (stock.sparkline && stock.sparkline.length >= 2) {
     rawPrices = stock.sparkline;
   } else {
-    const base = stock.price || 100;
-    rawPrices = Array.from({ length: 48 }, (_, i) => base * (1 + Math.sin(i * 0.2) * 0.015));
+    return [];
   }
 
   // Ensure we have at least 24 points via linear interpolation if raw dataset is shorter
@@ -279,7 +278,7 @@ const generateCandlestickData = (
       close,
       high,
       low,
-      volume: 1000,
+      volume: 0,
       isUp: close >= open,
     });
   }
@@ -338,19 +337,21 @@ const fetchHeadlines = async (
   return [];
 };
 
-// Volatility helper
+// Volatility helper (real series only — never synthesizes ±2% bands)
 const getStockVolatility = (stk: StockTicker): number => {
-  const weekPrices = stk.history?.["1W"]?.map((p) => p.price);
+  const weekPrices = stk.history?.["1W"]?.map((p) => p.price).filter((p) => Number.isFinite(p) && p > 0);
+  const sparkPrices = stk.sparkline?.filter((p) => Number.isFinite(p) && p > 0);
   const prices =
     weekPrices && weekPrices.length >= 2
       ? weekPrices
-      : stk.sparkline && stk.sparkline.length >= 2
-        ? stk.sparkline
-        : [stk.price * 0.98, stk.price * 1.02];
+      : sparkPrices && sparkPrices.length >= 2
+        ? sparkPrices
+        : [];
 
-  const min7d = Math.min(...prices, stk.price);
-  const max7d = Math.max(...prices, stk.price);
-  return ((max7d - min7d) / (min7d || 1)) * 100;
+  if (prices.length < 2) return 0;
+  const min7d = Math.min(...prices);
+  const max7d = Math.max(...prices);
+  return min7d > 0 ? ((max7d - min7d) / min7d) * 100 : 0;
 };
 
 // Calculate sector averages statically using INITIAL_STOCKS
@@ -401,27 +402,36 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
   // Detect live-only pending quote (never fabricate price or sparkline data)
   const isQuotePending = Boolean(stock.quotePending) || !stock.price || stock.price <= 0;
 
-  // Glanceable metrics calculations (strictly null/zero-safe for pending quotes)
+  // Glanceable metrics calculations (real values only — never fabricate 0.99/1.01, 0.72/1.28, or RSI 54)
   const oneDayPrices = !isQuotePending
     ? (stock.history?.["1D"]?.map((p) => p.price).filter((p) => p > 0) || [])
     : [];
-  const cardDayLow = isQuotePending
-    ? 0
-    : oneDayPrices.length > 0
+  const cardDayLow =
+    !isQuotePending && oneDayPrices.length >= 2
       ? Math.min(...oneDayPrices, stock.price)
-      : stock.price * 0.99;
-  const cardDayHigh = isQuotePending
-    ? 0
-    : oneDayPrices.length > 0
+      : null;
+  const cardDayHigh =
+    !isQuotePending && oneDayPrices.length >= 2
       ? Math.max(...oneDayPrices, stock.price)
-      : stock.price * 1.01;
-  const cardDayRangeSpan = Math.max(0.01, cardDayHigh - cardDayLow);
-  const cardDayPosPct = isQuotePending
-    ? 0
-    : Math.min(100, Math.max(0, ((stock.price - cardDayLow) / cardDayRangeSpan) * 100));
-  const cardLow52 = isQuotePending ? 0 : (stock.low52 || stock.price * 0.72);
-  const cardHigh52 = isQuotePending ? 0 : (stock.high52 || stock.price * 1.28);
-  const cardRsi = isQuotePending ? null : (stock.rsi ?? 54);
+      : null;
+  const cardDayRangeSpan =
+    cardDayLow !== null && cardDayHigh !== null ? Math.max(0.01, cardDayHigh - cardDayLow) : 0;
+  const cardDayPosPct =
+    cardDayLow !== null && cardDayHigh !== null && cardDayRangeSpan > 0
+      ? Math.min(100, Math.max(0, ((stock.price - cardDayLow) / cardDayRangeSpan) * 100))
+      : 0;
+  const cardLow52 =
+    !isQuotePending && typeof stock.low52 === "number" && stock.low52 > 0
+      ? stock.low52
+      : null;
+  const cardHigh52 =
+    !isQuotePending && typeof stock.high52 === "number" && stock.high52 > 0
+      ? stock.high52
+      : null;
+  const cardRsi =
+    !isQuotePending && typeof stock.rsi === "number" && Number.isFinite(stock.rsi)
+      ? stock.rsi
+      : null;
 
   const [saveSuccessToast, setSaveSuccessToast] = useState<string | null>(null);
 
@@ -454,7 +464,6 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           symbol: targetSym,
           shares: 1,
           avgCost: stock.price,
-          targetPrice: Math.round(stock.price * 1.25 * 100) / 100,
           notes: `Saved from Watchlist (${new Date().toLocaleDateString()})`,
         });
       }
@@ -738,34 +747,47 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
     }
   }, [isPositive, isQuotePending, isGold, isSilver, isCopper, isPurple, isOrange, stock.changePercent, stock.isPinned, priceFlashState]);
 
-  // Volatility calculation for the 7D variance badge
+  // Real relative volume only — never synthesize 1.0x when average volume is unavailable
   const volatilityOverlay = useMemo(() => {
-    const stockVol = getStockVolatility(stock);
-    const cat = stock.category;
-    const sectorAvgVol = SECTOR_VOLATILITY_AVERAGES[cat] || 5;
-    const relVol = stockVol / (sectorAvgVol || 1);
-    
-    let text = "1.0x (Avg)";
-    let textColor = "text-cyan-400/80";
+    const ratio =
+      typeof stock.volumeVsAvgRatio === "number" &&
+      Number.isFinite(stock.volumeVsAvgRatio) &&
+      stock.volumeVsAvgRatio > 0
+        ? stock.volumeVsAvgRatio
+        : stock.volumeNum &&
+            stock.avgVolumeNum &&
+            stock.volumeNum > 0 &&
+            stock.avgVolumeNum > 0
+          ? stock.volumeNum / stock.avgVolumeNum
+          : null;
 
-    if (relVol > 1.3) {
-      text = `${relVol.toFixed(1)}x (High)`;
+    if (ratio === null) {
+      return {
+        relVolText: null as string | null,
+        relVolColor: "text-slate-500",
+        relVolValue: null as number | null,
+      };
+    }
+
+    let text = `${ratio.toFixed(1)}x`;
+    let textColor = "text-cyan-400/80";
+    if (ratio >= 1.5) {
+      text = `${ratio.toFixed(1)}x (High)`;
       textColor = "text-blue-400";
-    } else if (relVol > 1.05) {
-      text = `${relVol.toFixed(1)}x (Elevated)`;
+    } else if (ratio >= 1.15) {
+      text = `${ratio.toFixed(1)}x (Elevated)`;
       textColor = "text-amber-400";
-    } else if (relVol < 0.75) {
-      text = `${relVol.toFixed(1)}x (Stable)`;
+    } else if (ratio <= 0.75) {
+      text = `${ratio.toFixed(1)}x (Light)`;
       textColor = "text-emerald-400";
     } else {
-      text = `${relVol.toFixed(1)}x (Normal)`;
-      textColor = "text-cyan-400/80";
+      text = `${ratio.toFixed(1)}x`;
     }
 
     return {
       relVolText: text,
       relVolColor: textColor,
-      relVolValue: relVol,
+      relVolValue: ratio,
     };
   }, [stock]);
 
@@ -1381,6 +1403,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               {!isQuotePending ? (
                 (() => {
                   const signal = computeDeterministicSignal(stock);
+                  if (signal.unavailable || signal.score === null) {
+                    return null;
+                  }
                   const sbStyle = getSBScoreColor(signal.score);
                   return (
                     <div
@@ -1552,37 +1577,43 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               </>
             ) : (
               <>
-                {/* 24H Range with Mini Progress Track */}
-                <div
-                  className="flex items-center gap-1.5 shrink-0"
-                  title={`Today's Range: Low $${cardDayLow.toFixed(2)} - High $${cardDayHigh.toFixed(2)}`}
-                >
-                  <span className="text-[8.5px] text-cyan-400/65 font-sans uppercase font-bold tracking-wider">
-                    24H
-                  </span>
-                  <span className="text-slate-200 font-bold">${cardDayLow.toFixed(1)}</span>
-                  <div className="w-12 h-1.5 bg-[#020608] overflow-hidden relative mx-0.5 border border-[#00f5d4]/25">
-                    <div
-                      className="h-full bg-gradient-to-r from-[#00e5ff] via-[#00f5d4] to-[#00ff9d]"
-                      style={{ width: `${cardDayPosPct}%` }}
-                    />
+                {/* 24H Range with Mini Progress Track — shown only when real intraday range exists */}
+                {cardDayLow !== null && cardDayHigh !== null && (
+                  <div
+                    className="flex items-center gap-1.5 shrink-0"
+                    title={`Session Range: Low $${cardDayLow.toFixed(2)} - High $${cardDayHigh.toFixed(2)}`}
+                  >
+                    <span className="text-[8.5px] text-cyan-400/65 font-sans uppercase font-bold tracking-wider">
+                      24H
+                    </span>
+                    <span className="text-slate-200 font-bold">${cardDayLow.toFixed(1)}</span>
+                    <div className="w-12 h-1.5 bg-[#020608] overflow-hidden relative mx-0.5 border border-[#00f5d4]/25">
+                      <div
+                        className="h-full bg-gradient-to-r from-[#00e5ff] via-[#00f5d4] to-[#00ff9d]"
+                        style={{ width: `${cardDayPosPct}%` }}
+                      />
+                    </div>
+                    <span className="text-slate-200 font-bold">${cardDayHigh.toFixed(1)}</span>
                   </div>
-                  <span className="text-slate-200 font-bold">${cardDayHigh.toFixed(1)}</span>
-                </div>
+                )}
 
-                {/* Volume & Relative Volume Multiplier */}
-                <div
-                  className="flex items-center gap-1 shrink-0"
-                  title={`Volume: ${stock.volume || "—"} (RelVol: ${volatilityOverlay.relVolText})`}
-                >
-                  <span className="text-[8.5px] text-cyan-400/65 font-sans uppercase font-bold tracking-wider">
-                    VOL
-                  </span>
-                  <span className="text-[#00f5d4] font-bold">{stock.volume || "—"}</span>
-                  <span className="text-cyan-400/75 text-[9px] font-bold">
-                    ({volatilityOverlay.relVolText})
-                  </span>
-                </div>
+                {/* Volume & Real Relative Volume Multiplier */}
+                {stock.volume && stock.volume !== "N/A" && stock.volume !== "—" && (
+                  <div
+                    className="flex items-center gap-1 shrink-0"
+                    title={`Volume: ${stock.volume}${volatilityOverlay.relVolText ? ` (RelVol: ${volatilityOverlay.relVolText})` : ""}`}
+                  >
+                    <span className="text-[8.5px] text-cyan-400/65 font-sans uppercase font-bold tracking-wider">
+                      VOL
+                    </span>
+                    <span className="text-[#00f5d4] font-bold">{stock.volume}</span>
+                    {volatilityOverlay.relVolText && (
+                      <span className="text-cyan-400/75 text-[9px] font-bold">
+                        ({volatilityOverlay.relVolText})
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 {/* Market Cap — hidden whenever value is missing or placeholder */}
                 {hasValidMarketCap(stock.marketCap) && (
@@ -1611,18 +1642,20 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   </div>
                 )}
 
-                {/* 52W Range */}
-                <div
-                  className="hidden md:flex items-center gap-1 shrink-0"
-                  title={`52-Week Range: $${cardLow52.toFixed(1)} - $${cardHigh52.toFixed(1)}`}
-                >
-                  <span className="text-[8.5px] text-cyan-400/65 font-sans uppercase font-bold tracking-wider">
-                    52W
-                  </span>
-                  <span className="text-slate-300">
-                    ${cardLow52.toFixed(0)} - ${cardHigh52.toFixed(0)}
-                  </span>
-                </div>
+                {/* 52W Range — shown only when real 52-week bounds are available */}
+                {cardLow52 !== null && cardHigh52 !== null && (
+                  <div
+                    className="hidden md:flex items-center gap-1 shrink-0"
+                    title={`52-Week Range: $${cardLow52.toFixed(2)} - $${cardHigh52.toFixed(2)}`}
+                  >
+                    <span className="text-[8.5px] text-cyan-400/65 font-sans uppercase font-bold tracking-wider">
+                      52W
+                    </span>
+                    <span className="text-slate-300">
+                      ${cardLow52.toFixed(0)} - ${cardHigh52.toFixed(0)}
+                    </span>
+                  </div>
+                )}
 
                 {/* Technical RSI */}
                 {cardRsi !== null && (

@@ -989,28 +989,30 @@ export async function buildLiveVerdict(params: {
     const getFactor = (substr: string) =>
       Math.round(sig.components.find((c) => c.name.toLowerCase().includes(substr))?.score ?? 0);
 
-    sbScoreInput = {
-      available: true,
-      score: Math.round(sig.signalScore),
-      signalLabel: sig.signalLabel,
-      factors: {
-        momentum: getFactor('momentum'),
-        trend: getFactor('trend'),
-        relativeStrength: getFactor('strength'),
-        volume: getFactor('volume'),
-        volatility: getFactor('volatility'),
-      },
-      rsi14: typeof quant.rsi14 === 'number' ? Number(quant.rsi14.toFixed(2)) : null,
-      sma20: typeof quant.sma20 === 'number' ? Number(quant.sma20.toFixed(2)) : null,
-      sma50: typeof quant.sma50 === 'number' ? Number(quant.sma50.toFixed(2)) : null,
-      volumeRatio:
-        typeof quant.volumeVsAvg20Ratio === 'number'
-          ? Number(quant.volumeVsAvg20Ratio.toFixed(2))
-          : null,
-      volatility: typeof quant.volatility === 'number' ? Number(quant.volatility.toFixed(2)) : null,
-      asOf: quoteAsOf,
-      stale: marketFresh.stale,
-    };
+    if (!sig.unavailable && sig.signalScore !== null) {
+      sbScoreInput = {
+        available: true,
+        score: Math.round(sig.signalScore),
+        signalLabel: sig.signalLabel,
+        factors: {
+          momentum: getFactor('momentum'),
+          trend: getFactor('trend'),
+          relativeStrength: getFactor('strength'),
+          volume: getFactor('volume'),
+          volatility: getFactor('volatility'),
+        },
+        rsi14: typeof quant.rsi14 === 'number' ? Number(quant.rsi14.toFixed(2)) : null,
+        sma20: typeof quant.sma20 === 'number' ? Number(quant.sma20.toFixed(2)) : null,
+        sma50: typeof quant.sma50 === 'number' ? Number(quant.sma50.toFixed(2)) : null,
+        volumeRatio:
+          typeof quant.volumeVsAvg20Ratio === 'number'
+            ? Number(quant.volumeVsAvg20Ratio.toFixed(2))
+            : null,
+        volatility: typeof quant.volatility === 'number' ? Number(quant.volatility.toFixed(2)) : null,
+        asOf: quoteAsOf,
+        stale: marketFresh.stale,
+      };
+    }
   }
 
   // Build Smart Money & Filing inputs (equities & tokenized equities only)

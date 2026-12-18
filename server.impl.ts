@@ -31,6 +31,11 @@ import { requireX402Payment, PRICED_ENDPOINTS, getX402RecipientAddress, X402_ROU
 import { validateSecLimit, isValidSymbolFormat } from './server/x402InputValidation.js';
 import { issueUiCookie, verifyUiCookie, uiBypassAllowed } from './server/uiSession.js';
 import { fetchRealStockQuote, fetchYahooQuote } from './server/marketQuoteService.js';
+import {
+  normalizeChartRange,
+  getYahooChartParams,
+  normalizeYahooChartResponse,
+} from './server/stockChartService.js';
 import { handleToolPageRequest } from './server/toolPagesSsr.js';
 import { registerReportRoutes } from './server/reportService.js';
 import { registerLegalRoutes } from './server/legalPages.js';
@@ -706,6 +711,10 @@ app.get('/api/ui/dossier/:ticker', async (req, res) => {
       companyNameHint: rawHint,
       getSecFeed: () => fetchAndProcessFeed('sec')
     });
+    if (payload.status === 'unavailable') {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(404).json(payload);
+    }
     res.setHeader('Cache-Control', 'private, max-age=120');
     return res.status(200).json(payload);
   } catch (err: any) {
@@ -1663,7 +1672,7 @@ app.post('/api/ai/stock-analysis', async (req, res) => {
     const matchedStock = findWatchlistStock(cleanSym) || {
       symbol: cleanSym,
       name: name || cleanSym,
-      price: price || 100,
+      price: Number(price) || 0,
       percent_change: changePercent || 0,
       change: 0,
       category: category || 'tsunami',
@@ -1673,15 +1682,17 @@ app.post('/api/ai/stock-analysis', async (req, res) => {
 
     const det = computeDeterministicSignal(matchedStock);
     const colorStyle = getSBScoreColor(det.score);
-    const effectivePrice = matchedStock.price ?? price ?? 100;
+    const scoreText = det.score !== null ? `${det.score}/100` : 'Unavailable';
+    const sentimentLabel = det.score === null ? 'Unavailable' : det.score >= 60 ? 'Bullish' : (det.score >= 40 ? 'Neutral' : 'Caution');
+    const effectivePrice = matchedStock.price ?? price ?? 0;
     const effectivePct = matchedStock.percent_change ?? changePercent ?? 0;
     const effectiveName = matchedStock.name || name || cleanSym;
 
     const ai = getGenAI();
     if (!ai) {
       return res.json({
-        analysis: `### **Stock Bloc Quant Analysis: $${cleanSym} (${effectiveName})**\n\n- **SB Score**: **${det.score}/100** [${det.label}] — *${colorStyle.tierDescription}*\n- **Live Price**: **$${effectivePrice}** (${effectivePct >= 0 ? '+' : ''}${effectivePct}% today)\n- **Factor Breakdown**:\n  - **Momentum (Max 25)**: **${det.momentum.points}/25** (${det.momentum.detail})\n  - **Trend (Max 25)**: **${det.trend.points}/25** (${det.trend.detail})\n  - **Relative Strength (Max 20)**: **${det.relativeStrength.points}/20** (${det.relativeStrength.detail})\n  - **Volume (Max 15)**: **${det.volume.points}/15** (${det.volume.detail})\n  - **Volatility & Risk (Max 15)**: **${det.volatility.points}/15** (${det.volatility.detail})\n- **Tactical Implication**: ${colorStyle.implication.summary}\n  - *Day Setup*: ${colorStyle.implication.dayTrade}\n  - *Swing Setup*: ${colorStyle.implication.swingTrade}`,
-        sentiment: det.score >= 60 ? 'Bullish' : (det.score >= 40 ? 'Neutral' : 'Caution'),
+        analysis: `### **Stock Bloc Quant Analysis: $${cleanSym} (${effectiveName})**\n\n- **SB Score**: **${scoreText}** [${det.label}] — *${colorStyle.tierDescription}*\n- **Live Price**: ${effectivePrice > 0 ? `**$${effectivePrice}** (${effectivePct >= 0 ? '+' : ''}${effectivePct}% today)` : 'Unavailable'}\n- **Factor Breakdown**:\n  - **Momentum (Max 25)**: **${det.momentum.points}/25** (${det.momentum.detail})\n  - **Trend (Max 25)**: **${det.trend.points}/25** (${det.trend.detail})\n  - **Relative Strength (Max 20)**: **${det.relativeStrength.points}/20** (${det.relativeStrength.detail})\n  - **Volume (Max 15)**: **${det.volume.points}/15** (${det.volume.detail})\n  - **Volatility & Risk (Max 15)**: **${det.volatility.points}/15** (${det.volatility.detail})\n- **Tactical Implication**: ${colorStyle.implication.summary}\n  - *Day Setup*: ${colorStyle.implication.dayTrade}\n  - *Swing Setup*: ${colorStyle.implication.swingTrade}`,
+        sentiment: sentimentLabel,
         sbScore: det.score,
         signal: det,
         catalysts: ['Hyperscale CapEx Acceleration', 'AI Datacenter Power Demand', 'Semiconductor Supply Tightness']
@@ -1692,9 +1703,9 @@ app.post('/api/ai/stock-analysis', async (req, res) => {
 Analyze this asset with strict quantitative grounding in the live verified metrics below:
 Symbol: ${cleanSym}
 Company: ${effectiveName}
-Live Price: $${effectivePrice}
+Live Price: ${effectivePrice > 0 ? `$${effectivePrice}` : 'Unavailable'}
 Daily Change: ${effectivePct}%
-Stock Bloc (SB) Score: ${det.score}/100 [${det.label}] (${colorStyle.tierDescription})
+Stock Bloc (SB) Score: ${scoreText} [${det.label}] (${colorStyle.tierDescription})
 Quantitative Factor Points Breakdown:
 - Momentum: ${det.momentum.points}/25 (${det.momentum.detail})
 - Trend: ${det.trend.points}/25 (${det.trend.detail})
@@ -1704,7 +1715,7 @@ Quantitative Factor Points Breakdown:
 Tactical Setup: ${colorStyle.implication.summary}
 
 Provide a concise, ultra-sharp 3-bullet breakdown in markdown format:
-1. **Live Quantitative Stance & SB Score**: Cite the exact SB Score of ${det.score}/100 and highlight which factors (${det.momentum.points}/25 Momentum, ${det.trend.points}/25 Trend, ${det.relativeStrength.points}/20 Rel Strength, ${det.volume.points}/15 Vol, ${det.volatility.points}/15 Volatility) are driving the setup.
+1. **Live Quantitative Stance & SB Score**: Cite the exact SB Score of ${scoreText} and highlight which factors (${det.momentum.points}/25 Momentum, ${det.trend.points}/25 Trend, ${det.relativeStrength.points}/20 Rel Strength, ${det.volume.points}/15 Vol, ${det.volatility.points}/15 Volatility) are driving the setup.
 2. **Core Catalysts & Moat**: What fundamental drivers (AI infrastructure, datacenter power, silicon demand, or hyperscale capex) impact this stock?
 3. **Tactical Action & Risk Levels**: Day and swing outlook based on the score tier (${colorStyle.tier}) with key risk levels to watch.
 
@@ -1719,7 +1730,7 @@ Strict rules:
 
     res.json({
       analysis: response.text || 'Analysis currently unavailable.',
-      sentiment: det.score >= 60 ? 'Bullish' : (det.score >= 40 ? 'Neutral' : 'Caution'),
+      sentiment: sentimentLabel,
       sbScore: det.score,
       signal: det,
       catalysts: ['Hyperscale CapEx Acceleration', 'AI Datacenter Power Demand', 'Semiconductor Supply Tightness']
@@ -1734,7 +1745,7 @@ Strict rules:
     const stock = findWatchlistStock(fallbackSym) || {
       symbol: fallbackSym,
       name: req.body?.name || fallbackSym,
-      price: req.body?.price || 100,
+      price: Number(req.body?.price) || 0,
       percent_change: req.body?.changePercent || 0,
       change: 0,
       category: 'tsunami',
@@ -1743,9 +1754,11 @@ Strict rules:
     };
     const det = computeDeterministicSignal(stock);
     const colorStyle = getSBScoreColor(det.score);
+    const fallbackScoreText = det.score !== null ? `${det.score}/100` : 'Unavailable';
+    const fallbackSentiment = det.score === null ? 'Unavailable' : det.score >= 60 ? 'Bullish' : (det.score >= 40 ? 'Neutral' : 'Caution');
     res.json({
-      analysis: `### **Stock Bloc Quant Analysis: $${stock.symbol} (${stock.name})**\n\n- **SB Score**: **${det.score}/100** [${det.label}] — *${colorStyle.tierDescription}*\n- **Live Price**: **$${stock.price}** (${stock.percent_change >= 0 ? '+' : ''}${stock.percent_change}% today)\n- **Factor Breakdown**: MOM **${det.momentum.points}/25**, TREND **${det.trend.points}/25**, Rel Strength **${det.relativeStrength.points}/20**, VOL **${det.volume.points}/15**, Volatility **${det.volatility.points}/15**.\n- **Tactical Implication**: ${colorStyle.implication.summary}`,
-      sentiment: det.score >= 60 ? 'Bullish' : (det.score >= 40 ? 'Neutral' : 'Caution'),
+      analysis: `### **Stock Bloc Quant Analysis: $${stock.symbol} (${stock.name})**\n\n- **SB Score**: **${fallbackScoreText}** [${det.label}] — *${colorStyle.tierDescription}*\n- **Live Price**: ${stock.price > 0 ? `**$${stock.price}** (${stock.percent_change >= 0 ? '+' : ''}${stock.percent_change}% today)` : 'Unavailable'}\n- **Factor Breakdown**: MOM **${det.momentum.points}/25**, TREND **${det.trend.points}/25**, Rel Strength **${det.relativeStrength.points}/20**, VOL **${det.volume.points}/15**, Volatility **${det.volatility.points}/15**.\n- **Tactical Implication**: ${colorStyle.implication.summary}`,
+      sentiment: fallbackSentiment,
       sbScore: det.score,
       signal: det,
       catalysts: ['AI Hardware Expansion', 'Power Grid Infrastructure']
@@ -2208,10 +2221,11 @@ app.post('/api/ai/copilot', async (req, res) => {
       const stock = intent.stock;
       const det = computeDeterministicSignal(stock);
       const colorStyle = getSBScoreColor(det.score);
-      const effectivePrice = stock.price ?? 100;
+      const detScoreText = det.score !== null ? `${det.score}/100` : 'Unavailable';
+      const effectivePrice = stock.price ?? 0;
       const effectivePct = stock.percent_change ?? 0;
 
-      const fallbackText = `### **Stock Bloc Quant Intelligence: $${stock.symbol} (${stock.name})**\n\n- **SB Score**: **${det.score}/100** [${det.label}] — *${colorStyle.tierDescription}*\n- **Live Price**: **$${effectivePrice}** (${effectivePct >= 0 ? '+' : ''}${effectivePct}% today)\n- **Factor Points Breakdown (Clamped 0–100)**:\n  - **Momentum (Max 25)**: **${det.momentum.points}/25** (${det.momentum.detail})\n  - **Trend (Max 25)**: **${det.trend.points}/25** (${det.trend.detail})\n  - **Relative Strength (Max 20)**: **${det.relativeStrength.points}/20** (${det.relativeStrength.detail})\n  - **Volume (Max 15)**: **${det.volume.points}/15** (${det.volume.detail})\n  - **Volatility & Risk (Max 15)**: **${det.volatility.points}/15** (${det.volatility.detail})\n- **Tactical Setup**: ${colorStyle.implication.summary}\n  - *Day Trading*: ${colorStyle.implication.dayTrade}\n  - *Swing Horizon*: ${colorStyle.implication.swingTrade}`;
+      const fallbackText = `### **Stock Bloc Quant Intelligence: $${stock.symbol} (${stock.name})**\n\n- **SB Score**: **${detScoreText}** [${det.label}] — *${colorStyle.tierDescription}*\n- **Live Price**: ${effectivePrice > 0 ? `**$${effectivePrice}** (${effectivePct >= 0 ? '+' : ''}${effectivePct}% today)` : 'Unavailable'}\n- **Factor Points Breakdown (Clamped 0–100)**:\n  - **Momentum (Max 25)**: **${det.momentum.points}/25** (${det.momentum.detail})\n  - **Trend (Max 25)**: **${det.trend.points}/25** (${det.trend.detail})\n  - **Relative Strength (Max 20)**: **${det.relativeStrength.points}/20** (${det.relativeStrength.detail})\n  - **Volume (Max 15)**: **${det.volume.points}/15** (${det.volume.detail})\n  - **Volatility & Risk (Max 15)**: **${det.volatility.points}/15** (${det.volatility.detail})\n- **Tactical Setup**: ${colorStyle.implication.summary}\n  - *Day Trading*: ${colorStyle.implication.dayTrade}\n  - *Swing Horizon*: ${colorStyle.implication.swingTrade}`;
 
       const ai = getGenAI();
       if (!ai) {
@@ -2221,8 +2235,8 @@ app.post('/api/ai/copilot', async (req, res) => {
       const prompt = `You are Stock Bloc Copilot, an elite quantitative financial analyst.
 The user is asking: "${cleanQuery}"
 LIVE VERIFIED MARKET GROUNDING FOR $${stock.symbol} (${stock.name}):
-- Current Price: $${effectivePrice} (${effectivePct >= 0 ? '+' : ''}${effectivePct}%)
-- Deterministic SB Score: ${det.score}/100 [${det.label}] (${colorStyle.tierDescription})
+- Current Price: ${effectivePrice > 0 ? `$${effectivePrice} (${effectivePct >= 0 ? '+' : ''}${effectivePct}%)` : 'Unavailable'}
+- Deterministic SB Score: ${detScoreText} [${det.label}] (${colorStyle.tierDescription})
 - 5-Factor Score Points:
   * Momentum: ${det.momentum.points}/25 (${det.momentum.detail})
   * Trend: ${det.trend.points}/25 (${det.trend.detail})
@@ -2234,7 +2248,7 @@ LIVE VERIFIED MARKET GROUNDING FOR $${stock.symbol} (${stock.name}):
 - Swing-trade Outlook: ${colorStyle.implication.swingTrade}
 
 CRITICAL DIRECTIVES:
-1. You MUST explicitly cite the exact SB Score of ${det.score}/100 and reference key factor points (MOM ${det.momentum.points}/25, TREND ${det.trend.points}/25, Rel Strength ${det.relativeStrength.points}/20, VOL ${det.volume.points}/15, Volatility ${det.volatility.points}/15).
+1. You MUST explicitly cite the exact SB Score of ${detScoreText} and reference key factor points (MOM ${det.momentum.points}/25, TREND ${det.trend.points}/25, Rel Strength ${det.relativeStrength.points}/20, VOL ${det.volume.points}/15, Volatility ${det.volatility.points}/15).
 2. Directly answer the user's question with institutional precision.
 3. REFUSE and strictly omit any canned real-estate cash flow, credit repair/FICO trick, or YouTube channel promotion blurbs because this question names a ticker/stock. Keep the response 100% focused on quantitative stock analysis, catalysts, and tactical trade setups.`;
 
@@ -2268,11 +2282,13 @@ CRITICAL DIRECTIVES:
         };
       });
 
-      const avgScore = constituents.length > 0
-        ? Math.round(constituents.reduce((acc, c) => acc + c.score, 0) / constituents.length)
-        : 72;
+      const scoredConstituents = constituents.filter((c): c is typeof c & { score: number } => typeof c.score === 'number');
+      const avgScore = scoredConstituents.length > 0
+        ? Math.round(scoredConstituents.reduce((acc, c) => acc + c.score, 0) / scoredConstituents.length)
+        : null;
+      const avgScoreText = avgScore !== null ? `${avgScore}/100` : 'Unavailable';
 
-      const fallbackText = `### **Stock Bloc Quantitative Intel: ${intent.bloc.label}**\n\n- **Bloc Composite SB Score**: **${avgScore}/100**\n- **Core Constituent Rankings**:\n${constituents.map(c => `  - **$${c.symbol}** (${c.name}): **SB Score ${c.score}/100** [${c.label}] · $${c.price} (${c.pct >= 0 ? '+' : ''}${c.pct}%)`).join('\n')}\n\n*All scores computed via deterministic 5-factor quant engine (MOM 25, TREND 25, Rel Strength 20, VOL 15, Volatility 15).*`;
+      const fallbackText = `### **Stock Bloc Quantitative Intel: ${intent.bloc.label}**\n\n- **Bloc Composite SB Score**: **${avgScoreText}**\n- **Core Constituent Rankings**:\n${constituents.map(c => `  - **$${c.symbol}** (${c.name}): **SB Score ${c.score !== null ? `${c.score}/100` : 'Unavailable'}** [${c.label}] · $${c.price} (${c.pct >= 0 ? '+' : ''}${c.pct}%)`).join('\n')}\n\n*All scores computed via deterministic 5-factor quant engine (MOM 25, TREND 25, Rel Strength 20, VOL 15, Volatility 15).*`;
 
       const ai = getGenAI();
       if (!ai) {
@@ -2283,8 +2299,8 @@ CRITICAL DIRECTIVES:
 The user is asking: "${cleanQuery}"
 THEMATIC BLOC CONTEXT: ${intent.bloc.label}
 Constituents and live verified SB Scores:
-${constituents.map(c => `- $${c.symbol} (${c.name}): Price $${c.price} (${c.pct >= 0 ? '+' : ''}${c.pct}%), SB Score ${c.score}/100 [${c.label}]`).join('\n')}
-Bloc Composite Score: ${avgScore}/100
+${constituents.map(c => `- $${c.symbol} (${c.name}): Price $${c.price} (${c.pct >= 0 ? '+' : ''}${c.pct}%), SB Score ${c.score !== null ? `${c.score}/100` : 'Unavailable'} [${c.label}]`).join('\n')}
+Bloc Composite Score: ${avgScoreText}
 
 CRITICAL DIRECTIVES:
 1. Directly analyze the thematic bloc and cite constituent SB Scores.
@@ -2574,100 +2590,112 @@ app.post('/api/live-quotes/batch', async (req, res) => {
   }
 });
 
-// 9. Real Stock Chart History Endpoint (1D, 1W, 1M, 1Y, ALL)
+// 9. Real Stock Chart History Endpoint (1D, 1W, 1M, 3M, 6M, YTD, 1Y, 5Y, ALL — ET timestamps, no synthetic fallback)
 app.get('/api/stock-chart/:symbol', async (req, res) => {
   const { symbol } = req.params;
-  const range = (req.query.range as string) || '1D';
-  const symUpper = symbol.toUpperCase();
-  const yahooSym = symUpper === 'BTC' ? 'BTC-USD' : symUpper;
+  const range = normalizeChartRange(req.query.range as string);
+  const symUpper = String(symbol || '').trim().toUpperCase();
+  const { interval, yahooRange } = getYahooChartParams(range);
 
-  let interval = '15m';
-  let yahooRange = '1d';
-  if (range === '1W') { interval = '1h'; yahooRange = '5d'; }
-  else if (range === '1M') { interval = '1d'; yahooRange = '1mo'; }
-  else if (range === '1Y') { interval = '1wk'; yahooRange = '1y'; }
-  else if (range === 'ALL') { interval = '1mo'; yahooRange = 'max'; }
+  const emptySummary = {
+    startDateEt: null,
+    endDateEt: null,
+    open: null,
+    high: null,
+    low: null,
+    close: null,
+    previousClose: null,
+    change: null,
+    changePercent: null,
+    volume: null,
+    high52: null,
+    low52: null,
+  };
+
+  if (!symUpper || !isValidSymbolFormat(symUpper)) {
+    return res.status(400).json({
+      symbol: symUpper,
+      range,
+      timezone: 'America/New_York',
+      timezoneLabel: 'ET',
+      interval,
+      currency: 'USD',
+      points: [],
+      summary: emptySummary,
+      dataAsOf: null,
+      isStale: false,
+      unavailable: true,
+      error: 'Invalid ticker symbol',
+    });
+  }
+
+  let yahooSym = symUpper;
+  if (symUpper === 'BTC') yahooSym = 'BTC-USD';
+  else if (symUpper === 'ETH') yahooSym = 'ETH-USD';
+  else if (symUpper === 'DOT') yahooSym = 'DOT-USD';
+  else if (symUpper === 'SOL') yahooSym = 'SOL-USD';
+  else if (symUpper === 'SPACEX') yahooSym = 'SPCX';
 
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
+    const hosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
+    for (const host of hosts) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
+      try {
+        const url = `https://${host}/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=${interval}&range=${yahooRange}&includePrePost=false`;
+        const response = await fetch(url, {
+          signal: controller.signal,
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+            'Accept': 'application/json',
+          },
+        });
+        clearTimeout(timeoutId);
 
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=${interval}&range=${yahooRange}`;
-    const response = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-      }
-    });
-    clearTimeout(timeoutId);
-
-    if (response.ok) {
-      const data = await response.json();
-      const result = data.chart?.result?.[0];
-      if (result) {
-        const timestamps: number[] = result.timestamp || [];
-        const quoteObj = result.indicators?.quote?.[0] || {};
-        const opens: number[] = quoteObj.open || [];
-        const highs: number[] = quoteObj.high || [];
-        const lows: number[] = quoteObj.low || [];
-        const closes: number[] = quoteObj.close || [];
-        const volumes: number[] = quoteObj.volume || [];
-
-        const points = timestamps.map((t, i) => {
-          const date = new Date(t * 1000);
-          let timeStr = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-          if (range !== '1D') {
-            timeStr = date.toLocaleDateString([], { month: 'short', day: 'numeric' });
-          }
-          const c = closes[i];
-          if (c === undefined || c === null || isNaN(c) || c <= 0) return null;
-
-          const o = opens[i] && !isNaN(opens[i]) && opens[i] > 0 ? opens[i] : c;
-          const h = highs[i] && !isNaN(highs[i]) && highs[i] > 0 ? Math.max(highs[i], o, c) : Math.max(o, c);
-          const l = lows[i] && !isNaN(lows[i]) && lows[i] > 0 ? Math.min(lows[i], o, c) : Math.min(o, c);
-          const v = volumes[i] && !isNaN(volumes[i]) ? volumes[i] : 15000;
-
-          return {
-            time: timeStr,
-            open: Number(o.toFixed(2)),
-            high: Number(h.toFixed(2)),
-            low: Number(l.toFixed(2)),
-            close: Number(c.toFixed(2)),
-            price: Number(c.toFixed(2)),
-            volume: v
-          };
-        }).filter((p): p is NonNullable<typeof p> => p !== null && p.price > 0);
-
-        if (points.length > 0) {
-          return res.json({ symbol: symUpper, range, points });
+        if (!response.ok) continue;
+        const data = await response.json();
+        const normalized = normalizeYahooChartResponse(symUpper, range, data);
+        if (normalized && normalized.points.length > 0) {
+          res.setHeader('Cache-Control', 'public, max-age=30');
+          return res.status(200).json(normalized);
         }
+      } catch {
+        clearTimeout(timeoutId);
       }
     }
 
-    // Fallback to verified dataset snapshot if Yahoo Finance chart endpoint is unavailable
-    const persisted = MarketDataService.loadPersistedData();
-    const verifiedStock = persisted?.watchlist?.find((s) => s.symbol.toUpperCase() === symUpper || (symUpper === 'SPACEX' && s.symbol === 'SPCX'));
-
-    if (verifiedStock && Array.isArray(verifiedStock.sparkline) && verifiedStock.sparkline.length > 0) {
-      const spark = verifiedStock.sparkline;
-      const points = spark.map((p, i) => {
-        const timeStr = `Point ${i + 1}`;
-        return {
-          time: timeStr,
-          open: p,
-          high: p,
-          low: p,
-          close: p,
-          price: p,
-          volume: verifiedStock.volume || 0
-        };
-      });
-      return res.json({ symbol: symUpper, range, points, isVerifiedSnapshot: true });
-    }
-
-    return res.status(404).json({ symbol: symUpper, range, points: [], error: "Chart data unavailable" });
-  } catch (err: any) {
-    res.json({ symbol: symUpper, range, points: [] });
+    // Never fabricate a 7-point sparkline or placeholder timestamps/volumes
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(404).json({
+      symbol: symUpper,
+      range,
+      timezone: 'America/New_York',
+      timezoneLabel: 'ET',
+      interval,
+      currency: 'USD',
+      points: [],
+      summary: emptySummary,
+      dataAsOf: null,
+      isStale: false,
+      unavailable: true,
+      error: 'Chart data unavailable',
+    });
+  } catch {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(503).json({
+      symbol: symUpper,
+      range,
+      timezone: 'America/New_York',
+      timezoneLabel: 'ET',
+      interval,
+      currency: 'USD',
+      points: [],
+      summary: emptySummary,
+      dataAsOf: null,
+      isStale: false,
+      unavailable: true,
+      error: 'Chart data temporarily unavailable',
+    });
   }
 });
 
@@ -4798,7 +4826,9 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
       percent_change: liveQuote.changePercent,
       high52: liveQuote.high52,
       low52: liveQuote.low52,
-      volume: liveQuote.volume
+      volume: liveQuote.volume,
+      avgVolume: liveQuote.avgVolume,
+      sparkline: liveQuote.sparkline
     } as any);
 
     const enrichedStock = {
@@ -4810,6 +4840,7 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
       high52: liveQuote.high52,
       low52: liveQuote.low52,
       volume: liveQuote.volume,
+      avgVolume: liveQuote.avgVolume,
       sbScore: det.score,
       bloc: 'market',
       signal: {
@@ -4835,10 +4866,10 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
         enrichedStock.price,
         enrichedStock.change,
         enrichedStock.percent_change,
-        enrichedStock.sbScore,
+        enrichedStock.sbScore ?? "",
         `"market"`,
         `"${enrichedStock.signal.label}"`,
-        `"${enrichedStock.volume}"`
+        `"${enrichedStock.volume ?? ""}"`
       ];
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader('Content-Disposition', `attachment; filename="market-data-${symUpper.toLowerCase()}.csv"`);

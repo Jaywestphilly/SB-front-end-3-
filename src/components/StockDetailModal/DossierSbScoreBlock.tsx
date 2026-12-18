@@ -29,15 +29,16 @@ export interface SbScoreApiResponse {
 interface DossierSbScoreBlockProps {
   stock: StockTicker;
   sbScoreData: SbScoreApiResponse | null;
-  rsiFallback?: { rsi: number; status: "Oversold" | "Neutral" | "Overbought" };
+  rsiFallback?: { rsi: number; status: "Oversold" | "Neutral" | "Overbought" } | null;
   computedMarketCap?: string | null;
   edgarRevenue?: string | null;
   isQuotePending: boolean;
+  dossierUnavailable?: boolean;
 }
 
 interface FactorBarItem {
   label: "Momentum" | "Trend" | "RSI" | "Volume" | "Volatility";
-  percent: number;
+  percent: number | null;
   valueLabel: string;
   detail: string;
 }
@@ -66,10 +67,12 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
   computedMarketCap,
   edgarRevenue,
   isQuotePending,
+  dossierUnavailable = false,
 }) => {
   const deterministic = useMemo(() => computeDeterministicSignal(stock), [stock]);
 
-  const totalScore = useMemo(() => {
+  const totalScore: number | null = useMemo(() => {
+    if (isQuotePending || dossierUnavailable) return null;
     if (
       typeof sbScoreData?.sbScore === "number" &&
       Number.isFinite(sbScoreData.sbScore)
@@ -84,7 +87,7 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
       return Math.max(0, Math.min(100, Math.round(stock.sbScore)));
     }
     return deterministic.score;
-  }, [sbScoreData?.sbScore, stock.sbScore, deterministic.score]);
+  }, [isQuotePending, dossierUnavailable, sbScoreData?.sbScore, stock.sbScore, deterministic.score]);
 
   const sbStyle = getSBScoreColor(totalScore);
 
@@ -93,7 +96,7 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
     return formatEtDateTime(rawTs);
   }, [sbScoreData?.calculatedAt, stock.lastUpdatedIso]);
 
-  // 5-Factor breakdown: Momentum, Trend, RSI, Volume, Volatility
+  // 5-Factor breakdown: Momentum, Trend, RSI, Volume, Volatility — never invent defaults
   const factors: FactorBarItem[] = useMemo(() => {
     const apiByName = new Map<string, SbScoreApiComponent>();
     if (Array.isArray(sbScoreData?.components)) {
@@ -110,16 +113,20 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
     const volatApi = apiByName.get("volatility");
 
     const momPct =
-      typeof momApi?.score === "number"
+      typeof momApi?.score === "number" && Number.isFinite(momApi.score)
         ? Math.max(0, Math.min(100, Math.round(momApi.score)))
-        : Math.round((deterministic.momentum.points / deterministic.momentum.maxPoints) * 100);
+        : deterministic.momentum.available
+          ? Math.round((deterministic.momentum.points / deterministic.momentum.maxPoints) * 100)
+          : null;
 
     const trendPct =
-      typeof trendApi?.score === "number"
+      typeof trendApi?.score === "number" && Number.isFinite(trendApi.score)
         ? Math.max(0, Math.min(100, Math.round(trendApi.score)))
-        : Math.round((deterministic.trend.points / deterministic.trend.maxPoints) * 100);
+        : deterministic.trend.available
+          ? Math.round((deterministic.trend.points / deterministic.trend.maxPoints) * 100)
+          : null;
 
-    const rawRsi =
+    const rawRsi: number | null =
       typeof sbScoreData?.quantMetrics?.rsi14 === "number" &&
       Number.isFinite(sbScoreData.quantMetrics.rsi14)
         ? sbScoreData.quantMetrics.rsi14
@@ -128,51 +135,63 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
           ? stock.quantMetrics.rsi14
           : typeof stock.rsi === "number" && Number.isFinite(stock.rsi)
             ? stock.rsi
-            : rsiFallback?.rsi ?? 50;
+            : rsiFallback && typeof rsiFallback.rsi === "number" && Number.isFinite(rsiFallback.rsi)
+              ? rsiFallback.rsi
+              : null;
 
-    const rsiClamped = Math.max(0, Math.min(100, rawRsi));
+    const rsiClamped = rawRsi !== null ? Math.max(0, Math.min(100, rawRsi)) : null;
     const rsiStatus =
-      rsiClamped >= 70 ? "Overbought" : rsiClamped <= 30 ? "Oversold" : "Neutral";
+      rsiClamped === null
+        ? "Unavailable"
+        : rsiClamped >= 70
+          ? "Overbought"
+          : rsiClamped <= 30
+            ? "Oversold"
+            : "Neutral";
 
     const volPct =
-      typeof volApi?.score === "number"
+      typeof volApi?.score === "number" && Number.isFinite(volApi.score)
         ? Math.max(0, Math.min(100, Math.round(volApi.score)))
-        : Math.round((deterministic.volume.points / deterministic.volume.maxPoints) * 100);
+        : deterministic.volume.available
+          ? Math.round((deterministic.volume.points / deterministic.volume.maxPoints) * 100)
+          : null;
 
     const volatPct =
-      typeof volatApi?.score === "number"
+      typeof volatApi?.score === "number" && Number.isFinite(volatApi.score)
         ? Math.max(0, Math.min(100, Math.round(volatApi.score)))
-        : Math.round((deterministic.volatility.points / deterministic.volatility.maxPoints) * 100);
+        : deterministic.volatility.available
+          ? Math.round((deterministic.volatility.points / deterministic.volatility.maxPoints) * 100)
+          : null;
 
     return [
       {
         label: "Momentum",
         percent: momPct,
-        valueLabel: `${momPct}/100`,
+        valueLabel: momPct !== null ? `${momPct}/100` : "Unavailable",
         detail: momApi?.detail || deterministic.momentum.detail,
       },
       {
         label: "Trend",
         percent: trendPct,
-        valueLabel: `${trendPct}/100`,
+        valueLabel: trendPct !== null ? `${trendPct}/100` : "Unavailable",
         detail: trendApi?.detail || deterministic.trend.detail,
       },
       {
         label: "RSI",
-        percent: Math.round(rsiClamped),
-        valueLabel: `${rsiClamped.toFixed(1)}`,
-        detail: `RSI(14) · ${rsiStatus}`,
+        percent: rsiClamped !== null ? Math.round(rsiClamped) : null,
+        valueLabel: rsiClamped !== null ? `${rsiClamped.toFixed(1)}` : "Unavailable",
+        detail: rsiClamped !== null ? `RSI(14) · ${rsiStatus}` : "RSI(14) unavailable",
       },
       {
         label: "Volume",
         percent: volPct,
-        valueLabel: `${volPct}/100`,
+        valueLabel: volPct !== null ? `${volPct}/100` : "Unavailable",
         detail: volApi?.detail || deterministic.volume.detail,
       },
       {
         label: "Volatility",
         percent: volatPct,
-        valueLabel: `${volatPct}/100`,
+        valueLabel: volatPct !== null ? `${volatPct}/100` : "Unavailable",
         detail: volatApi?.detail || deterministic.volatility.detail,
       },
     ];
@@ -185,7 +204,7 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
     if (isRealMetricValue(computedMarketCap)) {
       items.push({ label: "Market Cap", value: String(computedMarketCap) });
     }
-    if (stock.low52 > 0 && stock.high52 > 0) {
+    if (stock.low52 > 0 && stock.high52 > 0 && stock.high52 > stock.low52) {
       items.push({
         label: "52W Range",
         value: `$${stock.low52.toFixed(2)} – $${stock.high52.toFixed(2)}`,
@@ -226,10 +245,12 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
     edgarRevenue,
   ]);
 
+  const showScore = !isQuotePending && !dossierUnavailable && totalScore !== null;
+
   return (
     <section
       aria-labelledby="dossier-sb-score-heading"
-      className="border border-[#00f5d4]/25 bg-[#04141d]/70 p-5 space-y-5"
+      className="sb-terminal-card sb-accent-teal border border-[#00f5d4]/25 bg-[#04141d]/70 p-5 space-y-5"
     >
       <div className="flex items-start justify-between gap-4 flex-wrap border-b border-[#00f5d4]/15 pb-4">
         <div className="space-y-1">
@@ -239,14 +260,14 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
           >
             SB Score
           </h3>
-          {asOfEt && (
+          {asOfEt && showScore && (
             <p className="text-[11px] font-mono text-slate-400">
               As of {asOfEt}
             </p>
           )}
         </div>
 
-        {!isQuotePending ? (
+        {showScore ? (
           <div className="flex items-baseline gap-3">
             <span className="text-3xl font-black font-mono tabular-nums-strict text-white">
               {totalScore}
@@ -259,28 +280,36 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
             </span>
           </div>
         ) : (
-          <span className="text-xs font-mono text-amber-300">
-            Score updates when quote arrives
+          <span
+            data-testid="sb-score-unavailable"
+            className="text-xs font-mono text-amber-300"
+          >
+            {dossierUnavailable
+              ? "Unavailable — ticker not found"
+              : "SB Score unavailable until live market data loads"}
           </span>
         )}
       </div>
 
       {/* 5-Factor Breakdown Bars: Momentum, Trend, RSI, Volume, Volatility */}
-      {!isQuotePending && (
+      {showScore && (
         <div className="space-y-3">
           {factors.map((factor) => {
+            const pct = factor.percent;
             const barColor =
-              factor.label === "RSI"
-                ? factor.percent >= 70
-                  ? "bg-amber-400"
-                  : factor.percent <= 30
-                    ? "bg-cyan-400"
-                    : "bg-[#00ff9d]"
-                : factor.percent >= 65
-                  ? "bg-[#00ff9d]"
-                  : factor.percent >= 40
-                    ? "bg-[#00f5d4]"
-                    : "bg-amber-400";
+              pct === null
+                ? "bg-slate-700"
+                : factor.label === "RSI"
+                  ? pct >= 70
+                    ? "bg-amber-400"
+                    : pct <= 30
+                      ? "bg-cyan-400"
+                      : "bg-[#00ff9d]"
+                  : pct >= 65
+                    ? "bg-[#00ff9d]"
+                    : pct >= 40
+                      ? "bg-[#00f5d4]"
+                      : "bg-amber-400";
 
             return (
               <div key={factor.label} className="space-y-1">
@@ -293,14 +322,14 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
                       {factor.detail}
                     </span>
                   </div>
-                  <span className="font-bold text-cyan-200 tabular-nums-strict shrink-0">
+                  <span className={`font-bold tabular-nums-strict shrink-0 ${pct !== null ? "text-cyan-200" : "text-slate-500"}`}>
                     {factor.valueLabel}
                   </span>
                 </div>
                 <div className="h-1.5 w-full bg-[#020810] border border-[#00f5d4]/15 overflow-hidden">
                   <div
                     className={`h-full ${barColor} transition-all duration-300`}
-                    style={{ width: `${Math.max(2, Math.min(100, factor.percent))}%` }}
+                    style={{ width: pct !== null ? `${Math.max(2, Math.min(100, pct))}%` : "0%" }}
                   />
                 </div>
               </div>

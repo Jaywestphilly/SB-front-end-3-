@@ -125,7 +125,7 @@ function computeSbSnapshotFromBars(ticker: string, bars: DailyBar[]): SbSnapshot
   return {
     timestamp: last.iso,
     price: Number(last.close.toFixed(2)),
-    sbScore: Math.round(sig.signalScore),
+    sbScore: sig.signalScore !== null ? Math.round(sig.signalScore) : 0,
     factors: {
       momentum: Math.round(getFactor('momentum')),
       trend: Math.round(getFactor('trend')),

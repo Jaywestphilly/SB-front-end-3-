@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { StockTicker, TimeFrame, PricePoint } from "../../types";
 import { fetchWithPaywallHandling } from "../../utils/apiClient";
 import { StockHeader } from "./StockHeader";
-import { DossierPriceChart } from "./DossierPriceChart";
+import { DossierPriceChart, DossierChartMeta } from "./DossierPriceChart";
 import { DossierSbScoreBlock, SbScoreApiResponse } from "./DossierSbScoreBlock";
 import {
   DossierSecRiskDiffBlock,
@@ -34,9 +34,9 @@ const DOSSIER_FETCH_TIMEOUT_MS = 16000;
 function calculateRSI(
   priceList: number[],
   period = 14
-): { rsi: number; status: "Oversold" | "Neutral" | "Overbought" } {
+): { rsi: number; status: "Oversold" | "Neutral" | "Overbought" } | null {
   if (!priceList || priceList.length < 2) {
-    return { rsi: 50, status: "Neutral" };
+    return null;
   }
 
   const effectivePeriod = Math.min(period, priceList.length - 1);
@@ -181,9 +181,11 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
   const [timeframe, setTimeframe] = useState<TimeFrame>("1D");
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [chartHistory, setChartHistory] = useState<PricePoint[] | null>(null);
+  const [chartMeta, setChartMeta] = useState<DossierChartMeta | null>(null);
   const [chartLoading, setChartLoading] = useState<boolean>(false);
 
   const [sbScoreData, setSbScoreData] = useState<SbScoreApiResponse | null>(null);
+  const [dossierUnavailable, setDossierUnavailable] = useState<boolean>(false);
   const [computedMarketCap, setComputedMarketCap] = useState<string | null>(null);
   const [edgarRevenue, setEdgarRevenue] = useState<string | null>(null);
   const [secDiffData, setSecDiffData] = useState<SecRiskDiffData | null>(null);
@@ -216,9 +218,11 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
     setTimeframe("1D");
     setHoverIndex(null);
     setChartHistory(null);
+    setChartMeta(null);
+    setDossierUnavailable(false);
   }, [symbol]);
 
-  // Fetch chart history for selected range
+  // Fetch chart history for selected range — never fall back to sparkline or invented timestamps
   useEffect(() => {
     if (!symbol) return;
     let active = true;
@@ -226,6 +230,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
     const timer = window.setTimeout(() => controller.abort(), CHART_FETCH_TIMEOUT_MS);
 
     setChartHistory(null);
+    setChartMeta(null);
     setChartLoading(true);
 
     (async () => {
@@ -235,18 +240,42 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
           { credentials: "same-origin", signal: controller.signal }
         );
         if (!active) return;
-        if (res.ok) {
-          const json = await res.json();
-          if (active && Array.isArray(json?.points) && json.points.length >= 2) {
-            setChartHistory(json.points);
-          } else if (active) {
-            setChartHistory(null);
-          }
-        } else if (active) {
+        const json = await res.json().catch(() => null);
+        if (!active) return;
+
+        if (res.ok && Array.isArray(json?.points) && json.points.length >= 2) {
+          setChartHistory(json.points);
+          setChartMeta({
+            summary: json.summary ?? null,
+            timezoneLabel: json.timezoneLabel || "ET",
+            isStale: Boolean(json.isStale),
+            dataAsOf: json.dataAsOf ?? null,
+            unavailable: false,
+            error: null,
+          });
+        } else {
           setChartHistory(null);
+          setChartMeta({
+            summary: null,
+            timezoneLabel: json?.timezoneLabel || "ET",
+            isStale: Boolean(json?.isStale),
+            dataAsOf: json?.dataAsOf ?? null,
+            unavailable: true,
+            error: json?.error || `${timeframe} historical series unavailable`,
+          });
         }
       } catch {
-        if (active) setChartHistory(null);
+        if (active) {
+          setChartHistory(null);
+          setChartMeta({
+            summary: null,
+            timezoneLabel: "ET",
+            isStale: false,
+            dataAsOf: null,
+            unavailable: true,
+            error: `${timeframe} historical series unavailable`,
+          });
+        }
       } finally {
         window.clearTimeout(timer);
         if (active) setChartLoading(false);
@@ -298,11 +327,19 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
       if (!active) return;
 
       // Block 1: SB Score + real SEC-backed Market Cap & Revenue (never static/estimated fallbacks)
-      if (sbRes.ok && sbRes.data) {
+      if (sbRes.ok && sbRes.data && typeof sbRes.data.sbScore === "number") {
         setSbScoreData(sbRes.data);
       }
 
-      const dossier = dossierRes.ok ? dossierRes.data : null;
+      const isDossierNotFound =
+        dossierRes.status === 404 ||
+        dossierRes.data?.status === "unavailable" ||
+        dossierRes.data?.error === "ticker_not_found";
+      if (isDossierNotFound) {
+        setDossierUnavailable(true);
+      }
+
+      const dossier = dossierRes.ok && !isDossierNotFound ? dossierRes.data : null;
 
       if (
         typeof dossier?.metrics?.marketCapFormatted === "string" &&
@@ -577,25 +614,33 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
 
   const points: PricePoint[] = useMemo(() => {
     if (chartHistory && chartHistory.length >= 2) return chartHistory;
-    if (stock?.history?.[timeframe] && stock.history[timeframe].length >= 2) {
-      return stock.history[timeframe];
+    // Never fall back to a synthetic or sparkline-derived series when server reports chart unavailable
+    if (chartMeta?.unavailable) return [];
+    if (stock?.history?.[timeframe] && (stock.history[timeframe]?.length ?? 0) >= 2) {
+      return stock.history[timeframe] || [];
     }
     return [];
-  }, [chartHistory, stock, timeframe]);
+  }, [chartHistory, chartMeta?.unavailable, stock, timeframe]);
 
   const isQuotePending = useMemo(() => {
-    if (!stock) return true;
+    if (!stock || dossierUnavailable) return true;
     return (
       (Boolean(stock.quotePending) || !stock.price || stock.price <= 0) &&
       points.length < 2
     );
-  }, [stock, points]);
+  }, [stock, dossierUnavailable, points]);
 
   const stockBasePrice = useMemo(() => {
+    if (chartMeta?.summary?.previousClose && chartMeta.summary.previousClose > 0 && timeframe === "1D") {
+      return chartMeta.summary.previousClose;
+    }
     if (points.length > 0 && points[0].price > 0) return points[0].price;
     if (!stock) return 0;
+    if (typeof stock.previousClose === "number" && stock.previousClose > 0) {
+      return stock.previousClose;
+    }
     return stock.price - stock.change;
-  }, [points, stock]);
+  }, [chartMeta?.summary?.previousClose, timeframe, points, stock]);
 
   const hoveredPoint =
     hoverIndex !== null && hoverIndex >= 0 && hoverIndex < points.length
@@ -632,13 +677,14 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
           stockBasePrice={stockBasePrice}
           sbScoreOverride={sbScoreData?.sbScore ?? null}
           chartLoading={chartLoading}
+          dossierUnavailable={dossierUnavailable}
         />
 
         <div className="p-4 sm:p-6">
           <div data-testid="dossier-two-pane" className="sb-fold-two-pane">
             {/* Left Pane (wide / unfolded / 2 segments): Price Chart + SB Score & Verdict */}
             <div data-testid="dossier-pane-left" className="sb-fold-pane-left space-y-5">
-              {/* Single Price Chart (1D / 1W / 1M / 1Y / ALL only) */}
+              {/* Single Price Chart (1D / 1W / 1M / 3M / 6M / YTD / 1Y / 5Y / ALL) */}
               <DossierPriceChart
                 stock={stock}
                 timeframe={timeframe}
@@ -648,6 +694,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
                 setHoverIndex={setHoverIndex}
                 isQuotePending={isQuotePending}
                 chartLoading={chartLoading}
+                chartMeta={chartMeta}
               />
 
               {/* Block 1: SB Score (0-100 + 5-factor breakdown + real key metrics strip) */}
@@ -658,6 +705,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
                 computedMarketCap={computedMarketCap}
                 edgarRevenue={edgarRevenue}
                 isQuotePending={isQuotePending}
+                dossierUnavailable={dossierUnavailable}
               />
             </div>
 

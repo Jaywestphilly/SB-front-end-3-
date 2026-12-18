@@ -582,8 +582,8 @@ export function computeSBScore(
   swingTrade: SwingTradeSetup
 ): SBScoreBreakdown {
   const detSignal = computeDeterministicSignal(stock);
-  const totalScore = detSignal.score;
-  const price = stock.price || 100;
+  const totalScore = detSignal.score ?? 0;
+  const price = stock.price || 0;
   const prices = extractPriceSeries(stock);
   const rsi = typeof stock.rsi === "number" ? stock.rsi : calculateSimpleRSI(prices);
   const relVol = getVolumeRatio(stock);
@@ -598,7 +598,8 @@ export function computeSBScore(
   const flowScore = detSignal.volatility.points;
 
   let ratingTier: SBScoreBreakdown["ratingTier"] = "NEUTRAL BASE";
-  if (totalScore >= 80) ratingTier = "ELITE CONVICTION";
+  if (detSignal.score === null) ratingTier = "NEUTRAL BASE";
+  else if (totalScore >= 80) ratingTier = "ELITE CONVICTION";
   else if (totalScore >= 65) ratingTier = "STRONG ACCUMULATION";
   else if (totalScore >= 45) ratingTier = "NEUTRAL BASE";
   else if (totalScore >= 30) ratingTier = "ELEVATED RISK";

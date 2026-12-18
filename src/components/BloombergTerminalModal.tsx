@@ -177,22 +177,32 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
   };
 
   const getAsciiReport = () => {
+    const hasLivePrice =
+      !activeTicker.quotePending &&
+      typeof activeTicker.price === "number" &&
+      Number.isFinite(activeTicker.price) &&
+      activeTicker.price > 0;
+    const priceLine = hasLivePrice
+      ? `$${activeTicker.price.toFixed(2).padEnd(8)} | CHANGE: ${(activeTicker.change >= 0 ? "+" : "") + activeTicker.change.toFixed(2)} (${(activeTicker.changePercent >= 0 ? "+" : "") + activeTicker.changePercent.toFixed(2)}%)`
+      : "UNAVAILABLE (quote pending)";
+    const range52 =
+      activeTicker.low52 > 0 && activeTicker.high52 > activeTicker.low52
+        ? `$${activeTicker.low52.toFixed(2)} - $${activeTicker.high52.toFixed(2)}`
+        : "Unavailable";
     return `+==========================================================================+
-|  STOCK BLOC QUANT WORKSTATION v4.2 // SECURITY TEARSHEET SNAPSHOT        |
+|  STOCK BLOC QUANT WORKSTATION // SECURITY TEARSHEET SNAPSHOT             |
 +==========================================================================+
 | TICKER: ${activeTicker.symbol.padEnd(6)} | NAME: ${activeTicker.name.padEnd(26)} | TIME: ${new Date().toISOString().slice(0, 19)}Z |
-| PRICE:  $${activeTicker.price.toFixed(2).padEnd(6)} | CHANGE: ${(activeTicker.change >= 0 ? "+" : "") + activeTicker.change.toFixed(2)} (${(activeTicker.changePercent >= 0 ? "+" : "") + activeTicker.changePercent.toFixed(2)}%) | MKTCAP: ${(activeTicker.marketCap || "N/A").padEnd(10)} |
+| PRICE:  ${priceLine} | MKTCAP: ${(effectiveMarketCap || "Unavailable").padEnd(11)} |
 +--------------------------------------------------------------------------+
-| VALUATION & FUNDAMENTALS:                                                |
-| - P/E Ratio: ${(activeTicker.peRatio || "N/A").padEnd(8)} | 52W Range: $${(activeTicker.low52 || 0).toFixed(2)} - $${(activeTicker.high52 || 0).toFixed(2)}             |
-| - Div Yield: ${(activeTicker.dividendYield || "0.0%").padEnd(8)} | Volume: ${(activeTicker.volume || "N/A").padEnd(12)}               |
+| VERIFIED MARKET SNAPSHOT:                                                |
+| - P/E Ratio: ${(activeTicker.peRatio && activeTicker.peRatio !== "N/A" ? activeTicker.peRatio : "Unavailable").padEnd(11)} | 52W Range: ${range52}
+| - Div Yield: ${(activeTicker.dividendYield && activeTicker.dividendYield !== "N/A" ? activeTicker.dividendYield : "Unavailable").padEnd(11)} | Volume: ${(activeTicker.volume && activeTicker.volume !== "—" ? activeTicker.volume : "Unavailable").padEnd(12)}
 +--------------------------------------------------------------------------+
-| MACRO & FOMC BENCHMARKS:                                                 |
-| - Fed Funds Target: 4.75% - 5.00%  | 25bps Rate Cut Probability: 72.4%   |
-| - US 10-Year Yield: 4.22%          | 10Y-2Y Spread: +0.03% (Normalizing) |
-+--------------------------------------------------------------------------+
-| WALL STREET CONSENSUS: BUY (91% Buy / 9% Hold / 0% Sell)                 |
-| - 12-Month Target: $${(activeTicker.price * 1.22).toFixed(2)} (+22.0% Implied Upside Potential)        |
+| EXTERNAL INSTITUTIONAL FEEDS:                                            |
+| - Treasury Yields / FOMC Probabilities: Unavailable (no live feed)       |
+| - Sell-Side Consensus & Price Targets:  Unavailable (no live feed)       |
+| - Level 2 Order Book Depth:             Unavailable (no live feed)       |
 +==========================================================================+
 | Generated via Stock Bloc Terminal (stockbloc.app)                        |
 +==========================================================================+`;
@@ -326,22 +336,7 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
     setActiveTicker(stock);
   };
 
-  // Simulated Level 2 Order Book Depth Data
-  const l2Bids = [
-    { price: (activeTicker.price - 0.05).toFixed(2), size: 1450, mm: "ARCA" },
-    { price: (activeTicker.price - 0.12).toFixed(2), size: 3200, mm: "NSDQ" },
-    { price: (activeTicker.price - 0.2).toFixed(2), size: 890, mm: "BATS" },
-    { price: (activeTicker.price - 0.35).toFixed(2), size: 5400, mm: "EDGX" },
-    { price: (activeTicker.price - 0.5).toFixed(2), size: 12100, mm: "NYSE" },
-  ];
-
-  const l2Asks = [
-    { price: (activeTicker.price - + 0.04).toFixed(2), size: 1800, mm: "NSDQ" },
-    { price: (activeTicker.price - + 0.1).toFixed(2), size: 2900, mm: "ARCA" },
-    { price: (activeTicker.price - + 0.18).toFixed(2), size: 4100, mm: "BATS" },
-    { price: (activeTicker.price - + 0.3).toFixed(2), size: 6700, mm: "EDGX" },
-    { price: (activeTicker.price - + 0.45).toFixed(2), size: 15400, mm: "NYSE" },
-  ];
+  // Level 2 order book depth is intentionally omitted when no live exchange depth feed is connected.
 
   const themeClasses = {
     amber: {
@@ -893,21 +888,12 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
                   <span className="text-amber-400 font-bold">
                     PANEL 3: YIELD CURVE (YCRV)
                   </span>
-                  <span className="text-[10px] text-cyan-400">10Y: 4.22%</span>
+                  <span className="text-[10px] text-amber-300 font-bold">
+                    FEED UNAVAILABLE
+                  </span>
                 </div>
-                <div className="text-[11px] space-y-1">
-                  <div className="flex justify-between">
-                    <span>10Y 2Y Spread:</span>{" "}
-                    <span className="text-emerald-400 font-bold">
-                      +0.03% (Normal)
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>10Y 3M Spread:</span>{" "}
-                    <span className="text-rose-400 font-bold">
-                      -1.03% (Inverted)
-                    </span>
-                  </div>
+                <div className="text-[11px] text-neutral-400 leading-relaxed">
+                  Live US Treasury yield curve and 10Y-2Y / 10Y-3M spreads are unavailable on this terminal without a connected Treasury/FRED feed. No static yields are shown.
                 </div>
               </div>
 
@@ -918,16 +904,11 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
                     PANEL 4: LEVEL 2 ORDER DEPTH (L2)
                   </span>
                   <span className="text-[10px] text-amber-300 font-mono">
-                    SPREAD: $0.09
+                    UNAVAILABLE
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-[10px]">
-                  <div className="text-emerald-400">
-                    BID: ${(activeTicker.price - 0.05).toFixed(2)} (1.4K)
-                  </div>
-                  <div className="text-rose-400">
-                    ASK: ${(activeTicker.price - + 0.04).toFixed(2)} (1.8K)
-                  </div>
+                <div className="text-[11px] text-neutral-400 leading-relaxed">
+                  Exchange Level 2 market-maker depth is unavailable without a direct market depth feed. Stock Bloc never synthesizes bid/ask ladders from last price.
                 </div>
               </div>
             </div>
@@ -1022,100 +1003,20 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
                   <div className="flex items-center justify-between border-b border-amber-500/20 pb-2">
                     <h3 className="text-sm font-black text-amber-400 flex items-center gap-2">
                       <BarChart3 className="w-4 h-4 text-amber-400" />
-                      ANR &lt;GO&gt; Wall Street Analyst Recommendations & Price
-                      Targets
+                      ANR &lt;GO&gt; Wall Street Analyst Recommendations &amp; Price Targets
                     </h3>
-                    <span className="text-xs font-bold text-emerald-400 bg-emerald-500/20 px-2.5 py-0.5 rounded border border-emerald-500/30">
-                      CONSENSUS: STRONG BUY
+                    <span className="text-xs font-mono font-bold text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded border border-amber-500/30">
+                      FEED UNAVAILABLE
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 text-center space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        Average Price Target
-                      </span>
-                      <strong className="text-emerald-400 text-lg font-mono font-black block">
-                        ${(activeTicker.price * 1.22).toFixed(2)}
-                      </strong>
-                      <span className="text-[10px] text-emerald-300">
-                        +22.0% Implied Upside
-                      </span>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 text-center space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        Highest Bull Target
-                      </span>
-                      <strong className="text-cyan-300 text-lg font-mono font-black block">
-                        ${(activeTicker.price * 1.45).toFixed(2)}
-                      </strong>
-                      <span className="text-[10px] text-cyan-300">
-                        +45.0% Max Potential
-                      </span>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 text-center space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        Lowest Bear Target
-                      </span>
-                      <strong className="text-rose-400 text-lg font-mono font-black block">
-                        ${(activeTicker.price * 0.9).toFixed(2)}
-                      </strong>
-                      <span className="text-[10px] text-rose-300">
-                        -10.0% Downside Risk
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Firm Ratings Table */}
-                  <div className="space-y-2 pt-2">
-                    <h4 className="text-xs font-bold text-amber-300 uppercase">
-                      Recent Investment Bank Ratings:
-                    </h4>
-                    <div className="space-y-1.5 text-xs">
-                      <div className="p-2.5 rounded-lg bg-black/40 border border-white/10 flex items-center justify-between">
-                        <div>
-                          <strong className="text-white block font-bold">
-                            Goldman Sachs
-                          </strong>
-                          <span className="text-[10px] text-neutral-400">
-                            Reiterated Conviction Buy
-                          </span>
-                        </div>
-                        <span className="font-mono font-bold text-emerald-400">
-                          ${(activeTicker.price * 1.25).toFixed(2)} Target
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-lg bg-black/40 border border-white/10 flex items-center justify-between">
-                        <div>
-                          <strong className="text-white block font-bold">
-                            Morgan Stanley
-                          </strong>
-                          <span className="text-[10px] text-neutral-400">
-                            Overweight / Outperform
-                          </span>
-                        </div>
-                        <span className="font-mono font-bold text-emerald-400">
-                          ${(activeTicker.price * 1.2).toFixed(2)} Target
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-lg bg-black/40 border border-white/10 flex items-center justify-between">
-                        <div>
-                          <strong className="text-white block font-bold">
-                            Evercore ISI
-                          </strong>
-                          <span className="text-[10px] text-neutral-400">
-                            Raised Price Target
-                          </span>
-                        </div>
-                        <span className="font-mono font-bold text-cyan-300">
-                          ${(activeTicker.price * 1.3).toFixed(2)} Target
-                        </span>
-                      </div>
-                    </div>
+                  <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2 text-xs text-neutral-300">
+                    <p className="font-mono text-amber-200 font-bold">
+                      Sell-side analyst consensus and price targets are unavailable for {activeTicker.symbol}.
+                    </p>
+                    <p className="text-neutral-400 leading-relaxed">
+                      Stock Bloc does not fabricate consensus ratings, investment bank targets, or price-multiplier formulas (such as 1.22x / 1.45x / 0.90x spot price). Open the Ticker Dossier for verified SEC filings, Form 4 insider disclosures, 13F institutional holdings, and real historical price action.
+                    </p>
                   </div>
                 </div>
               )}
@@ -1126,73 +1027,20 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
                   <div className="flex items-center justify-between border-b border-amber-500/20 pb-2">
                     <h3 className="text-sm font-black text-amber-400 flex items-center gap-2">
                       <TrendingUp className="w-4 h-4 text-amber-400" />
-                      YCRV &lt;GO&gt; US Treasury Yield Curve Monitor & Spreads
+                      YCRV &lt;GO&gt; US Treasury Yield Curve Monitor &amp; Spreads
                     </h3>
-                    <span className="text-xs font-mono text-cyan-300 bg-cyan-500/20 px-2.5 py-0.5 rounded border border-cyan-500/30">
-                      MACRO BOND MATRIX
+                    <span className="text-xs font-mono font-bold text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded border border-amber-500/30">
+                      FEED UNAVAILABLE
                     </span>
                   </div>
 
-                  <p className="text-xs text-neutral-300">
-                    Track Treasury yields across maturities to monitor monetary
-                    policy, recession risks, and cost of capital.
-                  </p>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                      <span className="text-neutral-400 block text-[10px]">
-                        1-Month Bill
-                      </span>
-                      <strong className="text-white text-sm font-mono block">
-                        5.32%
-                      </strong>
-                    </div>
-                    <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                      <span className="text-neutral-400 block text-[10px]">
-                        3-Month Bill
-                      </span>
-                      <strong className="text-white text-sm font-mono block">
-                        5.25%
-                      </strong>
-                    </div>
-                    <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                      <span className="text-neutral-400 block text-[10px]">
-                        2-Year Note
-                      </span>
-                      <strong className="text-white text-sm font-mono block">
-                        4.25%
-                      </strong>
-                    </div>
-                    <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                      <span className="text-neutral-400 block text-[10px]">
-                        10-Year Benchmark
-                      </span>
-                      <strong className="text-emerald-400 text-sm font-mono block font-black">
-                        4.22%
-                      </strong>
-                    </div>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-black/40 border border-amber-500/30 space-y-2 text-xs">
-                    <strong className="text-amber-300 font-bold block">
-                      Inversion Spread Metrics:
-                    </strong>
-                    <div className="flex justify-between items-center">
-                      <span className="text-neutral-300">
-                        10Y 2Y Yield Spread:
-                      </span>
-                      <span className="font-mono font-bold text-emerald-400">
-                        +0.03% (Spread Normalizing)
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-neutral-300">
-                        10Y 3M Yield Spread:
-                      </span>
-                      <span className="font-mono font-bold text-rose-400">
-                        -1.03% (Inverted Yield Curve)
-                      </span>
-                    </div>
+                  <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2 text-xs text-neutral-300">
+                    <p className="font-mono text-amber-200 font-bold">
+                      Live US Treasury yield curve data is currently unavailable.
+                    </p>
+                    <p className="text-neutral-400 leading-relaxed">
+                      1-Month, 3-Month, 2-Year, and 10-Year Treasury yields and inversion spreads are omitted until sourced from a live Treasury/FRED market feed. Stock Bloc never displays hardcoded static yields.
+                    </p>
                   </div>
                 </div>
               )}
@@ -1203,60 +1051,20 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
                   <div className="flex items-center justify-between border-b border-amber-500/20 pb-2">
                     <h3 className="text-sm font-black text-amber-400 flex items-center gap-2">
                       <Layers className="w-4 h-4 text-amber-400" />
-                      L2 &lt;GO&gt; Level 2 Real Time Order Depth (
-                      {activeTicker.symbol})
+                      L2 &lt;GO&gt; Level 2 Order Depth ({activeTicker.symbol})
                     </h3>
-                    <span className="text-xs font-mono text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded border border-amber-500/30">
-                      SPREAD: $0.09 (9.2 BPS)
+                    <span className="text-xs font-mono font-bold text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded border border-amber-500/30">
+                      FEED UNAVAILABLE
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-                    {/* BIDS */}
-                    <div className="space-y-2">
-                      <h4 className="font-bold text-emerald-400 border-b border-emerald-500/30 pb-1">
-                        BUY BIDS (DEMAND)
-                      </h4>
-                      <div className="space-y-1">
-                        {l2Bids.map((bid, i) => (
-                          <div
-                            key={i}
-                            className="p-2 rounded bg-emerald-950/30 border border-emerald-500/20 flex justify-between items-center"
-                          >
-                            <span className="text-neutral-400">{bid.mm}</span>
-                            <span className="text-emerald-400 font-bold">
-                              ${bid.price}
-                            </span>
-                            <span className="text-neutral-300">
-                              {bid.size} shs
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* ASKS */}
-                    <div className="space-y-2">
-                      <h4 className="font-bold text-rose-400 border-b border-rose-500/30 pb-1">
-                        SELL ASKS (SUPPLY)
-                      </h4>
-                      <div className="space-y-1">
-                        {l2Asks.map((ask, i) => (
-                          <div
-                            key={i}
-                            className="p-2 rounded bg-rose-950/30 border border-rose-500/20 flex justify-between items-center"
-                          >
-                            <span className="text-neutral-400">{ask.mm}</span>
-                            <span className="text-rose-400 font-bold">
-                              ${ask.price}
-                            </span>
-                            <span className="text-neutral-300">
-                              {ask.size} shs
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                  <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2 text-xs text-neutral-300">
+                    <p className="font-mono text-amber-200 font-bold">
+                      Real-time Level 2 exchange order book depth is unavailable for {activeTicker.symbol}.
+                    </p>
+                    <p className="text-neutral-400 leading-relaxed">
+                      Direct exchange depth-of-book (ARCA/NSDQ/BATS/EDGX/NYSE) requires a licensed Level 2 market feed. Synthetic bid/ask ladders and fabricated spreads are never generated.
+                    </p>
                   </div>
                 </div>
               )}
@@ -1364,77 +1172,20 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
                   <div className="flex items-center justify-between border-b border-amber-500/20 pb-2">
                     <h3 className="text-sm font-black text-amber-400 flex items-center gap-2">
                       <Globe className="w-4 h-4 text-amber-400" />
-                      ECST &lt;GO&gt; Macro Economic Statistics & FOMC Rate Probability
+                      ECST &lt;GO&gt; Macro Economic Statistics &amp; FOMC Rate Probability
                     </h3>
-                    <span className="text-xs font-mono text-cyan-300 bg-cyan-500/20 px-2.5 py-0.5 rounded border border-cyan-500/30">
-                      LIVE FED MONITOR
+                    <span className="text-xs font-mono font-bold text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded border border-amber-500/30">
+                      FEED UNAVAILABLE
                     </span>
                   </div>
 
-                  {/* FOMC Rate Probability Bar */}
-                  <div className="p-4 rounded-xl bg-black/40 border border-amber-500/30 space-y-2">
-                    <div className="flex justify-between items-center text-xs">
-                      <strong className="text-amber-300 font-bold">
-                        CME FedWatch Target Rate Probability (Next Meeting):
-                      </strong>
-                      <span className="text-emerald-400 font-mono font-bold">
-                        72.4% PROBABILITY OF 25BPS CUT
-                      </span>
-                    </div>
-
-                    <div className="w-full h-3 rounded-full bg-neutral-800 overflow-hidden flex">
-                      <div className="h-full bg-emerald-500" style={{ width: "72.4%" }} title="25 bps cut (72.4%)" />
-                      <div className="h-full bg-amber-500" style={{ width: "27.6%" }} title="Hold / Pause (27.6%)" />
-                    </div>
-
-                    <div className="flex justify-between text-[10px] text-neutral-400 font-mono pt-1">
-                      <span className="flex items-center gap-1 text-emerald-400">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
-                        25 bps Rate Cut (4.50% - 4.75%): <strong>72.4%</strong>
-                      </span>
-                      <span className="flex items-center gap-1 text-amber-300">
-                        <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
-                        Rate Hold (4.75% - 5.00%): <strong>27.6%</strong>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        US CPI (Headline YoY)
-                      </span>
-                      <strong className="text-emerald-400 text-base font-mono block">
-                        2.6%
-                      </strong>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        Core PCE Deflator
-                      </span>
-                      <strong className="text-cyan-300 text-base font-mono block">
-                        2.7%
-                      </strong>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        US Unemployment Rate
-                      </span>
-                      <strong className="text-amber-300 text-base font-mono block">
-                        4.1%
-                      </strong>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1">
-                      <span className="text-neutral-400 text-[10px] block">
-                        US GDP Growth (QoQ Ann.)
-                      </span>
-                      <strong className="text-emerald-400 text-base font-mono block">
-                        +2.8%
-                      </strong>
-                    </div>
+                  <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2 text-xs text-neutral-300">
+                    <p className="font-mono text-amber-200 font-bold">
+                      Live FOMC rate probabilities and macro economic releases are unavailable.
+                    </p>
+                    <p className="text-neutral-400 leading-relaxed">
+                      CME FedWatch probabilities, CPI, Core PCE, Unemployment, and GDP figures are omitted when no live BLS/BEA/FRED/CME feed is connected. Stock Bloc never displays hardcoded static macro numbers.
+                    </p>
                   </div>
                 </div>
               )}
@@ -1504,7 +1255,6 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <span>LATENCY: 12ms</span>
             <span className="text-cyan-400 font-bold">
               MOD: {activeCommand}
             </span>

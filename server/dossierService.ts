@@ -25,6 +25,7 @@ export interface DossierInstitutionalHolder {
 }
 
 export interface DossierRealMetrics {
+  hasSecCik?: boolean;
   marketCapUsd: number | null;
   marketCapFormatted: string | null;
   sharesOutstanding: number | null;
@@ -40,7 +41,9 @@ export interface DossierRealMetrics {
 }
 
 export interface DossierResponsePayload {
-  status: 'ok';
+  status: 'ok' | 'unavailable';
+  error?: string;
+  message?: string;
   ticker: string;
   asOf: string;
   metrics: DossierRealMetrics;
@@ -185,6 +188,7 @@ function formatSecRevenueUsd(val: number | null): string | null {
  */
 export async function fetchRealDossierMetrics(ticker: string): Promise<DossierRealMetrics> {
   const empty: DossierRealMetrics = {
+    hasSecCik: false,
     marketCapUsd: null,
     marketCapFormatted: null,
     sharesOutstanding: null,
@@ -212,6 +216,7 @@ export async function fetchRealDossierMetrics(ticker: string): Promise<DossierRe
     if (!cikLookup?.cik) {
       return {
         ...empty,
+        hasSecCik: false,
         quotePriceUsed: livePrice,
       };
     }
@@ -342,6 +347,7 @@ export async function fetchRealDossierMetrics(ticker: string): Promise<DossierRe
         : null;
 
     return {
+      hasSecCik: true,
       marketCapUsd,
       marketCapFormatted: formatMarketCapUsd(marketCapUsd),
       sharesOutstanding,
@@ -763,6 +769,37 @@ export async function buildUiDossierPayload(options: {
     };
   }
 
+  const hasLiveQuote =
+    typeof metricsResult.quotePriceUsed === 'number' &&
+    Number.isFinite(metricsResult.quotePriceUsed) &&
+    metricsResult.quotePriceUsed > 0;
+  const hasSecIdentity = Boolean(
+    metricsResult.hasSecCik ||
+    metricsResult.latestFiling ||
+    metricsResult.sharesOutstanding ||
+    metricsResult.secRevenueFormatted
+  );
+  const hasFilingActivity =
+    institutions.holders.length > 0 ||
+    insider.transactions.length > 0 ||
+    congress.trades.length > 0 ||
+    secDiff.diffStatus !== 'unavailable';
+
+  if (!hasLiveQuote && !hasSecIdentity && !hasFilingActivity) {
+    return {
+      status: 'unavailable',
+      error: 'ticker_not_found',
+      message: `No verified market quote or SEC filing identity found for ticker "${sym}".`,
+      ticker: sym,
+      asOf: new Date().toISOString(),
+      metrics: metricsResult,
+      institutions,
+      insider,
+      congress,
+      secDiff,
+    };
+  }
+
   const payload: DossierResponsePayload = {
     status: 'ok',
     ticker: sym,
@@ -774,7 +811,7 @@ export async function buildUiDossierPayload(options: {
     secDiff,
   };
 
-  // Cache only if at least one live source succeeded
+  // Cache only verified tickers where at least one live source succeeded
   if (institutions.status === 'ok' || insider.status === 'ok' || congress.status === 'ok') {
     dossierCache.set(sym, { fetchedAt: Date.now(), payload });
   }

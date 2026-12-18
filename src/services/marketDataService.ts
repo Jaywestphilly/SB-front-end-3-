@@ -25,8 +25,9 @@ export interface SignalCategoryScore {
 }
 
 export interface StockBlocSignal {
-  signalScore: number; // 0 - 100
-  signalLabel: "Strong Bullish" | "Bullish" | "Neutral" | "Caution" | "Bearish";
+  signalScore: number | null; // 0 - 100 or null when market data unavailable
+  signalLabel: "Strong Bullish" | "Bullish" | "Neutral" | "Caution" | "Bearish" | "Unavailable";
+  unavailable?: boolean;
   components: SignalCategoryScore[];
   summary: string;
 }
@@ -35,11 +36,11 @@ export interface WatchlistStock {
   symbol: string;
   name: string;
   price: number;
-  previousClose?: number;
+  previousClose?: number | null;
   change: number;
   percent_change: number;
-  volume?: number;
-  avgVolume?: number;
+  volume?: number | null;
+  avgVolume?: number | null;
   market_cap?: string;
   high52?: number;
   low52?: number;
@@ -57,7 +58,7 @@ export interface WatchlistStock {
   news?: Array<{ title: string; source: string; time?: string; sentiment?: string; url?: string; }>;
   quant?: QuantMetrics;
   signal?: StockBlocSignal;
-  sbScore?: number;
+  sbScore?: number | null;
   bloc?: string;
   category?: string;
   last_updated?: string;
@@ -145,7 +146,7 @@ export function validateMarketDataset(data: any): { valid: boolean; errors: stri
 // --- Quantitative Calculation Helpers ---
 
 export function calculateRSI(prices: number[], period = 14): number | null {
-  if (!prices || prices.length < 2) return null;
+  if (!prices || prices.length < period + 1) return null;
   const changes: number[] = [];
   for (let i = 1; i < prices.length; i++) {
     changes.push(prices[i] - prices[i - 1]);
@@ -196,10 +197,29 @@ export function calculateVolatility(prices: number[]): number | null {
 }
 
 export function computeQuantMetrics(stock: Partial<WatchlistStock>): QuantMetrics {
-  const sparkline = stock.sparkline || [];
-  const currentPrice = stock.price || 0;
-  const volume = stock.volume || 0;
-  const avgVolume = stock.avgVolume || volume;
+  const currentPrice = typeof stock.price === 'number' && Number.isFinite(stock.price) && stock.price > 0 ? stock.price : 0;
+  if (currentPrice <= 0 || stock.quotePending) {
+    return {
+      rsi14: null,
+      sma20: null,
+      sma50: null,
+      sma200: null,
+      priceVsSma20Pct: null,
+      priceVsSma50Pct: null,
+      priceVsSma200Pct: null,
+      volumeVsAvg20Ratio: null,
+      percentile52Week: null,
+      volatility: null
+    };
+  }
+
+  const sparkline = (stock.sparkline || []).filter((v) => typeof v === 'number' && Number.isFinite(v) && v > 0);
+  const volume = typeof stock.volume === 'number' && Number.isFinite(stock.volume) && stock.volume > 0 ? stock.volume : null;
+  // Never fabricate avgVolume = volume
+  const avgVolume =
+    typeof stock.avgVolume === 'number' && Number.isFinite(stock.avgVolume) && stock.avgVolume > 0
+      ? stock.avgVolume
+      : null;
 
   const rsi14 = calculateRSI(sparkline, 14);
   const sma20 = calculateSMA(sparkline, 20);
@@ -210,10 +230,16 @@ export function computeQuantMetrics(stock: Partial<WatchlistStock>): QuantMetric
   const priceVsSma50Pct = sma50 && currentPrice ? Number((((currentPrice - sma50) / sma50) * 100).toFixed(2)) : null;
   const priceVsSma200Pct = sma200 && currentPrice ? Number((((currentPrice - sma200) / sma200) * 100).toFixed(2)) : null;
 
-  const volumeVsAvg20Ratio = avgVolume && avgVolume > 0 && volume ? Number((volume / avgVolume).toFixed(2)) : 1.0;
+  const volumeVsAvg20Ratio =
+    avgVolume !== null && volume !== null ? Number((volume / avgVolume).toFixed(2)) : null;
 
   let percentile52Week: number | null = null;
-  if (stock.high52 && stock.low52 && stock.high52 > stock.low52 && currentPrice) {
+  if (
+    typeof stock.high52 === 'number' &&
+    typeof stock.low52 === 'number' &&
+    stock.high52 > stock.low52 &&
+    stock.low52 > 0
+  ) {
     percentile52Week = Number((((currentPrice - stock.low52) / (stock.high52 - stock.low52)) * 100).toFixed(2));
   }
 
@@ -236,37 +262,49 @@ export function computeQuantMetrics(stock: Partial<WatchlistStock>): QuantMetric
 // --- Stock Bloc Signal Scoring Engine ---
 
 export function calculateStockBlocSignal(stock: WatchlistStock, quant?: QuantMetrics): StockBlocSignal {
-  const det = computeDeterministicSignal(stock);
+  const input = quant ? { ...stock, quant } : stock;
+  const det = computeDeterministicSignal(input);
+
+  if (det.unavailable || det.score === null) {
+    return {
+      signalScore: null,
+      signalLabel: "Unavailable",
+      unavailable: true,
+      components: [],
+      summary: "Market data unavailable — SB Score omitted"
+    };
+  }
+
   const colorStyle = getSBScoreColor(det.score);
 
   const components: SignalCategoryScore[] = [
     {
       name: "Momentum",
-      score: Math.round((det.momentum.points / det.momentum.maxPoints) * 100),
+      score: det.momentum.available ? Math.round((det.momentum.points / det.momentum.maxPoints) * 100) : 0,
       weight: 0.25,
       detail: det.momentum.detail
     },
     {
       name: "Trend",
-      score: Math.round((det.trend.points / det.trend.maxPoints) * 100),
+      score: det.trend.available ? Math.round((det.trend.points / det.trend.maxPoints) * 100) : 0,
       weight: 0.25,
       detail: det.trend.detail
     },
     {
       name: "Relative Strength",
-      score: Math.round((det.relativeStrength.points / det.relativeStrength.maxPoints) * 100),
+      score: det.relativeStrength.available ? Math.round((det.relativeStrength.points / det.relativeStrength.maxPoints) * 100) : 0,
       weight: 0.20,
       detail: det.relativeStrength.detail
     },
     {
       name: "Volume",
-      score: Math.round((det.volume.points / det.volume.maxPoints) * 100),
+      score: det.volume.available ? Math.round((det.volume.points / det.volume.maxPoints) * 100) : 0,
       weight: 0.15,
       detail: det.volume.detail
     },
     {
       name: "Volatility",
-      score: Math.round((det.volatility.points / det.volatility.maxPoints) * 100),
+      score: det.volatility.available ? Math.round((det.volatility.points / det.volatility.maxPoints) * 100) : 0,
       weight: 0.15,
       detail: det.volatility.detail
     }
@@ -282,8 +320,151 @@ export function calculateStockBlocSignal(stock: WatchlistStock, quant?: QuantMet
   return {
     signalScore: det.score,
     signalLabel,
+    unavailable: false,
     components,
     summary: `SB Score ${det.score}/100 (${colorStyle.tierDescription}) · MOM ${det.momentum.points}/25, TREND ${det.trend.points}/25, REL_STR ${det.relativeStrength.points}/20, VOL ${det.volume.points}/15, VOLATILITY ${det.volatility.points}/15`
+  };
+}
+
+function getEtDateString(tsSec: number): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date(tsSec * 1000));
+    const y = parts.find((p) => p.type === 'year')?.value;
+    const m = parts.find((p) => p.type === 'month')?.value;
+    const d = parts.find((p) => p.type === 'day')?.value;
+    if (y && m && d) return `${y}-${m}-${d}`;
+  } catch {
+    // fallback
+  }
+  return new Date(tsSec * 1000).toISOString().split('T')[0];
+}
+
+/**
+ * Pure parser for Yahoo Finance v8 daily chart payloads used by MarketDataService.
+ * Guarantees:
+ * - previousClose is strictly the prior trading session close in ET (never 2 sessions ago)
+ * - sparkline ends at the latest quote session
+ * - avgVolume is computed strictly from >= 2 historical sessions with real positive volume (never avgVolume = volume)
+ * - high52 / low52 come only from real 52-week metadata (never 1-month min/max)
+ */
+export function parseYahooWatchlistQuote(symbol: string, data: any): Partial<WatchlistStock> | null {
+  const result = data?.chart?.result?.[0];
+  if (!result) return null;
+
+  const meta = result.meta || {};
+  const timestamps: number[] = Array.isArray(result.timestamp) ? result.timestamp : [];
+  const quoteObj = result.indicators?.quote?.[0] || {};
+  const closes: (number | null)[] = Array.isArray(quoteObj.close) ? quoteObj.close : [];
+  const volumes: (number | null)[] = Array.isArray(quoteObj.volume) ? quoteObj.volume : [];
+
+  const sessionMap = new Map<string, { dateStr: string; close: number; volume: number | null; timeSec: number }>();
+  for (let i = 0; i < timestamps.length; i++) {
+    const ts = timestamps[i];
+    const cl = closes[i];
+    if (typeof ts === 'number' && Number.isFinite(ts) && ts > 0 && typeof cl === 'number' && Number.isFinite(cl) && cl > 0) {
+      const dateStr = getEtDateString(ts);
+      const rawV = volumes[i];
+      const vol = typeof rawV === 'number' && Number.isFinite(rawV) && rawV > 0 ? Math.round(rawV) : null;
+      sessionMap.set(dateStr, { dateStr, close: cl, volume: vol, timeSec: ts });
+    }
+  }
+
+  const sessions = Array.from(sessionMap.values()).sort((a, b) => a.timeSec - b.timeSec);
+  const lastSession = sessions.length > 0 ? sessions[sessions.length - 1] : null;
+
+  const currentPrice =
+    typeof meta.regularMarketPrice === 'number' && Number.isFinite(meta.regularMarketPrice) && meta.regularMarketPrice > 0
+      ? meta.regularMarketPrice
+      : lastSession?.close ?? null;
+  if (currentPrice === null || currentPrice <= 0) return null;
+
+  const priceTsSec =
+    typeof meta.regularMarketTime === 'number' && Number.isFinite(meta.regularMarketTime) && meta.regularMarketTime > 0
+      ? meta.regularMarketTime
+      : lastSession?.timeSec ?? Math.floor(Date.now() / 1000);
+  const currentDateStr = getEtDateString(priceTsSec);
+
+  // Strict previous trading session close in ET
+  let prevSession: { dateStr: string; close: number } | null = null;
+  for (let i = sessions.length - 1; i >= 0; i--) {
+    if (sessions[i].dateStr < currentDateStr) {
+      prevSession = sessions[i];
+      break;
+    }
+  }
+
+  const metaPrevClose =
+    typeof meta.regularMarketPreviousClose === 'number' && Number.isFinite(meta.regularMarketPreviousClose) && meta.regularMarketPreviousClose > 0
+      ? meta.regularMarketPreviousClose
+      : typeof meta.previousClose === 'number' && Number.isFinite(meta.previousClose) && meta.previousClose > 0
+        ? meta.previousClose
+        : null;
+
+  const prevClose = prevSession ? prevSession.close : metaPrevClose;
+  const change = prevClose && prevClose > 0 ? parseFloat((currentPrice - prevClose).toFixed(2)) : 0;
+  const percentChange = prevClose && prevClose > 0 ? parseFloat((((currentPrice - prevClose) / prevClose) * 100).toFixed(2)) : 0;
+
+  // Sparkline ending at latest quote session
+  const sparkSessions = sessions.map((s) => ({ ...s }));
+  const existingIdx = sparkSessions.findIndex((s) => s.dateStr === currentDateStr);
+  if (existingIdx >= 0) {
+    sparkSessions[existingIdx].close = Number(currentPrice.toFixed(2));
+  } else if (sparkSessions.length === 0 || currentDateStr > sparkSessions[sparkSessions.length - 1].dateStr) {
+    sparkSessions.push({
+      dateStr: currentDateStr,
+      close: Number(currentPrice.toFixed(2)),
+      volume: null,
+      timeSec: priceTsSec,
+    });
+  }
+  const sparkline = sparkSessions.slice(-7).map((s) => Number(s.close.toFixed(2)));
+
+  // Real average daily volume from >= 2 historical daily sessions (never avgVolume = volume)
+  const priorVolumes = sessions
+    .filter((s) => s.dateStr < currentDateStr && typeof s.volume === 'number' && s.volume > 0)
+    .map((s) => s.volume as number);
+  const pool =
+    priorVolumes.length >= 2
+      ? priorVolumes.slice(-20)
+      : sessions
+          .filter((s) => typeof s.volume === 'number' && s.volume > 0)
+          .map((s) => s.volume as number)
+          .slice(-20);
+  const avgVolume = pool.length >= 2 ? Math.round(pool.reduce((a, b) => a + b, 0) / pool.length) : null;
+
+  const rawVolume =
+    typeof meta.regularMarketVolume === 'number' && Number.isFinite(meta.regularMarketVolume) && meta.regularMarketVolume > 0
+      ? Math.round(meta.regularMarketVolume)
+      : typeof meta.volume === 'number' && Number.isFinite(meta.volume) && meta.volume > 0
+        ? Math.round(meta.volume)
+        : lastSession?.volume ?? null;
+
+  const high52 =
+    typeof meta.fiftyTwoWeekHigh === 'number' && Number.isFinite(meta.fiftyTwoWeekHigh) && meta.fiftyTwoWeekHigh > 0
+      ? Number(meta.fiftyTwoWeekHigh.toFixed(2))
+      : undefined;
+  const low52 =
+    typeof meta.fiftyTwoWeekLow === 'number' && Number.isFinite(meta.fiftyTwoWeekLow) && meta.fiftyTwoWeekLow > 0
+      ? Number(meta.fiftyTwoWeekLow.toFixed(2))
+      : undefined;
+
+  return {
+    symbol: symbol.toUpperCase(),
+    name: meta.shortName || meta.longName || symbol.toUpperCase(),
+    price: Number(currentPrice.toFixed(2)),
+    previousClose: prevClose !== null ? Number(prevClose.toFixed(2)) : null,
+    change,
+    percent_change: percentChange,
+    volume: rawVolume,
+    avgVolume,
+    high52,
+    low52,
+    sparkline: sparkline.length >= 2 ? sparkline : [],
   };
 }
 
@@ -482,23 +663,10 @@ export class MarketDataService {
 
       if (!res.ok) return null;
       const data = await res.json();
-      const result = data.chart?.result?.[0];
-      if (!result) return null;
+      const parsed = parseYahooWatchlistQuote(symbol, data);
+      if (!parsed) return null;
 
-      const meta = result.meta || {};
-      const timestamps = result.timestamp || [];
-      const closes: number[] = result.indicators?.quote?.[0]?.close || [];
-      const validCloses = closes.filter((c: any) => typeof c === 'number' && !isNaN(c) && c > 0);
-
-      const currentPrice = meta.regularMarketPrice || (validCloses.length > 0 ? validCloses[validCloses.length - 1] : null);
-      if (!currentPrice || typeof currentPrice !== 'number' || currentPrice <= 0) return null;
-
-      const prevClose = meta.regularMarketPreviousClose || meta.previousClose || (validCloses.length > 1 ? validCloses[validCloses.length - 2] : currentPrice);
-      const change = parseFloat((currentPrice - prevClose).toFixed(2));
-      const percentChange = parseFloat((((currentPrice - prevClose) / prevClose) * 100).toFixed(2));
-
-      let sparkline = validCloses.slice(-7).map((p: number) => Number(p.toFixed(2)));
-      if (sparkline.length < 2) {
+      if (!parsed.sparkline || parsed.sparkline.length < 2) {
         try {
           const intradayController = new AbortController();
           const intradayTimeout = setTimeout(() => intradayController.abort(), 4500);
@@ -518,7 +686,11 @@ export class MarketDataService {
             const intradayCloses: number[] = intradayData.chart?.result?.[0]?.indicators?.quote?.[0]?.close || [];
             const validIntraday = intradayCloses.filter((c: any) => typeof c === 'number' && !isNaN(c) && c > 0);
             if (validIntraday.length >= 2) {
-              sparkline = validIntraday.slice(-16).map((p: number) => Number(p.toFixed(2)));
+              const pts = validIntraday.slice(-16).map((p: number) => Number(p.toFixed(2)));
+              if (parsed.price && pts[pts.length - 1] !== parsed.price) {
+                pts[pts.length - 1] = parsed.price;
+              }
+              parsed.sparkline = pts;
             }
           }
         } catch {
@@ -526,23 +698,7 @@ export class MarketDataService {
         }
       }
 
-      const high52 = meta.fiftyTwoWeekHigh || Math.max(...validCloses, currentPrice);
-      const low52 = meta.fiftyTwoWeekLow || Math.min(...validCloses, currentPrice);
-      const volume = meta.regularMarketVolume || meta.volume || 0;
-
-      return {
-        symbol: symbol.toUpperCase(),
-        name: meta.shortName || meta.longName || symbol.toUpperCase(),
-        price: Number(currentPrice.toFixed(2)),
-        previousClose: Number(prevClose.toFixed(2)),
-        change,
-        percent_change: percentChange,
-        volume,
-        avgVolume: volume,
-        high52: Number(high52.toFixed(2)),
-        low52: Number(low52.toFixed(2)),
-        sparkline: sparkline.length >= 2 ? sparkline : []
-      };
+      return parsed;
     } catch (e) {
       return null;
     }
@@ -576,36 +732,38 @@ export class MarketDataService {
       if (isNaN(price) || price <= 0) return null;
 
       const rawPrevClose = quoteObj['08. previous close'];
-      const prevClose = parseFloat(rawPrevClose) || price;
+      const parsedPrev = parseFloat(rawPrevClose);
+      const prevClose = Number.isFinite(parsedPrev) && parsedPrev > 0 ? parsedPrev : null;
 
       const rawChange = quoteObj['09. change'];
-      const change = parseFloat(rawChange) ?? parseFloat((price - prevClose).toFixed(2));
+      const parsedChange = parseFloat(rawChange);
+      const change = Number.isFinite(parsedChange)
+        ? parsedChange
+        : prevClose !== null
+          ? parseFloat((price - prevClose).toFixed(2))
+          : 0;
 
       const rawChangePct = quoteObj['10. change percent'];
       let percentChange = 0;
       if (rawChangePct) {
         percentChange = parseFloat(rawChangePct.replace('%', '')) || 0;
-      } else if (prevClose > 0) {
+      } else if (prevClose !== null && prevClose > 0) {
         percentChange = parseFloat((((price - prevClose) / prevClose) * 100).toFixed(2));
       }
 
       const rawVolume = quoteObj['06. volume'];
-      const volume = parseInt(rawVolume, 10) || 1000000;
-
-      const high = parseFloat(quoteObj['03. high']) || price;
-      const low = parseFloat(quoteObj['04. low']) || price;
+      const parsedVol = parseInt(rawVolume, 10);
+      const volume = Number.isFinite(parsedVol) && parsedVol > 0 ? parsedVol : null;
 
       return {
         symbol: symbol.toUpperCase(),
         price: Number(price.toFixed(2)),
-        previousClose: Number(prevClose.toFixed(2)),
+        previousClose: prevClose !== null ? Number(prevClose.toFixed(2)) : null,
         change: Number(change.toFixed(2)),
         percent_change: Number(percentChange.toFixed(2)),
         volume,
-        avgVolume: volume,
-        high52: Number(high.toFixed(2)),
-        low52: Number(low.toFixed(2)),
-        sparkline: [price]
+        avgVolume: null,
+        sparkline: []
       };
     } catch (e) {
       return null;
@@ -689,11 +847,11 @@ export class MarketDataService {
             sparkline: [],
             pinned: false,
             name: meta?.name || symbol,
-            previousClose: 0,
-            volume: 0,
-            avgVolume: 0,
-            high52: 0,
-            low52: 0,
+            previousClose: null,
+            volume: null,
+            avgVolume: null,
+            high52: undefined,
+            low52: undefined,
           } as WatchlistStock);
 
           // Fetch live quote directly from Yahoo Finance chart API
@@ -714,7 +872,8 @@ export class MarketDataService {
               sparkline: (fetched.sparkline && fetched.sparkline.length >= 2) ? fetched.sparkline : (baseStock.sparkline || []),
               high52: fetched.high52 ?? baseStock.high52,
               low52: fetched.low52 ?? baseStock.low52,
-              volume: fetched.volume ?? baseStock.volume,
+              volume: fetched.volume ?? baseStock.volume ?? null,
+              avgVolume: fetched.avgVolume ?? null,
               quotePending: false,
               last_updated: nowIso,
               source: MarketDataService.toPublicSourceLabel("Yahoo Finance chart API")

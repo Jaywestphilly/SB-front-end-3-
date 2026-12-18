@@ -102,17 +102,18 @@ function buildDailyAlphaProof(): AlphaPredictionProof {
 
     const quant = computeQuantMetrics(stock as any);
     const signal = calculateStockBlocSignal(stock as any, quant);
+    const numericScore = signal.signalScore ?? 0;
     const trend = (stock.changePercent || 0) >= 0 ? "BULLISH" : "BEARISH";
-    const targetPrice = Number(((stock.price || 100) * (1 + (signal.signalScore > 60 ? 0.08 : -0.05))).toFixed(2));
+    const targetPrice = Number(((stock.price || 100) * (1 + (numericScore > 60 ? 0.08 : -0.05))).toFixed(2));
     
-    const leafData = `${todayStr}|${stock.symbol}|${trend}|${signal.signalScore}|${targetPrice}|STOCK_BLOC_QUANT`;
+    const leafData = `${todayStr}|${stock.symbol}|${trend}|${numericScore}|${targetPrice}|STOCK_BLOC_QUANT`;
     const leafHash = computeSha256(leafData);
 
     return {
       symbol: stock.symbol,
       name: stock.name,
       predictedTrend: trend as "BULLISH" | "BEARISH",
-      signalScore: signal.signalScore,
+      signalScore: numericScore,
       targetPrice,
       leafHash,
     };

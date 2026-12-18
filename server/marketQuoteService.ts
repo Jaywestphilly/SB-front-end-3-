@@ -11,6 +11,8 @@ export interface RealQuoteResult {
   high52?: number;
   low52?: number;
   volume: number | string;
+  avgVolume?: number | null;
+  sparkline?: number[];
   dollarVolume?: string;
   lastUpdated: string;
   data_as_of?: string;
@@ -36,7 +38,7 @@ const QUOTE_CACHE_DURATION_MS = 30 * 1000; // 30 seconds
 /**
  * Converts a Unix timestamp in seconds to a YYYY-MM-DD date string in US Eastern time (America/New_York).
  */
-function getNYDateStr(tsSec: number): string {
+export function getNYDateStr(tsSec: number): string {
   try {
     const formatter = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/New_York',
@@ -52,6 +54,126 @@ function getNYDateStr(tsSec: number): string {
   } catch {
     return new Date(tsSec * 1000).toISOString().split('T')[0];
   }
+}
+
+export interface SessionQuoteMetrics {
+  previousClose: number | null;
+  previousCloseDate: string | null;
+  change: number | null;
+  changePercent: number | null;
+  sparkline: number[];
+  avgVolume: number | null;
+  latestSessionDateEt: string;
+  sessions: Array<{ dateStr: string; close: number; volume: number | null; timeSec: number }>;
+}
+
+/**
+ * Computes authoritative previous trading session close, daily change, real average volume,
+ * and latest-session-aligned sparkline from Yahoo Finance daily bars + regularMarket meta.
+ *
+ * Critical guarantees:
+ * 1. Previous close is strictly the trading session immediately prior to the latest quote session in ET.
+ *    If daily bars end on yesterday (e.g. MU/NVDA intraday before today's bar is appended),
+ *    the last bar IS the previous trading session close — never two days ago.
+ * 2. Sparkline always ends on the latest quote session (updating today's bar or appending it).
+ * 3. Average volume is computed strictly from >= 2 historical daily sessions with real positive volume,
+ *    or null if unavailable (never equals today's single-day volume fallback).
+ */
+export function computeSessionQuoteMetrics(params: {
+  price: number;
+  priceTsSec: number;
+  timestamps: number[];
+  closes: (number | null)[];
+  volumes?: (number | null)[];
+  metaPreviousClose?: number | null;
+}): SessionQuoteMetrics {
+  const { price, priceTsSec, timestamps, closes, volumes = [], metaPreviousClose = null } = params;
+
+  const sessionMap = new Map<string, { dateStr: string; close: number; volume: number | null; timeSec: number }>();
+  for (let i = 0; i < timestamps.length; i++) {
+    const ts = timestamps[i];
+    const cl = closes[i];
+    if (typeof ts === 'number' && Number.isFinite(ts) && ts > 0 && typeof cl === 'number' && Number.isFinite(cl) && cl > 0) {
+      const dateStr = getNYDateStr(ts);
+      const rawVol = volumes[i];
+      const vol = typeof rawVol === 'number' && Number.isFinite(rawVol) && rawVol > 0 ? Math.round(rawVol) : null;
+      sessionMap.set(dateStr, { dateStr, close: cl, volume: vol, timeSec: ts });
+    }
+  }
+
+  const sessions = Array.from(sessionMap.values()).sort((a, b) => a.timeSec - b.timeSec);
+  const currentDateStr = getNYDateStr(priceTsSec);
+
+  // Locate the trading session strictly prior to currentDateStr
+  let prevSession: { dateStr: string; close: number; volume: number | null; timeSec: number } | null = null;
+  for (let i = sessions.length - 1; i >= 0; i--) {
+    if (sessions[i].dateStr < currentDateStr) {
+      prevSession = sessions[i];
+      break;
+    }
+  }
+
+  let previousClose: number | null = null;
+  let previousCloseDate: string | null = null;
+
+  if (prevSession && prevSession.close > 0) {
+    previousClose = Number(prevSession.close.toFixed(2));
+    previousCloseDate = prevSession.dateStr;
+  } else if (typeof metaPreviousClose === 'number' && Number.isFinite(metaPreviousClose) && metaPreviousClose > 0) {
+    previousClose = Number(metaPreviousClose.toFixed(2));
+    previousCloseDate = null;
+  }
+
+  let change: number | null = null;
+  let changePercent: number | null = null;
+  if (previousClose !== null && previousClose > 0) {
+    change = Number((price - previousClose).toFixed(2));
+    changePercent = Number((((price - previousClose) / previousClose) * 100).toFixed(2));
+  }
+
+  // Build latest-session-aligned sparkline (ending at latest quote session)
+  const sparkSessions = sessions.map((s) => ({ ...s }));
+  const existingCurrentIdx = sparkSessions.findIndex((s) => s.dateStr === currentDateStr);
+  if (existingCurrentIdx >= 0) {
+    sparkSessions[existingCurrentIdx].close = Number(price.toFixed(2));
+  } else if (sparkSessions.length === 0 || currentDateStr > sparkSessions[sparkSessions.length - 1].dateStr) {
+    sparkSessions.push({
+      dateStr: currentDateStr,
+      close: Number(price.toFixed(2)),
+      volume: null,
+      timeSec: priceTsSec,
+    });
+  }
+  const sparkline = sparkSessions
+    .slice(-7)
+    .map((s) => Number(s.close.toFixed(2)));
+
+  // Real average daily volume from completed prior trading sessions (>= 2 real positive samples)
+  const priorVolumes = sessions
+    .filter((s) => s.dateStr < currentDateStr && typeof s.volume === 'number' && s.volume > 0)
+    .map((s) => s.volume as number);
+  const volumePool = priorVolumes.length >= 2
+    ? priorVolumes.slice(-20)
+    : sessions
+        .filter((s) => typeof s.volume === 'number' && s.volume > 0)
+        .map((s) => s.volume as number)
+        .slice(-20);
+
+  const avgVolume =
+    volumePool.length >= 2
+      ? Math.round(volumePool.reduce((acc, v) => acc + v, 0) / volumePool.length)
+      : null;
+
+  return {
+    previousClose,
+    previousCloseDate,
+    change,
+    changePercent,
+    sparkline,
+    avgVolume,
+    latestSessionDateEt: currentDateStr,
+    sessions,
+  };
 }
 
 /**
@@ -154,17 +276,17 @@ export function isValidSymbolFormat(symbol: string): boolean {
 export async function fetchYahooQuote(symbol: string, timeoutMs = 3500): Promise<RealQuoteResult | null> {
   const symUpper = symbol.toUpperCase().trim();
   const yahooSym = normalizeYahooSymbol(symUpper);
-  
+
   const urls = [
-    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=1d&range=10d`,
-    `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=1d&range=10d`
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=1d&range=1mo`,
+    `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSym)}?interval=1d&range=1mo`
   ];
 
   for (const url of urls) {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-      
+
       const res = await fetch(url, {
         signal: controller.signal,
         headers: {
@@ -182,55 +304,41 @@ export async function fetchYahooQuote(symbol: string, timeoutMs = 3500): Promise
           const price = Number(meta.regularMarketPrice.toFixed(2));
           const timestamps: number[] = result.timestamp || [];
           const quoteCloses: (number | null)[] = result.indicators?.quote?.[0]?.close || [];
+          const quoteVolumes: (number | null)[] = result.indicators?.quote?.[0]?.volume || [];
 
-          // Group valid daily trading sessions
-          const sessionMap = new Map<string, { dateStr: string; close: number; timeSec: number }>();
-          for (let i = 0; i < timestamps.length; i++) {
-            const ts = timestamps[i];
-            const cl = quoteCloses[i];
-            if (typeof ts === 'number' && typeof cl === 'number' && !isNaN(cl) && cl > 0) {
-              const dateStr = getNYDateStr(ts);
-              sessionMap.set(dateStr, { dateStr, close: cl, timeSec: ts });
-            }
-          }
-          const sessions = Array.from(sessionMap.values()).sort((a, b) => a.timeSec - b.timeSec);
-
-          const priceTsSec = typeof meta.regularMarketTime === 'number' && meta.regularMarketTime > 0
-            ? meta.regularMarketTime
-            : (sessions.length > 0 ? sessions[sessions.length - 1].timeSec : Math.floor(Date.now() / 1000));
+          const fallbackTsSec = timestamps.length > 0 ? timestamps[timestamps.length - 1] : Math.floor(Date.now() / 1000);
+          const priceTsSec =
+            typeof meta.regularMarketTime === 'number' && meta.regularMarketTime > 0
+              ? meta.regularMarketTime
+              : fallbackTsSec;
 
           const priceTimeIso = new Date(priceTsSec * 1000).toISOString();
 
-          let prevSession: { dateStr: string; close: number; timeSec: number } | null = null;
-          if (sessions.length > 0) {
-            const currentDateStr = getNYDateStr(priceTsSec);
-            const currentIdx = sessions.findIndex(s => s.dateStr === currentDateStr);
+          const metaPrevClose =
+            typeof meta.regularMarketPreviousClose === 'number' && meta.regularMarketPreviousClose > 0
+              ? meta.regularMarketPreviousClose
+              : typeof meta.previousClose === 'number' && meta.previousClose > 0
+                ? meta.previousClose
+                : null;
 
-            if (currentIdx > 0) {
-              prevSession = sessions[currentIdx - 1];
-            } else if (currentIdx === -1 && sessions.length >= 1) {
-              prevSession = sessions[sessions.length - 1];
-            } else if (currentIdx === 0 && sessions.length >= 2) {
-              prevSession = sessions[0];
-            }
-          }
+          const sessionMetrics = computeSessionQuoteMetrics({
+            price,
+            priceTsSec,
+            timestamps,
+            closes: quoteCloses,
+            volumes: quoteVolumes,
+            metaPreviousClose: metaPrevClose,
+          });
 
-          let previousClose: number | null = null;
-          let previousCloseDate: string | null = null;
-          let change: number | null = null;
-          let changePercent: number | null = null;
-          let note: string | undefined = undefined;
+          const note =
+            sessionMetrics.previousClose === null
+              ? 'Valid previous close data unavailable'
+              : undefined;
 
-          if (prevSession && typeof prevSession.close === 'number' && prevSession.close > 0) {
-            previousClose = Number(prevSession.close.toFixed(2));
-            previousCloseDate = prevSession.dateStr;
-            change = Number((price - previousClose).toFixed(2));
-            changePercent = Number((((price - previousClose) / previousClose) * 100).toFixed(2));
-          } else {
-            note = 'Valid previous close data unavailable';
-          }
-
-          const shareVol = typeof meta.regularMarketVolume === 'number' ? meta.regularMarketVolume : 0;
+          const shareVol =
+            typeof meta.regularMarketVolume === 'number' && Number.isFinite(meta.regularMarketVolume) && meta.regularMarketVolume >= 0
+              ? Math.round(meta.regularMarketVolume)
+              : 0;
           const dollarVol = shareVol * price;
           const dollarVolumeFormatted = dollarVol > 0
             ? (dollarVol >= 1e9 ? `$${(dollarVol/1e9).toFixed(1)}B` : dollarVol >= 1e6 ? `$${(dollarVol/1e6).toFixed(1)}M` : `$${Math.round(dollarVol).toLocaleString()}`)
@@ -260,13 +368,15 @@ export async function fetchYahooQuote(symbol: string, timeoutMs = 3500): Promise
             symbol: symUpper,
             name: meta.longName || meta.shortName || symUpper,
             price,
-            change,
-            changePercent,
-            previousClose,
-            previousCloseDate,
-            high52: meta.fiftyTwoWeekHigh ? Number(meta.fiftyTwoWeekHigh.toFixed(2)) : undefined,
-            low52: meta.fiftyTwoWeekLow ? Number(meta.fiftyTwoWeekLow.toFixed(2)) : undefined,
+            change: sessionMetrics.change,
+            changePercent: sessionMetrics.changePercent,
+            previousClose: sessionMetrics.previousClose,
+            previousCloseDate: sessionMetrics.previousCloseDate,
+            high52: typeof meta.fiftyTwoWeekHigh === 'number' && meta.fiftyTwoWeekHigh > 0 ? Number(meta.fiftyTwoWeekHigh.toFixed(2)) : undefined,
+            low52: typeof meta.fiftyTwoWeekLow === 'number' && meta.fiftyTwoWeekLow > 0 ? Number(meta.fiftyTwoWeekLow.toFixed(2)) : undefined,
             volume: shareVol,
+            avgVolume: sessionMetrics.avgVolume,
+            sparkline: sessionMetrics.sparkline,
             dollarVolume: dollarVolumeFormatted,
             lastUpdated: priceTimeIso,
             data_as_of: priceTimeIso,

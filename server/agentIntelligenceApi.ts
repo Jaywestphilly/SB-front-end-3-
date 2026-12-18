@@ -1014,6 +1014,20 @@ agentIntelligenceRouter.get(['/sb-score', '/signal'], async (req, res) => {
     const quant = computeQuantMetrics(found as any);
     const signal = calculateStockBlocSignal(found as any, quant);
 
+    if (signal.unavailable || signal.signalScore === null) {
+      return res.status(404).json({
+        error: 'unsupported_symbol',
+        symbol: rawTicker,
+        message: `Insufficient verified market data to compute an SB Score for "${rawTicker}".`
+      });
+    }
+
+    const factorMomentum = signal.components?.find((c: any) => c.name.toLowerCase().includes('momentum'))?.score ?? null;
+    const factorTrend = signal.components?.find((c: any) => c.name.toLowerCase().includes('trend'))?.score ?? null;
+    const factorRelStr = signal.components?.find((c: any) => c.name.toLowerCase().includes('strength') || c.name.toLowerCase().includes('rsi'))?.score ?? null;
+    const factorVolume = signal.components?.find((c: any) => c.name.toLowerCase().includes('volume'))?.score ?? null;
+    const factorVolatility = signal.components?.find((c: any) => c.name.toLowerCase().includes('volatility'))?.score ?? null;
+
     // Persist immutable historical snapshot of the calculated SB Score
     try {
       const { persistSBScore } = await import('./historicalIntelligenceService.js');
@@ -1023,11 +1037,11 @@ agentIntelligenceRouter.get(['/sb-score', '/signal'], async (req, res) => {
         sbScore: Number(signal.signalScore),
         signalLabel: String(signal.signalLabel),
         components: {
-          momentum: signal.components?.find((c: any) => c.name.toLowerCase().includes('momentum'))?.score ?? 20,
-          trend: signal.components?.find((c: any) => c.name.toLowerCase().includes('trend'))?.score ?? 22,
-          relativeStrength: signal.components?.find((c: any) => c.name.toLowerCase().includes('strength') || c.name.toLowerCase().includes('rsi'))?.score ?? 18,
-          volume: signal.components?.find((c: any) => c.name.toLowerCase().includes('volume'))?.score ?? 12,
-          volatility: signal.components?.find((c: any) => c.name.toLowerCase().includes('volatility'))?.score ?? 13,
+          momentum: factorMomentum ?? 0,
+          trend: factorTrend ?? 0,
+          relativeStrength: factorRelStr ?? 0,
+          volume: factorVolume ?? 0,
+          volatility: factorVolatility ?? 0,
         },
         indicators: {
           rsi: quant.rsi14 ?? null,
@@ -1060,11 +1074,11 @@ agentIntelligenceRouter.get(['/sb-score', '/signal'], async (req, res) => {
       summary: signal.summary,
       components: signal.components || [],
       factorBreakdown: {
-        momentum: signal.components?.find((c: any) => c.name.toLowerCase().includes('momentum'))?.score ?? 20,
-        trend: signal.components?.find((c: any) => c.name.toLowerCase().includes('trend'))?.score ?? 22,
-        relativeStrength: signal.components?.find((c: any) => c.name.toLowerCase().includes('strength') || c.name.toLowerCase().includes('rsi'))?.score ?? 18,
-        volume: signal.components?.find((c: any) => c.name.toLowerCase().includes('volume'))?.score ?? 12,
-        volatility: signal.components?.find((c: any) => c.name.toLowerCase().includes('volatility'))?.score ?? 13,
+        momentum: factorMomentum,
+        trend: factorTrend,
+        relativeStrength: factorRelStr,
+        volume: factorVolume,
+        volatility: factorVolatility,
       },
       quantMetrics: {
         rsi14: quant.rsi14,
