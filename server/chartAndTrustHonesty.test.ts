@@ -3,7 +3,11 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { computeSessionQuoteMetrics, getNYDateStr } from './marketQuoteService.js';
-import { normalizeYahooChartResponse, VALID_CHART_RANGES } from './stockChartService.js';
+import {
+  getYahooChartParams,
+  normalizeYahooChartResponse,
+  VALID_CHART_RANGES,
+} from './stockChartService.js';
 import { buildUiDossierPayload } from './dossierService.js';
 import { parseYahooWatchlistQuote, computeQuantMetrics, calculateStockBlocSignal } from '../src/services/marketDataService.js';
 import { computeDeterministicSignal } from '../src/utils/signalCalculator.js';
@@ -178,12 +182,14 @@ describe('Chart & Trust Layer Data Honesty (Server & Quant)', () => {
       expect(pt.volume).not.toBe(15000);
     }
 
-    // Real header summary OHLC + 52W
+    // Real header summary OHLC + 52W + Latest Session Vol label
     expect(payload!.summary.startDateEt).toBe('Nov 18, 2026');
     expect(payload!.summary.endDateEt).toBe('Dec 16, 2026');
     expect(payload!.summary.high52).toBe(153.13);
     expect(payload!.summary.low52).toBe(86.62);
     expect(payload!.summary.close).toBe(136.25);
+    expect(payload!.summary.volume).toBe(48_200_000);
+    expect(payload!.summary.volumeLabel).toBe('Latest Session Vol');
   });
 
   it('3. avgVolume is null (never equals volume) when fewer than 2 prior sessions exist, and quant volume ratio is null (never 1.0)', () => {
@@ -260,5 +266,276 @@ describe('Chart & Trust Layer Data Honesty (Server & Quant)', () => {
     // Dossier route returns 404 when status === 'unavailable'
     expect(serverSrc).toMatch(/payload\.status\s*===\s*['"]unavailable['"]/);
     expect(serverSrc).toMatch(/res\.status\(404\)\.json\(payload\)/);
+  });
+
+  it('7. All 9 chart ranges normalize cleanly with Latest Session Vol ONLY (never range total, never weekly/monthly sum, never 0)', () => {
+    const baseTs1 = Math.floor(new Date('2026-11-02T21:00:00Z').getTime() / 1000);
+    const baseTs2 = Math.floor(new Date('2026-12-15T21:00:00Z').getTime() / 1000);
+    const baseTs3 = Math.floor(new Date('2026-12-16T21:00:00Z').getTime() / 1000);
+
+    for (const range of VALID_CHART_RANGES) {
+      const params = getYahooChartParams(range);
+      expect(params.interval).toBeTruthy();
+      expect(params.yahooRange).toBeTruthy();
+
+      const payload = normalizeYahooChartResponse('NVDA', range, {
+        chart: {
+          result: [
+            {
+              meta: {
+                symbol: 'NVDA',
+                currency: 'USD',
+                regularMarketPrice: 138.0,
+                regularMarketTime: baseTs3,
+                regularMarketPreviousClose: 135.0,
+                regularMarketVolume: 44_500_000,
+                fiftyTwoWeekHigh: 153.13,
+                fiftyTwoWeekLow: 86.62,
+              },
+              timestamp: [baseTs1, baseTs2, baseTs3],
+              indicators: {
+                quote: [
+                  {
+                    open: [120.0, 134.0, 136.0],
+                    high: [122.0, 135.5, 138.5],
+                    low: [119.0, 133.5, 135.5],
+                    close: [121.0, 135.0, 138.0],
+                    // Weekly/monthly ranges have huge aggregated bar volumes; summary.volume must stay latest session (44.5M)
+                    volume: [300_000_000, 420_000_000, 510_000_000],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      });
+
+      expect(payload).not.toBeNull();
+      expect(payload!.range).toBe(range);
+      expect(payload!.timezoneLabel).toBe('ET');
+      expect(payload!.summary.volumeLabel).toBe('Latest Session Vol');
+      // Must be strictly regularMarketVolume (44.5M), NEVER summed (1.23B) and NEVER weekly/monthly bar sum (510M)
+      expect(payload!.summary.volume).toBe(44_500_000);
+      expect(payload!.summary.open).toBe(120.0);
+      expect(payload!.summary.close).toBe(138.0);
+      expect(payload!.summary.startDateEt).toMatch(/2026/);
+      expect(payload!.summary.endDateEt).toMatch(/2026/);
+    }
+
+    // Zero volume on a traded range or missing regularMarketVolume on 5Y/ALL must return null (Unavailable), NEVER 0 or weekly/monthly sum
+    const zeroVolPayload = normalizeYahooChartResponse('NVDA', '1M', {
+      chart: {
+        result: [
+          {
+            meta: {
+              symbol: 'NVDA',
+              regularMarketPrice: 138.0,
+              regularMarketTime: baseTs3,
+              regularMarketVolume: 0,
+            },
+            timestamp: [baseTs1, baseTs2, baseTs3],
+            indicators: {
+              quote: [
+                {
+                  open: [120, 134, 136],
+                  high: [122, 135, 138],
+                  low: [119, 133, 135],
+                  close: [121, 135, 138],
+                  volume: [0, 0, 0],
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+    expect(zeroVolPayload!.summary.volume).toBeNull();
+    expect(zeroVolPayload!.points.every((p) => p.volume === null)).toBe(true);
+
+    const monthlyNoMetaVol = normalizeYahooChartResponse('NVDA', 'ALL', {
+      chart: {
+        result: [
+          {
+            meta: {
+              symbol: 'NVDA',
+              regularMarketPrice: 138.0,
+              regularMarketTime: baseTs3,
+            },
+            timestamp: [baseTs1, baseTs2, baseTs3],
+            indicators: {
+              quote: [
+                {
+                  open: [120, 134, 136],
+                  high: [122, 135, 138],
+                  low: [119, 133, 135],
+                  close: [121, 135, 138],
+                  volume: [900_000_000, 1_100_000_000, 850_000_000],
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+    // On ALL (monthly interval), never pass a monthly aggregated bar total (850M) as Latest Session Vol
+    expect(monthlyNoMetaVol!.summary.volume).toBeNull();
+  });
+
+  it('8. SB Score Parity: NVDA produces the EXACT same integer SB Score across Watchlist, Single Quote, Client StockTicker, and Verdict at the same price', () => {
+    // Realistic 20-session daily NVDA Yahoo Finance chart payload
+    const startMs = new Date('2026-11-18T21:00:00Z').getTime();
+    const closes = [
+      121.4, 122.8, 120.9, 123.5, 125.1, 124.4, 126.8, 127.9, 126.2, 128.5,
+      129.8, 131.2, 130.4, 132.6, 133.1, 134.8, 133.9, 135.4, 136.0, 137.77,
+    ];
+    const volumes = [
+      310_000_000, 295_000_000, 340_000_000, 325_000_000, 315_000_000,
+      290_000_000, 330_000_000, 355_000_000, 305_000_000, 320_000_000,
+      345_000_000, 360_000_000, 312_000_000, 338_000_000, 328_000_000,
+      350_000_000, 318_000_000, 342_000_000, 335_000_000, 382_040_245,
+    ];
+    // Generate 20 distinct weekday ET dates
+    const timestamps: number[] = [];
+    let cursor = startMs;
+    while (timestamps.length < closes.length) {
+      const day = new Date(cursor).getUTCDay();
+      if (day !== 0 && day !== 6) {
+        timestamps.push(Math.floor(cursor / 1000));
+      }
+      cursor += 24 * 60 * 60 * 1000;
+    }
+    const latestTsSec = timestamps[timestamps.length - 1];
+
+    const yahooPayload = {
+      chart: {
+        result: [
+          {
+            meta: {
+              symbol: 'NVDA',
+              shortName: 'NVIDIA Corporation',
+              regularMarketPrice: 137.77,
+              regularMarketTime: latestTsSec,
+              regularMarketPreviousClose: 136.0,
+              regularMarketVolume: 382_040_245,
+              fiftyTwoWeekHigh: 153.13,
+              fiftyTwoWeekLow: 86.62,
+            },
+            timestamp: timestamps,
+            indicators: { quote: [{ close: closes, volume: volumes }] },
+          },
+        ],
+      },
+    };
+
+    // Path 1: Watchlist feed parser + MarketDataService
+    const watchlistItem = parseYahooWatchlistQuote('NVDA', yahooPayload);
+    expect(watchlistItem).not.toBeNull();
+    const watchlistQuant = computeQuantMetrics(watchlistItem!);
+    const watchlistSignal = calculateStockBlocSignal(watchlistItem as any, watchlistQuant);
+
+    // Path 2: Single-ticker quote parser (WITHOUT pre-computing quant manually)
+    const singleMetrics = computeSessionQuoteMetrics({
+      price: 137.77,
+      priceTsSec: latestTsSec,
+      timestamps,
+      closes,
+      volumes,
+      metaPreviousClose: 136.0,
+    });
+    const singleDet = computeDeterministicSignal({
+      symbol: 'NVDA',
+      price: 137.77,
+      change: singleMetrics.change,
+      percent_change: singleMetrics.changePercent,
+      high52: 153.13,
+      low52: 86.62,
+      volume: 382_040_245,
+      avgVolume: singleMetrics.avgVolume,
+      sparkline: singleMetrics.sparkline,
+    });
+
+    // Path 3: Client StockTicker shape (StockCard / Dossier / Header)
+    const clientDet = computeDeterministicSignal({
+      symbol: 'NVDA',
+      name: 'NVIDIA Corporation',
+      price: 137.77,
+      change: watchlistItem!.change,
+      changePercent: watchlistItem!.percent_change,
+      high52: 153.13,
+      low52: 86.62,
+      volume: '382.0M',
+      volumeNum: 382_040_245,
+      avgVolumeNum: watchlistItem!.avgVolume,
+      sparkline: watchlistItem!.sparkline,
+      quantMetrics: watchlistQuant,
+    });
+
+    // Path 4: Verdict service shape (22-bar daily series + prior avgVolume)
+    const verdictObj = {
+      symbol: 'NVDA',
+      name: 'NVIDIA Corporation',
+      price: 137.77,
+      change: singleMetrics.change ?? 0,
+      percent_change: singleMetrics.changePercent ?? 0,
+      volume: 382_040_245,
+      avgVolume: singleMetrics.avgVolume,
+      high52: 153.13,
+      low52: 86.62,
+      sparkline: closes.slice(-22),
+    };
+    const verdictQuant = computeQuantMetrics(verdictObj);
+    const verdictSig = calculateStockBlocSignal(verdictObj as any, verdictQuant);
+
+    // All four paths MUST produce the EXACT same integer SB Score (never 52 vs 67 drift)
+    expect(watchlistSignal.signalScore).not.toBeNull();
+    expect(singleDet.score).toBe(watchlistSignal.signalScore);
+    expect(clientDet.score).toBe(watchlistSignal.signalScore);
+    expect(verdictSig.signalScore).toBe(watchlistSignal.signalScore);
+    // All 5 factors should be real and available (since 20 sessions provide RSI14, SMA20, Volatility, Volume ratio, 52W)
+    expect(watchlistQuant.rsi14).not.toBeNull();
+    expect(watchlistQuant.sma20).not.toBeNull();
+    expect(watchlistQuant.sma50).toBeNull(); // Never fabricated from 20 sessions
+    expect(watchlistQuant.sma200).toBeNull(); // Never fabricated from 20 sessions
+    expect(watchlistQuant.volatility).not.toBeNull();
+  });
+
+  it('9. Market Intelligence & Macro hubs contain zero hardcoded macro, yield curve, spread, or net liquidity arrays', () => {
+    const macroEconSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/features/intelligence/MacroEconomicsBriefing.tsx'),
+      'utf-8'
+    );
+    const macroHubSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/features/research/MacroBriefingHub.tsx'),
+      'utf-8'
+    );
+    const combined = `${macroEconSrc}\n${macroHubSrc}`;
+
+    for (const forbidden of [
+      'FED_LIQUIDITY_SERIES',
+      'YIELD_CURVE_POINTS',
+      'INTERMARKET_INDICATORS',
+      '10Y', // allow label "10Y" in official descriptions? Wait — check specific fabricated values below!
+    ]) {
+      if (forbidden === '10Y') continue;
+      expect(combined).not.toContain(forbidden);
+    }
+
+    for (const fabricatedValue of [
+      '4.05',
+      '3.98%',
+      '$6.08 Trillion',
+      '5.25% - 5.50%',
+      '102.45',
+      '318 bps',
+      '74.2%',
+      '104.2 TRILLION',
+      '$78.40',
+      '103.85',
+      '4.18%',
+      '+$120B',
+      '+7 bps',
+    ]) {
+      expect(combined).not.toContain(fabricatedValue);
+    }
   });
 });

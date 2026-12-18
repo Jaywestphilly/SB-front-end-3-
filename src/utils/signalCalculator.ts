@@ -177,6 +177,162 @@ export function getSBScoreColor(score: number | null | undefined): SBScoreColorS
   }
 }
 
+export interface DerivedQuantMetrics {
+  rsi14: number | null;
+  sma20: number | null;
+  sma50: number | null;
+  sma200: number | null;
+  priceVsSma20Pct: number | null;
+  priceVsSma50Pct: number | null;
+  priceVsSma200Pct: number | null;
+  volumeVsAvg20Ratio: number | null;
+  percentile52Week: number | null;
+  volatility: number | null;
+}
+
+export function calculateCanonicalRSI(prices: number[], period = 14): number | null {
+  if (!prices || prices.length < period + 1) return null;
+  const changes: number[] = [];
+  for (let i = 1; i < prices.length; i++) {
+    changes.push(prices[i] - prices[i - 1]);
+  }
+  const sample = changes.slice(-period);
+  if (sample.length < period) return null;
+
+  let gains = 0;
+  let losses = 0;
+  for (const c of sample) {
+    if (c > 0) gains += c;
+    else losses += Math.abs(c);
+  }
+
+  const avgGain = gains / sample.length;
+  const avgLoss = losses / sample.length;
+  if (avgLoss === 0) return 100;
+  const rs = avgGain / avgLoss;
+  const rsi = 100 - 100 / (1 + rs);
+  return Number(rsi.toFixed(2));
+}
+
+export function calculateCanonicalSMA(prices: number[], period: number): number | null {
+  if (!prices || prices.length === 0) return null;
+  // Require enough real daily sessions so SMA50/SMA200 are never fabricated from a short 1M series.
+  // Allow 15+ sessions for SMA20 to accommodate shorter 1-month trading calendars (e.g. Feb/holidays).
+  const minRequired = period === 20 ? 15 : period;
+  if (prices.length < minRequired) return null;
+  const slice = prices.slice(-period);
+  const sum = slice.reduce((a, b) => a + b, 0);
+  return Number((sum / slice.length).toFixed(2));
+}
+
+export function calculateCanonicalVolatility(prices: number[]): number | null {
+  if (!prices || prices.length < 3) return null;
+  const returns: number[] = [];
+  for (let i = 1; i < prices.length; i++) {
+    if (prices[i - 1] > 0) {
+      returns.push((prices[i] - prices[i - 1]) / prices[i - 1]);
+    }
+  }
+  if (returns.length < 2) return null;
+  const mean = returns.reduce((a, b) => a + b, 0) / returns.length;
+  const variance = returns.reduce((sum, r) => sum + Math.pow(r - mean, 2), 0) / (returns.length - 1);
+  const stdDev = Math.sqrt(variance);
+  const annualized = stdDev * Math.sqrt(252) * 100;
+  return Number(annualized.toFixed(2));
+}
+
+/**
+ * Single canonical quant-metrics derivation used by MarketDataService, API routes,
+ * Verdict service, Watchlist cards, and Ticker Dossier so every surface receives identical inputs.
+ * Never fabricates missing RSI, moving averages, volume ratios, 52W percentiles, or volatility.
+ */
+export function deriveQuantMetrics(stock: StockTicker | any): DerivedQuantMetrics {
+  const empty: DerivedQuantMetrics = {
+    rsi14: null,
+    sma20: null,
+    sma50: null,
+    sma200: null,
+    priceVsSma20Pct: null,
+    priceVsSma50Pct: null,
+    priceVsSma200Pct: null,
+    volumeVsAvg20Ratio: null,
+    percentile52Week: null,
+    volatility: null,
+  };
+  if (!stock || typeof stock !== "object" || stock.quotePending) {
+    return empty;
+  }
+
+  const currentPrice =
+    typeof stock.price === "number" && Number.isFinite(stock.price) && stock.price > 0
+      ? stock.price
+      : 0;
+  if (currentPrice <= 0) {
+    return empty;
+  }
+
+  const sparkline: number[] = Array.isArray(stock.sparkline)
+    ? stock.sparkline.filter((v: any) => typeof v === "number" && Number.isFinite(v) && v > 0)
+    : [];
+
+  const volume =
+    typeof stock.volumeNum === "number" && Number.isFinite(stock.volumeNum) && stock.volumeNum > 0
+      ? stock.volumeNum
+      : typeof stock.volume === "number" && Number.isFinite(stock.volume) && stock.volume > 0
+        ? stock.volume
+        : null;
+
+  const avgVolume =
+    typeof stock.avgVolumeNum === "number" && Number.isFinite(stock.avgVolumeNum) && stock.avgVolumeNum > 0
+      ? stock.avgVolumeNum
+      : typeof stock.avgVolume === "number" && Number.isFinite(stock.avgVolume) && stock.avgVolume > 0
+        ? stock.avgVolume
+        : null;
+
+  const rsi14 = calculateCanonicalRSI(sparkline, 14);
+  const sma20 = calculateCanonicalSMA(sparkline, 20);
+  const sma50 = calculateCanonicalSMA(sparkline, 50);
+  const sma200 = calculateCanonicalSMA(sparkline, 200);
+
+  const priceVsSma20Pct = sma20 ? Number((((currentPrice - sma20) / sma20) * 100).toFixed(2)) : null;
+  const priceVsSma50Pct = sma50 ? Number((((currentPrice - sma50) / sma50) * 100).toFixed(2)) : null;
+  const priceVsSma200Pct = sma200 ? Number((((currentPrice - sma200) / sma200) * 100).toFixed(2)) : null;
+
+  const volumeVsAvg20Ratio =
+    avgVolume !== null && volume !== null
+      ? Number((volume / avgVolume).toFixed(2))
+      : typeof stock.volumeVsAvgRatio === "number" && Number.isFinite(stock.volumeVsAvgRatio) && stock.volumeVsAvgRatio > 0
+        ? Number(stock.volumeVsAvgRatio.toFixed(2))
+        : null;
+
+  let percentile52Week: number | null = null;
+  if (
+    typeof stock.high52 === "number" &&
+    typeof stock.low52 === "number" &&
+    Number.isFinite(stock.high52) &&
+    Number.isFinite(stock.low52) &&
+    stock.high52 > stock.low52 &&
+    stock.low52 > 0
+  ) {
+    percentile52Week = Number((((currentPrice - stock.low52) / (stock.high52 - stock.low52)) * 100).toFixed(2));
+  }
+
+  const volatility = calculateCanonicalVolatility(sparkline);
+
+  return {
+    rsi14,
+    sma20,
+    sma50,
+    sma200,
+    priceVsSma20Pct,
+    priceVsSma50Pct,
+    priceVsSma200Pct,
+    volumeVsAvg20Ratio,
+    percentile52Week,
+    volatility,
+  };
+}
+
 function makeUnavailableSignal(): DeterministicSignal {
   return {
     score: null,
@@ -193,6 +349,8 @@ function makeUnavailableSignal(): DeterministicSignal {
 /**
  * Deterministically computes the Stock Bloc Signal and component points breakdown from verified market metrics ONLY.
  * Formula weights: MOM 25, TREND 25, Rel Strength 20, VOL 15, Volatility 15, scaled 0–100 across available real components.
+ * Always derives canonical quant metrics from raw inputs first so Watchlist, Single Quote, Dossier, Chart, and Verdict
+ * produce the EXACT same integer SB Score for the same ticker and price.
  * Never fabricates missing RSI, moving averages, volume ratios, 52-week percentiles, or volatility defaults.
  * Returns score: null and label: "UNAVAILABLE" when a ticker has no verified price or no verifiable metrics.
  */
@@ -212,15 +370,29 @@ export function computeDeterministicSignal(stock: StockTicker | any): Determinis
       : typeof stock.percent_change === "number" && Number.isFinite(stock.percent_change)
         ? stock.percent_change
         : 0;
-  const quant = stock.quantMetrics || stock.quant;
+
+  // Canonical derivation from raw series/fields, falling back to explicit quant only when raw series wasn't supplied
+  const derived = deriveQuantMetrics(stock);
+  const explicitQuant = stock.quantMetrics || stock.quant || null;
+  const hasRawSeries =
+    Array.isArray(stock.sparkline) &&
+    stock.sparkline.filter((v: any) => typeof v === "number" && Number.isFinite(v) && v > 0).length >= 3;
+
+  const pickNum = (derivedVal: number | null, explicitVal: any, allowExplicitWhenRawSeries = false): number | null => {
+    if (typeof derivedVal === "number" && Number.isFinite(derivedVal)) return derivedVal;
+    if (!hasRawSeries || allowExplicitWhenRawSeries) {
+      if (typeof explicitVal === "number" && Number.isFinite(explicitVal)) return explicitVal;
+    }
+    return null;
+  };
 
   // 1. Momentum (Max 25 pts) — requires real RSI(14)
   const rsiRaw =
-    typeof stock.rsi === "number" && Number.isFinite(stock.rsi)
-      ? stock.rsi
-      : typeof quant?.rsi14 === "number" && Number.isFinite(quant.rsi14)
-        ? quant.rsi14
-        : null;
+    derived.rsi14 !== null
+      ? derived.rsi14
+      : typeof stock.rsi === "number" && Number.isFinite(stock.rsi)
+        ? stock.rsi
+        : pickNum(null, explicitQuant?.rsi14);
 
   let momentumComp: SignalComponent;
   if (rsiRaw !== null) {
@@ -254,30 +426,60 @@ export function computeDeterministicSignal(stock: StockTicker | any): Determinis
     };
   }
 
-  // 2. Trend (Max 25 pts) — requires real SMA or priceVsSma20Pct
-  const sma20 = typeof quant?.sma20 === "number" && Number.isFinite(quant.sma20) && quant.sma20 > 0 ? quant.sma20 : null;
-  const sma50 = typeof quant?.sma50 === "number" && Number.isFinite(quant.sma50) && quant.sma50 > 0 ? quant.sma50 : null;
-  const sma200 = typeof quant?.sma200 === "number" && Number.isFinite(quant.sma200) && quant.sma200 > 0 ? quant.sma200 : null;
-  const p20 = typeof quant?.priceVsSma20Pct === "number" && Number.isFinite(quant.priceVsSma20Pct) ? quant.priceVsSma20Pct : null;
-  const p50 = typeof quant?.priceVsSma50Pct === "number" && Number.isFinite(quant.priceVsSma50Pct) ? quant.priceVsSma50Pct : null;
+  // 2. Trend (Max 25 pts) — requires real SMA(20+) or priceVsSma20Pct
+  const sma20Raw = pickNum(derived.sma20, explicitQuant?.sma20);
+  const sma20 = sma20Raw !== null && sma20Raw > 0 ? sma20Raw : null;
+  const sma50Raw = pickNum(derived.sma50, explicitQuant?.sma50);
+  const sma50 = sma50Raw !== null && sma50Raw > 0 ? sma50Raw : null;
+  const sma200Raw = pickNum(derived.sma200, explicitQuant?.sma200);
+  const sma200 = sma200Raw !== null && sma200Raw > 0 ? sma200Raw : null;
+  const p20 = pickNum(derived.priceVsSma20Pct, explicitQuant?.priceVsSma20Pct);
+  const p50 = pickNum(derived.priceVsSma50Pct, explicitQuant?.priceVsSma50Pct);
 
   let trendComp: SignalComponent;
   if (sma20 !== null) {
     const above20 = price >= sma20;
-    const above50 = sma50 !== null ? price >= sma50 : above20;
-    const above200 = sma200 !== null ? price >= sma200 : above50;
+    const dist20Pct = ((price - sma20) / sma20) * 100;
 
     let trendPts = 6;
-    let trendDetail = "Below 20D / 50D / 200D";
-    if (above20 && above50 && above200) {
-      trendPts = 22 + Math.min(3, Math.max(0, changePct * 0.2));
-      trendDetail = "Above 20D / 50D / 200D";
-    } else if (above20 && above50) {
-      trendPts = 17;
-      trendDetail = "Above 20D / 50D";
-    } else if (above20) {
-      trendPts = 13;
-      trendDetail = "Above 20D SMA";
+    let trendDetail = "Below 20D SMA";
+
+    if (sma50 !== null && sma200 !== null) {
+      const above50 = price >= sma50;
+      const above200 = price >= sma200;
+      if (above20 && above50 && above200) {
+        trendPts = 22 + Math.min(3, Math.max(0, changePct * 0.2));
+        trendDetail = "Above 20D / 50D / 200D";
+      } else if (above20 && above50) {
+        trendPts = 17;
+        trendDetail = "Above 20D / 50D";
+      } else if (above20) {
+        trendPts = 13;
+        trendDetail = "Above 20D SMA";
+      } else {
+        trendPts = 6;
+        trendDetail = "Below 20D / 50D / 200D";
+      }
+    } else if (sma50 !== null) {
+      const above50 = price >= sma50;
+      if (above20 && above50) {
+        trendPts = 20 + Math.min(3, Math.max(0, changePct * 0.2));
+        trendDetail = "Above 20D / 50D";
+      } else if (above20) {
+        trendPts = 14;
+        trendDetail = "Above 20D SMA";
+      } else {
+        trendPts = 7;
+        trendDetail = "Below 20D / 50D";
+      }
+    } else {
+      if (above20) {
+        trendPts = 18 + Math.min(5, Math.max(0, dist20Pct * 0.5));
+        trendDetail = `Above 20D SMA (${dist20Pct >= 0 ? "+" : ""}${dist20Pct.toFixed(1)}%)`;
+      } else {
+        trendPts = Math.max(4, 10 - Math.min(6, Math.abs(dist20Pct) * 0.5));
+        trendDetail = `Below 20D SMA (${dist20Pct.toFixed(1)}%)`;
+      }
     }
 
     trendComp = {
@@ -288,15 +490,25 @@ export function computeDeterministicSignal(stock: StockTicker | any): Determinis
       available: true,
     };
   } else if (p20 !== null) {
-    const effectiveP50 = p50 ?? p20;
+    const effectiveP50 = p50;
     let trendPts = 7;
-    let trendDetail = "Below Key Moving Averages";
-    if (p20 > 0 && effectiveP50 > 0) {
-      trendPts = 22 + Math.min(3, Math.max(0, changePct * 0.2));
-      trendDetail = "Above 20D / 50D Moving Averages";
-    } else if (p20 > 0) {
-      trendPts = 16;
-      trendDetail = "Above 20D Moving Average";
+    let trendDetail = "Below 20D SMA";
+    if (effectiveP50 !== null) {
+      if (p20 > 0 && effectiveP50 > 0) {
+        trendPts = 20 + Math.min(3, Math.max(0, changePct * 0.2));
+        trendDetail = "Above 20D / 50D Moving Averages";
+      } else if (p20 > 0) {
+        trendPts = 14;
+        trendDetail = "Above 20D Moving Average";
+      } else {
+        trendDetail = "Below 20D / 50D Moving Averages";
+      }
+    } else if (p20 >= 0) {
+      trendPts = 18 + Math.min(5, Math.max(0, p20 * 0.5));
+      trendDetail = `Above 20D SMA (+${p20.toFixed(1)}%)`;
+    } else {
+      trendPts = Math.max(4, 10 - Math.min(6, Math.abs(p20) * 0.5));
+      trendDetail = `Below 20D SMA (${p20.toFixed(1)}%)`;
     }
     trendComp = {
       name: "Trend",
@@ -316,30 +528,8 @@ export function computeDeterministicSignal(stock: StockTicker | any): Determinis
   }
 
   // 3. Volume (Max 15 pts) — requires real relative volume (never defaults to 1.0)
-  let volRatio: number | null =
-    typeof stock.volumeVsAvgRatio === "number" && Number.isFinite(stock.volumeVsAvgRatio) && stock.volumeVsAvgRatio > 0
-      ? stock.volumeVsAvgRatio
-      : typeof quant?.volumeVsAvg20Ratio === "number" && Number.isFinite(quant.volumeVsAvg20Ratio) && quant.volumeVsAvg20Ratio > 0
-        ? quant.volumeVsAvg20Ratio
-        : null;
-
-  if (volRatio === null) {
-    if (
-      typeof stock.volumeNum === "number" &&
-      typeof stock.avgVolumeNum === "number" &&
-      stock.volumeNum > 0 &&
-      stock.avgVolumeNum > 0
-    ) {
-      volRatio = Number((stock.volumeNum / stock.avgVolumeNum).toFixed(2));
-    } else if (
-      typeof stock.volume === "number" &&
-      typeof stock.avgVolume === "number" &&
-      stock.volume > 0 &&
-      stock.avgVolume > 0
-    ) {
-      volRatio = Number((stock.volume / stock.avgVolume).toFixed(2));
-    }
-  }
+  const volRatioRaw = pickNum(derived.volumeVsAvg20Ratio, explicitQuant?.volumeVsAvg20Ratio, true);
+  const volRatio = volRatioRaw !== null && volRatioRaw > 0 ? volRatioRaw : null;
 
   let volumeComp: SignalComponent;
   if (volRatio !== null) {
@@ -366,25 +556,8 @@ export function computeDeterministicSignal(stock: StockTicker | any): Determinis
   }
 
   // 4. Relative Strength / 52W Range (Max 20 pts) — requires real 52-week high/low or percentile52Week
-  const high52 =
-    typeof stock.high52 === "number" && Number.isFinite(stock.high52) && stock.high52 > 0
-      ? stock.high52
-      : typeof quant?.high52 === "number" && Number.isFinite(quant.high52) && quant.high52 > 0
-        ? quant.high52
-        : null;
-  const low52 =
-    typeof stock.low52 === "number" && Number.isFinite(stock.low52) && stock.low52 > 0
-      ? stock.low52
-      : typeof quant?.low52 === "number" && Number.isFinite(quant.low52) && quant.low52 > 0
-        ? quant.low52
-        : null;
-
-  let percentile52: number | null = null;
-  if (high52 !== null && low52 !== null && high52 > low52) {
-    percentile52 = Math.round(((price - low52) / (high52 - low52)) * 100);
-  } else if (typeof quant?.percentile52Week === "number" && Number.isFinite(quant.percentile52Week)) {
-    percentile52 = Math.round(quant.percentile52Week);
-  }
+  const percentileRaw = pickNum(derived.percentile52Week, explicitQuant?.percentile52Week, true);
+  const percentile52 = percentileRaw !== null ? Math.round(percentileRaw) : null;
 
   let rsComp: SignalComponent;
   if (percentile52 !== null) {
@@ -411,39 +584,23 @@ export function computeDeterministicSignal(stock: StockTicker | any): Determinis
     };
   }
 
-  // 5. Volatility (Max 15 pts) — requires real quant volatility or >= 3 valid sparkline points
-  const validSpark = Array.isArray(stock.sparkline)
-    ? stock.sparkline.filter((v: any) => typeof v === "number" && Number.isFinite(v) && v > 0)
-    : [];
-  const realQuantVol =
-    typeof quant?.volatility === "number" && Number.isFinite(quant.volatility) && quant.volatility >= 0
-      ? quant.volatility
-      : null;
+  // 5. Volatility (Max 15 pts) — single consistent annualized daily-return volatility scale
+  const annualizedVolRaw = pickNum(derived.volatility, explicitQuant?.volatility);
+  const annualizedVol = annualizedVolRaw !== null && annualizedVolRaw >= 0 ? annualizedVolRaw : null;
 
   let volComp: SignalComponent;
-  if (realQuantVol !== null || validSpark.length >= 3) {
-    let approxVol: number;
-    let detailLabel: string;
-    if (validSpark.length >= 3) {
-      const minSpark = Math.min(...validSpark, price);
-      const maxSpark = Math.max(...validSpark, price);
-      approxVol = minSpark > 0 ? ((maxSpark - minSpark) / minSpark) * 100 : 0;
-      detailLabel = `Sparkline range ~${approxVol.toFixed(1)}%`;
-    } else {
-      approxVol = realQuantVol!;
-      detailLabel = `Annualized volatility ${approxVol.toFixed(1)}%`;
-    }
-
-    let volPts = 4;
-    if (approxVol < 15) volPts = 13;
-    else if (approxVol < 30) volPts = 10;
-    else if (approxVol < 50) volPts = 7;
+  if (annualizedVol !== null) {
+    let volPts = 3;
+    if (annualizedVol < 20) volPts = 14;
+    else if (annualizedVol < 35) volPts = 11;
+    else if (annualizedVol < 55) volPts = 8;
+    else if (annualizedVol < 80) volPts = 5;
 
     volComp = {
       name: "Volatility",
       points: Math.round(volPts),
       maxPoints: 15,
-      detail: detailLabel,
+      detail: `Annualized volatility ${annualizedVol.toFixed(1)}%`,
       available: true,
     };
   } else {

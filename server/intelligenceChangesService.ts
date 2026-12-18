@@ -96,9 +96,9 @@ function computeSbSnapshotFromBars(ticker: string, bars: DailyBar[]): SbSnapshot
   if (!bars || bars.length < 2) return null;
   const last = bars[bars.length - 1];
   const prev = bars[bars.length - 2];
-  const sparkline = bars.map((b) => b.close);
-  const volSlice = bars.slice(-20).map((b) => b.volume).filter((v) => v > 0);
-  const avgVol = volSlice.length > 0 ? volSlice.reduce((a, b) => a + b, 0) / volSlice.length : last.volume || 0;
+  const sparkline = bars.slice(-22).map((b) => b.close);
+  const volSlice = bars.slice(0, -1).slice(-20).map((b) => b.volume).filter((v) => v > 0);
+  const avgVol = volSlice.length >= 2 ? Math.round(volSlice.reduce((a, b) => a + b, 0) / volSlice.length) : null;
   const high52 = Math.max(...bars.map((b) => b.high || b.close));
   const low52 = Math.min(...bars.map((b) => b.low || b.close));
   const changePct = prev.close > 0 ? ((last.close - prev.close) / prev.close) * 100 : 0;
@@ -109,7 +109,7 @@ function computeSbSnapshotFromBars(ticker: string, bars: DailyBar[]): SbSnapshot
     price: last.close,
     change: last.close - prev.close,
     percent_change: changePct,
-    volume: last.volume,
+    volume: last.volume > 0 ? last.volume : null,
     avgVolume: avgVol,
     high52,
     low52,

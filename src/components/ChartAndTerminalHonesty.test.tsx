@@ -1,12 +1,16 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { DossierPriceChart } from './StockDetailModal/DossierPriceChart';
+import { StockDetailModal } from './StockDetailModal';
 import { BloombergTerminalModal } from './BloombergTerminalModal';
 import { GlanceableStatsGrid } from './StockDetailModal/GlanceableStatsGrid';
 import { DossierSbScoreBlock } from './StockDetailModal/DossierSbScoreBlock';
 import { StockHeader } from './StockDetailModal/StockHeader';
+import { MacroEconomicsBriefing } from '../features/intelligence/MacroEconomicsBriefing';
+import { MacroBriefingHub } from '../features/research/MacroBriefingHub';
+import { computeDeterministicSignal } from '../utils/signalCalculator';
 import type { StockTicker, PricePoint, ChartSummary } from '../types';
 
 function makeStock(overrides: Partial<StockTicker> = {}): StockTicker {
@@ -296,5 +300,172 @@ describe('Chart Detail, ET Year Labels, Log Scale, and Terminal Honesty', () => 
     expect(gridText).not.toContain('12 Buy');
     expect(gridText).not.toMatch(/STRONG BUY/i);
     expect(gridText).toContain('UNAVAILABLE');
+  });
+
+  it('5. All 9 range tabs wire to /api/stock-chart/:symbol?range=... and header labels volume strictly as Latest Session Vol (never 0 or weekly/monthly sum)', async () => {
+    const requestedUrls: string[] = [];
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      requestedUrls.push(url);
+      if (url.startsWith('/api/stock-chart/NVDA')) {
+        const rangeMatch = url.match(/range=([A-Z0-9]+)/);
+        const range = rangeMatch ? rangeMatch[1] : '1D';
+        return new Response(
+          JSON.stringify({
+            symbol: 'NVDA',
+            range,
+            timezone: 'America/New_York',
+            timezoneLabel: 'ET',
+            points: SAMPLE_POINTS,
+            summary: { ...SAMPLE_SUMMARY, volumeLabel: 'Latest Session Vol' },
+            dataAsOf: '2026-12-16T21:00:00.000Z',
+            isStale: false,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({}), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    render(
+      <StockDetailModal
+        stock={makeStock()}
+        onClose={vi.fn()}
+        onTogglePin={vi.fn()}
+        onShare={vi.fn()}
+      />
+    );
+
+    const ranges = ['1D', '1W', '1M', '3M', '6M', 'YTD', '1Y', '5Y', 'ALL'] as const;
+    for (const tf of ranges) {
+      fireEvent.click(screen.getByRole('tab', { name: tf }));
+      await waitFor(() => {
+        expect(requestedUrls.some((u) => u.includes(`/api/stock-chart/NVDA?range=${tf}`))).toBe(true);
+      });
+    }
+
+    // Header explicitly labels volume as Latest Session Vol
+    expect(screen.getByTestId('chart-volume-label').textContent).toContain('Latest Session Vol');
+    expect(screen.getByTestId('chart-volume-value').textContent).toContain('48.20M');
+
+    fetchSpy.mockRestore();
+    cleanup();
+
+    // When volume is 0 or missing on a traded range (e.g. ALL), NEVER render "0" — show "Unavailable"
+    render(
+      <DossierPriceChart
+        stock={makeStock({ volumeNum: 0 })}
+        timeframe="ALL"
+        setTimeframe={vi.fn()}
+        points={SAMPLE_POINTS.map((p) => ({ ...p, volume: 0 }))}
+        hoverIndex={null}
+        setHoverIndex={vi.fn()}
+        isQuotePending={false}
+        chartLoading={false}
+        chartMeta={{
+          summary: { ...SAMPLE_SUMMARY, volume: null },
+          timezoneLabel: 'ET',
+          unavailable: false,
+        }}
+      />
+    );
+    expect(screen.getByTestId('chart-volume-label').textContent).toContain('Latest Session Vol');
+    expect(screen.getByTestId('chart-volume-value').textContent).toContain('Unavailable');
+    expect(screen.getByTestId('chart-volume-value').textContent).not.toMatch(/^0\b/);
+  });
+
+  it('6. NVDA SB Score parity across StockHeader, DossierSbScoreBlock, and computeDeterministicSignal at identical price', () => {
+    const nvda20Closes = [
+      121.4, 122.8, 120.9, 123.5, 125.1, 124.4, 126.8, 127.9, 126.2, 128.5,
+      129.8, 131.2, 130.4, 132.6, 133.1, 134.8, 133.9, 135.4, 136.0, 137.77,
+    ];
+    const nvdaStock = makeStock({
+      price: 137.77,
+      change: 1.77,
+      changePercent: 1.3,
+      sparkline: nvda20Closes,
+      volumeNum: 382_040_245,
+      avgVolumeNum: 328_519_270,
+      volumeVsAvgRatio: 1.16,
+      high52: 153.13,
+      low52: 86.62,
+      sbScore: undefined,
+    });
+
+    const canonical = computeDeterministicSignal(nvdaStock);
+    expect(canonical.score).not.toBeNull();
+
+    const { container: headerEl } = render(
+      <StockHeader
+        stock={nvdaStock}
+        onClose={vi.fn()}
+        onShare={vi.fn()}
+        timeframe="1D"
+        hoverIndex={null}
+        hoveredPoint={null}
+        points={SAMPLE_POINTS}
+        stockBasePrice={136.0}
+      />
+    );
+    const { container: blockEl } = render(
+      <DossierSbScoreBlock
+        stock={nvdaStock}
+        sbScoreData={null}
+        isQuotePending={false}
+      />
+    );
+
+    expect(headerEl.textContent).toContain(`SB ${canonical.score}`);
+    expect(blockEl.textContent).toContain(String(canonical.score));
+  });
+
+  it('7. Market Intelligence Hub (MacroEconomicsBriefing & MacroBriefingHub) renders zero hardcoded macro/yield/liquidity values and preserves Credit Hub terminal frames', () => {
+    const { container: econContainer } = render(<MacroEconomicsBriefing />);
+
+    const assertNoHardcodedMacro = (text: string) => {
+      for (const forbidden of [
+        '4.05',
+        '3.98%',
+        '$6.08 Trillion',
+        '5.25% - 5.50%',
+        '102.45',
+        '318 bps',
+        '74.2%',
+        '104.2 TRILLION',
+        '$78.40',
+        '103.85',
+        '4.18%',
+        '+$120B',
+        '+7 bps',
+        '1.82%',
+      ]) {
+        expect(text).not.toContain(forbidden);
+      }
+      expect(text).toMatch(/Unavailable/i);
+    };
+
+    // Check default Liquidity tab + Yield Curve + Intermarket + Central Banks tabs
+    assertNoHardcodedMacro(econContainer.textContent || '');
+    expect(econContainer.querySelectorAll('.sb-terminal-card').length).toBeGreaterThan(0);
+
+    for (const tabLabel of ['Yield Curve', 'Intermarket', 'Central Banks']) {
+      const btn = screen.getAllByRole('button').find((b) =>
+        (b.textContent || '').includes(tabLabel)
+      );
+      expect(btn).toBeTruthy();
+      fireEvent.click(btn!);
+      assertNoHardcodedMacro(econContainer.textContent || '');
+    }
+
+    cleanup();
+
+    const { container: hubContainer } = render(
+      <MacroBriefingHub stocks={[makeStock()]} onSelectTicker={vi.fn()} />
+    );
+    assertNoHardcodedMacro(hubContainer.textContent || '');
+    expect(hubContainer.querySelectorAll('.sb-terminal-card').length).toBeGreaterThan(0);
   });
 });

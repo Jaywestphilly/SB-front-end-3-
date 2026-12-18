@@ -36,6 +36,7 @@ export interface StockChartSummary {
   change: number | null;
   changePercent: number | null;
   volume: number | null;
+  volumeLabel?: 'Latest Session Vol';
   high52: number | null;
   low52: number | null;
 }
@@ -143,8 +144,8 @@ function toValidPositive(val: unknown): number | null {
   return typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : null;
 }
 
-function toValidVolume(val: unknown): number | null {
-  return typeof val === 'number' && Number.isFinite(val) && val >= 0 ? Math.round(val) : null;
+function toPositiveVolume(val: unknown): number | null {
+  return typeof val === 'number' && Number.isFinite(val) && val > 0 ? Math.round(val) : null;
 }
 
 /**
@@ -190,7 +191,7 @@ export function normalizeYahooChartResponse(
     const lRaw = toValidPositive(lows[i]);
     const h = hRaw !== null ? Math.max(hRaw, o, c) : Math.max(o, c);
     const l = lRaw !== null ? Math.min(lRaw, o, c) : Math.min(o, c);
-    const v = toValidVolume(volumes[i]);
+    const v = toPositiveVolume(volumes[i]);
 
     const dateEt = getEtIsoDateFromMs(tsMs);
     const dateLabel = formatEtDateWithYear(tsMs);
@@ -224,7 +225,7 @@ export function normalizeYahooChartResponse(
     const regHigh = toValidPositive(meta.regularMarketDayHigh);
     const regLow = toValidPositive(meta.regularMarketDayLow);
     const regOpen = toValidPositive(meta.regularMarketOpen);
-    const regVol = toValidVolume(meta.regularMarketVolume);
+    const regVol = toPositiveVolume(meta.regularMarketVolume);
 
     if (lastPt.dateEt === regDateEt) {
       // Update latest session bar with authoritative regularMarketPrice/OHLCV
@@ -291,11 +292,13 @@ export function normalizeYahooChartResponse(
       ? Number(((change / basePriceForChange) * 100).toFixed(2))
       : null;
 
-  // Latest volume: prefer real meta regularMarketVolume on 1D or last bar's real volume (never fabricated)
-  const latestVolume =
-    range === '1D'
-      ? toValidVolume(meta.regularMarketVolume) ?? lastPt.volume
-      : lastPt.volume ?? toValidVolume(meta.regularMarketVolume);
+  // Latest Session Vol ONLY — never a range total, never a weekly/monthly aggregated bar, never 0 for a traded range.
+  // Prefer authoritative meta.regularMarketVolume; only fall back to final daily single-session bar on daily ranges.
+  const isDailySingleSessionRange =
+    range === '1M' || range === '3M' || range === '6M' || range === 'YTD' || range === '1Y';
+  const latestSessionVolume =
+    toPositiveVolume(meta.regularMarketVolume) ??
+    (isDailySingleSessionRange ? toPositiveVolume(lastPt.volume) : null);
 
   const high52 = toValidPositive(meta.fiftyTwoWeekHigh);
   const low52 = toValidPositive(meta.fiftyTwoWeekLow);
@@ -323,7 +326,8 @@ export function normalizeYahooChartResponse(
       previousClose: metaPrevClose !== null ? Number(metaPrevClose.toFixed(2)) : null,
       change,
       changePercent,
-      volume: latestVolume,
+      volume: latestSessionVolume,
+      volumeLabel: 'Latest Session Vol',
       high52: high52 !== null ? Number(high52.toFixed(2)) : null,
       low52: low52 !== null ? Number(low52.toFixed(2)) : null,
     },

@@ -4806,44 +4806,69 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
   const singleSymbolQuery = req.query.symbol || req.query.ticker;
   const isCsv = req.path.endsWith('.csv') || req.query.format === 'csv' || req.headers.accept?.includes('text/csv');
 
-  // If a specific ticker was requested on /api/data/market, resolve it honestly or return 404
+  // If a specific ticker was requested on /api/data/market, resolve it from canonical watchlist or live quote — never diverge in SB Score
   if (singleSymbolQuery && typeof singleSymbolQuery === 'string' && singleSymbolQuery.trim()) {
     const symUpper = singleSymbolQuery.toUpperCase().trim();
-    const liveQuote = await fetchRealStockQuote(symUpper, req.query.force === 'true', 3500);
+    const forceRefresh = req.query.force === 'true';
 
-    if (!liveQuote || !liveQuote.price || liveQuote.price <= 0) {
-      return res.status(404).json({
-        error: 'unsupported_symbol',
-        symbol: symUpper,
-        message: `Market data for symbol "${symUpper}" is currently unavailable or unsupported.`
-      });
+    let canonicalStock: any = null;
+    if (!forceRefresh) {
+      try {
+        const feedData = await fetchAndProcessFeed('market');
+        const wlMatch = (feedData?.watchlist || []).find(
+          (s: any) =>
+            s?.symbol?.toUpperCase() === symUpper &&
+            typeof s.price === 'number' &&
+            Number.isFinite(s.price) &&
+            s.price > 0 &&
+            !s.quotePending
+        );
+        if (wlMatch) {
+          canonicalStock = wlMatch;
+        }
+      } catch {
+        // Fall through to live quote fetch
+      }
     }
 
-    const det = computeDeterministicSignal({
-      symbol: liveQuote.symbol,
-      price: liveQuote.price,
-      change: liveQuote.change,
-      percent_change: liveQuote.changePercent,
-      high52: liveQuote.high52,
-      low52: liveQuote.low52,
-      volume: liveQuote.volume,
-      avgVolume: liveQuote.avgVolume,
-      sparkline: liveQuote.sparkline
-    } as any);
+    if (!canonicalStock) {
+      const liveQuote = await fetchRealStockQuote(symUpper, forceRefresh, 3500);
+      if (!liveQuote || !liveQuote.price || liveQuote.price <= 0) {
+        return res.status(404).json({
+          error: 'unsupported_symbol',
+          symbol: symUpper,
+          message: `Market data for symbol "${symUpper}" is currently unavailable or unsupported.`
+        });
+      }
+
+      canonicalStock = {
+        symbol: liveQuote.symbol,
+        name: liveQuote.name || liveQuote.symbol,
+        price: liveQuote.price,
+        previousClose: liveQuote.previousClose ?? null,
+        change: liveQuote.change,
+        percent_change: liveQuote.changePercent,
+        high52: liveQuote.high52,
+        low52: liveQuote.low52,
+        volume: liveQuote.volume,
+        avgVolume: liveQuote.avgVolume,
+        sparkline: liveQuote.sparkline,
+        bloc: 'market',
+        last_updated: liveQuote.lastUpdated
+      };
+    }
+
+    const quant = computeQuantMetrics(canonicalStock);
+    const det = computeDeterministicSignal({ ...canonicalStock, quant } as any);
+    const sigObj = calculateStockBlocSignal(canonicalStock as any, quant);
 
     const enrichedStock = {
-      symbol: liveQuote.symbol,
-      name: liveQuote.name || liveQuote.symbol,
-      price: liveQuote.price,
-      change: liveQuote.change,
-      percent_change: liveQuote.changePercent,
-      high52: liveQuote.high52,
-      low52: liveQuote.low52,
-      volume: liveQuote.volume,
-      avgVolume: liveQuote.avgVolume,
+      ...canonicalStock,
+      quant,
       sbScore: det.score,
-      bloc: 'market',
+      bloc: canonicalStock.bloc || canonicalStock.category || 'market',
       signal: {
+        ...sigObj,
         signalScore: det.score,
         deterministicScore: det.score,
         label: det.label,
@@ -4855,19 +4880,19 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
           volatility: det.volatility.points
         }
       },
-      last_updated: liveQuote.lastUpdated
+      last_updated: canonicalStock.last_updated || new Date().toISOString()
     };
 
     if (isCsv) {
       const headers = ["Symbol", "Name", "Price", "Change", "PercentChange", "SBScore", "Bloc", "SignalLabel", "Volume"];
       const row = [
         `"${enrichedStock.symbol}"`,
-        `"${enrichedStock.name.replace(/"/g, '""')}"`,
+        `"${String(enrichedStock.name || enrichedStock.symbol).replace(/"/g, '""')}"`,
         enrichedStock.price,
         enrichedStock.change,
         enrichedStock.percent_change,
         enrichedStock.sbScore ?? "",
-        `"market"`,
+        `"${enrichedStock.bloc}"`,
         `"${enrichedStock.signal.label}"`,
         `"${enrichedStock.volume ?? ""}"`
       ];
@@ -4879,7 +4904,7 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
     return res.json({
       status: 'success',
       feed: 'market',
-      updated_at: liveQuote.lastUpdated,
+      updated_at: enrichedStock.last_updated,
       total_assets: 1,
       watchlist: [enrichedStock]
     });
@@ -4890,16 +4915,19 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
 
   let watchlist = [...(data.watchlist || [])];
 
-  // Enrich every ticker with the exact same deterministic sbScore (0-100) and bloc
+  // Enrich every ticker with the exact same canonical quant metrics & deterministic sbScore (0-100)
   watchlist = watchlist.map(stock => {
-    const det = computeDeterministicSignal(stock);
+    const quant = computeQuantMetrics(stock);
+    const det = computeDeterministicSignal({ ...stock, quant });
+    const sigObj = calculateStockBlocSignal(stock, quant);
     const resolvedBloc = stock.bloc || stock.category || "tsunami";
     return {
       ...stock,
+      quant,
       sbScore: det.score,
       bloc: resolvedBloc,
       signal: {
-        ...(stock.signal || {}),
+        ...sigObj,
         signalScore: det.score,
         deterministicScore: det.score,
         label: det.label,

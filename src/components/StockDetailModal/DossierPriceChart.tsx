@@ -289,14 +289,29 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
       changePctVal = Number(((changeVal / firstPt.price) * 100).toFixed(2));
     }
 
-    const volumeVal =
-      activePoint?.volume !== undefined && activePoint?.volume !== null
-        ? activePoint.volume
-        : s?.volume ??
-          lastPt?.volume ??
-          (typeof stock.volumeNum === "number" && stock.volumeNum > 0
-            ? stock.volumeNum
-            : null);
+    // Latest Session Vol ONLY — never a range total, never weekly/monthly aggregated bar sum, never 0
+    const isDailySingleSessionRange =
+      timeframe === "1M" ||
+      timeframe === "3M" ||
+      timeframe === "6M" ||
+      timeframe === "YTD" ||
+      timeframe === "1Y";
+    const summarySessionVol =
+      typeof s?.volume === "number" && Number.isFinite(s.volume) && s.volume > 0
+        ? s.volume
+        : null;
+    const dailyLastSessionVol =
+      isDailySingleSessionRange &&
+      typeof lastPt?.volume === "number" &&
+      Number.isFinite(lastPt.volume) &&
+      lastPt.volume > 0
+        ? lastPt.volume
+        : null;
+    const stockSessionVol =
+      typeof stock.volumeNum === "number" && Number.isFinite(stock.volumeNum) && stock.volumeNum > 0
+        ? stock.volumeNum
+        : null;
+    const volumeVal = summarySessionVol ?? dailyLastSessionVol ?? stockSessionVol;
 
     const realHigh52 =
       typeof s?.high52 === "number" && s.high52 > 0
@@ -462,10 +477,13 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
           </div>
 
           <div>
-            <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
-              Vol / 52W Range
+            <span
+              data-testid="chart-volume-label"
+              className="text-[10px] uppercase tracking-wider text-slate-400 block"
+            >
+              Latest Session Vol / 52W
             </span>
-            <span className="text-slate-100 font-semibold">
+            <span data-testid="chart-volume-value" className="text-slate-100 font-semibold">
               {formatCompactVolume(headerStats.volumeVal)}
               {" · "}
               {headerStats.realLow52 &&
@@ -493,7 +511,7 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
             </span>
             {typeof activePoint.volume === "number" && activePoint.volume > 0 && (
               <span className="text-slate-400">
-                Vol {formatCompactVolume(activePoint.volume)}
+                Bar Vol {formatCompactVolume(activePoint.volume)}
               </span>
             )}
           </div>

@@ -1,6 +1,13 @@
 import fs from 'fs';
 import path from 'path';
-import { computeDeterministicSignal, getSBScoreColor } from '../utils/signalCalculator';
+import {
+  calculateCanonicalRSI,
+  calculateCanonicalSMA,
+  calculateCanonicalVolatility,
+  computeDeterministicSignal,
+  deriveQuantMetrics,
+  getSBScoreColor,
+} from '../utils/signalCalculator';
 
 // --- Interfaces ---
 
@@ -146,117 +153,19 @@ export function validateMarketDataset(data: any): { valid: boolean; errors: stri
 // --- Quantitative Calculation Helpers ---
 
 export function calculateRSI(prices: number[], period = 14): number | null {
-  if (!prices || prices.length < period + 1) return null;
-  const changes: number[] = [];
-  for (let i = 1; i < prices.length; i++) {
-    changes.push(prices[i] - prices[i - 1]);
-  }
-  
-  const sample = changes.slice(-period);
-  if (sample.length === 0) return null;
-
-  let gains = 0;
-  let losses = 0;
-  sample.forEach((c) => {
-    if (c > 0) gains += c;
-    else losses += Math.abs(c);
-  });
-
-  const avgGain = gains / sample.length;
-  const avgLoss = losses / sample.length;
-
-  if (avgLoss === 0) return 100;
-  const rs = avgGain / avgLoss;
-  const rsi = 100 - (100 / (1 + rs));
-  return Number(rsi.toFixed(2));
+  return calculateCanonicalRSI(prices, period);
 }
 
 export function calculateSMA(prices: number[], period: number): number | null {
-  if (!prices || prices.length === 0) return null;
-  const slice = prices.slice(-period);
-  if (slice.length === 0) return null;
-  const sum = slice.reduce((a, b) => a + b, 0);
-  return Number((sum / slice.length).toFixed(2));
+  return calculateCanonicalSMA(prices, period);
 }
 
 export function calculateVolatility(prices: number[]): number | null {
-  if (!prices || prices.length < 3) return null;
-  const returns: number[] = [];
-  for (let i = 1; i < prices.length; i++) {
-    if (prices[i - 1] > 0) {
-      returns.push((prices[i] - prices[i - 1]) / prices[i - 1]);
-    }
-  }
-  if (returns.length < 2) return null;
-  const mean = returns.reduce((a, b) => a + b, 0) / returns.length;
-  const variance = returns.reduce((sum, r) => sum + Math.pow(r - mean, 2), 0) / (returns.length - 1);
-  const stdDev = Math.sqrt(variance);
-  // Annualized volatility estimate (assuming ~252 trading sessions)
-  const annualized = stdDev * Math.sqrt(252) * 100;
-  return Number(annualized.toFixed(2));
+  return calculateCanonicalVolatility(prices);
 }
 
 export function computeQuantMetrics(stock: Partial<WatchlistStock>): QuantMetrics {
-  const currentPrice = typeof stock.price === 'number' && Number.isFinite(stock.price) && stock.price > 0 ? stock.price : 0;
-  if (currentPrice <= 0 || stock.quotePending) {
-    return {
-      rsi14: null,
-      sma20: null,
-      sma50: null,
-      sma200: null,
-      priceVsSma20Pct: null,
-      priceVsSma50Pct: null,
-      priceVsSma200Pct: null,
-      volumeVsAvg20Ratio: null,
-      percentile52Week: null,
-      volatility: null
-    };
-  }
-
-  const sparkline = (stock.sparkline || []).filter((v) => typeof v === 'number' && Number.isFinite(v) && v > 0);
-  const volume = typeof stock.volume === 'number' && Number.isFinite(stock.volume) && stock.volume > 0 ? stock.volume : null;
-  // Never fabricate avgVolume = volume
-  const avgVolume =
-    typeof stock.avgVolume === 'number' && Number.isFinite(stock.avgVolume) && stock.avgVolume > 0
-      ? stock.avgVolume
-      : null;
-
-  const rsi14 = calculateRSI(sparkline, 14);
-  const sma20 = calculateSMA(sparkline, 20);
-  const sma50 = calculateSMA(sparkline, 50);
-  const sma200 = calculateSMA(sparkline, 200);
-
-  const priceVsSma20Pct = sma20 && currentPrice ? Number((((currentPrice - sma20) / sma20) * 100).toFixed(2)) : null;
-  const priceVsSma50Pct = sma50 && currentPrice ? Number((((currentPrice - sma50) / sma50) * 100).toFixed(2)) : null;
-  const priceVsSma200Pct = sma200 && currentPrice ? Number((((currentPrice - sma200) / sma200) * 100).toFixed(2)) : null;
-
-  const volumeVsAvg20Ratio =
-    avgVolume !== null && volume !== null ? Number((volume / avgVolume).toFixed(2)) : null;
-
-  let percentile52Week: number | null = null;
-  if (
-    typeof stock.high52 === 'number' &&
-    typeof stock.low52 === 'number' &&
-    stock.high52 > stock.low52 &&
-    stock.low52 > 0
-  ) {
-    percentile52Week = Number((((currentPrice - stock.low52) / (stock.high52 - stock.low52)) * 100).toFixed(2));
-  }
-
-  const volatility = calculateVolatility(sparkline);
-
-  return {
-    rsi14,
-    sma20,
-    sma50,
-    sma200,
-    priceVsSma20Pct,
-    priceVsSma50Pct,
-    priceVsSma200Pct,
-    volumeVsAvg20Ratio,
-    percentile52Week,
-    volatility
-  };
+  return deriveQuantMetrics(stock);
 }
 
 // --- Stock Bloc Signal Scoring Engine ---
@@ -422,7 +331,7 @@ export function parseYahooWatchlistQuote(symbol: string, data: any): Partial<Wat
       timeSec: priceTsSec,
     });
   }
-  const sparkline = sparkSessions.slice(-7).map((s) => Number(s.close.toFixed(2)));
+  const sparkline = sparkSessions.slice(-22).map((s) => Number(s.close.toFixed(2)));
 
   // Real average daily volume from >= 2 historical daily sessions (never avgVolume = volume)
   const priorVolumes = sessions
@@ -615,9 +524,11 @@ export class MarketDataService {
             else if (ageSeconds > thresholds.fresh) statusLabel = "delayed";
 
             const enrichedWatchlist = (json.watchlist || []).map((item: any) => {
-              const sig = calculateStockBlocSignal(item, item.quant);
+              const quant = computeQuantMetrics(item);
+              const sig = calculateStockBlocSignal(item, quant);
               return {
                 ...item,
+                quant,
                 sbScore: sig.signalScore,
                 bloc: item.bloc || item.category || "tsunami",
                 signal: sig

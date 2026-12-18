@@ -82,7 +82,7 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
     if (
       typeof stock.sbScore === "number" &&
       Number.isFinite(stock.sbScore) &&
-      stock.sbScore > 0
+      stock.sbScore >= 0
     ) {
       return Math.max(0, Math.min(100, Math.round(stock.sbScore)));
     }

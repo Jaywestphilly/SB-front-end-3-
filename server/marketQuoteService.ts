@@ -145,7 +145,7 @@ export function computeSessionQuoteMetrics(params: {
     });
   }
   const sparkline = sparkSessions
-    .slice(-7)
+    .slice(-22)
     .map((s) => Number(s.close.toFixed(2)));
 
   // Real average daily volume from completed prior trading sessions (>= 2 real positive samples)

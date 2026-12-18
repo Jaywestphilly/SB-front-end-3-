@@ -990,12 +990,15 @@ agentIntelligenceRouter.get(['/sb-score', '/signal'], async (req, res) => {
           symbol: liveQuote.symbol,
           name: liveQuote.name || metaMatch?.name || liveQuote.symbol,
           price: liveQuote.price,
+          previousClose: liveQuote.previousClose ?? null,
           change: liveQuote.change,
           changePercent: liveQuote.changePercent,
           percent_change: liveQuote.changePercent,
           high52: liveQuote.high52,
           low52: liveQuote.low52,
           volume: liveQuote.volume,
+          avgVolume: liveQuote.avgVolume,
+          sparkline: liveQuote.sparkline,
           isRealTime: liveQuote.isRealTime,
           quotePending: false
         };

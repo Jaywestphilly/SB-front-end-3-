@@ -107,7 +107,7 @@ export const MarketIntelligenceHub: React.FC<MarketIntelligenceHubProps> = ({
       id: "macro_briefing",
       label: "Macro Economics Briefing",
       icon: Landmark,
-      badge: "Net Fed Reserves",
+      badge: "Official Links",
       color: "from-emerald-500/20 to-teal-500/20 text-emerald-300 border-emerald-500/30",
     },
     {

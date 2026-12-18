@@ -96,7 +96,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
     ? null
     : typeof sbScoreOverride === "number" && Number.isFinite(sbScoreOverride)
       ? Math.max(0, Math.min(100, Math.round(sbScoreOverride)))
-      : typeof stock.sbScore === "number" && Number.isFinite(stock.sbScore) && stock.sbScore > 0
+      : typeof stock.sbScore === "number" && Number.isFinite(stock.sbScore) && stock.sbScore >= 0
         ? Math.max(0, Math.min(100, Math.round(stock.sbScore)))
         : computeDeterministicSignal(stock).score;
 

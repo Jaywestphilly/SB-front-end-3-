@@ -17,7 +17,7 @@
 
 import { lookupTickerCik } from './secTickerLookup.js';
 import { fetchRealStockQuote, isUSMarketOpen, normalizeYahooSymbol } from './marketQuoteService.js';
-import { computeQuantMetrics, calculateStockBlocSignal } from '../src/services/marketDataService.js';
+import { MarketDataService, computeQuantMetrics, calculateStockBlocSignal } from '../src/services/marketDataService.js';
 import { SecIntelService } from '../src/services/secIntelService.js';
 import { fetchInsiderTrades } from './insiderTradesService.js';
 import { fetchCongressTrades } from './congressTradesService.js';
@@ -965,12 +965,62 @@ export async function buildLiveVerdict(params: {
   };
 
   if (price !== null && price > 0) {
-    const sparkline = barsRes.bars.length >= 2 ? barsRes.bars.map((b) => b.close) : undefined;
-    const volSlice = barsRes.bars.slice(-20).map((b) => b.volume).filter((v) => v > 0);
-    const avgVol =
-      volSlice.length > 0
-        ? volSlice.reduce((a, b) => a + b, 0) / volSlice.length
-        : volume || 0;
+    // Prefer canonical watchlist entry when ticker & price match so Verdict SB Score === Watchlist / Single / Dossier SB Score
+    const persisted = MarketDataService.loadPersistedData();
+    const persistedMatch = persisted?.watchlist?.find(
+      (s: any) =>
+        s?.symbol?.toUpperCase() === querySymbol.toUpperCase() &&
+        typeof s.price === 'number' &&
+        s.price > 0 &&
+        !s.quotePending
+    );
+
+    const quoteSpark =
+      Array.isArray(quoteRes?.sparkline) && quoteRes!.sparkline.length >= 3
+        ? quoteRes!.sparkline.slice(-22)
+        : undefined;
+    const barSpark =
+      barsRes.bars.length >= 3 ? barsRes.bars.slice(-22).map((b) => b.close) : undefined;
+    const persistedSpark =
+      Array.isArray(persistedMatch?.sparkline) && persistedMatch!.sparkline.length >= 3
+        ? persistedMatch!.sparkline.slice(-22)
+        : undefined;
+
+    const samePriceAsWatchlist =
+      persistedMatch && Math.abs(persistedMatch.price - price) <= Math.max(0.02, price * 0.0005);
+
+    const sparkline = samePriceAsWatchlist
+      ? (persistedSpark ?? quoteSpark ?? barSpark)
+      : (quoteSpark ?? barSpark ?? persistedSpark);
+
+    const priorBarVols = barsRes.bars
+      .slice(0, -1)
+      .slice(-20)
+      .map((b) => b.volume)
+      .filter((v) => typeof v === 'number' && Number.isFinite(v) && v > 0);
+    const barAvgVol =
+      priorBarVols.length >= 2
+        ? Math.round(priorBarVols.reduce((a, b) => a + b, 0) / priorBarVols.length)
+        : null;
+    const realAvgVol =
+      samePriceAsWatchlist && typeof persistedMatch?.avgVolume === 'number' && persistedMatch.avgVolume > 0
+        ? persistedMatch.avgVolume
+        : typeof quoteRes?.avgVolume === 'number' && quoteRes.avgVolume > 0
+          ? quoteRes.avgVolume
+          : barAvgVol;
+
+    const realHigh52 =
+      high52 !== null && high52 > 0
+        ? high52
+        : samePriceAsWatchlist && typeof persistedMatch?.high52 === 'number' && persistedMatch.high52 > 0
+          ? persistedMatch.high52
+          : null;
+    const realLow52 =
+      low52 !== null && low52 > 0
+        ? low52
+        : samePriceAsWatchlist && typeof persistedMatch?.low52 === 'number' && persistedMatch.low52 > 0
+          ? persistedMatch.low52
+          : null;
 
     const stockObj: any = {
       symbol: querySymbol,
@@ -978,10 +1028,10 @@ export async function buildLiveVerdict(params: {
       price,
       change: change ?? 0,
       percent_change: changePercent ?? 0,
-      volume: volume ?? 0,
-      avgVolume: avgVol,
-      high52: high52 ?? price,
-      low52: low52 ?? price,
+      volume: volume !== null && volume > 0 ? volume : null,
+      avgVolume: realAvgVol,
+      high52: realHigh52,
+      low52: realLow52,
       ...(sparkline ? { sparkline } : {}),
     };
     const quant = computeQuantMetrics(stockObj);
