@@ -403,19 +403,16 @@ app.get('/api/v1/benchmark/tasks/sample', (req, res) => {
   }
 });
 
-// The Stock Bloc Value Bench — Free Public Leaderboard (V4 default; ?version=PROFIT_BENCHMARK_V3 for legacy V3; internal baselines kept separate)
+// The Stock Bloc Value Bench — Free Public Leaderboard (V4 default when configured; falls back to preserved V2/V3 with v4Status anonymizer_not_configured when V4 secret is missing; ?version=PROFIT_BENCHMARK_V3 for legacy V3)
 app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
   try {
     const limit = typeof req.query.limit === 'string' ? parseInt(req.query.limit, 10) : 50;
     const requestedVersion = normalizeBenchmarkVersionParam(req.query.version);
-    if (requestedVersion === PROFIT_BENCHMARK_V4) {
-      assertV4AnonymizerConfigured();
-    }
     const snapshot = await getLeaderboardSnapshot(Number.isFinite(limit) ? limit : 50, requestedVersion);
     const counts = getBenchmarkCounts();
     res.setHeader('Cache-Control', 'public, max-age=60');
 
-    if (requestedVersion === PROFIT_BENCHMARK_V4) {
+    if (requestedVersion === PROFIT_BENCHMARK_V4 && snapshot.v4Status !== 'anonymizer_not_configured') {
       const v3Baseline = ensureTickerVerdictBaselineRun();
       const activeV4Baseline = snapshot.internalBaselines.find((b) => b.status === 'active');
       const v4Methodology = buildV4Methodology({
@@ -426,6 +423,7 @@ app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
         benchmarkName: BENCHMARK_METHODOLOGY.name,
         displayVersion: DISPLAY_VERSION_V4,
         benchmarkVersion: PROFIT_BENCHMARK_V4,
+        v4Status: 'configured',
         anonymizerVersion: ANONYMIZER_VERSION,
         narrativeBundleHash: getV4NarrativeBundleHash(),
         anonymizedPacketSetHash: getV4AnonymizedPacketSetHash(),
@@ -445,10 +443,13 @@ app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
       });
     }
 
+    const isV4Unconfigured = snapshot.v4Status === 'anonymizer_not_configured';
     return res.status(200).json({
       benchmarkName: BENCHMARK_METHODOLOGY.name,
       displayVersion: BENCHMARK_METHODOLOGY.displayName,
       benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+      v4Status: snapshot.v4Status || 'configured',
+      ...(isV4Unconfigured && snapshot.v4Message ? { v4Message: snapshot.v4Message } : {}),
       availableVersions: [PROFIT_BENCHMARK_V4, BENCHMARK_METHODOLOGY.version],
       verifiedOnly: true,
       verifiedDefinition: 'Ed25519 receipt-signed scored run on the 28 held-out tasks (free to run; no payment required).',
@@ -459,8 +460,12 @@ app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
       entries: snapshot.entries,
       internalBaselines: snapshot.internalBaselines,
       supersededRuns: snapshot.supersededRuns,
+      v3: snapshot.v3,
       v4: snapshot.v4,
-      chartsEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/charts?version=PROFIT_BENCHMARK_V3',
+      chartsEndpoint:
+        requestedVersion === PROFIT_BENCHMARK_V4 && isV4Unconfigured
+          ? 'https://stockbloc.ai.studio/api/v1/benchmark/charts'
+          : 'https://stockbloc.ai.studio/api/v1/benchmark/charts?version=PROFIT_BENCHMARK_V3',
     });
   } catch (err: any) {
     if (isAnonymizerNotConfiguredError(err)) {
@@ -478,14 +483,11 @@ app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
   }
 });
 
-// The Stock Bloc Value Bench — Free Live Charts JSON (V4 default; ?version=PROFIT_BENCHMARK_V3 for legacy V3)
+// The Stock Bloc Value Bench — Free Live Charts JSON (V4 default when configured; serves preserved V2/V3 eras and baseline with v4Status anonymizer_not_configured when V4 secret is missing; ?version=PROFIT_BENCHMARK_V3 for legacy V3)
 app.get('/api/v1/benchmark/charts', async (req, res) => {
   try {
     const limit = typeof req.query.limit === 'string' ? parseInt(req.query.limit, 10) : 50;
     const requestedVersion = normalizeBenchmarkVersionParam(req.query.version);
-    if (requestedVersion === PROFIT_BENCHMARK_V4) {
-      assertV4AnonymizerConfigured();
-    }
     const payload = await buildBenchmarkChartsPayload(Number.isFinite(limit) ? limit : 50, requestedVersion);
     res.setHeader('Cache-Control', 'public, max-age=60');
     return res.status(200).json(payload);
@@ -533,6 +535,7 @@ app.get('/api/v1/benchmark/methodology', (req, res) => {
     }
 
     let v4Methodology: ReturnType<typeof buildV4Methodology> | undefined;
+    let v4Status: 'configured' | 'anonymizer_not_configured' = 'configured';
     try {
       const v4Baseline = ensureTickerVerdictV4BaselineRun();
       v4Methodology = buildV4Methodology({
@@ -541,12 +544,14 @@ app.get('/api/v1/benchmark/methodology', (req, res) => {
       });
     } catch (err) {
       if (!isAnonymizerNotConfiguredError(err)) throw err;
+      v4Status = 'anonymizer_not_configured';
     }
 
     return res.status(200).json({
       benchmarkName: BENCHMARK_METHODOLOGY.name,
       displayVersion: BENCHMARK_METHODOLOGY.displayName,
       benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+      v4Status,
       formulaVersion: BENCHMARK_METHODOLOGY.scoreFormula.version,
       datasetCounts: getBenchmarkCounts(),
       availableVersions: [PROFIT_BENCHMARK_V4, BENCHMARK_METHODOLOGY.version],

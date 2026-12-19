@@ -221,6 +221,7 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
 
     expect(body.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
     expect(body.displayVersion).toBe(DISPLAY_VERSION_V4);
+    expect(body.v4Status).toBe('configured');
     expect(body.entries.every((e: any) => e.benchmarkVersion === PROFIT_BENCHMARK_V4)).toBe(true);
     expect(body.internalBaselines.every((b: any) => b.benchmarkVersion === PROFIT_BENCHMARK_V4)).toBe(true);
 
@@ -249,6 +250,7 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
 
     expect(body.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
     expect(body.displayVersion).toBe(DISPLAY_VERSION_V4);
+    expect(body.v4Status).toBe('configured');
     const eraIds = body.versionEras.map((e: any) => e.id);
     expect(eraIds).toContain('V2');
     expect(eraIds).toContain('V3');
@@ -621,16 +623,15 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     expect(llms).toContain('PROFIT_BENCHMARK_V3');
   });
 
-  it('8. Production fail-closed: missing BENCHMARK_V4_ANONYMIZER_SECRET returns HTTP 503 anonymizer_not_configured on all V4 routes (never silently serves V3) while explicit V3 still works', async () => {
-    const v4Endpoints: Array<{ method: 'GET' | 'POST'; path: string; body?: unknown }> = [
+  it('8. Production secret-missing scope: V4 packet routes fail closed (503 anonymizer_not_configured) while leaderboard, charts, and explicit V3 remain 200 with v4Status anonymizer_not_configured', async () => {
+    // Only V4 packet generation / V4 methodology / default V4 run fail closed with 503
+    const failClosedEndpoints: Array<{ method: 'GET' | 'POST'; path: string; body?: unknown }> = [
       { method: 'GET', path: '/api/v1/benchmark/methodology' },
       { method: 'GET', path: '/api/v1/benchmark/tasks/sample' },
-      { method: 'GET', path: '/api/v1/benchmark/leaderboard' },
-      { method: 'GET', path: '/api/v1/benchmark/charts' },
       { method: 'POST', path: '/api/v1/benchmark/run', body: { agentOrModelName: 'FailClosedProbe' } },
     ];
 
-    for (const ep of v4Endpoints) {
+    for (const ep of failClosedEndpoints) {
       const res = await fetch(`${unconfiguredProdServer.baseUrl}${ep.path}`, {
         method: ep.method,
         headers: ep.body ? { 'Content-Type': 'application/json' } : undefined,
@@ -641,7 +642,52 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
       expect(json.error).toBe('anonymizer_not_configured');
       expect(json.benchmarkVersion).toBeUndefined();
       expect(JSON.stringify(json)).not.toContain('dateOffsetDays');
+      expect(JSON.stringify(json)).not.toContain('dollarFactorF');
+      expect(JSON.stringify(json)).not.toContain(SMOKE_SECRET);
     }
+
+    // Default leaderboard & charts MUST stay 200 serving preserved V2/V3 entries, receipts, eras, and baseline
+    const [unconfLbRes, unconfChartsRes] = await Promise.all([
+      fetch(`${unconfiguredProdServer.baseUrl}/api/v1/benchmark/leaderboard`),
+      fetch(`${unconfiguredProdServer.baseUrl}/api/v1/benchmark/charts`),
+    ]);
+
+    expect(unconfLbRes.status).toBe(200);
+    const unconfLb = await unconfLbRes.json();
+    const unconfLbRaw = JSON.stringify(unconfLb);
+    expect(unconfLb.v4Status).toBe('anonymizer_not_configured');
+    expect(unconfLb.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    expect(unconfLb.displayVersion).toBe('Value Bench V3');
+    expect(unconfLb.v4?.status).toBe('anonymizer_not_configured');
+    expect(unconfLb.v3?.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    const unconfV3Baseline = unconfLb.internalBaselines.find((b: any) => b.status === 'active');
+    expect(unconfV3Baseline).toBeDefined();
+    expect(unconfV3Baseline.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    expect(unconfV3Baseline.score).toBe(38.24);
+    expect(unconfV3Baseline.receiptId).toMatch(/^rcpt_/);
+    expect(Array.isArray(unconfLb.entries)).toBe(true);
+    expect(Array.isArray(unconfLb.supersededRuns)).toBe(true);
+    expect(unconfLbRaw).not.toContain('dateOffsetDays');
+    expect(unconfLbRaw).not.toContain('dollarFactorF');
+    expect(unconfLbRaw).not.toContain(SMOKE_SECRET);
+
+    expect(unconfChartsRes.status).toBe(200);
+    const unconfCharts = await unconfChartsRes.json();
+    const unconfChartsRaw = JSON.stringify(unconfCharts);
+    expect(unconfCharts.v4Status).toBe('anonymizer_not_configured');
+    expect(unconfCharts.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    expect(unconfCharts.displayVersion).toBe('Value Bench V3');
+    const unconfEraIds = unconfCharts.versionEras.map((e: any) => e.id);
+    expect(unconfEraIds).toContain('V2');
+    expect(unconfEraIds).toContain('V3');
+    expect(unconfEraIds).not.toContain('V4');
+    expect(unconfCharts.baseline).toBeDefined();
+    expect(unconfCharts.baseline.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    expect(unconfCharts.baseline.score).toBe(38.24);
+    expect(unconfCharts.baseline.receiptId).toMatch(/^rcpt_/);
+    expect(unconfChartsRaw).not.toContain('dateOffsetDays');
+    expect(unconfChartsRaw).not.toContain('dollarFactorF');
+    expect(unconfChartsRaw).not.toContain(SMOKE_SECRET);
 
     // Explicit V3 routes still work cleanly even when V4 secret is missing
     const [v3Meth, v3Sample, v3Lb, v3Charts, v3Run] = await Promise.all([
@@ -664,10 +710,18 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     expect(v3Lb.status).toBe(200);
     expect(v3Charts.status).toBe(200);
     expect(v3Run.status).toBe(200);
-    expect((await v3Meth.json()).benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-    expect((await v3Sample.json()).benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-    expect((await v3Lb.json()).benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-    expect((await v3Charts.json()).benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-    expect((await v3Run.json()).benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    const v3MethJson = await v3Meth.json();
+    const v3SampleJson = await v3Sample.json();
+    const v3LbJson = await v3Lb.json();
+    const v3ChartsJson = await v3Charts.json();
+    const v3RunJson = await v3Run.json();
+    expect(v3MethJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    expect(v3MethJson.v4Status).toBe('anonymizer_not_configured');
+    expect(v3SampleJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    expect(v3LbJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    expect(v3LbJson.v4Status).toBe('anonymizer_not_configured');
+    expect(v3ChartsJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    expect(v3ChartsJson.v4Status).toBe('anonymizer_not_configured');
+    expect(v3RunJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
   });
 });

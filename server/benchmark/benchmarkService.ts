@@ -1403,10 +1403,15 @@ export interface BenchmarkLeaderboardSnapshot {
   internalBaselines: BenchmarkLeaderboardEntry[];
   /** Historical superseded runs preserved for auditability (never deleted) */
   supersededRuns: BenchmarkLeaderboardEntry[];
+  /** Whether the V4 anonymizer secret is configured in this runtime */
+  v4Status?: 'configured' | 'anonymizer_not_configured';
+  /** Human-readable explanation when v4Status is anonymizer_not_configured */
+  v4Message?: string;
   /** Separated Value Bench V4 leaderboard snapshot (versions never mix) */
   v4?: {
     benchmarkVersion: typeof PROFIT_BENCHMARK_V4;
     displayVersion: typeof DISPLAY_VERSION_V4;
+    status?: 'configured' | 'anonymizer_not_configured';
     entries: BenchmarkLeaderboardEntry[];
     internalBaselines: BenchmarkLeaderboardEntry[];
   };
@@ -1420,20 +1425,21 @@ export interface BenchmarkLeaderboardSnapshot {
   };
 }
 
+const V4_UNCONFIGURED_LEADERBOARD_MESSAGE =
+  'Value Bench V4 anonymizer secret is not configured in the server environment. Serving preserved V2/V3 leaderboard entries, receipts, and baseline.';
+
 export async function getLeaderboardSnapshot(
   limit = 50,
   versionFilter: 'PROFIT_BENCHMARK_V3' | 'PROFIT_BENCHMARK_V4' = PROFIT_BENCHMARK_V4
 ): Promise<BenchmarkLeaderboardSnapshot> {
-  // Always ensure V3 baseline is present; for V4 requests fail closed if V4 secret is missing in production
+  // Always ensure V3 baseline is present; never block leaderboard/charts when V4 secret is missing.
   ensureTickerVerdictBaselineRun();
-  if (versionFilter === PROFIT_BENCHMARK_V4) {
+  let v4Status: 'configured' | 'anonymizer_not_configured' = 'configured';
+  try {
     ensureTickerVerdictV4BaselineRun();
-  } else {
-    try {
-      ensureTickerVerdictV4BaselineRun();
-    } catch (err) {
-      if (!isAnonymizerNotConfiguredError(err)) throw err;
-    }
+  } catch (err) {
+    if (!isAnonymizerNotConfiguredError(err)) throw err;
+    v4Status = 'anonymizer_not_configured';
   }
   // Preserve legacy V1 & V2 baselines in Firestore as superseded (never delete or overwrite their receipts)
   await markLegacyV1BaselineSupersededInDb();
@@ -1662,14 +1668,16 @@ export async function getLeaderboardSnapshot(
     b.date.localeCompare(a.date)
   );
 
-  if (versionFilter === PROFIT_BENCHMARK_V4) {
+  if (versionFilter === PROFIT_BENCHMARK_V4 && v4Status === 'configured') {
     return {
       entries: v4Entries,
       internalBaselines: v4InternalBaselines,
       supersededRuns: [],
+      v4Status: 'configured',
       v4: {
         benchmarkVersion: PROFIT_BENCHMARK_V4,
         displayVersion: DISPLAY_VERSION_V4,
+        status: 'configured',
         entries: v4Entries,
         internalBaselines: v4InternalBaselines,
       },
@@ -1687,11 +1695,23 @@ export async function getLeaderboardSnapshot(
     entries: v3Entries,
     internalBaselines: v3InternalBaselines,
     supersededRuns,
+    v4Status,
+    ...(v4Status === 'anonymizer_not_configured'
+      ? { v4Message: V4_UNCONFIGURED_LEADERBOARD_MESSAGE }
+      : {}),
     v4: {
       benchmarkVersion: PROFIT_BENCHMARK_V4,
       displayVersion: DISPLAY_VERSION_V4,
+      status: v4Status,
       entries: v4Entries,
       internalBaselines: v4InternalBaselines,
+    },
+    v3: {
+      benchmarkVersion: 'PROFIT_BENCHMARK_V3',
+      displayVersion: BENCHMARK_METHODOLOGY.displayName,
+      entries: v3Entries,
+      internalBaselines: v3InternalBaselines,
+      supersededRuns,
     },
   };
 }
@@ -2104,6 +2124,14 @@ export function buildBenchmarkChartsFromSnapshot(
     benchmarkName: BENCHMARK_METHODOLOGY.name,
     displayVersion: isV4Snapshot ? DISPLAY_VERSION_V4 : BENCHMARK_METHODOLOGY.displayName,
     benchmarkVersion: isV4Snapshot ? PROFIT_BENCHMARK_V4 : BENCHMARK_METHODOLOGY.version,
+    ...(snapshot.v4Status ? { v4Status: snapshot.v4Status } : {}),
+    ...(snapshot.v4Status === 'anonymizer_not_configured'
+      ? {
+          v4Message:
+            snapshot.v4Message ||
+            'Value Bench V4 anonymizer secret is not configured in the server environment. Serving preserved V2/V3 eras, entries, receipts, and baseline.',
+        }
+      : {}),
     sourceEndpoint: '/api/v1/benchmark/leaderboard',
     counts: {
       verifiedRuns: verifiedEntries.length,

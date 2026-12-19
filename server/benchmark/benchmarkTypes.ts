@@ -648,6 +648,8 @@ export interface BenchmarkChartsPayload {
   benchmarkName: string;
   displayVersion: string;
   benchmarkVersion: string;
+  v4Status?: 'configured' | 'anonymizer_not_configured';
+  v4Message?: string;
   sourceEndpoint: '/api/v1/benchmark/leaderboard';
   counts: {
     verifiedRuns: number;
