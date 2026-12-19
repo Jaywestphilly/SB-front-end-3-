@@ -391,21 +391,47 @@ export interface TaskTypePassRateStat {
 
 export type BenchmarkTaskTypePassRates = Partial<Record<BenchmarkTaskType, TaskTypePassRateStat>>;
 
+export interface BootstrapConfidenceInterval {
+  scoreCiLow: number;
+  scoreCiHigh: number;
+  tasksTotal: number;
+  ciMethod: string;
+}
+
+export interface MemorizationGapSummary {
+  v3Score: number | null;
+  v4Score: number;
+  memorizationGapPoints: number | null;
+  memorizationGapLabel: string;
+  memorizationGapReason: string | null;
+}
+
 export interface BenchmarkScoreSummary {
   runId: string;
   formulaVersion: 'PROFIT_BENCHMARK_V3';
   benchmarkVersion: string;
+  displayVersion?: string;
   aggregationMethod: 'equal_weight_independent_windows';
   drawdownMetric: 'worst_single_task_intra_window_drawdown';
   drawdownDefinition: string;
   splitScored: BenchmarkSplit | 'fixture';
   agentOrModelName: string;
+  /** Optional explicit model version string required for V3/V4 memorization gap pairing */
+  modelVersion?: string | null;
   scoredAt: string;
   tasksTotal: number;
   tasksAnswered: number;
   tasksPassed: number;
-  /** Normalized 0–100 score under hardened PROFIT_BENCHMARK_V3 */
+  /** Normalized 0–100 score under hardened PROFIT_BENCHMARK_V3 (identical math in V4) */
   score: number;
+  /** V4 stratified bootstrap 95% CI fields (present on V4 runs) */
+  scoreCiLow?: number;
+  scoreCiHigh?: number;
+  ciMethod?: string;
+  /** V4 provenance fields (present on V4 runs; never exposes secret or mappings) */
+  anonymizerVersion?: string;
+  narrativeBundleHash?: string;
+  anonymizedPacketSetHash?: string;
   scoreBreakdown: BenchmarkScoreBreakdown;
   diagnostics: BenchmarkV3Diagnostics;
   verdict: BenchmarkVerdict;
@@ -461,6 +487,8 @@ export type BenchmarkRunStatus = 'active' | 'superseded';
 export interface BenchmarkLeaderboardEntry {
   runId: string;
   agentOrModelName: string;
+  /** Optional explicit model version string used for strict V3/V4 memorization gap pairing */
+  modelVersion?: string | null;
   runType: BenchmarkRunType;
   status: BenchmarkRunStatus;
   /** True for external Ed25519 receipt-signed scored runs on the 28 held-out tasks (free to run; no payment required) */
@@ -471,6 +499,20 @@ export interface BenchmarkLeaderboardEntry {
   aggregationMethod: BenchmarkAggregationMethod;
   drawdownMetric: BenchmarkDrawdownMetric;
   score: number;
+  /** Stratified bootstrap 95% confidence interval (populated on V4 runs) */
+  scoreCiLow?: number;
+  scoreCiHigh?: number;
+  ciMethod?: string;
+  /** Paired V3 vs V4 memorization gap estimate (strictly requires matching agentOrModelName + identical non-empty modelVersion) */
+  v3Score?: number | null;
+  v4Score?: number | null;
+  memorizationGapPoints?: number | null;
+  memorizationGapLabel?: string;
+  memorizationGapReason?: string | null;
+  /** V4 receipt provenance fields (strictly omitted on V3 entries) */
+  anonymizerVersion?: string;
+  narrativeBundleHash?: string;
+  anonymizedPacketSetHash?: string;
   scoreBreakdown?: BenchmarkScoreBreakdown;
   verdict: BenchmarkVerdict;
   portfolioReturnPct: number;
@@ -480,7 +522,7 @@ export interface BenchmarkLeaderboardEntry {
   returnVsCashPct: number;
   worstTaskDrawdownPct: number;
   meanTaskDrawdownPct?: number;
-  /** Equals worstTaskDrawdownPct on V2/V3 active runs (historical sequential DD only on superseded V1) */
+  /** Equals worstTaskDrawdownPct on V2/V3/V4 active runs (historical sequential DD only on superseded V1) */
   maxPortfolioDrawdownPct: number;
   tasksTotal: number;
   tasksPassed?: number;
@@ -494,6 +536,7 @@ export interface BenchmarkLeaderboardEntry {
   receiptId: string;
   receiptVerifyUrl: string;
   benchmarkVersion: string;
+  displayVersion?: string;
   isStockBlocBaseline?: boolean;
   attestationNote?: string;
   supersededBy?: string;
@@ -501,8 +544,8 @@ export interface BenchmarkLeaderboardEntry {
 }
 
 export interface BenchmarkVersionEra {
-  id: 'V2' | 'V3';
-  benchmarkVersion: 'PROFIT_BENCHMARK_V2' | 'PROFIT_BENCHMARK_V3';
+  id: 'V2' | 'V3' | 'V4';
+  benchmarkVersion: 'PROFIT_BENCHMARK_V2' | 'PROFIT_BENCHMARK_V3' | 'PROFIT_BENCHMARK_V4';
   label: string;
   description: string;
   startDate: string;
@@ -515,6 +558,8 @@ export interface BenchmarkChartsBaseline {
   label: string;
   agentOrModelName: string;
   score: number;
+  scoreCiLow?: number;
+  scoreCiHigh?: number;
   returnVsIndexPct: number;
   returnVsCashPct: number;
   worstTaskDrawdownPct: number;
@@ -536,7 +581,7 @@ export interface BenchmarkScoreOverTimePoint {
   date: string;
   score: number;
   benchmarkVersion: string;
-  era: 'V1' | 'V2' | 'V3';
+  era: 'V1' | 'V2' | 'V3' | 'V4';
   verdict: BenchmarkVerdict;
   runType: BenchmarkRunType;
   receiptId: string;

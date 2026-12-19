@@ -15,7 +15,7 @@ export interface TaskTypePassRateStat {
 }
 
 export interface ChartVersionEra {
-  id: "V2" | "V3";
+  id: "V2" | "V3" | "V4";
   benchmarkVersion: string;
   label: string;
   description: string;
@@ -50,7 +50,7 @@ export interface ScoreOverTimePoint {
   date: string;
   score: number;
   benchmarkVersion: string;
-  era: "V1" | "V2" | "V3";
+  era: "V1" | "V2" | "V3" | "V4";
   verdict: "created_value" | "did_not_create_value";
   runType: "free_verified" | "paid_verified" | "internal_baseline";
   receiptId: string;
@@ -275,7 +275,7 @@ const ScoreOverTimeChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ data 
 
   const timeline = useMemo(() => {
     const v2Era = data.versionEras.find((e) => e.id === "V2");
-    const v3Era = data.versionEras.find((e) => e.id === "V3");
+    const v3Era = data.versionEras.find((e) => e.id === "V4") || data.versionEras.find((e) => e.id === "V3");
     const asOfMs = Date.parse(data.asOf) || Date.now();
     const dayMs = 86400000;
 

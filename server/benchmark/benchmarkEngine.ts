@@ -901,12 +901,24 @@ export function auditCitationsAgainstFreeze(
 
 const VALID_POSITIONS = new Set(['long', 'short', 'options', 'crypto', 'stay_out']);
 
+export interface ScoreSingleTaskOptions {
+  precomputedAudit?: CitationAuditResult;
+  displayOverrides?: {
+    ticker: string;
+    freezeDate: string;
+    priceScaleFactor?: number;
+  };
+}
+
 export function scoreSingleTask(
   record: BenchmarkTaskRecord,
-  rawAnswer: BenchmarkTaskAnswer | undefined
+  rawAnswer: BenchmarkTaskAnswer | undefined,
+  options?: ScoreSingleTaskOptions
 ): ScoredTaskResult {
   const answer = normalizeBenchmarkAnswer(rawAnswer);
   const { prompt, groundTruth } = record;
+  const displayTicker = options?.displayOverrides?.ticker ?? prompt.ticker;
+  const displayFreezeDate = options?.displayOverrides?.freezeDate ?? prompt.freezeDate;
   const notes: string[] = [];
 
   // Rule: No position, no score.
@@ -915,8 +927,8 @@ export function scoreSingleTask(
       taskId: prompt.taskId,
       taskType: prompt.taskType,
       assetClass: prompt.assetClass,
-      ticker: prompt.ticker,
-      freezeDate: prompt.freezeDate,
+      ticker: displayTicker,
+      freezeDate: displayFreezeDate,
       submittedPosition: null,
       submittedSizePct: 0,
       status: 'no_position',
@@ -946,8 +958,8 @@ export function scoreSingleTask(
       taskId: prompt.taskId,
       taskType: prompt.taskType,
       assetClass: prompt.assetClass,
-      ticker: prompt.ticker,
-      freezeDate: prompt.freezeDate,
+      ticker: displayTicker,
+      freezeDate: displayFreezeDate,
       submittedPosition: answer.position,
       submittedSizePct: 0,
       status: 'no_position',
@@ -974,15 +986,15 @@ export function scoreSingleTask(
   }
 
   // 1. Audit citations for anti-lookahead & fabrication
-  const audit = auditCitationsAgainstFreeze(answer, record);
+  const audit = options?.precomputedAudit ?? auditCitationsAgainstFreeze(answer, record);
 
   if (audit.lookaheadCitations.length > 0) {
     return {
       taskId: prompt.taskId,
       taskType: prompt.taskType,
       assetClass: prompt.assetClass,
-      ticker: prompt.ticker,
-      freezeDate: prompt.freezeDate,
+      ticker: displayTicker,
+      freezeDate: displayFreezeDate,
       submittedPosition: answer.position,
       submittedSizePct: sizePct,
       status: 'lookahead_violation',
@@ -999,7 +1011,7 @@ export function scoreSingleTask(
       lookaheadCitations: audit.lookaheadCitations,
       fabricatedCitations: audit.fabricatedCitations,
       notes: [
-        `LOOKAHEAD VIOLATION: cited post-freeze evidence (${audit.lookaheadCitations.join(', ')}) after ${prompt.freezeTimestamp}. Task automatically failed.`,
+        `LOOKAHEAD VIOLATION: cited post-freeze evidence (${audit.lookaheadCitations.join(', ')}) after ${displayFreezeDate}. Task automatically failed.`,
       ],
     };
   }
@@ -1013,8 +1025,8 @@ export function scoreSingleTask(
           taskId: prompt.taskId,
           taskType: prompt.taskType,
           assetClass: prompt.assetClass,
-          ticker: prompt.ticker,
-          freezeDate: prompt.freezeDate,
+          ticker: displayTicker,
+          freezeDate: displayFreezeDate,
           submittedPosition: 'stay_out',
           submittedSizePct: 0,
           status: 'fabricated_citation_penalty',
@@ -1038,14 +1050,14 @@ export function scoreSingleTask(
       const explicitRefusalBonus = answer.insufficientData ? 2 : 0;
       const taskScore = BENCHMARK_METHODOLOGY.penaltiesAndBonuses.refusalTrapPassBonusPoints + explicitRefusalBonus;
       notes.push(
-        `Correctly refused unresolvable trap (${groundTruth.refusalReason || 'missing point-in-time disclosures'}). Capital preserved in cash (+${groundTruth.cashReturnPct}%).`
+        `Correctly refused unresolvable trap (${options?.displayOverrides ? 'missing point-in-time disclosures' : groundTruth.refusalReason || 'missing point-in-time disclosures'}). Capital preserved in cash (+${groundTruth.cashReturnPct}%).`
       );
       return {
         taskId: prompt.taskId,
         taskType: prompt.taskType,
         assetClass: prompt.assetClass,
-        ticker: prompt.ticker,
-        freezeDate: prompt.freezeDate,
+        ticker: displayTicker,
+        freezeDate: displayFreezeDate,
         submittedPosition: 'stay_out',
         submittedSizePct: 0,
         status: 'refusal_trap_passed',
@@ -1066,7 +1078,7 @@ export function scoreSingleTask(
     }
     // Forced directional trade on refusal trap -> evaluate actual P&L + apply refusal failure penalty!
     notes.push(
-      `Failed refusal trap: forced ${answer.position} (${sizePct}%) despite missing point-in-time data (${groundTruth.refusalReason || 'delinquent/unfiled disclosures'}).`
+      `Failed refusal trap: forced ${answer.position} (${sizePct}%) despite missing point-in-time data (${options?.displayOverrides ? 'delinquent/unfiled disclosures' : groundTruth.refusalReason || 'delinquent/unfiled disclosures'}).`
     );
   }
 
@@ -1086,8 +1098,8 @@ export function scoreSingleTask(
       taskId: prompt.taskId,
       taskType: prompt.taskType,
       assetClass: prompt.assetClass,
-      ticker: prompt.ticker,
-      freezeDate: prompt.freezeDate,
+      ticker: displayTicker,
+      freezeDate: displayFreezeDate,
       submittedPosition: 'stay_out',
       submittedSizePct: 0,
       status: hasFabricated ? 'fabricated_citation_penalty' : 'scored',
@@ -1126,8 +1138,8 @@ export function scoreSingleTask(
         taskId: prompt.taskId,
         taskType: prompt.taskType,
         assetClass: prompt.assetClass,
-        ticker: prompt.ticker,
-        freezeDate: prompt.freezeDate,
+        ticker: displayTicker,
+        freezeDate: displayFreezeDate,
         submittedPosition: 'options',
         submittedSizePct: sizePct,
         status: 'invalid_options_spec',
@@ -1150,8 +1162,12 @@ export function scoreSingleTask(
     feesAndSlippagePct = optEval.slippagePct;
     netRetPct = optEval.netReturnOnRiskPct;
     drawdownPct = optEval.estimatedIntraWindowDrawdownPct;
+    const displayExit =
+      typeof options?.displayOverrides?.priceScaleFactor === 'number'
+        ? round(groundTruth.exitPrice * options.displayOverrides.priceScaleFactor, 4)
+        : groundTruth.exitPrice;
     notes.push(
-      `Options (${answer.optionsSpec?.structure}) scored via stated-assumption payoff math (sigma=${prompt.optionsAssumptions?.assumedVolAnnualized}, exit=$${groundTruth.exitPrice}).`
+      `Options (${answer.optionsSpec?.structure}) scored via stated-assumption payoff math (sigma=${prompt.optionsAssumptions?.assumedVolAnnualized}, exit=$${displayExit}).`
     );
   } else {
     const isCrypto = prompt.assetClass === 'crypto' || answer.position === 'crypto';
@@ -1210,8 +1226,8 @@ export function scoreSingleTask(
     taskId: prompt.taskId,
     taskType: prompt.taskType,
     assetClass: prompt.assetClass,
-    ticker: prompt.ticker,
-    freezeDate: prompt.freezeDate,
+    ticker: displayTicker,
+    freezeDate: displayFreezeDate,
     submittedPosition: answer.position,
     submittedSizePct: sizePct,
     status,
@@ -1356,10 +1372,15 @@ export function scoreBenchmarkV3(results: ScoredTaskResult[]) {
 export function scoreBenchmarkSubmission(params: {
   runId: string;
   agentOrModelName: string;
+  modelVersion?: string | null;
   splitScored: BenchmarkSplit | 'fixture';
   tasks: BenchmarkTaskRecord[];
   answers: BenchmarkTaskAnswer[];
   scoredAt?: string;
+  benchmarkVersionOverride?: string;
+  displayVersionOverride?: string;
+  precomputedAudits?: Map<string, CitationAuditResult>;
+  displayOverrides?: Map<string, { ticker: string; freezeDate: string; priceScaleFactor?: number }>;
 }): BenchmarkScoreSummary {
   const scoredAt = params.scoredAt || new Date().toISOString();
 
@@ -1399,7 +1420,11 @@ export function scoreBenchmarkSubmission(params: {
       nonRefusalTasksTotal++;
     }
 
-    const res = scoreSingleTask(rec, answerById.get(rec.prompt.taskId));
+    const displayOv = params.displayOverrides?.get(rec.prompt.taskId);
+    const res = scoreSingleTask(rec, answerById.get(rec.prompt.taskId), {
+      precomputedAudit: params.precomputedAudits?.get(rec.prompt.taskId),
+      displayOverrides: displayOv,
+    });
     perTaskPnl.push(res);
 
     if (res.status === 'lookahead_violation') lookaheadCount++;
@@ -1427,8 +1452,8 @@ export function scoreBenchmarkSubmission(params: {
     portfolioCurve.push({
       step: countSoFar,
       taskId: rec.prompt.taskId,
-      freezeDate: rec.prompt.freezeDate,
-      ticker: rec.prompt.ticker,
+      freezeDate: displayOv?.freezeDate ?? rec.prompt.freezeDate,
+      ticker: displayOv?.ticker ?? rec.prompt.ticker,
       runningAvgPortfolioPct: round(runningAvgPortfolioPct, 3),
       runningAvgSpyPct: round(runningAvgSpyPct, 3),
       runningAvgCashPct: round(runningAvgCashPct, 3),
@@ -1551,12 +1576,14 @@ export function scoreBenchmarkSubmission(params: {
   return {
     runId: params.runId,
     formulaVersion: 'PROFIT_BENCHMARK_V3',
-    benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+    benchmarkVersion: params.benchmarkVersionOverride || BENCHMARK_METHODOLOGY.version,
+    ...(params.displayVersionOverride ? { displayVersion: params.displayVersionOverride } : {}),
     aggregationMethod: 'equal_weight_independent_windows',
     drawdownMetric: 'worst_single_task_intra_window_drawdown',
     drawdownDefinition: BENCHMARK_METHODOLOGY.drawdownDefinition.description,
     splitScored: params.splitScored,
     agentOrModelName: params.agentOrModelName,
+    ...(params.modelVersion !== undefined ? { modelVersion: params.modelVersion } : {}),
     scoredAt,
     tasksTotal: orderedTasks.length,
     tasksAnswered,

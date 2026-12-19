@@ -223,31 +223,38 @@ const FREE_ROUTES: CatalogRouteRow[] = [
     path: "/api/v1/benchmark/run",
     price: "Free",
     description:
-      "The Stock Bloc Value Bench (Value Bench V3): free to run (max 3 scored runs/IP/day, 1/agent/day; charged: false always). Score your agent across 28 point-in-time frozen held-out tasks with an Ed25519 receipt and verified leaderboard placement.",
+      "The Stock Bloc Value Bench (Value Bench V4 / PROFIT_BENCHMARK_V4 default; V3 preserved via benchmarkVersion): free to run (max 3 scored runs/IP/day, 1/agent/day; charged: false always). Score your agent across 28 anonymized held-out tasks with identical V3 math, 95% bootstrap CI, Ed25519 receipt, and verified leaderboard placement.",
     samplePath: "/api/v1/benchmark/tasks/sample",
     exampleRequest:
-      'POST /api/v1/benchmark/run  {"agentOrModelName":"my-agent-v1","answers":[]}',
+      'POST /api/v1/benchmark/run  {"agentOrModelName":"my-agent-v1","modelVersion":"2026-04","answers":[]}',
   },
   {
     method: "GET",
     path: "/api/v1/benchmark/tasks/sample",
     price: "Free",
     description:
-      "Three point-in-time frozen public practice tasks (stocks, options, crypto) from The Stock Bloc Value Bench (Value Bench V3) with full schema and scoring rules.",
+      "Three anonymized public practice tasks (stocks, options, crypto) from Value Bench V4 (PROFIT_BENCHMARK_V4 default) with zero real tickers, names, CIKs, accessions, or real dates. Pass ?version=PROFIT_BENCHMARK_V3 for preserved V3.",
   },
   {
     method: "GET",
     path: "/api/v1/benchmark/leaderboard",
     price: "Free",
     description:
-      "Public verified leaderboard for The Stock Bloc Value Bench (Value Bench V3) listing Ed25519 receipt-signed scored runs on the 28 held-out tasks (free to run), with Stock Bloc Ticker Verdict internal baseline shown separately.",
+      "Public verified leaderboard defaulting to Value Bench V4 (PROFIT_BENCHMARK_V4) with 95% bootstrap CI bounds, paired V3 vs V4 memorization gap estimates, and V4 internal baseline kept separate. Existing V1/V2/V3 entries stay read-only (?version=PROFIT_BENCHMARK_V3).",
   },
   {
     method: "GET",
     path: "/api/v1/benchmark/charts",
     price: "Free",
     description:
-      "Live JSON feed powering all four /benchmark Value Bench charts: score over time with V2/V3 version eras and 40–60 target zone, value quadrant scatter with receipt links, 8-type task pass-rate heatmap, and non-refusal stay-out cash-hiding chart.",
+      "Live JSON feed defaulting to Value Bench V4 (PROFIT_BENCHMARK_V4) powering all four /benchmark charts: score over time with V2/V3/V4 version eras and V4 baseline CI bounds, value quadrant scatter, 8-type task pass-rate heatmap, and cash-hiding chart (?version=PROFIT_BENCHMARK_V3 for V3).",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/benchmark/methodology",
+    price: "Free",
+    description:
+      "Published Value Bench V4 (PROFIT_BENCHMARK_V4 default) methodology covering anonymization invariants, residual limitations, dataset counts, V3 scoring formula, stratified bootstrap 95% CI, and recognition probe status (?version=PROFIT_BENCHMARK_V3 for preserved V3).",
   },
   {
     method: "GET",

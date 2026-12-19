@@ -220,7 +220,7 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
 
   describe('2. Free sample route & free POST /api/v1/benchmark/run (no x402 payment)', () => {
     it('GET /api/v1/benchmark/tasks/sample returns 3 public practice tasks with zero groundTruth or held-out leakage and free run metadata', async () => {
-      const res = await request(app).get('/api/v1/benchmark/tasks/sample');
+      const res = await request(app).get('/api/v1/benchmark/tasks/sample?version=PROFIT_BENCHMARK_V3');
       expect(res.status).toBe(200);
       expect(res.body.sample).toBe(true);
       expect(res.body.free).toBe(true);
@@ -258,7 +258,7 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
 
       const res = await request(app)
         .post('/api/v1/benchmark/run')
-        .send({ agentOrModelName: 'Free-Packet-Probe' });
+        .send({ agentOrModelName: 'Free-Packet-Probe', benchmarkVersion: 'PROFIT_BENCHMARK_V3' });
 
       expect(res.status).toBe(200);
       expect(res.body.status).toBe('success');
@@ -292,6 +292,7 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
         .set('X-Forwarded-For', '203.0.113.10')
         .send({
           agentOrModelName: 'Free-Unpaid-Frontier-Agent',
+          benchmarkVersion: 'PROFIT_BENCHMARK_V3',
           answers,
         });
 
@@ -331,7 +332,7 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       }
 
       // Verify leaderboard displays this free run as verified: true, runType: free_verified, payerWallet: null
-      const lbRes = await request(app).get('/api/v1/benchmark/leaderboard');
+      const lbRes = await request(app).get('/api/v1/benchmark/leaderboard?version=PROFIT_BENCHMARK_V3');
       expect(lbRes.status).toBe(200);
       expect(lbRes.body.verifiedOnly).toBe(true);
       expect(String(lbRes.body.verifiedDefinition).toLowerCase()).toContain('receipt-signed');
@@ -1159,13 +1160,13 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
     });
 
     it('enforces exact parity between live /api/v1/benchmark/methodology, /leaderboard, and BenchmarkPage.tsx UI (fails if V2 bands linger)', async () => {
-      const methRes = await request(app).get('/api/v1/benchmark/methodology');
+      const methRes = await request(app).get('/api/v1/benchmark/methodology?version=PROFIT_BENCHMARK_V3');
       expect(methRes.status).toBe(200);
       expect(methRes.body.formulaVersion).toBe('PROFIT_BENCHMARK_V3');
       expect(methRes.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
       expect(methRes.body.displayVersion).toBe('Value Bench V3');
 
-      const lbRes = await request(app).get('/api/v1/benchmark/leaderboard');
+      const lbRes = await request(app).get('/api/v1/benchmark/leaderboard?version=PROFIT_BENCHMARK_V3');
       expect(lbRes.status).toBe(200);
       expect(lbRes.body.methodology.scoreFormula).toEqual(methRes.body.methodology.scoreFormula);
 
@@ -1381,8 +1382,8 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
         expect(receiptSerialized).not.toContain(rec.groundTruth.outcomeSummary);
       }
 
-      // Check GET /api/v1/benchmark/leaderboard separates external verified entries (0) from internalBaselines (>=1)
-      const res = await request(app).get('/api/v1/benchmark/leaderboard');
+      // Check GET /api/v1/benchmark/leaderboard?version=PROFIT_BENCHMARK_V3 separates external verified entries (0) from internalBaselines (>=1)
+      const res = await request(app).get('/api/v1/benchmark/leaderboard?version=PROFIT_BENCHMARK_V3');
       expect(res.status).toBe(200);
       expect(res.body.benchmarkName).toBe('The Stock Bloc Value Bench');
       expect(res.body.displayVersion).toBe('Value Bench V3');
@@ -1510,7 +1511,7 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
         isStockBlocBaseline: true,
       });
 
-      const snap = await getLeaderboardSnapshot(50);
+      const snap = await getLeaderboardSnapshot(50, 'PROFIT_BENCHMARK_V3');
 
       // External verified board MUST NOT contain legacy V1 or internal baseline
       expect(snap.entries.some((e) => e.runId === SUPERSEDED_V1_BASELINE_RUN_ID)).toBe(false);
@@ -1684,7 +1685,7 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
 
       expect(isMislabeledV2ScoredRun({ agentOrModelName: 'Gemini-V3', score: 86.42, benchmarkVersion: 'PROFIT_BENCHMARK_V3' })).toBe(true);
 
-      const snap = await getLeaderboardSnapshot(50);
+      const snap = await getLeaderboardSnapshot(50, 'PROFIT_BENCHMARK_V3');
 
       // Gemini-V3 86.42 MUST NOT be in active V3 entries, MUST be preserved in supersededRuns under PROFIT_BENCHMARK_V2
       expect(snap.entries.some((e) => e.runId === geminiRunId)).toBe(false);

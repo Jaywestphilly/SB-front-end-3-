@@ -34,6 +34,7 @@ describe('The Stock Bloc Value Bench — Live Charts API & Zero Hardcoded Scores
 
     const run1 = executeVerifiedBenchmarkRun({
       agentOrModelName: 'CashGuard-V3',
+      benchmarkVersion: 'PROFIT_BENCHMARK_V3',
       answers: stayOutAnswers,
     });
     expect(run1.mode).toBe('scored');
@@ -63,11 +64,12 @@ describe('The Stock Bloc Value Bench — Live Charts API & Zero Hardcoded Scores
 
     const run2 = executeVerifiedBenchmarkRun({
       agentOrModelName: 'AlphaMomentum-V3',
+      benchmarkVersion: 'PROFIT_BENCHMARK_V3',
       answers: activeAnswers,
     });
     expect(run2.mode).toBe('scored');
 
-    const charts = await buildBenchmarkChartsPayload(50);
+    const charts = await buildBenchmarkChartsPayload(50, 'PROFIT_BENCHMARK_V3');
 
     expect(charts.benchmarkName).toBe('The Stock Bloc Value Bench');
     expect(charts.displayVersion).toBe('Value Bench V3');
@@ -154,8 +156,22 @@ describe('The Stock Bloc Value Bench — Live Charts API & Zero Hardcoded Scores
     expect(charts.takeaways.cashHiding.length).toBeGreaterThan(20);
   });
 
+  it('defaults buildBenchmarkChartsPayload to Value Bench V4 with V2/V3/V4 eras and V4 baseline 95% CI bounds', async () => {
+    const charts = await buildBenchmarkChartsPayload(50);
+    expect(charts.benchmarkVersion).toBe('PROFIT_BENCHMARK_V4');
+    expect(charts.displayVersion).toBe('Value Bench V4');
+    const eraIds = charts.versionEras.map((e) => e.id);
+    expect(eraIds).toContain('V2');
+    expect(eraIds).toContain('V3');
+    expect(eraIds).toContain('V4');
+    expect(charts.baseline?.benchmarkVersion).toBe('PROFIT_BENCHMARK_V4');
+    expect(Math.abs((charts.baseline?.score ?? 0) - 38.24)).toBeLessThanOrEqual(0.02);
+    expect(typeof charts.baseline?.scoreCiLow).toBe('number');
+    expect(typeof charts.baseline?.scoreCiHigh).toBe('number');
+  });
+
   it('never invents missing per-task heatmap cells or missing stay-out telemetry for legacy V2 rows', async () => {
-    const baseSnapshot = await getLeaderboardSnapshot(50);
+    const baseSnapshot = await getLeaderboardSnapshot(50, 'PROFIT_BENCHMARK_V3');
 
     const legacyV2Entry: BenchmarkLeaderboardEntry = {
       runId: 'run_legacy_v2_agent',

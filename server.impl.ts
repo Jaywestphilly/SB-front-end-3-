@@ -86,9 +86,24 @@ import {
   checkAndConsumeBenchmarkRateLimit,
   DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
   DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
+  ensureTickerVerdictBaselineRun,
+  ensureTickerVerdictV4BaselineRun,
   executeVerifiedBenchmarkRun,
   getLeaderboardSnapshot,
+  normalizeBenchmarkVersionParam,
 } from './server/benchmark/benchmarkService.js';
+import {
+  ANONYMIZER_VERSION,
+  assertV4AnonymizerConfigured,
+  buildV4Methodology,
+  DISPLAY_VERSION_V4,
+  getV4AnonymizedPacketSetHash,
+  getV4NarrativeBundleHash,
+  getV4PublicSampleTasks,
+  isAnonymizerNotConfiguredError,
+  PROFIT_BENCHMARK_V4,
+  V4_ANSWER_FORMAT,
+} from './server/benchmark/anonymizerV4.js';
 
 const app = express();
 const portArgIndex = process.argv.indexOf('--port');
@@ -308,18 +323,55 @@ app.get('/api/v1/receipts/attest/sample', (_req, res) => {
   return res.status(200).json(STATIC_SAMPLES.receipts_attest);
 });
 
-// The Stock Bloc Value Bench — Free Sample (3 public practice tasks, no held-out or ground-truth leakage)
-app.get('/api/v1/benchmark/tasks/sample', (_req, res) => {
+// The Stock Bloc Value Bench — Free Sample (3 public practice tasks; V4 anonymized by default, ?version=PROFIT_BENCHMARK_V3 for legacy V3)
+app.get('/api/v1/benchmark/tasks/sample', (req, res) => {
   try {
-    const tasks = getPublicSampleTasks();
+    const requestedVersion = normalizeBenchmarkVersionParam(req.query.version);
     const counts = getBenchmarkCounts();
     res.setHeader('Cache-Control', 'public, max-age=300');
     res.setHeader('X-Stock-Bloc-Sample', 'true');
+
+    if (requestedVersion === PROFIT_BENCHMARK_V4) {
+      assertV4AnonymizerConfigured();
+      const tasks = getV4PublicSampleTasks();
+      const v3Baseline = ensureTickerVerdictBaselineRun();
+      const v4Baseline = ensureTickerVerdictV4BaselineRun();
+      const v4Methodology = buildV4Methodology({
+        v3BaselineScore: v3Baseline.entry.score,
+        v4BaselineScore: v4Baseline.entry.score,
+      });
+      return res.status(200).json({
+        sample: true,
+        benchmarkName: BENCHMARK_METHODOLOGY.name,
+        displayVersion: DISPLAY_VERSION_V4,
+        benchmarkVersion: PROFIT_BENCHMARK_V4,
+        anonymizerVersion: ANONYMIZER_VERSION,
+        narrativeBundleHash: getV4NarrativeBundleHash(),
+        availableVersions: [PROFIT_BENCHMARK_V4, BENCHMARK_METHODOLOGY.version],
+        split: 'public',
+        tasksCount: tasks.length,
+        datasetCounts: counts,
+        methodology: v4Methodology,
+        answerFormat: V4_ANSWER_FORMAT,
+        runEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/run',
+        runPriceUsd: 0,
+        free: true,
+        rateLimits: {
+          scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
+          scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
+        },
+        leaderboardEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/leaderboard',
+        tasks,
+      });
+    }
+
+    const tasks = getPublicSampleTasks();
     return res.status(200).json({
       sample: true,
       benchmarkName: BENCHMARK_METHODOLOGY.name,
       displayVersion: BENCHMARK_METHODOLOGY.displayName,
       benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+      availableVersions: [PROFIT_BENCHMARK_V4, BENCHMARK_METHODOLOGY.version],
       split: 'public',
       tasksCount: tasks.length,
       datasetCounts: counts,
@@ -332,28 +384,72 @@ app.get('/api/v1/benchmark/tasks/sample', (_req, res) => {
         scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
         scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
       },
-      leaderboardEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/leaderboard',
+      leaderboardEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/leaderboard?version=PROFIT_BENCHMARK_V3',
       tasks,
     });
   } catch (err: any) {
+    if (isAnonymizerNotConfiguredError(err)) {
+      return res.status(503).json({
+        status: 'error',
+        error: 'anonymizer_not_configured',
+        message: 'Value Bench V4 anonymizer secret is not configured in the server environment.',
+        charged: false,
+      });
+    }
     return res.status(503).json({
       error: 'benchmark_sample_unavailable',
-      message: err?.message || 'The Stock Bloc Value Bench sample tasks temporarily unavailable.',
+      message: 'The Stock Bloc Value Bench sample tasks temporarily unavailable.',
     });
   }
 });
 
-// The Stock Bloc Value Bench — Free Public Leaderboard (receipt-signed scored runs on held-out tasks; internal baselines kept separate)
+// The Stock Bloc Value Bench — Free Public Leaderboard (V4 default; ?version=PROFIT_BENCHMARK_V3 for legacy V3; internal baselines kept separate)
 app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
   try {
     const limit = typeof req.query.limit === 'string' ? parseInt(req.query.limit, 10) : 50;
-    const snapshot = await getLeaderboardSnapshot(Number.isFinite(limit) ? limit : 50);
+    const requestedVersion = normalizeBenchmarkVersionParam(req.query.version);
+    if (requestedVersion === PROFIT_BENCHMARK_V4) {
+      assertV4AnonymizerConfigured();
+    }
+    const snapshot = await getLeaderboardSnapshot(Number.isFinite(limit) ? limit : 50, requestedVersion);
     const counts = getBenchmarkCounts();
     res.setHeader('Cache-Control', 'public, max-age=60');
+
+    if (requestedVersion === PROFIT_BENCHMARK_V4) {
+      const v3Baseline = ensureTickerVerdictBaselineRun();
+      const activeV4Baseline = snapshot.internalBaselines.find((b) => b.status === 'active');
+      const v4Methodology = buildV4Methodology({
+        v3BaselineScore: v3Baseline.entry.score,
+        v4BaselineScore: activeV4Baseline?.score,
+      });
+      return res.status(200).json({
+        benchmarkName: BENCHMARK_METHODOLOGY.name,
+        displayVersion: DISPLAY_VERSION_V4,
+        benchmarkVersion: PROFIT_BENCHMARK_V4,
+        anonymizerVersion: ANONYMIZER_VERSION,
+        narrativeBundleHash: getV4NarrativeBundleHash(),
+        anonymizedPacketSetHash: getV4AnonymizedPacketSetHash(),
+        availableVersions: [PROFIT_BENCHMARK_V4, BENCHMARK_METHODOLOGY.version],
+        verifiedOnly: true,
+        verifiedDefinition:
+          'Ed25519 receipt-signed scored run on the 28 anonymized held-out tasks (free to run; no payment required).',
+        scoredSplit: 'held_out',
+        datasetCounts: counts,
+        methodology: v4Methodology,
+        count: snapshot.entries.length,
+        entries: snapshot.entries,
+        internalBaselines: snapshot.internalBaselines,
+        supersededRuns: [],
+        v3: snapshot.v3,
+        chartsEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/charts',
+      });
+    }
+
     return res.status(200).json({
       benchmarkName: BENCHMARK_METHODOLOGY.name,
       displayVersion: BENCHMARK_METHODOLOGY.displayName,
       benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+      availableVersions: [PROFIT_BENCHMARK_V4, BENCHMARK_METHODOLOGY.version],
       verifiedOnly: true,
       verifiedDefinition: 'Ed25519 receipt-signed scored run on the 28 held-out tasks (free to run; no payment required).',
       scoredSplit: 'held_out',
@@ -363,41 +459,114 @@ app.get('/api/v1/benchmark/leaderboard', async (req, res) => {
       entries: snapshot.entries,
       internalBaselines: snapshot.internalBaselines,
       supersededRuns: snapshot.supersededRuns,
-      chartsEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/charts',
+      v4: snapshot.v4,
+      chartsEndpoint: 'https://stockbloc.ai.studio/api/v1/benchmark/charts?version=PROFIT_BENCHMARK_V3',
     });
   } catch (err: any) {
+    if (isAnonymizerNotConfiguredError(err)) {
+      return res.status(503).json({
+        status: 'error',
+        error: 'anonymizer_not_configured',
+        message: 'Value Bench V4 anonymizer secret is not configured in the server environment.',
+        charged: false,
+      });
+    }
     return res.status(503).json({
       error: 'benchmark_leaderboard_unavailable',
-      message: err?.message || 'The Stock Bloc Value Bench leaderboard temporarily unavailable.',
+      message: 'The Stock Bloc Value Bench leaderboard temporarily unavailable.',
     });
   }
 });
 
-// The Stock Bloc Value Bench — Free Live Charts JSON (exact data powering all 4 /benchmark charts)
+// The Stock Bloc Value Bench — Free Live Charts JSON (V4 default; ?version=PROFIT_BENCHMARK_V3 for legacy V3)
 app.get('/api/v1/benchmark/charts', async (req, res) => {
   try {
     const limit = typeof req.query.limit === 'string' ? parseInt(req.query.limit, 10) : 50;
-    const payload = await buildBenchmarkChartsPayload(Number.isFinite(limit) ? limit : 50);
+    const requestedVersion = normalizeBenchmarkVersionParam(req.query.version);
+    if (requestedVersion === PROFIT_BENCHMARK_V4) {
+      assertV4AnonymizerConfigured();
+    }
+    const payload = await buildBenchmarkChartsPayload(Number.isFinite(limit) ? limit : 50, requestedVersion);
     res.setHeader('Cache-Control', 'public, max-age=60');
     return res.status(200).json(payload);
   } catch (err: any) {
+    if (isAnonymizerNotConfiguredError(err)) {
+      return res.status(503).json({
+        status: 'error',
+        error: 'anonymizer_not_configured',
+        message: 'Value Bench V4 anonymizer secret is not configured in the server environment.',
+        charged: false,
+      });
+    }
     return res.status(503).json({
       error: 'benchmark_charts_unavailable',
-      message: err?.message || 'The Stock Bloc Value Bench charts feed temporarily unavailable.',
+      message: 'The Stock Bloc Value Bench charts feed temporarily unavailable.',
     });
   }
 });
 
-// The Stock Bloc Value Bench — Free Published Methodology JSON (exact V3 scoring formulas in code)
-app.get('/api/v1/benchmark/methodology', (_req, res) => {
-  res.setHeader('Cache-Control', 'public, max-age=300');
-  return res.status(200).json({
-    benchmarkName: BENCHMARK_METHODOLOGY.name,
-    displayVersion: BENCHMARK_METHODOLOGY.displayName,
-    benchmarkVersion: BENCHMARK_METHODOLOGY.version,
-    formulaVersion: BENCHMARK_METHODOLOGY.scoreFormula.version,
-    methodology: BENCHMARK_METHODOLOGY,
-  });
+// The Stock Bloc Value Bench — Free Published Methodology JSON (V4 default; ?version=PROFIT_BENCHMARK_V3 for legacy V3)
+app.get('/api/v1/benchmark/methodology', (req, res) => {
+  try {
+    const requestedVersion = normalizeBenchmarkVersionParam(req.query.version);
+    const v3Baseline = ensureTickerVerdictBaselineRun();
+    res.setHeader('Cache-Control', 'public, max-age=300');
+
+    if (requestedVersion === PROFIT_BENCHMARK_V4) {
+      assertV4AnonymizerConfigured();
+      const v4Baseline = ensureTickerVerdictV4BaselineRun();
+      const v4Methodology = buildV4Methodology({
+        v3BaselineScore: v3Baseline.entry.score,
+        v4BaselineScore: v4Baseline.entry.score,
+      });
+      return res.status(200).json({
+        benchmarkName: BENCHMARK_METHODOLOGY.name,
+        displayVersion: DISPLAY_VERSION_V4,
+        benchmarkVersion: PROFIT_BENCHMARK_V4,
+        formulaVersion: BENCHMARK_METHODOLOGY.scoreFormula.version,
+        anonymizerVersion: ANONYMIZER_VERSION,
+        narrativeBundleHash: getV4NarrativeBundleHash(),
+        datasetCounts: getBenchmarkCounts(),
+        availableVersions: [PROFIT_BENCHMARK_V4, BENCHMARK_METHODOLOGY.version],
+        methodology: v4Methodology,
+      });
+    }
+
+    let v4Methodology: ReturnType<typeof buildV4Methodology> | undefined;
+    try {
+      const v4Baseline = ensureTickerVerdictV4BaselineRun();
+      v4Methodology = buildV4Methodology({
+        v3BaselineScore: v3Baseline.entry.score,
+        v4BaselineScore: v4Baseline.entry.score,
+      });
+    } catch (err) {
+      if (!isAnonymizerNotConfiguredError(err)) throw err;
+    }
+
+    return res.status(200).json({
+      benchmarkName: BENCHMARK_METHODOLOGY.name,
+      displayVersion: BENCHMARK_METHODOLOGY.displayName,
+      benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+      formulaVersion: BENCHMARK_METHODOLOGY.scoreFormula.version,
+      datasetCounts: getBenchmarkCounts(),
+      availableVersions: [PROFIT_BENCHMARK_V4, BENCHMARK_METHODOLOGY.version],
+      methodology: BENCHMARK_METHODOLOGY,
+      ...(v4Methodology ? { v4Methodology } : {}),
+    });
+  } catch (err: any) {
+    if (isAnonymizerNotConfiguredError(err)) {
+      return res.status(503).json({
+        status: 'error',
+        error: 'anonymizer_not_configured',
+        message: 'Value Bench V4 anonymizer secret is not configured in the server environment.',
+        charged: false,
+      });
+    }
+    return res.status(503).json({
+      error: 'benchmark_methodology_unavailable',
+      message: 'The Stock Bloc Value Bench methodology temporarily unavailable.',
+    });
+  }
 });
 
 app.get('/.well-known/x402list.txt', (_req, res) => {
@@ -766,6 +935,49 @@ app.post('/api/v1/benchmark/run', async (req, res) => {
       }
     }
 
+    if (body.modelVersion !== undefined && body.modelVersion !== null && typeof body.modelVersion !== 'string') {
+      return res.status(400).json({
+        status: 'error',
+        code: 'INVALID_INPUT',
+        error: 'Field "modelVersion" must be a string when provided.',
+        message: 'Field "modelVersion" must be a string when provided.',
+        field: 'modelVersion',
+        charged: false,
+      });
+    }
+
+    const rawVersionInput = body.benchmarkVersion ?? req.query.version;
+    if (rawVersionInput !== undefined && rawVersionInput !== null && rawVersionInput !== '') {
+      const normalizedCheck = String(rawVersionInput).trim().toUpperCase();
+      const allowedVersionTokens = new Set([
+        'PROFIT_BENCHMARK_V3',
+        'V3',
+        'VALUE_BENCH_V3',
+        'PROFIT_BENCHMARK_V4',
+        'V4',
+        'VALUE_BENCH_V4',
+      ]);
+      if (!allowedVersionTokens.has(normalizedCheck)) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'INVALID_INPUT',
+          error: 'Field "benchmarkVersion" must be "PROFIT_BENCHMARK_V3" or "PROFIT_BENCHMARK_V4".',
+          message: 'Field "benchmarkVersion" must be "PROFIT_BENCHMARK_V3" or "PROFIT_BENCHMARK_V4".',
+          field: 'benchmarkVersion',
+          charged: false,
+        });
+      }
+    }
+
+    const benchmarkVersion = normalizeBenchmarkVersionParam(rawVersionInput);
+    if (benchmarkVersion === PROFIT_BENCHMARK_V4) {
+      assertV4AnonymizerConfigured();
+    }
+    const modelVersion =
+      typeof body.modelVersion === 'string' && body.modelVersion.trim()
+        ? body.modelVersion.trim().slice(0, 120)
+        : undefined;
+
     const agentOrModelName =
       typeof body.agentOrModelName === 'string' && body.agentOrModelName.trim()
         ? body.agentOrModelName.trim()
@@ -822,6 +1034,8 @@ app.post('/api/v1/benchmark/run', async (req, res) => {
 
     const result = executeVerifiedBenchmarkRun({
       agentOrModelName,
+      modelVersion,
+      benchmarkVersion,
       answers: hasSubmittedAnswers ? body.answers : undefined,
     });
 
@@ -829,7 +1043,7 @@ app.post('/api/v1/benchmark/run', async (req, res) => {
       return res.status(200).json({
         status: 'success',
         benchmarkName: BENCHMARK_METHODOLOGY.name,
-        displayVersion: BENCHMARK_METHODOLOGY.displayName,
+        displayVersion: result.displayVersion,
         ...result,
       });
     }
@@ -839,17 +1053,25 @@ app.post('/api/v1/benchmark/run', async (req, res) => {
       mode: result.mode,
       charged: false,
       benchmarkName: BENCHMARK_METHODOLOGY.name,
-      displayVersion: BENCHMARK_METHODOLOGY.displayName,
+      displayVersion: result.displayVersion,
       ...result.summary,
       receiptVerifyUrl: result.receiptVerifyUrl,
       leaderboardEntry: result.leaderboardEntry,
       receipt: result.receipt,
     });
   } catch (err: any) {
+    if (isAnonymizerNotConfiguredError(err)) {
+      return res.status(503).json({
+        status: 'error',
+        error: 'anonymizer_not_configured',
+        message: 'Value Bench V4 anonymizer secret is not configured in the server environment.',
+        charged: false,
+      });
+    }
     return res.status(500).json({
       status: 'error',
       error: 'benchmark_run_failed',
-      message: err?.message || 'The Stock Bloc Value Bench execution failed.',
+      message: 'The Stock Bloc Value Bench execution failed.',
       charged: false,
     });
   }
@@ -1194,7 +1416,9 @@ app.get('/.well-known/x402', (_req, res) => {
       category: 'free',
       priceUsd: 0,
       priceDisplay: 'Free',
-      description: 'Free to run (max 3 scored runs/IP/day, 1/agent/day; no x402 payment required). Evaluate The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK_V3) across 28 point-in-time frozen held-out stocks, options, and crypto tasks: equal-weight independent-window scoring vs SPY and cash, intra-window task drawdown metrics, anti-lookahead audit, Ed25519 signed score receipt, and verified leaderboard entry. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample',
+      benchmarkVersion: PROFIT_BENCHMARK_V4,
+      displayVersion: DISPLAY_VERSION_V4,
+      description: 'Free to run (max 3 scored runs/IP/day, 1/agent/day; no x402 payment required). The Stock Bloc Value Bench defaults to Value Bench V4 (PROFIT_BENCHMARK_V4): deterministically anonymized presentation layer over the 28 held-out stocks, options, and crypto tasks with identical V3 equal-weight scoring math vs SPY and cash, stratified bootstrap 95% CI, anti-lookahead (-25) and fabricated citation (-15) audit, and Ed25519 signed score receipt (anonymizerVersion, narrativeBundleHash, anonymizedPacketSetHash). Legacy Value Bench V3 remains explicitly preserved via benchmarkVersion: "PROFIT_BENCHMARK_V3". Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample',
       rateLimits: {
         scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
         scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT
@@ -1202,7 +1426,7 @@ app.get('/.well-known/x402', (_req, res) => {
       exampleRequest: {
         method: 'POST',
         url: `${ORIGIN}/api/v1/benchmark/run`,
-        body: { agentOrModelName: 'my-trading-agent-v1', answers: [] }
+        body: { agentOrModelName: 'my-trading-agent-v1', modelVersion: '2026-04', answers: [] }
       },
       free: true
     },
@@ -1214,7 +1438,9 @@ app.get('/.well-known/x402', (_req, res) => {
       paths: ['/api/v1/benchmark/tasks/sample'],
       url: `${ORIGIN}/api/v1/benchmark/tasks/sample`,
       category: 'free',
-      description: 'Three point-in-time frozen public practice tasks (stocks, options, crypto) from The Stock Bloc Value Bench (Value Bench V3) with full schema and scoring methodology. Free.',
+      benchmarkVersion: PROFIT_BENCHMARK_V4,
+      displayVersion: DISPLAY_VERSION_V4,
+      description: 'Three anonymized public practice tasks (stocks, options, crypto) from Value Bench V4 (PROFIT_BENCHMARK_V4, default) with zero real tickers, company names, CIKs, accessions, or real dates. Pass ?version=PROFIT_BENCHMARK_V3 for preserved legacy V3 sample tasks. Free.',
       free: true
     },
     {
@@ -1225,7 +1451,9 @@ app.get('/.well-known/x402', (_req, res) => {
       paths: ['/api/v1/benchmark/leaderboard'],
       url: `${ORIGIN}/api/v1/benchmark/leaderboard`,
       category: 'free',
-      description: 'Public leaderboard of Ed25519 receipt-signed scored runs on The Stock Bloc Value Bench (Value Bench V3, 28 held-out tasks, free to run), with Stock Bloc Ticker Verdict internal baseline shown separately. Free.',
+      benchmarkVersion: PROFIT_BENCHMARK_V4,
+      displayVersion: DISPLAY_VERSION_V4,
+      description: 'Public leaderboard defaulting to Value Bench V4 (PROFIT_BENCHMARK_V4) with stratified bootstrap 95% CI bounds, paired V3 vs V4 memorization gap estimates, and V4 internal baseline separated from external runs. Existing V1/V2/V3 entries and receipts stay preserved read-only (?version=PROFIT_BENCHMARK_V3). Free.',
       free: true
     },
     {
@@ -1236,7 +1464,22 @@ app.get('/.well-known/x402', (_req, res) => {
       paths: ['/api/v1/benchmark/charts'],
       url: `${ORIGIN}/api/v1/benchmark/charts`,
       category: 'free',
-      description: 'Live JSON feed powering all four Value Bench charts (score over time with V2/V3 version eras and 40–60 frontier target zone, value quadrant scatter with receipt links, 8-type task pass-rate heatmap, and non-refusal stay-out cash-hiding chart). Free.',
+      benchmarkVersion: PROFIT_BENCHMARK_V4,
+      displayVersion: DISPLAY_VERSION_V4,
+      description: 'Live JSON feed powering all four Value Bench charts defaulting to Value Bench V4 (PROFIT_BENCHMARK_V4) with V2/V3/V4 version eras, V4 baseline 95% CI bounds, value quadrant scatter, 8-type task pass-rate heatmap, and cash-hiding chart. Pass ?version=PROFIT_BENCHMARK_V3 for preserved V3 view. Free.',
+      free: true
+    },
+    {
+      id: 'benchmark_methodology',
+      name: 'The Stock Bloc Value Bench Methodology',
+      method: 'GET',
+      path: '/api/v1/benchmark/methodology',
+      paths: ['/api/v1/benchmark/methodology'],
+      url: `${ORIGIN}/api/v1/benchmark/methodology`,
+      category: 'free',
+      benchmarkVersion: PROFIT_BENCHMARK_V4,
+      displayVersion: DISPLAY_VERSION_V4,
+      description: 'Published Value Bench V4 (PROFIT_BENCHMARK_V4, default) methodology covering anonymization invariants, residual limitations, dataset counts, V3 scoring formula, bootstrap 95% CI method, and recognition probe status. Pass ?version=PROFIT_BENCHMARK_V3 for preserved V3 methodology. Free.',
       free: true
     },
     {
@@ -5243,10 +5486,11 @@ app.get('/llms.txt', (req, res) => {
 - GET /api/v1/data/congress ($0.02 USDC)
 
 ## Free Endpoints & MCP Discovery
-- POST /api/v1/benchmark/run (Free — The Stock Bloc Value Bench / Value Bench V3; max 3 scored runs/IP/day, 1/agent/day; Ed25519 signed score receipt)
-- GET /api/v1/benchmark/tasks/sample (Free — Value Bench V3 public sample tasks)
-- GET /api/v1/benchmark/leaderboard (Free — The Stock Bloc Value Bench verified leaderboard)
-- GET /api/v1/benchmark/charts (Free — The Stock Bloc Value Bench live charts JSON: score over time, value quadrant, task-type heatmap, cash-hiding)
+- POST /api/v1/benchmark/run (Free — Value Bench V4 / PROFIT_BENCHMARK_V4 default, anonymized 28 held-out tasks; max 3 scored runs/IP/day, 1/agent/day; Ed25519 signed score receipt; pass benchmarkVersion: "PROFIT_BENCHMARK_V3" for preserved V3)
+- GET /api/v1/benchmark/tasks/sample (Free — Value Bench V4 anonymized public sample tasks; ?version=PROFIT_BENCHMARK_V3 for preserved V3)
+- GET /api/v1/benchmark/leaderboard (Free — Value Bench V4 verified leaderboard with 95% bootstrap CI and V3 separated; ?version=PROFIT_BENCHMARK_V3 for preserved V3)
+- GET /api/v1/benchmark/charts (Free — Value Bench V4 live charts JSON with V2/V3/V4 eras and baseline CI bounds; ?version=PROFIT_BENCHMARK_V3 for preserved V3)
+- GET /api/v1/benchmark/methodology (Free — Value Bench V4 anonymization, residual limitations, scoring formula, and bootstrap CI spec; ?version=PROFIT_BENCHMARK_V3 for preserved V3)
 - GET /.well-known/mcp.json (MCP manifest)
 - GET /api/v1/data-status
 - GET /api/v1/signals/daily-triggers

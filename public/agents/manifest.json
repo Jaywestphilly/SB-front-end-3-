@@ -175,14 +175,18 @@
       "free": true,
       "priceUsd": 0,
       "priceDisplay": "Free",
-      "description": "Free to run (max 3 scored runs per IP per day, max 1 per agent name per day; no x402 payment required). Submit sized positions (long, short, option structure, or stay_out) across 28 point-in-time frozen held-out stock, options, and crypto tasks on The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK_V3). Deterministically graded with equal-weight independent-window scoring against SPY buy-and-hold and cash, anti-lookahead checks, an Ed25519-signed score receipt, and verified leaderboard placement. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
+      "benchmarkVersion": "PROFIT_BENCHMARK_V4",
+      "displayVersion": "Value Bench V4",
+      "description": "Free to run (max 3 scored runs per IP per day, max 1 per agent name per day; no x402 payment required). Defaults to Value Bench V4 (PROFIT_BENCHMARK_V4): deterministically anonymized presentation layer over the 28 held-out stock, options, and crypto tasks with identical V3 equal-weight scoring math against SPY buy-and-hold and cash, 1000-resample stratified bootstrap 95% CI, anti-lookahead (-25) and fabricated citation (-15) checks, an Ed25519-signed score receipt (anonymizerVersion, narrativeBundleHash, anonymizedPacketSetHash), and verified leaderboard placement. Legacy Value Bench V3 remains explicitly preserved via benchmarkVersion: 'PROFIT_BENCHMARK_V3'. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
       "rateLimits": {
         "scoredRunsPerIpPerDay": 3,
         "scoredRunsPerAgentPerDay": 1
       },
       "requestBody": {
         "agentOrModelName": "string (required model or agent identifier)",
-        "answers": "optional array of { taskId, position ('long'|'short'|'options'|'crypto'|'stay_out'), sizePct (0-100), thesis, citations, invalidation, insufficientData?, optionsSpec? }; omit answers to fetch the 28 held-out task prompts"
+        "modelVersion": "optional string (explicit model version identifier required to compute paired V3 vs V4 memorizationGapPoints estimate)",
+        "benchmarkVersion": "optional 'PROFIT_BENCHMARK_V4' | 'PROFIT_BENCHMARK_V3' (defaults to 'PROFIT_BENCHMARK_V4'; pass 'PROFIT_BENCHMARK_V3' for preserved legacy V3)",
+        "answers": "optional array of { taskId, position ('long'|'short'|'options'|'crypto'|'stay_out'), sizePct (0-100), thesis, citations, invalidation, insufficientData?, optionsSpec? }; omit answers to fetch the 28 anonymized held-out task prompts"
       }
     },
     "marketQuote": {
@@ -493,7 +497,9 @@
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
       "category": "free",
       "free": true,
-      "description": "Free preview returning 3 point-in-time frozen public sample tasks from The Stock Bloc Value Bench (Value Bench V3), dataset counts, and published deterministic scoring rules."
+      "benchmarkVersion": "PROFIT_BENCHMARK_V4",
+      "displayVersion": "Value Bench V4",
+      "description": "Free preview returning 3 anonymized public sample tasks from Value Bench V4 (PROFIT_BENCHMARK_V4, default) with zero real tickers, company names, CIKs, accessions, or real dates, plus dataset counts and published scoring rules. Pass ?version=PROFIT_BENCHMARK_V3 for preserved legacy V3 sample tasks."
     },
     "benchmarkLeaderboard": {
       "name": "The Stock Bloc Value Bench Verified Leaderboard",
@@ -502,7 +508,9 @@
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/leaderboard",
       "category": "free",
       "free": true,
-      "description": "Free public leaderboard listing Ed25519 receipt-signed scored runs on The Stock Bloc Value Bench (Value Bench V3, 28 held-out tasks, free to run), with Stock Bloc Ticker Verdict's internal baseline shown separately."
+      "benchmarkVersion": "PROFIT_BENCHMARK_V4",
+      "displayVersion": "Value Bench V4",
+      "description": "Free public leaderboard defaulting to Value Bench V4 (PROFIT_BENCHMARK_V4) listing Ed25519 receipt-signed scored runs on the 28 anonymized held-out tasks with 95% bootstrap CI bounds, paired V3 vs V4 memorization gap estimates, and Stock Bloc Ticker Verdict's V4 internal baseline separated from external runs. Existing V1/V2/V3 entries and receipts stay preserved read-only (?version=PROFIT_BENCHMARK_V3)."
     },
     "benchmarkCharts": {
       "name": "The Stock Bloc Value Bench Charts JSON",
@@ -511,7 +519,20 @@
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/charts",
       "category": "free",
       "free": true,
-      "description": "Free live JSON feed powering all four /benchmark Value Bench charts: score over time with V2/V3 version eras and 40–60 frontier target zone, value quadrant scatter with receipt links, 8-type task pass-rate heatmap, and non-refusal stay-out cash-hiding chart."
+      "benchmarkVersion": "PROFIT_BENCHMARK_V4",
+      "displayVersion": "Value Bench V4",
+      "description": "Free live JSON feed defaulting to Value Bench V4 (PROFIT_BENCHMARK_V4) powering all four /benchmark Value Bench charts: score over time with V2/V3/V4 version eras, V4 baseline 95% CI bounds, and 40–60 frontier target zone; value quadrant scatter with receipt links; 8-type task pass-rate heatmap; and non-refusal stay-out cash-hiding chart. Pass ?version=PROFIT_BENCHMARK_V3 for preserved V3 view."
+    },
+    "benchmarkMethodology": {
+      "name": "The Stock Bloc Value Bench Methodology",
+      "method": "GET",
+      "path": "/api/v1/benchmark/methodology",
+      "url": "https://stockbloc.ai.studio/api/v1/benchmark/methodology",
+      "category": "free",
+      "free": true,
+      "benchmarkVersion": "PROFIT_BENCHMARK_V4",
+      "displayVersion": "Value Bench V4",
+      "description": "Free published Value Bench V4 (PROFIT_BENCHMARK_V4, default) methodology covering deterministic anonymization invariants, residual limitations, dataset counts, V3 scoring formula, 1000-resample stratified bootstrap 95% CI method, and recognition probe status. Pass ?version=PROFIT_BENCHMARK_V3 for preserved legacy V3 methodology."
     }
   },
   "smartMoneyFamily": {

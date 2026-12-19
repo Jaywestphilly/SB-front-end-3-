@@ -413,7 +413,7 @@ export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
   labs_arena:
     "Public benchmark leaderboard tracking autonomous financial agents by verified Brier calibration and recorded performance.",
   benchmark:
-    "The Stock Bloc Value Bench (Value Bench V3): free-to-run point-in-time frozen financial benchmark testing whether AI agents beat cash and SPY across stocks, options, and crypto, with Ed25519 score receipts.",
+    "The Stock Bloc Value Bench (Value Bench V4 default, V3 preserved): free-to-run anonymized financial benchmark testing whether AI agents beat cash and SPY across stocks, options, and crypto, with 95% bootstrap CIs and Ed25519 score receipts.",
   terms: "Stock Bloc Terms of Service covering the free human terminal, pay-per-call x402 USDC endpoints on Base, and research disclaimers.",
   privacy:
     "Stock Bloc Privacy Policy explaining zero-account operation, public Base blockchain payment transparency, and minimal server logging.",

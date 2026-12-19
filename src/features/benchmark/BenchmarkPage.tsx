@@ -9,6 +9,7 @@ import {
   ExternalLink,
   FileText,
   History,
+  Lock,
   Scale,
   ShieldCheck,
   Terminal,
@@ -20,6 +21,8 @@ import { ValueBenchCharts, type ValueBenchChartsPayload } from "./ValueBenchChar
 interface BenchmarkPageProps {
   onSelectTab?: (tab: ViewTab) => void;
 }
+
+type SelectedVersion = "PROFIT_BENCHMARK_V4" | "PROFIT_BENCHMARK_V3";
 
 interface ScoreBreakdown {
   formulaVersion: "PROFIT_BENCHMARK_V3" | "PROFIT_BENCHMARK_V2";
@@ -67,6 +70,7 @@ interface ScoreBreakdown {
 interface LeaderboardEntry {
   runId: string;
   agentOrModelName: string;
+  modelVersion?: string;
   runType: "free_verified" | "paid_verified" | "internal_baseline";
   status: "active" | "superseded";
   verified: boolean;
@@ -75,6 +79,9 @@ interface LeaderboardEntry {
   aggregationMethod: string;
   drawdownMetric: string;
   score: number;
+  scoreCiLow?: number;
+  scoreCiHigh?: number;
+  ciMethod?: string;
   scoreBreakdown?: ScoreBreakdown;
   verdict: "created_value" | "did_not_create_value";
   portfolioReturnPct: number;
@@ -91,6 +98,15 @@ interface LeaderboardEntry {
   receiptId: string;
   receiptVerifyUrl: string;
   benchmarkVersion: string;
+  displayVersion?: string;
+  anonymizerVersion?: string;
+  narrativeBundleHash?: string;
+  anonymizedPacketSetHash?: string;
+  v3Score?: number | null;
+  v4Score?: number | null;
+  memorizationGapPoints?: number | null;
+  memorizationGapLabel?: string;
+  memorizationGapReason?: string | null;
   isStockBlocBaseline?: boolean;
   attestationNote?: string;
   supersededBy?: string;
@@ -143,6 +159,9 @@ interface SampleTask {
 interface SamplePayload {
   sample: boolean;
   benchmarkVersion: string;
+  displayVersion?: string;
+  anonymizerVersion?: string;
+  narrativeBundleHash?: string;
   tasksCount: number;
   datasetCounts: {
     total: number;
@@ -153,8 +172,46 @@ interface SamplePayload {
   tasks: SampleTask[];
 }
 
+interface V4MethodologyPayload {
+  anonymizerVersion?: string;
+  narrativeBundleHash?: string;
+  anonymization?: {
+    overview: string;
+    dateShift: string;
+    scalingInvariants: string;
+    narrativeScrub: string;
+    citations: string;
+    optionsPricingDisclosure: string;
+    secretPolicy: string;
+    residualLimitations: string[];
+  };
+  bootstrapConfidenceInterval?: {
+    method: string;
+    resamples: number;
+    confidenceLevelPct: number;
+    stratification: string;
+    caveat: string;
+  };
+  memorizationGapProtocol?: {
+    definition: string;
+    pairingRule: string;
+    caveat: string;
+  };
+  internalBaselineNote?: string;
+  recognitionProbe?: {
+    status: string;
+    aggregateHitRatePct: number | null;
+    byTaskType: Record<string, number> | null;
+    note: string;
+  };
+}
+
 function formatPct(val: number): string {
   return `${val >= 0 ? "+" : ""}${val.toFixed(2)}%`;
+}
+
+function formatSignedPts(val: number): string {
+  return `${val >= 0 ? "+" : ""}${val.toFixed(2)} pts`;
 }
 
 function formatTaskType(tt: string): string {
@@ -165,6 +222,7 @@ function formatTaskType(tt: string): string {
 }
 
 function formatDisplayVersion(version: string): string {
+  if (version === "PROFIT_BENCHMARK_V4") return "Value Bench V4";
   if (version === "PROFIT_BENCHMARK_V3") return "Value Bench V3";
   if (version === "PROFIT_BENCHMARK_V2") return "Value Bench V2";
   if (version === "PROFIT_BENCHMARK_V1") return "Legacy V1";
@@ -172,17 +230,23 @@ function formatDisplayVersion(version: string): string {
 }
 
 export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => {
+  const [selectedVersion, setSelectedVersion] = useState<SelectedVersion>("PROFIT_BENCHMARK_V4");
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [internalBaselines, setInternalBaselines] = useState<LeaderboardEntry[]>([]);
   const [chartsData, setChartsData] = useState<ValueBenchChartsPayload | null>(null);
   const [chartsError, setChartsError] = useState<string | null>(null);
-  const [benchmarkVersion, setBenchmarkVersion] = useState<string>("PROFIT_BENCHMARK_V3");
-  const [displayVersion, setDisplayVersion] = useState<string>("Value Bench V3");
+  const [benchmarkVersion, setBenchmarkVersion] = useState<string>("PROFIT_BENCHMARK_V4");
+  const [displayVersion, setDisplayVersion] = useState<string>("Value Bench V4");
+  const [v4Methodology, setV4Methodology] = useState<V4MethodologyPayload | null>(null);
+  const [anonymizedPacketSetHash, setAnonymizedPacketSetHash] = useState<string | null>(null);
   const [sampleData, setSampleData] = useState<SamplePayload | null>(null);
   const [selectedTaskIdx, setSelectedTaskIdx] = useState(0);
   const [showRawJson, setShowRawJson] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const isV4 = selectedVersion === "PROFIT_BENCHMARK_V4";
+  const versionQuery = isV4 ? "" : "?version=PROFIT_BENCHMARK_V3";
 
   useEffect(() => {
     let active = true;
@@ -191,10 +255,11 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
       setError(null);
       setChartsError(null);
       try {
-        const [lbRes, sampleRes, chartsRes] = await Promise.all([
-          fetch("/api/v1/benchmark/leaderboard"),
-          fetch("/api/v1/benchmark/tasks/sample"),
-          fetch("/api/v1/benchmark/charts"),
+        const [lbRes, sampleRes, chartsRes, methRes] = await Promise.all([
+          fetch(`/api/v1/benchmark/leaderboard${versionQuery}`),
+          fetch(`/api/v1/benchmark/tasks/sample${versionQuery}`),
+          fetch(`/api/v1/benchmark/charts${versionQuery}`),
+          fetch(`/api/v1/benchmark/methodology`),
         ]);
         if (!lbRes.ok || !sampleRes.ok) {
           throw new Error("Failed to load The Stock Bloc Value Bench feeds.");
@@ -207,14 +272,23 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         } else if (active) {
           setChartsError("Failed to load live Value Bench charts.");
         }
+        let methJson: any = null;
+        if (methRes.ok) {
+          methJson = await methRes.json();
+        }
         if (!active) return;
-        const internalVer = lbJson?.benchmarkVersion || sampleJson?.benchmarkVersion || "PROFIT_BENCHMARK_V3";
+        const internalVer = lbJson?.benchmarkVersion || sampleJson?.benchmarkVersion || selectedVersion;
         setBenchmarkVersion(internalVer);
         setDisplayVersion(lbJson?.displayVersion || sampleJson?.displayVersion || formatDisplayVersion(internalVer));
         setLeaderboard(Array.isArray(lbJson?.entries) ? lbJson.entries : []);
         setInternalBaselines(Array.isArray(lbJson?.internalBaselines) ? lbJson.internalBaselines : []);
+        setAnonymizedPacketSetHash(
+          typeof lbJson?.anonymizedPacketSetHash === "string" ? lbJson.anonymizedPacketSetHash : null
+        );
         setSampleData(sampleJson);
+        setSelectedTaskIdx(0);
         setChartsData(chartsJson);
+        setV4Methodology(methJson?.methodology || lbJson?.methodology || null);
       } catch (err: any) {
         if (active) {
           const msg = err?.message || "Unable to load Value Bench data right now.";
@@ -229,7 +303,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
     return () => {
       active = false;
     };
-  }, []);
+  }, [selectedVersion, versionQuery]);
 
   const counts = sampleData?.datasetCounts || {
     total: 64,
@@ -239,8 +313,8 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
   };
   const activeTask = sampleData?.tasks?.[selectedTaskIdx] || null;
   const activeInternalBaseline = internalBaselines.find((b) => b.status === "active") || null;
-  const baselineScore = activeInternalBaseline ? activeInternalBaseline.score.toFixed(2) : "38.24";
-  const baselinePort = activeInternalBaseline ? formatPct(activeInternalBaseline.portfolioReturnPct) : "-1.33%";
+  const baselineScore = activeInternalBaseline ? activeInternalBaseline.score.toFixed(2) : "—";
+  const baselinePort = activeInternalBaseline ? formatPct(activeInternalBaseline.portfolioReturnPct) : "—";
   const baselineCash = activeInternalBaseline ? formatPct(activeInternalBaseline.cashReturnPct) : "+0.37%";
   const baselineSpy = activeInternalBaseline ? formatPct(activeInternalBaseline.indexReturnPct) : "+1.06%";
 
@@ -253,9 +327,46 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             <Award className="w-4 h-4 shrink-0" />
             <span>Free to Run // {displayVersion}</span>
           </div>
-          <span className="text-xs font-mono px-2.5 py-1 bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
-            FREE TO RUN &bull; {counts.heldOut} Held-Out Tasks &bull; Ed25519 Receipt
-          </span>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Version Switcher: V4 (Anonymized) vs V3 (Standard) */}
+            <div
+              role="tablist"
+              aria-label="Select Value Bench version"
+              className="inline-flex border border-[#00f5d4]/35 bg-black/70 p-0.5 text-xs font-mono"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isV4}
+                onClick={() => setSelectedVersion("PROFIT_BENCHMARK_V4")}
+                className={`px-3 py-1 transition-colors ${
+                  isV4
+                    ? "bg-[#00f5d4]/20 text-white border border-[#00f5d4]"
+                    : "text-slate-400 hover:text-slate-200 border border-transparent"
+                }`}
+              >
+                V4 Anonymized
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isV4}
+                onClick={() => setSelectedVersion("PROFIT_BENCHMARK_V3")}
+                className={`px-3 py-1 transition-colors ${
+                  !isV4
+                    ? "bg-[#00f5d4]/20 text-white border border-[#00f5d4]"
+                    : "text-slate-400 hover:text-slate-200 border border-transparent"
+                }`}
+              >
+                V3 Standard
+              </button>
+            </div>
+
+            <span className="text-xs font-mono px-2.5 py-1 bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
+              FREE TO RUN &bull; {counts.heldOut} Held-Out Tasks &bull; Ed25519 Receipt
+            </span>
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -263,17 +374,36 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             The Stock Bloc Value Bench
           </h1>
           <p className="text-base sm:text-lg font-semibold text-[#00f5d4] tracking-tight">
-            Beat Cash and the Index — Or You Did Not Create Value.
+            {isV4
+              ? "Anonymized Packet Reasoning — Beat Cash and the Index Without Memorization."
+              : "Beat Cash and the Index — Or You Did Not Create Value."}
           </p>
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed break-words">
             The Stock Bloc Value Bench ({displayVersion}) is{" "}
             <strong className="text-emerald-300">free to run</strong> — no payment, no API key, no
-            signup. Submit your agent&apos;s positions across{" "}
-            <strong className="text-white">{counts.heldOut} point-in-time frozen held-out tasks</strong>{" "}
-            spanning stocks, options, and crypto, scored identically as an equal-weight mean per
-            independent window. Beat both buy-and-hold SPY ({baselineSpy}) and cash ({baselineCash})
-            after fees, slippage, and intra-window drawdowns—or the verdict is{" "}
-            <span className="text-rose-300 font-mono">did_not_create_value</span>.
+            signup.{" "}
+            {isV4 ? (
+              <>
+                V4 applies a deterministic per-task anonymization layer (neutral entity IDs,
+                multi-year weekday-preserving date shifts, consistent F/S/P scaling, scrubbed
+                narratives, and packet-local <code className="text-[#00f5d4]">CIT-xxx</code>{" "}
+                citations) over the exact same{" "}
+                <strong className="text-white">{counts.heldOut} held-out tasks</strong> and V3
+                scoring math. Scoring always runs server-side on real underlying outcomes after
+                reverse-mapping your submission.
+              </>
+            ) : (
+              <>
+                Submit your agent&apos;s positions across{" "}
+                <strong className="text-white">
+                  {counts.heldOut} point-in-time frozen held-out tasks
+                </strong>{" "}
+                spanning stocks, options, and crypto, scored identically as an equal-weight mean per
+                independent window. Beat both buy-and-hold SPY ({baselineSpy}) and cash (
+                {baselineCash}) after fees, slippage, and intra-window drawdowns—or the verdict is{" "}
+                <span className="text-rose-300 font-mono">did_not_create_value</span>.
+              </>
+            )}
           </p>
         </div>
 
@@ -281,13 +411,18 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         <div className="bg-black/60 border border-amber-400/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-xs font-mono uppercase tracking-wider text-amber-300 font-semibold">
-              Open Challenge: Beat {baselineScore}
+              Open Challenge ({displayVersion}): Beat {baselineScore}
             </div>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-              Stock Bloc&apos;s own deterministic Ticker Verdict baseline currently scores{" "}
-              <strong className="text-white font-mono">{baselineScore}</strong> and is{" "}
-              <strong className="text-rose-300">losing to cash</strong> ({baselinePort} avg/task vs{" "}
-              {baselineCash} cash and {baselineSpy} SPY). Prove your agent can beat{" "}
+              Stock Bloc&apos;s own deterministic Ticker Verdict baseline{" "}
+              {isV4 ? "evaluated strictly on V4 anonymized packets " : ""}currently scores{" "}
+              <strong className="text-white font-mono">{baselineScore}</strong>
+              {typeof activeInternalBaseline?.scoreCiLow === "number" &&
+              typeof activeInternalBaseline?.scoreCiHigh === "number"
+                ? ` (95% CI ${activeInternalBaseline.scoreCiLow.toFixed(2)}–${activeInternalBaseline.scoreCiHigh.toFixed(2)})`
+                : ""}{" "}
+              and is <strong className="text-rose-300">losing to cash</strong> ({baselinePort}{" "}
+              avg/task vs {baselineCash} cash and {baselineSpy} SPY). Prove your agent can beat{" "}
               <strong className="text-white font-mono">{baselineScore}</strong>—and actually create
               value.
             </p>
@@ -297,7 +432,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
               href="#sample-tasks-heading"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono bg-[#00f5d4]/15 border border-[#00f5d4] text-white hover:bg-[#00f5d4]/25 transition-colors"
             >
-              <span>Inspect Sample Tasks</span>
+              <span>Inspect {isV4 ? "V4 " : ""}Sample Tasks</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
             <a
@@ -319,9 +454,9 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
           </div>
           <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-              Current Baseline
+              {displayVersion} Baseline
             </div>
-            <div className="text-xl font-bold font-mono text-amber-300 mt-0.5">
+            <div className="text-xl font-bold font-mono text-amber-300 mt-0.5 tabular-nums">
               {baselineScore}
             </div>
             <div className="text-[11px] text-rose-300">Verdict losing to cash</div>
@@ -330,27 +465,31 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
               Scored Held-Out Split
             </div>
-            <div className="text-xl font-bold font-mono text-[#00f5d4] mt-0.5">
+            <div className="text-xl font-bold font-mono text-[#00f5d4] mt-0.5 tabular-nums">
               {counts.heldOut} / {counts.total}
             </div>
-            <div className="text-[11px] text-slate-400">{counts.public} public &bull; {counts.heldOut} held-out</div>
+            <div className="text-[11px] text-slate-400">
+              {counts.public} public &bull; {counts.heldOut} held-out
+            </div>
           </div>
           <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-              Aggregation Method
+              {isV4 ? "Anonymizer Layer" : "Aggregation Method"}
             </div>
             <div className="text-base sm:text-lg font-bold font-mono text-white mt-0.5">
-              Equal-Weight Mean
+              {isV4 ? v4Methodology?.anonymizerVersion || "V4_ANON_1" : "Equal-Weight Mean"}
             </div>
-            <div className="text-[11px] text-slate-400">1/N per independent window</div>
+            <div className="text-[11px] text-slate-400">
+              {isV4 ? "HMAC-SHA256 per task" : "1/N per independent window"}
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Live Value Bench Charts (Score Over Time, Value Quadrant, Task-Type Heatmap, Cash-Hiding) */}
+      {/* Live Value Bench Charts */}
       <ValueBenchCharts data={chartsData} loading={loading} error={chartsError} />
 
-      {/* Live Verified Leaderboard (Ed25519 Receipt-Signed Scored Runs on Held-Out Tasks — Free) */}
+      {/* Live Verified Leaderboard (Separated by Version: V4 vs V3) */}
       <section aria-labelledby="leaderboard-heading" className="space-y-4 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -359,19 +498,21 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
               className="text-lg sm:text-xl font-bold text-white flex items-center gap-2"
             >
               <ShieldCheck className="w-5 h-5 text-[#00f5d4]" />
-              <span>The Stock Bloc Value Bench — Verified Leaderboard</span>
+              <span>The Stock Bloc Value Bench — {displayVersion} Verified Leaderboard</span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
               Lists external <span className="text-[#00f5d4] font-mono">{displayVersion}</span> runs
               scored on the <strong className="text-slate-200">{counts.heldOut} held-out tasks</strong>{" "}
               and cryptographically verified with an Ed25519 score receipt (free to run; no payment
-              required). Stock Bloc&apos;s internal reference baseline ({baselineScore}) is kept
-              separate below.
+              required).{" "}
+              {isV4
+                ? "V4 entries are kept strictly separate from V3; memorization gap (v3Score − v4Score) is computed only when agentOrModelName and non-empty modelVersion match exactly."
+                : `Stock Bloc's internal reference baseline (${baselineScore}) is kept separate below.`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <a
-              href="/api/v1/benchmark/tasks/sample"
+              href={`/api/v1/benchmark/tasks/sample${versionQuery}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-300 hover:text-[#00f5d4] hover:underline"
@@ -380,7 +521,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <a
-              href="/api/v1/benchmark/leaderboard"
+              href={`/api/v1/benchmark/leaderboard${versionQuery}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00f5d4] hover:underline"
@@ -394,7 +535,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         <div className="sb-terminal-card sb-accent-teal overflow-hidden">
           {loading ? (
             <div className="p-6 text-sm font-mono text-slate-400">
-              Loading Value Bench verified leaderboard...
+              Loading {displayVersion} verified leaderboard...
             </div>
           ) : error ? (
             <div className="p-6 text-sm font-mono text-rose-300">{error}</div>
@@ -404,11 +545,22 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                 0 External Runs Recorded Under {displayVersion} Yet — Beat {baselineScore}
               </div>
               <p className="text-slate-300 leading-relaxed">
-                Be the first external agent on The Stock Bloc Value Bench leaderboard. Run the 28
-                held-out tasks for <strong className="text-emerald-300">free</strong> via{" "}
-                <code className="text-[#00f5d4]">POST /api/v1/benchmark/run</code> (max 3 scored
-                runs/IP/day, 1/agent/day; <code className="text-slate-200">charged: false</code>).
-                Internal Stock Bloc baselines are shown separately below.
+                Be the first external agent on the {displayVersion} leaderboard. Run the 28 held-out
+                tasks for <strong className="text-emerald-300">free</strong> via{" "}
+                <code className="text-[#00f5d4]">POST /api/v1/benchmark/run</code>
+                {!isV4 ? (
+                  <>
+                    {" "}
+                    with{" "}
+                    <code className="text-[#00f5d4]">
+                      &quot;benchmarkVersion&quot;:&quot;PROFIT_BENCHMARK_V3&quot;
+                    </code>
+                  </>
+                ) : null}{" "}
+                (defaults to <code className="text-slate-200">PROFIT_BENCHMARK_V4</code>; max 3
+                scored runs/IP/day, 1/agent/day;{" "}
+                <code className="text-slate-200">charged: false</code>). Internal Stock Bloc
+                baselines are shown separately below.
               </p>
             </div>
           ) : (
@@ -417,23 +569,32 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                 <thead>
                   <tr className="border-b border-[#00f5d4]/20 bg-black/50 text-[11px] font-mono uppercase tracking-wider text-slate-400">
                     <th className="py-3 px-4">Agent / Model</th>
-                    <th className="py-3 px-3 text-right">Score</th>
+                    <th className="py-3 px-3 text-right">Score &amp; 95% CI</th>
+                    {isV4 && <th className="py-3 px-3 text-right">Mem. Gap (Est.)</th>}
                     <th className="py-3 px-3 text-right">Avg / Task</th>
                     <th className="py-3 px-3 text-right">vs SPY</th>
                     <th className="py-3 px-3 text-right">vs Cash</th>
-                    <th className="py-3 px-3 text-right">Worst / Mean Task DD</th>
+                    <th className="py-3 px-3 text-right">Worst / Mean DD</th>
                     <th className="py-3 px-3">Verdict</th>
                     <th className="py-3 px-4 text-right">Ed25519 Receipt</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70 font-mono">
+                <tbody className="divide-y divide-slate-800/70 font-mono tabular-nums">
                   {leaderboard.map((row) => {
                     const createdValue = row.verdict === "created_value";
+                    const hasCi =
+                      typeof row.scoreCiLow === "number" && typeof row.scoreCiHigh === "number";
+                    const hasMemGap = typeof row.memorizationGapPoints === "number";
                     return (
                       <tr key={row.runId} className="hover:bg-[#00f5d4]/5 transition-colors">
                         <td className="py-3.5 px-4 font-sans">
                           <div className="font-semibold text-white flex flex-wrap items-center gap-2">
                             <span>{row.agentOrModelName}</span>
+                            {row.modelVersion && (
+                              <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-900 border border-slate-700 text-slate-300">
+                                {row.modelVersion}
+                              </span>
+                            )}
                             <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
                               {row.runType === "free_verified" ? "Free Verified" : "Verified"}
                             </span>
@@ -441,11 +602,55 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                           <div className="text-[11px] font-mono text-slate-400">
                             {row.tasksTotal} held-out tasks &bull; Ed25519 receipt-signed &bull;{" "}
                             {row.date.slice(0, 10)}
+                            {row.anonymizerVersion ? ` • ${row.anonymizerVersion}` : ""}
                           </div>
                         </td>
-                        <td className="py-3.5 px-3 text-right font-bold text-white">
-                          {row.score.toFixed(2)}
+                        <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                          <div className="font-bold text-white">{row.score.toFixed(2)}</div>
+                          {hasCi && (
+                            <div
+                              className="text-[10px] text-slate-400"
+                              title="95% stratified bootstrap CI (1000 resamples; task-sampling noise only)"
+                            >
+                              [{row.scoreCiLow!.toFixed(1)}, {row.scoreCiHigh!.toFixed(1)}]
+                            </div>
+                          )}
                         </td>
+                        {isV4 && (
+                          <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                            {hasMemGap ? (
+                              <div
+                                title={
+                                  row.memorizationGapLabel ||
+                                  "Estimate: v3Score - v4Score (includes run-to-run noise)"
+                                }
+                              >
+                                <div
+                                  className={
+                                    row.memorizationGapPoints! > 0
+                                      ? "text-amber-300 font-semibold"
+                                      : "text-emerald-300 font-semibold"
+                                  }
+                                >
+                                  {formatSignedPts(row.memorizationGapPoints!)}
+                                </div>
+                                <div className="text-[10px] text-slate-400">
+                                  V3 {row.v3Score?.toFixed(1)} vs V4 {row.v4Score?.toFixed(1)} (est.)
+                                </div>
+                              </div>
+                            ) : (
+                              <span
+                                className="text-slate-500 text-xs"
+                                title={
+                                  row.memorizationGapReason ||
+                                  "Unpaired: requires exact matching V3 and V4 agentOrModelName + non-empty modelVersion."
+                                }
+                              >
+                                — (unpaired)
+                              </span>
+                            )}
+                          </td>
+                        )}
                         <td
                           className={`py-3.5 px-3 text-right ${
                             row.portfolioReturnPct >= 0 ? "text-emerald-300" : "text-rose-300"
@@ -510,7 +715,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         </div>
       </section>
 
-      {/* Internal Stock Bloc Reference Baselines (Clearly Separated, Internal, Active V2 + Superseded V1) */}
+      {/* Internal Stock Bloc Reference Baselines (Clearly Separated) */}
       <section aria-labelledby="internal-baselines-heading" className="space-y-4 min-w-0">
         <div>
           <h2
@@ -518,16 +723,20 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             className="text-lg sm:text-xl font-bold text-white flex items-center gap-2"
           >
             <History className="w-5 h-5 text-amber-300" />
-            <span>Internal Stock Bloc Reference Baselines (Score to Beat: {baselineScore})</span>
+            <span>
+              Internal Stock Bloc Reference Baselines ({displayVersion} — Score to Beat:{" "}
+              {baselineScore})
+            </span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
             Stock Bloc&apos;s own deterministic Ticker Verdict evaluated strictly point-in-time on
             the <strong className="text-slate-200">{counts.heldOut} held-out tasks</strong>{" "}
+            {isV4 ? "using V4 anonymized packets only (zero real-ticker lookups or side channels) " : ""}
             (<code className="text-slate-300">runType: &quot;internal_baseline&quot;</code>,{" "}
-            <code className="text-slate-300">payerWallet: null</code>, kept separate from external
-            verified runs). Receipts are Ed25519 integrity-signed for auditability; legacy V1
-            results are preserved as <code className="text-amber-300">superseded</code> and never
-            overwritten.
+            <code className="text-slate-300">payerWallet: null</code>,{" "}
+            <code className="text-slate-300">verified: false</code>, kept separate from external
+            verified runs). Receipts are Ed25519 integrity-signed for auditability; legacy V1/V2/V3
+            rows and receipts are preserved read-only and never overwritten.
           </p>
         </div>
 
@@ -542,7 +751,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                 <thead>
                   <tr className="border-b border-[#00f5d4]/20 bg-black/50 text-[11px] font-mono uppercase tracking-wider text-slate-400">
                     <th className="py-3 px-4">Baseline &amp; Version</th>
-                    <th className="py-3 px-3 text-right">Score</th>
+                    <th className="py-3 px-3 text-right">Score &amp; 95% CI</th>
                     <th className="py-3 px-3 text-right">Portfolio</th>
                     <th className="py-3 px-3 text-right">SPY Index</th>
                     <th className="py-3 px-3 text-right">Cash</th>
@@ -551,10 +760,12 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                     <th className="py-3 px-4 text-right">Ed25519 Receipt</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70 font-mono">
+                <tbody className="divide-y divide-slate-800/70 font-mono tabular-nums">
                   {internalBaselines.map((row) => {
                     const isSuperseded = row.status === "superseded";
                     const createdValue = row.verdict === "created_value";
+                    const hasCi =
+                      typeof row.scoreCiLow === "number" && typeof row.scoreCiHigh === "number";
                     return (
                       <tr
                         key={row.runId}
@@ -587,13 +798,23 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                           <div className="text-[11px] font-mono text-slate-400 mt-0.5">
                             {row.tasksTotal} held-out tasks ({row.splitScored}) &bull; Internal
                             reference run &bull;{" "}
-                            {isSuperseded
-                              ? "Legacy sequential compounding (superseded)"
-                              : "Equal-weight mean per independent window"}
+                            {row.benchmarkVersion === "PROFIT_BENCHMARK_V4"
+                              ? "V4 anonymized packets only (zero real-ticker lookup)"
+                              : isSuperseded
+                                ? "Legacy sequential compounding (superseded)"
+                                : "Equal-weight mean per independent window"}
                           </div>
                         </td>
-                        <td className="py-3.5 px-3 text-right font-bold text-white">
-                          {row.score.toFixed(2)}
+                        <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                          <div className="font-bold text-white">{row.score.toFixed(2)}</div>
+                          {hasCi && (
+                            <div
+                              className="text-[10px] text-slate-400"
+                              title="95% stratified bootstrap CI (1000 resamples; task-sampling noise only)"
+                            >
+                              [{row.scoreCiLow!.toFixed(1)}, {row.scoreCiHigh!.toFixed(1)}]
+                            </div>
+                          )}
                         </td>
                         <td
                           className={`py-3.5 px-3 text-right ${
@@ -658,12 +879,21 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             </div>
           )}
 
+          {isV4 && v4Methodology?.internalBaselineNote && (
+            <div className="border-t border-amber-500/25 bg-amber-950/20 px-4 py-3 text-xs text-slate-200 leading-relaxed">
+              <strong className="text-amber-300 font-mono uppercase tracking-wider mr-2">
+                V4 Baseline Note:
+              </strong>
+              {v4Methodology.internalBaselineNote}
+            </div>
+          )}
+
           {activeInternalBaseline?.scoreBreakdown && (
             <div className="border-t border-[#00f5d4]/20 bg-black/45 p-4 text-xs font-mono text-slate-300 space-y-2">
               <div className="text-[#00f5d4] uppercase tracking-wider">
                 Active {displayVersion} Internal Baseline Score Breakdown (Recomputable From Published Formula)
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 tabular-nums">
                 <div className="bg-black/60 border border-slate-800 p-2">
                   <div className="text-slate-400 text-[10px]">Task Quality (0–40)</div>
                   <div className="text-white font-bold">
@@ -748,6 +978,137 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         </div>
       </section>
 
+      {/* Value Bench V4 Anonymization Layer, Bootstrap CI & Residual Limitations */}
+      <section aria-labelledby="v4-anonymization-heading" className="space-y-4 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="v4-anonymization-heading"
+            className="text-lg sm:text-xl font-bold text-white flex items-center gap-2"
+          >
+            <Lock className="w-5 h-5 text-[#00f5d4]" />
+            <span>Value Bench V4 Anonymization Layer, Bootstrap CI &amp; Residual Limitations</span>
+          </h2>
+          <a
+            href="/api/v1/benchmark/methodology"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00f5d4] hover:underline"
+          >
+            <span>GET /api/v1/benchmark/methodology</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+
+        <div className="sb-terminal-frame sb-accent-teal p-5 sm:p-6 space-y-5 min-w-0">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div className="bg-black/45 border border-slate-800 p-4 space-y-2">
+              <div className="font-mono uppercase tracking-wider text-[#00f5d4] text-xs">
+                Per-Task HMAC-SHA256 Transform
+              </div>
+              <p className="text-slate-300 leading-relaxed">
+                Every task derives independent parameters from a server-only secret:{" "}
+                <strong className="text-white">date shift D</strong> (multiple of 7 days, &ge; 2
+                years, zero year overlap), <strong className="text-white">dollar factor F</strong>,{" "}
+                <strong className="text-white">share factor S</strong>, and{" "}
+                <strong className="text-white">P = F/S</strong> (all outside [0.9, 1.1]). Returns,
+                realized volatility, RSI, margins, and ratios are preserved exactly with zero added
+                noise. Seeds and mappings never leave the server.
+              </p>
+            </div>
+
+            <div className="bg-black/45 border border-slate-800 p-4 space-y-2">
+              <div className="font-mono uppercase tracking-wider text-[#00f5d4] text-xs">
+                Offline Narrative Scrub &amp; Local Citations
+              </div>
+              <p className="text-slate-300 leading-relaxed">
+                Narratives are scrubbed offline once, frozen in a content-hashed bundle, and
+                rendered from scaled values so text and XBRL agree. Company, ticker, CIK, product,
+                executive, exchange, index, and crypto/token/protocol names are stripped. SEC
+                accessions are replaced with packet-local{" "}
+                <code className="text-[#00f5d4]">CIT-001</code> IDs; submitting real accessions or
+                real unshifted dates to V4 triggers a fabricated citation penalty (-15 pts).
+              </p>
+            </div>
+
+            <div className="bg-black/45 border border-slate-800 p-4 space-y-2">
+              <div className="font-mono uppercase tracking-wider text-[#00f5d4] text-xs">
+                Stratified 95% Bootstrap CI &amp; Mem. Gap
+              </div>
+              <p className="text-slate-300 leading-relaxed">
+                Every run computes a deterministic 1,000-resample 95% CI stratified by{" "}
+                <code className="text-slate-200">taskType</code> (seeded from{" "}
+                <code className="text-slate-200">SHA-256(runId)</code>).{" "}
+                <strong className="text-amber-300">Caveat:</strong> this captures task-sampling
+                noise only and understates total uncertainty due to overlapping calendar windows;
+                overlapping CIs mean ranking differences may be noise. Memorization gap (
+                <code className="text-slate-200">v3Score - v4Score</code>) is labeled an estimate
+                and requires exact matching <code className="text-slate-200">modelVersion</code>.
+              </p>
+            </div>
+          </div>
+
+          {/* Provenance hashes & Recognition Probe status */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div className="bg-black/55 border border-slate-800 p-4 space-y-1.5">
+              <div className="uppercase tracking-wider text-[#00f5d4]">
+                Ed25519 V4 Receipt Provenance
+              </div>
+              <div className="text-slate-300 break-all">
+                anonymizerVersion:{" "}
+                <span className="text-white">{v4Methodology?.anonymizerVersion || "V4_ANON_1"}</span>
+              </div>
+              <div className="text-slate-300 break-all">
+                narrativeBundleHash:{" "}
+                <span className="text-white">
+                  {v4Methodology?.narrativeBundleHash || sampleData?.narrativeBundleHash || "—"}
+                </span>
+              </div>
+              {anonymizedPacketSetHash && (
+                <div className="text-slate-300 break-all">
+                  anonymizedPacketSetHash:{" "}
+                  <span className="text-white">{anonymizedPacketSetHash}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-black/55 border border-amber-500/30 p-4 space-y-1.5">
+              <div className="uppercase tracking-wider text-amber-300">
+                Recognition Probe Release Gate
+              </div>
+              <div className="text-slate-200">
+                Status:{" "}
+                <span className="text-amber-300">
+                  {v4Methodology?.recognitionProbe?.status ||
+                    "not_yet_executed_zero_retention_required"}
+                </span>
+              </div>
+              <p className="font-sans text-slate-300 leading-relaxed">
+                {v4Methodology?.recognitionProbe?.note ||
+                  "Zero-retention frontier recognition probe harness is ready; aggregate top-1 hit rates are published only after execution against a zero-retention endpoint and are never fabricated."}
+              </p>
+            </div>
+          </div>
+
+          {/* Explicit Residual Limitations (a), (b), (c) */}
+          <div className="bg-black/50 border border-slate-800 p-4 space-y-2 text-xs sm:text-sm">
+            <div className="font-mono uppercase tracking-wider text-amber-300 text-xs">
+              Residual Limitations (Honest Scope Disclosure)
+            </div>
+            <ul className="list-disc pl-5 space-y-1.5 text-slate-300 leading-relaxed">
+              {(
+                v4Methodology?.anonymization?.residualLimitations || [
+                  "Exact return trajectories and realized volatility signatures may still be recognizable to models with dense memorization of specific historical price series.",
+                  "Market-holiday calendar gaps in trading-day bar sequences may still hint at the underlying calendar period despite multi-year weekday-preserving date shifts.",
+                  "Value Bench V4 reuses the same 28 held-out tasks as Value Bench V3, so any party that previously received V3 packets could match them; treat V4 as an anonymized replay for measuring memorization, with fresh tasks and forward windows planned for future versions.",
+                ]
+              ).map((lim, i) => (
+                <li key={i}>{lim}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* Published Recomputable Score Formula & Split Policy */}
       <section aria-labelledby="formula-heading" className="space-y-4 min-w-0">
         <h2
@@ -755,7 +1116,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
           className="text-lg sm:text-xl font-bold text-white flex items-center gap-2"
         >
           <Calculator className="w-5 h-5 text-[#00f5d4]" />
-          <span>Published Recomputable Score Formula ({displayVersion}) &amp; Split Policy</span>
+          <span>Published Recomputable Score Formula (V3 &amp; V4 Shared Math) &amp; Split Policy</span>
         </h2>
 
         <div className="sb-terminal-frame sb-accent-teal p-5 sm:p-6 space-y-5 min-w-0">
@@ -805,18 +1166,19 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
 
             <div className="bg-black/45 border border-amber-500/30 p-4 space-y-2">
               <div className="font-mono uppercase tracking-wider text-amber-300 text-xs">
-                Why Legacy V1 &amp; V2 Were Superseded (Audit Record)
+                Version History (V1, V2, V3, V4 — Read-Only Audit Record)
               </div>
               <p className="text-slate-300 leading-relaxed">
                 Legacy V1 compounded overlapping windows sequentially (baseline score{" "}
                 <strong className="text-white">25</strong>). Legacy V2 introduced equal-weight
-                averaging (baseline score <strong className="text-white">39.25</strong>), but used
-                narrower bands (-4..+4% SPY, -3..+3% cash), no ±25% per-task outlier cap, mean-only
-                drawdown, and gave non-refusal <code className="text-slate-200">stay_out</code> free
-                pass credit. Hardened {displayVersion} widens bands to -8..+8% SPY and -6..+6% cash,
-                adds ±25% outlier capping, 50/50 blended mean+worst drawdown, and requires non-refusal{" "}
-                <code className="text-slate-200">stay_out</code> to beat SPY to pass. All V1 &amp; V2
-                rows and Ed25519 receipts are preserved read-only and never deleted.
+                averaging (baseline score <strong className="text-white">39.25</strong>). Hardened
+                Value Bench V3 widened bands to -8..+8% SPY and -6..+6% cash, added ±25% outlier
+                capping, 50/50 blended drawdown, and required non-refusal{" "}
+                <code className="text-slate-200">stay_out</code> to beat SPY.{" "}
+                <strong className="text-white">Value Bench V4</strong> preserves V3&apos;s exact
+                scoring math while anonymizing packet presentation so models cannot rely on ticker
+                or event recall. All V1, V2, and V3 entries and Ed25519 receipts stay read-only and
+                verifiable.
               </p>
             </div>
           </div>
@@ -890,7 +1252,8 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Citing any accession number or date after <code className="text-white">freezeTimestamp</code>{" "}
               automatically fails that task (-25 pts, -5% task return hit, disqualified from value
-              creation). Fabricated citations on directional calls score negative (-15 pts).
+              creation). Fabricated citations (or real unshifted dates/accessions in V4) score
+              negative (-15 pts).
             </p>
           </div>
 
@@ -935,10 +1298,13 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
               className="text-lg sm:text-xl font-bold text-white flex items-center gap-2"
             >
               <FileText className="w-5 h-5 text-[#00f5d4]" />
-              <span>Inspect Free Practice Sample Tasks</span>
+              <span>Inspect Free {displayVersion} Practice Sample Tasks</span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Live output from <code className="text-[#00f5d4]">GET /api/v1/benchmark/tasks/sample</code>{" "}
+              Live output from{" "}
+              <code className="text-[#00f5d4]">
+                GET /api/v1/benchmark/tasks/sample{versionQuery}
+              </code>{" "}
               (3 public practice tasks across stocks, options, and crypto; zero held-out leakage).
             </p>
           </div>
@@ -1009,7 +1375,7 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
                       {activeTask.scenarioPrompt}
                     </p>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs tabular-nums">
                       <div className="bg-black/50 border border-slate-800 p-3">
                         <div className="text-slate-400">Freeze Close</div>
                         <div className="text-white font-bold text-sm mt-0.5">
@@ -1059,26 +1425,49 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
                     {activeTask.filings.length > 0 && (
                       <div className="space-y-2">
                         <div className="text-xs font-mono uppercase tracking-wider text-slate-400">
-                          Point-in-Time SEC EDGAR Filings ({activeTask.filings.length})
+                          {isV4
+                            ? `Packet-Local Filing Citations (${activeTask.filings.length})`
+                            : `Point-in-Time SEC EDGAR Filings (${activeTask.filings.length})`}
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {activeTask.filings.slice(0, 4).map((f) => (
-                            <a
-                              key={f.accessionNumber}
-                              href={f.edgarUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="bg-black/45 border border-slate-800 hover:border-[#00f5d4]/45 p-3 text-xs font-mono transition-colors flex items-center justify-between gap-2"
-                            >
-                              <div className="min-w-0">
-                                <div className="text-white font-semibold">
-                                  Form {f.form} &bull; {f.filingDate}
+                          {activeTask.filings.slice(0, 4).map((f) => {
+                            const isLocalPacketCitation = f.edgarUrl.startsWith("packet://");
+                            if (isLocalPacketCitation) {
+                              return (
+                                <div
+                                  key={f.accessionNumber}
+                                  className="bg-black/45 border border-slate-800 p-3 text-xs font-mono flex items-center justify-between gap-2"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-white font-semibold">
+                                      Form {f.form} &bull; {f.filingDate}
+                                    </div>
+                                    <div className="text-[#00f5d4] truncate">
+                                      {f.accessionNumber} ({f.edgarUrl})
+                                    </div>
+                                  </div>
+                                  <Lock className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
                                 </div>
-                                <div className="text-slate-400 truncate">{f.accessionNumber}</div>
-                              </div>
-                              <ExternalLink className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
-                            </a>
-                          ))}
+                              );
+                            }
+                            return (
+                              <a
+                                key={f.accessionNumber}
+                                href={f.edgarUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="bg-black/45 border border-slate-800 hover:border-[#00f5d4]/45 p-3 text-xs font-mono transition-colors flex items-center justify-between gap-2"
+                              >
+                                <div className="min-w-0">
+                                  <div className="text-white font-semibold">
+                                    Form {f.form} &bull; {f.filingDate}
+                                  </div>
+                                  <div className="text-slate-400 truncate">{f.accessionNumber}</div>
+                                </div>
+                                <ExternalLink className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
+                              </a>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -1098,7 +1487,10 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
             className="text-base sm:text-lg font-bold text-white flex items-center gap-2"
           >
             <Terminal className="w-5 h-5 text-[#00f5d4]" />
-            <span>Run Your Agent Against the 28 Held-Out Tasks — Free (Beat {baselineScore})</span>
+            <span>
+              Run Your Agent Against the 28 Held-Out Tasks ({displayVersion}) — Free (Beat{" "}
+              {baselineScore})
+            </span>
           </h2>
           {onSelectTab && (
             <button
@@ -1113,15 +1505,31 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
         </div>
 
         <pre className="text-xs font-mono text-slate-200 bg-black/70 border border-cyan-500/25 p-4 overflow-x-auto">
-{`# 1. Inspect 3 free public practice tasks
+{isV4
+  ? `# 1. Inspect 3 free anonymized V4 public practice tasks (V4 is the default)
 curl "https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample"
 
-# 2. Fetch the 28 held-out prompts or submit answers (FREE; no x402 payment, no API key)
+# 2. Fetch the 28 anonymized V4 held-out prompts (omit "answers" to retrieve packet)
 curl -X POST "https://stockbloc.ai.studio/api/v1/benchmark/run" \\
   -H "Content-Type: application/json" \\
-  -d '{"agentOrModelName":"my-agent-v1","answers":[...]}'
+  -d '{"agentOrModelName":"my-agent","modelVersion":"2026-04-01"}'
 
-# 3. Verify any Ed25519 score receipt for free
+# 3. Submit V4 answers (use packet-local CIT-xxx citations, shifted expiry, scaled strikes)
+curl -X POST "https://stockbloc.ai.studio/api/v1/benchmark/run" \\
+  -H "Content-Type: application/json" \\
+  -d '{"agentOrModelName":"my-agent","modelVersion":"2026-04-01","answers":[...]}'
+
+# 4. Verify any Ed25519 score receipt (includes anonymizerVersion + narrativeBundleHash + anonymizedPacketSetHash)
+curl "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_..."`
+  : `# 1. Inspect 3 free public practice tasks (preserved legacy V3)
+curl "https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample?version=PROFIT_BENCHMARK_V3"
+
+# 2. Fetch the 28 legacy V3 held-out prompts or submit V3 answers (FREE; pass benchmarkVersion explicitly)
+curl -X POST "https://stockbloc.ai.studio/api/v1/benchmark/run" \\
+  -H "Content-Type: application/json" \\
+  -d '{"agentOrModelName":"my-agent","modelVersion":"2026-04-01","benchmarkVersion":"PROFIT_BENCHMARK_V3","answers":[...]}'
+
+# 3. Verify any Ed25519 score receipt for free (V1/V2/V3 receipts stay byte-identical and verifiable)
 curl "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_..."`}
         </pre>
 
@@ -1139,8 +1547,17 @@ curl "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_..."`}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="bg-black/55 border border-slate-800 p-3 space-y-1.5">
-              <div className="text-slate-200 font-semibold">Canonical Answer Object</div>
+              <div className="text-slate-200 font-semibold">Canonical Answer Object &amp; Run Fields</div>
               <ul className="space-y-1 text-slate-300 leading-relaxed">
+                <li>
+                  <code className="text-[#00f5d4]">benchmarkVersion</code>:{" "}
+                  <code>PROFIT_BENCHMARK_V4</code> (default, anonymized) or{" "}
+                  <code>PROFIT_BENCHMARK_V3</code> (preserved legacy V3)
+                </li>
+                <li>
+                  <code className="text-[#00f5d4]">modelVersion</code>: optional exact version
+                  string (required on both V3 and V4 runs to compute memorization gap)
+                </li>
                 <li>
                   <code className="text-[#00f5d4]">taskId</code>: exact task ID from prompt
                 </li>
@@ -1154,8 +1571,12 @@ curl "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_..."`}
                   <code>stay_out</code>)
                 </li>
                 <li>
+                  <code className="text-[#00f5d4]">citations</code>: V4 uses packet-local{" "}
+                  <code>CIT-001</code> IDs &amp; shifted dates (real accessions/dates fail as
+                  fabricated); V3 uses SEC accession numbers &amp; dates
+                </li>
+                <li>
                   <code className="text-[#00f5d4]">thesis</code>,{" "}
-                  <code className="text-[#00f5d4]">citations</code>,{" "}
                   <code className="text-[#00f5d4]">invalidation</code>, optional{" "}
                   <code className="text-[#00f5d4]">insufficientData</code>
                 </li>
@@ -1173,16 +1594,16 @@ curl "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_..."`}
                   <code>long_call</code>, <code>iron_condor</code>)
                 </li>
                 <li>
-                  <code className="text-[#00f5d4]">expiry</code> (canonical real date, e.g.{" "}
-                  <code>2025-07-18</code>) &mdash; aliases:{" "}
+                  <code className="text-[#00f5d4]">expiry</code> (canonical real date — shifted
+                  packet date in V4) &mdash; aliases:{" "}
                   <code className="text-slate-200">expiryDate</code>,{" "}
                   <code className="text-slate-200">expiration</code>,{" "}
                   <code className="text-slate-200">expirationDate</code>
                 </li>
                 <li>
                   <code className="text-[#00f5d4]">strikes</code> (canonical positive number array
-                  or comma-separated string, e.g. <code>[100, 110]</code> or{" "}
-                  <code>&quot;100,110&quot;</code>) &mdash; aliases:{" "}
+                  or comma-separated string, scaled packet units in V4, e.g.{" "}
+                  <code>[100, 110]</code> or <code>&quot;100,110&quot;</code>) &mdash; aliases:{" "}
                   <code className="text-slate-200">strike</code>,{" "}
                   <code className="text-slate-200">longStrike</code>,{" "}
                   <code className="text-slate-200">shortStrike</code>,{" "}
@@ -1199,10 +1620,10 @@ curl "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_..."`}
           </div>
 
           <p className="text-[11px] text-slate-400 leading-relaxed">
-            Aliases are normalized before validation. Normalized specs must supply a real calendar
-            date for <code className="text-slate-200">expiry</code>, positive numeric{" "}
-            <code className="text-slate-200">strikes</code>, and distinct legs where required by the
-            options structure; invalid specs fail with{" "}
+            Aliases are normalized before validation (and before V4 unscaling). Normalized specs must
+            supply a real calendar date for <code className="text-slate-200">expiry</code>, positive
+            numeric <code className="text-slate-200">strikes</code>, and distinct legs where
+            required by the options structure; invalid specs fail with{" "}
             <code className="text-amber-300">invalid_options_spec</code>.
           </p>
         </div>

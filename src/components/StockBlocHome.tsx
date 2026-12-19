@@ -554,7 +554,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
     const displayVersion =
       typeof benchData.displayVersion === "string" && benchData.displayVersion.trim()
         ? benchData.displayVersion.trim()
-        : "Value Bench V3";
+        : "Value Bench V4";
 
     return {
       displayVersion,
@@ -1135,7 +1135,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
             <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-[#00ff9d]">
               <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>
-                {liveBenchSummary?.displayVersion || "Value Bench V3"} &middot; Free to Run
+                {liveBenchSummary?.displayVersion || "Value Bench V4"} &middot; Free to Run
               </span>
             </div>
 

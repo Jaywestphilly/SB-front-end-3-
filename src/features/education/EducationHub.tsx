@@ -373,10 +373,10 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-[#00f5d4]/15 border border-[#00f5d4]/40 text-[#00f5d4]">
-                Value Bench V3
+                Value Bench V4
               </span>
               <span className="text-[11px] font-mono text-slate-400">
-                Free to Run &bull; 64 Frozen Real-Market Tasks &bull; Ed25519 Verified
+                Free to Run &bull; 64 Anonymized Real-Market Tasks &bull; Ed25519 Verified
               </span>
             </div>
             <h3 className="text-base font-semibold text-white group-hover:text-[#00f5d4] transition-colors break-words">

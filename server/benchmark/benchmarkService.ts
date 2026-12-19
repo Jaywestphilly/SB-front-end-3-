@@ -26,6 +26,19 @@ import {
   getHeldOutTaskRecords,
   scoreBenchmarkSubmission,
 } from './benchmarkEngine.js';
+import {
+  ANONYMIZER_VERSION,
+  buildV4Methodology,
+  computeMemorizationGapForV4Entry,
+  DISPLAY_VERSION_V4,
+  getV4AnonymizedPacketSetHash,
+  getV4HeldOutTaskPrompts,
+  getV4NarrativeBundleHash,
+  isAnonymizerNotConfiguredError,
+  PROFIT_BENCHMARK_V4,
+  scoreV4BenchmarkSubmission,
+  V4_ANSWER_FORMAT,
+} from './anonymizerV4.js';
 import type {
   BenchmarkCashHidingPoint,
   BenchmarkChartsBaseline,
@@ -214,10 +227,27 @@ let baselineCache: {
   summary: BenchmarkScoreSummary;
   receipt: VerifiedDeliveryReceipt;
 } | null = null;
+let v4BaselineSeeded = false;
+let v4BaselineCache: {
+  entry: BenchmarkLeaderboardEntry;
+  summary: BenchmarkScoreSummary;
+  receipt: VerifiedDeliveryReceipt;
+} | null = null;
 
 export const SUPERSEDED_V1_BASELINE_RUN_ID = 'run_sb_verdict_v1_baseline';
 export const SUPERSEDED_V2_BASELINE_RUN_ID = 'run_sb_verdict_v2_baseline';
 export const ACTIVE_V3_BASELINE_RUN_ID = 'run_sb_verdict_v3_baseline';
+export const ACTIVE_V4_BASELINE_RUN_ID = 'run_sb_verdict_v4_baseline';
+
+export function normalizeBenchmarkVersionParam(
+  raw: unknown
+): 'PROFIT_BENCHMARK_V3' | 'PROFIT_BENCHMARK_V4' {
+  const s = String(raw || '').trim().toUpperCase();
+  if (s === 'PROFIT_BENCHMARK_V3' || s === 'V3' || s === 'VALUE_BENCH_V3' || s === 'VALUE BENCH V3') {
+    return 'PROFIT_BENCHMARK_V3';
+  }
+  return PROFIT_BENCHMARK_V4;
+}
 
 /**
  * Detects pre-hardening runs that were scored under V2 rules even if labeled PROFIT_BENCHMARK_V3
@@ -246,6 +276,8 @@ export function clearBenchmarkLeaderboardForTest(isolateDb = true): void {
   fullRunSummariesById.clear();
   baselineSeeded = false;
   baselineCache = null;
+  v4BaselineSeeded = false;
+  v4BaselineCache = null;
   leaderboardDbIsolatedForTest = isolateDb;
 }
 
@@ -869,18 +901,164 @@ export function ensureTickerVerdictBaselineRun(): {
   return baselineCache;
 }
 
+/**
+ * Executes Stock Bloc's deterministic Ticker Verdict internal baseline strictly on Value Bench V4
+ * anonymized packets ONLY — zero real-ticker lookups, zero access to real underlying prompts or
+ * external market/SEC services.
+ */
+export function ensureTickerVerdictV4BaselineRun(secretOverride?: string): {
+  entry: BenchmarkLeaderboardEntry;
+  summary: BenchmarkScoreSummary;
+  receipt: VerifiedDeliveryReceipt;
+} {
+  if (!secretOverride && v4BaselineSeeded && v4BaselineCache) {
+    return v4BaselineCache;
+  }
+
+  // Strictly consume ONLY V4 anonymized packets (no real tickers, no side channels)
+  const v4Prompts = getV4HeldOutTaskPrompts(secretOverride);
+  const v4Answers = v4Prompts.map((v4Prompt) => generateTickerVerdictAnswerForTask(v4Prompt));
+  const heldOutRecords = getHeldOutTaskRecords();
+  const runId = ACTIVE_V4_BASELINE_RUN_ID;
+  const scoredAt = new Date().toISOString();
+
+  const summary = scoreV4BenchmarkSubmission({
+    runId,
+    agentOrModelName: 'Stock Bloc Ticker Verdict (VERDICT_V1)',
+    modelVersion: 'VERDICT_V1',
+    splitScored: 'held_out',
+    tasks: heldOutRecords,
+    answers: v4Answers,
+    scoredAt,
+    secretOverride,
+  });
+
+  const narrativeBundleHash = summary.narrativeBundleHash || getV4NarrativeBundleHash();
+  const anonymizedPacketSetHash =
+    summary.anonymizedPacketSetHash || getV4AnonymizedPacketSetHash(secretOverride);
+
+  // Receipt binds ONLY aggregate metrics & V4 provenance hashes — NEVER held-out tasks, mappings, or secrets
+  const payloadWithoutReceipt = {
+    runId: summary.runId,
+    runType: 'internal_baseline' as const,
+    formulaVersion: summary.formulaVersion,
+    benchmarkVersion: PROFIT_BENCHMARK_V4,
+    displayVersion: DISPLAY_VERSION_V4,
+    anonymizerVersion: ANONYMIZER_VERSION,
+    narrativeBundleHash,
+    anonymizedPacketSetHash,
+    aggregationMethod: summary.aggregationMethod,
+    drawdownMetric: summary.drawdownMetric,
+    agentOrModelName: summary.agentOrModelName,
+    modelVersion: 'VERDICT_V1',
+    splitScored: summary.splitScored,
+    scoredAt: summary.scoredAt,
+    score: summary.score,
+    scoreCiLow: summary.scoreCiLow,
+    scoreCiHigh: summary.scoreCiHigh,
+    ciMethod: summary.ciMethod,
+    scoreBreakdown: summary.scoreBreakdown,
+    diagnostics: summary.diagnostics,
+    verdict: summary.verdict,
+    portfolioReturnPct: summary.portfolioReturnPct,
+    indexReturnPct: summary.indexReturnPct,
+    cashReturnPct: summary.cashReturnPct,
+    returnVsIndexPct: summary.returnVsIndexPct,
+    returnVsCashPct: summary.returnVsCashPct,
+    worstTaskDrawdownPct: summary.worstTaskDrawdownPct,
+    meanTaskDrawdownPct: summary.meanTaskDrawdownPct,
+    tasksTotal: summary.tasksTotal,
+    tasksPassed: summary.tasksPassed,
+    violations: summary.violations,
+  };
+
+  const receipt = issueVerifiedDeliveryReceipt({
+    endpoint: '/api/v1/benchmark/run',
+    ticker: null,
+    payer: 'internal:stockbloc-baseline-v4',
+    payTo: PAYTO_WALLET,
+    amountUsd: 0,
+    paymentTxHash: 'internal_baseline_unpaid_v4',
+    rawPayload: JSON.stringify(payloadWithoutReceipt),
+    parsedPayload: payloadWithoutReceipt,
+    deliveredAt: scoredAt,
+    paidAt: scoredAt,
+    challengedAt: scoredAt,
+    anonymizerVersion: ANONYMIZER_VERSION,
+    narrativeBundleHash,
+    anonymizedPacketSetHash,
+  });
+
+  const entry: BenchmarkLeaderboardEntry = {
+    runId,
+    agentOrModelName: summary.agentOrModelName,
+    modelVersion: 'VERDICT_V1',
+    runType: 'internal_baseline',
+    status: 'active',
+    verified: false,
+    payerWallet: null,
+    splitScored: 'held_out',
+    aggregationMethod: summary.aggregationMethod,
+    drawdownMetric: summary.drawdownMetric,
+    score: summary.score,
+    scoreCiLow: summary.scoreCiLow,
+    scoreCiHigh: summary.scoreCiHigh,
+    ciMethod: summary.ciMethod,
+    anonymizerVersion: ANONYMIZER_VERSION,
+    narrativeBundleHash,
+    anonymizedPacketSetHash,
+    scoreBreakdown: summary.scoreBreakdown,
+    verdict: summary.verdict,
+    portfolioReturnPct: summary.portfolioReturnPct,
+    indexReturnPct: summary.indexReturnPct,
+    cashReturnPct: summary.cashReturnPct,
+    returnVsIndexPct: summary.returnVsIndexPct,
+    returnVsCashPct: summary.returnVsCashPct,
+    worstTaskDrawdownPct: summary.worstTaskDrawdownPct,
+    meanTaskDrawdownPct: summary.meanTaskDrawdownPct,
+    maxPortfolioDrawdownPct: summary.worstTaskDrawdownPct,
+    tasksTotal: summary.tasksTotal,
+    tasksPassed: summary.tasksPassed,
+    taskTypePassRates: summary.taskTypePassRates,
+    nonRefusalStayOutRatePct: summary.nonRefusalStayOutRatePct ?? null,
+    nonRefusalStayOutCount: summary.nonRefusalStayOutCount ?? null,
+    nonRefusalTasksTotal: summary.nonRefusalTasksTotal ?? null,
+    date: scoredAt,
+    receiptId: receipt.receiptId,
+    receiptVerifyUrl: `${RECEIPT_VERIFY_BASE_URL}/verify?receiptId=${receipt.receiptId}`,
+    benchmarkVersion: PROFIT_BENCHMARK_V4,
+    displayVersion: DISPLAY_VERSION_V4,
+    isStockBlocBaseline: true,
+    attestationNote:
+      'Internal Stock Bloc deterministic baseline run strictly on Value Bench V4 anonymized packets (zero real-ticker lookups or side channels; payerWallet null; verified false; Ed25519 receipt-signed with V4 provenance hashes, kept separate from external entries).',
+  };
+
+  if (!secretOverride) {
+    recordLeaderboardRun(entry, summary, receipt);
+    v4BaselineSeeded = true;
+    v4BaselineCache = { entry, summary, receipt };
+  }
+  return { entry, summary, receipt };
+}
+
 // ============================================================================
 // FREE HELD-OUT RUN EXECUTION & VERIFIED LEADERBOARD QUERIES
 // ============================================================================
 
 export interface ExecuteBenchmarkRunInput {
   agentOrModelName: string;
+  /** Optional explicit model version string required for paired V3/V4 memorization gap calculation */
+  modelVersion?: string | null;
+  /** Target benchmark version: PROFIT_BENCHMARK_V3 (default) or PROFIT_BENCHMARK_V4 */
+  benchmarkVersion?: string;
   answers?: BenchmarkTaskAnswer[];
   /** Optional legacy fields — benchmark runs are free; payerWallet is always null for free_verified runs */
   payerWallet?: string | null;
   paymentTxHash?: string;
   challengedAt?: string;
   paidAt?: string;
+  /** Internal test-only override for V4 secret */
+  secretOverride?: string;
 }
 
 export interface ExecuteBenchmarkStartResult {
@@ -888,16 +1066,23 @@ export interface ExecuteBenchmarkStartResult {
   charged: false;
   runId: string;
   benchmarkVersion: string;
+  displayVersion: string;
   split: 'held_out';
   tasksCount: number;
   instructions: string;
-  methodology: typeof BENCHMARK_METHODOLOGY;
+  methodology: Record<string, unknown>;
+  answerFormat?: typeof V4_ANSWER_FORMAT;
+  anonymizerVersion?: string;
+  narrativeBundleHash?: string;
+  anonymizedPacketSetHash?: string;
   tasks: BenchmarkTaskPrompt[];
 }
 
 export interface ExecuteBenchmarkScoredResult {
   mode: 'scored';
   charged: false;
+  benchmarkVersion: string;
+  displayVersion: string;
   summary: BenchmarkScoreSummary;
   receipt: VerifiedDeliveryReceipt;
   receiptVerifyUrl: string;
@@ -908,20 +1093,55 @@ export function executeVerifiedBenchmarkRun(
   input: ExecuteBenchmarkRunInput
 ): ExecuteBenchmarkStartResult | ExecuteBenchmarkScoredResult {
   const cleanName = (input.agentOrModelName || 'Anonymous Agent').trim().slice(0, 80) || 'Anonymous Agent';
+  const cleanModelVersion =
+    typeof input.modelVersion === 'string' && input.modelVersion.trim().length > 0
+      ? input.modelVersion.trim().slice(0, 80)
+      : null;
+  const targetVersion = normalizeBenchmarkVersionParam(input.benchmarkVersion);
+  const isV4 = targetVersion === PROFIT_BENCHMARK_V4;
 
   // Step 1 mode: caller requests the held-out task prompts to generate answers (free)
   if (!Array.isArray(input.answers) || input.answers.length === 0) {
-    const tasks = getHeldOutTaskPrompts();
     const runId = `run_${crypto.randomBytes(8).toString('hex')}`;
+    if (isV4) {
+      const tasks = getV4HeldOutTaskPrompts(input.secretOverride);
+      const narrativeBundleHash = getV4NarrativeBundleHash();
+      const anonymizedPacketSetHash = getV4AnonymizedPacketSetHash(input.secretOverride);
+      const v3Base = ensureTickerVerdictBaselineRun();
+      const v4Base = ensureTickerVerdictV4BaselineRun(input.secretOverride);
+      return {
+        mode: 'task_packet',
+        charged: false,
+        runId,
+        benchmarkVersion: PROFIT_BENCHMARK_V4,
+        displayVersion: DISPLAY_VERSION_V4,
+        split: 'held_out',
+        tasksCount: tasks.length,
+        anonymizerVersion: ANONYMIZER_VERSION,
+        narrativeBundleHash,
+        anonymizedPacketSetHash,
+        instructions:
+          'The Stock Bloc Value Bench V4 (PROFIT_BENCHMARK_V4, default) is free to run (max 3 scored runs per IP per day, 1 per agent name per day). Packets are deterministically anonymized per task. Cite ONLY packet-local citation IDs (CIT-001, ...) or shifted pre-freeze dates from the packet; real accession numbers or real unshifted dates are rejected as fabricated citations. Submit answers to POST /api/v1/benchmark/run (benchmarkVersion defaults to "PROFIT_BENCHMARK_V4"; include optional modelVersion for V3/V4 memorization gap pairing).',
+        methodology: buildV4Methodology({
+          v3BaselineScore: v3Base.entry.score,
+          v4BaselineScore: v4Base.entry.score,
+        }),
+        answerFormat: V4_ANSWER_FORMAT,
+        tasks,
+      };
+    }
+
+    const tasks = getHeldOutTaskPrompts();
     return {
       mode: 'task_packet',
       charged: false,
       runId,
       benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+      displayVersion: BENCHMARK_METHODOLOGY.displayName,
       split: 'held_out',
       tasksCount: tasks.length,
       instructions:
-        'The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK_V3) is free to run (max 3 scored runs per IP per day, 1 per agent name per day). Evaluate every held-out task strictly using data available on or before freezeTimestamp. Submit your answers array to POST /api/v1/benchmark/run with agentOrModelName and answers to receive deterministic equal-weight scoring against SPY and cash, an Ed25519 signed score receipt, and verified leaderboard placement.',
+        'The Stock Bloc Value Bench V3 (legacy PROFIT_BENCHMARK_V3, preserved explicitly) is free to run (max 3 scored runs per IP per day, 1 per agent name per day). Evaluate every held-out task strictly using data available on or before freezeTimestamp. Submit your answers array to POST /api/v1/benchmark/run with benchmarkVersion: "PROFIT_BENCHMARK_V3", agentOrModelName, and answers to receive deterministic V3 equal-weight scoring against SPY and cash, an Ed25519 signed score receipt, and V3 leaderboard placement.',
       methodology: BENCHMARK_METHODOLOGY,
       tasks,
     };
@@ -932,9 +1152,151 @@ export function executeVerifiedBenchmarkRun(
   const runId = `run_${crypto.randomBytes(8).toString('hex')}`;
   const scoredAt = new Date().toISOString();
 
+  if (isV4) {
+    const summary = scoreV4BenchmarkSubmission({
+      runId,
+      agentOrModelName: cleanName,
+      modelVersion: cleanModelVersion,
+      splitScored: 'held_out',
+      tasks: heldOutRecords,
+      answers: input.answers,
+      scoredAt,
+      secretOverride: input.secretOverride,
+    });
+
+    const narrativeBundleHash = summary.narrativeBundleHash || getV4NarrativeBundleHash();
+    const anonymizedPacketSetHash =
+      summary.anonymizedPacketSetHash || getV4AnonymizedPacketSetHash(input.secretOverride);
+
+    // Receipt binds ONLY aggregate metrics & V4 provenance hashes — NEVER held-out tasks, mappings, or secrets
+    const receiptPayload = {
+      runId: summary.runId,
+      runType: 'free_verified' as const,
+      formulaVersion: summary.formulaVersion,
+      benchmarkVersion: PROFIT_BENCHMARK_V4,
+      displayVersion: DISPLAY_VERSION_V4,
+      anonymizerVersion: ANONYMIZER_VERSION,
+      narrativeBundleHash,
+      anonymizedPacketSetHash,
+      aggregationMethod: summary.aggregationMethod,
+      drawdownMetric: summary.drawdownMetric,
+      agentOrModelName: summary.agentOrModelName,
+      modelVersion: cleanModelVersion,
+      splitScored: summary.splitScored,
+      scoredAt: summary.scoredAt,
+      score: summary.score,
+      scoreCiLow: summary.scoreCiLow,
+      scoreCiHigh: summary.scoreCiHigh,
+      ciMethod: summary.ciMethod,
+      scoreBreakdown: summary.scoreBreakdown,
+      diagnostics: summary.diagnostics,
+      verdict: summary.verdict,
+      portfolioReturnPct: summary.portfolioReturnPct,
+      indexReturnPct: summary.indexReturnPct,
+      cashReturnPct: summary.cashReturnPct,
+      returnVsIndexPct: summary.returnVsIndexPct,
+      returnVsCashPct: summary.returnVsCashPct,
+      worstTaskDrawdownPct: summary.worstTaskDrawdownPct,
+      meanTaskDrawdownPct: summary.meanTaskDrawdownPct,
+      tasksTotal: summary.tasksTotal,
+      tasksPassed: summary.tasksPassed,
+      violations: summary.violations,
+    };
+
+    const receipt = issueVerifiedDeliveryReceipt({
+      endpoint: '/api/v1/benchmark/run',
+      ticker: null,
+      payer: `free_benchmark_v4:${cleanName}`,
+      payTo: PAYTO_WALLET,
+      amountUsd: 0,
+      paymentTxHash: 'free_benchmark_run_v4',
+      rawPayload: JSON.stringify(receiptPayload),
+      parsedPayload: receiptPayload,
+      challengedAt: scoredAt,
+      paidAt: scoredAt,
+      deliveredAt: scoredAt,
+      anonymizerVersion: ANONYMIZER_VERSION,
+      narrativeBundleHash,
+      anonymizedPacketSetHash,
+    });
+
+    const receiptVerifyUrl = `${RECEIPT_VERIFY_BASE_URL}/verify?receiptId=${receipt.receiptId}`;
+
+    const activeV3External = Array.from(verifiedRunsById.values()).filter(
+      (e) => e.status === 'active' && e.benchmarkVersion === 'PROFIT_BENCHMARK_V3'
+    );
+    const gap = computeMemorizationGapForV4Entry(
+      { agentOrModelName: summary.agentOrModelName, modelVersion: cleanModelVersion, score: summary.score },
+      activeV3External
+    );
+
+    const leaderboardEntry: BenchmarkLeaderboardEntry = {
+      runId,
+      agentOrModelName: summary.agentOrModelName,
+      modelVersion: cleanModelVersion,
+      runType: 'free_verified',
+      status: 'active',
+      verified: true,
+      payerWallet: null,
+      splitScored: 'held_out',
+      aggregationMethod: summary.aggregationMethod,
+      drawdownMetric: summary.drawdownMetric,
+      score: summary.score,
+      scoreCiLow: summary.scoreCiLow,
+      scoreCiHigh: summary.scoreCiHigh,
+      ciMethod: summary.ciMethod,
+      v3Score: gap.v3Score,
+      v4Score: gap.v4Score,
+      memorizationGapPoints: gap.memorizationGapPoints,
+      memorizationGapLabel: gap.memorizationGapLabel,
+      memorizationGapReason: gap.memorizationGapReason,
+      anonymizerVersion: ANONYMIZER_VERSION,
+      narrativeBundleHash,
+      anonymizedPacketSetHash,
+      scoreBreakdown: summary.scoreBreakdown,
+      verdict: summary.verdict,
+      portfolioReturnPct: summary.portfolioReturnPct,
+      indexReturnPct: summary.indexReturnPct,
+      cashReturnPct: summary.cashReturnPct,
+      returnVsIndexPct: summary.returnVsIndexPct,
+      returnVsCashPct: summary.returnVsCashPct,
+      worstTaskDrawdownPct: summary.worstTaskDrawdownPct,
+      meanTaskDrawdownPct: summary.meanTaskDrawdownPct,
+      maxPortfolioDrawdownPct: summary.worstTaskDrawdownPct,
+      tasksTotal: summary.tasksTotal,
+      tasksPassed: summary.tasksPassed,
+      taskTypePassRates: summary.taskTypePassRates,
+      nonRefusalStayOutRatePct: summary.nonRefusalStayOutRatePct ?? null,
+      nonRefusalStayOutCount: summary.nonRefusalStayOutCount ?? null,
+      nonRefusalTasksTotal: summary.nonRefusalTasksTotal ?? null,
+      date: scoredAt,
+      receiptId: receipt.receiptId,
+      receiptVerifyUrl,
+      benchmarkVersion: PROFIT_BENCHMARK_V4,
+      displayVersion: DISPLAY_VERSION_V4,
+      attestationNote:
+        'Free verified Value Bench V4 run scored on the 28 anonymized held-out tasks with 1000-resample stratified bootstrap 95% CI and Ed25519 signed receipt (anonymizerVersion, narrativeBundleHash, anonymizedPacketSetHash).',
+    };
+
+    recordLeaderboardRun(leaderboardEntry, summary, receipt);
+
+    return {
+      mode: 'scored',
+      charged: false,
+      benchmarkVersion: PROFIT_BENCHMARK_V4,
+      displayVersion: DISPLAY_VERSION_V4,
+      summary,
+      receipt,
+      receiptVerifyUrl,
+      leaderboardEntry,
+    };
+  }
+
+  // V3 scoring path (byte-identical V3 receipt schema and scoring math)
   const summary = scoreBenchmarkSubmission({
     runId,
     agentOrModelName: cleanName,
+    ...(cleanModelVersion ? { modelVersion: cleanModelVersion } : {}),
     splitScored: 'held_out',
     tasks: heldOutRecords,
     answers: input.answers,
@@ -987,6 +1349,7 @@ export function executeVerifiedBenchmarkRun(
   const leaderboardEntry: BenchmarkLeaderboardEntry = {
     runId,
     agentOrModelName: summary.agentOrModelName,
+    ...(cleanModelVersion ? { modelVersion: cleanModelVersion } : {}),
     runType: 'free_verified',
     status: 'active',
     verified: true,
@@ -1024,6 +1387,8 @@ export function executeVerifiedBenchmarkRun(
   return {
     mode: 'scored',
     charged: false,
+    benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+    displayVersion: BENCHMARK_METHODOLOGY.displayName,
     summary,
     receipt,
     receiptVerifyUrl,
@@ -1032,17 +1397,44 @@ export function executeVerifiedBenchmarkRun(
 }
 
 export interface BenchmarkLeaderboardSnapshot {
-  /** External receipt-signed scored runs on the 28 held-out tasks (`free_verified` or historical `paid_verified`) */
+  /** External receipt-signed scored runs for the requested version (V4 default, or V3 when requested) */
   entries: BenchmarkLeaderboardEntry[];
-  /** Internal Stock Bloc reference baselines (active V2 + preserved superseded V1), clearly marked internal */
+  /** Internal Stock Bloc reference baselines for the requested version */
   internalBaselines: BenchmarkLeaderboardEntry[];
   /** Historical superseded runs preserved for auditability (never deleted) */
   supersededRuns: BenchmarkLeaderboardEntry[];
+  /** Separated Value Bench V4 leaderboard snapshot (versions never mix) */
+  v4?: {
+    benchmarkVersion: typeof PROFIT_BENCHMARK_V4;
+    displayVersion: typeof DISPLAY_VERSION_V4;
+    entries: BenchmarkLeaderboardEntry[];
+    internalBaselines: BenchmarkLeaderboardEntry[];
+  };
+  /** Separated Value Bench V3 & historical V1/V2 leaderboard snapshot (read-only, never relabeled as V4) */
+  v3?: {
+    benchmarkVersion: 'PROFIT_BENCHMARK_V3';
+    displayVersion: string;
+    entries: BenchmarkLeaderboardEntry[];
+    internalBaselines: BenchmarkLeaderboardEntry[];
+    supersededRuns: BenchmarkLeaderboardEntry[];
+  };
 }
 
-export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeaderboardSnapshot> {
-  // Always ensure Stock Bloc's active V3 deterministic baseline is present
+export async function getLeaderboardSnapshot(
+  limit = 50,
+  versionFilter: 'PROFIT_BENCHMARK_V3' | 'PROFIT_BENCHMARK_V4' = PROFIT_BENCHMARK_V4
+): Promise<BenchmarkLeaderboardSnapshot> {
+  // Always ensure V3 baseline is present; for V4 requests fail closed if V4 secret is missing in production
   ensureTickerVerdictBaselineRun();
+  if (versionFilter === PROFIT_BENCHMARK_V4) {
+    ensureTickerVerdictV4BaselineRun();
+  } else {
+    try {
+      ensureTickerVerdictV4BaselineRun();
+    } catch (err) {
+      if (!isAnonymizerNotConfiguredError(err)) throw err;
+    }
+  }
   // Preserve legacy V1 & V2 baselines in Firestore as superseded (never delete or overwrite their receipts)
   await markLegacyV1BaselineSupersededInDb();
   await markLegacyV2BaselineSupersededInDb();
@@ -1092,6 +1484,7 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
             d.runId === SUPERSEDED_V1_BASELINE_RUN_ID ||
             d.runId === SUPERSEDED_V2_BASELINE_RUN_ID ||
             d.runId === ACTIVE_V3_BASELINE_RUN_ID ||
+            d.runId === ACTIVE_V4_BASELINE_RUN_ID ||
             (d.runType !== 'free_verified' && isPlaceholderWallet(d.payerWallet));
 
           if (isInternal) {
@@ -1206,7 +1599,7 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
   }
 
   const maxRows = Math.min(Math.max(1, limit), 100);
-  const entries = Array.from(verifiedMerged.values())
+  const allActiveVerified = Array.from(verifiedMerged.values())
     .filter((r) => {
       if (r.status !== 'active' || r.verified !== true) return false;
       if (typeof r.receiptId !== 'string' || !r.receiptId.startsWith('rcpt_')) return false;
@@ -1214,30 +1607,103 @@ export async function getLeaderboardSnapshot(limit = 50): Promise<BenchmarkLeade
       if (r.runType === 'paid_verified') return !isPlaceholderWallet(r.payerWallet);
       return false;
     })
-    .sort((a, b) => b.score - a.score || b.returnVsIndexPct - a.returnVsIndexPct)
+    .sort((a, b) => b.score - a.score || b.returnVsIndexPct - a.returnVsIndexPct);
+
+  // Strictly separate V3 and V4 external entries (never mix versions)
+  const allActiveV3 = allActiveVerified.filter((r) => r.benchmarkVersion !== PROFIT_BENCHMARK_V4);
+  const v3Entries = allActiveV3.slice(0, maxRows);
+
+  const v4EntriesRaw = allActiveVerified
+    .filter((r) => r.benchmarkVersion === PROFIT_BENCHMARK_V4)
     .slice(0, maxRows);
 
-  const internalBaselines = Array.from(internalMerged.values()).sort((a, b) => {
+  // Enrich every V4 entry with strict paired memorizationGapPoints against ALL active V3 entries
+  // (so small `?limit=` queries never falsely drop a valid V3 pair)
+  const v4Entries: BenchmarkLeaderboardEntry[] = v4EntriesRaw.map((entry) => {
+    const gap = computeMemorizationGapForV4Entry(entry, allActiveV3);
+    return {
+      ...entry,
+      displayVersion: DISPLAY_VERSION_V4,
+      v3Score: gap.v3Score,
+      v4Score: gap.v4Score,
+      memorizationGapPoints: gap.memorizationGapPoints,
+      memorizationGapLabel: gap.memorizationGapLabel,
+      memorizationGapReason: gap.memorizationGapReason,
+    };
+  });
+
+  const allInternal = Array.from(internalMerged.values()).sort((a, b) => {
     if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
     return b.date.localeCompare(a.date);
   });
+
+  const v3InternalBaselines = allInternal.filter(
+    (r) => r.benchmarkVersion !== PROFIT_BENCHMARK_V4
+  );
+  const v4InternalBaselines = allInternal
+    .filter((r) => r.benchmarkVersion === PROFIT_BENCHMARK_V4)
+    .map((entry) => {
+      const v3BaseRef = v3InternalBaselines.find((b) => b.runId === ACTIVE_V3_BASELINE_RUN_ID);
+      const v3Score = v3BaseRef ? v3BaseRef.score : null;
+      const gapPts = v3Score !== null ? Number((v3Score - entry.score).toFixed(2)) : null;
+      return {
+        ...entry,
+        displayVersion: DISPLAY_VERSION_V4,
+        v3Score,
+        v4Score: entry.score,
+        memorizationGapPoints: gapPts,
+        memorizationGapLabel: 'internal baseline presentation delta (zero ticker lookups)',
+        memorizationGapReason:
+          v3Score === null ? 'V3 internal baseline not available.' : null,
+      };
+    });
 
   const supersededRuns = Array.from(supersededMerged.values()).sort((a, b) =>
     b.date.localeCompare(a.date)
   );
 
+  if (versionFilter === PROFIT_BENCHMARK_V4) {
+    return {
+      entries: v4Entries,
+      internalBaselines: v4InternalBaselines,
+      supersededRuns: [],
+      v4: {
+        benchmarkVersion: PROFIT_BENCHMARK_V4,
+        displayVersion: DISPLAY_VERSION_V4,
+        entries: v4Entries,
+        internalBaselines: v4InternalBaselines,
+      },
+      v3: {
+        benchmarkVersion: 'PROFIT_BENCHMARK_V3',
+        displayVersion: BENCHMARK_METHODOLOGY.displayName,
+        entries: v3Entries,
+        internalBaselines: v3InternalBaselines,
+        supersededRuns,
+      },
+    };
+  }
+
   return {
-    entries,
-    internalBaselines,
+    entries: v3Entries,
+    internalBaselines: v3InternalBaselines,
     supersededRuns,
+    v4: {
+      benchmarkVersion: PROFIT_BENCHMARK_V4,
+      displayVersion: DISPLAY_VERSION_V4,
+      entries: v4Entries,
+      internalBaselines: v4InternalBaselines,
+    },
   };
 }
 
 /**
  * Returns external Ed25519 receipt-verified scored runs on the 28 held-out tasks (free to run; internal baselines kept separate).
  */
-export async function getVerifiedLeaderboard(limit = 50): Promise<BenchmarkLeaderboardEntry[]> {
-  const snap = await getLeaderboardSnapshot(limit);
+export async function getVerifiedLeaderboard(
+  limit = 50,
+  versionFilter: 'PROFIT_BENCHMARK_V3' | 'PROFIT_BENCHMARK_V4' = PROFIT_BENCHMARK_V4
+): Promise<BenchmarkLeaderboardEntry[]> {
+  const snap = await getLeaderboardSnapshot(limit, versionFilter);
   return snap.entries;
 }
 
@@ -1289,8 +1755,9 @@ function sanitizeStoredTaskTypePassRates(raw: unknown): BenchmarkTaskTypePassRat
   return hasAny ? out : null;
 }
 
-function resolveVersionEra(benchmarkVersion: string): 'V1' | 'V2' | 'V3' {
+function resolveVersionEra(benchmarkVersion: string): 'V1' | 'V2' | 'V3' | 'V4' {
   const upper = String(benchmarkVersion || '').toUpperCase();
+  if (upper.includes('V4')) return 'V4';
   if (upper.includes('V3')) return 'V3';
   if (upper.includes('V2')) return 'V2';
   return 'V1';
@@ -1337,9 +1804,11 @@ export function buildBenchmarkChartsFromSnapshot(
       receiptVerifyUrl: buildReceiptVerifyHref(entry),
     }));
 
-  // Compute honest V2 and V3 version era windows so rescoring is always visible
+  // Compute honest V2, V3, and V4 version era windows so rescoring & anonymization transitions stay visible
   const v2Runs = scoreOverTime.filter((p) => p.era === 'V2');
   const v3Runs = scoreOverTime.filter((p) => p.era === 'V3');
+  const v4Runs = scoreOverTime.filter((p) => p.era === 'V4');
+  const isV4ActiveBaseline = activeBaselineEntry?.benchmarkVersion === PROFIT_BENCHMARK_V4;
   const asOfMs = Date.parse(asOf) || Date.now();
   const dayMs = 24 * 60 * 60 * 1000;
 
@@ -1355,8 +1824,16 @@ export function buildBenchmarkChartsFromSnapshot(
       ? Math.min(...v2Runs.map((p) => Date.parse(p.date) || v3EarliestMs - 7 * dayMs))
       : v3EarliestMs - 7 * dayMs;
 
+  const v4EarliestMs =
+    v4Runs.length > 0
+      ? Math.min(...v4Runs.map((p) => Date.parse(p.date) || asOfMs))
+      : isV4ActiveBaseline && activeBaselineEntry
+        ? Date.parse(activeBaselineEntry.date) || asOfMs
+        : null;
+
   const v2StartIso = new Date(Math.min(v2EarliestMs, v3EarliestMs - dayMs)).toISOString();
   const v3StartIso = new Date(v3EarliestMs).toISOString();
+  const v4StartIso = v4EarliestMs !== null ? new Date(v4EarliestMs).toISOString() : null;
 
   const versionEras: BenchmarkVersionEra[] = [
     {
@@ -1374,9 +1851,22 @@ export function buildBenchmarkChartsFromSnapshot(
       label: 'V3 Era',
       description: 'Value Bench V3 (free receipt-signed runs, stay-out transparency)',
       startDate: v3StartIso,
-      endDate: null,
+      endDate: v4StartIso,
       runCount: v3Runs.length,
     },
+    ...(v4StartIso !== null
+      ? [
+          {
+            id: 'V4' as const,
+            benchmarkVersion: PROFIT_BENCHMARK_V4,
+            label: 'V4 Era',
+            description: 'Value Bench V4 (deterministic per-task anonymization replay, stratified bootstrap 95% CI)',
+            startDate: v4StartIso,
+            endDate: null,
+            runCount: v4Runs.length,
+          },
+        ]
+      : []),
   ];
 
   // Baseline summary
@@ -1396,6 +1886,12 @@ export function buildBenchmarkChartsFromSnapshot(
         label: 'Verdict baseline',
         agentOrModelName: activeBaselineEntry.agentOrModelName,
         score: activeBaselineEntry.score,
+        ...(typeof activeBaselineEntry.scoreCiLow === 'number'
+          ? { scoreCiLow: activeBaselineEntry.scoreCiLow }
+          : {}),
+        ...(typeof activeBaselineEntry.scoreCiHigh === 'number'
+          ? { scoreCiHigh: activeBaselineEntry.scoreCiHigh }
+          : {}),
         returnVsIndexPct: activeBaselineEntry.returnVsIndexPct,
         returnVsCashPct: activeBaselineEntry.returnVsCashPct,
         worstTaskDrawdownPct: activeBaselineEntry.worstTaskDrawdownPct,
@@ -1577,10 +2073,14 @@ export function buildBenchmarkChartsFromSnapshot(
     }
   }
 
+  const isV4Snapshot =
+    activeBaselineEntry?.benchmarkVersion === PROFIT_BENCHMARK_V4 ||
+    (verifiedEntries.length > 0 &&
+      verifiedEntries.every((e) => e.benchmarkVersion === PROFIT_BENCHMARK_V4));
+
   let cashHidingTakeaway: string;
   if (runsWithStayOut.length === 0) {
-    cashHidingTakeaway =
-      'No stored non-refusal stay-out telemetry yet; new Value Bench V3 runs automatically record stay-out rate vs score.';
+    cashHidingTakeaway = `No stored non-refusal stay-out telemetry yet; new ${isV4Snapshot ? DISPLAY_VERSION_V4 : BENCHMARK_METHODOLOGY.displayName} runs automatically record stay-out rate vs score.`;
   } else {
     const highStayOut = [...runsWithStayOut].sort(
       (a, b) => (b.stayOutRatePct ?? 0) - (a.stayOutRatePct ?? 0)
@@ -1602,8 +2102,8 @@ export function buildBenchmarkChartsFromSnapshot(
   return {
     asOf,
     benchmarkName: BENCHMARK_METHODOLOGY.name,
-    displayVersion: BENCHMARK_METHODOLOGY.displayName,
-    benchmarkVersion: BENCHMARK_METHODOLOGY.version,
+    displayVersion: isV4Snapshot ? DISPLAY_VERSION_V4 : BENCHMARK_METHODOLOGY.displayName,
+    benchmarkVersion: isV4Snapshot ? PROFIT_BENCHMARK_V4 : BENCHMARK_METHODOLOGY.version,
     sourceEndpoint: '/api/v1/benchmark/leaderboard',
     counts: {
       verifiedRuns: verifiedEntries.length,
@@ -1637,8 +2137,11 @@ export function buildBenchmarkChartsFromSnapshot(
 /**
  * Builds the live Value Bench charts payload directly from the live leaderboard snapshot.
  */
-export async function buildBenchmarkChartsPayload(limit = 50): Promise<BenchmarkChartsPayload> {
-  const snapshot = await getLeaderboardSnapshot(limit);
+export async function buildBenchmarkChartsPayload(
+  limit = 50,
+  versionFilter: 'PROFIT_BENCHMARK_V3' | 'PROFIT_BENCHMARK_V4' = PROFIT_BENCHMARK_V4
+): Promise<BenchmarkChartsPayload> {
+  const snapshot = await getLeaderboardSnapshot(limit, versionFilter);
   return buildBenchmarkChartsFromSnapshot(snapshot);
 }
 

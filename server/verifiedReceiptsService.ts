@@ -51,6 +51,10 @@ export interface UnsignedVerifiedDeliveryReceipt {
   challengedAt: string;
   paidAt: string;
   deliveredAt: string;
+  /** Value Bench V4 provenance fields (strictly omitted on V3 and non-V4 receipts) */
+  anonymizerVersion?: string;
+  narrativeBundleHash?: string;
+  anonymizedPacketSetHash?: string;
 }
 
 export interface VerifiedDeliveryReceipt extends UnsignedVerifiedDeliveryReceipt {
@@ -95,6 +99,10 @@ export interface IssueReceiptInput {
   paidAt?: string;
   deliveredAt?: string;
   marketplaceMeta?: StoredReceiptRecord['marketplaceMeta'];
+  /** Optional Value Bench V4 provenance fields (omitted on V3 receipts to preserve byte-identity) */
+  anonymizerVersion?: string;
+  narrativeBundleHash?: string;
+  anonymizedPacketSetHash?: string;
 }
 
 export interface PublicReceiptKeyInfo {
@@ -418,7 +426,10 @@ export function issueVerifiedDeliveryReceipt(input: IssueReceiptInput): Verified
     payloadHash,
     challengedAt,
     paidAt,
-    deliveredAt
+    deliveredAt,
+    ...(input.anonymizerVersion ? { anonymizerVersion: input.anonymizerVersion } : {}),
+    ...(input.narrativeBundleHash ? { narrativeBundleHash: input.narrativeBundleHash } : {}),
+    ...(input.anonymizedPacketSetHash ? { anonymizedPacketSetHash: input.anonymizedPacketSetHash } : {}),
   };
 
   // Sign canonical JSON (sorted keys, no whitespace) over all receipt fields
