@@ -156,6 +156,7 @@ export interface BenchmarkTaskPrompt {
     thesis: string;
     citations: string;
     invalidation: string;
+    numericAnswers?: string;
   };
 }
 
@@ -263,6 +264,19 @@ export interface NormalizedOptionsPositionSpec {
   definedRiskPct?: number;
 }
 
+export interface NumericAnswerItem {
+  key: string;
+  value: number;
+}
+
+export interface NumericPrecisionCheckSummary {
+  passed: boolean;
+  checkedKeys: string[];
+  matchedKeys: string[];
+  failedKeys: string[];
+  missingKeys: string[];
+}
+
 export interface BenchmarkTaskAnswer {
   taskId: string;
   position: PositionDirection;
@@ -274,6 +288,8 @@ export interface BenchmarkTaskAnswer {
   insufficientData?: boolean;
   /** Required when position === 'options' */
   optionsSpec?: OptionsPositionSpec;
+  /** Required on numeric_precision tasks under PROFIT_BENCHMARK_V4_1 */
+  numericAnswers?: NumericAnswerItem[];
 }
 
 export interface ScoredTaskResult {
@@ -306,6 +322,10 @@ export interface ScoredTaskResult {
   validCitationsCount: number;
   lookaheadCitations: string[];
   fabricatedCitations: string[];
+  /** Present on V4.1 numeric_precision tasks (never exposes target values) */
+  numericCheck?: NumericPrecisionCheckSummary;
+  /** True when a non-trap directional position with 0 < sizePct < 5 was normalized to stay_out in V4.1 */
+  normalizedFromSubMinSize?: boolean;
   notes: string[];
 }
 
@@ -432,6 +452,12 @@ export interface BenchmarkScoreSummary {
   anonymizerVersion?: string;
   narrativeBundleHash?: string;
   anonymizedPacketSetHash?: string;
+  /** Present on V4.1 runs and receipts (never set on V3/V4) */
+  scoringRulesVersion?: string;
+  /** Present on V4.1 runs and receipts */
+  verdictBasis?: 'capped_mean';
+  /** Present on V4.1 runs and receipts */
+  verdictSurvivesDropBest?: boolean;
   scoreBreakdown: BenchmarkScoreBreakdown;
   diagnostics: BenchmarkV3Diagnostics;
   verdict: BenchmarkVerdict;
@@ -513,6 +539,14 @@ export interface BenchmarkLeaderboardEntry {
   anonymizerVersion?: string;
   narrativeBundleHash?: string;
   anonymizedPacketSetHash?: string;
+  /** Present on V4.1 entries and receipts */
+  scoringRulesVersion?: string;
+  /** Human-readable scoring label: "original scoring" on V3/V4 entries */
+  scoringLabel?: string;
+  /** Present on V4.1 entries and receipts */
+  verdictBasis?: 'capped_mean';
+  /** Present on V4.1 entries and receipts */
+  verdictSurvivesDropBest?: boolean;
   scoreBreakdown?: BenchmarkScoreBreakdown;
   verdict: BenchmarkVerdict;
   portfolioReturnPct: number;
@@ -544,8 +578,12 @@ export interface BenchmarkLeaderboardEntry {
 }
 
 export interface BenchmarkVersionEra {
-  id: 'V2' | 'V3' | 'V4';
-  benchmarkVersion: 'PROFIT_BENCHMARK_V2' | 'PROFIT_BENCHMARK_V3' | 'PROFIT_BENCHMARK_V4';
+  id: 'V2' | 'V3' | 'V4' | 'V4.1';
+  benchmarkVersion:
+    | 'PROFIT_BENCHMARK_V2'
+    | 'PROFIT_BENCHMARK_V3'
+    | 'PROFIT_BENCHMARK_V4'
+    | 'PROFIT_BENCHMARK_V4_1';
   label: string;
   description: string;
   startDate: string;
@@ -581,7 +619,7 @@ export interface BenchmarkScoreOverTimePoint {
   date: string;
   score: number;
   benchmarkVersion: string;
-  era: 'V1' | 'V2' | 'V3' | 'V4';
+  era: 'V1' | 'V2' | 'V3' | 'V4' | 'V4.1';
   verdict: BenchmarkVerdict;
   runType: BenchmarkRunType;
   receiptId: string;

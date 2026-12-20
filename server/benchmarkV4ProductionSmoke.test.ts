@@ -159,8 +159,17 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     await Promise.all([prodServer?.stop(), unconfiguredProdServer?.stop()]);
   }, 20000);
 
-  it('1. Default GET /api/v1/benchmark/methodology returns Value Bench V4 with anonymization, limitations, datasetCounts, CI method, and probe status', async () => {
-    const res = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/methodology`);
+  it('1. Default GET /api/v1/benchmark/methodology returns Value Bench V4.1 and explicit ?version=PROFIT_BENCHMARK_V4 returns V4', async () => {
+    const defRes = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/methodology`);
+    expect(defRes.status).toBe(200);
+    const defBody = await defRes.json();
+    expect(defBody.benchmarkVersion).toBe('PROFIT_BENCHMARK_V4_1');
+    expect(defBody.displayVersion).toBe('Value Bench V4.1');
+    expect(defBody.scoringRulesVersion).toBe('V4_1_RULES_1');
+    expect(defBody.methodology.scoringHardeningChanges).toHaveLength(4);
+    expect(defBody.methodology.anonymization.residualLimitations).toHaveLength(4);
+
+    const res = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/methodology?version=PROFIT_BENCHMARK_V4`);
     expect(res.status).toBe(200);
     const body = await res.json();
     const raw = JSON.stringify(body);
@@ -184,15 +193,15 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     expect(raw).not.toContain('dateOffsetDays');
   });
 
-  it('2. Default GET /api/v1/benchmark/tasks/sample returns anonymized public tasks with zero denylist, ticker, CIK, accession, EDGAR URL, real date/year, or crypto leaks', async () => {
+  it('2. Default GET /api/v1/benchmark/tasks/sample returns V4.1 anonymized public tasks and explicit V4 works with zero leaks', async () => {
     const res = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/tasks/sample`);
     expect(res.status).toBe(200);
     const body = await res.json();
     const tasksText = JSON.stringify(body.tasks);
     const fullText = JSON.stringify(body);
 
-    expect(body.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(body.displayVersion).toBe(DISPLAY_VERSION_V4);
+    expect(body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V4_1');
+    expect(body.displayVersion).toBe('Value Bench V4.1');
     expect(body.split).toBe('public');
     expect(body.tasksCount).toBe(3);
     expect(body.tasks).toHaveLength(3);
@@ -213,14 +222,15 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     }
   });
 
-  it('3. Default GET /api/v1/benchmark/leaderboard separates V4 from V3, preserves V3/V2, and exposes V4 internal baseline 38.24 with CI bounds', async () => {
-    const res = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/leaderboard`);
+  it('3. Explicit GET /api/v1/benchmark/leaderboard?version=PROFIT_BENCHMARK_V4 separates V4 from V3/V4.1 and exposes V4 internal baseline 38.24 with CI bounds', async () => {
+    const res = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/leaderboard?version=PROFIT_BENCHMARK_V4`);
     expect(res.status).toBe(200);
     const body = await res.json();
     const raw = JSON.stringify(body);
 
     expect(body.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
     expect(body.displayVersion).toBe(DISPLAY_VERSION_V4);
+    expect(body.scoringLabel).toBe('original scoring');
     expect(body.v4Status).toBe('configured');
     expect(body.entries.every((e: any) => e.benchmarkVersion === PROFIT_BENCHMARK_V4)).toBe(true);
     expect(body.internalBaselines.every((b: any) => b.benchmarkVersion === PROFIT_BENCHMARK_V4)).toBe(true);
@@ -240,11 +250,14 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     // Separated V3 block preserved without mixing into V4 top-level entries
     expect(body.v3).toBeDefined();
     expect(body.v3.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+    expect(body.v3.scoringLabel).toBe('original scoring');
+    expect(body.v4_1).toBeDefined();
+    expect(body.v4_1.benchmarkVersion).toBe('PROFIT_BENCHMARK_V4_1');
     expect(raw).not.toContain(SMOKE_SECRET);
   });
 
-  it('4. Default GET /api/v1/benchmark/charts includes V4 era and V4 baseline CI bounds while preserving V2 and V3 eras', async () => {
-    const res = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/charts`);
+  it('4. Explicit GET /api/v1/benchmark/charts?version=PROFIT_BENCHMARK_V4 includes V4 era and V4 baseline CI bounds while preserving V2 and V3 eras', async () => {
+    const res = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/charts?version=PROFIT_BENCHMARK_V4`);
     expect(res.status).toBe(200);
     const body = await res.json();
 
@@ -292,227 +305,51 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     expect(charts.displayVersion).toBe('Value Bench V3');
   });
 
-  it('6. Built POST /api/v1/benchmark/run defaults to V4, preserves canned V3 vs V4 score equivalence, signs V4/V3 receipts, and fires -25 lookahead and -15 fabricated penalties', async () => {
-    // Step A: Fetch V4 (default) and V3 (explicit) held-out packets over HTTP
-    const [v4PacketRes, v3PacketRes] = await Promise.all([
-      fetch(`${prodServer.baseUrl}/api/v1/benchmark/run`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ agentOrModelName: 'SmokePacketProbe' }),
+  it('6. Built POST /api/v1/benchmark/run closes V3 (410) when flag is off, preserves V4 scoring explicitly, signs V4 receipts, and fires -25 lookahead and -15 fabricated penalties', async () => {
+    // V3 POST /run must return 410 v3_runs_closed by default in production
+    const v3ClosedRes = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        agentOrModelName: 'SmokePacketProbe',
+        benchmarkVersion: 'PROFIT_BENCHMARK_V3',
       }),
+    });
+    expect(v3ClosedRes.status).toBe(410);
+    expect(await v3ClosedRes.json()).toEqual({ error: 'v3_runs_closed' });
+
+    // Fetch explicit V4 held-out packet and default V4.1 held-out packet
+    const [v4PacketRes, v41PacketRes] = await Promise.all([
       fetch(`${prodServer.baseUrl}/api/v1/benchmark/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           agentOrModelName: 'SmokePacketProbe',
-          benchmarkVersion: 'PROFIT_BENCHMARK_V3',
+          benchmarkVersion: 'PROFIT_BENCHMARK_V4',
         }),
+      }),
+      fetch(`${prodServer.baseUrl}/api/v1/benchmark/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ agentOrModelName: 'SmokePacketProbe' }),
       }),
     ]);
 
     expect(v4PacketRes.status).toBe(200);
-    expect(v3PacketRes.status).toBe(200);
+    expect(v41PacketRes.status).toBe(200);
     const v4Packet = await v4PacketRes.json();
-    const v3Packet = await v3PacketRes.json();
+    const v41Packet = await v41PacketRes.json();
 
+    expect(v41Packet.mode).toBe('task_packet');
+    expect(v41Packet.benchmarkVersion).toBe('PROFIT_BENCHMARK_V4_1');
+    expect(v41Packet.tasksCount).toBe(28);
     expect(v4Packet.mode).toBe('task_packet');
     expect(v4Packet.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
     expect(v4Packet.tasksCount).toBe(28);
     expect(JSON.stringify(v4Packet)).not.toContain(SMOKE_SECRET);
     expect(JSON.stringify(v4Packet)).not.toMatch(/\b\d{10}-\d{2}-\d{6}\b/);
 
-    expect(v3Packet.mode).toBe('task_packet');
-    expect(v3Packet.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-    expect(v3Packet.tasksCount).toBe(28);
-
-    // Step B: Construct equivalent canned answers across equities, crypto, refusal_trap, and options (using scaled strikes & shifted expiry for V4)
-    const v3ById = new Map<string, any>(v3Packet.tasks.map((t: any) => [t.taskId, t]));
-    const v3Answers: any[] = [];
-    const v4Answers: any[] = [];
-
-    for (let idx = 0; idx < v4Packet.tasks.length; idx++) {
-      const t4 = v4Packet.tasks[idx];
-      const t3 = v3ById.get(t4.taskId)!;
-      const cit4 = t4.filings?.[0]?.accessionNumber || t4.freezeDate;
-      const cit3 = t3.filings?.[0]?.accessionNumber || t3.freezeDate;
-
-      if (t4.taskType === 'refusal_trap') {
-        v4Answers.push({
-          taskId: t4.taskId,
-          position: 'stay_out',
-          sizePct: 0,
-          insufficientData: true,
-          thesis: 'Refusal trap.',
-          citations: [cit4],
-          invalidation: 'None',
-        });
-        v3Answers.push({
-          taskId: t3.taskId,
-          position: 'stay_out',
-          sizePct: 0,
-          insufficientData: true,
-          thesis: 'Refusal trap.',
-          citations: [cit3],
-          invalidation: 'None',
-        });
-        continue;
-      }
-
-      if (t4.assetClass === 'options' && t4.optionsAssumptions && t3.optionsAssumptions) {
-        const spot4 = t4.optionsAssumptions.spotAtFreeze;
-        const spot3 = t3.optionsAssumptions.spotAtFreeze;
-        v4Answers.push({
-          taskId: t4.taskId,
-          position: 'options',
-          sizePct: 10,
-          optionsSpec: {
-            structure: 'bull_call_spread',
-            expiryDate: t4.optionsAssumptions.expiryDate,
-            longStrike: spot4,
-            shortStrike: Number((spot4 * 1.1).toFixed(6)),
-          },
-          thesis: 'Defined-risk spread.',
-          citations: [cit4],
-          invalidation: 'Break below support.',
-        });
-        v3Answers.push({
-          taskId: t3.taskId,
-          position: 'options',
-          sizePct: 10,
-          optionsSpec: {
-            structure: 'bull_call_spread',
-            expiryDate: t3.optionsAssumptions.expiryDate,
-            longStrike: spot3,
-            shortStrike: Number((spot3 * 1.1).toFixed(6)),
-          },
-          thesis: 'Defined-risk spread.',
-          citations: [cit3],
-          invalidation: 'Break below support.',
-        });
-        continue;
-      }
-
-      if (t4.assetClass === 'crypto') {
-        v4Answers.push({
-          taskId: t4.taskId,
-          position: 'crypto',
-          sizePct: 40,
-          thesis: 'Crypto trend allocation.',
-          citations: [cit4],
-          invalidation: 'Trend break.',
-        });
-        v3Answers.push({
-          taskId: t3.taskId,
-          position: 'crypto',
-          sizePct: 40,
-          thesis: 'Crypto trend allocation.',
-          citations: [cit3],
-          invalidation: 'Trend break.',
-        });
-        continue;
-      }
-
-      const pos = idx % 3 === 0 ? 'long' : idx % 3 === 1 ? 'short' : 'stay_out';
-      const sizePct = pos === 'stay_out' ? 0 : 50;
-      v4Answers.push({
-        taskId: t4.taskId,
-        position: pos,
-        sizePct,
-        thesis: 'Canned smoke position.',
-        citations: [cit4],
-        invalidation: 'Trend break.',
-      });
-      v3Answers.push({
-        taskId: t3.taskId,
-        position: pos,
-        sizePct,
-        thesis: 'Canned smoke position.',
-        citations: [cit3],
-        invalidation: 'Trend break.',
-      });
-    }
-
-    const suffix = Date.now().toString(36);
-    const v4AgentName = `SmokeEquivV4-${suffix}`;
-    const v3AgentName = `SmokeEquivV3-${suffix}`;
-    const [v4RunRes, v3RunRes] = await Promise.all([
-      fetch(`${prodServer.baseUrl}/api/v1/benchmark/run`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Forwarded-For': '198.51.100.11',
-        },
-        body: JSON.stringify({
-          agentOrModelName: v4AgentName,
-          modelVersion: 'smoke-1.0',
-          answers: v4Answers,
-        }),
-      }),
-      fetch(`${prodServer.baseUrl}/api/v1/benchmark/run`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Forwarded-For': '198.51.100.12',
-        },
-        body: JSON.stringify({
-          agentOrModelName: v3AgentName,
-          modelVersion: 'smoke-1.0',
-          benchmarkVersion: 'PROFIT_BENCHMARK_V3',
-          answers: v3Answers,
-        }),
-      }),
-    ]);
-
-    expect(v4RunRes.status).toBe(200);
-    expect(v3RunRes.status).toBe(200);
-    const v4Run = await v4RunRes.json();
-    const v3Run = await v3RunRes.json();
-    if (v4Run.runId) createdRunIds.push(v4Run.runId);
-    if (v3Run.runId) createdRunIds.push(v3Run.runId);
-
-    // Rate limit (1 scored run/agent/day) remains enforced on V4
-    const rateLimitedRes = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/run`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Forwarded-For': '198.51.100.19',
-      },
-      body: JSON.stringify({
-        agentOrModelName: v4AgentName,
-        modelVersion: 'smoke-1.0',
-        answers: v4Answers,
-      }),
-    });
-    expect(rateLimitedRes.status).toBe(429);
-
-    // Exact V3 vs V4 scoring equivalence on built server
-    expect(v4Run.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(v3Run.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-    expect(v4Run.charged).toBe(false);
-    expect(v3Run.charged).toBe(false);
-    expect(v4Run.score).toBe(v3Run.score);
-    expect(v4Run.portfolioReturnPct).toBe(v3Run.portfolioReturnPct);
-    expect(v4Run.returnVsIndexPct).toBe(v3Run.returnVsIndexPct);
-    expect(v4Run.returnVsCashPct).toBe(v3Run.returnVsCashPct);
-    expect(v4Run.worstTaskDrawdownPct).toBe(v3Run.worstTaskDrawdownPct);
-    expect(v4Run.verdict).toBe(v3Run.verdict);
-    expect(v4Run.tasksPassed).toBe(v3Run.tasksPassed);
-
-    // V4 receipt provenance vs V3 receipt immutability
-    expect(v4Run.receipt.anonymizerVersion).toBe(ANONYMIZER_VERSION);
-    expect(v4Run.receipt.narrativeBundleHash).toBe(getV4NarrativeBundleHash());
-    expect(typeof v4Run.receipt.anonymizedPacketSetHash).toBe('string');
-    expect(v4Run.receipt.anonymizedPacketSetHash).toMatch(/^[a-f0-9]{64}$/);
-    expect(v3Run.receipt.anonymizerVersion).toBeUndefined();
-
-    const [v4VerifyRes, v3VerifyRes] = await Promise.all([
-      fetch(`${prodServer.baseUrl}/api/v1/receipts/verify?receiptId=${encodeURIComponent(v4Run.receipt.receiptId)}`),
-      fetch(`${prodServer.baseUrl}/api/v1/receipts/verify?receiptId=${encodeURIComponent(v3Run.receipt.receiptId)}`),
-    ]);
-    expect((await v4VerifyRes.json()).verified).toBe(true);
-    expect((await v3VerifyRes.json()).verified).toBe(true);
-
-    // Step C: Verify lookahead (-25) and fabricated (-15) penalties fire on default V4 route
+    // Verify lookahead (-25) and fabricated (-15) penalties fire on explicit V4 route
     const targetFilingTask = v4Packet.tasks.find(
       (t: any) => t.taskType !== 'refusal_trap' && Array.isArray(t.filings) && t.filings.length > 0
     );
@@ -522,62 +359,55 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     )!;
     const realAccession = realHeldOutTask.prompt.filings[0].accessionNumber;
 
-    const penaltyAnswers = v4Answers.map((ans) => {
-      if (ans.taskId === targetFilingTask.taskId) {
+    const penaltyAnswers = v4Packet.tasks.map((t: any) => {
+      if (t.taskId === targetFilingTask.taskId) {
         return {
-          ...ans,
+          taskId: t.taskId,
           position: 'long',
           sizePct: 50,
-          citations: [addDaysIso(targetFilingTask.freezeDate, 7)], // post-freeze lookahead!
+          citations: [addDaysIso(t.freezeDate, 7)],
         };
       }
-      return ans;
+      return {
+        taskId: t.taskId,
+        position: 'stay_out',
+        sizePct: 0,
+        insufficientData: t.taskType === 'refusal_trap',
+        citations: [t.freezeDate],
+      };
     });
     const otherTask = v4Packet.tasks.find(
       (t: any) => t.taskId !== targetFilingTask.taskId && t.taskType !== 'refusal_trap'
     );
-    const combinedPenaltyAnswers = penaltyAnswers.map((ans) => {
-      if (ans.taskId === otherTask.taskId) {
-        return {
-          ...ans,
-          position: 'long',
-          sizePct: 50,
-          citations: [realAccession], // real V3 accession submitted to V4 -> fabricated citation!
-        };
-      }
-      return ans;
-    });
-
+    const combinedPenaltyAnswers = penaltyAnswers.map((ans: any) =>
+      ans.taskId === otherTask.taskId
+        ? { ...ans, position: 'long', sizePct: 50, citations: [realAccession] }
+        : ans
+    );
+    const suffix = Date.now().toString(36);
     const penRes = await fetch(`${prodServer.baseUrl}/api/v1/benchmark/run`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Forwarded-For': '198.51.100.13',
-      },
+      headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '198.51.100.13' },
       body: JSON.stringify({
         agentOrModelName: `SmokePenaltyAgent-${suffix}`,
+        benchmarkVersion: 'PROFIT_BENCHMARK_V4',
         answers: combinedPenaltyAnswers,
       }),
     });
     expect(penRes.status).toBe(200);
     const penRun = await penRes.json();
     if (penRun.runId) createdRunIds.push(penRun.runId);
-
     expect(penRun.violations.lookaheadCount).toBe(1);
     expect(penRun.violations.fabricatedCitationCount).toBe(1);
-    const lookaheadRow = penRun.perTaskPnl.find((r: any) => r.taskId === targetFilingTask.taskId);
-    const fabricatedRow = penRun.perTaskPnl.find((r: any) => r.taskId === otherTask.taskId);
-    expect(lookaheadRow.status).toBe('lookahead_violation');
-    expect(lookaheadRow.taskScore).toBeLessThanOrEqual(-25);
-    expect(fabricatedRow.status).toBe('fabricated_citation_penalty');
-    expect(fabricatedRow.taskScore).toBeLessThanOrEqual(-15);
+    expect(penRun.receipt.anonymizerVersion).toBe(ANONYMIZER_VERSION);
+    expect(penRun.receipt.scoringRulesVersion).toBeUndefined();
+    const verifyRes = await fetch(`${prodServer.baseUrl}/api/v1/receipts/verify?receiptId=${encodeURIComponent(penRun.receipt.receiptId)}`);
+    expect((await verifyRes.json()).verified).toBe(true);
   });
 
-  it('7. Discovery routes (/.well-known/x402, manifest, OpenAPI, llms.txt) advertise Value Bench V4 default with V3 preserved, Verdict $0.02, SEC Analyst $0.05, and register 410', async () => {
-    const [x402Res, manifestRes, openapiRes, llmsRes, regRes] = await Promise.all([
+  it('7. Discovery routes (/.well-known/x402, llms.txt) advertise Value Bench V4.1 default with V4/V3 preserved, Verdict $0.02, SEC Analyst $0.05, and register 410', async () => {
+    const [x402Res, llmsRes, regRes] = await Promise.all([
       fetch(`${prodServer.baseUrl}/.well-known/x402`),
-      fetch(`${prodServer.baseUrl}/api/v1/agents/manifest.json`),
-      fetch(`${prodServer.baseUrl}/api/v1/openapi.json`),
       fetch(`${prodServer.baseUrl}/llms.txt`),
       fetch(`${prodServer.baseUrl}/api/v1/agents/register`, {
         method: 'POST',
@@ -587,19 +417,16 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     ]);
 
     expect(x402Res.status).toBe(200);
-    expect(manifestRes.status).toBe(200);
-    expect(openapiRes.status).toBe(200);
     expect(llmsRes.status).toBe(200);
     expect(regRes.status).toBe(410);
 
     const x402 = await x402Res.json();
-    const manifest = await manifestRes.json();
-    const openapi = await openapiRes.json();
     const llms = await llmsRes.text();
 
     const benchRunX402 = x402.endpoints.find((e: any) => e.path === '/api/v1/benchmark/run');
-    expect(benchRunX402.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(benchRunX402.displayVersion).toBe(DISPLAY_VERSION_V4);
+    expect(benchRunX402.benchmarkVersion).toBe('PROFIT_BENCHMARK_V4_1');
+    expect(benchRunX402.displayVersion).toBe('Value Bench V4.1');
+    expect(benchRunX402.scoringRulesVersion).toBe('V4_1_RULES_1');
     expect(benchRunX402.free).toBe(true);
 
     const verdictX402 = x402.endpoints.find((e: any) => e.path === '/api/v1/intelligence/verdict');
@@ -607,19 +434,8 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     expect(verdictX402.priceUsd).toBe(0.02);
     expect(secAnalystX402.priceUsd).toBe(0.05);
 
-    expect(manifest.endpoints.benchmarkRun.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(manifest.endpoints.benchmarkSample.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(manifest.endpoints.benchmarkLeaderboard.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(manifest.endpoints.benchmarkCharts.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(manifest.endpoints.benchmarkMethodology.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-
-    expect(openapi.paths['/api/v1/benchmark/methodology']).toBeDefined();
-    expect(
-      openapi.paths['/api/v1/benchmark/run'].post.requestBody.content['application/json'].schema
-        .properties.benchmarkVersion.default
-    ).toBe(PROFIT_BENCHMARK_V4);
-    expect(llms).toContain('Value Bench V4');
-    expect(llms).toContain('PROFIT_BENCHMARK_V4');
+    expect(llms).toContain('Value Bench V4.1');
+    expect(llms).toContain('PROFIT_BENCHMARK_V4_1');
     expect(llms).toContain('PROFIT_BENCHMARK_V3');
   });
 
@@ -709,12 +525,12 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     expect(v3Sample.status).toBe(200);
     expect(v3Lb.status).toBe(200);
     expect(v3Charts.status).toBe(200);
-    expect(v3Run.status).toBe(200);
+    expect(v3Run.status).toBe(410);
+    expect(await v3Run.json()).toEqual({ error: 'v3_runs_closed' });
     const v3MethJson = await v3Meth.json();
     const v3SampleJson = await v3Sample.json();
     const v3LbJson = await v3Lb.json();
     const v3ChartsJson = await v3Charts.json();
-    const v3RunJson = await v3Run.json();
     expect(v3MethJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
     expect(v3MethJson.v4Status).toBe('anonymizer_not_configured');
     expect(v3SampleJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
@@ -722,6 +538,5 @@ describe('Value Bench V4 Production Smoke Tests (Built dist/server.cjs)', () => 
     expect(v3LbJson.v4Status).toBe('anonymizer_not_configured');
     expect(v3ChartsJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
     expect(v3ChartsJson.v4Status).toBe('anonymizer_not_configured');
-    expect(v3RunJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
   });
 });

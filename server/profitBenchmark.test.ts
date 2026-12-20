@@ -228,6 +228,7 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(res.body.rateLimits).toEqual({
         scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
         scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
+        scope: 'per_benchmark_version',
       });
       expect(res.body.tasks).toHaveLength(3);
       expect(res.body.datasetCounts.total).toBeGreaterThanOrEqual(60);
@@ -253,26 +254,36 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
     });
 
     it('POST /api/v1/benchmark/run unpaid (no answers) returns HTTP 200 task packet with charged: false (NOT 402)', async () => {
-      expect((PRICED_ENDPOINTS as any).benchmark_run).toBeUndefined();
-      expect((BAZAAR_DISCOVERY_EXTENSIONS as any).benchmark_run).toBeUndefined();
+      const prevV3 = process.env.BENCHMARK_V3_NEW_RUNS_ENABLED;
+      process.env.BENCHMARK_V3_NEW_RUNS_ENABLED = 'true';
+      try {
+        expect((PRICED_ENDPOINTS as any).benchmark_run).toBeUndefined();
+        expect((BAZAAR_DISCOVERY_EXTENSIONS as any).benchmark_run).toBeUndefined();
 
-      const res = await request(app)
-        .post('/api/v1/benchmark/run')
-        .send({ agentOrModelName: 'Free-Packet-Probe', benchmarkVersion: 'PROFIT_BENCHMARK_V3' });
+        const res = await request(app)
+          .post('/api/v1/benchmark/run')
+          .send({ agentOrModelName: 'Free-Packet-Probe', benchmarkVersion: 'PROFIT_BENCHMARK_V3' });
 
-      expect(res.status).toBe(200);
-      expect(res.body.status).toBe('success');
-      expect(res.body.mode).toBe('task_packet');
-      expect(res.body.charged).toBe(false);
-      expect(res.body.benchmarkName).toBe('The Stock Bloc Value Bench');
-      expect(res.body.displayVersion).toBe('Value Bench V3');
-      expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-      expect(res.body.tasksCount).toBe(getHeldOutTaskPrompts().length);
-      expect(res.body.tasks).toHaveLength(getHeldOutTaskPrompts().length);
-      expect(res.headers['payment-required']).toBeUndefined();
+        expect(res.status).toBe(200);
+        expect(res.body.status).toBe('success');
+        expect(res.body.mode).toBe('task_packet');
+        expect(res.body.charged).toBe(false);
+        expect(res.body.benchmarkName).toBe('The Stock Bloc Value Bench');
+        expect(res.body.displayVersion).toBe('Value Bench V3');
+        expect(res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+        expect(res.body.tasksCount).toBe(getHeldOutTaskPrompts().length);
+        expect(res.body.tasks).toHaveLength(getHeldOutTaskPrompts().length);
+        expect(res.headers['payment-required']).toBeUndefined();
+      } finally {
+        if (prevV3 === undefined) delete process.env.BENCHMARK_V3_NEW_RUNS_ENABLED;
+        else process.env.BENCHMARK_V3_NEW_RUNS_ENABLED = prevV3;
+      }
     });
 
     it('POST /api/v1/benchmark/run unpaid (with answers) returns HTTP 200 scored result, verifiable Ed25519 receipt, and verified leaderboard entry with charged: false', async () => {
+      const prevV3 = process.env.BENCHMARK_V3_NEW_RUNS_ENABLED;
+      process.env.BENCHMARK_V3_NEW_RUNS_ENABLED = 'true';
+      try {
       clearBenchmarkLeaderboardForTest(true);
       configureBenchmarkRateLimitForTest({ reset: true });
 
@@ -346,6 +357,10 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(freeRow.payerWallet).toBeNull();
       expect(freeRow.agentOrModelName).toBe('Free-Unpaid-Frontier-Agent');
       expect(freeRow.receiptId).toBe(res.body.receipt.receiptId);
+      } finally {
+        if (prevV3 === undefined) delete process.env.BENCHMARK_V3_NEW_RUNS_ENABLED;
+        else process.env.BENCHMARK_V3_NEW_RUNS_ENABLED = prevV3;
+      }
     });
   });
 
@@ -1743,11 +1758,11 @@ describe('The Stock Bloc Value Bench (Value Bench V3 / internal PROFIT_BENCHMARK
       expect(benchEp.priceUsd).toBe(0);
       expect(benchEp.priceDisplay).toBe('Free');
       expect(benchEp.accepts).toBeUndefined();
-      expect(benchEp.description).toContain('The Stock Bloc Value Bench');
-      expect(benchEp.description).toContain('Value Bench V3');
+      expect(benchEp.description).toContain('Value Bench V4.1');
       expect(benchEp.rateLimits).toEqual({
         scoredRunsPerIpPerDay: DEFAULT_BENCHMARK_IP_DAILY_LIMIT,
         scoredRunsPerAgentPerDay: DEFAULT_BENCHMARK_AGENT_DAILY_LIMIT,
+        scope: 'per_benchmark_version',
       });
 
       // Paid flagship & utility routes remain untouched

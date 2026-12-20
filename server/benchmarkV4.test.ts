@@ -900,151 +900,155 @@ describe('Value Bench V4 HTTP Endpoints, Receipts, Rate Limits & Zero Leak Guara
       t.prompt.filings.map((f) => f.accessionNumber)
     );
 
-    // A) Sample default (V4) vs explicit Sample V3
-    const [sampleV4Res, sampleV3Res] = await Promise.all([
-      request(app).get('/api/v1/benchmark/tasks/sample'),
-      request(app).get('/api/v1/benchmark/tasks/sample?version=PROFIT_BENCHMARK_V3'),
-    ]);
-    expect(sampleV3Res.status).toBe(200);
-    expect(sampleV4Res.status).toBe(200);
+    // A) Sample explicit V4 vs explicit Sample V3
+    const prevV3Flag = process.env.BENCHMARK_V3_NEW_RUNS_ENABLED;
+    process.env.BENCHMARK_V3_NEW_RUNS_ENABLED = 'true';
+    try {
+      const [sampleV4Res, sampleV3Res] = await Promise.all([
+        request(app).get('/api/v1/benchmark/tasks/sample?version=PROFIT_BENCHMARK_V4'),
+        request(app).get('/api/v1/benchmark/tasks/sample?version=PROFIT_BENCHMARK_V3'),
+      ]);
+      expect(sampleV3Res.status).toBe(200);
+      expect(sampleV4Res.status).toBe(200);
 
-    const sampleV3 = sampleV3Res.body;
-    const sampleV4 = sampleV4Res.body;
-    const sampleV4Text = JSON.stringify(sampleV4);
+      const sampleV3 = sampleV3Res.body;
+      const sampleV4 = sampleV4Res.body;
+      const sampleV4Text = JSON.stringify(sampleV4);
 
-    expect(sampleV3.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-    expect(sampleV4.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(sampleV4.displayVersion).toBe(DISPLAY_VERSION_V4);
-    expect(sampleV4.tasksCount).toBe(3);
-    expect(sampleV4.anonymizerVersion).toBe(ANONYMIZER_VERSION);
-    expect(sampleV4.narrativeBundleHash).toBe(getV4NarrativeBundleHash());
-    expect(sampleV4Text).not.toContain(TEST_SECRET);
-    expect(sampleV4Text).not.toContain('dateOffsetDays');
-    expect(sampleV4Text).not.toMatch(/\b\d{10}-\d{2}-\d{6}\b/);
+      expect(sampleV3.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(sampleV4.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
+      expect(sampleV4.displayVersion).toBe(DISPLAY_VERSION_V4);
+      expect(sampleV4.tasksCount).toBe(3);
+      expect(sampleV4.anonymizerVersion).toBe(ANONYMIZER_VERSION);
+      expect(sampleV4.narrativeBundleHash).toBe(getV4NarrativeBundleHash());
+      expect(sampleV4Text).not.toContain(TEST_SECRET);
+      expect(sampleV4Text).not.toContain('dateOffsetDays');
+      expect(sampleV4Text).not.toMatch(/\b\d{10}-\d{2}-\d{6}\b/);
 
-    // B) Methodology default (V4) vs explicit V3
-    const [methV4Res, methV3Res] = await Promise.all([
-      request(app).get('/api/v1/benchmark/methodology'),
-      request(app).get('/api/v1/benchmark/methodology?version=PROFIT_BENCHMARK_V3'),
-    ]);
-    expect(methV4Res.status).toBe(200);
-    expect(methV3Res.status).toBe(200);
-    expect(methV3Res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-    const methV4 = methV4Res.body;
-    const methV4Text = JSON.stringify(methV4);
-    expect(methV4.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(methV4.displayVersion).toBe(DISPLAY_VERSION_V4);
-    expect(methV4.datasetCounts.total).toBe(64);
-    expect(methV4.datasetCounts.heldOut).toBe(28);
-    expect(Object.keys(methV4.datasetCounts.byTaskType).length).toBe(8);
-    expect(methV4.methodology.anonymization.residualLimitations.length).toBe(3);
-    expect(methV4.methodology.anonymization.optionsPricingDisclosure).toMatch(/Black-Scholes/i);
-    expect(methV4.methodology.bootstrapConfidenceInterval.resamples).toBe(1000);
-    expect(methV4Text).not.toContain(TEST_SECRET);
-    expect(methV4Text).not.toContain('dateOffsetDays');
+      // B) Methodology explicit V4 vs explicit V3
+      const [methV4Res, methV3Res] = await Promise.all([
+        request(app).get('/api/v1/benchmark/methodology?version=PROFIT_BENCHMARK_V4'),
+        request(app).get('/api/v1/benchmark/methodology?version=PROFIT_BENCHMARK_V3'),
+      ]);
+      expect(methV4Res.status).toBe(200);
+      expect(methV3Res.status).toBe(200);
+      expect(methV3Res.body.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+      const methV4 = methV4Res.body;
+      const methV4Text = JSON.stringify(methV4);
+      expect(methV4.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
+      expect(methV4.displayVersion).toBe(DISPLAY_VERSION_V4);
+      expect(methV4.datasetCounts.total).toBe(64);
+      expect(methV4.datasetCounts.heldOut).toBe(28);
+      expect(Object.keys(methV4.datasetCounts.byTaskType).length).toBe(8);
+      expect(methV4.methodology.anonymization.residualLimitations.length).toBe(3);
+      expect(methV4.methodology.anonymization.optionsPricingDisclosure).toMatch(/Black-Scholes/i);
+      expect(methV4.methodology.bootstrapConfidenceInterval.resamples).toBe(1000);
+      expect(methV4Text).not.toContain(TEST_SECRET);
+      expect(methV4Text).not.toContain('dateOffsetDays');
 
-    // C) POST /api/v1/benchmark/run task packet defaults to V4 (no benchmarkVersion required)
-    const packetRes = await request(app)
-      .post('/api/v1/benchmark/run')
-      .send({
-        agentOrModelName: 'HTTP-V4-Agent',
-        modelVersion: 'v1.2.3',
-      });
-    expect(packetRes.status).toBe(200);
-    const packetJson = packetRes.body;
-    const packetText = JSON.stringify(packetJson);
-    expect(packetJson.mode).toBe('task_packet');
-    expect(packetJson.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(packetJson.displayVersion).toBe(DISPLAY_VERSION_V4);
-    expect(packetJson.tasksCount).toBe(28);
-    expect(packetText).not.toContain(TEST_SECRET);
-    expect(packetText).not.toContain('dateOffsetDays');
-    for (const acc of realAccessions.slice(0, 15)) {
-      expect(packetText).not.toContain(acc);
-    }
+      // C) POST /api/v1/benchmark/run task packet for explicit V4
+      const packetRes = await request(app)
+        .post('/api/v1/benchmark/run')
+        .send({
+          agentOrModelName: 'HTTP-V4-Agent',
+          modelVersion: 'v1.2.3',
+          benchmarkVersion: 'PROFIT_BENCHMARK_V4',
+        });
+      expect(packetRes.status).toBe(200);
+      const packetJson = packetRes.body;
+      const packetText = JSON.stringify(packetJson);
+      expect(packetJson.mode).toBe('task_packet');
+      expect(packetJson.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
+      expect(packetJson.displayVersion).toBe(DISPLAY_VERSION_V4);
+      expect(packetJson.tasksCount).toBe(28);
+      expect(packetText).not.toContain(TEST_SECRET);
+      expect(packetText).not.toContain('dateOffsetDays');
+      for (const acc of realAccessions.slice(0, 15)) {
+        expect(packetText).not.toContain(acc);
+      }
 
-    // D) Paired V3 + V4 scored runs with exact matching modelVersion -> memorizationGapPoints populated
-    configureBenchmarkRateLimitForTest({ maxRunsPerIpPerDay: 20, maxRunsPerAgentPerDay: 10, reset: true });
-    const v3StayOutAnswers = heldOutReal.map((t) => ({
-      taskId: t.prompt.taskId,
-      position: 'stay_out',
-      sizePct: 0,
-      insufficientData: t.prompt.taskType === 'refusal_trap',
-      thesis: 'Holding cash.',
-      citations: [t.prompt.freezeDate],
-      invalidation: 'None',
-    }));
-    const v4StayOutAnswers = packetJson.tasks.map((t: any) => ({
-      taskId: t.taskId,
-      position: 'stay_out',
-      sizePct: 0,
-      insufficientData: t.taskType === 'refusal_trap',
-      thesis: 'Holding cash.',
-      citations: [t.freezeDate],
-      invalidation: 'None',
-    }));
+      // D) Paired V3 + V4 scored runs with exact matching modelVersion -> memorizationGapPoints populated
+      configureBenchmarkRateLimitForTest({ maxRunsPerIpPerDay: 20, maxRunsPerAgentPerDay: 10, reset: true });
+      const v3StayOutAnswers = heldOutReal.map((t) => ({
+        taskId: t.prompt.taskId,
+        position: 'stay_out',
+        sizePct: 0,
+        insufficientData: t.prompt.taskType === 'refusal_trap',
+        thesis: 'Holding cash.',
+        citations: [t.prompt.freezeDate],
+        invalidation: 'None',
+      }));
+      const v4StayOutAnswers = packetJson.tasks.map((t: any) => ({
+        taskId: t.taskId,
+        position: 'stay_out',
+        sizePct: 0,
+        insufficientData: t.taskType === 'refusal_trap',
+        thesis: 'Holding cash.',
+        citations: [t.freezeDate],
+        invalidation: 'None',
+      }));
 
-    const v3RunRes = await request(app)
-      .post('/api/v1/benchmark/run')
-      .send({
-        agentOrModelName: 'Paired-HTTP-Agent',
-        modelVersion: '2026-04-15',
-        benchmarkVersion: 'PROFIT_BENCHMARK_V3',
-        answers: v3StayOutAnswers,
-      });
-    expect(v3RunRes.status).toBe(200);
-    const v3RunJson = v3RunRes.body;
-    expect(v3RunJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
-    expect(v3RunJson.charged).toBe(false);
-    // V3 receipt must NOT have V4 provenance fields
-    const v3RcptVerifyRes = await request(app).get(
-      `/api/v1/receipts/verify?receiptId=${encodeURIComponent(v3RunJson.receipt.receiptId)}`
-    );
-    const v3RcptVerify = v3RcptVerifyRes.body;
-    expect(v3RcptVerify.verified).toBe(true);
-    expect(v3RcptVerify.receipt.anonymizerVersion).toBeUndefined();
+      const v3RunRes = await request(app)
+        .post('/api/v1/benchmark/run')
+        .send({
+          agentOrModelName: 'Paired-HTTP-Agent',
+          modelVersion: '2026-04-15',
+          benchmarkVersion: 'PROFIT_BENCHMARK_V3',
+          answers: v3StayOutAnswers,
+        });
+      expect(v3RunRes.status).toBe(200);
+      const v3RunJson = v3RunRes.body;
+      expect(v3RunJson.benchmarkVersion).toBe('PROFIT_BENCHMARK_V3');
+      expect(v3RunJson.charged).toBe(false);
+      // V3 receipt must NOT have V4 provenance fields
+      const v3RcptVerifyRes = await request(app).get(
+        `/api/v1/receipts/verify?receiptId=${encodeURIComponent(v3RunJson.receipt.receiptId)}`
+      );
+      const v3RcptVerify = v3RcptVerifyRes.body;
+      expect(v3RcptVerify.verified).toBe(true);
+      expect(v3RcptVerify.receipt.anonymizerVersion).toBeUndefined();
 
-    const v4RunRes = await request(app)
-      .post('/api/v1/benchmark/run')
-      .send({
-        agentOrModelName: 'Paired-HTTP-Agent',
-        modelVersion: '2026-04-15',
-        benchmarkVersion: 'PROFIT_BENCHMARK_V4',
-        answers: v4StayOutAnswers,
-      });
-    expect(v4RunRes.status).toBe(200);
-    const v4RunJson = v4RunRes.body;
-    const v4RunText = JSON.stringify(v4RunJson);
-    expect(v4RunJson.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
-    expect(v4RunJson.displayVersion).toBe(DISPLAY_VERSION_V4);
-    expect(v4RunJson.charged).toBe(false);
-    expect(v4RunJson.score).toBe(v3RunJson.score);
-    expect(typeof v4RunJson.scoreCiLow).toBe('number');
-    expect(typeof v4RunJson.scoreCiHigh).toBe('number');
-    expect(v4RunText).not.toContain(TEST_SECRET);
-    expect(v4RunText).not.toContain('dateOffsetDays');
+      const v4RunRes = await request(app)
+        .post('/api/v1/benchmark/run')
+        .send({
+          agentOrModelName: 'Paired-HTTP-Agent',
+          modelVersion: '2026-04-15',
+          benchmarkVersion: 'PROFIT_BENCHMARK_V4',
+          answers: v4StayOutAnswers,
+        });
+      expect(v4RunRes.status).toBe(200);
+      const v4RunJson = v4RunRes.body;
+      const v4RunText = JSON.stringify(v4RunJson);
+      expect(v4RunJson.benchmarkVersion).toBe(PROFIT_BENCHMARK_V4);
+      expect(v4RunJson.displayVersion).toBe(DISPLAY_VERSION_V4);
+      expect(v4RunJson.charged).toBe(false);
+      expect(v4RunJson.score).toBe(v3RunJson.score);
+      expect(typeof v4RunJson.scoreCiLow).toBe('number');
+      expect(typeof v4RunJson.scoreCiHigh).toBe('number');
+      expect(v4RunText).not.toContain(TEST_SECRET);
+      expect(v4RunText).not.toContain('dateOffsetDays');
 
-    // V4 receipt MUST verify and include anonymizerVersion, narrativeBundleHash, anonymizedPacketSetHash
-    const v4RcptVerifyRes = await request(app).get(
-      `/api/v1/receipts/verify?receiptId=${encodeURIComponent(v4RunJson.receipt.receiptId)}`
-    );
-    const v4RcptVerify = v4RcptVerifyRes.body;
-    const v4RcptVerifyText = JSON.stringify(v4RcptVerify);
-    expect(v4RcptVerify.verified).toBe(true);
-    expect(v4RcptVerify.receipt.anonymizerVersion).toBe(ANONYMIZER_VERSION);
-    expect(v4RcptVerify.receipt.narrativeBundleHash).toBe(getV4NarrativeBundleHash());
-    expect(v4RcptVerify.receipt.anonymizedPacketSetHash).toBe(getV4AnonymizedPacketSetHash(TEST_SECRET));
-    expect(v4RcptVerifyText).not.toContain(TEST_SECRET);
+      // V4 receipt MUST verify and include anonymizerVersion, narrativeBundleHash, anonymizedPacketSetHash
+      const v4RcptVerifyRes = await request(app).get(
+        `/api/v1/receipts/verify?receiptId=${encodeURIComponent(v4RunJson.receipt.receiptId)}`
+      );
+      const v4RcptVerify = v4RcptVerifyRes.body;
+      const v4RcptVerifyText = JSON.stringify(v4RcptVerify);
+      expect(v4RcptVerify.verified).toBe(true);
+      expect(v4RcptVerify.receipt.anonymizerVersion).toBe(ANONYMIZER_VERSION);
+      expect(v4RcptVerify.receipt.narrativeBundleHash).toBe(getV4NarrativeBundleHash());
+      expect(v4RcptVerify.receipt.anonymizedPacketSetHash).toBe(getV4AnonymizedPacketSetHash(TEST_SECRET));
+      expect(v4RcptVerifyText).not.toContain(TEST_SECRET);
 
-    // E) Separated V4 (default) and V3 (?version=PROFIT_BENCHMARK_V3) leaderboards & charts
-    const [lbV3Res, lbV4Res, chartsV4Res] = await Promise.all([
-      request(app).get('/api/v1/benchmark/leaderboard?version=PROFIT_BENCHMARK_V3'),
-      request(app).get('/api/v1/benchmark/leaderboard'),
-      request(app).get('/api/v1/benchmark/charts'),
-    ]);
-    expect(lbV3Res.status).toBe(200);
-    expect(lbV4Res.status).toBe(200);
-    expect(chartsV4Res.status).toBe(200);
+      // E) Separated V4 (?version=PROFIT_BENCHMARK_V4) and V3 (?version=PROFIT_BENCHMARK_V3) leaderboards & charts
+      const [lbV3Res, lbV4Res, chartsV4Res] = await Promise.all([
+        request(app).get('/api/v1/benchmark/leaderboard?version=PROFIT_BENCHMARK_V3'),
+        request(app).get('/api/v1/benchmark/leaderboard?version=PROFIT_BENCHMARK_V4'),
+        request(app).get('/api/v1/benchmark/charts?version=PROFIT_BENCHMARK_V4'),
+      ]);
+      expect(lbV3Res.status).toBe(200);
+      expect(lbV4Res.status).toBe(200);
+      expect(chartsV4Res.status).toBe(200);
 
     const lbV3 = lbV3Res.body;
     const lbV4 = lbV4Res.body;
@@ -1078,12 +1082,16 @@ describe('Value Bench V4 HTTP Endpoints, Receipts, Rate Limits & Zero Leak Guara
       .send({ agentName: 'test' });
     expect(regRes.status).toBe(410);
 
-    // G) Invalid benchmarkVersion returns clean 400 without secret leak
-    const badVerRes = await request(app)
-      .post('/api/v1/benchmark/run')
-      .send({ benchmarkVersion: 'PROFIT_BENCHMARK_V99' });
-    expect(badVerRes.status).toBe(400);
-    expect(JSON.stringify(badVerRes.body)).not.toContain(TEST_SECRET);
+      // G) Invalid benchmarkVersion returns clean 400 without secret leak
+      const badVerRes = await request(app)
+        .post('/api/v1/benchmark/run')
+        .send({ benchmarkVersion: 'PROFIT_BENCHMARK_V99' });
+      expect(badVerRes.status).toBe(400);
+      expect(JSON.stringify(badVerRes.body)).not.toContain(TEST_SECRET);
+    } finally {
+      if (prevV3Flag === undefined) delete process.env.BENCHMARK_V3_NEW_RUNS_ENABLED;
+      else process.env.BENCHMARK_V3_NEW_RUNS_ENABLED = prevV3Flag;
+    }
   });
 
   it('13b. Static client source files contain zero references to server V4 secret or anonymizer mapping internals', () => {

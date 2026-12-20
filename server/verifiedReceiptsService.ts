@@ -51,10 +51,14 @@ export interface UnsignedVerifiedDeliveryReceipt {
   challengedAt: string;
   paidAt: string;
   deliveredAt: string;
-  /** Value Bench V4 provenance fields (strictly omitted on V3 and non-V4 receipts) */
+  /** Value Bench V4/V4.1 provenance fields (strictly omitted on V3 and non-V4 receipts) */
   anonymizerVersion?: string;
   narrativeBundleHash?: string;
   anonymizedPacketSetHash?: string;
+  /** Value Bench V4.1 hardening metadata (strictly omitted on V3/V4 receipts) */
+  scoringRulesVersion?: string;
+  verdictBasis?: 'capped_mean';
+  verdictSurvivesDropBest?: boolean;
 }
 
 export interface VerifiedDeliveryReceipt extends UnsignedVerifiedDeliveryReceipt {
@@ -99,10 +103,14 @@ export interface IssueReceiptInput {
   paidAt?: string;
   deliveredAt?: string;
   marketplaceMeta?: StoredReceiptRecord['marketplaceMeta'];
-  /** Optional Value Bench V4 provenance fields (omitted on V3 receipts to preserve byte-identity) */
+  /** Optional Value Bench V4/V4.1 provenance fields (omitted on V3 receipts to preserve byte-identity) */
   anonymizerVersion?: string;
   narrativeBundleHash?: string;
   anonymizedPacketSetHash?: string;
+  /** Optional Value Bench V4.1 hardening metadata (omitted on V3/V4 receipts) */
+  scoringRulesVersion?: string;
+  verdictBasis?: 'capped_mean';
+  verdictSurvivesDropBest?: boolean;
 }
 
 export interface PublicReceiptKeyInfo {
@@ -430,6 +438,11 @@ export function issueVerifiedDeliveryReceipt(input: IssueReceiptInput): Verified
     ...(input.anonymizerVersion ? { anonymizerVersion: input.anonymizerVersion } : {}),
     ...(input.narrativeBundleHash ? { narrativeBundleHash: input.narrativeBundleHash } : {}),
     ...(input.anonymizedPacketSetHash ? { anonymizedPacketSetHash: input.anonymizedPacketSetHash } : {}),
+    ...(input.scoringRulesVersion ? { scoringRulesVersion: input.scoringRulesVersion } : {}),
+    ...(input.verdictBasis ? { verdictBasis: input.verdictBasis } : {}),
+    ...(typeof input.verdictSurvivesDropBest === 'boolean'
+      ? { verdictSurvivesDropBest: input.verdictSurvivesDropBest }
+      : {}),
   };
 
   // Sign canonical JSON (sorted keys, no whitespace) over all receipt fields

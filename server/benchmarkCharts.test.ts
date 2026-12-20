@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getHeldOutTaskPrompts } from './benchmark/benchmarkEngine.js';
 import {
   buildBenchmarkChartsFromSnapshot,
@@ -14,8 +14,17 @@ import {
 import type { BenchmarkLeaderboardEntry, BenchmarkTaskAnswer } from './benchmark/benchmarkTypes.js';
 
 describe('The Stock Bloc Value Bench — Live Charts API & Zero Hardcoded Scores', () => {
+  let prevV3Flag: string | undefined;
+
   beforeEach(() => {
+    prevV3Flag = process.env.BENCHMARK_V3_NEW_RUNS_ENABLED;
+    process.env.BENCHMARK_V3_NEW_RUNS_ENABLED = 'true';
     clearBenchmarkLeaderboardForTest(true);
+  });
+
+  afterEach(() => {
+    if (prevV3Flag === undefined) delete process.env.BENCHMARK_V3_NEW_RUNS_ENABLED;
+    else process.env.BENCHMARK_V3_NEW_RUNS_ENABLED = prevV3Flag;
   });
 
   it('returns live verified leaderboard entries (2 verified runs + internal baseline) with V2/V3 eras and real per-task/stay-out telemetry', async () => {
@@ -156,8 +165,12 @@ describe('The Stock Bloc Value Bench — Live Charts API & Zero Hardcoded Scores
     expect(charts.takeaways.cashHiding.length).toBeGreaterThan(20);
   });
 
-  it('defaults buildBenchmarkChartsPayload to Value Bench V4 with V2/V3/V4 eras and V4 baseline 95% CI bounds', async () => {
-    const charts = await buildBenchmarkChartsPayload(50);
+  it('returns Value Bench V4 charts explicitly with V2/V3/V4 eras and V4 baseline 95% CI bounds (and defaults to V4.1)', async () => {
+    const defaultCharts = await buildBenchmarkChartsPayload(50);
+    expect(defaultCharts.benchmarkVersion).toBe('PROFIT_BENCHMARK_V4_1');
+    expect(defaultCharts.displayVersion).toBe('Value Bench V4.1');
+
+    const charts = await buildBenchmarkChartsPayload(50, 'PROFIT_BENCHMARK_V4');
     expect(charts.benchmarkVersion).toBe('PROFIT_BENCHMARK_V4');
     expect(charts.displayVersion).toBe('Value Bench V4');
     const eraIds = charts.versionEras.map((e) => e.id);

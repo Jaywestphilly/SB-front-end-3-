@@ -515,15 +515,27 @@ function mapInsiderRoles(
 // PACKET ANONYMIZATION ENGINE
 // ============================================================================
 
+export interface AnonymizeTaskOptions {
+  narrativeBundleEntry?: V4NarrativeTaskEntry;
+  extraTemplateVars?: (ctx: {
+    orig: BenchmarkTaskPrompt;
+    scaledXbrlFacts: BenchmarkTaskPrompt['xbrlFacts'];
+    dateOffsetDays: number;
+  }) => Record<string, string>;
+  numericAnswersFormat?: string;
+}
+
 export function anonymizeTaskRecord(
   record: BenchmarkTaskRecord,
-  secretOverride?: string
+  secretOverride?: string,
+  options?: AnonymizeTaskOptions
 ): { prompt: BenchmarkTaskPrompt; serverMap: TaskAnonymizationMap } {
   const secret = secretOverride || getServerAnonymizerSecret();
   const params = deriveTaskParameters(record, secret);
   const { dateOffsetDays: D, dollarFactorF: F, shareFactorS: S, priceFactorP: P } = params;
   const orig = record.prompt;
-  const bundleEntry = loadV4NarrativeBundle().data.tasks[orig.taskId];
+  const bundleEntry =
+    options?.narrativeBundleEntry || loadV4NarrativeBundle().data.tasks[orig.taskId];
   if (!bundleEntry) {
     throw new Error(`Missing V4 frozen narrative bundle entry for task ${orig.taskId}`);
   }
@@ -720,6 +732,9 @@ export function anonymizeTaskRecord(
     LATEST_NET_INCOME_USD: latestNetInc ? formatScaledUsd(latestNetInc.value) : '',
     LATEST_EPS: latestEps ? formatScaledPrice(latestEps.value) : '',
     FORM4_NET_VALUE_USD: scaledForm4NetUsd !== null ? formatScaledUsd(scaledForm4NetUsd) : '',
+    ...(options?.extraTemplateVars
+      ? options.extraTemplateVars({ orig, scaledXbrlFacts, dateOffsetDays: D })
+      : {}),
   };
 
   const scaledOptions: BenchmarkTaskPrompt['optionsAssumptions'] = orig.optionsAssumptions
@@ -800,6 +815,7 @@ export function anonymizeTaskRecord(
       citations:
         'Array of packet-local citation IDs (e.g. CIT-001) or shifted YYYY-MM-DD / ISO timestamps from this anonymized task packet. Real accession numbers or unshifted dates are rejected as fabricated citations.',
       invalidation: orig.requiredAnswerFormat.invalidation,
+      ...(options?.numericAnswersFormat ? { numericAnswers: options.numericAnswersFormat } : {}),
     },
   };
 

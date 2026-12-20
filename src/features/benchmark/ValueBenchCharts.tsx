@@ -15,7 +15,7 @@ export interface TaskTypePassRateStat {
 }
 
 export interface ChartVersionEra {
-  id: "V2" | "V3" | "V4";
+  id: "V2" | "V3" | "V4" | "V4.1";
   benchmarkVersion: string;
   label: string;
   description: string;
@@ -50,7 +50,7 @@ export interface ScoreOverTimePoint {
   date: string;
   score: number;
   benchmarkVersion: string;
-  era: "V1" | "V2" | "V3" | "V4";
+  era: "V1" | "V2" | "V3" | "V4" | "V4.1";
   verdict: "created_value" | "did_not_create_value";
   runType: "free_verified" | "paid_verified" | "internal_baseline";
   receiptId: string;
@@ -275,7 +275,10 @@ const ScoreOverTimeChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ data 
 
   const timeline = useMemo(() => {
     const v2Era = data.versionEras.find((e) => e.id === "V2");
-    const v3Era = data.versionEras.find((e) => e.id === "V4") || data.versionEras.find((e) => e.id === "V3");
+    const v3Era =
+      data.versionEras.find((e) => e.id === "V4.1") ||
+      data.versionEras.find((e) => e.id === "V4") ||
+      data.versionEras.find((e) => e.id === "V3");
     const asOfMs = Date.parse(data.asOf) || Date.now();
     const dayMs = 86400000;
 
@@ -374,7 +377,7 @@ const ScoreOverTimeChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ data 
             <span>Score Over Time</span>
           </h3>
           <p className="text-[11px] font-mono text-slate-400 mt-0.5">
-            X: Run Date &bull; Y: Score (0–100) &bull; V2 &amp; V3 Version Eras
+            X: Run Date &bull; Y: Score (0–100) &bull; Version Eras ({data.displayVersion})
           </p>
         </div>
         <span className="text-[11px] font-mono tabular-nums text-slate-400">
@@ -440,7 +443,7 @@ const ScoreOverTimeChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ data 
             fontSize="10"
             fontFamily="monospace"
           >
-            {timeline.v3Era?.label || "V3 Era"} (V3)
+            {timeline.v3Era ? `${timeline.v3Era.label} (${timeline.v3Era.id})` : "V3 Era (V3)"}
           </text>
 
           {/* Shaded Frontier Target Zone (40–60) */}
