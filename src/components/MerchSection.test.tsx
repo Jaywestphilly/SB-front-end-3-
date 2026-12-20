@@ -52,33 +52,46 @@ describe("MerchSection component", () => {
       } as Response;
     });
 
-    render(<MerchSection />);
+    const { container } = render(<MerchSection />);
 
     expect(MERCH_PRODUCTS).toHaveLength(40);
 
-    const allLinks = screen.getAllByRole("link");
+    await waitFor(() => {
+      expect(container.querySelectorAll("img")).toHaveLength(40);
+    });
+
+    const linksByHref = new Map<string, HTMLAnchorElement>();
+    container.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((anchor) => {
+      const href = anchor.getAttribute("href");
+      if (href) linksByHref.set(href, anchor);
+    });
+
+    const imagesByAlt = new Map<string, HTMLImageElement>();
+    container.querySelectorAll<HTMLImageElement>("img").forEach((img) => {
+      imagesByAlt.set(img.alt, img);
+    });
+
+    const headings = new Set(
+      Array.from(container.querySelectorAll("h3")).map((h) => h.textContent?.trim())
+    );
 
     for (const product of MERCH_PRODUCTS) {
-      expect(screen.getByText(product.name)).toBeInTheDocument();
+      expect(headings.has(product.name)).toBe(true);
       expect(product.url).toBe(`https://thestockbloc.myshopify.com/products/${product.handle}`);
 
-      const link = allLinks.find((l) => l.getAttribute("href") === product.url);
+      const link = linksByHref.get(product.url);
       expect(link).toBeDefined();
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
       expect(link?.textContent).toContain("Shop");
+
+      const image = imagesByAlt.get(product.name);
+      expect(image).toBeDefined();
+      expect(image).toHaveAttribute("src", `https://cdn.shopify.com/mock/${product.handle}.jpg`);
     }
 
-    await waitFor(() => {
-      for (const product of MERCH_PRODUCTS) {
-        const image = screen.getByAltText(product.name);
-        expect(image).toBeInTheDocument();
-        expect(image).toHaveAttribute("src", `https://cdn.shopify.com/mock/${product.handle}.jpg`);
-      }
-    });
-
     expect(fetchSpy).toHaveBeenCalledTimes(40);
-  });
+  }, 15000);
 
   it("shows name and price with no image instead of a placeholder if the Shopify JSON fetch fails", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Network error"));

@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import request from 'supertest';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { app } from '../server.impl.js';
 import {
@@ -15,17 +16,128 @@ import {
   setFacilitatorSettleHandler
 } from './testSetup/facilitatorMock.js';
 
+const MOCK_13F_INFOTABLE_XML = `<informationTable>
+  <infoTable>
+    <nameOfIssuer>NVIDIA CORP</nameOfIssuer>
+    <cusip>67066G104</cusip>
+    <value>500000000</value>
+    <shrsOrPrnAmt><sshPrnamt>2500000</sshPrnamt></shrsOrPrnAmt>
+  </infoTable>
+  <infoTable>
+    <nameOfIssuer>APPLE INC</nameOfIssuer>
+    <cusip>037833100</cusip>
+    <value>400000000</value>
+    <shrsOrPrnAmt><sshPrnamt>1800000</sshPrnamt></shrsOrPrnAmt>
+  </infoTable>
+  <infoTable>
+    <nameOfIssuer>MICROSOFT CORP</nameOfIssuer>
+    <cusip>594918104</cusip>
+    <value>350000000</value>
+    <shrsOrPrnAmt><sshPrnamt>900000</sshPrnamt></shrsOrPrnAmt>
+  </infoTable>
+  <infoTable>
+    <nameOfIssuer>AMAZON COM INC</nameOfIssuer>
+    <cusip>023135106</cusip>
+    <value>300000000</value>
+    <shrsOrPrnAmt><sshPrnamt>1400000</sshPrnamt></shrsOrPrnAmt>
+  </infoTable>
+  <infoTable>
+    <nameOfIssuer>META PLATFORMS INC</nameOfIssuer>
+    <cusip>30303M102</cusip>
+    <value>250000000</value>
+    <shrsOrPrnAmt><sshPrnamt>450000</sshPrnamt></shrsOrPrnAmt>
+  </infoTable>
+</informationTable>`;
+
+const MOCK_COMPANY_TICKERS = {
+  '0': { cik_str: 1045810, ticker: 'NVDA', title: 'NVIDIA CORP' },
+  '1': { cik_str: 320193, ticker: 'AAPL', title: 'APPLE INC' },
+  '2': { cik_str: 789019, ticker: 'MSFT', title: 'MICROSOFT CORP' },
+  '3': { cik_str: 1018724, ticker: 'AMZN', title: 'AMAZON COM INC' },
+  '4': { cik_str: 1326801, ticker: 'META', title: 'META PLATFORMS INC' }
+};
+
 describe('OpenAPI & Bazaar Discovery Compliance Suite', () => {
   const TARGET_PAY_TO = '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708';
   const openapiPath = path.join(process.cwd(), 'public', 'openapi.json');
   const openapiDoc = JSON.parse(fs.readFileSync(openapiPath, 'utf8'));
+  const originalFetch = globalThis.fetch;
+  const originalDataDir = process.env.SB_DATA_DIR;
+  let tempDataDir: string;
+
+  beforeAll(() => {
+    tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stockbloc-openapi-'));
+    process.env.SB_DATA_DIR = tempDataDir;
+  });
+
+  afterAll(() => {
+    if (originalDataDir === undefined) {
+      delete process.env.SB_DATA_DIR;
+    } else {
+      process.env.SB_DATA_DIR = originalDataDir;
+    }
+    try {
+      fs.rmSync(tempDataDir, { recursive: true, force: true });
+    } catch {
+      // ignore temp cleanup failure
+    }
+  });
 
   beforeEach(() => {
     resetFacilitatorMock();
     clearX402SettlementRegistry();
+    globalThis.fetch = vi.fn().mockImplementation(async (input: any, init?: any) => {
+      const url = typeof input === 'string' ? input : String(input?.url || input);
+      if (url.includes('www.sec.gov/files/company_tickers.json')) {
+        return new Response(JSON.stringify(MOCK_COMPANY_TICKERS), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      const subMatch = url.match(/data\.sec\.gov\/submissions\/CIK(\d{10})\.json/);
+      if (subMatch) {
+        const cik = subMatch[1];
+        return new Response(
+          JSON.stringify({
+            name: `Mock Institutional Fund ${cik}`,
+            filings: {
+              recent: {
+                form: ['13F-HR'],
+                filingDate: ['2026-08-14'],
+                reportDate: ['2026-06-30'],
+                accessionNumber: [`${cik}-26-000004`],
+                primaryDocument: ['primary_doc.xml'],
+                primaryDocDescription: ['Form 13F-HR']
+              }
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (url.includes('www.sec.gov/Archives/edgar/data/') && url.endsWith('/index.json')) {
+        return new Response(
+          JSON.stringify({
+            directory: { item: [{ name: 'infotable.xml', size: MOCK_13F_INFOTABLE_XML.length }] }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (url.includes('www.sec.gov/Archives/edgar/data/') && url.endsWith('/infotable.xml')) {
+        return new Response(MOCK_13F_INFOTABLE_XML, {
+          status: 200,
+          headers: { 'Content-Type': 'application/xml' }
+        });
+      }
+      if (url.includes('sec.gov')) {
+        return new Response(JSON.stringify({ error: 'mocked_sec_not_found' }), { status: 404 });
+      }
+      return originalFetch(input, init);
+    }) as typeof fetch;
   });
 
   afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
     resetFacilitatorMock();
     clearX402SettlementRegistry();
   });

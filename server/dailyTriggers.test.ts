@@ -75,27 +75,52 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
   });
 
   describe('2. GET /api/v1/signals/daily-triggers', () => {
-    it('returns 200 with empty triggers when no filings happened in the last 24 hours', async () => {
-      // Mock SEC EDGAR returning filings from months ago (outside 24h window)
-      globalThis.fetch = vi.fn().mockImplementation(async (url: any) => {
+    const mockCompanyTickers = {
+      '0': { cik_str: 320193, ticker: 'AAPL', title: 'Apple Inc.' },
+      '1': { cik_str: 1045810, ticker: 'NVDA', title: 'NVIDIA CORP' },
+      '2': { cik_str: 789019, ticker: 'MSFT', title: 'MICROSOFT CORP' }
+    };
+
+    const createSecMockFetch = (
+      submissionsHandler: (urlStr: string) => any
+    ) =>
+      vi.fn().mockImplementation(async (url: any) => {
         const urlStr = String(url);
-        if (urlStr.includes('data.sec.gov/submissions')) {
+        if (urlStr.includes('www.sec.gov/files/company_tickers.json')) {
           return {
             ok: true,
             status: 200,
-            json: async () => ({
-              filings: {
-                recent: {
-                  form: ['10-K', '10-Q'],
-                  filingDate: ['2025-10-15', '2025-06-15'],
-                  acceptanceDateTime: ['2025-10-15T16:30:00.000Z', '2025-06-15T16:30:00.000Z']
-                }
-              }
-            })
+            json: async () => mockCompanyTickers
+          };
+        }
+        if (urlStr.includes('data.sec.gov/submissions')) {
+          return submissionsHandler(urlStr);
+        }
+        if (urlStr.includes('sec.gov')) {
+          return {
+            ok: false,
+            status: 404,
+            json: async () => ({ error: 'mocked_sec_not_found' })
           };
         }
         return originalFetch(url);
       });
+
+    it('returns 200 with empty triggers when no filings happened in the last 24 hours', async () => {
+      // Mock SEC EDGAR returning filings from months ago (outside 24h window)
+      globalThis.fetch = createSecMockFetch(() => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          filings: {
+            recent: {
+              form: ['10-K', '10-Q'],
+              filingDate: ['2025-10-15', '2025-06-15'],
+              acceptanceDateTime: ['2025-10-15T16:30:00.000Z', '2025-06-15T16:30:00.000Z']
+            }
+          }
+        })
+      }));
 
       const res = await request(app).get('/api/v1/signals/daily-triggers?ticker=AAPL');
       expect(res.status).toBe(200);
@@ -110,28 +135,22 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
       const nowIso = new Date().toISOString();
       const todayStr = nowIso.slice(0, 10);
 
-      globalThis.fetch = vi.fn().mockImplementation(async (url: any) => {
-        const urlStr = String(url);
-        if (urlStr.includes('data.sec.gov/submissions')) {
-          return {
-            ok: true,
-            status: 200,
-            json: async () => ({
-              filings: {
-                recent: {
-                  form: ['8-K', '10-Q'],
-                  filingDate: [todayStr, todayStr],
-                  acceptanceDateTime: [nowIso, nowIso],
-                  accessionNumber: ['0000320193-26-000100', '0000320193-26-000099'],
-                  primaryDocument: ['aapl-20261016.htm', 'aapl-10q.htm'],
-                  items: ['5.02,9.01', '']
-                }
-              }
-            })
-          };
-        }
-        return originalFetch(url);
-      });
+      globalThis.fetch = createSecMockFetch(() => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          filings: {
+            recent: {
+              form: ['8-K', '10-Q'],
+              filingDate: [todayStr, todayStr],
+              acceptanceDateTime: [nowIso, nowIso],
+              accessionNumber: ['0000320193-26-000100', '0000320193-26-000099'],
+              primaryDocument: ['aapl-20261016.htm', 'aapl-10q.htm'],
+              items: ['5.02,9.01', '']
+            }
+          }
+        })
+      }));
 
       const res = await request(app).get('/api/v1/signals/daily-triggers?ticker=AAPL');
       expect(res.status).toBe(200);
@@ -155,17 +174,11 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
     });
 
     it('returns 503 with empty triggers array when SEC EDGAR fails', async () => {
-      globalThis.fetch = vi.fn().mockImplementation(async (url: any) => {
-        const urlStr = String(url);
-        if (urlStr.includes('data.sec.gov/submissions')) {
-          return {
-            ok: false,
-            status: 503,
-            json: async () => ({ error: 'SEC EDGAR maintenance' })
-          };
-        }
-        return originalFetch(url);
-      });
+      globalThis.fetch = createSecMockFetch(() => ({
+        ok: false,
+        status: 503,
+        json: async () => ({ error: 'SEC EDGAR maintenance' })
+      }));
 
       const res = await request(app).get('/api/v1/signals/daily-triggers?ticker=AAPL');
       expect(res.status).toBe(503);
@@ -177,6 +190,20 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
     });
 
     it('free route is never 402, never prompts for payment', async () => {
+      globalThis.fetch = createSecMockFetch(() => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          filings: {
+            recent: {
+              form: ['10-K'],
+              filingDate: ['2025-10-15'],
+              acceptanceDateTime: ['2025-10-15T16:30:00.000Z']
+            }
+          }
+        })
+      }));
+
       const res = await request(app).get('/api/v1/signals/daily-triggers');
       expect(res.status).not.toBe(402);
       expect(res.headers['payment-required']).toBeUndefined();
