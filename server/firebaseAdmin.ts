@@ -512,7 +512,10 @@ const RETIRED_SEED_DISCUSSION_IDS = RETIRED_COMMUNITY_DISCUSSION_IDS;
 // In-Memory & Local Persisted Datastore Fallback
 class LocalDbStore {
   collections: Map<string, Map<string, any>> = new Map();
-  private storageFile = path.resolve(process.cwd(), 'server/data/persisted_db.json');
+  private storageFile = path.resolve(
+    process.env.SB_DATA_DIR || path.resolve(process.cwd(), 'server/data'),
+    'persisted_db.json'
+  );
 
   constructor() {
     this.init();
@@ -878,9 +881,29 @@ function createCollectionRef(name: string, rawDb?: Firestore) {
 let rawAdminDb: Firestore | undefined;
 let rawAdminAuth: any;
 
+function hasFirebaseAdminCredentials(): boolean {
+  if (
+    process.env.FIRESTORE_EMULATOR_HOST ||
+    process.env.FIREBASE_AUTH_EMULATOR_HOST ||
+    process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+    process.env.FIREBASE_CONFIG ||
+    process.env.K_SERVICE ||
+    process.env.CLOUD_RUN_JOB ||
+    process.env.GAE_SERVICE ||
+    process.env.FUNCTION_TARGET
+  ) {
+    return true;
+  }
+  const adcPath =
+    process.platform === 'win32'
+      ? path.join(process.env.APPDATA || '', 'gcloud', 'application_default_credentials.json')
+      : path.join(process.env.HOME || '', '.config', 'gcloud', 'application_default_credentials.json');
+  return fs.existsSync(adcPath);
+}
+
 try {
   const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-  if (fs.existsSync(configPath)) {
+  if (fs.existsSync(configPath) && hasFirebaseAdminCredentials()) {
     const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
     
     if (getApps().length === 0) {
@@ -897,6 +920,8 @@ try {
     
     rawAdminAuth = getAuth();
     console.log('Firebase Admin initialized successfully');
+  } else {
+    console.log('Note: Firebase Admin gRPC initialization skipped (no runtime ADC/emulator); using Resilient Hybrid Store.');
   }
 } catch (error) {
   console.log('Note: Firebase Admin gRPC initialization skipped or restricted; using Resilient Hybrid Store.');
