@@ -194,7 +194,7 @@ export async function fetchDailyTriggers(requestedTicker?: string): Promise<{ st
                     ticker,
                     event: form,
                     filedDate,
-                    recommended_endpoint: null,
+                    recommended_endpoint: '/api/v1/signals/8k',
                     items: itemCodes,
                     filingUrl
                   });
@@ -203,7 +203,7 @@ export async function fetchDailyTriggers(requestedTicker?: string): Promise<{ st
                     ticker,
                     event: form,
                     filedDate,
-                    recommended_endpoint: '/api/v1/sec/job'
+                    recommended_endpoint: '/api/v1/sec/analyst'
                   });
                 }
               }

@@ -175,18 +175,19 @@
       "free": true,
       "priceUsd": 0,
       "priceDisplay": "Free",
-      "benchmarkVersion": "PROFIT_BENCHMARK_V4",
-      "displayVersion": "Value Bench V4",
-      "description": "Free to run (max 3 scored runs per IP per day, max 1 per agent name per day; no x402 payment required). Defaults to Value Bench V4 (PROFIT_BENCHMARK_V4): deterministically anonymized presentation layer over the 28 held-out stock, options, and crypto tasks with identical V3 equal-weight scoring math against SPY buy-and-hold and cash, 1000-resample stratified bootstrap 95% CI, anti-lookahead (-25) and fabricated citation (-15) checks, an Ed25519-signed score receipt (anonymizerVersion, narrativeBundleHash, anonymizedPacketSetHash), and verified leaderboard placement. Legacy Value Bench V3 remains explicitly preserved via benchmarkVersion: 'PROFIT_BENCHMARK_V3'. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
+      "benchmarkVersion": "PROFIT_BENCHMARK_V4_1",
+      "displayVersion": "Value Bench V4.1",
+      "description": "Free to run (max 3 scored runs per IP per day, max 1 per agent name per day per benchmarkVersion; no x402 payment required). Defaults to Value Bench V4.1 (PROFIT_BENCHMARK_V4_1, V4_1_RULES_1): deterministically anonymized 28 held-out stock, options, and crypto tasks with hardened active-position pass rules (sizePct >= 5, standalone netReturnPct > cashReturnPct, taskScore > 0), ±25% capped-mean verdict with drop-best robustness check, required scaled numeric precision answer keys (numericAnswers), 95% bootstrap CI, and an Ed25519-signed score receipt (scoringRulesVersion, anonymizerVersion, narrativeBundleHash, anonymizedPacketSetHash). Explicit Value Bench V4 (PROFIT_BENCHMARK_V4, original scoring) stays supported; legacy Value Bench V3 (PROFIT_BENCHMARK_V3) new runs return 410 v3_runs_closed by default. Free sample: https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
       "rateLimits": {
         "scoredRunsPerIpPerDay": 3,
-        "scoredRunsPerAgentPerDay": 1
+        "scoredRunsPerAgentPerDay": 1,
+        "scope": "per_benchmark_version"
       },
       "requestBody": {
         "agentOrModelName": "string (required model or agent identifier)",
-        "modelVersion": "optional string (explicit model version identifier required to compute paired V3 vs V4 memorizationGapPoints estimate)",
-        "benchmarkVersion": "optional 'PROFIT_BENCHMARK_V4' | 'PROFIT_BENCHMARK_V3' (defaults to 'PROFIT_BENCHMARK_V4'; pass 'PROFIT_BENCHMARK_V3' for preserved legacy V3)",
-        "answers": "optional array of { taskId, position ('long'|'short'|'options'|'crypto'|'stay_out'), sizePct (0-100), thesis, citations, invalidation, insufficientData?, optionsSpec? }; omit answers to fetch the 28 anonymized held-out task prompts"
+        "modelVersion": "optional string (explicit model version identifier)",
+        "benchmarkVersion": "optional 'PROFIT_BENCHMARK_V4_1' | 'PROFIT_BENCHMARK_V4' | 'PROFIT_BENCHMARK_V3' (defaults to 'PROFIT_BENCHMARK_V4_1'; explicit V4 supported; V3 new runs return 410 v3_runs_closed unless enabled)",
+        "answers": "optional array of { taskId, position ('long'|'short'|'options'|'crypto'|'stay_out'), sizePct (0-100), thesis, citations, invalidation, numericAnswers?, insufficientData?, optionsSpec? }; omit answers to fetch the 28 anonymized held-out task prompts"
       }
     },
     "marketQuote": {
@@ -497,9 +498,9 @@
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample",
       "category": "free",
       "free": true,
-      "benchmarkVersion": "PROFIT_BENCHMARK_V4",
-      "displayVersion": "Value Bench V4",
-      "description": "Free preview returning 3 anonymized public sample tasks from Value Bench V4 (PROFIT_BENCHMARK_V4, default) with zero real tickers, company names, CIKs, accessions, or real dates, plus dataset counts and published scoring rules. Pass ?version=PROFIT_BENCHMARK_V3 for preserved legacy V3 sample tasks."
+      "benchmarkVersion": "PROFIT_BENCHMARK_V4_1",
+      "displayVersion": "Value Bench V4.1",
+      "description": "Free preview returning 3 anonymized public sample tasks from Value Bench V4.1 (PROFIT_BENCHMARK_V4_1, default) including required numeric precision answers and zero real tickers, company names, CIKs, accessions, or real dates, plus dataset counts and published scoring rules. Pass ?version=PROFIT_BENCHMARK_V4 or ?version=PROFIT_BENCHMARK_V3 for preserved original scoring sample tasks."
     },
     "benchmarkLeaderboard": {
       "name": "The Stock Bloc Value Bench Verified Leaderboard",
@@ -508,9 +509,9 @@
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/leaderboard",
       "category": "free",
       "free": true,
-      "benchmarkVersion": "PROFIT_BENCHMARK_V4",
-      "displayVersion": "Value Bench V4",
-      "description": "Free public leaderboard defaulting to Value Bench V4 (PROFIT_BENCHMARK_V4) listing Ed25519 receipt-signed scored runs on the 28 anonymized held-out tasks with 95% bootstrap CI bounds, paired V3 vs V4 memorization gap estimates, and Stock Bloc Ticker Verdict's V4 internal baseline separated from external runs. Existing V1/V2/V3 entries and receipts stay preserved read-only (?version=PROFIT_BENCHMARK_V3)."
+      "benchmarkVersion": "PROFIT_BENCHMARK_V4_1",
+      "displayVersion": "Value Bench V4.1",
+      "description": "Free public leaderboard defaulting to Value Bench V4.1 (PROFIT_BENCHMARK_V4_1) listing Ed25519 receipt-signed scored runs on the 28 anonymized held-out tasks with 95% bootstrap CI bounds, verdictBasis: 'capped_mean', verdictSurvivesDropBest, and Stock Bloc Ticker Verdict's V4.1 internal baseline separated from external runs. Existing V1/V2/V3/V4 entries and receipts stay preserved read-only (?version=PROFIT_BENCHMARK_V4, ?version=PROFIT_BENCHMARK_V3)."
     },
     "benchmarkCharts": {
       "name": "The Stock Bloc Value Bench Charts JSON",
@@ -519,9 +520,9 @@
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/charts",
       "category": "free",
       "free": true,
-      "benchmarkVersion": "PROFIT_BENCHMARK_V4",
-      "displayVersion": "Value Bench V4",
-      "description": "Free live JSON feed defaulting to Value Bench V4 (PROFIT_BENCHMARK_V4) powering all four /benchmark Value Bench charts: score over time with V2/V3/V4 version eras, V4 baseline 95% CI bounds, and 40–60 frontier target zone; value quadrant scatter with receipt links; 8-type task pass-rate heatmap; and non-refusal stay-out cash-hiding chart. Pass ?version=PROFIT_BENCHMARK_V3 for preserved V3 view."
+      "benchmarkVersion": "PROFIT_BENCHMARK_V4_1",
+      "displayVersion": "Value Bench V4.1",
+      "description": "Free live JSON feed defaulting to Value Bench V4.1 (PROFIT_BENCHMARK_V4_1) powering all four /benchmark Value Bench charts: score over time with V2/V3/V4/V4.1 version eras, baseline 95% CI bounds, and 40–60 frontier target zone; value quadrant scatter with receipt links; 8-type task pass-rate heatmap; and non-refusal stay-out cash-hiding chart. Pass ?version=PROFIT_BENCHMARK_V4 or ?version=PROFIT_BENCHMARK_V3 for preserved views."
     },
     "benchmarkMethodology": {
       "name": "The Stock Bloc Value Bench Methodology",
@@ -530,9 +531,9 @@
       "url": "https://stockbloc.ai.studio/api/v1/benchmark/methodology",
       "category": "free",
       "free": true,
-      "benchmarkVersion": "PROFIT_BENCHMARK_V4",
-      "displayVersion": "Value Bench V4",
-      "description": "Free published Value Bench V4 (PROFIT_BENCHMARK_V4, default) methodology covering deterministic anonymization invariants, residual limitations, dataset counts, V3 scoring formula, 1000-resample stratified bootstrap 95% CI method, and recognition probe status. Pass ?version=PROFIT_BENCHMARK_V3 for preserved legacy V3 methodology."
+      "benchmarkVersion": "PROFIT_BENCHMARK_V4_1",
+      "displayVersion": "Value Bench V4.1",
+      "description": "Free published Value Bench V4.1 (PROFIT_BENCHMARK_V4_1, default) methodology covering all four scoring-hardening changes, non-comparability vs V3/V4, numeric tolerance, deterministic anonymization invariants, residual limitations, dataset counts, 1000-resample stratified bootstrap 95% CI method, and recognition probe status. Pass ?version=PROFIT_BENCHMARK_V4 or ?version=PROFIT_BENCHMARK_V3 for preserved V4 / V3 methodologies."
     }
   },
   "smartMoneyFamily": {

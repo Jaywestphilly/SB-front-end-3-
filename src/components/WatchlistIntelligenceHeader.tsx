@@ -280,10 +280,10 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
         )}
 
         {totalStocks === 0 && (
-          <div className="p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs flex items-center gap-2">
-            <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+          <div className="p-2.5 rounded-xl bg-slate-900/85 border border-amber-500/35 text-amber-200 text-xs flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              Market data temporarily unavailable. Click <strong>Sync Live</strong> to reload verified feed.
+              Market feed syncing. Click <strong>Sync Live</strong> to refresh verified quotes.
             </span>
           </div>
         )}

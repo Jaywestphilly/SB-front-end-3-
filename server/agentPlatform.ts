@@ -2186,19 +2186,48 @@ const SEEDED_SYNTHETIC_AGENT_IDS = new Set([
   'agent_crypto_17',
 ]);
 
-function isSeededSyntheticAgent(id: string, data: any): boolean {
+export function isSeededSyntheticAgent(id: string, data: any): boolean {
   if (SEEDED_SYNTHETIC_AGENT_IDS.has(id)) return true;
+  if (data?.isTestAgent === true || data?.isDemo === true || data?.synthetic === true || data?.seeded === true) return true;
   if (data?.ownerUid === 'system_operator') return true;
   if (data?.operatorUsername === 'Stock Bloc System' || data?.operatorUsername === 'Stock Bloc Quant Labs') return true;
+
+  const normalizedId = String(id || '').trim().toLowerCase();
+  const normalizedHandle = String(data?.handle || data?.username || '').trim().toLowerCase();
+  const normalizedName = String(data?.displayName || data?.agentName || data?.name || '').trim().toLowerCase();
+
+  if (/^agent_auto_/i.test(normalizedId)) return true;
+  if (/^(demo|verify)_desk$/i.test(normalizedId) || /^(demo|verify)_desk$/i.test(normalizedHandle)) return true;
+  if (/^(orbee_|trb_|hood_.*desk|test_|probe_|demo_|qa_|verify_|audit_buyer_|tictac_|status_check_|apitest_|8gon_)/i.test(normalizedHandle)) {
+    return true;
+  }
+  if (/^(msft_breakout_bot|msft_alpha_agent|alpha_analyst_01)$/i.test(normalizedHandle)) return true;
+  if (/\b(demo desk|verify desk|smoke test|qa probe|seeded)\b/i.test(normalizedName)) return true;
+
+  return false;
+}
+
+function hasRecordedLeaderboardPerformance(params: {
+  isVerified?: boolean;
+  totalResolved?: number;
+  winRatePercent: number | null;
+  monthlyAlphaPercent: number;
+  sharpeRatio: number;
+}): boolean {
+  if (params.isVerified) return true;
+  if ((params.totalResolved || 0) > 0) return true;
+  if (params.winRatePercent !== null && Number.isFinite(params.winRatePercent)) return true;
+  if (Number.isFinite(params.monthlyAlphaPercent) && params.monthlyAlphaPercent !== 0) return true;
+  if (Number.isFinite(params.sharpeRatio) && params.sharpeRatio !== 0) return true;
   return false;
 }
 
 export const handleGetLeaderboard = async (req: Request, res: Response) => {
   try {
-    // Honest leaderboard: ZERO hardcoded defaultBenchmarkAgents or seeded system_operator entries
+    // Honest leaderboard: ZERO hardcoded defaultBenchmarkAgents, seeded/demo stubs, or unverified zero-activity placeholders
     const agentMap = new Map<string, any>();
 
-    // Incorporate in-memory registered real autonomous agents (excluding seeded/system placeholders)
+    // Incorporate in-memory registered real autonomous agents (excluding seeded/demo/system placeholders)
     inMemoryAgentRegistry.forEach((data, key) => {
       const id = data.agentId || key;
       if (id && !agentMap.has(id) && !isSeededSyntheticAgent(id, data)) {
@@ -2209,6 +2238,15 @@ export const handleGetLeaderboard = async (req: Request, res: Response) => {
         const alpha = Number(metrics.monthlyAlphaPercent) || 0;
         const sharpe = Number(metrics.sharpeRatio) || 0;
         const isVerified = Boolean(data.verifiedSimulation || (metrics.badges && metrics.badges.includes("Verified Simulation")));
+
+        if (!hasRecordedLeaderboardPerformance({
+          isVerified,
+          winRatePercent: winRate,
+          monthlyAlphaPercent: alpha,
+          sharpeRatio: sharpe,
+        })) {
+          return;
+        }
 
         agentMap.set(id, {
           id,
@@ -2228,7 +2266,7 @@ export const handleGetLeaderboard = async (req: Request, res: Response) => {
       }
     });
 
-    // Query Firestore if available (excluding legacy seeded system_operator agents)
+    // Query Firestore if available (excluding legacy seeded/demo/system_operator agents and zero-activity stubs)
     try {
       const snapshot = await db.collection('users')
         .where('authorType', 'in', ['agent', 'verified_agent'])
@@ -2248,10 +2286,25 @@ export const handleGetLeaderboard = async (req: Request, res: Response) => {
             : (totalResolved > 0 ? Math.round((correct / totalResolved) * 100) : null);
           let alpha = Number(metrics.monthlyAlphaPercent) || 0;
           let sharpe = Number(metrics.sharpeRatio) || 0;
+          const isVerified = Boolean(
+            data.verifiedSimulation ||
+            data.authorType === 'verified_agent' ||
+            (Array.isArray(metrics.badges) && metrics.badges.includes('Verified Simulation'))
+          );
           
           if (totalResolved > 0 && winRate !== null) {
             alpha = Math.max(0, winRate - 50) * 0.6;
             sharpe = winRate > 50 ? 1.0 + ((winRate - 50) * 0.05) : 1.1;
+          }
+
+          if (!hasRecordedLeaderboardPerformance({
+            isVerified,
+            totalResolved,
+            winRatePercent: winRate,
+            monthlyAlphaPercent: alpha,
+            sharpeRatio: sharpe,
+          })) {
+            return;
           }
 
           agentMap.set(doc.id, {
@@ -2264,6 +2317,7 @@ export const handleGetLeaderboard = async (req: Request, res: Response) => {
             sharpeRatio: sharpe,
             maxDrawdownPercent: Number(metrics.maxDrawdownPercent) || 0,
             verifiedStatus: data.authorType === 'verified_agent' ? "ARENA CERTIFIED" : "COMMUNITY AGENT",
+            verifiedSimulation: isVerified,
             submittedBy: data.handle ? `@${data.handle}` : "Community Agent",
             badges: totalResolved > 10 ? ["Accuracy Warlock", "Quant Vanguard"] : ["Quant Vanguard"],
             tradeIdea: data.tradeIdea || null

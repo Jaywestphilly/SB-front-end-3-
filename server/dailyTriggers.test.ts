@@ -131,7 +131,7 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
       expect(res.body.triggers.length).toBe(0);
     });
 
-    it('sets recommended_endpoint null, items, and filingUrl for 8-K triggers, and points 10-Q to /api/v1/sec/job', async () => {
+    it('sets recommended_endpoint to /api/v1/signals/8k with items and filingUrl for 8-K triggers, and points 10-Q to /api/v1/sec/analyst', async () => {
       const nowIso = new Date().toISOString();
       const todayStr = nowIso.slice(0, 10);
 
@@ -161,7 +161,7 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
       expect(trigger8k).toBeDefined();
       expect(trigger8k.ticker).toBe('AAPL');
       expect(trigger8k.filedDate).toBe(todayStr);
-      expect(trigger8k.recommended_endpoint).toBeNull();
+      expect(trigger8k.recommended_endpoint).toBe('/api/v1/signals/8k');
       expect(trigger8k.items).toEqual(['5.02', '9.01']);
       expect(trigger8k.filingUrl).toContain('/Archives/edgar/data/');
       expect(trigger8k.filingUrl).toContain('aapl-20261016.htm');
@@ -170,7 +170,7 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
       expect(trigger10q).toBeDefined();
       expect(trigger10q.ticker).toBe('AAPL');
       expect(trigger10q.filedDate).toBe(todayStr);
-      expect(trigger10q.recommended_endpoint).toBe('/api/v1/sec/job');
+      expect(trigger10q.recommended_endpoint).toBe('/api/v1/sec/analyst');
     });
 
     it('returns 503 with empty triggers array when SEC EDGAR fails', async () => {

@@ -1252,7 +1252,7 @@ export function App() {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={`min-h-screen bg-[#03060a] grid-bg scanlines text-cyan-100 pb-32 font-mono select-none antialiased relative overflow-x-hidden`}
+      className={`min-h-screen bg-[#03060a] grid-bg scanlines text-cyan-100 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-10 font-mono select-none antialiased relative overflow-x-clip`}
     >
       {/* Alien Laser Scan Beam */}
       <div className="scan-beam-line" />
@@ -1880,7 +1880,7 @@ export function App() {
         )}
 
         {activeTab === "pricing" && (
-          <div className="p-3 sm:p-6 pb-[calc(76px+env(safe-area-inset-bottom,16px)+16px)] sm:pb-24 overflow-x-hidden max-w-full">
+          <div className="p-3 sm:p-6 pb-[calc(6.5rem+env(safe-area-inset-bottom,16px))] sm:pb-24 overflow-x-clip max-w-full">
             <ProductStorePricing
               onSelectTab={handleSelectTab}
               onSuccessCheckout={(sessionId) => {
