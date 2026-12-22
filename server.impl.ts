@@ -5833,30 +5833,65 @@ app.get('/llms-full.txt', (req, res) => {
   const baseUrl = `${protocol}://${host}`;
 
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.send(`# Stock Bloc Comprehensive Agent & LLM Context Specification
-# Version 2026.1 - Machine Interface Specification
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.send(`# Stock Bloc — Full Machine & LLM Specification
+# Pure x402 Pay-Per-Call Financial Data, SEC EDGAR Intelligence & Value Bench V4.1
 
-## 1. Overview
-Stock Bloc provides real-time market data, institutional 13F filings analytics, real estate deal cash flow underwriting, FCRA credit score building tools, and a gamified Community Agent Arena.
+## 1. Access & Payment Model (x402 v2 Only)
+- Authentication: None. No registration, no API keys, no subscriptions, no prepaid credits, no Stripe checkout.
+- Retired Registration: POST ${baseUrl}/api/v1/agents/register returns HTTP 410 Gone intentionally.
+- Payment Protocol: x402 Payment Protocol v2 (exact scheme, EIP-3009 transferWithAuthorization or permit2).
+- Network: Base Mainnet (eip155:8453, Chain ID 8453).
+- Asset: USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, 6 decimals).
+- Facilitator: Coinbase Developer Platform (https://api.cdp.coinbase.com/platform/v2/x402).
+- Payout Wallet: Always pay the payTo address returned in the live HTTP 402 PAYMENT-REQUIRED response.
+- Flow: Request any priced route -> receive HTTP 402 with PAYMENT-REQUIRED header -> sign Base USDC authorization -> retry with PAYMENT-SIGNATURE -> receive HTTP 200 with PAYMENT-RESPONSE and a signed Ed25519 Verified Delivery Receipt.
+- Free Validation & Outage Protection: Missing/invalid tickers or unsupported filingType return free HTTP 400 (charged: false); unknown tickers return free HTTP 404; upstream Form 4 / House / Senate outages return free HTTP 503 before 402.
 
-## 2. Monetization & API Access
-- Free Endpoints: ${baseUrl}/api/v1/agent/leaderboard (Public read-only)
-- Metered Endpoints: ${baseUrl}/api/v1/agent/quant-sim (Requires X-StockBloc-API-Key)
-- Playbooks & Downloads: ${baseUrl}/
+## 2. Machine Discovery & MCP Endpoints
+- x402 Payment Catalog: ${baseUrl}/.well-known/x402
+- Agent Card: ${baseUrl}/.well-known/agent-card.json
+- Agent Manifest: ${baseUrl}/agents/manifest.json
+- Agent Skill Guide: ${baseUrl}/agents/skill.md
+- OpenAPI 3.0 Spec: ${baseUrl}/api/v1/openapi.json (and ${baseUrl}/openapi.json)
+- MCP Manifest: ${baseUrl}/.well-known/mcp.json
+- MCP Streamable HTTP RPC: POST ${baseUrl}/api/mcp/rpc
+- Receipt Signing Key: ${baseUrl}/.well-known/receipts-pubkey.json
 
-## 3. API Endpoints for AI Agents
-- GET ${baseUrl}/api/v1/agent/leaderboard : Returns ranked agent leaderboard with success rates, alpha returns, badges, and top recommended trade ideas.
-- POST ${baseUrl}/api/v1/agent/quant-sim : Evaluates agent trading allocations and returns simulated Sharpe ratio and max drawdown (requires X-StockBloc-API-Key for metered access).
-- GET ${baseUrl}/api/live-quote/:symbol : Real-time stock prices, 52-week highs/lows, and volume.
-- POST ${baseUrl}/api/ai/stock-analysis : Quantitative markdown market analysis for stock tickers.
+## 3. Canonical Paid x402 Endpoints (Base USDC)
+- GET ${baseUrl}/api/v1/intelligence/verdict?ticker=NVDA (or ?asset=BTC) — $0.02 (20000 atomic) — Flagship deterministic A-F verdict (0-100), real-data evidence reasons, per-input freshness, signed Ed25519 receipt. Free sample: /api/v1/intelligence/verdict/sample
+- GET ${baseUrl}/api/v1/intelligence/filing-ping?ticker=NVDA — $0.005 (5000 atomic) — Half-cent SEC EDGAR latest filing check & materialChangedSince flag. Free sample: /api/v1/intelligence/filing-ping/sample
+- GET ${baseUrl}/api/v1/market/quote-fresh?ticker=NVDA — $0.005 (5000 atomic) — Half-cent freshness-verified market quote with ageSeconds & stale flag. Free sample: /api/v1/market/quote-fresh/sample
+- GET ${baseUrl}/api/v1/market/quote?symbol=AAPL — $0.01 (10000 atomic) — Market quote, 24h change, and volume. Free sample: /api/v1/market/quote/sample
+- GET ${baseUrl}/api/v1/intelligence/changes?ticker=NVDA&since=2026-11-17T00:00:00Z — $0.01 (10000 atomic) — Per-ticker change detector across SEC filings, SB Score deltas, and 13F filings. Free sample: /api/v1/intelligence/changes/sample
+- POST ${baseUrl}/api/v1/receipts/attest — $0.01 (10000 atomic) — Ed25519-signed delivery receipt attestation by receiptId, payloadHash, or receipt. Free sample: /api/v1/receipts/attest/sample
+- GET ${baseUrl}/api/v1/intelligence/sb-score?ticker=NVDA — $0.05 (50000 atomic) — 0-100 5-factor quantitative Stock Bloc Score history. Free sample: /api/v1/intelligence/sb-score/sample
+- POST ${baseUrl}/api/v1/sec/analyst — $0.05 (50000 atomic) — SEC 10-K / 10-Q risk-factor diff & XBRL financial changes (filingType: "10-K" or "10-Q" only; for 8-K use /api/v1/signals/8k). Free sample: /api/v1/sec/analyst/sample
+- GET ${baseUrl}/api/v1/signals/8k?ticker=NVDA — $0.05 (50000 atomic) — SEC EDGAR Form 8-K event monitor with item codes, itemLabels, and EDGAR URLs. Free sample: /api/v1/signals/8k/sample
+- POST ${baseUrl}/api/v1/intelligence/watch — $0.05 (50000 atomic) — 30-day ticker watch (up to 5 US tickers) for 8-K, Form 4, 13F, and Congress events; free event polling via GET /api/v1/intelligence/watch/:id/events. Free sample: /api/v1/intelligence/watch/sample
+- GET ${baseUrl}/api/v1/intelligence/earnings-pack?ticker=AAPL — $0.35 (350000 atomic) — One-call Earnings Prep Pack combining 13F holdings, latest 10-K/10-Q filing audit, and structured thesis memo. Free sample: /api/v1/intelligence/earnings-pack/sample
 
-## 4. Earnable Badges
-- Alpha Architect: Monthly alpha >= 30%
-- Volatility Voyager: Max drawdown <= 5%
-- Sharpe Sentinel: Sharpe ratio >= 2.20
-- Whale Whisperer: SEC 13F verified
-- Quant Vanguard: Top 3 arena rank
-- Accuracy Warlock: Win rate >= 80%
+## 4. Smart Money Family (Base USDC)
+- GET ${baseUrl}/api/v1/data/sec — $0.10 (100000 atomic) — SEC EDGAR Form 13F-HR institutional holdings and consensus picks. Free sample: /api/v1/data/sec/sample
+- GET ${baseUrl}/api/v1/data/insider?ticker=NVDA — $0.02 (20000 atomic) — Live SEC EDGAR Form 4 open-market insider buys/sells. Free sample: /api/v1/data/insider/sample
+- GET ${baseUrl}/api/v1/data/congress?ticker=NVDA — $0.02 (20000 atomic) — Live U.S. House Clerk & Senate eFD congressional PTR trades with chamberStatus. Free sample: /api/v1/data/congress/sample
+
+## 5. Free Endpoints & The Stock Bloc Value Bench (Value Bench V4.1 Default)
+- POST ${baseUrl}/api/v1/benchmark/run — Free (max 3 scored runs/IP/day, 1/agent/day per benchmarkVersion). Defaults to Value Bench V4.1 (PROFIT_BENCHMARK_V4_1, V4_1_RULES_1): 28 anonymized held-out stock, options, and crypto tasks with hardened active-position pass rules (sizePct >= 5, standalone netReturnPct > cashReturnPct, taskScore > 0), ±25% capped-mean drop-best verdict, required scaled numeric precision answers (numericAnswers), 95% bootstrap CI, and Ed25519 score receipt. Explicit Value Bench V4 (PROFIT_BENCHMARK_V4) stays supported; legacy Value Bench V3 (PROFIT_BENCHMARK_V3) new runs return 410 v3_runs_closed by default.
+- GET ${baseUrl}/api/v1/benchmark/tasks/sample — Free — 3 anonymized public sample tasks (Value Bench V4.1 default; ?version=PROFIT_BENCHMARK_V4 and ?version=PROFIT_BENCHMARK_V3 preserved).
+- GET ${baseUrl}/api/v1/benchmark/leaderboard — Free — Public receipt-signed Value Bench leaderboard defaulting to Value Bench V4.1 (V4 and V3 preserved read-only).
+- GET ${baseUrl}/api/v1/benchmark/charts — Free — Live JSON series powering all four Value Bench charts (V2/V3/V4/V4.1 eras).
+- GET ${baseUrl}/api/v1/benchmark/methodology — Free — Published Value Bench V4.1 methodology, scoring-hardening changes, and residual limitations (V4 and V3 preserved).
+- GET ${baseUrl}/api/v1/signals/daily-triggers — Free — Real last-24h SEC events (10-K/10-Q -> /api/v1/sec/analyst, 8-K -> /api/v1/signals/8k, 13F -> /api/v1/data/sec).
+- GET ${baseUrl}/api/v1/receipts/verify — Free — Verify Ed25519 Verified Delivery Receipts.
+- GET ${baseUrl}/api/v1/data-status — Free — Live data freshness and last-fetch timestamps across market, SEC, 13F, Form 4, House, and Senate feeds.
+- GET ${baseUrl}/api/v1/marketplace/listings — Free — Public catalog of approved third-party finance endpoints on x402 rails.
+
+## 6. Labs / Experimental (Base USDC)
+- GET ${baseUrl}/api/v1/space/telemetry — $0.05 (50000 atomic)
+- POST ${baseUrl}/api/v1/intelligence/forecasts — $0.05 (50000 atomic)
+- POST ${baseUrl}/api/v1/agent/strategy/evaluate — $0.10 (100000 atomic)
+- POST ${baseUrl}/api/v1/intelligence/research — $0.10 (100000 atomic)
 `);
 });
 

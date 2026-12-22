@@ -251,6 +251,10 @@ export function formatLiveStatusButton(
   }
 
   if (degraded.length > 0) {
+    const coreKeys = new Set(["market", "sec"]);
+    const coreDegraded = degraded.filter((d) => coreKeys.has(d.key));
+    const coreUnavailable = coreDegraded.some((d) => d.state === "unavailable");
+
     const primary = degraded[0];
     const detailList = degraded.map((d) => `${d.name} ${d.state}`).join(" · ");
     let label = `${primary.name} ${primary.state}`;
@@ -270,8 +274,10 @@ export function formatLiveStatusButton(
       label = `${primary.name} ${primary.state} (+${degraded.length - 1})`;
     }
 
-    const severity: HeaderStatusSeverity =
-      primary.state === "unavailable" ? "unavailable" : "delayed";
+    // Only escalate to unavailable severity when a core feed (market or SEC) is unavailable;
+    // secondary/on-demand feeds (e.g., Senate/House/Form 4) show a calm delayed status in the header
+    // while DataStatusPanel shows exact per-source status on click.
+    const severity: HeaderStatusSeverity = coreUnavailable ? "unavailable" : "delayed";
 
     return {
       label,
@@ -372,7 +378,7 @@ export const Header: React.FC<HeaderProps> = ({
   const liveStatus = formatLiveStatusButton(dataStatus, statusError, statusLoading);
 
   return (
-    <header className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all relative overflow-hidden">
+    <header className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip">
       {/* Top Plasma Conduit Line */}
       <div
         aria-hidden="true"
@@ -435,9 +441,9 @@ export const Header: React.FC<HeaderProps> = ({
                 liveStatus.severity === "fresh"
                   ? "bg-[#041d24]/80 text-[#00ff9d] border-[#00ff9d]/35 hover:border-[#00ff9d]/70"
                   : liveStatus.severity === "delayed"
-                    ? "bg-amber-950/70 text-amber-300 border-amber-500/55 hover:border-amber-400"
+                    ? "bg-amber-950/60 text-amber-200 border-amber-500/45 hover:border-amber-400"
                     : liveStatus.severity === "unavailable"
-                      ? "bg-rose-950/70 text-rose-200 border-rose-500/55 hover:border-rose-400"
+                      ? "bg-slate-900/90 text-amber-200 border-amber-500/45 hover:border-amber-400"
                       : "bg-slate-900/80 text-slate-300 border-slate-600/50 hover:border-slate-400"
               }`}
               title={liveStatus.title}
@@ -450,7 +456,7 @@ export const Header: React.FC<HeaderProps> = ({
                     : liveStatus.severity === "delayed"
                       ? "bg-amber-400"
                       : liveStatus.severity === "unavailable"
-                        ? "bg-rose-400"
+                        ? "bg-amber-400"
                         : "bg-slate-400"
                 }`}
               />

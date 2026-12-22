@@ -1234,7 +1234,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             onSelect(stock);
           }
         }}
-        className={`xeno-watchlist-pod relative z-10 w-full px-4 py-3.5 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
+        className={`xeno-watchlist-pod relative z-10 w-full px-3 sm:px-4 py-3 sm:py-3.5 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
           stock.isPinned ? "ring-1 ring-[#00f5d4]/55" : ""
         } ${
           isShaking ? "ring-2 ring-amber-400 bg-amber-950/20 animate-shake-card" : ""
@@ -1331,9 +1331,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           </div>
         )}
 
-        <div className="relative z-10 flex items-center justify-between w-full gap-2">
+        <div className="relative z-10 flex items-center justify-between w-full gap-1.5 sm:gap-2">
           {/* Left Ticker, Pulsing Live-Node Beacon, SB Score Badge & Company Subtitle */}
-          <div className="flex flex-col flex-shrink-0 min-w-0 max-w-[140px] min-[380px]:max-w-[190px] sm:max-w-[235px] pr-1.5 sm:pr-2">
+          <div className="flex flex-col flex-1 min-w-0 min-[420px]:flex-initial min-[420px]:max-w-[185px] sm:max-w-[235px] pr-1 sm:pr-2">
             <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 onClick={(e) => {
@@ -1379,7 +1379,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               </span>
 
               <span
-                className={`font-display font-extrabold text-[17px] tracking-wide leading-none ${
+                className={`font-display font-extrabold text-[15px] min-[380px]:text-[17px] tracking-wide leading-none truncate ${
                   isSyncing
                     ? "glitch-text-refresh text-[#00f5d4]"
                     : isQuotePending
@@ -1464,19 +1464,19 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             </span>
           </div>
 
-          {/* Center Expanded Plasma-Glow Sparkline */}
-          <div className="flex-1 min-w-0 flex items-center justify-center px-1 sm:px-2 overflow-visible">
+          {/* Center Expanded Plasma-Glow Sparkline — hidden on narrow mobile (<420px) so price readout never clips */}
+          <div className="hidden min-[420px]:flex flex-1 min-w-0 items-center justify-center px-1 sm:px-2 overflow-visible">
             {renderSparkline()}
           </div>
 
           {/* Right Live Price & 1D Telemetry Readout (or Quote delayed) */}
-          <div className="flex flex-col items-end justify-center shrink-0 pl-1.5 sm:pl-2 tabular-nums-strict">
+          <div className="flex flex-col items-end justify-center shrink-0 pl-1 sm:pl-2 tabular-nums-strict whitespace-nowrap">
             {isQuotePending ? (
               <>
-                <span className="font-mono font-bold text-[12px] min-[380px]:text-[13px] tracking-wide text-amber-300 leading-tight">
+                <span className="font-mono font-bold text-[12px] min-[380px]:text-[13px] tracking-wide text-amber-300 leading-tight whitespace-nowrap">
                   Quote delayed
                 </span>
-                <div className="shrink-0 px-2 py-0.5 mt-1 font-mono text-[10px] bg-[#04141d]/90 text-slate-300 border border-amber-400/30">
+                <div className="shrink-0 px-2 py-0.5 mt-1 font-mono text-[10px] bg-[#04141d]/90 text-slate-300 border border-amber-400/30 whitespace-nowrap">
                   {stock.lastUpdatedIso
                     ? formatQuoteDelayedLabel(stock.lastUpdatedIso).replace(/^Quote delayed\s*·\s*/i, "")
                     : "No recent quote"}
@@ -1485,7 +1485,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             ) : (
               <>
                 <span
-                  className={`font-mono tabular-nums-strict font-bold text-[16px] min-[380px]:text-[18px] tracking-tight leading-tight ${
+                  className={`font-mono tabular-nums-strict font-bold text-[15px] min-[380px]:text-[17px] sm:text-[18px] tracking-tight leading-tight whitespace-nowrap ${
                     isSyncing ? "glitch-text-refresh text-[#00f5d4]" : "text-[#f2fbff]"
                   }`}
                 >
@@ -1498,7 +1498,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     : stock.price.toFixed(2)}
                 </span>
                 <div
-                  className={`shrink-0 px-2 min-[380px]:px-2.5 py-0.5 mt-1 alien-block-cut-sm font-mono tabular-nums-strict font-bold text-[11px] min-[380px]:text-xs tracking-tight transition-all flex items-center justify-center gap-1 ${
+                  className={`shrink-0 px-2 min-[380px]:px-2.5 py-0.5 mt-1 alien-block-cut-sm font-mono tabular-nums-strict font-bold text-[11px] min-[380px]:text-xs tracking-tight transition-all flex items-center justify-center gap-1 whitespace-nowrap ${
                     isOrange
                       ? "bg-orange-950/90 text-orange-200 border border-orange-400/70"
                       : isGold
@@ -1528,7 +1528,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   return (
                     <span
                       data-testid="stock-card-quote-session"
-                      className="text-[9px] font-mono text-slate-400 mt-1 text-right leading-tight"
+                      className="text-[9px] font-mono text-slate-400 mt-1 text-right leading-tight whitespace-nowrap"
                     >
                       {sessionInfo.isTodayEt ? "Live" : "Last Close"} · {sessionInfo.asOfEt}
                     </span>

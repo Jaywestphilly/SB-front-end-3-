@@ -308,8 +308,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         aria-label="Mobile Bottom Navigation"
         className={
           demoted
-            ? "sb-fold-bottom-nav fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] w-[94%] max-w-[520px] font-mono select-none md:hidden opacity-95"
-            : "sb-fold-bottom-nav fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] w-[94%] max-w-[520px] font-mono select-none md:hidden"
+            ? "sb-fold-bottom-nav fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] left-1/2 -translate-x-1/2 z-[60] w-[94%] max-w-[520px] font-mono select-none md:hidden opacity-95"
+            : "sb-fold-bottom-nav fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] left-1/2 -translate-x-1/2 z-[60] w-[94%] max-w-[520px] font-mono select-none md:hidden"
         }
       >
         <div className="xeno-dock-wrap relative">
