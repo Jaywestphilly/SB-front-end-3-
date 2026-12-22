@@ -400,7 +400,7 @@ export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
   developer_docs:
     "Technical documentation, OpenAPI 3.1 endpoints, MCP tool schemas, and x402 payment examples for Stock Bloc financial intelligence APIs.",
   web3_dot_btc:
-    "Explore Base USDC settlement rails, Polkadot (DOT) and Bitcoin (BTC) telemetry, and verifiable on-chain proof of delivery.",
+    "Explore Base Mainnet USDC settlement via x402 and Ed25519 verified delivery receipts.",
   compare:
     "Side-by-side comparison of Stock Bloc, Tavily, and Twelve Data across SEC filing analysis, x402 settlement on Base, signup requirements, and agent discovery.",
   labs: "Experimental tools from Stock Bloc including Dyson Swarm orbital telemetry, Satellite Radar, Brier Forecasts, Strategy Backtest, Research Memos, and Agent Arena.",

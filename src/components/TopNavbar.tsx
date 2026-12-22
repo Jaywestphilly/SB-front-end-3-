@@ -89,11 +89,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     },
     { id: "agent_join", label: "Connect an Autonomous Agent", icon: Sparkles },
     {
-      id: "web3_dot_btc",
-      label: "Web3 Alpha & Settlement Rails (DOT / BTC)",
-      icon: ShieldCheck,
-    },
-    {
       id: "compare",
       label: "Compare vs Tavily & Twelve Data",
       icon: BarChart3,
@@ -274,7 +269,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     "agent_join",
     "agent_exchange",
     "developer_earnings",
-    "web3_dot_btc",
     "compare",
   ].includes(activeTab);
   const isAboutActive = activeTab === "brand";

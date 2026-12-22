@@ -98,7 +98,7 @@ describe("Client routing: direct links, redirects, ticker/stock cold open, and 4
     expect(onSelectTab).toHaveBeenCalledWith("what_changed");
   });
 
-  it("resolves /terminal cleanly, relocates AI & Tech under Education, and moves Defense & The Bloc to Footer", () => {
+  it("resolves /terminal cleanly, relocates AI & Tech under Education, keeps Defense in Footer, and omits retired The Bloc membership link", () => {
     expect(ROUTE_MAP["/terminal"]).toBe("watchlist");
     window.history.pushState({}, "", "/terminal");
     const termRoute = getRouteFromLocation();
@@ -117,8 +117,7 @@ describe("Client routing: direct links, redirects, ticker/stock cold open, and 4
     );
     const defenseLink = screen.getByRole("link", { name: /defense & aerospace/i });
     expect(defenseLink).toHaveAttribute("href", "/war-gov-ufo");
-    const blocLink = screen.getByRole("link", { name: /the bloc/i });
-    expect(blocLink).toHaveAttribute("href", "/bloc");
+    expect(screen.queryByRole("link", { name: /the bloc/i })).not.toBeInTheDocument();
   });
 });
 

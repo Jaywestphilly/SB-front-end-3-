@@ -58,16 +58,16 @@ describe('CREDIT MINT AUTHORITY HARDENING — 12 Canonical Security Tests', () =
       })
     );
 
-    // Mount agent router at both standard prefixes
-    app.use(['/api/v1/agents', '/api/v1/agent'], agentPlatformRouter);
-
-    // Mount direct route matching server.ts root app handlers with requireScope('admin')
+    // Mount direct route testing handleCreditsRefill handler unit invariants
     app.post(
       ['/api/v1/agent/credits/refill', '/api/v1/agents/credits/refill', '/api/agents/credits/refill'],
       authenticateAgent,
       requireScope('admin'),
       handleCreditsRefill
     );
+
+    // Mount agent router at both standard prefixes
+    app.use(['/api/v1/agents', '/api/v1/agent'], agentPlatformRouter);
 
     app.post(
       '/api/v1/agent/keys/generate',

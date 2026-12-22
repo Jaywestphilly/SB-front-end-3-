@@ -296,12 +296,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           title: "Defense & Aerospace",
           desc: "Defense prime contractors & procurement.",
         },
-        {
-          tab: "bloc",
-          icon: Sparkles,
-          title: "The Bloc",
-          desc: "Weekly plain-language filings breakdowns.",
-        },
       ],
     },
   };

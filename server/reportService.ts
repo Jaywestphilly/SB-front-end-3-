@@ -46,8 +46,6 @@ function formatNumber(num: number | null | undefined, unit: string): string {
  * Renders the initial /report form landing page.
  */
 export function renderReportPageHtml(): string {
-  const paymentLinkUrl = process.env.STRIPE_PAYMENT_LINK_URL || '';
-
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -217,77 +215,37 @@ export function renderReportPageHtml(): string {
 
     <div id="errorBox" class="error-box"></div>
 
-    <form id="reportForm" method="GET" action="/report/checkout">
-      <div class="form-group">
-        <label for="ticker">Stock Ticker Symbol</label>
-        <input type="text" id="ticker" name="ticker" placeholder="e.g. AAPL, NVDA, TSLA, MSFT" maxlength="6" autofocus required autocomplete="off" />
+    <div class="price-tag">
+      <div>
+        <div class="amount">One-Time Report</div>
+        <div class="note">No subscriptions, no account registration, no Stripe checkout. Direct one-time report delivery coming soon.</div>
       </div>
-
-      <div class="form-group">
-        <label for="formType">Filing Form Type</label>
-        <select id="formType" name="form">
-          <option value="10-K" selected>Form 10-K (Annual Report)</option>
-          <option value="10-Q">Form 10-Q (Quarterly Report)</option>
-        </select>
+      <div style="text-align: right;">
+        <span style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; font-weight: 700;">SEC EDGAR</span>
       </div>
+    </div>
 
-      <div class="price-tag">
-        <div>
-          <div class="amount">$9</div>
-          <div class="note">One-time payment via credit card or Apple Pay</div>
-        </div>
-        <div style="text-align: right;">
-          <span style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; font-weight: 700;">Instant Report</span>
-        </div>
-      </div>
+    <div class="form-group">
+      <label for="ticker">Supported US Public Tickers</label>
+      <input type="text" id="ticker" name="ticker" placeholder="e.g. AAPL, NVDA, TSLA, MSFT (10-K &amp; 10-Q)" maxlength="6" autocomplete="off" />
+    </div>
 
-      <button type="submit" id="submitBtn" class="btn-submit">Continue to Secure Checkout ($9) &rarr;</button>
+    <div class="form-group">
+      <label for="formType">Supported Filing Forms</label>
+      <select id="formType" name="form">
+        <option value="10-K" selected>Form 10-K (Annual Report)</option>
+        <option value="10-Q">Form 10-Q (Quarterly Report)</option>
+      </select>
+    </div>
 
-      <p class="disclaimer">Not investment advice. For educational, informational, and research purposes only.</p>
+    <a href="/api/v1/sec/job/sample" class="btn-submit" style="display:block; text-align:center; text-decoration:none;">View Free Sample SEC Filing Diff &rarr;</a>
 
-      <div class="sample-link-box">
-        Want to see the raw output first? <a href="/api/v1/sec/job/sample" target="_blank">View free sample report (/api/v1/sec/job/sample)</a>
-      </div>
-    </form>
+    <p class="disclaimer">Not investment advice. For educational, informational, and research purposes only. Autonomous agents can request live diffs per call via x402 at <code>POST /api/v1/sec/job</code>.</p>
+
+    <div class="sample-link-box">
+      Want raw JSON sample output? <a href="/api/v1/sec/job/sample" target="_blank">Open /api/v1/sec/job/sample</a>
+    </div>
   </div>
-
-  <script>
-    (function() {
-      const form = document.getElementById('reportForm');
-      const tickerInput = document.getElementById('ticker');
-      const formSelect = document.getElementById('formType');
-      const errorBox = document.getElementById('errorBox');
-      const paymentLinkUrl = ${JSON.stringify(paymentLinkUrl)};
-
-      form.addEventListener('submit', function(e) {
-        const rawTicker = (tickerInput.value || '').trim();
-        const ticker = rawTicker.toUpperCase();
-        const selectedForm = formSelect.value || '10-K';
-
-        // Validate 1-6 letters
-        if (!/^[A-Za-z]{1,6}$/.test(rawTicker)) {
-          e.preventDefault();
-          errorBox.textContent = 'Please enter a valid stock ticker symbol (1 to 6 letters, e.g. AAPL, NVDA, TSLA).';
-          errorBox.style.display = 'block';
-          tickerInput.focus();
-          return false;
-        }
-
-        errorBox.style.display = 'none';
-
-        // If STRIPE_PAYMENT_LINK_URL is configured on client, redirect directly with client_reference_id
-        if (paymentLinkUrl && paymentLinkUrl.startsWith('http')) {
-          e.preventDefault();
-          const clientRefId = ticker + '-' + selectedForm;
-          const sep = paymentLinkUrl.includes('?') ? '&' : '?';
-          window.location.href = paymentLinkUrl + sep + 'client_reference_id=' + encodeURIComponent(clientRefId);
-          return false;
-        }
-
-        // Otherwise allow standard form GET submit to /report/checkout
-      });
-    })();
-  </script>
 </body>
 </html>`;
 }
@@ -909,32 +867,16 @@ export function registerReportRoutes(app: any): void {
     return res.status(200).send(renderReportPageHtml());
   });
 
-  // 1b. GET /report/checkout: helper redirect to STRIPE_PAYMENT_LINK_URL
-  app.get('/report/checkout', (req: Request, res: Response) => {
-    const rawTicker = String(req.query.ticker || '').trim();
-    const rawForm = String(req.query.form || req.query.filingType || '10-K').trim().toUpperCase();
-
-    // Validate ticker 1-6 letters
-    if (!/^[A-Za-z]{1,6}$/.test(rawTicker)) {
-      return res.status(400).send(renderErrorHtml('Invalid Ticker', 'Stock ticker must be 1 to 6 letters (e.g. AAPL, NVDA).'));
-    }
-
-    const ticker = rawTicker.toUpperCase();
-    const form = rawForm === '10-Q' ? '10-Q' : '10-K';
-    const clientRefId = `${ticker}-${form}`;
-
-    const paymentLinkUrl = process.env.STRIPE_PAYMENT_LINK_URL || '';
-    if (!paymentLinkUrl || !paymentLinkUrl.startsWith('http')) {
-      // In dev or tests without payment link, give notice
-      return res.status(503).send(renderErrorHtml(
-        'Payment Link Not Configured',
-        `STRIPE_PAYMENT_LINK_URL is not configured. For testing, simulate success directly at: /report/success?session_id=test_session_id`
-      ));
-    }
-
-    const sep = paymentLinkUrl.includes('?') ? '&' : '?';
-    const targetUrl = `${paymentLinkUrl}${sep}client_reference_id=${encodeURIComponent(clientRefId)}`;
-    return res.redirect(302, targetUrl);
+  // 1b. GET /report/checkout: Stripe checkout retired (410 Gone)
+  app.get('/report/checkout', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.status(410).send(
+      renderErrorHtml(
+        'Stripe Checkout Retired',
+        'Stripe checkout is retired. Visit /report for the free SEC filing sample, or use pay-per-call x402 at POST /api/v1/sec/job.'
+      )
+    );
   });
 
   // 2. GET /report/success?session_id=...: fulfillment handler
