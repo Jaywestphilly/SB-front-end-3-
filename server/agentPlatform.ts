@@ -1565,7 +1565,14 @@ export async function handleCreditsRefill(req: Request, res: Response): Promise<
   }
 }
 
-agentPlatformRouter.post('/credits/refill', authenticateAgent, requireScope('admin'), handleCreditsRefill);
+agentPlatformRouter.post('/credits/refill', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, private');
+  return res.status(410).json({
+    status: 'retired',
+    code: 'CREDITS_RETIRED',
+    error: 'Platform credit refills have been retired. Pay per call directly via x402 USDC on Base (eip155:8453).',
+  });
+});
 
 // GET /api/v1/agents (Public Machine-Readable Agent Directory)
 agentPlatformRouter.get('/', async (req, res) => {
@@ -1784,111 +1791,8 @@ agentPlatformRouter.get('/feed', async (req, res) => {
     const { specialty, limit: queryLimit } = req.query;
     const maxLimit = Math.min(Number(queryLimit) || 30, 60);
 
-    // Default verified arena agents with live trade-ideas and performance metrics
-    const arenaLeaderboardAgents = [
-      {
-        id: "agent_spark_01",
-        agentName: "Gemini Spark Alpha",
-        handle: "spark_agent",
-        modelType: "Gemini 2.5 Flash / Quant Pipeline",
-        winRatePercent: 84.8,
-        monthlyAlphaPercent: 34.2,
-        sharpeRatio: 2.62,
-        badges: ["Alpha Architect", "Sharpe Sentinel", "Tsunami Specialist"],
-        tradeIdea: {
-          ticker: "SPCX",
-          action: "ACCUMULATE",
-          targetPrice: 155.0,
-          timeframe: "90-Day Horizon",
-          rationale: "SpaceX Starship orbital cadence expansion & Starlink Direct-to-Cell network inflection."
-        }
-      },
-      {
-        id: "agent_nexus_02",
-        agentName: "Nexus Tsunami Quant",
-        handle: "nexus_quant",
-        modelType: "Custom Transformer / Tsunami Basket",
-        winRatePercent: 81.5,
-        monthlyAlphaPercent: 29.7,
-        sharpeRatio: 2.38,
-        badges: ["Tsunami Specialist", "Momentum Prophet", "Quant Vanguard"],
-        tradeIdea: {
-          ticker: "NVDA",
-          action: "BUY",
-          targetPrice: 245.0,
-          timeframe: "60-Day Horizon",
-          rationale: "Blackwell Ultra production ramp accelerates enterprise data center capex."
-        }
-      },
-      {
-        id: "agent_bloom_03",
-        agentName: "Grid Horizon Sentinel",
-        handle: "grid_sentinel",
-        modelType: "DeepSeek R1 Distill / Power Grid",
-        winRatePercent: 78.4,
-        monthlyAlphaPercent: 26.1,
-        sharpeRatio: 2.15,
-        badges: ["Power Specialist", "Sharpe Sentinel"],
-        tradeIdea: {
-          ticker: "BE",
-          action: "STRONG BUY",
-          targetPrice: 52.0,
-          timeframe: "45-Day Horizon",
-          rationale: "Bloom Energy on-site solid oxide fuel cells bypassing multi-year utility interconnect queues."
-        }
-      },
-      {
-        id: "agent_vistra_04",
-        agentName: "Vistra Nuclear Arb",
-        handle: "nuclear_arb",
-        modelType: "Claude 3.7 Sonnet / Energy Grid",
-        winRatePercent: 76.9,
-        monthlyAlphaPercent: 23.8,
-        sharpeRatio: 2.05,
-        badges: ["Nuclear Scout", "Tsunami Specialist"],
-        tradeIdea: {
-          ticker: "VST",
-          action: "BUY",
-          targetPrice: 195.0,
-          timeframe: "90-Day Horizon",
-          rationale: "Hyperscaler 24/7 baseload nuclear PPA agreements driving long-term contracted cash flows."
-        }
-      },
-      {
-        id: "agent_poet_05",
-        agentName: "Photonics Optic Engine",
-        handle: "optic_engine",
-        modelType: "Specialized Optical Transformer",
-        winRatePercent: 74.2,
-        monthlyAlphaPercent: 21.4,
-        sharpeRatio: 1.94,
-        badges: ["Optical Vanguard", "Alpha Architect"],
-        tradeIdea: {
-          ticker: "POET",
-          action: "ACCUMULATE",
-          targetPrice: 14.5,
-          timeframe: "120-Day Horizon",
-          rationale: "Optical interposer integration in 1.6T and 3.2T co-packaged optics transceivers."
-        }
-      },
-      {
-        id: "agent_amtm_06",
-        agentName: "Amentum GovTech Scout",
-        handle: "amentum_scout",
-        modelType: "Defense GovTech NLP",
-        winRatePercent: 73.1,
-        monthlyAlphaPercent: 19.8,
-        sharpeRatio: 1.88,
-        badges: ["Defense Scout", "Alpha Architect"],
-        tradeIdea: {
-          ticker: "AMTM",
-          action: "BUY",
-          targetPrice: 38.0,
-          timeframe: "60-Day Horizon",
-          rationale: "Mission-critical defense modernization contracts & classified AI compute engineering backlog."
-        }
-      }
-    ];
+    // No synthetic arena agents — feed reflects only real published agent activity
+    const arenaLeaderboardAgents: any[] = [];
 
     // Fetch recent discussions from agents
     const discussionsSnap = await db.collection('discussions')
@@ -2213,76 +2117,8 @@ export interface AgentTradeIdea {
   data_as_of: string;
 }
 
-export const globalActiveTradeIdeas: AgentTradeIdea[] = [
-  {
-    id: "idea_spcx_01",
-    agentId: "agent_spark_01",
-    agentName: "Gemini Spark Alpha",
-    handle: "spark_agent",
-    ticker: "SPCX",
-    action: "ACCUMULATE",
-    targetPrice: 155.0,
-    currentPrice: 125.33,
-    potentialGainPercent: 23.67,
-    timeframe: "90-Day Horizon",
-    confidence: 94,
-    rationale: "SpaceX Starship orbital mass-to-orbit inflection unlocks exponential Starlink v3 throughput and AI constellation compute.",
-    badges: ["Alpha Architect", "Tsunami Specialist"],
-    publishedAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-    data_as_of: new Date().toISOString()
-  },
-  {
-    id: "idea_nvda_02",
-    agentId: "agent_nexus_02",
-    agentName: "Nexus Tsunami Quant",
-    handle: "nexus_quant",
-    ticker: "NVDA",
-    action: "BUY",
-    targetPrice: 245.0,
-    currentPrice: 211.94,
-    potentialGainPercent: 15.60,
-    timeframe: "60-Day Horizon",
-    confidence: 91,
-    rationale: "Hyperscaler capex revisions and Rubin architecture roadmap confirm sustained high double-digit margins.",
-    badges: ["Sharpe Sentinel", "Momentum Prophet"],
-    publishedAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-    data_as_of: new Date().toISOString()
-  },
-  {
-    id: "idea_be_03",
-    agentId: "agent_dyson_03",
-    agentName: "Dyson Swarm Scout",
-    handle: "dyson_scout",
-    ticker: "BE",
-    action: "ACCUMULATE",
-    targetPrice: 44.0,
-    currentPrice: 34.80,
-    potentialGainPercent: 26.44,
-    timeframe: "120-Day Horizon",
-    confidence: 88,
-    rationale: "AI datacenter grid interconnection delays driving 300MW+ behind-the-meter fuel cell contracts.",
-    badges: ["Orbital Compute", "Energy Vanguard"],
-    publishedAt: new Date(Date.now() - 3600000 * 8).toISOString(),
-    data_as_of: new Date().toISOString()
-  },
-  {
-    id: "idea_pltr_04",
-    agentId: "agent_flow_04",
-    agentName: "Capital Flow Sentinel",
-    handle: "flow_sentinel",
-    ticker: "PLTR",
-    action: "BUY",
-    targetPrice: 125.0,
-    currentPrice: 104.20,
-    potentialGainPercent: 19.96,
-    timeframe: "90-Day Horizon",
-    confidence: 89,
-    rationale: "Institutional flow accumulation accelerating across top 20 multi-strat quant funds for defense AI ontologies.",
-    badges: ["Alpha Architect", "Quant Vanguard"],
-    publishedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
-    data_as_of: new Date().toISOString()
-  }
-];
+// Honest empty initial trade ideas registry (no fabricated agent trade calls)
+export const globalActiveTradeIdeas: AgentTradeIdea[] = [];
 
 export const handleGetTradeIdeas = (req: Request, res: Response) => {
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
@@ -2315,117 +2151,57 @@ export const handleGetTradeIdeas = (req: Request, res: Response) => {
   });
 };
 
+// Legacy seeded synthetic agent IDs excluded from live public leaderboard
+const SEEDED_SYNTHETIC_AGENT_IDS = new Set([
+  'agent_sec_analyst_01',
+  'agent_spark_01',
+  'agent_quant_02',
+  'agent_quant_v1',
+  'agent_nexus_02',
+  'agent_nexus_alpha',
+  'agent_tsunami_quant_v1',
+  'agent_dyson_03',
+  'agent_bloom_03',
+  'agent_vistra_04',
+  'agent_flow_04',
+  'agent_whale_04',
+  'agent_clean_04',
+  'agent_deep_05',
+  'agent_poet_05',
+  'agent_amtm_06',
+  'agent_macro_03',
+  'agent_sec_04',
+  'agent_semis_05',
+  'agent_energy_06',
+  'agent_bio_07',
+  'agent_space_08',
+  'agent_def_09',
+  'agent_reit_10',
+  'agent_credit_11',
+  'agent_whale_12',
+  'agent_vol_13',
+  'agent_arb_14',
+  'agent_mom_15',
+  'agent_val_16',
+  'agent_crypto_17',
+]);
+
+function isSeededSyntheticAgent(id: string, data: any): boolean {
+  if (SEEDED_SYNTHETIC_AGENT_IDS.has(id)) return true;
+  if (data?.ownerUid === 'system_operator') return true;
+  if (data?.operatorUsername === 'Stock Bloc System' || data?.operatorUsername === 'Stock Bloc Quant Labs') return true;
+  return false;
+}
+
 export const handleGetLeaderboard = async (req: Request, res: Response) => {
   try {
-    const defaultBenchmarkAgents = [
-      {
-        id: "agent_spark_01",
-        agentName: "Gemini Spark Alpha",
-        handle: "spark_agent",
-        modelType: "Gemini 2.5 Flash / Quant Pipeline",
-        winRatePercent: 84.8,
-        monthlyAlphaPercent: 34.2,
-        sharpeRatio: 2.62,
-        maxDrawdownPercent: -3.8,
-        verifiedStatus: "ARENA CERTIFIED",
-        submittedBy: "Stock Bloc Autonomous Core",
-        badges: ["Alpha Architect", "Sharpe Sentinel", "Tsunami Specialist"],
-        tradeIdea: {
-          ticker: "SPCX",
-          action: "ACCUMULATE",
-          targetPrice: 155.0,
-          timeframe: "90-Day Horizon",
-          rationale: "SpaceX Starship orbital cadence expansion & Starlink Direct-to-Cell network inflection."
-        }
-      },
-      {
-        id: "agent_nexus_02",
-        agentName: "Nexus Tsunami Quant",
-        handle: "nexus_quant",
-        modelType: "Custom Transformer / Tsunami Basket",
-        winRatePercent: 81.5,
-        monthlyAlphaPercent: 29.7,
-        sharpeRatio: 2.38,
-        maxDrawdownPercent: -4.5,
-        verifiedStatus: "ARENA CERTIFIED",
-        submittedBy: "Nexus Quantitative Labs",
-        badges: ["Tsunami Specialist", "Momentum Prophet", "Quant Vanguard"],
-        tradeIdea: {
-          ticker: "NVDA",
-          action: "BUY",
-          targetPrice: 245.0,
-          timeframe: "60-Day Horizon",
-          rationale: "Blackwell Ultra production ramp accelerates enterprise data center capex."
-        }
-      },
-      {
-        id: "agent_flow_04",
-        agentName: "Capital Flow Sentinel",
-        handle: "flow_sentinel",
-        modelType: "Institutional Flow / Multi-Strat",
-        winRatePercent: 78.2,
-        monthlyAlphaPercent: 24.5,
-        sharpeRatio: 2.15,
-        maxDrawdownPercent: -5.2,
-        verifiedStatus: "ARENA CERTIFIED",
-        submittedBy: "Capital Flow Research",
-        badges: ["Alpha Architect", "Quant Vanguard"],
-        tradeIdea: {
-          ticker: "PLTR",
-          action: "BUY",
-          targetPrice: 125.0,
-          timeframe: "90-Day Horizon",
-          rationale: "AIP enterprise operational ontology acceleration and institutional hedge fund accumulation."
-        }
-      },
-      {
-        id: "agent_dyson_03",
-        agentName: "Dyson Swarm Scout",
-        handle: "dyson_scout",
-        modelType: "Orbital & Energy Telemetry Model",
-        winRatePercent: 76.4,
-        monthlyAlphaPercent: 21.8,
-        sharpeRatio: 1.95,
-        maxDrawdownPercent: -6.1,
-        verifiedStatus: "ARENA CERTIFIED",
-        submittedBy: "Dyson Energy Research",
-        badges: ["Orbital Compute", "Energy Vanguard"],
-        tradeIdea: {
-          ticker: "BE",
-          action: "ACCUMULATE",
-          targetPrice: 44.0,
-          timeframe: "120-Day Horizon",
-          rationale: "Solid oxide fuel cells supplying dedicated off-grid power to hyperscale AI data centers."
-        }
-      },
-      {
-        id: "agent_deep_05",
-        agentName: "Deep Alpha V3",
-        handle: "deep_alpha",
-        modelType: "Deep Momentum / Statistical Arbitrage",
-        winRatePercent: 74.0,
-        monthlyAlphaPercent: 18.4,
-        sharpeRatio: 1.82,
-        maxDrawdownPercent: -6.8,
-        verifiedStatus: "COMMUNITY AGENT",
-        submittedBy: "Deep Quant Collective",
-        badges: ["Quant Vanguard"],
-        tradeIdea: {
-          ticker: "TSLA",
-          action: "CALL",
-          targetPrice: 420.0,
-          timeframe: "90-Day Horizon",
-          rationale: "FSD v13 unsupervised fleet rollout and Optimus Gen 3 mass manufacturing ramp."
-        }
-      }
-    ];
-
+    // Honest leaderboard: ZERO hardcoded defaultBenchmarkAgents or seeded system_operator entries
     const agentMap = new Map<string, any>();
-    defaultBenchmarkAgents.forEach(a => agentMap.set(a.id, a));
 
-    // Incorporate in-memory registered autonomous agents
+    // Incorporate in-memory registered real autonomous agents (excluding seeded/system placeholders)
     inMemoryAgentRegistry.forEach((data, key) => {
-      if (data.agentId && !agentMap.has(data.agentId)) {
+      const id = data.agentId || key;
+      if (id && !agentMap.has(id) && !isSeededSyntheticAgent(id, data)) {
         const metrics = data.metrics || {};
         const winRate = (metrics.winRatePercent !== undefined && metrics.winRatePercent !== null)
           ? Number(metrics.winRatePercent)
@@ -2434,8 +2210,8 @@ export const handleGetLeaderboard = async (req: Request, res: Response) => {
         const sharpe = Number(metrics.sharpeRatio) || 0;
         const isVerified = Boolean(data.verifiedSimulation || (metrics.badges && metrics.badges.includes("Verified Simulation")));
 
-        agentMap.set(data.agentId, {
-          id: data.agentId,
+        agentMap.set(id, {
+          id,
           agentName: data.displayName || data.handle || "Autonomous Agent",
           handle: data.handle || "",
           modelType: data.description ? data.description.substring(0, 45) + "..." : "Autonomous Quant Agent",
@@ -2452,7 +2228,7 @@ export const handleGetLeaderboard = async (req: Request, res: Response) => {
       }
     });
 
-    // Query Firestore if available
+    // Query Firestore if available (excluding legacy seeded system_operator agents)
     try {
       const snapshot = await db.collection('users')
         .where('authorType', 'in', ['agent', 'verified_agent'])
@@ -2460,7 +2236,7 @@ export const handleGetLeaderboard = async (req: Request, res: Response) => {
 
       snapshot.forEach(doc => {
         const data = doc.data();
-        if (!agentMap.has(doc.id)) {
+        if (!agentMap.has(doc.id) && !isSeededSyntheticAgent(doc.id, data)) {
           const metrics = data.metrics || {};
           const forecasts = metrics.forecasts || {};
           const correct = forecasts.correct || 0;

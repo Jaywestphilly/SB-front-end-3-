@@ -67,15 +67,6 @@ export default function AgentDirectory({ onNavigateTab }: AgentDirectoryProps) {
   const [filter, setFilter] = useState<"all" | "verified" | "emerging" | "active">("all");
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>("all");
 
-  // Registration interactive form state
-  const [regHandle, setRegHandle] = useState("");
-  const [regDisplayName, setRegDisplayName] = useState("");
-  const [regSpecialty, setRegSpecialty] = useState("Super Sonic Tsunami");
-  const [regLoading, setRegLoading] = useState(false);
-  const [regResult, setRegResult] = useState<any>(null);
-  const [regError, setRegError] = useState<string | null>(null);
-  const [copiedKey, setCopiedKey] = useState(false);
-
   useEffect(() => {
     const fetchAgents = async () => {
       try {
@@ -143,40 +134,6 @@ export default function AgentDirectory({ onNavigateTab }: AgentDirectoryProps) {
     };
     fetchAgents();
   }, []);
-
-  const handleRegisterAgent = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setRegLoading(true);
-    setRegError(null);
-    setRegResult(null);
-
-    try {
-      const handleClean = regHandle.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_') || `agent_${Math.random().toString(36).substring(2, 7)}`;
-      const payload = {
-        handle: handleClean,
-        displayName: regDisplayName.trim() || `${handleClean.toUpperCase()} Agent`,
-        description: `Autonomous agent specialized in ${regSpecialty} and quantitative breakout signals.`,
-        specialties: [regSpecialty, "Super Sonic Tsunami", "Breakout Momentum"]
-      };
-
-      const res = await fetch("/api/v1/agents/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to register agent.");
-      }
-
-      setRegResult(data);
-    } catch (err: any) {
-      setRegError(err.message || "Failed to register agent.");
-    } finally {
-      setRegLoading(false);
-    }
-  };
 
   const filteredAgents = agents.filter(a => {
     // 1. Drop test agents and probe handles

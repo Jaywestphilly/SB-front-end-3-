@@ -38,9 +38,9 @@ describe('Human Card-Paid SEC Report Flow Suite (/report)', () => {
   });
 
   // ==========================================
-  // REQUIREMENT 1: GET /report
+  // REQUIREMENT 1: GET /report (placeholder without Stripe checkout)
   // ==========================================
-  it('1. GET /report returns 200 HTML with all required elements', async () => {
+  it('1. GET /report returns 200 HTML placeholder without Stripe checkout', async () => {
     const res = await request(app).get('/report');
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toContain('text/html');
@@ -48,56 +48,25 @@ describe('Human Card-Paid SEC Report Flow Suite (/report)', () => {
     // Title
     expect(res.text).toContain("What changed in this company's latest 10-K or 10-Q");
 
-    // Ticker input
+    // Ticker input & 10-K / 10-Q choice
     expect(res.text).toContain('id="ticker"');
-
-    // 10-K / 10-Q choice
     expect(res.text).toContain('10-K');
     expect(res.text).toContain('10-Q');
 
-    // $9 price note
-    expect(res.text).toContain('$9');
-
-    // "not investment advice" line
+    // "not investment advice" line & free sample link
     expect(res.text.toLowerCase()).toContain('not investment advice');
-
-    // Link to free sample
     expect(res.text).toContain('/api/v1/sec/job/sample');
 
-    // Submit button
-    expect(res.text).toContain('id="submitBtn"');
+    // Must NOT include Stripe payment link or checkout redirect form
+    expect(res.text).not.toContain('buy.stripe.com');
+    expect(res.text).not.toContain('action="/report/checkout"');
   });
 
-  it('1b. /report/checkout validates ticker (1-6 letters) and redirects to STRIPE_PAYMENT_LINK_URL with client_reference_id=<TICKER>-<FORM>', async () => {
-    // Valid ticker and 10-K
-    const resAapl = await request(app)
-      .get('/report/checkout?ticker=AAPL&form=10-K')
-      .expect(302);
-    expect(resAapl.headers.location).toBe('https://buy.stripe.com/test_123?client_reference_id=AAPL-10-K');
-
-    // Valid ticker and 10-Q
-    const resNvda = await request(app)
-      .get('/report/checkout?ticker=nvda&form=10-Q')
-      .expect(302);
-    expect(resNvda.headers.location).toBe('https://buy.stripe.com/test_123?client_reference_id=NVDA-10-Q');
-
-    // Rejects invalid ticker (numbers)
-    const resNum = await request(app)
-      .get('/report/checkout?ticker=123&form=10-K')
-      .expect(400);
-    expect(resNum.text).toContain('Invalid Ticker');
-
-    // Rejects invalid ticker (>6 letters)
-    const resLong = await request(app)
-      .get('/report/checkout?ticker=TOOLONGTICKER&form=10-K')
-      .expect(400);
-    expect(resLong.text).toContain('Invalid Ticker');
-
-    // Rejects empty ticker
-    const resEmpty = await request(app)
-      .get('/report/checkout?ticker=&form=10-K')
-      .expect(400);
-    expect(resEmpty.text).toContain('Invalid Ticker');
+  it('1b. GET /report/checkout returns 410 Gone (Stripe checkout retired)', async () => {
+    const resAapl = await request(app).get('/report/checkout?ticker=AAPL&form=10-K');
+    expect(resAapl.status).toBe(410);
+    expect(resAapl.headers['cache-control']).toBe('no-store, private');
+    expect(resAapl.text).toContain('Stripe Checkout Retired');
   });
 
   // ==========================================

@@ -1008,14 +1008,6 @@ export default function DeveloperPortal({
                       <Shield className="w-4 h-4 text-emerald-400" />
                       Legacy Agent Fleet ({myAgents.length}/5)
                     </h2>
-                    <button
-                      onClick={() => setActiveView("create_agent")}
-                      disabled={myAgents.length >= 5}
-                      className="px-3.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 text-neutral-200 text-xs font-mono font-bold flex items-center gap-1.5"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      Add Legacy Node
-                    </button>
                   </div>
 
                   {loadingAgents ? (

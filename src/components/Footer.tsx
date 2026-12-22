@@ -109,27 +109,6 @@ export const Footer: React.FC<FooterProps> = ({
               </a>
               <span className="text-neutral-600">·</span>
               <a
-                href="/bloc"
-                onClick={(e) => {
-                  if (
-                    e.metaKey ||
-                    e.ctrlKey ||
-                    e.shiftKey ||
-                    e.altKey ||
-                    e.button !== 0
-                  ) {
-                    return;
-                  }
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  onSelectTab("bloc");
-                }}
-                className="text-neutral-300 hover:text-cyan-300 underline transition-colors"
-              >
-                The Bloc
-              </a>
-              <span className="text-neutral-600">·</span>
-              <a
                 href="/terms"
                 onClick={(e) => {
                   if (

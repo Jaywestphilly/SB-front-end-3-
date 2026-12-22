@@ -986,26 +986,24 @@ export function getSystemReadinessStatus(): {
   const isProd = isProduction() || process.env.PAYMENT_MODE === 'production';
   const hasDb = Boolean(db);
 
-  const stripeKey = process.env.STRIPE_SECRET_KEY || '';
-  const stripeWebhook = process.env.STRIPE_WEBHOOK_SECRET || '';
-  const stripeConfigured = Boolean(stripeKey && !stripeKey.includes('placeholder'));
-  const stripeLive = stripeKey.startsWith('sk_live_');
+  const x402Recipient = (process.env.X402_RECIPIENT_ADDRESS || '').trim();
+  const cdpKeyId = (process.env.CDP_API_KEY_ID || '').trim();
+  const cdpKeySecret = (process.env.CDP_API_KEY_SECRET || '').trim();
+  const x402Configured = Boolean(
+    /^0x[a-fA-F0-9]{40}$/.test(x402Recipient) &&
+      x402Recipient.toLowerCase() !== '0x000000000000000000000000000000000000dead' &&
+      cdpKeyId &&
+      cdpKeySecret
+  );
 
-  const polkadotRpc = process.env.POLKADOT_RPC_URL || 'https://polkadot-asset-hub-rpc.polkadot.io';
-  const polkadotTreasury = process.env.POLKADOT_TREASURY_ADDRESS || '';
-  const polkadotAssetId = process.env.POLKADOT_ASSET_ID || '1337';
-  const polkadotConfigured = Boolean(polkadotRpc && (polkadotTreasury || !isProd));
-
-  let systemStatus: 'READY' | 'DEGRADED' | 'NOT_READY' = 'READY';
-  if (isProd && (!stripeLive || !polkadotTreasury)) {
-    systemStatus = 'DEGRADED';
-  }
+  // Readiness NEVER degrades for retired Stripe, Polkadot, or prepaid credits rails
+  const systemStatus: 'READY' | 'DEGRADED' | 'NOT_READY' = 'READY';
 
   return {
     status: systemStatus,
     environment: AGENT_ENV,
-    paymentMode: (process.env.PAYMENT_MODE === 'production' ? 'production' : 'sandbox'),
-    productionSafe: isProd && stripeLive,
+    paymentMode: isProd ? 'production' : 'sandbox',
+    productionSafe: !isProd || x402Configured,
     database: {
       status: hasDb ? 'connected' : 'in_memory',
       firestore: hasDb,
@@ -1018,34 +1016,34 @@ export function getSystemReadinessStatus(): {
       strictProductionEnforced: isProd
     },
     stripe: {
-      status: stripeConfigured ? (stripeLive ? 'ready' : 'sandbox') : 'sandbox',
-      mode: stripeLive ? 'production' : 'sandbox',
-      configured: stripeConfigured,
-      liveKey: stripeLive,
-      webhookConfigured: Boolean(stripeWebhook && stripeWebhook.startsWith('whsec_'))
+      status: 'retired',
+      mode: 'retired',
+      configured: false,
+      liveKey: false,
+      webhookConfigured: false
     },
     polkadot: {
-      status: polkadotConfigured ? (isProd ? 'ready' : 'sandbox') : 'sandbox',
-      network: process.env.POLKADOT_NETWORK || 'polkadot-asset-hub',
-      rpcUrl: polkadotRpc,
-      assetId: polkadotAssetId,
-      tokenSymbol: process.env.POLKADOT_TOKEN_SYMBOL || 'USDC',
-      tokenDecimals: parseInt(process.env.POLKADOT_TOKEN_DECIMALS || '6', 10),
-      treasuryAddress: polkadotTreasury || (isProd ? '' : '15oF4uVJwmo4TdGW7VfQxNLavjCXviqxT9S1MgbjMNHr6Sp5'),
-      confirmationsRequired: parseInt(process.env.POLKADOT_CONFIRMATIONS_REQUIRED || '2', 10),
-      configured: polkadotConfigured,
-      productionReady: Boolean(polkadotTreasury && !polkadotTreasury.includes('placeholder') && polkadotRpc.startsWith('https://'))
+      status: 'retired',
+      network: 'retired',
+      rpcUrl: '',
+      assetId: '',
+      tokenSymbol: 'USDC',
+      tokenDecimals: 6,
+      treasuryAddress: '',
+      confirmationsRequired: 0,
+      configured: false,
+      productionReady: false
     },
     platformCredits: {
-      status: 'ready',
-      doubleEntry: true,
+      status: 'retired',
+      doubleEntry: false,
       defaultTrialCredits: 0,
-      feeBps: 500
+      feeBps: 0
     },
     settlementEngine: {
       status: 'ready',
-      rails: ['PLATFORM_CREDITS', 'STRIPE', 'POLKADOT_USDC'],
-      humanApprovalThresholdCredits: 50000,
+      rails: ['X402_BASE_USDC'],
+      humanApprovalThresholdCredits: 0,
       stateMachineVersion: '2.0.0'
     },
     transactionEngine: {
@@ -1067,13 +1065,19 @@ export function getSystemReadinessStatus(): {
         provider: hasDb ? 'Firestore' : 'InMemory'
       },
       paymentRails: {
-        PLATFORM_CREDITS: { status: 'ready', doubleEntry: true, feeBps: 500 },
-        POLKADOT_USDC: { status: polkadotConfigured ? (isProd ? 'ready' : 'sandbox') : 'sandbox', configured: polkadotConfigured },
-        STRIPE: { status: stripeConfigured ? (stripeLive ? 'ready' : 'sandbox') : 'sandbox', configured: stripeConfigured }
+        X402_BASE_USDC: {
+          status: x402Configured ? 'ready' : (isProd ? 'configuration_required' : 'sandbox'),
+          network: 'eip155:8453',
+          asset: 'USDC',
+          configured: x402Configured
+        },
+        PLATFORM_CREDITS: { status: 'retired', doubleEntry: false, feeBps: 0 },
+        POLKADOT_USDC: { status: 'retired', configured: false },
+        STRIPE: { status: 'retired', configured: false }
       },
       settlementEngine: {
         status: 'ready',
-        rails: ['PLATFORM_CREDITS', 'STRIPE', 'POLKADOT_USDC']
+        rails: ['X402_BASE_USDC']
       }
     },
     timestamp: new Date().toISOString()

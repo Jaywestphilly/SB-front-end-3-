@@ -1,175 +1,79 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   BookOpen,
-  Sparkles,
-  Zap,
   Check,
   ArrowRight,
-  ShieldCheck,
-  Download,
-  Bot,
-  Key,
-  CreditCard,
-  Wallet,
-  Star,
+  ShoppingBag,
+  Youtube,
   FileText,
-  Lock,
+  Terminal,
+  Download,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
-import { StoreProduct, ViewTab } from "../types";
-import { StripeCheckoutModal, CheckoutItem } from "./StripeCheckoutModal";
+import { ViewTab } from "../types";
 
 interface Props {
   onSelectTab?: (tab: ViewTab) => void;
   onSuccessCheckout?: (sessionId: string) => void;
 }
 
-export const ProductStorePricing: React.FC<Props> = ({
-  onSelectTab,
-  onSuccessCheckout,
-}) => {
-  const [selectedItem, setSelectedItem] = useState<CheckoutItem | null>(null);
-  const [initialPayment, setInitialPayment] = useState<"card" | "crypto">("card");
+interface PlaybookCatalogItem {
+  id: string;
+  title: string;
+  downloadUrl: string;
+  features: string[];
+}
 
-  const handleOpenCheckout = (item: CheckoutItem, method: "card" | "crypto" = "card") => {
-    triggerHaptic("light");
-    setInitialPayment(method);
-    setSelectedItem(item);
-  };
-
-
-  // 1. Digital Playbooks & Master E-Books
-  const playbooksList: CheckoutItem[] = [
+export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
+  const playbooksList: PlaybookCatalogItem[] = [
     {
       id: "wealth_operating_system",
       title: "The Stock Bloc Wealth Operating System (260 Pages)",
-      category: "playbook",
-      price: 5,
-      displayPrice: "$5",
+      downloadUrl: "/api/download/ebook/wealth_operating_system",
       features: [
-        "Full 260-Page Master Wealth Operating System",
         "12 Core Modules: Credit, Real Estate, Stocks, AI, Startups, Space",
         "150+ Interactive Workbooks, Calculators & Decision Logs",
         "12-Month Wealth Planners & 26 Weekly Scorecards",
-        "Instant High-Resolution PDF Download",
       ],
     },
     {
       id: "future_wealth_blueprint",
       title: "Stock Bloc: The Future Wealth Blueprint (108 Pages)",
-      category: "playbook",
-      price: 5,
-      displayPrice: "$5",
+      downloadUrl: "/api/download/ebook/future_wealth_blueprint",
       features: [
-        "108-Page Complete Future Wealth Guide by Jumanne Carter",
-        "The New Wealth Stack & AI Leverage Frameworks",
-        "Robotics, Physical AI & Space Economy Investment Stack",
+        "108-Page Future Wealth Guide by Jumanne Carter",
+        "AI Leverage, Robotics & Space Economy Frameworks",
         "5-Year Ownership Map & Stock Bloc Manifesto",
-        "Instant PDF Digital Delivery",
       ],
     },
     {
       id: "playbook_13f_whale",
       title: "13F Whale Tracking & SEC Filing Playbook",
-      category: "playbook",
-      price: 5,
-      displayPrice: "$5",
+      downloadUrl: "/api/download/playbook/playbook_13f_whale",
       features: [
         "SEC EDGAR 13F Quarterly Analysis Templates",
-        "Top Hedge Fund Smart Money Holding Indicators",
-        "Institutional Accumulation vs Distribution Signal Matrix",
-        "Python & Pandas 13F Automated Scraper Scripts",
-        "Direct PDF Download + Instant Code Samples",
+        "Institutional Accumulation vs Distribution Signals",
+        "Python & Pandas 13F Parsing Patterns",
       ],
     },
     {
       id: "playbook_credit_800",
       title: "Credit 800+ Dispute & FICO Repair Blueprint",
-      category: "playbook",
-      price: 5,
-      displayPrice: "$5",
+      downloadUrl: "/api/download/playbook/playbook_credit_800",
       features: [
         "60-Day FCRA Bureau Dispute Letter Templates",
         "609 / 611 / 623 Dispute Strategy Flowcharts",
-        "Primary Line Optimization & High Limit Hacks",
-        "Hard Inquiry Removal & Debt Validation Guides",
-        "Downloadable Fillable Word & PDF Templates",
+        "Primary Line Optimization & Utilization Playbooks",
       ],
     },
     {
       id: "playbook_reit_realestate",
       title: "Real Estate & REIT Cash Flow Matrix",
-      category: "playbook",
-      price: 5,
-      displayPrice: "$5",
+      downloadUrl: "/api/download/playbook/playbook_reit_realestate",
       features: [
         "Cap Rate, DSCR & Cash-on-Cash Return Underwriting",
-        "REIT Dividend Coverage Ratio Calculator",
+        "REIT Dividend Coverage Ratio Analysis",
         "Multi-Family & Single-Family BRRRR Pro Forma",
-        "SBA 7(a) Commercial Property Financing Rules",
-        "Excel / Google Sheets Financial Models",
-      ],
-    },
-  ];
-
-  const trilogyBundleItem: CheckoutItem = {
-    id: "bundle_trilogy_complete",
-    title: "Complete Stock Bloc Trilogy Playbook Bundle",
-    category: "playbook",
-    price: 5,
-    displayPrice: "$5",
-    features: [
-      "All 3 Master Playbooks (13F Whale, Credit 800+, REIT Cash Flow)",
-      "Instant Access to All Excel Models & Word Dispute Letters",
-      "Bonus: Autonomous AI Agent System Prompt Library",
-      "Lifetime Updates & Priority Download Access",
-      "Priced to Sell Flash Special - $5 Today!",
-    ],
-  };
-
-  // 2. AI Agent API Key Credit Bundles & Marketplace Credits
-  const apiBundles: CheckoutItem[] = [
-    {
-      id: "agent_credits_1000",
-      title: "Agent Credits — 1,000 credits — $10",
-      category: "api_bundle",
-      price: 10,
-      displayPrice: "$10",
-      creditsGranted: 1000,
-      features: [
-        "1,000 Autonomous Agent Platform Credits ($0.01 / credit)",
-        "Fund 40 Complete SEC Filing Analysis Jobs (25 credits each)",
-        "Double-Entry Ledger Verified Settlement on Platform",
-        "Instant Wallet Credit Settlement",
-        "Zero Expiration — Works Across All Stock Bloc Market Services",
-      ],
-    },
-    {
-      id: "api_bundle_25",
-      title: "Quant Agent Refill (3,000 Credits)",
-      category: "api_bundle",
-      price: 25,
-      displayPrice: "$25",
-      creditsGranted: 3000,
-      features: [
-        "3,000 Metered API Requests (120 SEC Analysis Jobs)",
-        "Access to /api/v1/sec/job & Quant Simulation",
-        "Instant API Key Generation (sb_live_...)",
-        "Full Open-API 3.0 & MCP Autonomous Agent Support",
-      ],
-    },
-    {
-      id: "api_bundle_50",
-      title: "Sovereign Agent Refill (7,500 Credits)",
-      category: "api_bundle",
-      price: 50,
-      displayPrice: "$50",
-      creditsGranted: 7500,
-      features: [
-        "7,500 Metered API Requests for Production Pipelines",
-        "Priority High-Speed Dedicated Agent Route",
-        "Covers 300 Deep SEC EDGAR Analysis Jobs",
-        "Lifetime Unused Credit Rollover & Dedicated Ledger",
       ],
     },
   ];
@@ -185,37 +89,45 @@ export const ProductStorePricing: React.FC<Props> = ({
           <div className="space-y-2 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-1 alien-block-cut-sm">
-                Stock Bloc Books &amp; Store
+                Stock Bloc Books, Reports &amp; Merch
               </span>
               <span className="text-[10px] font-bold text-cyan-300 uppercase tracking-widest bg-cyan-950/60 border border-cyan-500/40 px-2.5 py-1 alien-block-cut-sm">
-                Stripe Payments Live
-              </span>
-              <span className="text-[11px] font-mono text-neutral-400">
-                Last updated: December 15, 2026
+                No Subscriptions &middot; No Credits
               </span>
             </div>
 
             <h1 className="text-xl sm:text-4xl font-black font-tech text-white uppercase tracking-wide break-words">
-              BOOKS, PLAYBOOKS &amp; STORE
+              BOOKS, GUIDES &amp; OFFICIAL MERCH
             </h1>
             <p className="text-xs sm:text-sm text-neutral-300 font-sans max-w-2xl leading-relaxed break-words">
-              Browse Stock Bloc books, digital playbooks, and downloadable financial guides covering equities, credit building, and real estate underwriting.
+              Explore Stock Bloc educational playbooks, shop official Shopify merch, watch @stockbloc on YouTube, or preview one-time SEC EDGAR filing reports. Autonomous agents pay per call via x402 USDC on Base with zero subscriptions or prepaid credits.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="sb-terminal-card sb-accent-emerald p-3 text-center">
-              <div className="text-[10px] text-neutral-400 font-sans">STORE DELIVERY</div>
-              <div className="text-xs font-black font-tech text-emerald-400 uppercase flex items-center gap-1.5 justify-center mt-0.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                INSTANT DIGITAL ACCESS
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href="https://thestockbloc.myshopify.com/collections/all"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2.5 bg-emerald-400 hover:bg-emerald-300 text-black font-black font-tech text-xs uppercase tracking-wider alien-block-cut-sm flex items-center gap-2 transition-colors"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>Shop Official Merch</span>
+            </a>
+            <a
+              href="https://youtube.com/@stockbloc"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2.5 bg-rose-950/75 hover:bg-rose-900/80 border border-rose-500/60 text-rose-100 font-bold font-tech text-xs uppercase tracking-wider alien-block-cut-sm flex items-center gap-2 transition-colors"
+            >
+              <Youtube className="w-4 h-4 text-rose-400" />
+              <span>@stockbloc YouTube</span>
+            </a>
           </div>
         </div>
       </div>
 
-      {/* SECTION 1: DIGITAL PLAYBOOKS ($47 / $97) */}
+      {/* SECTION 1: DIGITAL PLAYBOOKS */}
       <div className="space-y-6">
         <div className="flex items-center justify-between border-b border-amber-500/30 pb-3 gap-2">
           <div className="flex items-center gap-3 min-w-0">
@@ -224,19 +136,15 @@ export const ProductStorePricing: React.FC<Props> = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-lg sm:text-xl font-black font-tech text-white uppercase tracking-wide break-words">
-                1. DIGITAL WEALTH & ALPHA PLAYBOOKS
+                1. EDUCATIONAL PLAYBOOKS &amp; GUIDES
               </h2>
               <p className="text-xs text-neutral-300 font-sans break-words">
-                Field-tested manuals with fillable templates, SEC scrapers, and underwriting models.
+                Field manuals covering SEC 13F filings, credit fundamentals, and real estate underwriting.
               </p>
             </div>
           </div>
-          <span className="text-xs text-amber-300 font-tech font-bold hidden sm:inline-block shrink-0">
-            INSTANT PDF DOWNLOAD
-          </span>
         </div>
 
-        {/* Individual Playbooks */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {playbooksList.map((pb) => (
             <div
@@ -246,10 +154,7 @@ export const ProductStorePricing: React.FC<Props> = ({
               <div>
                 <div className="flex items-center justify-between mb-3 gap-2">
                   <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest bg-amber-950/60 border border-amber-500/40 px-2 py-0.5">
-                    MASTER PLAYBOOK
-                  </span>
-                  <span className="text-2xl font-black text-amber-300 font-tech shrink-0">
-                    {pb.displayPrice}
+                    PLAYBOOK PDF
                   </span>
                 </div>
 
@@ -267,171 +172,60 @@ export const ProductStorePricing: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 mt-4">
-                <button
-                  onClick={() => handleOpenCheckout(pb, "card")}
-                  data-testid={`buy-card-${pb.id}`}
-                  className="w-full py-2.5 bg-amber-400 text-black font-black font-tech uppercase text-[10px] tracking-wider alien-block-cut-sm hover:bg-amber-300 shadow-lg shadow-amber-400/20 transition-all flex flex-col items-center justify-center cursor-pointer active:scale-95"
-                >
-                  <CreditCard className="w-4 h-4 mb-1" />
-                  <span>CARD/USDC</span>
-                </button>
-                <button
-                  onClick={() => handleOpenCheckout(pb, "crypto")}
-                  data-testid={`buy-crypto-${pb.id}`}
-                  className="w-full py-2.5 bg-neutral-900 border border-amber-500/50 text-amber-400 font-black font-tech uppercase text-[10px] tracking-wider alien-block-cut-sm hover:bg-neutral-800 transition-all flex flex-col items-center justify-center cursor-pointer active:scale-95"
-                >
-                  <Wallet className="w-4 h-4 mb-1" />
-                  <span>BTC/CRYPTO</span>
-                </button>
-              </div>
+              <a
+                href={pb.downloadUrl}
+                onClick={() => triggerHaptic("light")}
+                className="w-full py-2.5 bg-amber-400 text-black font-black font-tech uppercase text-[11px] tracking-wider alien-block-cut-sm hover:bg-amber-300 transition-all flex items-center justify-center gap-2"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download PDF Guide</span>
+              </a>
             </div>
           ))}
         </div>
+      </div>
 
-        {/* Trilogy Bundle Special Card */}
-        <div className="sb-terminal-frame sb-accent-amber p-5 sm:p-8 relative overflow-hidden text-center space-y-4 min-w-0">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-400 text-black font-black font-tech text-xs uppercase tracking-widest alien-block-cut-sm shadow-md max-w-full flex-wrap justify-center">
-            <Star className="w-3.5 h-3.5 text-black fill-black shrink-0" />
-            <span>BEST VALUE: COMPLETE TRILOGY BUNDLE</span>
-            <Star className="w-3.5 h-3.5 text-black fill-black shrink-0" />
+      {/* SECTION 2: ONE-TIME REPORTS & PAY-PER-CALL AGENT API */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <div className="sb-terminal-card sb-accent-cyan p-6 space-y-4">
+          <div className="flex items-center gap-2 text-cyan-300">
+            <FileText className="w-5 h-5" />
+            <h2 className="text-lg font-black font-tech uppercase">One-Time SEC Filing Reports</h2>
           </div>
-
-          <h2 className="text-xl sm:text-3xl font-black font-tech text-white uppercase tracking-wider break-words">
-            THE COMPLETE STOCK BLOC TRILOGY PLAYBOOK BUNDLE
-          </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 font-sans max-w-xl mx-auto break-words">
-            Get all 3 master tactical playbooks (13F Whale Tracking, Credit 800+ Dispute, and REIT Cash Flow Matrix). Save $44 instantly compared to buying separately.
+          <p className="text-xs text-neutral-300 font-sans leading-relaxed">
+            Preview SEC EDGAR 10-K / 10-Q change audits with no subscriptions and no account funnel. Direct one-time report purchasing is coming soon.
           </p>
+          <a
+            href="/report"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-xs uppercase tracking-wider transition-colors"
+          >
+            <span>Open Report Preview</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <span className="text-sm text-neutral-500 line-through font-mono">$141 VALUE</span>
-            <span className="text-4xl font-black text-amber-300 font-tech">$5</span>
-            <span className="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 font-bold font-mono">
-              PRICED TO SELL FLASH SPECIAL
-            </span>
+        <div className="sb-terminal-card sb-accent-emerald p-6 space-y-4">
+          <div className="flex items-center gap-2 text-emerald-300">
+            <Terminal className="w-5 h-5" />
+            <h2 className="text-lg font-black font-tech uppercase">Agent API (x402 Pay-Per-Call)</h2>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 w-full max-w-2xl mx-auto">
-            <button
-              onClick={() => handleOpenCheckout(trilogyBundleItem, "card")}
-              data-testid="buy-trilogy-bundle-card"
-              className="px-6 py-3.5 bg-amber-400 text-black font-black font-tech uppercase text-xs sm:text-sm tracking-widest alien-block-cut-sm hover:bg-amber-300 shadow-xl shadow-amber-400/30 transition-all flex flex-col sm:flex-row items-center justify-center gap-2 cursor-pointer active:scale-95"
-            >
-              <CreditCard className="w-4 h-4 text-black" />
-              <span>CARD/USDC ($5)</span>
-            </button>
-            <button
-              onClick={() => handleOpenCheckout(trilogyBundleItem, "crypto")}
-              data-testid="buy-trilogy-bundle-crypto"
-              className="px-6 py-3.5 bg-neutral-900 border-2 border-amber-500/50 text-amber-400 font-black font-tech uppercase text-xs sm:text-sm tracking-widest alien-block-cut-sm hover:bg-neutral-800 transition-all flex flex-col sm:flex-row items-center justify-center gap-2 cursor-pointer active:scale-95"
-            >
-              <Wallet className="w-4 h-4" />
-              <span>BTC/CRYPTO ($5)</span>
-            </button>
-          </div>
+          <p className="text-xs text-neutral-300 font-sans leading-relaxed">
+            No credit packs, no API keys, and no monthly tiers. Autonomous AI agents call Stock Bloc endpoints directly and settle per request in USDC on Base Mainnet (eip155:8453).
+          </p>
+          <button
+            onClick={() => {
+              triggerHaptic("light");
+              onSelectTab && onSelectTab("developers");
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            <span>Open x402 Developer Portal</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
-
-      {/* SECTION 2: AI AGENT API KEY CREDIT REFILL BUNDLES */}
-      <div className="space-y-6 pt-4">
-        <div className="flex items-center justify-between border-b border-emerald-500/30 pb-3 gap-2">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 bg-emerald-500/20 border border-emerald-400 alien-block-cut-sm text-emerald-300 shrink-0">
-              <Zap className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-lg sm:text-xl font-black font-tech text-white uppercase tracking-wide break-words">
-                2. AI AGENT API KEY CREDIT REFILL BUNDLES
-              </h2>
-              <p className="text-xs text-neutral-300 font-sans break-words">
-                Metered API credits for autonomous trading subagents calling <span className="text-emerald-300 font-mono">/api/v1/sec/job</span> and <span className="text-emerald-300 font-mono">/api/v1/agent/quant-sim</span>.
-              </p>
-            </div>
-          </div>
-          <span className="text-xs text-emerald-400 font-tech font-bold hidden sm:inline-block shrink-0">
-            METERED AGENT ACCESS
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {apiBundles.map((bundle, idx) => (
-            <div
-              key={bundle.id}
-              className={`sb-terminal-card sb-terminal-card-interactive sb-accent-emerald p-5 sm:p-6 flex flex-col justify-between group relative min-w-0 ${
-                idx === 0 ? "!border-emerald-400/75" : ""
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3 gap-2">
-                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/60 border border-emerald-500/40 px-2 py-0.5">
-                    {idx === 0 ? "RECOMMENDED FOR SEC JOBS" : (idx === 1 ? "POPULAR FOR AGENTS" : "API CREDIT BUNDLE")}
-                  </span>
-                  <span className="text-2xl font-black text-emerald-300 font-tech shrink-0">
-                    {bundle.displayPrice}
-                  </span>
-                </div>
-
-                <h3 className="text-base font-black text-white font-tech uppercase tracking-wide mb-2 group-hover:text-emerald-300 transition-colors break-words">
-                  {bundle.title}
-                </h3>
-
-                <div className="p-2.5 bg-neutral-950/80 border border-emerald-500/25 text-center mb-4">
-                  <span className="text-xs font-bold text-neutral-400">INCLUDED CREDITS: </span>
-                  <span className="text-sm font-black text-emerald-400 font-mono">
-                    {bundle.creditsGranted?.toLocaleString()} REQUESTS
-                  </span>
-                </div>
-
-                <div className="space-y-2 mb-6">
-                  {bundle.features.map((feat, idx) => (
-                    <div key={idx} className="flex items-start gap-2 text-xs text-neutral-300 font-sans">
-                      <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                      <span className="break-words">{feat}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 mt-4">
-                <button
-                  onClick={() => handleOpenCheckout(bundle, "card")}
-                  data-testid={`buy-card-${bundle.id}`}
-                  className="w-full py-2.5 bg-emerald-400 text-black font-black font-tech uppercase text-[10px] tracking-wider alien-block-cut-sm hover:bg-emerald-300 shadow-lg shadow-emerald-400/20 transition-all flex flex-col items-center justify-center cursor-pointer active:scale-95"
-                >
-                  <CreditCard className="w-4 h-4 mb-1" />
-                  <span>CARD/USDC</span>
-                </button>
-                <button
-                  onClick={() => handleOpenCheckout(bundle, "crypto")}
-                  data-testid={`buy-crypto-${bundle.id}`}
-                  className="w-full py-2.5 bg-neutral-900 border border-emerald-500/50 text-emerald-400 font-black font-tech uppercase text-[10px] tracking-wider alien-block-cut-sm hover:bg-neutral-800 transition-all flex flex-col items-center justify-center cursor-pointer active:scale-95"
-                >
-                  <Wallet className="w-4 h-4 mb-1" />
-                  <span>BTC/CRYPTO</span>
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Stripe Checkout Modal Overlay */}
-      {selectedItem && (
-        <StripeCheckoutModal
-          item={selectedItem}
-          initialPaymentMethod={initialPayment}
-          onClose={() => setSelectedItem(null)}
-          onSuccess={(sessionId) => {
-            setSelectedItem(null);
-            if (onSuccessCheckout) {
-              onSuccessCheckout(sessionId);
-            } else {
-              window.location.href = `/checkout/success?session_id=${sessionId}`;
-            }
-          }}
-        />
-      )}
     </div>
   );
 };
+
+export default ProductStorePricing;

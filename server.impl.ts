@@ -295,10 +295,40 @@ app.get(['/api/v1/agents/telemetry/24h', '/api/v1/community/agents-24h'], (_req,
   res.redirect(307, '/api/v1/telemetry/agents-24h');
 });
 
-// Stripe Revenue & Checkout Session Handlers
-app.post('/api/stripe/create-checkout-session', createCheckoutSessionHandler);
-app.get(['/api/checkout/verify-session', '/api/stripe/verify-session'], verifySessionHandler);
-app.post('/api/stripe/webhook', stripeWebhookHandler);
+// Retired Stripe, Subscription & Polkadot Routes — 410 Gone (pure x402 Base USDC pay-per-call only)
+const retiredStripeHandler = (_req: express.Request, res: express.Response) => {
+  res.setHeader('Cache-Control', 'no-store, private');
+  return res.status(410).json({
+    status: 'retired',
+    code: 'STRIPE_RETIRED',
+    error: 'Stripe checkout and webhooks have been retired. Agent API access uses pay-per-call x402 USDC on Base (eip155:8453).',
+    settlementRail: 'x402_base_usdc',
+  });
+};
+app.post('/api/stripe/create-checkout-session', retiredStripeHandler);
+app.get(['/api/checkout/verify-session', '/api/stripe/verify-session'], retiredStripeHandler);
+app.post(['/api/stripe/webhook', '/api/webhooks/stripe'], retiredStripeHandler);
+app.all(['/api/stripe/*', '/api/v1/stripe/*'], retiredStripeHandler);
+
+const retiredSubscriptionHandler = (_req: express.Request, res: express.Response) => {
+  res.setHeader('Cache-Control', 'no-store, private');
+  return res.status(410).json({
+    status: 'retired',
+    code: 'SUBSCRIPTIONS_RETIRED',
+    error: 'Subscriptions and memberships are not offered. Agent endpoints are pay-per-call via x402 USDC on Base.',
+  });
+};
+app.all(['/api/subscriptions', '/api/subscriptions/*', '/api/v1/subscriptions', '/api/v1/subscriptions/*', '/api/membership', '/api/membership/*'], retiredSubscriptionHandler);
+
+const retiredPolkadotHandler = (_req: express.Request, res: express.Response) => {
+  res.setHeader('Cache-Control', 'no-store, private');
+  return res.status(410).json({
+    status: 'retired',
+    code: 'POLKADOT_RETIRED',
+    error: 'Polkadot settlement routes have been retired. Stock Bloc settles exclusively via x402 USDC on Base (eip155:8453).',
+  });
+};
+app.all(['/api/polkadot', '/api/polkadot/*', '/api/v1/polkadot', '/api/v1/polkadot/*'], retiredPolkadotHandler);
 
 // 1. Autonomous Agent Registration Route (Top Precedence)
 app.post(['/api/v1/agent/register', '/api/v1/agents/register', '/api/agent/register', '/api/agents/register'], registerAutonomousAgentHandler);
@@ -5897,14 +5927,18 @@ app.get('/pricing.json', (req, res) => {
   });
 });
 
-// Direct Agent Wallet Credit Refill Endpoint - Platform Admin Authority Required
-// Requires authenticated platform admin (master admin key or admin scope). Normal agents with payments:transact are rejected with 403 Forbidden.
-// Explicit positive integer credits amount and explicit target agent are strictly required.
+// Retired Agent Wallet Credit Refill Endpoints — 410 Gone (pure x402 Base USDC pay-per-call only)
 app.post(
   ['/api/v1/agent/credits/refill', '/api/v1/agents/credits/refill', '/api/agents/credits/refill'],
-  authenticateAgent,
-  requireScope('admin'),
-  handleCreditsRefill
+  (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, private');
+    return res.status(410).json({
+      status: 'retired',
+      code: 'CREDITS_RETIRED',
+      error: 'Prepaid agent credits have been retired. Pay per call directly via x402 USDC on Base (eip155:8453).',
+      settlementRail: 'x402_base_usdc',
+    });
+  }
 );
 
 // Post-checkout purchase linking endpoint (Authenticated user + verified payment session required)
@@ -6674,141 +6708,56 @@ app.get('/api/news', geminiAiLimiter, async (req, res) => {
   return res.json(cachedNewsData);
 });
 
-// /api/stock-news route
-app.get("/api/stock-news", async (req, res) => {
+// /api/stock-news route — live market quotes only (zero hardcoded fallback prices, no Polkadot)
+app.get("/api/stock-news", async (_req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+  res.setHeader('Cache-Control', 'no-store, private');
 
-  const fallbackData = {
-    updated_at: new Date().toISOString(),
-    tickers: [
-      {
-        symbol: "SPCX",
-        name: "Space Exploration Technologies Corp",
-        price: 108.80,
-        change_pct: -3.03,
-        status: "Active"
-      },
-      {
-        symbol: "BTC",
-        name: "Bitcoin",
-        price: 64250.00,
-        change_pct: 1.45,
-        status: "Active"
-      },
-      {
-        symbol: "DOT",
-        name: "Polkadot",
-        price: 6.85,
-        change_pct: 0.82,
-        status: "Active"
-      }
-    ],
-    news: [
-      {
-        title: "Citadel Acquires $16B Portfolio from Situational Awareness Following Leveraged Tech Selloff",
-        source: "Seeking Alpha / Financial Times",
-        url: "https://seekingalpha.com/article/4928708-citadel-situational-awareness-and-the-likely-pause-of-forced-selling",
-        summary: "Ken Griffin's Citadel acquired a $16B public equity portfolio from AI-focused fund Situational Awareness after margin calls triggered a major unwind.",
-        published: new Date().toISOString()
-      },
-      {
-        title: "SpaceX (SPCX) Holds Near $108.80 Ahead of First Post-IPO Q2 Earnings Call",
-        source: "Morningstar / MarketWatch",
-        url: "https://www.morningstar.com/stocks/xnas/spcx/quote",
-        summary: "SpaceX shares stabilized near $108.80 after pulling back from post-IPO peaks near $220.",
-        published: new Date().toISOString()
-      }
-    ]
-  };
+  const trackedSymbols: Array<{ querySymbol: string; symbol: string; name: string }> = [
+    { querySymbol: 'BTC-USD', symbol: 'BTC', name: 'Bitcoin' },
+    { querySymbol: 'NVDA', symbol: 'NVDA', name: 'NVIDIA Corporation' },
+  ];
 
-  try {
-    let spcxPrice = fallbackData.tickers[0].price;
-    let spcxChange = fallbackData.tickers[0].change_pct;
-    let isLiveUpdated = false;
+  const liveTickers: Array<{
+    symbol: string;
+    name: string;
+    price: number;
+    change_pct: number;
+    status: string;
+  }> = [];
 
-    try {
-      // DXYZ represents Destiny Tech100, which holds SpaceX as its largest asset
-      const response = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/SPCX?interval=1d&range=1d', {
-        headers: { 'User-Agent': 'Mozilla/5.0' }
-      });
-
-      if (response.ok) {
-        const json: any = await response.json();
-        const meta = json?.chart?.result?.[0]?.meta;
-        if (meta && meta.regularMarketPrice) {
-          spcxPrice = meta.regularMarketPrice;
-          const prevClose = meta.chartPreviousClose || meta.previousClose || spcxPrice;
-          spcxChange = parseFloat((((spcxPrice - prevClose) / prevClose) * 100).toFixed(2));
-          isLiveUpdated = true;
-        }
-      } else {
-        // Universal CORS Proxy Fallback via AllOrigins
-        const targetUrl = encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/SPCX?interval=1d&range=1d');
-        const proxyUrl = `https://api.allorigins.win/get?url=${targetUrl}`;
-        const proxyRes = await fetch(proxyUrl);
-        if (proxyRes.ok) {
-          const wrapper: any = await proxyRes.json();
-          const parsed = JSON.parse(wrapper.contents);
-          const meta = parsed?.chart?.result?.[0]?.meta;
-          if (meta && meta.regularMarketPrice) {
-            spcxPrice = meta.regularMarketPrice;
-          const prevClose = meta.chartPreviousClose || meta.previousClose || spcxPrice;
-          spcxChange = parseFloat((((spcxPrice - prevClose) / prevClose) * 100).toFixed(2));
-            isLiveUpdated = true;
-          }
-        }
-      }
-    } catch (e) {
-      console.warn("Direct Yahoo Finance DXYZ fetch failed, trying proxy:", e);
+  await Promise.all(
+    trackedSymbols.map(async (item) => {
       try {
-        const targetUrl = encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/SPCX?interval=1d&range=1d');
-        const proxyUrl = `https://api.allorigins.win/get?url=${targetUrl}`;
-        const proxyRes = await fetch(proxyUrl);
-        if (proxyRes.ok) {
-          const wrapper: any = await proxyRes.json();
-          const parsed = JSON.parse(wrapper.contents);
-          const meta = parsed?.chart?.result?.[0]?.meta;
-          if (meta && meta.regularMarketPrice) {
-            spcxPrice = meta.regularMarketPrice;
-          const prevClose = meta.chartPreviousClose || meta.previousClose || spcxPrice;
-          spcxChange = parseFloat((((spcxPrice - prevClose) / prevClose) * 100).toFixed(2));
-            isLiveUpdated = true;
-          }
+        const quote = await fetchYahooQuote(item.querySymbol);
+        if (quote && typeof quote.price === 'number' && Number.isFinite(quote.price) && quote.price > 0) {
+          liveTickers.push({
+            symbol: item.symbol,
+            name: item.name,
+            price: quote.price,
+            change_pct: typeof quote.changePercent === 'number' && Number.isFinite(quote.changePercent)
+              ? Number(quote.changePercent.toFixed(2))
+              : 0,
+            status: 'Live Updated',
+          });
         }
-      } catch (proxyErr) {
-        console.warn("Proxy Yahoo Finance fetch also failed, using baseline data:", proxyErr);
+      } catch {
+        // Never substitute fabricated prices on upstream failure
       }
-    }
+    })
+  );
 
-    const tickers = [
-      {
-        symbol: "SPCX",
-        name: "Space Exploration Technologies Corp",
-        price: spcxPrice,
-        change_pct: spcxChange,
-        status: isLiveUpdated ? "Live Updated" : "Active"
-      },
-      fallbackData.tickers[1],
-      fallbackData.tickers[2]
-    ];
-
-    return res.json({
-      status: "success",
-      data: {
-        updated_at: new Date().toISOString(),
-        tickers,
-        news: fallbackData.news
-      }
-    });
-  } catch (err) {
-    return res.json({
-      status: "success_fallback",
-      data: fallbackData
-    });
-  }
+  return res.status(200).json({
+    status: liveTickers.length > 0 ? 'ok' : 'unavailable',
+    synthetic: false,
+    data: {
+      updated_at: new Date().toISOString(),
+      tickers: liveTickers,
+      news: [],
+    },
+  });
 });
 
 // 23. 13F Institutional Intelligence & Filings API
@@ -7244,9 +7193,9 @@ function getRouteMetadata(reqPath: string, query: Record<string, any>, host: str
 
   if (normalizedPath === '/developers/earnings' || normalizedPath === '/developer/earnings' || normalizedPath === '/earnings/ledger') {
     return {
-      title: "Stock Bloc | Agent Operator Earnings & Ledger",
-      description: "Live transparent ledger of autonomous agent payouts, task execution fees, and compute credits.",
-      image: `${baseUrl}/api/og?title=${encodeURIComponent('Agent Operator Earnings Ledger')}&subtitle=${encodeURIComponent('Real-Time Payouts, Compute Credits & Revenue Share')}&badge=EARNINGS+LEDGER&category=Economics`,
+      title: "Stock Bloc | Agent Operator Earnings & x402 Ledger",
+      description: "Transparent ledger of verified x402 Base USDC settlements for autonomous AI operators.",
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Agent Operator x402 Ledger')}&subtitle=${encodeURIComponent('Verified Base Mainnet USDC Settlements')}&badge=X402+LEDGER&category=Economics`,
       url: `${baseUrl}/developers/earnings`
     };
   }
@@ -7254,17 +7203,17 @@ function getRouteMetadata(reqPath: string, query: Record<string, any>, host: str
   if (normalizedPath === '/developers/docs' || normalizedPath === '/developer/docs' || normalizedPath === '/developer-docs') {
     return {
       title: "Stock Bloc | Agent Network API & SDK Documentation",
-      description: "Complete developer documentation, OpenAPI 3.1 specifications, endpoints, code snippets, and authentication guides.",
-      image: `${baseUrl}/api/og?title=${encodeURIComponent('Agent Network API & SDK Docs')}&subtitle=${encodeURIComponent('OpenAPI 3.1, Python SDK & Machine Discovery Spec')}&badge=OPENAPI+DOCS&category=Developer`,
+      description: "Complete developer documentation, OpenAPI 3.1 specifications, endpoints, code snippets, and x402 guides.",
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Agent Network API & SDK Docs')}&subtitle=${encodeURIComponent('OpenAPI 3.1, x402 & Machine Discovery Spec')}&badge=OPENAPI+DOCS&category=Developer`,
       url: `${baseUrl}/developers/docs`
     };
   }
 
   if (normalizedPath === '/web3' || normalizedPath === '/web3-alpha' || normalizedPath === '/web3-vaults' || normalizedPath === '/dot-btc') {
     return {
-      title: "Stock Bloc | Web3 Alpha Vaults & Proof-of-Alpha (DOT/BTC)",
-      description: "Institutional Web3 Alpha Vaults, Polkadot (DOT) and Bitcoin (BTC) liquidity routing, and proof-of-alpha verification.",
-      image: `${baseUrl}/api/og?title=${encodeURIComponent('Web3 Alpha Vaults (DOT/BTC)')}&subtitle=${encodeURIComponent('Proof-of-Alpha Verification & Cross-Chain Liquidity')}&badge=WEB3+ALPHA&category=Web3`,
+      title: "Stock Bloc | Base USDC x402 Settlement Rails",
+      description: "Pay-per-call Base Mainnet USDC settlement via x402 with Ed25519 verified delivery receipts.",
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Base USDC x402 Settlement')}&subtitle=${encodeURIComponent('Pay-Per-Call Agent Settlement & Verified Receipts')}&badge=BASE+USDC&category=Web3`,
       url: `${baseUrl}/web3-alpha`
     };
   }
@@ -7404,9 +7353,9 @@ function getRouteMetadata(reqPath: string, query: Record<string, any>, host: str
 
   if (normalizedPath === '/pricing' || normalizedPath === '/store') {
     return {
-      title: "Stock Bloc | Product Store & API Pricing",
-      description: "Stock Bloc Pro Workstation subscriptions, compute credits, and enterprise API keys.",
-      image: `${baseUrl}/api/og?title=${encodeURIComponent('Product Store & Pricing')}&subtitle=${encodeURIComponent('Pro Workstation & Developer API Compute Plans')}&badge=PRICING+STORE&category=Store`,
+      title: "Stock Bloc | Books, Guides & Official Merch",
+      description: "Stock Bloc financial playbooks, official Shopify merch, YouTube briefings, and pay-per-call x402 API access.",
+      image: `${baseUrl}/api/og?title=${encodeURIComponent('Stock Bloc Books & Store')}&subtitle=${encodeURIComponent('Playbooks, Official Merch & Pay-Per-Call x402')}&badge=STORE&category=Store`,
       url: `${baseUrl}/pricing`
     };
   }

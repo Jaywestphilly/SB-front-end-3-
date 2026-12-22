@@ -100,17 +100,17 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
               {/* Angular Chamfered Primary & Community Command Triggers */}
               <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1 w-full">
                 <a
-                  href="/bloc"
+                  href="/benchmark"
                   onClick={(e) => {
                     e.preventDefault();
                     triggerHaptic("selection");
-                    trackEvent("module_opened", { section: "hero_bloc" });
-                    onSelectTab("bloc");
+                    trackEvent("module_opened", { section: "hero_benchmark" });
+                    onSelectTab("benchmark");
                   }}
                   className="w-full sm:w-auto py-2.5 px-6 xeno-clip-sm bg-gradient-to-r from-[#00f5d4] to-[#00d8ff] hover:from-[#42fff0] hover:to-[#38e8ff] text-slate-950 font-black font-alien-hud text-xs uppercase tracking-[0.14em] shadow-[0_0_26px_rgba(0,245,212,0.45)] transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4 text-slate-950" />
-                  <span>Join The Bloc</span>
+                  <span>Explore Value Bench</span>
                 </a>
 
                 <a
