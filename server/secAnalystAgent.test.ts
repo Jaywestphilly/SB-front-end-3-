@@ -490,7 +490,7 @@ describe('Stock Bloc Native SEC Analyst Agent — Verification, Security & Deter
     expect(res2.status).toBe(200);
   });
 
-  it('Requirement 11: Route Separation — /analyze is a free demo and does not charge or update stats', async () => {
+  it('Requirement 11: Route Separation — retired /analyze alias returns 410 Gone with zero economic side effects', async () => {
     const initialBuyerBal = inMemoryWalletRegistry.get(buyerId)!.creditsBalance;
     const initialJobsCompleted = secAnalystStats.jobsCompleted;
 
@@ -501,13 +501,11 @@ describe('Stock Bloc Native SEC Analyst Agent — Verification, Security & Deter
         filingType: '10-Q'
       });
 
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(res.body.tier).toBe('FREE_DEMO');
-    expect(res.body.isPaidExecution).toBe(false);
-    expect(res.body.settled).toBe(false);
-    expect(res.body.priceCredits).toBe(0);
-    expect(res.body.analysis).toBeDefined();
+    expect(res.status).toBe(410);
+    expect(res.body.status).toBe('gone');
+    expect(res.body.code).toBe('ENDPOINT_RETIRED');
+    expect(res.body.charged).toBe(false);
+    expect(res.body.paidExecutionEndpoint).toBe('/api/v1/sec/analyst');
 
     // Ensure zero economic side effects
     expect(inMemoryWalletRegistry.get(buyerId)!.creditsBalance).toBe(initialBuyerBal);

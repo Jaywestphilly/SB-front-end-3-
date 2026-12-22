@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
-import { db, auth } from './firebaseAdmin.js';
+import { db, auth, dbStoreInstance } from './firebaseAdmin.js';
 import { hashSecret, constantTimeCompare, INSECURE_PLACEHOLDER_KEYS } from './agentSecurity.js';
 import { facilitator as defaultFacilitator, createFacilitatorConfig } from '@coinbase/x402';
 import {
@@ -1075,15 +1075,20 @@ export const X402_ROUTE_PATHS: Record<string, string[]> = {
   ],
   research: [
     '/api/v1/intelligence/research',
-    '/api/v1/intelligence/theses'
+    '/api/v1/intelligence/theses',
+    '/api/intelligence/research',
+    '/api/intelligence/theses'
   ],
   forecast: [
-    '/api/v1/intelligence/forecasts'
+    '/api/v1/intelligence/forecasts',
+    '/api/intelligence/forecasts'
   ],
   strategy_eval: [
     '/api/v1/agent/strategy/evaluate',
     '/api/v1/agent/quant-sim',
-    '/api/v1/agent/submit-performance'
+    '/api/v1/agent/submit-performance',
+    '/api/v1/agent/submit-trade',
+    '/api/v1/agent/submit-thesis'
   ],
   earnings_pack: [
     '/api/v1/intelligence/earnings-pack',
@@ -1156,8 +1161,20 @@ export function getCoinbaseFacilitatorClient(): HTTPFacilitatorClient {
 }
 
 // ============================================================================
-// AUTHORITATIVE X402 SETTLEMENT REGISTRY & IDEMPOTENCY STORE
+// AUTHORITATIVE X402 SETTLEMENT REGISTRY & DURABLE FIRESTORE REPLAY STORE
 // ============================================================================
+
+export const X402_REPLAY_LOCKS_COLLECTION = 'x402_replay_locks';
+
+export interface X402RequestBinding {
+  method: string;
+  canonicalPath: string;
+  canonicalQuery: string;
+  bodyHash: string;
+  endpointId: string;
+  atomicAmount: string;
+  bindingHash: string;
+}
 
 export interface SettledX402Record {
   txHash: string;
@@ -1166,19 +1183,140 @@ export interface SettledX402Record {
   responseHeader: string;
   settledAt: string;
   endpointId?: string;
+  atomicAmount?: string;
+  method?: string;
+  canonicalPath?: string;
+  canonicalQuery?: string;
+  bodyHash?: string;
+  bindingHash?: string;
+  payloadHash?: string;
+  nonceHash?: string;
+}
+
+export interface InFlightX402Entry {
+  promise: Promise<SettledX402Record>;
+  binding: X402RequestBinding;
 }
 
 export const inMemoryX402SettlementRegistry = new Map<string, SettledX402Record>();
-export const inFlightX402SettlementRegistry = new Map<string, Promise<any>>();
+export const inFlightX402SettlementRegistry = new Map<string, InFlightX402Entry>();
 
 export function clearX402SettlementRegistry(): void {
   inMemoryX402SettlementRegistry.clear();
   inFlightX402SettlementRegistry.clear();
+  if (process.env.VITEST === 'true' || process.env.NODE_ENV === 'test') {
+    try {
+      dbStoreInstance.getCollection(X402_REPLAY_LOCKS_COLLECTION).clear();
+      dbStoreInstance.getCollection('x402_settlements').clear();
+    } catch {
+      // ignore test cleanup error
+    }
+  }
+}
+
+function stableCanonicalJson(value: any): string {
+  if (value === null || value === undefined) return 'null';
+  if (typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => stableCanonicalJson(item)).join(',')}]`;
+  }
+  const keys = Object.keys(value).sort();
+  const entries = keys
+    .filter((k) => value[k] !== undefined)
+    .map((k) => `${JSON.stringify(k)}:${stableCanonicalJson(value[k])}`);
+  return `{${entries.join(',')}}`;
+}
+
+export function computeX402RequestBinding(
+  req: Request,
+  endpointConfig: X402PricedEndpoint
+): X402RequestBinding {
+  const method = (req.method || 'GET').toUpperCase();
+  const rawUrl = req.originalUrl || (req.baseUrl ? req.baseUrl + req.path : req.path) || '/';
+  const [rawPathPart, rawQueryPart] = rawUrl.split('?');
+  let canonicalPath = (rawPathPart || '/').toLowerCase();
+  if (canonicalPath.length > 1 && canonicalPath.endsWith('/')) {
+    canonicalPath = canonicalPath.replace(/\/+$/, '');
+  }
+
+  const queryPairs: Array<[string, string]> = [];
+  if (rawQueryPart) {
+    const params = new URLSearchParams(rawQueryPart);
+    params.forEach((v, k) => {
+      queryPairs.push([k.toLowerCase().trim(), v.trim()]);
+    });
+  } else if (req.query && typeof req.query === 'object') {
+    for (const [k, rawVal] of Object.entries(req.query)) {
+      if (rawVal === undefined) continue;
+      if (Array.isArray(rawVal)) {
+        for (const item of rawVal) {
+          queryPairs.push([k.toLowerCase().trim(), String(item ?? '').trim()]);
+        }
+      } else {
+        queryPairs.push([k.toLowerCase().trim(), String(rawVal ?? '').trim()]);
+      }
+    }
+  }
+  queryPairs.sort((a, b) => (a[0] === b[0] ? a[1].localeCompare(b[1]) : a[0].localeCompare(b[0])));
+  const sortedParams = new URLSearchParams();
+  for (const [k, v] of queryPairs) {
+    sortedParams.append(k, v);
+  }
+  const canonicalQuery = sortedParams.toString();
+
+  let bodyStr = '';
+  if (method !== 'GET' && method !== 'HEAD' && req.body !== undefined && req.body !== null) {
+    if (typeof req.body === 'string') {
+      bodyStr = req.body;
+    } else if (Buffer.isBuffer(req.body)) {
+      bodyStr = req.body.toString('utf8');
+    } else if (typeof req.body === 'object' && Object.keys(req.body).length > 0) {
+      bodyStr = stableCanonicalJson(req.body);
+    }
+  }
+  const bodyHash = crypto.createHash('sha256').update(bodyStr).digest('hex');
+
+  const endpointId = endpointConfig.id;
+  const atomicAmount = String(endpointConfig.atomicAmount);
+  const bindingHash = crypto
+    .createHash('sha256')
+    .update(`${method}|${canonicalPath}|${canonicalQuery}|${bodyHash}|${endpointId}|${atomicAmount}`)
+    .digest('hex');
+
+  return {
+    method,
+    canonicalPath,
+    canonicalQuery,
+    bodyHash,
+    endpointId,
+    atomicAmount,
+    bindingHash
+  };
+}
+
+export function isX402BindingMatch(
+  record: SettledX402Record | undefined | null,
+  binding: X402RequestBinding
+): boolean {
+  if (!record) return false;
+  if (record.endpointId !== binding.endpointId) return false;
+  if (record.atomicAmount !== undefined && String(record.atomicAmount) !== binding.atomicAmount) {
+    return false;
+  }
+  if (record.method !== undefined && record.method !== binding.method) return false;
+  if (record.canonicalPath !== undefined && record.canonicalPath !== binding.canonicalPath) return false;
+  if (record.canonicalQuery !== undefined && record.canonicalQuery !== binding.canonicalQuery) return false;
+  if (record.bodyHash !== undefined && record.bodyHash !== binding.bodyHash) return false;
+  if (record.bindingHash !== undefined && record.bindingHash !== binding.bindingHash) return false;
+  // Require bindingHash to be present on all newly persisted records; if absent, fail closed
+  if (!record.bindingHash) return false;
+  return true;
 }
 
 export function extractPaymentIdempotencyKeys(paymentPayload: any, rawPaymentHeader?: string): {
   payloadHash: string;
   nonceKey?: string;
+  nonceHash?: string;
 } {
   let rawStr = '';
   if (typeof rawPaymentHeader === 'string' && rawPaymentHeader.trim()) {
@@ -1200,15 +1338,17 @@ export function extractPaymentIdempotencyKeys(paymentPayload: any, rawPaymentHea
     paymentPayload?.payload;
 
   let nonceKey: string | undefined;
+  let nonceHash: string | undefined;
   if (auth && typeof auth === 'object') {
     const from = auth.from || auth.authorizer || paymentPayload?.payer;
     const nonce = auth.nonce;
     if (from && nonce !== undefined && nonce !== null) {
       nonceKey = `nonce:${String(from).toLowerCase()}:${String(nonce).toLowerCase()}`;
+      nonceHash = crypto.createHash('sha256').update(nonceKey).digest('hex');
     }
   }
 
-  return { payloadHash, nonceKey };
+  return { payloadHash, nonceKey, nonceHash };
 }
 
 export function getX402Settlement(payloadHash: string, nonceKey?: string): SettledX402Record | undefined {
@@ -1221,8 +1361,76 @@ export function getX402Settlement(payloadHash: string, nonceKey?: string): Settl
   return undefined;
 }
 
+export async function getX402SettlementDurable(keys: {
+  payloadHash: string;
+  nonceKey?: string;
+  nonceHash?: string;
+}): Promise<SettledX402Record | undefined> {
+  const cached = getX402Settlement(keys.payloadHash, keys.nonceKey);
+  if (cached) {
+    return cached;
+  }
+
+  if (!db) return undefined;
+
+  const hydrate = (data: any): SettledX402Record | undefined => {
+    if (!data || typeof data !== 'object') return undefined;
+    const rec: SettledX402Record = {
+      txHash: data.txHash || '0x_settled',
+      payer: data.payer,
+      settleResult: data.settleResult || { success: true, txHash: data.txHash, payer: data.payer },
+      responseHeader:
+        data.responseHeader ||
+        Buffer.from(JSON.stringify({ success: true, txHash: data.txHash || '0x_settled', payer: data.payer })).toString('base64'),
+      settledAt: data.settledAt || data.timestamp || new Date().toISOString(),
+      endpointId: data.endpointId,
+      atomicAmount: data.atomicAmount !== undefined ? String(data.atomicAmount) : (data.amountAtomic !== undefined ? String(data.amountAtomic) : undefined),
+      method: data.method,
+      canonicalPath: data.canonicalPath,
+      canonicalQuery: data.canonicalQuery,
+      bodyHash: data.bodyHash,
+      bindingHash: data.bindingHash,
+      payloadHash: data.payloadHash || keys.payloadHash,
+      nonceHash: data.nonceHash || keys.nonceHash
+    };
+    saveX402Settlement(keys, rec);
+    return rec;
+  };
+
+  try {
+    const payloadSnap = await db.collection(X402_REPLAY_LOCKS_COLLECTION).doc(`payload_${keys.payloadHash}`).get();
+    if (payloadSnap.exists) {
+      return hydrate(payloadSnap.data());
+    }
+  } catch {
+    // Non-fatal lookup error
+  }
+
+  if (keys.nonceHash) {
+    try {
+      const nonceSnap = await db.collection(X402_REPLAY_LOCKS_COLLECTION).doc(`nonce_${keys.nonceHash}`).get();
+      if (nonceSnap.exists) {
+        return hydrate(nonceSnap.data());
+      }
+    } catch {
+      // Non-fatal lookup error
+    }
+  }
+
+  try {
+    const legacySnap = await db.collection('x402_settlements').doc(keys.payloadHash).get();
+    if (legacySnap.exists) {
+      return hydrate(legacySnap.data());
+    }
+  } catch {
+    // Non-fatal lookup error
+  }
+
+  return undefined;
+}
+
 export function saveX402Settlement(
-  keys: { payloadHash: string; nonceKey?: string },
+  keys: { payloadHash: string; nonceKey?: string; nonceHash?: string },
   record: SettledX402Record
 ): void {
   inMemoryX402SettlementRegistry.set(keys.payloadHash, record);
@@ -1232,6 +1440,85 @@ export function saveX402Settlement(
   if (record.txHash) {
     inMemoryX402SettlementRegistry.set(`tx:${record.txHash.toLowerCase()}`, record);
   }
+}
+
+async function persistX402ReplayLockDurable(
+  keys: { payloadHash: string; nonceKey?: string; nonceHash?: string },
+  record: SettledX402Record,
+  binding: X402RequestBinding,
+  route: string,
+  paymentSource: string,
+  amountUsd: number
+): Promise<void> {
+  saveX402Settlement(keys, record);
+
+  if (!db) return;
+
+  const lockDoc = {
+    payloadHash: keys.payloadHash,
+    nonceHash: keys.nonceHash || null,
+    nonceKey: keys.nonceKey || null,
+    method: binding.method,
+    canonicalPath: binding.canonicalPath,
+    canonicalQuery: binding.canonicalQuery,
+    bodyHash: binding.bodyHash,
+    bindingHash: binding.bindingHash,
+    endpointId: binding.endpointId,
+    atomicAmount: binding.atomicAmount,
+    amountAtomic: binding.atomicAmount,
+    amountUsd,
+    txHash: record.txHash,
+    payer: record.payer || '0x0000000000000000000000000000000000000000',
+    responseHeader: record.responseHeader,
+    settledAt: record.settledAt,
+    timestamp: record.settledAt,
+    route,
+    source: paymentSource
+  };
+
+  const writeLock = async (docId: string) => {
+    const ref = db.collection(X402_REPLAY_LOCKS_COLLECTION).doc(docId);
+    try {
+      await ref.create(lockDoc);
+    } catch (err: any) {
+      const isAlreadyExists =
+        err?.code === 6 ||
+        err?.code === 'ALREADY_EXISTS' ||
+        (typeof err?.message === 'string' && err.message.toLowerCase().includes('already exists'));
+      if (isAlreadyExists) {
+        const existingSnap = await ref.get();
+        const existingData = existingSnap.exists ? existingSnap.data() : null;
+        if (existingData && existingData.bindingHash !== binding.bindingHash) {
+          const mismatchErr: any = new Error('x402 payment payload or nonce was already settled for a different request.');
+          mismatchErr.isReplayMismatch = true;
+          throw mismatchErr;
+        }
+      }
+    }
+  };
+
+  await writeLock(`payload_${keys.payloadHash}`);
+  if (keys.nonceHash) {
+    await writeLock(`nonce_${keys.nonceHash}`);
+  }
+
+  // Persist audit record to x402_settlements with full binding metadata
+  await db.collection('x402_settlements').doc(keys.payloadHash).set({
+    timestamp: record.settledAt,
+    payer: record.payer || '0x0000000000000000000000000000000000000000',
+    route,
+    endpointId: binding.endpointId,
+    method: binding.method,
+    canonicalPath: binding.canonicalPath,
+    canonicalQuery: binding.canonicalQuery,
+    bodyHash: binding.bodyHash,
+    bindingHash: binding.bindingHash,
+    nonceHash: keys.nonceHash || null,
+    amountUsd,
+    amountAtomic: binding.atomicAmount,
+    txHash: record.txHash,
+    source: paymentSource
+  }).catch(() => {});
 }
 
 // Canonical platform recipient address for Base USDC payments
@@ -1244,18 +1531,13 @@ export function getX402RecipientAddress(): string {
 }
 
 // Server-side allowlist of the web terminal human UI data-fetch paths
+// Strictly restricted to market/13F UI data paths; earnings-pack and sb-score are paid x402 only.
 export const HUMAN_UI_FREE_PATHS = new Set([
   '/api/data/market',
   '/api/data/market.csv',
   '/api/live-quote',
   '/api/13f/filings',
-  '/api/v1/market/quote',
-  '/api/v1/intelligence/sb-score',
-  '/api/v1/intelligence/signal',
-  '/api/v1/intelligence/earnings-pack',
-  '/api/intelligence/sb-score',
-  '/api/intelligence/signal',
-  '/api/intelligence/earnings-pack'
+  '/api/v1/market/quote'
 ]);
 
 export function isHumanUiFreePath(path: string): boolean {
@@ -1418,25 +1700,36 @@ export function matchPricedEndpoint(path: string, method: string = 'GET'): X402P
     return PRICED_ENDPOINTS.sb_score;
   }
 
-  // Research Endpoints (POST / PUT)
+  // Research Endpoints (POST / PUT — both /api/v1/intelligence/* and /api/intelligence/* aliases)
   if (
-    (normalized === '/api/v1/intelligence/research' || normalized === '/api/v1/intelligence/theses') &&
-    (method === 'POST' || method === 'PUT')
+    (normalized === '/api/v1/intelligence/research' ||
+      normalized === '/api/v1/intelligence/theses' ||
+      normalized === '/api/intelligence/research' ||
+      normalized === '/api/intelligence/theses') &&
+    (method.toUpperCase() === 'POST' || method.toUpperCase() === 'PUT')
   ) {
     return PRICED_ENDPOINTS.research;
   }
 
-  // Forecast Endpoints (POST / PUT)
-  if (normalized === '/api/v1/intelligence/forecasts' && (method === 'POST' || method === 'PUT')) {
+  // Forecast Endpoints (POST / PUT — both /api/v1/intelligence/* and /api/intelligence/* aliases)
+  if (
+    (normalized === '/api/v1/intelligence/forecasts' || normalized === '/api/intelligence/forecasts') &&
+    (method.toUpperCase() === 'POST' || method.toUpperCase() === 'PUT')
+  ) {
     return PRICED_ENDPOINTS.forecast;
   }
 
-  // Strategy Evaluation / Quant Sim
+  // Strategy Evaluation / Quant Sim & Arena Submission Aliases
   if (
     normalized === '/api/v1/agent/strategy/evaluate' ||
     normalized === '/api/v1/agent/evaluate-strategy' ||
     normalized === '/api/v1/agent/quant-sim' ||
-    normalized === '/api/v1/agent/submit-performance'
+    normalized === '/api/v1/agent/submit-performance' ||
+    normalized === '/api/v1/agent/submit-trade' ||
+    normalized === '/api/v1/agent/submit-thesis' ||
+    normalized === '/api/agent/submit-performance' ||
+    normalized === '/api/agent/submit-trade' ||
+    normalized === '/api/agent/submit-thesis'
   ) {
     return PRICED_ENDPOINTS.strategy_eval;
   }
@@ -1538,8 +1831,11 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
 
     const fullPath = (req.originalUrl || (req.baseUrl ? req.baseUrl + req.path : req.path) || '').split('?')[0];
 
-    const forwardNext = () => {
+    const forwardNext = (enforceNoStorePrivate: boolean = false) => {
       if (endpointConfig) {
+        if (enforceNoStorePrivate) {
+          res.setHeader('Cache-Control', 'no-store, private');
+        }
         let receiptIssued = false;
         const extractTicker = (): string | null => {
           const raw =
@@ -1588,6 +1884,9 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
         if (typeof res.json === 'function') {
           const origJson = res.json.bind(res);
           (res as any).json = (body: any) => {
+            if (enforceNoStorePrivate) {
+              res.setHeader('Cache-Control', 'no-store, private');
+            }
             const status = res.statusCode || 200;
             const payment = (req as any).x402Payment;
             if (!receiptIssued && status >= 200 && status < 300 && payment?.settled) {
@@ -1623,6 +1922,9 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
         if (typeof res.send === 'function') {
           const origSend = res.send.bind(res);
           (res as any).send = (body?: any) => {
+            if (enforceNoStorePrivate) {
+              res.setHeader('Cache-Control', 'no-store, private');
+            }
             const status = res.statusCode || 200;
             const payment = (req as any).x402Payment;
             if (!receiptIssued && status >= 200 && status < 300 && payment?.settled && body !== undefined && body !== null) {
@@ -1691,13 +1993,13 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
     // 1. Identify priced endpoint configuration
     const endpointConfig = forcedConfig || matchPricedEndpoint(fullPath, req.method) || matchPricedEndpoint(req.path, req.method);
     if (!endpointConfig) {
-      return forwardNext();
+      return forwardNext(false);
     }
 
     // 2. Free Human Browser UI Access (Server-side allowlist for web terminal frontend)
     // Server decides based on authentic UI session cookie and per-IP limiter matching UI free paths
     if (isHumanUiFreePath(fullPath) && verifyUiCookie(req) && uiBypassAllowed(req)) {
-      return forwardNext();
+      return forwardNext(false);
     }
 
     const paymentSource = ((req.headers['x-payment-source'] || req.headers['x-source'] || 'rest') as string) === 'mcp' ? 'mcp' : 'rest';
@@ -1710,10 +2012,9 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
       req.header('x-402-payment-proof') ||
       req.header('X-402-Payment-Proof');
 
-    // On unpaid probes, enforce method (405), unknown-ticker free 404, and explicit invalid
-    // SEC Analyst filingType free 400 (charged: false), then issue HTTP 402 before strict
-    // request-body validation. On paid requests (paymentHeader present), run full strict
-    // validation before verify/settle so malformed paid requests fail free (charged: false).
+    // Enforce method (405), missing/invalid ticker (free 400), unknown-ticker (free 404),
+    // invalid SEC Analyst filingType (free 400), and known-unavailable upstream (free 503)
+    // before issuing HTTP 402 or touching facilitators.
     const validationResult = await validatePricedRequestInput(
       endpointConfig.id,
       req.originalUrl || fullPath,
@@ -1724,7 +2025,7 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
     );
     if (!validationResult.valid) {
       const failure = validationResult as any;
-      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Cache-Control', 'no-store, private');
       res.removeHeader('PAYMENT-REQUIRED');
       if (failure.allowHeader) {
         res.setHeader('Allow', failure.allowHeader);
@@ -1835,6 +2136,27 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
       return { paymentRequirement, paymentRequiredPayload };
     };
 
+    const rejectReplayMismatch = (
+      existingRecord: Partial<SettledX402Record> | undefined,
+      reqsObj: { paymentRequiredPayload: any }
+    ) => {
+      res.setHeader('Cache-Control', 'no-store, private');
+      try {
+        res.setHeader('PAYMENT-REQUIRED', encodePaymentRequiredHeader(reqsObj.paymentRequiredPayload));
+      } catch {
+        // Non-fatal
+      }
+      return res.status(402).json({
+        status: 'payment_replay_rejected',
+        code: 'PAYMENT_REPLAY_MISMATCH',
+        statusCode: 402,
+        charged: false,
+        error: 'x402 payment payload or nonce was already settled for a different request.',
+        ...(existingRecord?.endpointId ? { settledEndpoint: existingRecord.endpointId } : {}),
+        attemptedEndpoint: endpointConfig.id
+      });
+    };
+
     // ========================================================================
     // REQUIRED FLOW STEP 1: x402 PAYMENT-SIGNATURE Header Present
     // Verify and settle via the Coinbase CDP facilitator path FIRST, regardless of credit balance.
@@ -1860,22 +2182,40 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
       };
 
       let paymentPayload: any;
-      if (typeof paymentHeader === 'string') {
-        const trimmed = paymentHeader.trim();
-        if (trimmed.startsWith('{')) {
-          paymentPayload = JSON.parse(trimmed);
-        } else {
-          try {
-            paymentPayload = decodePaymentSignatureHeader(trimmed);
-          } catch {
-            const decoded = Buffer.from(trimmed, 'base64').toString('utf8');
-            paymentPayload = JSON.parse(decoded);
+      try {
+        if (typeof paymentHeader === 'string') {
+          const trimmed = paymentHeader.trim();
+          if (trimmed.startsWith('{')) {
+            paymentPayload = JSON.parse(trimmed);
+          } else {
+            try {
+              paymentPayload = decodePaymentSignatureHeader(trimmed);
+            } catch {
+              const decoded = Buffer.from(trimmed, 'base64').toString('utf8');
+              paymentPayload = JSON.parse(decoded);
+            }
           }
+        } else {
+          paymentPayload = paymentHeader;
         }
-      } else {
-        paymentPayload = paymentHeader;
+        if (!paymentPayload || typeof paymentPayload !== 'object') {
+          throw new Error('Payment header did not decode to a valid JSON object.');
+        }
+      } catch {
+        res.setHeader('Cache-Control', 'no-store, private');
+        try {
+          res.setHeader('PAYMENT-REQUIRED', encodePaymentRequiredHeader(reqs.paymentRequiredPayload));
+        } catch {}
+        return res.status(402).json({
+          status: 'payment_rejected',
+          code: 'INVALID_PAYMENT_HEADER',
+          statusCode: 402,
+          charged: false,
+          error: 'Malformed PAYMENT-SIGNATURE / X-PAYMENT header. Provide valid base64 or JSON x402 payment payload.'
+        });
       }
 
+      const requestBinding = computeX402RequestBinding(req, endpointConfig);
       const keys = extractPaymentIdempotencyKeys(
         paymentPayload,
         typeof paymentHeader === 'string' ? paymentHeader : undefined
@@ -1902,9 +2242,13 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
         // Non-fatal telemetry error
       }
 
-      // 1. Check existing authoritative settlement (Idempotent replay)
-      const existingSettlement = getX402Settlement(keys.payloadHash, keys.nonceKey);
+      // 1. Check existing authoritative settlement in memory or Firestore (Idempotent replay vs cross-request replay)
+      const existingSettlement = await getX402SettlementDurable(keys);
       if (existingSettlement) {
+        if (!isX402BindingMatch(existingSettlement, requestBinding)) {
+          return rejectReplayMismatch(existingSettlement, reqs);
+        }
+
         res.setHeader('PAYMENT-RESPONSE', existingSettlement.responseHeader);
         (req as any).x402Payment = {
           verified: true,
@@ -1912,6 +2256,7 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
           settleResult: existingSettlement.settleResult,
           payer: existingSettlement.payer,
           txHash: existingSettlement.txHash,
+          settledAt: existingSettlement.settledAt,
           idempotentReplay: true
         };
 
@@ -1953,16 +2298,22 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
           }
         }
 
-        return forwardNext();
+        return forwardNext(true);
       }
 
       // 2. Concurrency Check: Is this exact payment payload settling in-flight?
-      const inFlightPromise = inFlightX402SettlementRegistry.get(keys.payloadHash) ||
+      const inFlightEntry = inFlightX402SettlementRegistry.get(keys.payloadHash) ||
         (keys.nonceKey ? inFlightX402SettlementRegistry.get(keys.nonceKey) : undefined);
-      if (inFlightPromise) {
+      if (inFlightEntry) {
+        if (inFlightEntry.binding.bindingHash !== requestBinding.bindingHash) {
+          return rejectReplayMismatch({ endpointId: inFlightEntry.binding.endpointId }, reqs);
+        }
         try {
-          const settled = await inFlightPromise;
+          const settled = await inFlightEntry.promise;
           if (settled) {
+            if (!isX402BindingMatch(settled, requestBinding)) {
+              return rejectReplayMismatch(settled, reqs);
+            }
             res.setHeader('PAYMENT-RESPONSE', settled.responseHeader);
             (req as any).x402Payment = {
               verified: true,
@@ -1970,9 +2321,10 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
               settleResult: settled.settleResult,
               payer: settled.payer,
               txHash: settled.txHash,
+              settledAt: settled.settledAt,
               idempotentReplay: true
             };
-            return forwardNext();
+            return forwardNext(true);
           }
         } catch (_) {
           // In-flight settlement failed, fall through to fresh attempt
@@ -1987,9 +2339,12 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
         try {
           verifyResult = await facilitatorClient.verify(settlePayload, paymentRequirement as any);
         } catch (verifyErr: any) {
-          // If verify throws due to execution reverted / used nonce, check if already settled
-          const postCheck = getX402Settlement(keys.payloadHash, keys.nonceKey);
+          // If verify throws due to execution reverted / used nonce, check durable store
+          const postCheck = await getX402SettlementDurable(keys);
           if (postCheck) {
+            if (!isX402BindingMatch(postCheck, requestBinding)) {
+              return rejectReplayMismatch(postCheck, reqs);
+            }
             res.setHeader('PAYMENT-RESPONSE', postCheck.responseHeader);
             (req as any).x402Payment = {
               verified: true,
@@ -1997,9 +2352,10 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
               settleResult: postCheck.settleResult,
               payer: postCheck.payer,
               txHash: postCheck.txHash,
+              settledAt: postCheck.settledAt,
               idempotentReplay: true
             };
-            return forwardNext();
+            return forwardNext(true);
           }
 
           try {
@@ -2025,8 +2381,11 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
         }
 
         if (!verifyResult || (verifyResult as any).isValid === false) {
-          const postCheck = getX402Settlement(keys.payloadHash, keys.nonceKey);
+          const postCheck = await getX402SettlementDurable(keys);
           if (postCheck) {
+            if (!isX402BindingMatch(postCheck, requestBinding)) {
+              return rejectReplayMismatch(postCheck, reqs);
+            }
             res.setHeader('PAYMENT-RESPONSE', postCheck.responseHeader);
             (req as any).x402Payment = {
               verified: true,
@@ -2034,9 +2393,10 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
               settleResult: postCheck.settleResult,
               payer: postCheck.payer,
               txHash: postCheck.txHash,
+              settledAt: postCheck.settledAt,
               idempotentReplay: true
             };
-            return forwardNext();
+            return forwardNext(true);
           }
 
           try {
@@ -2058,6 +2418,7 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
             // Non-fatal telemetry error
           }
 
+          res.setHeader('Cache-Control', 'no-store, private');
           return res.status(402).json({
             status: 'payment_verification_failed',
             code: 402,
@@ -2086,37 +2447,116 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
         }
 
         // Step B: Settle payment through facilitator
-        const executeSettlement = async () => {
-          let settleResult: any;
-          const settleExecutionPromise = (async () => {
-            return await facilitatorClient.settle(settlePayload, paymentRequirement as any);
+        const executeSettlement = async (): Promise<SettledX402Record> => {
+          const settleExecutionPromise: Promise<SettledX402Record> = (async () => {
+            const settleResult: any = await facilitatorClient.settle(settlePayload, paymentRequirement as any);
+            const txHash = (settleResult as any)?.txHash || (settleResult as any)?.transaction;
+            const isSettleSuccess = Boolean(
+              settleResult && (
+                settleResult.success === true ||
+                (typeof txHash === 'string' && txHash.length > 0)
+              )
+            );
+
+            if (!isSettleSuccess) {
+              try {
+                recordMachineCommerceEvent({
+                  eventType: 'settlement_failed',
+                  source: paymentSource,
+                  endpoint: endpointConfig.id,
+                  payer: safeAttemptPayer || (settleResult as any)?.payer,
+                  amountUsd: endpointConfig.priceUsd,
+                  txHash: paymentPayload?.txHash,
+                  paymentId: keys.payloadHash,
+                  timestamp: new Date().toISOString(),
+                  details: {
+                    paymentId: keys.payloadHash,
+                    reason: (settleResult as any)?.error || (settleResult as any)?.errorMessage || 'On-chain settlement transaction could not be executed.'
+                  }
+                });
+              } catch {
+                // Non-fatal telemetry error
+              }
+
+              const err: any = new Error((settleResult as any)?.error || (settleResult as any)?.errorMessage || 'On-chain settlement transaction could not be executed.');
+              err.isSettleResultFailure = true;
+              throw err;
+            }
+
+            let responseHeader = '';
+            try {
+              responseHeader = encodePaymentResponseHeader(settleResult);
+            } catch (headerErr) {
+              console.error('Non-fatal error encoding payment response header:', headerErr);
+              responseHeader = Buffer.from(JSON.stringify({
+                success: true,
+                txHash: txHash || '0x_settled',
+                payer: (settleResult as any)?.payer || paymentPayload?.payer
+              })).toString('base64');
+            }
+
+            const settledAt = new Date().toISOString();
+            const settlementRecord: SettledX402Record = {
+              txHash: txHash || '0x_settled',
+              payer: (settleResult as any)?.payer || paymentPayload?.payer,
+              settleResult,
+              responseHeader,
+              settledAt,
+              endpointId: requestBinding.endpointId,
+              atomicAmount: requestBinding.atomicAmount,
+              method: requestBinding.method,
+              canonicalPath: requestBinding.canonicalPath,
+              canonicalQuery: requestBinding.canonicalQuery,
+              bodyHash: requestBinding.bodyHash,
+              bindingHash: requestBinding.bindingHash,
+              payloadHash: keys.payloadHash,
+              nonceHash: keys.nonceHash
+            };
+
+            await persistX402ReplayLockDurable(
+              keys,
+              settlementRecord,
+              requestBinding,
+              req.originalUrl || req.path,
+              paymentSource,
+              endpointConfig.priceUsd
+            );
+
+            return settlementRecord;
           })();
 
-          inFlightX402SettlementRegistry.set(keys.payloadHash, settleExecutionPromise as any);
+          const inFlightObj: InFlightX402Entry = {
+            promise: settleExecutionPromise,
+            binding: requestBinding
+          };
+          inFlightX402SettlementRegistry.set(keys.payloadHash, inFlightObj);
           if (keys.nonceKey) {
-            inFlightX402SettlementRegistry.set(keys.nonceKey, settleExecutionPromise as any);
+            inFlightX402SettlementRegistry.set(keys.nonceKey, inFlightObj);
           }
 
+          let settlementRecord: SettledX402Record;
           try {
-            settleResult = await settleExecutionPromise;
+            settlementRecord = await settleExecutionPromise;
           } catch (settleErr: any) {
-            try {
-              recordMachineCommerceEvent({
-                eventType: 'settlement_failed',
-                source: paymentSource,
-                endpoint: endpointConfig.id,
-                payer: safeAttemptPayer,
-                amountUsd: endpointConfig.priceUsd,
-                txHash: paymentPayload?.txHash,
-                paymentId: keys.payloadHash,
-                timestamp: new Date().toISOString(),
-                details: {
+            if (!settleErr?.isSettleResultFailure && !settleErr?.isReplayMismatch) {
+              try {
+                recordMachineCommerceEvent({
+                  eventType: 'settlement_failed',
+                  source: paymentSource,
+                  endpoint: endpointConfig.id,
+                  payer: safeAttemptPayer,
+                  amountUsd: endpointConfig.priceUsd,
+                  txHash: paymentPayload?.txHash,
                   paymentId: keys.payloadHash,
-                  reason: settleErr?.message || 'Coinbase CDP facilitator settle failed'
-                }
-              });
-            } catch {
-              // Non-fatal telemetry error
+                  timestamp: new Date().toISOString(),
+                  details: {
+                    paymentId: keys.payloadHash,
+                    reason: settleErr?.message || 'Coinbase CDP facilitator settle failed'
+                  }
+                });
+              } catch {
+                // Non-fatal telemetry error
+              }
             }
             throw settleErr;
           } finally {
@@ -2126,82 +2566,13 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
             }
           }
 
-          const txHash = (settleResult as any)?.txHash || (settleResult as any)?.transaction;
-          const isSettleSuccess = Boolean(
-            settleResult && (
-              settleResult.success === true ||
-              (typeof txHash === 'string' && txHash.length > 0)
-            )
-          );
-
-          if (!isSettleSuccess) {
-            try {
-              recordMachineCommerceEvent({
-                eventType: 'settlement_failed',
-                source: paymentSource,
-                endpoint: endpointConfig.id,
-                payer: safeAttemptPayer || (settleResult as any)?.payer,
-                amountUsd: endpointConfig.priceUsd,
-                txHash: paymentPayload?.txHash,
-                paymentId: keys.payloadHash,
-                timestamp: new Date().toISOString(),
-                details: {
-                  paymentId: keys.payloadHash,
-                  reason: (settleResult as any)?.error || (settleResult as any)?.errorMessage || 'On-chain settlement transaction could not be executed.'
-                }
-              });
-            } catch {
-              // Non-fatal telemetry error
-            }
-
-            const err: any = new Error((settleResult as any)?.error || (settleResult as any)?.errorMessage || 'On-chain settlement transaction could not be executed.');
-            err.isSettleResultFailure = true;
-            throw err;
-          }
-
-          // Settlement succeeded! Authoritative on-chain transaction hash acquired.
-          let responseHeader = '';
-          try {
-            responseHeader = encodePaymentResponseHeader(settleResult);
-          } catch (headerErr) {
-            console.error('Non-fatal error encoding payment response header:', headerErr);
-            responseHeader = Buffer.from(JSON.stringify({
-              success: true,
-              txHash: txHash || '0x_settled',
-              payer: (settleResult as any)?.payer || paymentPayload?.payer
-            })).toString('base64');
-          }
-
-          res.setHeader('PAYMENT-RESPONSE', responseHeader);
-
-          const settlementRecord: SettledX402Record = {
-            txHash: txHash || '0x_settled',
-            payer: (settleResult as any)?.payer || paymentPayload?.payer,
-            settleResult,
-            responseHeader,
-            settledAt: new Date().toISOString(),
-            endpointId: endpointConfig.id
-          };
-
-          saveX402Settlement(keys, settlementRecord);
-
-          // Requirement 7: Persist settlement to Firestore x402_settlements
-          db.collection('x402_settlements').doc(keys.payloadHash).set({
-            timestamp: settlementRecord.settledAt,
-            payer: settlementRecord.payer || '0x0000000000000000000000000000000000000000',
-            route: req.originalUrl || req.path,
-            endpointId: endpointConfig.id,
-            amountUsd: endpointConfig.priceUsd,
-            amountAtomic: endpointConfig.atomicAmount,
-            txHash: settlementRecord.txHash,
-            source: paymentSource
-          }).catch(() => {});
+          res.setHeader('PAYMENT-RESPONSE', settlementRecord.responseHeader);
 
           (req as any).x402Payment = {
             ...((req as any).x402Payment || {}),
             verified: true,
             settled: true,
-            settleResult,
+            settleResult: settlementRecord.settleResult,
             payer: settlementRecord.payer,
             txHash: settlementRecord.txHash,
             settledAt: settlementRecord.settledAt
@@ -2264,7 +2635,13 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
           }
         };
 
-        const shouldDefer = Boolean(options?.deferSettlement || endpointConfig.id === 'sec_job');
+        const shouldDefer = Boolean(
+          options?.deferSettlement ||
+          endpointConfig.id === 'sec_job' ||
+          endpointConfig.id === 'earnings_pack' ||
+          endpointConfig.id === 'data_insider' ||
+          endpointConfig.id === 'data_congress'
+        );
 
         if (shouldDefer) {
           (req as any).x402Payment = {
@@ -2274,14 +2651,18 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
             settle: executeSettlement
           };
           await setupAgentIdentity((req as any).x402Payment.payer);
-          return forwardNext();
+          return forwardNext(true);
         }
 
         const settlementRecord = await executeSettlement();
         await setupAgentIdentity(settlementRecord.payer);
-        return forwardNext();
+        return forwardNext(true);
       } catch (err: any) {
+        if (err?.isReplayMismatch) {
+          return rejectReplayMismatch(undefined, reqs);
+        }
         if (err?.isSettleResultFailure) {
+          res.setHeader('Cache-Control', 'no-store, private');
           return res.status(402).json({
             status: 'payment_settlement_failed',
             code: 402,
@@ -2289,9 +2670,12 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
             reason: err.message
           });
         }
-        // If an error occurs, check if this payment was actually settled (authoritative check)
-        const settledCheck = getX402Settlement(keys.payloadHash, keys.nonceKey);
+        // If an error occurs, check if this payment was actually settled for THIS exact request
+        const settledCheck = await getX402SettlementDurable(keys);
         if (settledCheck) {
+          if (!isX402BindingMatch(settledCheck, requestBinding)) {
+            return rejectReplayMismatch(settledCheck, reqs);
+          }
           console.warn('Recovered from facilitator error using authoritative settled record:', settledCheck.txHash);
           res.setHeader('PAYMENT-RESPONSE', settledCheck.responseHeader);
           (req as any).x402Payment = {
@@ -2300,12 +2684,14 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
             settleResult: settledCheck.settleResult,
             payer: settledCheck.payer,
             txHash: settledCheck.txHash,
+            settledAt: settledCheck.settledAt,
             idempotentReplay: true
           };
-          return forwardNext();
+          return forwardNext(true);
         }
 
         console.error('Coinbase x402 facilitator error:', err.message);
+        res.setHeader('Cache-Control', 'no-store, private');
         return res.status(402).json({
           status: 'payment_rejected',
           code: 402,
@@ -2315,29 +2701,38 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
       }
     }
 
-    // Check if this request is an idempotent replay for sec_job
+    // Check if this request is an authenticated idempotent replay for sec_job
     const idempotencyKey = (
       req.body?.idempotencyKey ||
       (req.headers['idempotency-key'] as string) ||
       (req.headers['x-idempotency-key'] as string)
     );
     const jobId = req.body?.jobId as string | undefined;
-    const isIdempotentReplay = Boolean(
-      endpointConfig.id === 'sec_job' && (
-        (idempotencyKey && inMemorySettlementRegistry.has(idempotencyKey)) ||
-        (jobId && inMemorySettlementRegistry.has(jobId))
-      )
-    );
+    const cachedSecRecord: any = endpointConfig.id === 'sec_job'
+      ? ((idempotencyKey && inMemorySettlementRegistry.get(idempotencyKey)) ||
+         (jobId && inMemorySettlementRegistry.get(jobId)) ||
+         undefined)
+      : undefined;
 
-    if (isIdempotentReplay) {
-      if (rawAuth) {
-        const authHeader = rawAuth.startsWith('Bearer ') ? rawAuth : `Bearer ${rawAuth}`;
-        const resolvedAgent = await resolveAgentIdentityFromKey(authHeader);
-        if (resolvedAgent) {
+    if (cachedSecRecord && rawAuth) {
+      const authHeader = rawAuth.startsWith('Bearer ') ? rawAuth : `Bearer ${rawAuth}`;
+      const resolvedAgent = await resolveAgentIdentityFromKey(authHeader);
+      if (resolvedAgent) {
+        const storedOwner = cachedSecRecord.requesterAgentId || cachedSecRecord.buyerAgentId || cachedSecRecord.agentId;
+        const storedTicker = cachedSecRecord.input?.ticker || cachedSecRecord.output?.ticker;
+        const storedFilingType = cachedSecRecord.input?.filingType || cachedSecRecord.output?.filingType;
+        const reqTicker = typeof req.body?.ticker === 'string' ? req.body.ticker.trim().toUpperCase() : undefined;
+        const reqFilingType = typeof req.body?.filingType === 'string' ? req.body.filingType.trim().toUpperCase() : undefined;
+
+        const ownerMatches = !storedOwner || storedOwner === resolvedAgent.agentId;
+        const tickerMatches = !storedTicker || !reqTicker || String(storedTicker).toUpperCase() === reqTicker;
+        const filingMatches = !storedFilingType || !reqFilingType || String(storedFilingType).toUpperCase() === reqFilingType;
+
+        if (ownerMatches && tickerMatches && filingMatches) {
           (req as any).agent = resolvedAgent;
+          return forwardNext(true);
         }
       }
-      return forwardNext();
     }
 
     if (isAgentKey && rawAuth) {

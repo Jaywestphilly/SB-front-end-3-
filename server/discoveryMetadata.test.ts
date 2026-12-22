@@ -111,15 +111,17 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
   });
 
   // =========================================================================
-  // REQUIREMENT 3: Unpaid probes return clean 402; paid malformed requests return 400 INVALID_INPUT with example and charged: false
+  // REQUIREMENT 3: Missing-ticker probes return free 400 INVALID_INPUT (charged: false) before 402
   // =========================================================================
-  describe('3. Unpaid probes return 402; malformed paid requests return 400 INVALID_INPUT with example and charged: false', () => {
+  describe('3. Missing-ticker requests return free 400 INVALID_INPUT with example and charged: false before 402', () => {
     const fakeSig = Buffer.from(JSON.stringify({ x402Version: 2, payload: { signature: '0xtest' } })).toString('base64');
 
-    it('GET /api/v1/market/quote returns 402 unpaid, and 400 INVALID_INPUT with example and charged: false when PAYMENT-SIGNATURE is attached', async () => {
+    it('GET /api/v1/market/quote returns free 400 INVALID_INPUT unpaid and paid when ticker is missing', async () => {
       const probe = await request(app).get('/api/v1/market/quote');
-      expect(probe.status).toBe(402);
-      expect(probe.headers['payment-required']).toBeDefined();
+      expect(probe.status).toBe(400);
+      expect(probe.body.code).toBe('INVALID_INPUT');
+      expect(probe.body.charged).toBe(false);
+      expect(probe.headers['payment-required']).toBeUndefined();
 
       const res = await request(app).get('/api/v1/market/quote').set('PAYMENT-SIGNATURE', fakeSig);
       expect(res.status).toBe(400);
@@ -132,10 +134,12 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
       });
     });
 
-    it('GET /api/v1/intelligence/earnings-pack returns 402 unpaid, and 400 INVALID_INPUT with example and charged: false when PAYMENT-SIGNATURE is attached', async () => {
+    it('GET /api/v1/intelligence/earnings-pack returns free 400 INVALID_INPUT unpaid and paid when ticker is missing', async () => {
       const probe = await request(app).get('/api/v1/intelligence/earnings-pack');
-      expect(probe.status).toBe(402);
-      expect(probe.headers['payment-required']).toBeDefined();
+      expect(probe.status).toBe(400);
+      expect(probe.body.code).toBe('INVALID_INPUT');
+      expect(probe.body.charged).toBe(false);
+      expect(probe.headers['payment-required']).toBeUndefined();
 
       const res = await request(app).get('/api/v1/intelligence/earnings-pack').set('PAYMENT-SIGNATURE', fakeSig);
       expect(res.status).toBe(400);
@@ -148,10 +152,12 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
       });
     });
 
-    it('POST /api/v1/sec/job returns 402 on unpaid empty probe, and 400 INVALID_INPUT with example and charged: false when PAYMENT-SIGNATURE is attached', async () => {
+    it('POST /api/v1/sec/job returns free 400 INVALID_INPUT unpaid and paid when ticker is missing', async () => {
       const probe = await request(app).post('/api/v1/sec/job').send({});
-      expect(probe.status).toBe(402);
-      expect(probe.headers['payment-required']).toBeDefined();
+      expect(probe.status).toBe(400);
+      expect(probe.body.code).toBe('INVALID_INPUT');
+      expect(probe.body.charged).toBe(false);
+      expect(probe.headers['payment-required']).toBeUndefined();
 
       const res = await request(app).post('/api/v1/sec/job').set('PAYMENT-SIGNATURE', fakeSig).send({});
       expect(res.status).toBe(400);
@@ -168,10 +174,12 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
       });
     });
 
-    it('POST /api/v1/sec/analyst returns 402 on unpaid empty probe, and 400 INVALID_INPUT with example and charged: false when PAYMENT-SIGNATURE is attached', async () => {
+    it('POST /api/v1/sec/analyst returns free 400 INVALID_INPUT unpaid and paid when ticker is missing', async () => {
       const probe = await request(app).post('/api/v1/sec/analyst').send({});
-      expect(probe.status).toBe(402);
-      expect(probe.headers['payment-required']).toBeDefined();
+      expect(probe.status).toBe(400);
+      expect(probe.body.code).toBe('INVALID_INPUT');
+      expect(probe.body.charged).toBe(false);
+      expect(probe.headers['payment-required']).toBeUndefined();
 
       const res = await request(app).post('/api/v1/sec/analyst').set('PAYMENT-SIGNATURE', fakeSig).send({});
       expect(res.status).toBe(400);

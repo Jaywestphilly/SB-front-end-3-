@@ -243,6 +243,44 @@ export function validateProductionStartupSafety(): {
     }
   }
 
+  // 1b. Check x402 Base USDC Recipient Address & Coinbase CDP Facilitator Keys in production
+  const DEFAULT_BURN_X402_RECIPIENT = '0x0123456789abcdef0123456789abcdef01234567';
+  const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
+  if (isProd) {
+    const x402Recipient = (process.env.X402_RECIPIENT_ADDRESS || '').trim();
+    const x402RecipientLower = x402Recipient.toLowerCase();
+    const isValidEvmAddr = /^0x[a-fA-F0-9]{40}$/.test(x402Recipient);
+    if (
+      !x402Recipient ||
+      !isValidEvmAddr ||
+      x402RecipientLower === DEFAULT_BURN_X402_RECIPIENT ||
+      x402RecipientLower === ZERO_ADDRESS
+    ) {
+      errors.push(
+        'CRITICAL: Production Startup Safety Check Failed: X402_RECIPIENT_ADDRESS is required in production and must be a valid non-placeholder EVM address.'
+      );
+    }
+
+    const cdpKeyId = (process.env.CDP_API_KEY_ID || '').trim();
+    const cdpKeySecret = (process.env.CDP_API_KEY_SECRET || '').trim();
+    const isPlaceholderCdp = (val: string) =>
+      !val ||
+      val.toLowerCase().includes('placeholder') ||
+      val.toLowerCase().includes('changeme') ||
+      val.toLowerCase().startsWith('your_');
+
+    if (isPlaceholderCdp(cdpKeyId)) {
+      errors.push(
+        'CRITICAL: Production Startup Safety Check Failed: CDP_API_KEY_ID is required in production for Coinbase x402 facilitator verification/settlement.'
+      );
+    }
+    if (isPlaceholderCdp(cdpKeySecret)) {
+      errors.push(
+        'CRITICAL: Production Startup Safety Check Failed: CDP_API_KEY_SECRET is required in production for Coinbase x402 facilitator verification/settlement.'
+      );
+    }
+  }
+
   // 2. Check Stripe Configuration when payment mode is production or production payment processing is enabled
   const isProductionPayments = process.env.PAYMENT_MODE === 'production';
   if (isProductionPayments) {

@@ -58,6 +58,13 @@ describe('Trial-to-x402 Payment Conversion Engine', () => {
       });
     });
 
+    app.get('/api/data/market', (_req, res) => {
+      res.json({
+        status: 'success',
+        watchlist: [{ symbol: 'NVDA' }]
+      });
+    });
+
     app.post('/api/v1/sec/job', (req, res) => {
       res.json({
         status: 'success',
@@ -335,21 +342,28 @@ describe('Trial-to-x402 Payment Conversion Engine', () => {
   });
 
   // --------------------------------------------------------------------------
-  // H. Human browser free paths: behavior unchanged.
+  // H. Human browser free paths: serves allowed UI paths, blocks sb-score bypass.
   // --------------------------------------------------------------------------
-  it('H. Human browser free paths: serves data freely for browser visits with valid UI cookie', async () => {
+  it('H. Human browser free paths: serves /api/data/market with valid UI cookie and requires 402 on sb-score', async () => {
     const app = createTestApp();
     const mockRes: any = { cookie: vi.fn(), setHeader: vi.fn() };
     const cookieVal = issueUiCookie(mockRes);
 
-    // Same-origin browser fetch with authentic UI session cookie
-    const res = await request(app)
+    // Same-origin browser fetch with authentic UI session cookie on allowed UI free path
+    const resMarket = await request(app)
+      .get('/api/data/market')
+      .set('Cookie', `sb_ui=${cookieVal}`)
+      .set('sec-fetch-site', 'same-origin');
+
+    expect(resMarket.status).toBe(200);
+    expect(resMarket.body.status).toBe('success');
+
+    // sb-score is no longer a UI free path -> requires x402 402
+    const resSb = await request(app)
       .get('/api/v1/intelligence/sb-score?ticker=NVDA')
       .set('Cookie', `sb_ui=${cookieVal}`)
       .set('sec-fetch-site', 'same-origin');
 
-    expect(res.status).toBe(200);
-    expect(res.body.status).toBe('success');
-    expect(res.body.sbScore).toBe(88);
+    expect(resSb.status).toBe(402);
   });
 });

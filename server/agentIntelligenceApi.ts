@@ -1169,9 +1169,12 @@ agentIntelligenceRouter.get('/earnings-pack', async (req, res) => {
     }
 
     if (!secFeedData) {
-      return res.status(502).json({
+      res.setHeader('Cache-Control', 'no-store, private');
+      return res.status(503).json({
         error: 'SEC 13F institutional dataset unavailable',
-        code: 'SEC_DATA_UNAVAILABLE'
+        code: 'SEC_DATA_UNAVAILABLE',
+        retryable: true,
+        charged: false
       });
     }
 
@@ -1216,24 +1219,46 @@ agentIntelligenceRouter.get('/earnings-pack', async (req, res) => {
       institutionalHolders
     };
 
-    // 2. Fetch 10-K/10-Q filing audit summary
-    const { analyzeSecFilingAsync } = await import('./secAnalystAgent.js');
-    let filingAuditOutput: any;
+    // 2. Fetch live 10-Q / 10-K SEC EDGAR filing audit — NEVER serve DEMO_FIXTURE_DATA or static fallback
+    const { fetchLiveSecFiling } = await import('./secAnalystAgent.js');
+    let filingAuditOutput: any = null;
     try {
-      filingAuditOutput = await analyzeSecFilingAsync({
-        ticker,
-        filingType: '10-Q'
-      });
+      filingAuditOutput = await fetchLiveSecFiling(ticker, '10-Q', undefined, 5000);
     } catch {
+      filingAuditOutput = null;
+    }
+    if (!filingAuditOutput || filingAuditOutput.isLiveSecData !== true || filingAuditOutput.dataSource === 'DEMO_FIXTURE_DATA') {
       try {
-        filingAuditOutput = await analyzeSecFilingAsync({
-          ticker,
-          filingType: '10-K'
-        });
-      } catch (errAudit: any) {
-        return res.status(502).json({
-          error: `Failed to retrieve and audit SEC filing for ${ticker}: ${errAudit.message}`,
-          code: 'FILING_AUDIT_ERROR'
+        filingAuditOutput = await fetchLiveSecFiling(ticker, '10-K', undefined, 5000);
+      } catch {
+        filingAuditOutput = null;
+      }
+    }
+
+    if (!filingAuditOutput || filingAuditOutput.isLiveSecData !== true || filingAuditOutput.dataSource === 'DEMO_FIXTURE_DATA') {
+      res.setHeader('Cache-Control', 'no-store, private');
+      return res.status(503).json({
+        status: 'error',
+        error: 'sec_unavailable',
+        code: 'LIVE_SEC_DATA_UNAVAILABLE',
+        message: `Live SEC EDGAR filing data for ${ticker} is temporarily unavailable. Demo/fixture data is blocked on paid Earnings Prep Pack.`,
+        retryable: true,
+        charged: false
+      });
+    }
+
+    // Settle deferred x402 payment ONLY AFTER live SEC 13F + live EDGAR filing retrieval succeeded
+    if ((req as any).x402Payment && !(req as any).x402Payment.settled && typeof (req as any).x402Payment.settle === 'function') {
+      try {
+        await (req as any).x402Payment.settle();
+      } catch (settleErr: any) {
+        res.setHeader('Cache-Control', 'no-store, private');
+        return res.status(402).json({
+          status: 'payment_settlement_failed',
+          code: 402,
+          charged: false,
+          error: 'x402 payment settlement failed through Coinbase CDP facilitator.',
+          reason: settleErr?.message || 'On-chain settlement transaction could not be executed.'
         });
       }
     }
@@ -1288,7 +1313,7 @@ agentIntelligenceRouter.get('/earnings-pack', async (req, res) => {
       capitalAllocation,
       notableDisclosures,
       sourceUrl,
-      isLiveSecData: filingAuditOutput.isLiveSecData ?? true
+      isLiveSecData: true
     };
 
     // 3. Synthesize concise investment-memo section in the style of /api/v1/intelligence/research
@@ -1317,6 +1342,7 @@ agentIntelligenceRouter.get('/earnings-pack', async (req, res) => {
       relatedAssets: [ticker, 'USDC']
     };
 
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.json({
       ticker,
       asOf: new Date().toISOString(),
@@ -1326,6 +1352,7 @@ agentIntelligenceRouter.get('/earnings-pack', async (req, res) => {
     });
   } catch (err: any) {
     console.error('Error serving Earnings Prep Pack:', err);
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(500).json({ error: 'Failed to generate Earnings Prep Pack', details: err.message });
   }
 });

@@ -272,6 +272,37 @@ export function getTrackedSourceStatus(
   };
 }
 
+export const UPSTREAM_FAILURE_COOLDOWN_MS = 5 * 60 * 1000;
+
+/**
+ * Returns true when a tracked upstream source has recorded a fetch failure and has not
+ * since recovered (either never succeeded after the failure, or failed within the
+ * cooldown window). Used to return free HTTP 503 before issuing x402 402 challenges.
+ */
+export function isTrackedSourceKnownUnavailable(
+  key: TrackedSourceKey,
+  nowMs: number = Date.now(),
+  cooldownMs: number = UPSTREAM_FAILURE_COOLDOWN_MS
+): boolean {
+  const rec = sourceRegistry[key];
+  if (!rec || !rec.lastFetchFailed) return false;
+  if (!rec.lastAttemptAt) return true;
+  const attemptMs = Date.parse(rec.lastAttemptAt);
+  if (Number.isNaN(attemptMs)) return true;
+  // If there was a prior success, ensure the failure occurred at or after it
+  if (rec.lastSuccessfulFetch) {
+    const successMs = Date.parse(rec.lastSuccessfulFetch);
+    if (!Number.isNaN(successMs) && successMs > attemptMs) {
+      return false;
+    }
+  }
+  return nowMs - attemptMs <= cooldownMs;
+}
+
+export function getTrackedSourceError(key: TrackedSourceKey): string | null {
+  return sourceRegistry[key]?.lastError ?? null;
+}
+
 export function getTrackedSourcesSnapshot(
   nowMs: number = Date.now()
 ): Record<TrackedSourceKey, TrackedSourceStatusEntry> {

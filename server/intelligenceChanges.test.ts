@@ -160,8 +160,9 @@ describe('Per-Ticker Change-Detection Endpoint (GET /api/v1/intelligence/changes
     });
 
     const probe = await request(app).get('/api/v1/intelligence/changes');
-    expect(probe.status).toBe(402);
-    expect(probe.headers['payment-required']).toBeDefined();
+    expect(probe.status).toBe(400);
+    expect(probe.body.charged).toBe(false);
+    expect(probe.headers['payment-required']).toBeUndefined();
 
     const paidHeader = makePaidHeader('0xnonce_changes_bad');
 

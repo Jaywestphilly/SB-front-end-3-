@@ -387,19 +387,29 @@ describe('Coinbase CDP x402 Real Payment Protocol Integration', () => {
       process.env.X402_RECIPIENT_ADDRESS = TEST_RECIPIENT_ADDRESS;
     });
 
-    it('browser-style request with sec-fetch-site same-origin and valid cookie returns 200 with no key on free UI paths', async () => {
+    it('browser-style request with sec-fetch-site same-origin and valid cookie returns 200 on allowed free UI paths, and 402 on sb-score/earnings-pack', async () => {
       const app = createTestApp();
       const mockRes: any = { cookie: vi.fn(), setHeader: vi.fn() };
       const cookieVal = issueUiCookie(mockRes);
 
-      const res = await request(app)
-        .get('/api/v1/intelligence/sb-score')
+      const resMarket = await request(app)
+        .get('/api/data/market')
         .set('sec-fetch-site', 'same-origin')
         .set('Cookie', `sb_ui=${cookieVal}`);
+      expect(resMarket.status).toBe(200);
+      expect(resMarket.body.status).toBe('success');
 
-      expect(res.status).toBe(200);
-      expect(res.body.status).toBe('success');
-      expect(res.body.sbScore).toBe(88);
+      const resSb = await request(app)
+        .get('/api/v1/intelligence/sb-score?ticker=NVDA')
+        .set('sec-fetch-site', 'same-origin')
+        .set('Cookie', `sb_ui=${cookieVal}`);
+      expect(resSb.status).toBe(402);
+
+      const resPack = await request(app)
+        .get('/api/v1/intelligence/earnings-pack?ticker=NVDA')
+        .set('sec-fetch-site', 'same-origin')
+        .set('Cookie', `sb_ui=${cookieVal}`);
+      expect(resPack.status).toBe(402);
     });
 
     it('browser-style request with matching Referer header and valid cookie returns 200 with no key on free UI paths', async () => {

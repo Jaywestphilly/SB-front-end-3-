@@ -1832,64 +1832,19 @@ export const secAnalystRouter = Router();
 // Apply global rate limiting
 secAnalystRouter.use(globalApiLimiter);
 
-// POST /api/v1/sec/analyze - Direct FREE / DEMO filing analysis API
-// Clearly classified as FREE/DEMO. Does NOT settle payments, modify balances, or update paid reputation.
-secAnalystRouter.post(['/analyze', '/'], async (req: Request, res: Response) => {
-  try {
-    const { ticker, filingType, question, forceFixture } = req.body || {};
-    
-    if (!ticker || typeof ticker !== 'string' || ticker.trim().length === 0) {
-      return res.status(400).json({
-        error: 'Validation error: "ticker" is required and cannot be empty.',
-        code: 'INVALID_TICKER'
-      });
-    }
-
-    const validTypes: SecFilingType[] = ['10-K', '10-Q', '8-K'];
-    if (!filingType || !validTypes.includes(filingType)) {
-      return res.status(400).json({
-        error: `Validation error: "filingType" must be one of: ${validTypes.join(', ')}.`,
-        code: 'UNSUPPORTED_FILING_TYPE',
-        supportedTypes: validTypes
-      });
-    }
-
-    const normTicker = String(ticker).toUpperCase().trim();
-    const cik = await resolveTickerCik(normTicker);
-    if (!cik) {
-      return res.status(404).json({
-        error: `Ticker "${normTicker}" not found in U.S. SEC EDGAR directory.`,
-        code: 'TICKER_NOT_FOUND',
-        success: false
-      });
-    }
-
-    const analysis = await analyzeSecFilingAsync({
-      ticker: normTicker,
-      filingType: filingType as SecFilingType,
-      question: question ? String(question).trim() : undefined,
-      forceFixture: Boolean(forceFixture)
-    });
-
-    return res.status(200).json({
-      success: true,
-      tier: 'FREE_DEMO',
-      mode: 'DEMO',
-      isPaidExecution: false,
-      settled: false,
-      service: SEC_ANALYST_SERVICE_NAME,
-      serviceId: SEC_ANALYST_SERVICE_ID,
-      priceCredits: 0,
-      canonicalPaidPriceCredits: SEC_ANALYST_SERVICE_PRICE_CREDITS,
-      paidExecutionEndpoint: '/api/v1/sec/job',
-      analysis
-    });
-  } catch (err: any) {
-    return res.status(400).json({
-      error: err.message || 'Error processing SEC filing analysis',
-      code: 'ANALYSIS_ERROR'
-    });
-  }
+// POST /api/v1/sec/analyze and POST /api/v1/sec/ - Retired free aliases (410 Gone)
+// Prevents bypassing the x402-paid POST /api/v1/sec/analyst ($0.05 USDC) endpoint.
+secAnalystRouter.post(['/analyze', '/'], (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, private');
+  return res.status(410).json({
+    status: 'gone',
+    code: 'ENDPOINT_RETIRED',
+    error: 'Free SEC filing analysis alias has been retired. Use POST /api/v1/sec/analyst ($0.05 USDC via x402) or GET /api/v1/sec/analyst/sample for a free static sample.',
+    message: 'Free SEC filing analysis alias has been retired. Use POST /api/v1/sec/analyst ($0.05 USDC via x402) or GET /api/v1/sec/analyst/sample for a free static sample.',
+    paidExecutionEndpoint: '/api/v1/sec/analyst',
+    sampleEndpoint: '/api/v1/sec/analyst/sample',
+    charged: false
+  });
 });
 
 // GET /api/v1/sec/service - Inspect service record & capabilities
