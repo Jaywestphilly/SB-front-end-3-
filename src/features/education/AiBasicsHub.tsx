@@ -23,7 +23,7 @@ interface AiBasicsHubProps {
 const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
   e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
-export const AI_BASICS_LAST_UPDATED = "December 15, 2026";
+export const AI_BASICS_LAST_UPDATED = "December 22, 2026";
 
 interface ToolCategory {
   id: string;
@@ -154,12 +154,17 @@ Draft:
 ];
 
 export const STOCK_BLOC_AGENT_PRICES = [
+  { product: "Ticker Verdict (Flagship)", route: "GET /api/v1/intelligence/verdict", price: "$0.02" },
+  { product: "SEC Filing Ping", route: "GET /api/v1/intelligence/filing-ping", price: "$0.005" },
+  { product: "Freshness-Verified Market Quote", route: "GET /api/v1/market/quote-fresh", price: "$0.005" },
   { product: "Market Quote", route: "GET /api/v1/market/quote", price: "$0.01" },
   { product: "Per-Ticker Change Detector", route: "GET /api/v1/intelligence/changes", price: "$0.01" },
+  { product: "Signed Delivery Receipt Attestation", route: "POST /api/v1/receipts/attest", price: "$0.01" },
   { product: "SB Score", route: "GET /api/v1/intelligence/sb-score", price: "$0.05" },
   { product: "SEC Analyst", route: "POST /api/v1/sec/analyst", price: "$0.05" },
-  { product: "Earnings Prep Pack", route: "GET /api/v1/intelligence/earnings-pack", price: "$0.35" },
   { product: "SEC Form 8-K Event Monitor", route: "GET /api/v1/signals/8k", price: "$0.05" },
+  { product: "30-Day Agent Ticker Watch", route: "POST /api/v1/intelligence/watch", price: "$0.05" },
+  { product: "Earnings Prep Pack", route: "GET /api/v1/intelligence/earnings-pack", price: "$0.35" },
   { product: "Smart Money Institutional 13F Holdings", route: "GET /api/v1/data/sec", price: "$0.10" },
   { product: "Smart Money SEC Form 4 Insider Trades", route: "GET /api/v1/data/insider", price: "$0.02" },
   { product: "Smart Money Congressional PTR Trades", route: "GET /api/v1/data/congress", price: "$0.02" },

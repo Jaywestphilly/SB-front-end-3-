@@ -31,7 +31,7 @@ export const REAL_ESTATE_STRATEGIES: RealEstateStrategy[] = [
     summary:
       "Buy a 2 to 4-unit residential property with an FHA (3.5% down) or VA loan, live in one unit, and let tenants pay your mortgage.",
     keyFormula:
-      "Net Housing Cost = Total Mortgage Rental Income from Other Units",
+      "Net Housing Cost = Total Mortgage - Rental Income from Other Units",
     bestFor:
       "First-time investors looking to eliminate their primary living expenses.",
     steps: [
@@ -48,7 +48,7 @@ export const REAL_ESTATE_STRATEGIES: RealEstateStrategy[] = [
     summary:
       "Buy distressed, Rehab, Rent out, Refinance based on new After Repair Value (ARV), and Repeat with your recycled capital.",
     keyFormula:
-      "Capital Recovered = Refinance Loan Amount (75% ARV) Initial Purchase & Rehab Cost",
+      "Capital Recovered = Refinance Loan Amount (75% ARV) - Initial Purchase & Rehab Cost",
     bestFor:
       "Investors seeking exponential portfolio scaling without running out of cash.",
     steps: [

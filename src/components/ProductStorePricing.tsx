@@ -1,6 +1,7 @@
 import React from "react";
 import {
   BookOpen,
+  Calendar,
   Check,
   ArrowRight,
   ShoppingBag,
@@ -11,6 +12,8 @@ import {
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { ViewTab } from "../types";
+
+export const PRICING_LAST_UPDATED = "December 22, 2026";
 
 interface Props {
   onSelectTab?: (tab: ViewTab) => void;
@@ -80,7 +83,7 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
 
   return (
     <div
-      className="space-y-10 pb-40 sm:pb-24 font-mono overflow-x-hidden w-full max-w-full"
+      className="space-y-10 pb-40 sm:pb-24 font-mono overflow-x-clip w-full max-w-full"
       style={{ paddingBottom: "calc(10rem + env(safe-area-inset-bottom, 0px))" }}
     >
       {/* Top Banner Header */}
@@ -93,6 +96,10 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
               </span>
               <span className="text-[10px] font-bold text-cyan-300 uppercase tracking-widest bg-cyan-950/60 border border-cyan-500/40 px-2.5 py-1 alien-block-cut-sm">
                 No Subscriptions &middot; No Credits
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-neutral-300">
+                <Calendar className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>Last updated: {PRICING_LAST_UPDATED}</span>
               </span>
             </div>
 

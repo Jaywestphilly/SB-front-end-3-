@@ -79,21 +79,38 @@ export const RealEstateHub: React.FC<RealEstateHubProps> = ({
   const [macroData, setMacroData] = useState<any>(null);
   const [isMacroLoading, setIsMacroLoading] = useState(false);
 
+  const formatSignedCurrency = (amount: number, showPlus = false): string => {
+    const rounded = Math.round(amount);
+    const absFormatted = Math.abs(rounded).toLocaleString("en-US");
+    if (rounded < 0) return `-$${absFormatted}`;
+    if (rounded > 0 && showPlus) return `+$${absFormatted}`;
+    return `$${absFormatted}`;
+  };
+
   useEffect(() => {
     if (activeTab === "live_macro" && !macroData) {
       setIsMacroLoading(true);
       fetch("/api/macro/real-estate")
-        .then(r => r.json())
-        .then(d => {
+        .then(async (r) => {
+          if (!r.ok) return null;
+          const d = await r.json().catch(() => null);
+          if (!d || d.error) return null;
+          const hasAnySeries =
+            (Array.isArray(d.mortgage) && d.mortgage.length > 0) ||
+            (Array.isArray(d.housingStarts) && d.housingStarts.length > 0) ||
+            (Array.isArray(d.caseShiller) && d.caseShiller.length > 0);
+          return hasAnySeries ? d : null;
+        })
+        .then((d) => {
           setMacroData(d);
           setIsMacroLoading(false);
         })
-        .catch(e => {
-          console.error(e);
+        .catch(() => {
+          setMacroData(null);
           setIsMacroLoading(false);
         });
     }
-  }, [activeTab]);
+  }, [activeTab, macroData]);
 
   const [expandedStrategyId, setExpandedStrategyId] = useState<string | null>(
     "house_hacking",
@@ -103,11 +120,11 @@ export const RealEstateHub: React.FC<RealEstateHubProps> = ({
   const computeResults = (): RealEstateCalcResult => {
     const downPaymentAmount =
       (calcInput.propertyPrice * calcInput.downPaymentPercent) / 100;
-    const loanAmount = calcInput.propertyPrice - downPaymentAmount;
+    const loanAmount = Math.max(0, calcInput.propertyPrice - downPaymentAmount);
 
-    // Monthly Mortgage Payment Formula: P * [i*(1+i)^n] / [(1+i)^n 1]
+    // Monthly Mortgage Payment Formula: P * [i*(1+i)^n] / [(1+i)^n - 1]
     const monthlyRate = calcInput.interestRate / 100 / 12;
-    const totalPayments = calcInput.loanTermYears * 12;
+    const totalPayments = Math.max(1, calcInput.loanTermYears * 12);
 
     let monthlyMortgage = 0;
     if (monthlyRate > 0) {
@@ -139,7 +156,7 @@ export const RealEstateHub: React.FC<RealEstateHubProps> = ({
     const netMonthlyCashFlow = grossMonthlyIncome - monthlyExpenses;
     const netAnnualCashFlow = netMonthlyCashFlow * 12;
 
-    // NOI = Annual Gross Rent Annual Operating Expenses (Excluding Mortgage)
+    // NOI = Annual Gross Rent - Annual Operating Expenses (Excluding Mortgage)
     const annualOperatingExpenses =
       (propertyTaxMonthly +
         insuranceMonthly +
@@ -150,9 +167,13 @@ export const RealEstateHub: React.FC<RealEstateHubProps> = ({
     const annualGrossRent = grossMonthlyIncome * 12;
     const netOperatingIncome = annualGrossRent - annualOperatingExpenses;
 
-    const capRate = (netOperatingIncome / calcInput.propertyPrice) * 100;
+    const capRate =
+      calcInput.propertyPrice > 0
+        ? (netOperatingIncome / calcInput.propertyPrice) * 100
+        : 0;
     const totalInvestment = downPaymentAmount + calcInput.propertyPrice * 0.03; // assuming ~3% closing costs
-    const cashOnCashReturn = (netAnnualCashFlow / totalInvestment) * 100;
+    const cashOnCashReturn =
+      totalInvestment > 0 ? (netAnnualCashFlow / totalInvestment) * 100 : 0;
 
     return {
       downPaymentAmount,
@@ -173,20 +194,21 @@ export const RealEstateHub: React.FC<RealEstateHubProps> = ({
   const handleDownloadPDFSummary = () => {
     const summaryText = `STOCK BLOC REAL ESTATE DEAL CASH FLOW ANALYSIS
 =================================================
-Property Purchase Price: $${calcInput.propertyPrice.toLocaleString()}
-Gross Monthly Rent: $${calcInput.monthlyRent.toLocaleString()}
-Down Payment: ${calcInput.downPaymentPercent}% ($${results.downPaymentAmount.toLocaleString()})
+Property Purchase Price: $${calcInput.propertyPrice.toLocaleString("en-US")}
+Gross Monthly Rent: $${calcInput.monthlyRent.toLocaleString("en-US")}
+Down Payment: ${calcInput.downPaymentPercent}% ($${Math.round(results.downPaymentAmount).toLocaleString("en-US")})
 Interest Rate: ${calcInput.interestRate}%
-Annual Property Taxes: $${calcInput.propertyTaxAnnual.toLocaleString()}
-Annual Insurance: $${calcInput.insuranceAnnual.toLocaleString()}
+Annual Property Taxes: $${calcInput.propertyTaxAnnual.toLocaleString("en-US")}
+Annual Insurance: $${calcInput.insuranceAnnual.toLocaleString("en-US")}
 
 FINANCIAL PERFORMANCE METRICS
 -------------------------------------------------
-Monthly Cash Flow: $${Math.round(results.netMonthlyCashFlow).toLocaleString()}/mo
+Monthly Cash Flow: ${formatSignedCurrency(results.netMonthlyCashFlow, true)}/mo
+Annual Cash Flow: ${formatSignedCurrency(results.netAnnualCashFlow, true)}/yr
 Cap Rate: ${results.capRate.toFixed(2)}%
 Cash-on-Cash ROI: ${results.cashOnCashReturn.toFixed(2)}%
-Monthly Mortgage Payment: $${Math.round(results.monthlyMortgage).toLocaleString()}/mo
-Total Initial Cash Outlay: $${Math.round(results.totalInvestment).toLocaleString()}
+Monthly Mortgage Payment: $${Math.round(results.monthlyMortgage).toLocaleString("en-US")}/mo
+Total Initial Cash Outlay: $${Math.round(results.totalInvestment).toLocaleString("en-US")}
 
 Generated by Stock Bloc Quant Wealth Terminal
 https://stockbloc.ai.studio/real-estate
@@ -205,7 +227,7 @@ https://stockbloc.ai.studio/real-estate
   const isPositiveCashFlow = results.netMonthlyCashFlow >= 0;
 
   return (
-    <div className="p-3 sm:p-4 space-y-6 max-w-[1400px] mx-auto text-white overflow-x-hidden min-w-0">
+    <div className="p-3 sm:p-4 space-y-6 max-w-[1400px] mx-auto text-white overflow-x-clip min-w-0">
       {/* Header Banner */}
       <div className="relative p-4 sm:p-6 sb-terminal-frame sb-accent-emerald space-y-3 overflow-hidden min-w-0">
         <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -216,7 +238,7 @@ https://stockbloc.ai.studio/real-estate
             <span>Real Estate Wealth</span>
           </span>
           <span className="text-[11px] font-mono text-neutral-400">
-            Last updated: December 15, 2026
+            Last updated: December 22, 2026
           </span>
         </div>
 
@@ -372,13 +394,16 @@ https://stockbloc.ai.studio/real-estate
 
             <div className="flex flex-wrap items-baseline gap-2">
               <span
+                data-testid="real-estate-monthly-cashflow"
                 className={`text-2xl sm:text-4xl font-black font-mono tracking-tight break-words ${isPositiveCashFlow ? "text-[#00ff88]" : "text-[#ff3b3b]"}`}
               >
-                {isPositiveCashFlow ? "+" : ""}$
-                {Math.round(results.netMonthlyCashFlow).toLocaleString()}/mo
+                {formatSignedCurrency(results.netMonthlyCashFlow, true)}/mo
               </span>
-              <span className="text-xs text-neutral-400 font-medium">
-                (${Math.round(results.netAnnualCashFlow).toLocaleString()}/yr)
+              <span
+                data-testid="real-estate-annual-cashflow"
+                className="text-xs text-neutral-400 font-medium"
+              >
+                ({formatSignedCurrency(results.netAnnualCashFlow, true)}/yr)
               </span>
             </div>
 
@@ -659,7 +684,7 @@ https://stockbloc.ai.studio/real-estate
                   <Home className="w-5 h-5 text-emerald-400" />
                 </div>
                 <div>
-                  <h4 className="text-base font-black text-white animate-periodic-text-glitch">
+                  <h4 className="text-base font-black text-white">
                     Fannie Mae HomeReady® & Freddie Mac Home Possible®
                   </h4>
                   <p className="text-xs text-neutral-300 mt-1 leading-relaxed">
@@ -689,7 +714,7 @@ https://stockbloc.ai.studio/real-estate
                   <ShieldCheck className="w-5 h-5 text-blue-400" />
                 </div>
                 <div>
-                  <h4 className="text-base font-black text-white animate-periodic-text-glitch">
+                  <h4 className="text-base font-black text-white">
                     FHA Loans (Federal Housing Administration)
                   </h4>
                   <p className="text-xs text-neutral-300 mt-1 leading-relaxed">
@@ -718,7 +743,7 @@ https://stockbloc.ai.studio/real-estate
                   <Award className="w-5 h-5 text-amber-400" />
                 </div>
                 <div>
-                  <h4 className="text-base font-black text-white animate-periodic-text-glitch">
+                  <h4 className="text-base font-black text-white">
                     VA Home Loans (Dept of Veterans Affairs)
                   </h4>
                   <p className="text-xs text-neutral-300 mt-1 leading-relaxed">
@@ -748,7 +773,7 @@ https://stockbloc.ai.studio/real-estate
                   <Landmark className="w-5 h-5 text-cyan-400" />
                 </div>
                 <div>
-                  <h4 className="text-base font-black text-white animate-periodic-text-glitch">
+                  <h4 className="text-base font-black text-white">
                     USDA Rural Housing Loans
                   </h4>
                   <p className="text-xs text-neutral-300 mt-1 leading-relaxed">
@@ -996,7 +1021,17 @@ https://stockbloc.ai.studio/real-estate
                   </div>
                 </div>
               ) : (
-                <div className="p-4 sb-terminal-card sb-accent-rose text-red-400 text-sm">Failed to load macro data.</div>
+                <div
+                  data-testid="real-estate-macro-empty-state"
+                  className="p-5 rounded-xl border border-dashed border-emerald-500/30 bg-black/40 text-center space-y-1.5"
+                >
+                  <div className="text-sm font-mono font-bold text-slate-200">
+                    Live FRED real estate macro data unavailable
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    No synthetic mortgage, housing starts, or Case-Shiller figures are displayed when the FRED feed is offline.
+                  </p>
+                </div>
               )}
             </div>
           </div>
