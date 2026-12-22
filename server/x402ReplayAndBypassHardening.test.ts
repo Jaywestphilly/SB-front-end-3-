@@ -501,7 +501,20 @@ describe('Audit Branch 1: x402 Replay & Bypass Hardening Suite', () => {
       }
     });
 
-    it('returns free 503 before 402 when insider or both congress upstreams are unavailable, and recovers after success', async () => {
+    it('returns free 503 before 402 when insider or both congress upstreams are unavailable (including fresh boot), and recovers after success', async () => {
+      // 0. Fresh boot (last_successful_fetch: null -> status: unavailable) MUST return free 503 BEFORE 402
+      const freshInsider = await request(app).get('/api/v1/data/insider?ticker=NVDA');
+      expect(freshInsider.status).toBe(503);
+      expect(freshInsider.body.charged).toBe(false);
+      expect(freshInsider.headers['payment-required']).toBeUndefined();
+      expect(freshInsider.headers['cache-control']).toBe('no-store, private');
+
+      const freshCongress = await request(app).get('/api/v1/data/congress?ticker=NVDA');
+      expect(freshCongress.status).toBe(503);
+      expect(freshCongress.body.charged).toBe(false);
+      expect(freshCongress.headers['payment-required']).toBeUndefined();
+      expect(freshCongress.headers['cache-control']).toBe('no-store, private');
+
       // 1. Mark form4_insider failed -> unpaid insider call gets free 503 BEFORE 402
       recordSourceFetchFailure('form4_insider', 'SEC EDGAR Form 4 temporarily unreachable');
       const insiderDown = await request(app).get('/api/v1/data/insider?ticker=NVDA');
@@ -527,6 +540,11 @@ describe('Audit Branch 1: x402 Replay & Bypass Hardening Suite', () => {
     });
 
     it('does not settle x402 payment when live insider/congress upstream fails with 503', async () => {
+      // Seed prior healthy status so request enters deferred settlement and hits live upstream failure
+      recordSourceFetchSuccess('form4_insider');
+      recordSourceFetchSuccess('house_disclosures');
+      recordSourceFetchSuccess('senate_disclosures');
+
       vi.spyOn(global, 'fetch').mockImplementation(async (input: any) => {
         const url = String(input);
         if (url.includes('company_tickers.json')) {

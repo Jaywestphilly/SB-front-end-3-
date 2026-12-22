@@ -41,6 +41,7 @@ import {
   parseHousePtrTextRows,
   parseSenatePtrHtmlRows,
 } from './congressTradesService.js';
+import { recordSourceFetchSuccess, resetSourceFetchRegistry } from './dataStatusService.js';
 
 const EXPECTED_PAY_TO = '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708';
 const USDC_ASSET = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
@@ -136,6 +137,10 @@ describe('Insider & Congressional Trade Feeds (/api/v1/data/insider & /api/v1/da
     clearTelemetryState();
     clearInsiderTradesCache();
     clearCongressTradesCache();
+    resetSourceFetchRegistry();
+    recordSourceFetchSuccess('form4_insider');
+    recordSourceFetchSuccess('house_disclosures');
+    recordSourceFetchSuccess('senate_disclosures');
     process.env.X402_RECIPIENT_ADDRESS = EXPECTED_PAY_TO;
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-insider-congress-'));
     process.env.SB_DATA_DIR = tmpDir;
@@ -148,6 +153,7 @@ describe('Insider & Congressional Trade Feeds (/api/v1/data/insider & /api/v1/da
     clearTelemetryState();
     clearInsiderTradesCache();
     clearCongressTradesCache();
+    resetSourceFetchRegistry();
     delete process.env.SB_DATA_DIR;
     try {
       fs.rmSync(tmpDir, { recursive: true, force: true });

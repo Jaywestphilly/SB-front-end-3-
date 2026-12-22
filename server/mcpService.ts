@@ -778,11 +778,23 @@ function getMcpValidationParams(name: string, args: any = {}) {
 // MCP HTTP JSON-RPC 2.0 HANDLER (NATIVE x402 TRANSPORT PATTERN)
 // ============================================================================
 
+/**
+ * Resolve the internal loopback base URL for MCP-to-REST calls.
+ * Strictly ignores untrusted client Host / X-Forwarded-Proto headers to prevent SSRF.
+ */
+export function resolveInternalMcpBaseUrl(req: express.Request): string {
+  const localPort = req.socket?.localPort;
+  const envPort = Number(process.env.DEFAULT_APP_PORT || process.env.PORT || 3000);
+  const port =
+    typeof localPort === 'number' && Number.isInteger(localPort) && localPort > 0 && localPort <= 65535
+      ? localPort
+      : (Number.isInteger(envPort) && envPort > 0 && envPort <= 65535 ? envPort : 3000);
+  return `http://127.0.0.1:${port}`;
+}
+
 export const handleMcpRpcRequest = async (req: express.Request, res: express.Response) => {
   const { jsonrpc = "2.0", id, method, params } = req.body || {};
-  const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-  const host = req.get('host') || `127.0.0.1:${process.env.PORT || 3000}`;
-  const baseUrl = `${protocol}://${host}`;
+  const baseUrl = resolveInternalMcpBaseUrl(req);
 
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Agent-Key, x-agent-key, payment-signature, PAYMENT-SIGNATURE, x-payment, X-PAYMENT, x-402-payment-proof');

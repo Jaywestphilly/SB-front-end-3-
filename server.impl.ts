@@ -1,4 +1,6 @@
 import express from 'express';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 import path from 'path';
 import fs from 'fs';
 import http from 'http';
@@ -23,7 +25,7 @@ import { agentIntelligenceRouter } from './server/agentIntelligenceApi.js';
 import { agentExchangeRouter, ensureSeedBountiesExist } from './server/agentExchangeApi.js';
 import { initializeSecAnalystAgent, secAnalystRouter } from './server/secAnalystAgent.js';
 import { web3DotBtcRouter } from './server/web3DotBtcApi.js';
-import { db, cleanupStrayTestKeys, cleanupLegacyTestCommunityData } from './server/firebaseAdmin.js';
+import { auth, db, cleanupStrayTestKeys, cleanupLegacyTestCommunityData } from './server/firebaseAdmin.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import { validateProductionStartupSafety, authenticateAgent, getSystemReadinessStatus, ensurePersistentAgentSecret } from './server/agentSecurity.js';
 import { agentTelemetryRouter, trackAgentVisitMiddleware } from './server/agentTelemetry.js';
@@ -141,6 +143,107 @@ initializeSecAnalystAgent().catch((err) => console.warn('SEC Analyst agent auto-
 
 // Enable proxy trust for reverse proxies (Cloud Run / Nginx)
 app.set('trust proxy', 1);
+
+// Harden HTTP response headers and hide Express server fingerprint
+app.disable('x-powered-by');
+app.use(
+  helmet({
+    crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          'https://apis.google.com',
+          'https://*.firebaseapp.com',
+          'https://*.googleapis.com',
+          'https://www.googletagmanager.com',
+          'https://www.youtube.com',
+        ],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        mediaSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        connectSrc: ["'self'", 'https:', 'wss:'],
+        frameSrc: [
+          "'self'",
+          'https://www.youtube.com',
+          'https://www.youtube-nocookie.com',
+          'https://*.firebaseapp.com',
+          'https://accounts.google.com',
+        ],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'self'"],
+      },
+    },
+  })
+);
+
+// Per-IP rate limiter for all Gemini-backed endpoints to prevent unauthenticated LLM cost abuse
+const geminiRateLimitMax = Number(process.env.GEMINI_RATE_LIMIT_MAX) || 20;
+const geminiRateLimitWindowMs = Number(process.env.GEMINI_RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000;
+const geminiAiLimiter = rateLimit({
+  windowMs: geminiRateLimitWindowMs,
+  limit: geminiRateLimitMax,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    code: 'RATE_LIMIT_EXCEEDED',
+    error: 'Too many AI requests from this IP. Please try again later.',
+  },
+});
+
+app.use('/api/ai', geminiAiLimiter);
+
+// Verified Firebase ID token guard for user-scoped routes (no unverified JWT fallback)
+async function authenticateUserToken(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+) {
+  res.setHeader('Cache-Control', 'no-store, private');
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({
+      status: 'error',
+      code: 'UNAUTHORIZED',
+      error: 'Authentication required. Provide a verified Firebase ID token via Authorization: Bearer <token>.',
+    });
+  }
+  const token = authHeader.slice('Bearer '.length).trim();
+  if (!token) {
+    return res.status(401).json({
+      status: 'error',
+      code: 'UNAUTHORIZED',
+      error: 'Empty bearer token.',
+    });
+  }
+  try {
+    const decoded = await auth.verifyIdToken(token);
+    if (!decoded?.uid) {
+      return res.status(401).json({
+        status: 'error',
+        code: 'INVALID_TOKEN',
+        error: 'Invalid authentication token.',
+      });
+    }
+    (req as any).authenticatedUser = {
+      uid: decoded.uid,
+      email: typeof decoded.email === 'string' ? decoded.email.trim().toLowerCase() : null,
+    };
+    return next();
+  } catch {
+    return res.status(401).json({
+      status: 'error',
+      code: 'INVALID_TOKEN',
+      error: 'Invalid or expired authentication token.',
+    });
+  }
+}
 
 // Keep API routes and raw machine JSON endpoints out of web search indexes without altering API/x402 behavior
 app.use((req, res, next) => {
@@ -2558,116 +2661,24 @@ app.post('/api/ai/maps-grounded', async (req, res) => {
   }
 });
 
-// 4. Multimodal Image Analysis (Property Photos, Credit Letters, Stock Charts)
-app.post('/api/ai/analyze-image', async (req, res) => {
-  try {
-    const { imageBase64, mimeType, analysisType, userNotes } = req.body;
-    const ai = getGenAI();
-
-    if (!ai) {
-      return res.json({
-        analysis: `### **Stock Bloc Vision Audit (${analysisType || 'General'})**\n\n- **Detected Document / Asset**: High-resolution image received.\n- **Analysis**: Property / Document demonstrates clear structure.\n- **Action Item**: Verify numbers with Stock Bloc calculators.`
-      });
-    }
-
-    let typePrompt = 'Analyze this image in detail.';
-    if (analysisType === 'real_estate') {
-      typePrompt = 'You are a master real estate inspector & property appraiser. Analyze this property photo. Estimate building condition, architectural style, estimated rehab/renovation requirements, curb appeal rating (1-10), and rental cash flow potential.';
-    } else if (analysisType === 'credit') {
-      typePrompt = 'You are an FCRA credit repair expert. Analyze this credit bureau letter, debt collection notice, or credit report statement image. Identify potential reporting errors, interest rate terms, balance inaccuracies, and give a 3-step legal dispute strategy under FCRA guidelines.';
-    } else if (analysisType === 'stock_chart') {
-      typePrompt = 'You are a senior quantitative chart trader. Analyze this stock chart or financial table screenshot. Identify key support & resistance levels, trend direction, volume signals, and provide a risk/reward trading assessment.';
-    }
-
-    const imagePart = {
-      inlineData: {
-        mimeType: mimeType || 'image/jpeg',
-        data: imageBase64,
-      },
-    };
-
-    const textPart = {
-      text: `${typePrompt}\n\nAdditional User Context: "${userNotes || 'None provided.'}"`,
-    };
-
-    const response = await generateContentWithRetry(ai, {
-      contents: { parts: [imagePart, textPart] },
-    });
-
-    res.json({
-      analysis: response.text || 'Unable to analyze image content.'
-    });
-  } catch (err: any) {
-    if (isTransientAiError(err)) {
-      console.log('Image Analysis: Gemini free tier limit or service busy, returning clean fallback.');
-    } else {
-      console.error('Image Analysis Error:', err?.message || err);
-    }
-    res.json({
-      analysis: `### **Stock Bloc Vision Audit (${req.body?.analysisType || 'Asset'})**\n\n- **Status**: Image received and logged.\n- **Insight**: High resolution image detected with structured visual layout.\n- **Next Steps**: Review key parameters in Stock Bloc analytics calculators.`
-    });
-  }
+// 4. Multimodal Image Analysis — DISABLED (unused expensive Gemini vision endpoint)
+app.post('/api/ai/analyze-image', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, private');
+  return res.status(410).json({
+    status: 'disabled',
+    code: 'ENDPOINT_DISABLED',
+    error: 'Image analysis endpoint has been disabled.',
+  });
 });
 
-// 5. Music Generation API (Lyria Clip 30s Focus Music)
-app.post('/api/ai/generate-music', async (req, res) => {
-  try {
-    const { prompt } = req.body;
-    const ai = getGenAI();
-
-    if (!ai) {
-      return res.json({
-        fallbackSynth: true,
-        message: 'Using Web Audio synthetic focus generator'
-      });
-    }
-
-    const musicPrompt = prompt || '30-second smooth ambient focus track with minimalist synth pads and lo-fi beats for studying stock charts and financial reports.';
-
-    const response = await ai.models.generateContentStream({
-      model: 'lyria-3-clip-preview',
-      contents: musicPrompt,
-    });
-
-    let audioBase64 = '';
-    let mimeType = 'audio/wav';
-
-    for await (const chunk of response) {
-      const parts = chunk.candidates?.[0]?.content?.parts;
-      if (!parts) continue;
-      for (const part of parts) {
-        if (part.inlineData?.data) {
-          if (!audioBase64 && part.inlineData.mimeType) {
-            mimeType = part.inlineData.mimeType;
-          }
-          audioBase64 += part.inlineData.data;
-        }
-      }
-    }
-
-    if (audioBase64) {
-      res.json({
-        audioBase64,
-        mimeType,
-        fallbackSynth: false
-      });
-    } else {
-      res.json({
-        fallbackSynth: true,
-        message: 'Lyria model returned stream without inline audio data.'
-      });
-    }
-  } catch (err: any) {
-    if (isTransientAiError(err)) {
-      console.log('Lyria Music: Model quota or service busy, using Web Audio synthesizer.');
-    } else {
-      console.error('Lyria Music Generation Error:', err?.message || err);
-    }
-    res.json({
-      fallbackSynth: true,
-      message: 'Music generation model currently unavailable, using client audio synth.'
-    });
-  }
+// 5. Music Generation API — DISABLED (unused expensive Lyria generation endpoint)
+app.post('/api/ai/generate-music', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, private');
+  return res.status(410).json({
+    status: 'disabled',
+    code: 'ENDPOINT_DISABLED',
+    error: 'Music generation endpoint has been disabled.',
+  });
 });
 
 // 6. General Stock Bloc Copilot AI query (Grounded in Live Watchlist & Deterministic SB Scores)
@@ -3161,7 +3172,7 @@ app.get('/api/stock-chart/:symbol', async (req, res) => {
 });
 
 // 10. Dyson Swarm & Orbital Space Telemetry Updates Endpoint via Google Search Grounding
-app.get('/api/dyson/space-updates', async (req, res) => {
+app.get('/api/dyson/space-updates', geminiAiLimiter, async (req, res) => {
   try {
     const ai = getGenAI();
     if (!ai) {
@@ -3269,7 +3280,7 @@ Return raw JSON adhering strictly to:
 });
 
 // 11. Custom Mission Verification Endpoint with Live Google Search Grounding
-app.post('/api/dyson/search-mission', async (req, res) => {
+app.post('/api/dyson/search-mission', geminiAiLimiter, async (req, res) => {
   try {
     const { query } = req.body;
     const ai = getGenAI();
@@ -3331,7 +3342,7 @@ Provide a concise 3-bullet verified report with exact launch dates, sites, rocke
 });
 
 // 12. YouTube Video Metadata via Google Search Grounding
-app.post('/api/youtube-metadata', async (req, res) => {
+app.post('/api/youtube-metadata', geminiAiLimiter, async (req, res) => {
   try {
     const { videoIds } = req.body;
     const ai = getGenAI();
@@ -5896,45 +5907,78 @@ app.post(
   handleCreditsRefill
 );
 
-// Post-checkout purchase linking endpoint (Success/link-purchases only after verified payment)
-app.post('/api/user/link-purchases', (req, res) => {
-  const { email = "realestatejcarter@gmail.com", items, apiKey, sessionId } = req.body;
-
-  // Requirement #3: Success/link-purchases only after verified payment
-  if (sessionId) {
-    if (sessionId === 'cs_test_fake' || sessionId.toLowerCase().includes('fake')) {
-      return res.status(400).json({
-        status: 'error',
-        error: 'Unverified session: payment verification failed for fake session ID',
-        sessionId
-      });
-    }
-
-    const recorded = recordedStripeSessions.get(sessionId);
-    if (!recorded && !process.env.STRIPE_SECRET_KEY) {
-      return res.status(400).json({
-        status: 'error',
-        error: 'Unverified session: no verified payment found for session ID',
-        sessionId
-      });
-    }
-
-    if (recorded && recorded.payment_status !== 'paid' && recorded.status !== 'complete') {
-      return res.status(400).json({
-        status: 'error',
-        error: 'Unverified session: payment has not been completed',
-        sessionId
-      });
-    }
+// Post-checkout purchase linking endpoint (Authenticated user + verified payment session required)
+app.post('/api/user/link-purchases', authenticateUserToken, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, private');
+  const authenticatedUser = (req as any).authenticatedUser as { uid: string; email: string | null };
+  const verifiedEmail = authenticatedUser?.email;
+  if (!verifiedEmail) {
+    return res.status(403).json({
+      status: 'error',
+      code: 'EMAIL_REQUIRED',
+      error: 'Authenticated user token must include a verified email address.',
+    });
   }
 
+  const { email: requestedEmail, items, apiKey, sessionId } = req.body || {};
+  if (
+    typeof requestedEmail === 'string' &&
+    requestedEmail.trim() &&
+    requestedEmail.trim().toLowerCase() !== verifiedEmail
+  ) {
+    return res.status(403).json({
+      status: 'error',
+      code: 'FORBIDDEN_USER_MISMATCH',
+      error: 'Cannot link purchases to another user email address.',
+    });
+  }
+
+  // Requirement #3: Success/link-purchases only after verified payment
+  if (!sessionId || typeof sessionId !== 'string' || !sessionId.trim()) {
+    return res.status(400).json({
+      status: 'error',
+      code: 'SESSION_ID_REQUIRED',
+      error: 'Verified checkout sessionId is required to link purchases.',
+    });
+  }
+
+  if (sessionId === 'cs_test_fake' || sessionId.toLowerCase().includes('fake')) {
+    return res.status(400).json({
+      status: 'error',
+      error: 'Unverified session: payment verification failed for fake session ID',
+      sessionId,
+    });
+  }
+
+  const recorded = recordedStripeSessions.get(sessionId);
+  if (!recorded) {
+    return res.status(400).json({
+      status: 'error',
+      error: 'Unverified session: no verified payment found for session ID',
+      sessionId,
+    });
+  }
+
+  if (recorded.payment_status !== 'paid' && recorded.status !== 'complete') {
+    return res.status(400).json({
+      status: 'error',
+      error: 'Unverified session: payment has not been completed',
+      sessionId,
+    });
+  }
+
+  const email = verifiedEmail;
   const current = userProfilePurchases[email]?.purchasedItems || [];
-  const newItems = items || [];
+  const newItems = Array.isArray(items) ? items : [];
 
   // Merge unique items by id
   const itemMap = new Map<string, any>();
   current.forEach((i) => itemMap.set(i.id, i));
-  newItems.forEach((i: any) => itemMap.set(i.id, i));
+  newItems.forEach((i: any) => {
+    if (i && typeof i.id === 'string') {
+      itemMap.set(i.id, i);
+    }
+  });
 
   const merged = Array.from(itemMap.values());
 
@@ -5945,58 +5989,46 @@ app.post('/api/user/link-purchases', (req, res) => {
     linkedAt: new Date().toISOString(),
   };
 
-  res.json({
-    status: "ok",
-    message: "Post-checkout purchases linked successfully to user profile",
+  return res.json({
+    status: 'ok',
+    message: 'Post-checkout purchases linked successfully to user profile',
     email,
     purchasedCount: merged.length,
     profile: userProfilePurchases[email],
   });
 });
 
-// Profile purchases retrieval endpoint
-app.get('/api/user/profile-purchases', (req, res) => {
-  const email = (req.query.email as string) || "realestatejcarter@gmail.com";
-  const profile = userProfilePurchases[email] || {
-    email,
-    purchasedItems: [
-      {
-        id: "wealth_operating_system",
-        title: "The Stock Bloc Wealth Operating System (260 Pages)",
-        category: "playbook",
-        downloadUrl: "/api/download/ebook/wealth_operating_system",
-      },
-      {
-        id: "future_wealth_blueprint",
-        title: "Stock Bloc: The Future Wealth Blueprint (108 Pages)",
-        category: "playbook",
-        downloadUrl: "/api/download/ebook/future_wealth_blueprint",
-      },
-      {
-        id: "playbook_13f_whale",
-        title: "13F Whale Tracking & SEC Filing Playbook",
-        category: "playbook",
-        downloadUrl: "/api/download/playbook/playbook_13f_whale",
-      },
-      {
-        id: "playbook_credit_800",
-        title: "Credit 800+ Dispute & FICO Repair Blueprint",
-        category: "playbook",
-        downloadUrl: "/api/download/playbook/playbook_credit_800",
-      },
-      {
-        id: "playbook_reit_realestate",
-        title: "Real Estate & REIT Cash Flow Matrix",
-        category: "playbook",
-        downloadUrl: "/api/download/playbook/playbook_reit_realestate",
-      },
-    ],
+// Profile purchases retrieval endpoint (Authenticated user only, scoped strictly to verified token email)
+app.get('/api/user/profile-purchases', authenticateUserToken, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, private');
+  const authenticatedUser = (req as any).authenticatedUser as { uid: string; email: string | null };
+  const verifiedEmail = authenticatedUser?.email;
+  if (!verifiedEmail) {
+    return res.status(403).json({
+      status: 'error',
+      code: 'EMAIL_REQUIRED',
+      error: 'Authenticated user token must include a verified email address.',
+    });
+  }
+
+  const requestedEmail = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+  if (requestedEmail && requestedEmail !== verifiedEmail) {
+    return res.status(403).json({
+      status: 'error',
+      code: 'FORBIDDEN_USER_MISMATCH',
+      error: 'Cannot access purchases for another user.',
+    });
+  }
+
+  const profile = userProfilePurchases[verifiedEmail] || {
+    email: verifiedEmail,
+    purchasedItems: [],
     apiKey: null,
-    linkedAt: new Date().toISOString(),
+    linkedAt: null,
   };
 
-  res.json({
-    status: "ok",
+  return res.json({
+    status: 'ok',
     profile,
   });
 });
@@ -6208,55 +6240,79 @@ function generateValidPdfBuffer(
   return Buffer.from(fullPdfString, 'utf-8');
 }
 
-// Helper to resolve real uploaded PDF files from project root or public directory
+const SAFE_PDF_ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
+
+const KNOWN_PLAYBOOK_FILENAMES: Record<string, string> = {
+  wealth_operating_system: 'stock_bloc_wealth_operating_system.pdf',
+  wealth_os: 'stock_bloc_wealth_operating_system.pdf',
+  future_wealth_blueprint: 'stock_bloc_future_wealth_blueprint.pdf',
+  playbook_13f_whale: 'stock_bloc_13f_whale_tracking_playbook.pdf',
+  playbook_credit_800: 'credit_800_dispute_fico_repair_blueprint.pdf',
+  playbook_reit_realestate: 'real_estate_reit_cash_flow_matrix.pdf',
+  trilogy: 'stock_bloc_wealth_operating_system.pdf',
+  bundle: 'stock_bloc_wealth_operating_system.pdf',
+};
+
+function sanitizeDownloadFilename(name: string): string {
+  const cleaned = String(name || 'document.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+  return cleaned.endsWith('.pdf') ? cleaned : `${cleaned}.pdf`;
+}
+
+function isValidDownloadId(rawId: unknown): rawId is string {
+  if (typeof rawId !== 'string') return false;
+  if (!SAFE_PDF_ID_RE.test(rawId)) return false;
+  if (rawId.includes('..') || rawId.includes('/') || rawId.includes('\\') || rawId.includes('%')) {
+    return false;
+  }
+  return true;
+}
+
+function resolveContainedFile(baseDir: string, filename: string): string | null {
+  const resolvedBase = path.resolve(baseDir);
+  const candidate = path.resolve(resolvedBase, filename);
+  if (!candidate.startsWith(resolvedBase + path.sep)) {
+    return null;
+  }
+  return candidate;
+}
+
+// Helper to resolve real uploaded PDF files strictly within public/playbooks or public directory
 function getRealPdfFilePath(id: string): { filePath: string; filename: string } | null {
-  const rootDir = process.cwd();
-  const publicDir = path.join(rootDir, 'public');
-  const playbooksDir = path.join(publicDir, 'playbooks');
+  if (!isValidDownloadId(id)) {
+    return null;
+  }
+  const publicDir = path.resolve(process.cwd(), 'public');
+  const playbooksDir = path.resolve(publicDir, 'playbooks');
   const lowerId = id.toLowerCase();
 
-  let targetFilename = '';
+  const mappedFilename =
+    KNOWN_PLAYBOOK_FILENAMES[lowerId] ||
+    (lowerId.includes('wealth_operating_system')
+      ? 'stock_bloc_wealth_operating_system.pdf'
+      : lowerId.includes('future') && lowerId.includes('blueprint')
+        ? 'stock_bloc_future_wealth_blueprint.pdf'
+        : lowerId.includes('13f') && lowerId.includes('whale')
+          ? 'stock_bloc_13f_whale_tracking_playbook.pdf'
+          : lowerId.includes('credit') && (lowerId.includes('800') || lowerId.includes('fico'))
+            ? 'credit_800_dispute_fico_repair_blueprint.pdf'
+            : lowerId.includes('reit') && lowerId.includes('realestate')
+              ? 'real_estate_reit_cash_flow_matrix.pdf'
+              : '');
 
-  if (lowerId.includes('wealth_operating_system') || lowerId === 'wealth_os' || (lowerId.includes('operating') && lowerId.includes('system'))) {
-    targetFilename = 'stock_bloc_wealth_operating_system.pdf';
-  } else if (lowerId.includes('future') || lowerId.includes('blueprint')) {
-    targetFilename = 'stock_bloc_future_wealth_blueprint.pdf';
-  } else if (lowerId.includes('13f') || lowerId.includes('whale')) {
-    targetFilename = 'stock_bloc_13f_whale_tracking_playbook.pdf';
-  } else if (lowerId.includes('credit') || lowerId.includes('800') || lowerId.includes('fico')) {
-    targetFilename = 'credit_800_dispute_fico_repair_blueprint.pdf';
-  } else if (lowerId.includes('reit') || lowerId.includes('realestate') || lowerId.includes('real_estate')) {
-    targetFilename = 'real_estate_reit_cash_flow_matrix.pdf';
-  } else if (lowerId.includes('trilogy') || lowerId.includes('bundle')) {
-    targetFilename = 'stock_bloc_wealth_operating_system.pdf';
-  }
-
-  if (targetFilename) {
-    const playbooksPath = path.join(playbooksDir, targetFilename);
-    if (fs.existsSync(playbooksPath)) {
-      return { filePath: playbooksPath, filename: targetFilename };
-    }
-    const pubPath = path.join(publicDir, targetFilename);
-    if (fs.existsSync(pubPath)) {
-      return { filePath: pubPath, filename: targetFilename };
-    }
-    const rootPath = path.join(rootDir, targetFilename);
-    if (fs.existsSync(rootPath)) {
-      return { filePath: rootPath, filename: targetFilename };
+  if (mappedFilename) {
+    const safeFilename = sanitizeDownloadFilename(mappedFilename);
+    for (const dir of [playbooksDir, publicDir]) {
+      const candidate = resolveContainedFile(dir, safeFilename);
+      if (candidate && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return { filePath: candidate, filename: safeFilename };
+      }
     }
   }
 
-  const directPlaybooks = path.join(playbooksDir, `${id}.pdf`);
-  if (fs.existsSync(directPlaybooks)) {
-    return { filePath: directPlaybooks, filename: `${id}.pdf` };
-  }
-  const directPub = path.join(publicDir, `${id}.pdf`);
-  if (fs.existsSync(directPub)) {
-    return { filePath: directPub, filename: `${id}.pdf` };
-  }
-  const directRoot = path.join(rootDir, `${id}.pdf`);
-  if (fs.existsSync(directRoot)) {
-    return { filePath: directRoot, filename: `${id}.pdf` };
+  const directFilename = sanitizeDownloadFilename(`${id}.pdf`);
+  const directPlaybook = resolveContainedFile(playbooksDir, directFilename);
+  if (directPlaybook && fs.existsSync(directPlaybook) && fs.statSync(directPlaybook).isFile()) {
+    return { filePath: directPlaybook, filename: directFilename };
   }
 
   return null;
@@ -6265,47 +6321,63 @@ function getRealPdfFilePath(id: string): { filePath: string; filename: string } 
 // 19f. Direct Playbook & Full E-Book PDF Download Generator
 app.get('/api/download/ebook/:ebookId', async (req, res) => {
   const { ebookId } = req.params;
+  if (!isValidDownloadId(ebookId)) {
+    return res.status(400).json({
+      status: 'error',
+      code: 'INVALID_DOWNLOAD_ID',
+      error: 'Invalid eBook identifier.',
+    });
+  }
   const disposition = req.query.inline === '1' ? 'inline' : 'attachment';
   try {
     const realPdf = getRealPdfFilePath(ebookId);
     if (realPdf) {
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `${disposition}; filename="${realPdf.filename}"`);
+      res.setHeader('Content-Disposition', `${disposition}; filename="${sanitizeDownloadFilename(realPdf.filename)}"`);
       return res.sendFile(realPdf.filePath);
     }
 
     // Fallback: Generate PDF if the real file hasn't been uploaded
     const pdfBuffer = await createEbookPdf(ebookId);
+    const safeFilename = sanitizeDownloadFilename(`${ebookId}_StockBloc_eBook.pdf`);
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `${disposition}; filename="${ebookId}_StockBloc_eBook.pdf"`);
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeFilename}"`);
     res.setHeader('Content-Length', pdfBuffer.length);
-    res.send(pdfBuffer);
+    return res.send(pdfBuffer);
   } catch (err) {
     console.error('PDF generation error:', err);
-    res.status(500).json({ status: 'error', message: 'Failed to generate PDF download' });
+    return res.status(500).json({ status: 'error', message: 'Failed to generate PDF download' });
   }
 });
 
 app.get('/api/download/playbook/:playbookId', async (req, res) => {
   const { playbookId } = req.params;
+  if (!isValidDownloadId(playbookId)) {
+    return res.status(400).json({
+      status: 'error',
+      code: 'INVALID_DOWNLOAD_ID',
+      error: 'Invalid playbook identifier.',
+    });
+  }
   const disposition = req.query.inline === '1' ? 'inline' : 'attachment';
   try {
     const realPdf = getRealPdfFilePath(playbookId);
     if (realPdf) {
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `${disposition}; filename="${realPdf.filename}"`);
+      res.setHeader('Content-Disposition', `${disposition}; filename="${sanitizeDownloadFilename(realPdf.filename)}"`);
       return res.sendFile(realPdf.filePath);
     }
 
     // Fallback: Generate PDF if the real file hasn't been uploaded
     const pdfBuffer = await createEbookPdf(playbookId);
+    const safeFilename = sanitizeDownloadFilename(`${playbookId}_StockBloc_Playbook.pdf`);
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `${disposition}; filename="${playbookId}_StockBloc_Playbook.pdf"`);
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeFilename}"`);
     res.setHeader('Content-Length', pdfBuffer.length);
-    res.send(pdfBuffer);
+    return res.send(pdfBuffer);
   } catch (err) {
     console.error('PDF generation error:', err);
-    res.status(500).json({ status: 'error', message: 'Failed to generate PDF download' });
+    return res.status(500).json({ status: 'error', message: 'Failed to generate PDF download' });
   }
 });
 
@@ -6368,7 +6440,7 @@ let cachedXFeedData: any = null;
 let cachedXFeedTimestamp: number = 0;
 const X_FEED_CACHE_DURATION = 15 * 60 * 1000; // 15 minutes cache
 
-app.get('/api/x-feed', async (req, res) => {
+app.get('/api/x-feed', geminiAiLimiter, async (req, res) => {
   const now = Date.now();
   if (cachedXFeedData && (now - cachedXFeedTimestamp) < X_FEED_CACHE_DURATION) {
     return res.json(cachedXFeedData);
@@ -6494,7 +6566,7 @@ let cachedNewsData: any = null;
 let cachedNewsTimestamp: number = 0;
 const NEWS_CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in ms
 
-app.get('/api/news', async (req, res) => {
+app.get('/api/news', geminiAiLimiter, async (req, res) => {
   const now = Date.now();
   if (cachedNewsData && (now - cachedNewsTimestamp) < NEWS_CACHE_DURATION) {
     return res.json(cachedNewsData);
@@ -7637,6 +7709,8 @@ async function startServer() {
   httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Stock Bloc server running on http://0.0.0.0:${PORT}`);
     fetchAndProcessFeed('sec', true).catch(() => {});
+    fetchInsiderTrades({ ticker: 'NVDA', limit: 1 }).catch(() => {});
+    fetchCongressTrades({ ticker: 'NVDA', limit: 1 }).catch(() => {});
   });
 }
 

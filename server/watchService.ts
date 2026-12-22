@@ -115,6 +115,19 @@ function isPrivateOrReservedIpv6(rawIp: string): boolean {
   if (ip.startsWith('::ffff:')) {
     const mapped = ip.slice('::ffff:'.length);
     if (net.isIPv4(mapped)) return isPrivateOrReservedIpv4(mapped);
+    // Node's URL parser normalizes IPv4-mapped IPv6 (e.g. [::ffff:127.0.0.1]) to hex form (::ffff:7f00:1)
+    const hexPairMatch = mapped.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (hexPairMatch) {
+      const hi = parseInt(hexPairMatch[1], 16);
+      const lo = parseInt(hexPairMatch[2], 16);
+      const dotted = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+      return isPrivateOrReservedIpv4(dotted);
+    }
+    return true;
+  }
+  // 0:0:0:0:0:ffff:... expanded form or 64:ff9b:: NAT64 or 2002:: 6to4
+  if (/^(0+:){5}ffff:/i.test(ip) || ip.startsWith('64:ff9b:') || ip.startsWith('2002:')) {
+    return true;
   }
   // fc00::/7 unique local, fe80::/10 link-local, ff00::/8 multicast
   if (/^(fc|fd|fe[89ab]|ff)/i.test(ip)) return true;
