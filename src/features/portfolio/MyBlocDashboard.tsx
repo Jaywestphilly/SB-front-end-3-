@@ -308,7 +308,14 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
         return;
       }
       try {
-        const res = await fetch(`/api/user/profile-purchases?email=${encodeURIComponent(currentUser.email)}`);
+        const idToken = typeof (currentUser as any).getIdToken === "function"
+          ? await (currentUser as any).getIdToken()
+          : null;
+        if (!idToken) return;
+        const res = await fetch(`/api/user/profile-purchases`, {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (!res.ok) return;
         const data = await res.json();
         if (data.status === "ok" && data.profile?.purchasedItems?.length) {
           setPurchasedItems(data.profile.purchasedItems);

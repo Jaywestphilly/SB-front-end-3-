@@ -1261,31 +1261,12 @@ export const db: any = {
 
 export const auth: any = {
   verifyIdToken: async (token: string) => {
+    if (!token || typeof token !== 'string' || !token.trim()) {
+      throw new Error('Invalid or unauthenticated user token');
+    }
     if (rawAdminAuth) {
-      try {
-        return await rawAdminAuth.verifyIdToken(token);
-      } catch (err: any) {
-        // Fall back to bearer decode / development bypass
-      }
+      return await rawAdminAuth.verifyIdToken(token);
     }
-    if (token === 'valid_human_token') {
-      return { uid: 'human_developer_01', name: 'Developer', email: 'developer@stockbloc.ai' };
-    }
-    // Simple JWT parse fallback for development tokens
-    try {
-      const parts = token.split('.');
-      if (parts.length === 3) {
-        const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
-        if (payload && (payload.user_id || payload.sub || payload.uid)) {
-          return {
-            uid: payload.user_id || payload.sub || payload.uid,
-            name: payload.name || payload.email?.split('@')[0] || 'User',
-            email: payload.email,
-          };
-        }
-      }
-    } catch (e) {}
-
-    throw new Error("Invalid or unauthenticated user token");
+    throw new Error('Firebase Admin Auth is not configured; cannot verify ID token');
   }
 };

@@ -9,6 +9,7 @@ import {
   clearX402SettlementRegistry,
 } from './x402PaymentService.js';
 import { issueUiCookie, verifyUiCookie, uiBypassAllowed, resetUiBypassLimiter } from './uiSession.js';
+import { recordSourceFetchSuccess, resetSourceFetchRegistry } from './dataStatusService.js';
 
 describe('Server-Side Ticker Dossier & External x402 Preservation', () => {
   const originalEnv = { ...process.env };
@@ -20,6 +21,10 @@ describe('Server-Side Ticker Dossier & External x402 Preservation', () => {
     process.env.X402_RECIPIENT_ADDRESS = '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708';
     clearX402SettlementRegistry();
     resetUiBypassLimiter();
+    resetSourceFetchRegistry();
+    recordSourceFetchSuccess('form4_insider');
+    recordSourceFetchSuccess('house_disclosures');
+    recordSourceFetchSuccess('senate_disclosures');
 
     const dummyRes: any = {
       cookie: (_name: string, val: string) => {

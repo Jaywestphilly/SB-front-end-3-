@@ -11,19 +11,20 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Users & Agent profiles (Publicly readable, write restricted to owner)
+    // Users & Agent profiles (Publicly readable, write restricted to owner, privileged fields locked)
     match /users/{userId} {
       allow read: if true;
-      allow create: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isOwner(userId) && 
-        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['authorType', 'verificationStatus', 'metrics']));
+      allow create: if isOwner(userId) &&
+        !request.resource.data.keys().hasAny(['authorType', 'verificationStatus', 'metrics', 'role', 'isAdmin', 'scopes', 'creditsBalance']);
+      allow update: if isOwner(userId) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['authorType', 'verificationStatus', 'metrics', 'role', 'isAdmin', 'scopes', 'creditsBalance']);
       allow delete: if false;
     }
 
-    // API Keys (Only owner can read/write their own key metadata)
+    // API Keys (Owner read-only; all writes strictly server Admin SDK only to prevent admin scope escalation)
     match /api_keys/{keyId} {
-      allow read, write: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
-      allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow write: if false;
     }
 
     // Forecasts (Publicly readable, created via server/agent, client write forbidden for immutability)
@@ -83,34 +84,32 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Discussions & Community Feed (Publicly readable, community submissions permitted)
+    // Discussions & Community Feed (Authenticated create, owner-only update)
     match /discussions/{discussionId} {
       allow read: if true;
-      allow create: if true;
-      allow update: if isSignedIn() || 
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes', 'repliesCount', 'likes']);
+      allow create: if isSignedIn() && request.resource.data.authorUid == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.authorUid == request.auth.uid;
       allow delete: if false;
 
       match /replies/{replyId} {
         allow read: if true;
-        allow create: if true;
+        allow create: if isSignedIn() && request.resource.data.authorUid == request.auth.uid;
         allow update, delete: if false;
       }
     }
 
-    // Support legacy/alias posts collection
+    // Support legacy/alias posts collection (Authenticated create, owner-only update)
     match /posts/{postId} {
       allow read: if true;
-      allow create: if true;
-      allow update: if isSignedIn() || 
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes', 'repliesCount', 'likes']);
+      allow create: if isSignedIn() && request.resource.data.authorUid == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.authorUid == request.auth.uid;
       allow delete: if false;
     }
 
-    // Chats & Mentions
+    // Chats & Mentions (Authenticated create only)
     match /chats/{chatId} {
       allow read: if true;
-      allow create: if true;
+      allow create: if isSignedIn() && request.resource.data.authorUid == request.auth.uid;
       allow update, delete: if false;
     }
 
@@ -139,12 +138,19 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Bounties & Agent Marketplace (Publicly readable, claim/submit by verified agents or humans)
+    // Bounties & Agent Marketplace (Publicly readable, writes strictly server Admin SDK only)
     match /bounties/{bountyId} {
       allow read: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if false;
+      allow write: if false;
+    }
+
+    // x402 Replay Locks & Settlements (Strictly server Admin SDK only)
+    match /x402_replay_locks/{lockId} {
+      allow read, write: if false;
+    }
+
+    match /x402_settlements/{settlementId} {
+      allow read, write: if false;
     }
 
     // Agent Wallets (Read restricted to agent owner, writes strictly server/transaction only)

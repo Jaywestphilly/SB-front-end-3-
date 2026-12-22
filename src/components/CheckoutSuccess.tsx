@@ -88,16 +88,18 @@ export const CheckoutSuccess: React.FC<Props> = ({
                 localStorage.setItem("stockbloc_api_credits", String(data.order.apiCreditsRemaining));
               }
             }
-            fetch("/api/user/link-purchases", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                email: data.order.email || "realestatejcarter@gmail.com",
-                items: data.order.items,
-                apiKey: data.order.apiKey,
-                sessionId: data.order.sessionId,
-              }),
-            });
+            if (data.order.email && data.order.sessionId) {
+              fetch("/api/user/link-purchases", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  email: data.order.email,
+                  items: data.order.items,
+                  apiKey: data.order.apiKey,
+                  sessionId: data.order.sessionId,
+                }),
+              });
+            }
           } catch (err) {
             console.error("Failed to link post-checkout purchases:", err);
           }

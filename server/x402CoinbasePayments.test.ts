@@ -28,6 +28,7 @@ import {
   inMemoryKeyRegistry,
   inMemoryWalletRegistry
 } from './agentPlatform.js';
+import { recordSourceFetchSuccess, resetSourceFetchRegistry } from './dataStatusService.js';
 
 describe('Coinbase CDP x402 Real Payment Protocol Integration', () => {
   const originalEnv = { ...process.env };
@@ -37,10 +38,12 @@ describe('Coinbase CDP x402 Real Payment Protocol Integration', () => {
     delete process.env.X402_RECIPIENT_ADDRESS;
     resetFacilitatorMock();
     clearX402SettlementRegistry();
+    resetSourceFetchRegistry();
   });
 
   afterEach(() => {
     process.env = { ...originalEnv };
+    resetSourceFetchRegistry();
     vi.restoreAllMocks();
   });
 
@@ -653,6 +656,9 @@ describe('Coinbase CDP x402 Real Payment Protocol Integration', () => {
 
     it('manifest parity: every priced endpoint in manifest.json returns 402 for unauthenticated requests with no free-tier bypass', async () => {
       process.env.X402_RECIPIENT_ADDRESS = TEST_RECIPIENT_ADDRESS;
+      recordSourceFetchSuccess('form4_insider');
+      recordSourceFetchSuccess('house_disclosures');
+      recordSourceFetchSuccess('senate_disclosures');
       const manifest = JSON.parse(fs.readFileSync('public/agents/manifest.json', 'utf8'));
       const app = createTestApp();
 

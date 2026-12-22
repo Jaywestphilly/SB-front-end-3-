@@ -4354,8 +4354,9 @@ agentExchangeRouter.get(['/agents/:agentId/reputation/composite', '/reputation/:
   }
 });
 
-agentExchangeRouter.get('/security/audit-logs', async (req: Request, res: Response) => {
+agentExchangeRouter.get('/security/audit-logs', authenticateAgent, requireScope('admin'), async (req: Request, res: Response) => {
   try {
+    res.setHeader('Cache-Control', 'no-store, private');
     const limit = Math.min(100, parseInt(req.query.limit as string, 10) || 50);
     const logs = getRecentSecurityAuditLogs(limit);
     return res.json({ success: true, count: logs.length, logs });

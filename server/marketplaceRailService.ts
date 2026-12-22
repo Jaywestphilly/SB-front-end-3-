@@ -26,10 +26,12 @@
  */
 
 import crypto from 'crypto';
+import dns from 'dns';
 import net from 'net';
 import { Router, Request, Response } from 'express';
 import { db } from './firebaseAdmin.js';
 import { constantTimeCompare } from './agentSecurity.js';
+import { isPrivateOrReservedIp } from './watchService.js';
 import {
   encodePaymentRequiredHeader,
   decodePaymentSignatureHeader,
@@ -284,14 +286,18 @@ const EVM_ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 const TX_HASH_RE = /^0x[a-fA-F0-9]{64}$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/;
 
+type DnsLookupFn = (hostname: string) => Promise<Array<{ address: string; family?: number }>>;
+
 let allowPrivateUpstreamForTesting = false;
 let customUpstreamFetchForTesting: typeof fetch | null = null;
 let customBuyTimeoutMsForTesting: number | null = null;
+let customDnsLookupForTesting: DnsLookupFn | null = null;
 
 export function setMarketplaceTestingHooks(opts: {
   allowPrivateUpstream?: boolean;
   upstreamFetch?: typeof fetch | null;
   buyTimeoutMs?: number | null;
+  dnsLookup?: DnsLookupFn | null;
 }): void {
   if (opts.allowPrivateUpstream !== undefined) {
     allowPrivateUpstreamForTesting = opts.allowPrivateUpstream;
@@ -302,44 +308,56 @@ export function setMarketplaceTestingHooks(opts: {
   if (opts.buyTimeoutMs !== undefined) {
     customBuyTimeoutMsForTesting = opts.buyTimeoutMs;
   }
+  if (opts.dnsLookup !== undefined) {
+    customDnsLookupForTesting = opts.dnsLookup;
+  }
 }
 
+const BLOCKED_UPSTREAM_HOSTS = new Set([
+  'localhost',
+  '0.0.0.0',
+  '::1',
+  'metadata.google.internal',
+  'metadata.goog',
+  'metadata',
+  'instance-data',
+  '169.254.169.254'
+]);
+
 function isPrivateOrBlockedHostname(hostname: string): boolean {
-  const lower = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  const lower = hostname.toLowerCase().replace(/\.$/, '').replace(/^\[|\]$/g, '');
+  if (!lower) return true;
   if (
-    lower === 'localhost' ||
-    lower === '0.0.0.0' ||
-    lower === '::1' ||
+    BLOCKED_UPSTREAM_HOSTS.has(lower) ||
+    lower.endsWith('.localhost') ||
     lower.endsWith('.local') ||
     lower.endsWith('.internal') ||
-    lower === 'metadata.google.internal' ||
-    lower === '169.254.169.254'
+    lower.endsWith('.arpa')
   ) {
     return true;
   }
 
-  const ipVersion = net.isIP(lower);
-  if (ipVersion === 4) {
-    const parts = lower.split('.').map(Number);
-    if (parts[0] === 10) return true;
-    if (parts[0] === 127) return true;
-    if (parts[0] === 0) return true;
-    if (parts[0] === 169 && parts[1] === 254) return true;
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-    if (parts[0] === 192 && parts[1] === 168) return true;
-    if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return true;
-  } else if (ipVersion === 6) {
-    if (lower === '::1' || lower.startsWith('fc') || lower.startsWith('fd') || lower.startsWith('fe80')) {
-      return true;
-    }
+  if (net.isIP(lower) !== 0) {
+    return isPrivateOrReservedIp(lower);
   }
+
+  // Reject single-label hostnames (e.g. internal Docker/K8s service names like http://redis)
+  if (!lower.includes('.')) {
+    return true;
+  }
+
   return false;
 }
 
 export function validateUpstreamUrl(rawUrl: string): { ok: true; url: URL } | { ok: false; error: string } {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed || trimmed.length > 2048) {
+    return { ok: false, error: 'endpointUrl must be a valid URL under 2048 characters.' };
+  }
+
   let parsed: URL;
   try {
-    parsed = new URL(rawUrl);
+    parsed = new URL(trimmed);
   } catch {
     return { ok: false, error: 'endpointUrl must be a valid URL.' };
   }
@@ -348,11 +366,71 @@ export function validateUpstreamUrl(rawUrl: string): { ok: true; url: URL } | { 
     return { ok: false, error: 'endpointUrl must use https://.' };
   }
 
+  if (parsed.username || parsed.password) {
+    return { ok: false, error: 'endpointUrl must not include embedded credentials.' };
+  }
+
   if (!allowPrivateUpstreamForTesting && isPrivateOrBlockedHostname(parsed.hostname)) {
     return { ok: false, error: 'endpointUrl cannot target localhost, private networks, or cloud metadata endpoints.' };
   }
 
   return { ok: true, url: parsed };
+}
+
+function shouldRunDnsValidation(isLiveOutboundFetch: boolean): boolean {
+  if (allowPrivateUpstreamForTesting) return false;
+  if (customDnsLookupForTesting) return true;
+  // Always resolve DNS in production/non-test runtimes for both registration and fetch;
+  // in unit tests, still resolve DNS unless upstreamFetch is mocked.
+  if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) return true;
+  return isLiveOutboundFetch && !customUpstreamFetchForTesting;
+}
+
+export async function validateUpstreamUrlWithDns(
+  rawUrl: string
+): Promise<{ ok: true; url: URL; resolvedIps?: string[] } | { ok: false; error: string }> {
+  const staticCheck = validateUpstreamUrl(rawUrl);
+  if ('error' in staticCheck) {
+    return staticCheck;
+  }
+
+  if (allowPrivateUpstreamForTesting) {
+    return staticCheck;
+  }
+
+  const unbracketedHost = staticCheck.url.hostname.toLowerCase().replace(/\.$/, '').replace(/^\[|\]$/g, '');
+  if (net.isIP(unbracketedHost) !== 0) {
+    if (isPrivateOrReservedIp(unbracketedHost)) {
+      return {
+        ok: false,
+        error: 'endpointUrl cannot target localhost, private networks, or cloud metadata endpoints.'
+      };
+    }
+    return { ok: true, url: staticCheck.url, resolvedIps: [unbracketedHost] };
+  }
+
+  try {
+    const lookupFn: DnsLookupFn =
+      customDnsLookupForTesting ||
+      ((host: string) => dns.promises.lookup(host, { all: true }));
+    const records = await lookupFn(unbracketedHost);
+    if (!Array.isArray(records) || records.length === 0) {
+      return { ok: false, error: 'endpointUrl hostname could not be resolved via DNS.' };
+    }
+    const resolvedIps: string[] = [];
+    for (const rec of records) {
+      if (!rec?.address || isPrivateOrReservedIp(rec.address)) {
+        return {
+          ok: false,
+          error: 'endpointUrl resolved to a private, loopback, link-local, or cloud metadata IP address.'
+        };
+      }
+      resolvedIps.push(rec.address);
+    }
+    return { ok: true, url: staticCheck.url, resolvedIps };
+  } catch {
+    return { ok: false, error: 'endpointUrl hostname could not be resolved via DNS.' };
+  }
 }
 
 function getByDotPath(obj: unknown, dotPath: string): unknown {
@@ -664,7 +742,10 @@ async function callSellerEndpoint(
   | { ok: true; status: number; rawText: string; parsed: unknown }
   | { ok: false; status: number; reason: string }
 > {
-  const urlCheck = validateUpstreamUrl(listing.endpointUrl || listing.upstreamUrl);
+  const rawTargetUrl = listing.endpointUrl || listing.upstreamUrl;
+  const urlCheck = shouldRunDnsValidation(true)
+    ? await validateUpstreamUrlWithDns(rawTargetUrl)
+    : validateUpstreamUrl(rawTargetUrl);
   if ('error' in urlCheck) {
     return { ok: false, status: 0, reason: urlCheck.error };
   }
@@ -911,7 +992,10 @@ export async function applyMarketplaceListing(
     return { ok: false, status: 400, error: 'contact (email, handle, or URL) is required.' };
   }
 
-  const endpointCheck = validateUpstreamUrl(String(input.endpointUrl || '').trim());
+  const rawEndpointUrl = String(input.endpointUrl || '').trim();
+  const endpointCheck = shouldRunDnsValidation(false)
+    ? await validateUpstreamUrlWithDns(rawEndpointUrl)
+    : validateUpstreamUrl(rawEndpointUrl);
   if ('error' in endpointCheck) {
     return { ok: false, status: 400, error: endpointCheck.error };
   }
@@ -1058,7 +1142,10 @@ export async function createMarketplaceListing(
     return { ok: false, status: 400, error: 'sellerWallet must be a valid 0x EVM address on Base.' };
   }
 
-  const upstreamCheck = validateUpstreamUrl(String(input.upstreamUrl || '').trim());
+  const rawUpstreamUrl = String(input.upstreamUrl || '').trim();
+  const upstreamCheck = shouldRunDnsValidation(false)
+    ? await validateUpstreamUrlWithDns(rawUpstreamUrl)
+    : validateUpstreamUrl(rawUpstreamUrl);
   if ('error' in upstreamCheck) {
     return { ok: false, status: 400, error: upstreamCheck.error };
   }
@@ -1486,7 +1573,10 @@ export function createMarketplaceRailRouter(): Router {
       listing.sellerNetAtomic = split.sellerNetAtomic;
     }
     if (body.upstreamUrl !== undefined || body.endpointUrl !== undefined) {
-      const check = validateUpstreamUrl(String(body.endpointUrl || body.upstreamUrl).trim());
+      const rawUpdatedUrl = String(body.endpointUrl || body.upstreamUrl).trim();
+      const check = shouldRunDnsValidation(false)
+        ? await validateUpstreamUrlWithDns(rawUpdatedUrl)
+        : validateUpstreamUrl(rawUpdatedUrl);
       if ('error' in check) {
         return res.status(400).json({ error: check.error });
       }
