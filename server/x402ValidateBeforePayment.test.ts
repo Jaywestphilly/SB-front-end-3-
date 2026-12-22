@@ -61,13 +61,15 @@ describe('x402 Input Validation Before Payment Suite', () => {
     vi.restoreAllMocks();
   });
 
-  it('1. Unpaid empty-body probe receives clean HTTP 402 payment challenge before strict body validation', async () => {
+  it('1. Unpaid empty-body probe with missing ticker returns free HTTP 400 before 402 payment challenge', async () => {
     const res = await request(app)
       .post('/api/v1/sec/analyst')
       .send({});
 
-    expect(res.status).toBe(402);
-    expect(res.headers['payment-required']).toBeDefined();
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('ticker');
+    expect(res.body.charged).toBe(false);
+    expect(res.headers['payment-required']).toBeUndefined();
   });
 
   it('2. Malformed request with PAYMENT-SIGNATURE header attached still returns 400/405 without payment challenge', async () => {
@@ -104,13 +106,15 @@ describe('x402 Input Validation Before Payment Suite', () => {
     expect(res.headers['payment-required']).toBeUndefined();
   });
 
-  it('5. POST /api/v1/sec/job with {} returns 402 unpaid, and 400 field: ticker with charged: false when PAYMENT-SIGNATURE is attached', async () => {
+  it('5. POST /api/v1/sec/job with {} returns free 400 field: ticker with charged: false both unpaid and with PAYMENT-SIGNATURE', async () => {
     const probe = await request(app)
       .post('/api/v1/sec/job')
       .send({});
 
-    expect(probe.status).toBe(402);
-    expect(probe.headers['payment-required']).toBeDefined();
+    expect(probe.status).toBe(400);
+    expect(probe.body.field).toBe('ticker');
+    expect(probe.body.charged).toBe(false);
+    expect(probe.headers['payment-required']).toBeUndefined();
 
     const fakeSig = Buffer.from(JSON.stringify({ x402Version: 2, payload: { signature: '0xtest' } })).toString('base64');
     const res = await request(app)
@@ -146,13 +150,14 @@ describe('x402 Input Validation Before Payment Suite', () => {
     expect(inMemoryKeyRegistry.size).toBe(initialKeyCount);
   });
 
-  it('7. POST /api/v1/sec/analyze with ticker ZZZQX9 returns 404 TICKER_NOT_FOUND and never success: true', async () => {
+  it('7. POST /api/v1/sec/analyze retired alias returns 410 ENDPOINT_RETIRED and never success: true', async () => {
     const res = await request(app)
       .post('/api/v1/sec/analyze')
       .send({ ticker: 'ZZZQX9', filingType: '10-K' });
 
-    expect(res.status).toBe(404);
-    expect(res.body.code).toBe('TICKER_NOT_FOUND');
+    expect(res.status).toBe(410);
+    expect(res.body.code).toBe('ENDPOINT_RETIRED');
+    expect(res.body.charged).toBe(false);
     expect(res.body.success).not.toBe(true);
   });
 

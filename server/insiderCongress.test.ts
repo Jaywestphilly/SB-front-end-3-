@@ -227,14 +227,16 @@ describe('Insider & Congressional Trade Feeds (/api/v1/data/insider & /api/v1/da
 
     const paidHeader = makePaidHeader('0xnonce_invalid_insider_congress');
 
-    // Bare unpaid probes receive clean HTTP 402 before strict query validation
+    // Missing required ticker/person fails free with 400 (charged: false) before HTTP 402
     const probeInsider = await request(app).get('/api/v1/data/insider');
-    expect(probeInsider.status).toBe(402);
-    expect(probeInsider.headers['payment-required']).toBeDefined();
+    expect(probeInsider.status).toBe(400);
+    expect(probeInsider.body.charged).toBe(false);
+    expect(probeInsider.headers['payment-required']).toBeUndefined();
 
     const probeCongress = await request(app).get('/api/v1/data/congress');
-    expect(probeCongress.status).toBe(402);
-    expect(probeCongress.headers['payment-required']).toBeDefined();
+    expect(probeCongress.status).toBe(400);
+    expect(probeCongress.body.charged).toBe(false);
+    expect(probeCongress.headers['payment-required']).toBeUndefined();
 
     // Unknown ticker still returns free 404 even when unpaid
     const unknownTickerRes = await request(app).get('/api/v1/data/insider?ticker=ZZZZZZ999');

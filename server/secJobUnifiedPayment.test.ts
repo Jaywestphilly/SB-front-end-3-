@@ -193,11 +193,12 @@ describe('SEC Job Unified Payment Architecture Suite', () => {
     const { agentId, rawApiKey } = registerTestAgent(100, 0);
     const idempotencyKey = 'idem_sec_retry_unique_9999';
 
-    // Seed idempotency in settlement registry
+    // Seed idempotency in settlement registry matching the original request
     inMemorySettlementRegistry.set(idempotencyKey, {
       settledAt: new Date().toISOString(),
       jobId: 'sec_job_cached_001',
-      output: { ticker: 'MSFT', filingType: '10-Q', summary: 'Cached analysis' }
+      requesterAgentId: agentId,
+      output: { ticker: 'MSFT', filingType: '10-K', summary: 'Cached analysis' }
     } as any);
 
     const res = await request(server)

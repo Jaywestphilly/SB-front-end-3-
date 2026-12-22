@@ -85,6 +85,9 @@ async function startBuiltProductionServer(opts: {
     PORT: String(port),
     DEFAULT_APP_PORT: String(port),
     AGENT_API_SECRET_KEY: SMOKE_AGENT_KEY,
+    X402_RECIPIENT_ADDRESS: '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708',
+    CDP_API_KEY_ID: 'smoke_cdp_key_id_0123456789abcdef',
+    CDP_API_KEY_SECRET: 'smoke_cdp_key_secret_0123456789abcdef',
     SB_DATA_DIR: tempDataDir,
   };
   delete env.VITEST;

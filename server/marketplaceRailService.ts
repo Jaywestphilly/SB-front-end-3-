@@ -1690,9 +1690,35 @@ export function createMarketplaceRailRouter(): Router {
     let settlementRecord: SettledX402Record;
     let saleEntry: MarketplaceSaleLedgerEntry;
 
+    if (existingSettlement) {
+      const matchesEndpoint = !existingSettlement.endpointId || existingSettlement.endpointId === endpointKey;
+      const matchesAmount = !existingSettlement.atomicAmount || existingSettlement.atomicAmount === listing.atomicAmount;
+      if (!matchesEndpoint || !matchesAmount) {
+        res.setHeader('Cache-Control', 'no-store, private');
+        return res.status(402).json({
+          status: 'payment_replay_rejected',
+          code: 'PAYMENT_REPLAY_MISMATCH',
+          statusCode: 402,
+          charged: false,
+          error: 'x402 payment payload or nonce was already settled for a different marketplace listing or endpoint.'
+        });
+      }
+    }
+
     if (existingSettlement && existingSaleId && saleLedger.has(existingSaleId)) {
+      const candidateSale = saleLedger.get(existingSaleId)!;
+      if (candidateSale.listingId !== listing.listingId || candidateSale.grossAtomic !== listing.atomicAmount) {
+        res.setHeader('Cache-Control', 'no-store, private');
+        return res.status(402).json({
+          status: 'payment_replay_rejected',
+          code: 'PAYMENT_REPLAY_MISMATCH',
+          statusCode: 402,
+          charged: false,
+          error: 'x402 payment payload or nonce was already settled for a different marketplace listing.'
+        });
+      }
       settlementRecord = existingSettlement;
-      saleEntry = saleLedger.get(existingSaleId)!;
+      saleEntry = candidateSale;
       res.setHeader('PAYMENT-RESPONSE', settlementRecord.responseHeader);
     } else {
       try {
@@ -1733,7 +1759,8 @@ export function createMarketplaceRailRouter(): Router {
           settleResult,
           responseHeader,
           settledAt: paidAt,
-          endpointId: endpointKey
+          endpointId: endpointKey,
+          atomicAmount: listing.atomicAmount
         };
         saveX402Settlement(keys, settlementRecord);
 

@@ -153,16 +153,19 @@ export function uiBypassAllowed(req: Request): boolean {
     const ip = req.ip || req.socket?.remoteAddress || '127.0.0.1';
     const now = Date.now();
     const client = (uiBypassStore as any).getClient(ip);
+    if (!client || !client.resetTime || typeof client.resetTime.getTime !== 'function') {
+      return false;
+    }
     if (client.resetTime.getTime() <= now) {
       (uiBypassStore as any).resetClient(client, now);
     }
-    if (client.totalHits >= 120) {
+    if (typeof client.totalHits !== 'number' || client.totalHits >= 120) {
       return false;
     }
     client.totalHits++;
     return true;
   } catch {
-    return true;
+    return false;
   }
 }
 

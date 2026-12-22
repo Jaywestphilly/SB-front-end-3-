@@ -822,9 +822,10 @@ app.get(['/api/v1/sec/8k-events', '/api/sec/8k-events'], async (req, res) => {
     const ticker = (req.query.ticker as string) || (req.query.symbol as string);
     const limit = req.query.limit !== undefined ? Number(req.query.limit) : undefined;
     const { status, body } = await fetchSec8kEvents({ ticker, limit });
-    res.setHeader('Cache-Control', 'public, max-age=180');
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(status).json(body);
   } catch (err: any) {
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(503).json({
       status: 'error',
       error: 'sec_unavailable',
@@ -840,9 +841,10 @@ app.get(['/api/v1/signals/8k', '/api/signals/8k'], async (req, res) => {
     const since = req.query.since !== undefined ? String(req.query.since) : undefined;
     const limit = req.query.limit !== undefined ? Number(req.query.limit) : undefined;
     const { status, body } = await fetchSignals8k({ ticker, watchlist, since, limit });
-    res.setHeader('Cache-Control', 'public, max-age=120');
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(status).json(body);
   } catch (err: any) {
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(503).json({
       status: 'error',
       error: 'sec_unavailable',
@@ -856,9 +858,10 @@ app.get(['/api/v1/intelligence/changes', '/api/intelligence/changes'], async (re
     const ticker = (req.query.ticker as string) || (req.query.symbol as string);
     const since = req.query.since !== undefined ? String(req.query.since) : undefined;
     const { status, body } = await fetchTickerIntelligenceChanges({ ticker, since });
-    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(status).json(body);
   } catch (err: any) {
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(503).json({
       status: 'error',
       error: 'intelligence_changes_unavailable',
@@ -873,9 +876,10 @@ app.get(['/api/v1/intelligence/verdict', '/api/intelligence/verdict'], async (re
     const ticker = (req.query.ticker as string) || (req.query.symbol as string) || undefined;
     const asset = (req.query.asset as string) || undefined;
     const { status, body } = await buildLiveVerdict({ ticker, asset });
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(status).json(body);
   } catch (err: any) {
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(503).json({
       status: 'error',
       error: 'verdict_unavailable',
@@ -891,9 +895,10 @@ app.get(['/api/v1/intelligence/filing-ping', '/api/intelligence/filing-ping'], a
     const ticker = (req.query.ticker as string) || (req.query.symbol as string) || undefined;
     const since = req.query.since !== undefined ? String(req.query.since) : undefined;
     const { status, body } = await fetchFilingPing({ ticker, since });
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(status).json(body);
   } catch (err: any) {
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(503).json({
       status: 'error',
       error: 'filing_ping_unavailable',
@@ -908,9 +913,10 @@ app.get(['/api/v1/market/quote-fresh', '/api/market/quote-fresh'], async (req, r
   try {
     const ticker = (req.query.ticker as string) || (req.query.symbol as string) || (req.query.asset as string) || undefined;
     const { status, body } = await fetchFreshQuoteUtility({ ticker });
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(status).json(body);
   } catch (err: any) {
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(503).json({
       status: 'error',
       error: 'quote_fresh_unavailable',
@@ -933,9 +939,10 @@ app.post('/api/v1/intelligence/watch', async (req: any, res) => {
       payer,
       paymentTxHash
     });
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(status).json(body);
   } catch (err: any) {
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(500).json({
       status: 'error',
       error: 'watch_creation_failed',
@@ -968,13 +975,31 @@ app.get(['/api/v1/data/insider', '/api/data/insider'], async (req, res) => {
     const limit = req.query.limit !== undefined ? Number(req.query.limit) : undefined;
     const since = req.query.since !== undefined ? String(req.query.since) : undefined;
     const { status, body } = await fetchInsiderTrades({ ticker, limit, since });
-    res.setHeader('Cache-Control', 'public, max-age=120');
+    res.setHeader('Cache-Control', 'no-store, private');
+    if (status >= 500) {
+      return res.status(status).json({ ...(body && typeof body === 'object' ? body : {}), charged: false });
+    }
+    if (status >= 200 && status < 300 && (req as any).x402Payment && !(req as any).x402Payment.settled && typeof (req as any).x402Payment.settle === 'function') {
+      try {
+        await (req as any).x402Payment.settle();
+      } catch (settleErr: any) {
+        return res.status(402).json({
+          status: 'payment_settlement_failed',
+          code: 402,
+          charged: false,
+          error: 'x402 payment settlement failed through Coinbase CDP facilitator.',
+          reason: settleErr?.message || 'On-chain settlement transaction could not be executed.'
+        });
+      }
+    }
     return res.status(status).json(body);
   } catch (err: any) {
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(503).json({
       status: 'error',
       error: 'sec_edgar_unavailable',
-      message: err?.message || 'SEC EDGAR Form 4 insider trading feed unavailable.'
+      message: err?.message || 'SEC EDGAR Form 4 insider trading feed unavailable.',
+      charged: false
     });
   }
 });
@@ -986,13 +1011,31 @@ app.get(['/api/v1/data/congress', '/api/data/congress'], async (req, res) => {
     const limit = req.query.limit !== undefined ? Number(req.query.limit) : undefined;
     const since = req.query.since !== undefined ? String(req.query.since) : undefined;
     const { status, body } = await fetchCongressTrades({ ticker, person, limit, since });
-    res.setHeader('Cache-Control', 'public, max-age=180');
+    res.setHeader('Cache-Control', 'no-store, private');
+    if (status >= 500) {
+      return res.status(status).json({ ...(body && typeof body === 'object' ? body : {}), charged: false });
+    }
+    if (status >= 200 && status < 300 && (req as any).x402Payment && !(req as any).x402Payment.settled && typeof (req as any).x402Payment.settle === 'function') {
+      try {
+        await (req as any).x402Payment.settle();
+      } catch (settleErr: any) {
+        return res.status(402).json({
+          status: 'payment_settlement_failed',
+          code: 402,
+          charged: false,
+          error: 'x402 payment settlement failed through Coinbase CDP facilitator.',
+          reason: settleErr?.message || 'On-chain settlement transaction could not be executed.'
+        });
+      }
+    }
     return res.status(status).json(body);
   } catch (err: any) {
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(503).json({
       status: 'error',
       error: 'congress_feeds_unavailable',
-      message: err?.message || 'Congressional trading disclosure feeds temporarily unavailable.'
+      message: err?.message || 'Congressional trading disclosure feeds temporarily unavailable.',
+      charged: false
     });
   }
 });
@@ -1052,9 +1095,10 @@ app.get('/api/ui/dossier/:ticker', async (req, res) => {
 app.get('/api/v1/space/telemetry', async (_req, res) => {
   try {
     const bundle = await fetchSpaceTelemetryBundle();
-    res.setHeader('Cache-Control', 'public, max-age=180');
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(200).json(bundle);
   } catch (err: any) {
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(503).json({
       status: 'error',
       error: 'space_telemetry_unavailable',
@@ -5391,7 +5435,7 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
     const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="stockbloc_market_${blocQuery || 'all'}.csv"`);
-    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.setHeader('Cache-Control', 'no-store, private');
     res.setHeader('X-Data-As-Of', updatedAt);
     return res.send(csvContent);
   }
@@ -5405,7 +5449,7 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
     watchlist
   };
 
-  res.setHeader('Cache-Control', 'public, max-age=60');
+  res.setHeader('Cache-Control', 'no-store, private');
   res.setHeader('X-Data-As-Of', updatedAt);
   return res.json(responseData);
 });
@@ -5414,7 +5458,7 @@ const secReadinessMiddleware = async (req: express.Request, res: express.Respons
   try {
     const data = await fetchAndProcessFeed('sec');
     if (!data || !data.funds || !Array.isArray(data.funds) || data.funds.length === 0 || (data as any).unavailable) {
-      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Cache-Control', 'no-store, private');
       return res.status(503).json({
         status: 'error',
         code: 'LIVE_DATA_UNAVAILABLE',
@@ -5424,7 +5468,7 @@ const secReadinessMiddleware = async (req: express.Request, res: express.Respons
     }
     const parsedCount = data.funds.filter((f: any) => f.holdings_status === 'parsed_13f_information_table' && Array.isArray(f.topHoldings) && f.topHoldings.length > 0).length;
     if (parsedCount < 7) {
-      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Cache-Control', 'no-store, private');
       return res.status(503).json({
         status: 'error',
         code: 'LIVE_DATA_UNAVAILABLE',
@@ -5435,7 +5479,7 @@ const secReadinessMiddleware = async (req: express.Request, res: express.Respons
     res.locals.secFeed = data;
     next();
   } catch (err) {
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 'no-store, private');
     return res.status(503).json({
       status: 'error',
       code: 'LIVE_DATA_UNAVAILABLE',
@@ -5459,7 +5503,7 @@ app.get(['/api/data/sec', '/api/v1/data/sec'], secReadinessMiddleware, requireX4
   }
 
   const data = res.locals.secFeed || await fetchAndProcessFeed('sec');
-  res.setHeader('Cache-Control', 'public, max-age=180');
+  res.setHeader('Cache-Control', 'no-store, private');
   res.setHeader('X-Data-As-Of', data.updated_at || 'unknown');
 
   if (req.query.limit !== undefined) {
