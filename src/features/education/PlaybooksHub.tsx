@@ -34,9 +34,7 @@ interface Props {
 }
 
 export const PlaybooksHub: React.FC<Props> = ({ onSelectTab }) => {
-  const [selectedPlaybook, setSelectedPlaybook] = useState<string | null>(null);
   const [activeEBook, setActiveEBook] = useState<EBook | null>(null);
-  const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
   const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
   const [activeSubTab, setActiveSubTab] = useState<"all" | "leaderboard" | "notebook" | "prompts" | "discovery" | "books">("all");
 
@@ -147,69 +145,8 @@ OUTPUT SCHEMA:
     },
   ];
 
-  const playbooks = [
-    {
-      id: "credit_800",
-      title: "800+ CREDIT SCORE BLUEPRINT",
-      category: "Credit Masterclass",
-      icon: ShieldCheck,
-      description:
-        "From 500 to 800 in 12 months. Step-by-step dispute letter templates, credit card utilization hacks, and primary tradeline strategies.",
-      price: "$5",
-      features: [
-        "15/3 Credit Card Payment Cycle System",
-        "Dispute Letter Templates & FCRA Guide",
-        "Primary vs Authorized User Tradeline Strategy",
-        "Authorized Dealer Credit Union Blueprint",
-      ],
-      gumroadUrl: "https://gumroad.com/l/stockbloc-credit-blueprint",
-    },
-    {
-      id: "hedge_13f",
-      title: "13F HEDGE FUND TRACKING GUIDE",
-      category: "Institutional Intel",
-      icon: Layers,
-      description:
-        "Learn how to read SEC filings, track institutional whale moves, detect insider buying clusters, and build high-conviction portfolio scores.",
-      price: "$5",
-      features: [
-        "SEC Form 13F-HR & 13D Decoding Manual",
-        "Whale Portfolio Weight & Turnover Formula",
-        "Tracking Citadel, Berkshire, & Renaissance",
-        "Quarterly Rebalancing Signal Worksheets",
-      ],
-      gumroadUrl: "https://gumroad.com/l/stockbloc-13f-guide",
-    },
-    {
-      id: "reit_income",
-      title: "REIT INCOME STRATEGY",
-      category: "Real Estate & Cash Flow",
-      icon: Building2,
-      description:
-        "Build a passive dividend income portfolio with REITs. Cap rate analysis, FFO/AFFO payout ratios, and sector rotation strategies.",
-      price: "$5",
-      features: [
-        "Data Center & Industrial REIT Analysis",
-        "AFFO Payout Safety Calculator Sheet",
-        "1031 Exchange & Opportunity Zone Basics",
-        "Monthly Dividend Compound Growth Model",
-      ],
-      gumroadUrl: "https://gumroad.com/l/stockbloc-reit-strategy",
-    },
-  ];
-
-  const handleBuy = (id: string, title: string, url: string) => {
-    triggerHaptic("selection");
-    trackEvent("playbook_viewed", { playbookId: id, title });
-    setCheckoutNotice(`Redirecting to secure checkout for "${title}"...`);
-    setTimeout(() => {
-      window.open(url, "_blank", "noopener,noreferrer");
-      setCheckoutNotice(null);
-    }, 1200);
-  };
-
   return (
-    <div className="space-y-6 pb-12 animate-fadeIn font-mono overflow-x-hidden min-w-0">
+    <div className="space-y-6 pb-12 animate-fadeIn font-mono overflow-x-clip min-w-0">
       {/* Header Banner */}
       <div className="sb-terminal-frame sb-accent-amber p-4 sm:p-6 relative overflow-hidden min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono relative z-10 mb-3 pb-2 border-b border-amber-500/20">
@@ -226,7 +163,7 @@ OUTPUT SCHEMA:
           >
             &larr; Stock Bloc Education
           </a>
-          <span className="text-neutral-400">Last updated: December 15, 2026</span>
+          <span className="text-neutral-400">Last updated: December 22, 2026</span>
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
@@ -289,12 +226,6 @@ OUTPUT SCHEMA:
           })}
         </div>
       </div>
-
-      {checkoutNotice && (
-        <div className="p-3 bg-amber-500/20 border border-amber-500/50 text-amber-200 text-xs font-bold text-center animate-pulse">
-          {checkoutNotice}
-        </div>
-      )}
 
       {/* RENDER CONTENT BASED ON SUB-TAB SELECTION */}
 
@@ -428,6 +359,9 @@ OUTPUT SCHEMA:
                   </span>
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 font-mono font-bold">
                     GOOGLE DRIVE SYNCED
+                  </span>
+                  <span className="text-[11px] text-neutral-400 font-mono">
+                    Last updated: December 22, 2026
                   </span>
                 </div>
                 <h2 className="text-lg sm:text-2xl font-black font-tech text-white uppercase tracking-wide break-words">

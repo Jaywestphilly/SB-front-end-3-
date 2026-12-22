@@ -88,7 +88,9 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
           </div>
           <div className="p-3 rounded-xl bg-neutral-900/80 border border-white/5 space-y-0.5">
             <span className="text-[10px] font-mono text-neutral-400 uppercase">Monthly Net Cash Flow</span>
-            <p className="text-base font-black text-purple-300 font-mono">${(financialModel.monthlyCashFlow / 1000).toFixed(0)}k/mo</p>
+            <p className="text-base font-black text-purple-300 font-mono">
+              ${Math.round(financialModel.monthlyCashFlow / 1000).toLocaleString("en-US")}k/mo
+            </p>
           </div>
         </div>
       </div>
@@ -104,9 +106,11 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* SUBSTATION POWER */}
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-mono">
+              <div className="flex flex-wrap justify-between gap-1 text-xs font-mono">
                 <span className="text-neutral-300 font-bold">Substation Energized Capacity</span>
-                <span className="text-emerald-300 font-bold">{substationCapacityMw} MW ({substationCapacityMw * 1000} kW)</span>
+                <span className="text-emerald-300 font-bold">
+                  {substationCapacityMw} MW ({(substationCapacityMw * 1000).toLocaleString("en-US")} kW)
+                </span>
               </div>
               <input
                 type="range"
@@ -125,9 +129,9 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
 
             {/* ACQUISITION COST */}
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-mono">
+              <div className="flex flex-wrap justify-between gap-1 text-xs font-mono">
                 <span className="text-neutral-300 font-bold">Warehouse Acquisition Cost</span>
-                <span className="text-cyan-300 font-bold">${acquisitionCostMillions} Million</span>
+                <span className="text-cyan-300 font-bold">${acquisitionCostMillions.toFixed(1)} Million</span>
               </div>
               <input
                 type="range"
@@ -146,7 +150,7 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
 
             {/* LEASE RATE */}
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-mono">
+              <div className="flex flex-wrap justify-between gap-1 text-xs font-mono">
                 <span className="text-neutral-300 font-bold">Hyperscale Lease Rate / kW / Mo</span>
                 <span className="text-amber-300 font-bold">${hyperscaleLeaseRateKwMonth} / kW / mo</span>
               </div>
@@ -167,7 +171,7 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
 
             {/* 0% CREDIT STACK */}
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-mono">
+              <div className="flex flex-wrap justify-between gap-1 text-xs font-mono">
                 <span className="text-neutral-300 font-bold">0% Business Credit Stack (Working Cap)</span>
                 <span className="text-purple-300 font-bold">${(zeroPercentCreditStack / 1000).toFixed(0)}k at 0% APR</span>
               </div>
@@ -192,7 +196,7 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
             <span className="text-xs font-bold text-neutral-300 font-mono">
               Utility Interconnection & Transformer Status
             </span>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {[
                 { id: "ACTIVE_ENERGIZED", label: "⚡ Active Energized", desc: "$3.5M / MW Multiple" },
                 { id: "SUBSTATION_APPROVED", label: "📋 Permitted / Approved", desc: "$1.8M / MW Multiple" },

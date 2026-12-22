@@ -65,17 +65,25 @@ export const CreditBuildingHub: React.FC = () => {
     if (activeTab === "live_macro" && !macroData) {
       setIsMacroLoading(true);
       fetch("/api/macro/credit")
-        .then(r => r.json())
-        .then(d => {
+        .then(async (r) => {
+          if (!r.ok) return null;
+          const d = await r.json().catch(() => null);
+          if (!d || d.error) return null;
+          const hasAnySeries =
+            (Array.isArray(d.delinquencies) && d.delinquencies.length > 0) ||
+            (Array.isArray(d.interestRates) && d.interestRates.length > 0);
+          return hasAnySeries ? d : null;
+        })
+        .then((d) => {
           setMacroData(d);
           setIsMacroLoading(false);
         })
-        .catch(e => {
-          console.error(e);
+        .catch(() => {
+          setMacroData(null);
           setIsMacroLoading(false);
         });
     }
-  }, [activeTab]);
+  }, [activeTab, macroData]);
 
   const [copiedLetter, setCopiedLetter] = useState<boolean>(false);
 
@@ -269,7 +277,7 @@ https://stockbloc.ai.studio/credit-hub
   const liveCalcUtil = totalLimit > 0 ? (totalBalance / totalLimit) * 100 : 0;
 
   return (
-    <div className="p-3 sm:p-4 space-y-6 max-w-[1400px] mx-auto text-white overflow-x-hidden min-w-0">
+    <div className="p-3 sm:p-4 space-y-6 max-w-[1400px] mx-auto text-white overflow-x-clip min-w-0">
       {/* Header Banner */}
       <div className="relative p-4 sm:p-6 sb-terminal-frame sb-accent-purple space-y-3 overflow-hidden min-w-0">
         <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -280,7 +288,7 @@ https://stockbloc.ai.studio/credit-hub
             <span>Credit Mastery Hub</span>
           </span>
           <span className="text-[11px] font-mono text-neutral-400">
-            Last updated: December 15, 2026
+            Last updated: December 22, 2026
           </span>
         </div>
 
@@ -315,11 +323,11 @@ https://stockbloc.ai.studio/credit-hub
             tabs={[
               {
                 id: "cmbs_private_credit",
-                label: `CMBS Delinquency & Private Credit (${DEFAULT_PRIVATE_CREDIT_ALL_IN_YIELD_PCT.toFixed(2)}%)`,
+                label: `CMBS & Private Credit Calculator (${DEFAULT_PRIVATE_CREDIT_ALL_IN_YIELD_PCT.toFixed(2)}%)`,
                 icon: <ShieldAlert className="w-3.5 h-3.5 text-purple-300" />,
-                badge: "Institutional",
+                badge: "Calculator",
                 colorScheme: "purple",
-                description: "Real-time distressed CRE tranches, maturity wall & shadow banking yields",
+                description: "Interactive private credit loan sizer & honest empty CMBS/yield feed status",
               },
               {
                 id: "live_macro",
@@ -1479,7 +1487,17 @@ https://stockbloc.ai.studio/credit-hub
                   </div>
                 </div>
               ) : (
-                <div className="p-4 sb-terminal-card sb-accent-rose text-red-400 text-sm">Failed to load macro data.</div>
+                <div
+                  data-testid="credit-macro-empty-state"
+                  className="p-5 rounded-xl border border-dashed border-purple-500/30 bg-black/40 text-center space-y-1.5"
+                >
+                  <div className="text-sm font-mono font-bold text-slate-200">
+                    Live FRED credit macro data unavailable
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    No synthetic credit delinquency or APR series are displayed when the FRED API feed is offline.
+                  </p>
+                </div>
               )}
             </div>
           </div>

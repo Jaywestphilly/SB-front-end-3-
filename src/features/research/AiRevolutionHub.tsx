@@ -393,7 +393,7 @@ Instructions:
             <span>AI Tools &amp; Infrastructure Hub</span>
           </span>
           <span className="text-[11px] font-mono text-neutral-300">
-            Last updated: December 15, 2026
+            Last updated: December 22, 2026
           </span>
         </div>
 
@@ -984,7 +984,7 @@ Tone: Authoritative, punchy, conversational, no fluff or generic SaaS buzzwords.
                 Curated Directory of World Class Tools
               </h3>
               <span className="text-xs font-mono text-cyan-300 bg-cyan-500/20 px-2.5 py-1 rounded border border-cyan-500/30">
-                14 Essential Tools
+                {aiToolsDirectory.length} Essential Tools
               </span>
             </div>
             <p className="text-xs text-neutral-400">

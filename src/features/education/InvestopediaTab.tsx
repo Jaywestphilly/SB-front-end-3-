@@ -71,7 +71,7 @@ const EXTENDED_INDICATORS: FinancialTerm[] = [
     definition:
       "A momentum oscillator that calculates the speed and magnitude of recent price changes on a 0 to 100 scale. RSI helps traders spot whether a stock is overbought (pushed up too fast) or oversold (beaten down too low).",
     formulaOrExample:
-      "RSI = 100 (100 / (1 + (Average Gain / Average Loss))). Standard settings use 14 periods. Reading > 70 = Overbought; Reading < 30 = Oversold.",
+      "RSI = 100 - (100 / (1 + (Average Gain / Average Loss))). Standard settings use 14 periods. Reading > 70 = Overbought; Reading < 30 = Oversold.",
     analystTip:
       "Watch for RSI Divergence: if a stock makes a new lower low but RSI makes a higher low, sellers are losing steam and a bullish price reversal is usually right around the corner.",
     investopediaUrl: "https://www.investopedia.com/terms/r/rsi.asp",
@@ -83,7 +83,7 @@ const EXTENDED_INDICATORS: FinancialTerm[] = [
     definition:
       "A trend-following momentum indicator showing the relationship between two exponential moving averages. It consists of the MACD Line, the Signal Line, and a visual Histogram.",
     formulaOrExample:
-      "MACD Line = 12-Day EMA 26-Day EMA. Signal Line = 9-Day EMA of MACD Line. Histogram = MACD Line Signal Line.",
+      "MACD Line = 12-Day EMA - 26-Day EMA. Signal Line = 9-Day EMA of MACD Line. Histogram = MACD Line - Signal Line.",
     analystTip:
       'A bullish "Bull Cross" happens when the MACD line crosses above the Signal Line. When the histogram bars flip from negative (red) to positive (green), upward momentum is accelerating.',
     investopediaUrl: "https://www.investopedia.com/terms/m/macd.asp",
@@ -242,9 +242,14 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
           <a href="/education" className="text-cyan-300 hover:text-white underline underline-offset-2 transition-colors">
             &larr; Stock Bloc Education
           </a>
-          <span className="text-amber-300">
-            Dated Educational &amp; Historical Reference (Dec 14, 2026) · Hypothetical Examples Only — Not Live Data · Sources: Investopedia &amp; SEC EDGAR
-          </span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-slate-300">
+              Last updated: December 22, 2026
+            </span>
+            <span className="text-amber-300">
+              Dated Educational &amp; Historical Reference (Dec 22, 2026) · Hypothetical Examples Only — Not Live Data · Sources: Investopedia &amp; SEC EDGAR
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
