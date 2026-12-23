@@ -6,6 +6,7 @@ import { db } from './firebaseAdmin.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import type { AgentApiKeyRecord, AgentIdentity, AgentApiScope } from '../src/types.js';
 import { recordAgentVisit } from './agentTelemetry.js';
+import { validatePersistentReceiptKeyConfig } from './trust/keyRegistryService.js';
 
 export const inMemoryKeyRegistry = new Map<string, AgentApiKeyRecord>();
 export const inMemoryAgentRegistry = new Map<string, any>();
@@ -279,6 +280,15 @@ export function validateProductionStartupSafety(): {
         'CRITICAL: Production Startup Safety Check Failed: CDP_API_KEY_SECRET is required in production for Coinbase x402 facilitator verification/settlement.'
       );
     }
+  }
+
+  // 1c. Check persistent Ed25519 receipt/ledger signing key
+  // Missing key warns loudly in production; hard-fails boot ONLY when REQUIRE_PERSISTENT_RECEIPT_KEY=true.
+  const receiptKeyCheck = validatePersistentReceiptKeyConfig();
+  if (receiptKeyCheck.error) {
+    errors.push(receiptKeyCheck.error);
+  } else if (receiptKeyCheck.warning) {
+    warnings.push(receiptKeyCheck.warning);
   }
 
   // 2. Check Stripe Configuration when payment mode is production or production payment processing is enabled

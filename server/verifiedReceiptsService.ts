@@ -31,6 +31,14 @@ import fs from 'fs';
 import path from 'path';
 import { Router, Request, Response } from 'express';
 import { db } from './firebaseAdmin.js';
+import {
+  PublicSigningJwk,
+  getAllPublicSigningKeys,
+  getCachedPublicSigningKeys,
+  registerPublicSigningKey,
+  validatePersistentReceiptKeyConfig,
+  verifyWithKeyRegistry
+} from './trust/keyRegistryService.js';
 
 export const RECEIPT_VERSION = '1.0' as const;
 export const RECEIPT_ALGORITHM = 'Ed25519' as const;
@@ -73,6 +81,15 @@ export interface StoredReceiptRecord {
   recordedPayloadHash: string;
   recordedPayloadJson?: string;
   payloadBytes: number;
+  /** Top-level normalized fields for indexed Firestore queries (zero full-collection scans) */
+  payerLower?: string;
+  payToLower?: string;
+  endpointLower?: string;
+  listingIdLower?: string | null;
+  tickerUpper?: string | null;
+  paymentTxHashLower?: string;
+  recordedPayloadHashLower?: string;
+  canonicalPayloadHashLower?: string | null;
   marketplaceMeta?: {
     listingId?: string;
     listingSlug?: string;
@@ -119,7 +136,8 @@ export interface PublicReceiptKeyInfo {
   algorithm: typeof RECEIPT_ALGORITHM;
   canonicalization: string;
   publicKeyPem: string;
-  jwk: JsonWebKey;
+  jwk: PublicSigningJwk;
+  keys: PublicSigningJwk[];
   verifyEndpoint: string;
 }
 
@@ -256,10 +274,16 @@ interface SigningKeyMaterial {
   privateKey: crypto.KeyObject;
   publicKey: crypto.KeyObject;
   publicKeyPem: string;
-  jwk: JsonWebKey;
+  jwk: PublicSigningJwk;
 }
 
 let cachedKeyMaterial: SigningKeyMaterial | null = null;
+let receiptKeyWarningLogged = false;
+
+export function resetSigningKeyCacheForTest(): void {
+  cachedKeyMaterial = null;
+  receiptKeyWarningLogged = false;
+}
 
 function getKeyFilePath(): string {
   const dataDir = process.env.SB_DATA_DIR || path.resolve(process.cwd(), 'server', 'data');
@@ -275,22 +299,44 @@ function buildKeyMaterial(privateKey: crypto.KeyObject, publicKey: crypto.KeyObj
     .digest('hex')
     .slice(0, 16);
   const keyId = `sb_ed25519_${fingerprint}`;
+  const fullJwk: PublicSigningJwk = {
+    ...jwk,
+    kid: keyId,
+    use: 'sig',
+    alg: 'EdDSA',
+    status: 'active'
+  };
   return {
     keyId,
     privateKey,
     publicKey,
     publicKeyPem,
-    jwk: {
-      ...jwk,
-      kid: keyId,
-      use: 'sig',
-      alg: 'EdDSA'
-    } as JsonWebKey
+    jwk: fullJwk
   };
+}
+
+function finalizeActiveKey(material: SigningKeyMaterial): SigningKeyMaterial {
+  cachedKeyMaterial = material;
+  registerPublicSigningKey({
+    keyId: material.keyId,
+    publicKeyPem: material.publicKeyPem,
+    jwk: material.jwk,
+    status: 'active'
+  });
+  return material;
 }
 
 function loadOrCreateSigningKey(): SigningKeyMaterial {
   if (cachedKeyMaterial) return cachedKeyMaterial;
+
+  const keyCheck = validatePersistentReceiptKeyConfig();
+  if (keyCheck.error) {
+    throw new Error(keyCheck.error);
+  }
+  if (keyCheck.warning && !receiptKeyWarningLogged) {
+    receiptKeyWarningLogged = true;
+    console.warn(`[VerifiedReceipts] ${keyCheck.warning}`);
+  }
 
   // 1. Explicit env secret (RECEIPT_SIGNING_PRIVATE_KEY PEM)
   const envPrivatePem = process.env.RECEIPT_SIGNING_PRIVATE_KEY?.replace(/\\n/g, '\n').trim();
@@ -298,8 +344,7 @@ function loadOrCreateSigningKey(): SigningKeyMaterial {
     try {
       const privateKey = crypto.createPrivateKey(envPrivatePem);
       const publicKey = crypto.createPublicKey(privateKey);
-      cachedKeyMaterial = buildKeyMaterial(privateKey, publicKey);
-      return cachedKeyMaterial;
+      return finalizeActiveKey(buildKeyMaterial(privateKey, publicKey));
     } catch (err: any) {
       console.warn('[VerifiedReceipts] Invalid RECEIPT_SIGNING_PRIVATE_KEY env var, falling back to persisted key:', err?.message);
     }
@@ -313,8 +358,7 @@ function loadOrCreateSigningKey(): SigningKeyMaterial {
       if (raw?.privateKeyPem) {
         const privateKey = crypto.createPrivateKey(raw.privateKeyPem);
         const publicKey = crypto.createPublicKey(privateKey);
-        cachedKeyMaterial = buildKeyMaterial(privateKey, publicKey);
-        return cachedKeyMaterial;
+        return finalizeActiveKey(buildKeyMaterial(privateKey, publicKey));
       }
     }
   } catch (err: any) {
@@ -347,12 +391,26 @@ function loadOrCreateSigningKey(): SigningKeyMaterial {
     console.warn('[VerifiedReceipts] Could not persist receipt signing key (running in-memory):', err?.message);
   }
 
-  cachedKeyMaterial = material;
-  return material;
+  return finalizeActiveKey(material);
 }
 
-export function getPublicReceiptKey(): PublicReceiptKeyInfo {
-  const material = loadOrCreateSigningKey();
+/**
+ * Signs any canonical unsigned payload with the active Ed25519 key (reused by
+ * the Trust Evidence Ledger so all proofs share one verifiable JWKS identity).
+ */
+export function signCanonicalPayload(unsigned: unknown): { keyId: string; signature: string } {
+  const key = loadOrCreateSigningKey();
+  const canonicalMessage = Buffer.from(canonicalJsonStringify(unsigned), 'utf8');
+  const signature = crypto.sign(null, canonicalMessage, key.privateKey).toString('base64');
+  return { keyId: key.keyId, signature };
+}
+
+export function getActiveSigningKeyId(): string {
+  return loadOrCreateSigningKey().keyId;
+}
+
+function buildPublicKeyInfo(material: SigningKeyMaterial, keys: PublicSigningJwk[]): PublicReceiptKeyInfo {
+  const jwkList = keys.length > 0 ? keys : [material.jwk];
   return {
     keyId: material.keyId,
     issuer: RECEIPT_ISSUER,
@@ -360,8 +418,21 @@ export function getPublicReceiptKey(): PublicReceiptKeyInfo {
     canonicalization: 'canonical JSON (sorted keys, no whitespace)',
     publicKeyPem: material.publicKeyPem,
     jwk: material.jwk,
+    keys: jwkList,
     verifyEndpoint: `${RECEIPT_VERIFY_BASE_URL}/verify`
   };
+}
+
+export function getPublicReceiptKey(): PublicReceiptKeyInfo {
+  const material = loadOrCreateSigningKey();
+  const keys = getCachedPublicSigningKeys().map((k) => k.jwk);
+  return buildPublicKeyInfo(material, keys);
+}
+
+export async function getPublicReceiptKeyJwks(): Promise<PublicReceiptKeyInfo> {
+  const material = loadOrCreateSigningKey();
+  const keys = (await getAllPublicSigningKeys()).map((k) => k.jwk);
+  return buildPublicKeyInfo(material, keys);
 }
 
 // ============================================================================
@@ -394,6 +465,7 @@ export function clearVerifiedReceiptsStore(): void {
   storedRecordIdByPayloadHash.clear();
   receiptOrder.length = 0;
   recentChallengeTimestamps.clear();
+  cachedVerifiedReceiptCounter = null;
   receiptDbIsolatedForTest = true;
 }
 
@@ -462,6 +534,14 @@ export function issueVerifiedDeliveryReceipt(input: IssueReceiptInput): Verified
     recordedPayloadHash: payloadHash,
     ...(payloadBytes <= MAX_STORED_PAYLOAD_BYTES ? { recordedPayloadJson: serializedText } : {}),
     payloadBytes,
+    payerLower: signedReceipt.payer.toLowerCase(),
+    payToLower: signedReceipt.payTo.toLowerCase(),
+    endpointLower: signedReceipt.endpoint.toLowerCase(),
+    listingIdLower: signedReceipt.listingId ? signedReceipt.listingId.toLowerCase() : null,
+    tickerUpper: signedReceipt.ticker ? signedReceipt.ticker.toUpperCase() : null,
+    paymentTxHashLower: signedReceipt.paymentTxHash.toLowerCase(),
+    recordedPayloadHashLower: payloadHash.toLowerCase(),
+    canonicalPayloadHashLower: canonicalPayloadHash ? canonicalPayloadHash.toLowerCase() : null,
     ...(input.marketplaceMeta ? { marketplaceMeta: input.marketplaceMeta } : {}),
     createdAt: deliveredAt
   };
@@ -486,17 +566,71 @@ export function issueVerifiedDeliveryReceipt(input: IssueReceiptInput): Verified
     }
   }
 
-  // Persist to Firestore (same db store as agent keys and wallets)
-  try {
-    db.collection('verified_delivery_receipts')
-      .doc(receiptId)
-      .set(storedRecord)
-      .catch(() => {});
-  } catch {
-    // Non-fatal persistence fallback
+  // Persist to Firestore (explicit error logging — never silently swallow write drops)
+  if (!receiptDbIsolatedForTest) {
+    try {
+      const writePromise = db.collection('verified_delivery_receipts').doc(receiptId).set(storedRecord);
+      if (writePromise && typeof writePromise.catch === 'function') {
+        writePromise.catch((err: any) => {
+          console.error(
+            `[VerifiedReceipts] Failed to persist receipt ${receiptId} to Firestore:`,
+            err?.message || err
+          );
+        });
+      }
+      incrementVerifiedReceiptCounter(deliveredAt);
+    } catch (err: any) {
+      console.error(
+        `[VerifiedReceipts] Synchronous error persisting receipt ${receiptId} to Firestore:`,
+        err?.message || err
+      );
+    }
   }
 
   return signedReceipt;
+}
+
+let cachedVerifiedReceiptCounter: number | null = null;
+
+function incrementVerifiedReceiptCounter(updatedAt: string): void {
+  if (typeof cachedVerifiedReceiptCounter === 'number') {
+    cachedVerifiedReceiptCounter += 1;
+  }
+  try {
+    const counterRef = db.collection('trust_counters').doc('verified_receipts');
+    const runner = db.runTransaction(async (tx: any) => {
+      const snap = await tx.get(counterRef);
+      const prev = snap?.exists && typeof snap.data()?.count === 'number' ? snap.data().count : 0;
+      const next = prev + 1;
+      tx.set(counterRef, { count: next, updatedAt }, { merge: true });
+      cachedVerifiedReceiptCounter = Math.max(cachedVerifiedReceiptCounter ?? 0, next);
+    });
+    if (runner && typeof runner.catch === 'function') {
+      runner.catch((err: any) => {
+        console.warn('[VerifiedReceipts] Could not increment receipt counter doc:', err?.message || err);
+      });
+    }
+  } catch (err: any) {
+    console.warn('[VerifiedReceipts] Counter increment skipped:', err?.message || err);
+  }
+}
+
+function normalizeStoredReceiptDoc(data: any): StoredReceiptRecord | null {
+  if (!data || typeof data !== 'object') return null;
+  if (data?.receipt?.receiptId) {
+    return data as StoredReceiptRecord;
+  }
+  if (data?.receiptId) {
+    return {
+      receiptId: data.receiptId,
+      keyId: data.keyId || loadOrCreateSigningKey().keyId,
+      receipt: data,
+      recordedPayloadHash: data.payloadHash || data.delivery?.payloadSha256,
+      payloadBytes: data.delivery?.payloadBytes || 0,
+      createdAt: data.deliveredAt || data.timestamps?.deliveredAt || new Date().toISOString()
+    };
+  }
+  return null;
 }
 
 async function getStoredReceiptRecord(receiptId: string): Promise<StoredReceiptRecord | null> {
@@ -508,28 +642,14 @@ async function getStoredReceiptRecord(receiptId: string): Promise<StoredReceiptR
   try {
     const snap = await db.collection('verified_delivery_receipts').doc(receiptId).get();
     if (snap.exists) {
-      const data = snap.data() as any;
-      if (data?.receipt?.receiptId) {
-        const record = data as StoredReceiptRecord;
+      const record = normalizeStoredReceiptDoc(snap.data());
+      if (record) {
         storedRecordById.set(receiptId, record);
         return record;
       }
-      // Handle legacy stored shape if any existed directly as VerifiedDeliveryReceipt
-      if (data?.receiptId) {
-        const legacyRecord: StoredReceiptRecord = {
-          receiptId: data.receiptId,
-          keyId: data.keyId || loadOrCreateSigningKey().keyId,
-          receipt: data,
-          recordedPayloadHash: data.payloadHash || data.delivery?.payloadSha256,
-          payloadBytes: data.delivery?.payloadBytes || 0,
-          createdAt: data.deliveredAt || data.timestamps?.deliveredAt || new Date().toISOString()
-        };
-        storedRecordById.set(receiptId, legacyRecord);
-        return legacyRecord;
-      }
     }
-  } catch {
-    // Ignore DB read errors
+  } catch (err: any) {
+    console.warn(`[VerifiedReceipts] Failed to fetch receipt ${receiptId} from Firestore:`, err?.message || err);
   }
   return null;
 }
@@ -563,25 +683,26 @@ async function getStoredReceiptRecordByPayloadHash(payloadHash: string): Promise
 
   if (receiptDbIsolatedForTest) return null;
 
-  try {
-    const snap = await db.collection('verified_delivery_receipts').get();
-    if (snap && Array.isArray(snap.docs)) {
-      for (const doc of snap.docs) {
-        const data = doc.data() as any;
-        const recHash = String(data?.recordedPayloadHash || data?.receipt?.payloadHash || data?.payloadHash || '').toLowerCase();
-        const canonHash = String(data?.canonicalPayloadHash || '').toLowerCase();
-        if (recHash === norm || canonHash === norm) {
-          if (data?.receipt?.receiptId) {
-            const record = data as StoredReceiptRecord;
-            storedRecordById.set(record.receiptId, record);
-            storedRecordIdByPayloadHash.set(norm, record.receiptId);
-            return record;
-          }
+  // Indexed point lookups only — zero full-collection scans
+  const indexedFields = ['recordedPayloadHashLower', 'canonicalPayloadHashLower', 'recordedPayloadHash'];
+  for (const field of indexedFields) {
+    try {
+      const snap = await db
+        .collection('verified_delivery_receipts')
+        .where(field, '==', norm)
+        .limit(1)
+        .get();
+      if (snap && Array.isArray(snap.docs) && snap.docs.length > 0) {
+        const record = normalizeStoredReceiptDoc(snap.docs[0].data());
+        if (record) {
+          storedRecordById.set(record.receiptId, record);
+          storedRecordIdByPayloadHash.set(norm, record.receiptId);
+          return record;
         }
       }
+    } catch (err: any) {
+      console.warn(`[VerifiedReceipts] Indexed payloadHash lookup on ${field} failed:`, err?.message || err);
     }
-  } catch {
-    // Non-fatal
   }
   return null;
 }
@@ -598,6 +719,7 @@ export interface ListReceiptsFilter {
 
 export async function listVerifiedReceipts(filter: ListReceiptsFilter = {}): Promise<VerifiedDeliveryReceipt[]> {
   const limit = Math.min(Math.max(Number(filter.limit) || 25, 1), 100);
+  const fetchLimit = Math.min(limit * 4, 200);
 
   const merged = new Map<string, VerifiedDeliveryReceipt>();
   for (const id of receiptOrder) {
@@ -605,20 +727,37 @@ export async function listVerifiedReceipts(filter: ListReceiptsFilter = {}): Pro
     if (rec?.receipt) merged.set(rec.receipt.receiptId, rec.receipt);
   }
 
-  if (!receiptDbIsolatedForTest && merged.size < limit) {
+  if (!receiptDbIsolatedForTest) {
     try {
-      const snap = await db.collection('verified_delivery_receipts').get();
+      // Build an indexed, bounded Firestore query using the most selective filter
+      let queryRef: any = db.collection('verified_delivery_receipts');
+      if (filter.txHash) {
+        queryRef = queryRef.where('paymentTxHashLower', '==', filter.txHash.toLowerCase()).limit(fetchLimit);
+      } else if (filter.listingId) {
+        queryRef = queryRef.where('listingIdLower', '==', filter.listingId.toLowerCase()).orderBy('createdAt', 'desc').limit(fetchLimit);
+      } else if (filter.payer) {
+        queryRef = queryRef.where('payerLower', '==', filter.payer.toLowerCase()).orderBy('createdAt', 'desc').limit(fetchLimit);
+      } else if (filter.seller) {
+        queryRef = queryRef.where('payToLower', '==', filter.seller.toLowerCase()).orderBy('createdAt', 'desc').limit(fetchLimit);
+      } else if (filter.endpoint) {
+        queryRef = queryRef.where('endpointLower', '==', filter.endpoint.toLowerCase()).orderBy('createdAt', 'desc').limit(fetchLimit);
+      } else if (filter.ticker) {
+        queryRef = queryRef.where('tickerUpper', '==', filter.ticker.toUpperCase()).orderBy('createdAt', 'desc').limit(fetchLimit);
+      } else {
+        queryRef = queryRef.orderBy('createdAt', 'desc').limit(fetchLimit);
+      }
+
+      const snap = await queryRef.get();
       if (snap && Array.isArray(snap.docs)) {
         for (const doc of snap.docs) {
-          const data = doc.data() as any;
-          const r: VerifiedDeliveryReceipt | undefined = data?.receipt?.receiptId ? data.receipt : data?.receiptId ? data : undefined;
-          if (r?.receiptId && !merged.has(r.receiptId)) {
-            merged.set(r.receiptId, r);
+          const rec = normalizeStoredReceiptDoc(doc.data());
+          if (rec?.receipt?.receiptId && !merged.has(rec.receipt.receiptId)) {
+            merged.set(rec.receipt.receiptId, rec.receipt);
           }
         }
       }
-    } catch {
-      // Non-fatal
+    } catch (err: any) {
+      console.warn('[VerifiedReceipts] Indexed receipt list query failed:', err?.message || err);
     }
   }
 
@@ -658,19 +797,18 @@ export async function listVerifiedReceipts(filter: ListReceiptsFilter = {}): Pro
 }
 
 export async function getTotalVerifiedReceiptsCount(): Promise<number> {
-  const ids = new Set<string>(storedRecordById.keys());
-  if (receiptDbIsolatedForTest) return ids.size;
+  const localCount = storedRecordById.size;
+  if (receiptDbIsolatedForTest) return localCount;
   try {
-    const snap = await db.collection('verified_delivery_receipts').get();
-    if (snap && Array.isArray(snap.docs)) {
-      for (const doc of snap.docs) {
-        if (doc.id) ids.add(doc.id);
-      }
+    const counterSnap = await db.collection('trust_counters').doc('verified_receipts').get();
+    if (counterSnap?.exists && typeof counterSnap.data()?.count === 'number') {
+      cachedVerifiedReceiptCounter = counterSnap.data().count;
+      return Math.max(localCount, counterSnap.data().count);
     }
-  } catch {
-    // Non-fatal
+  } catch (err: any) {
+    console.warn('[VerifiedReceipts] Failed to read receipt counter doc:', err?.message || err);
   }
-  return ids.size;
+  return Math.max(localCount, cachedVerifiedReceiptCounter ?? 0);
 }
 
 // ============================================================================
@@ -717,13 +855,13 @@ export async function verifyDeliveryReceipt(params: {
   const unsigned = stripSignature(receipt);
   const canonicalMessage = Buffer.from(canonicalJsonStringify(unsigned), 'utf8');
 
-  let signatureValid = false;
-  try {
-    const sigBuf = Buffer.from(receipt.signature, 'base64');
-    signatureValid = crypto.verify(null, canonicalMessage, key.publicKey, sigBuf);
-  } catch {
-    signatureValid = false;
-  }
+  const keyVerification = await verifyWithKeyRegistry(
+    canonicalMessage,
+    receipt.signature,
+    storedRecord?.keyId || key.keyId
+  );
+  const signatureValid = keyVerification.valid;
+  const resolvedKeyId = keyVerification.matchedKeyId || storedRecord?.keyId || key.keyId;
 
   const hasRawPayload = typeof params.rawPayload === 'string';
   const hasPayload = params.payload !== undefined;
@@ -812,7 +950,7 @@ export async function verifyDeliveryReceipt(params: {
     return {
       verified,
       receiptId: receipt.receiptId,
-      keyId: key.keyId,
+      keyId: resolvedKeyId,
       signatureValid,
       payloadChecked: true,
       payloadHashMatches,
@@ -844,7 +982,7 @@ export async function verifyDeliveryReceipt(params: {
     return {
       verified,
       receiptId: receipt.receiptId,
-      keyId: storedRecord.keyId || key.keyId,
+      keyId: resolvedKeyId,
       signatureValid,
       payloadChecked: true,
       payloadHashMatches,
@@ -868,7 +1006,7 @@ export async function verifyDeliveryReceipt(params: {
   return {
     verified: signatureValid,
     receiptId: receipt.receiptId,
-    keyId: key.keyId,
+    keyId: resolvedKeyId,
     signatureValid,
     payloadChecked: false,
     payloadHashMatches: null,
@@ -966,16 +1104,15 @@ export async function attestDeliveryReceipt(params: {
     });
   }
 
-  // Verify the receipt's Ed25519 signature against Stock Bloc's public key
+  // Verify the receipt's Ed25519 signature against Stock Bloc's multi-key JWKS registry
   const unsignedReceipt = stripSignature(candidateReceipt);
   const canonicalReceiptBytes = Buffer.from(canonicalJsonStringify(unsignedReceipt), 'utf8');
-  let signatureValid = false;
-  try {
-    const sigBuf = Buffer.from(candidateReceipt.signature, 'base64');
-    signatureValid = crypto.verify(null, canonicalReceiptBytes, key.publicKey, sigBuf);
-  } catch {
-    signatureValid = false;
-  }
+  const receiptKeyCheck = await verifyWithKeyRegistry(
+    canonicalReceiptBytes,
+    candidateReceipt.signature,
+    storedRecord?.keyId || key.keyId
+  );
+  const signatureValid = receiptKeyCheck.valid;
 
   // If caller provided both receipt and payloadHash, confirm they match
   if (
@@ -1055,7 +1192,7 @@ export async function attestDeliveryReceipt(params: {
     status: recordMatched ? 'attested' : 'signature_only',
     attestedAt,
     issuer: RECEIPT_ISSUER,
-    keyId: storedRecord?.keyId || key.keyId,
+    keyId: receiptKeyCheck.matchedKeyId || storedRecord?.keyId || key.keyId,
     algorithm: RECEIPT_ALGORITHM,
     canonicalization: 'canonical JSON (sorted keys, no whitespace)',
     publicKeyUrl: RECEIPT_PUBKEY_URL,
@@ -1115,10 +1252,10 @@ export function attachReceiptHeaders(res: Response, receipt: VerifiedDeliveryRec
 export function createVerifiedReceiptsRouter(): Router {
   const router = Router();
 
-  // Public Ed25519 key (alias to /.well-known/receipts-pubkey.json)
-  router.get('/public-key', (_req: Request, res: Response) => {
+  // Public Ed25519 key + JWKS history (alias to /.well-known/receipts-pubkey.json)
+  router.get('/public-key', async (_req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'public, max-age=300');
-    return res.status(200).json(getPublicReceiptKey());
+    return res.status(200).json(await getPublicReceiptKeyJwks());
   });
 
   // Free GET verification endpoint: GET /api/v1/receipts/verify?receiptId=rcpt_...

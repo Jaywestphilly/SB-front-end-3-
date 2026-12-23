@@ -183,6 +183,27 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Verified Delivery Receipts & Step 1 Trust Evidence Ledger (Strictly server Admin SDK only)
+    match /verified_delivery_receipts/{receiptId} {
+      allow read, write: if false;
+    }
+
+    match /trust_ledger_events/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /trust_entities/{entityId} {
+      allow read, write: if false;
+    }
+
+    match /trust_signing_keys/{keyId} {
+      allow read, write: if false;
+    }
+
+    match /trust_counters/{counterId} {
+      allow read, write: if false;
+    }
+
     // Default deny catch-all
     match /{document=**} {
       allow read, write: if false;

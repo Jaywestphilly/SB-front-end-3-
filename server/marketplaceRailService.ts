@@ -67,6 +67,10 @@ import {
   executeUsdcTransferWithRetries,
   sanitizeMarketplaceError
 } from './marketplacePayoutService.js';
+import {
+  computeDeliveryLatencyMs,
+  recordTrustLedgerEvent
+} from './trust/evidenceLedgerService.js';
 
 const CDP_FACILITATOR_URL = 'https://api.cdp.coinbase.com/platform/v2/x402';
 
@@ -648,27 +652,42 @@ async function ensureRefundsHydrated(): Promise<void> {
 function persistListing(listing: MarketplaceListing): void {
   const normalized = indexListing(listing);
   try {
-    db.collection('marketplace_listings').doc(normalized.listingId).set(normalized).catch(() => {});
-  } catch {
-    // Non-fatal
+    db.collection('marketplace_listings')
+      .doc(normalized.listingId)
+      .set(normalized)
+      .catch((err: any) => {
+        console.error(`[MarketplaceRail] Failed to persist listing ${normalized.listingId}:`, err?.message || err);
+      });
+  } catch (err: any) {
+    console.error(`[MarketplaceRail] Sync error persisting listing ${normalized.listingId}:`, err?.message || err);
   }
 }
 
 function persistPayout(payout: MarketplacePayoutRecord): void {
   payoutStore.set(payout.payoutId, payout);
   try {
-    db.collection('marketplace_payouts').doc(payout.payoutId).set(payout).catch(() => {});
-  } catch {
-    // Non-fatal
+    db.collection('marketplace_payouts')
+      .doc(payout.payoutId)
+      .set(payout)
+      .catch((err: any) => {
+        console.error(`[MarketplaceRail] Failed to persist payout ${payout.payoutId}:`, err?.message || err);
+      });
+  } catch (err: any) {
+    console.error(`[MarketplaceRail] Sync error persisting payout ${payout.payoutId}:`, err?.message || err);
   }
 }
 
 function persistRefund(refund: MarketplaceRefundRecord): void {
   refundStore.set(refund.refundId, refund);
   try {
-    db.collection('marketplace_refunds').doc(refund.refundId).set(refund).catch(() => {});
-  } catch {
-    // Non-fatal
+    db.collection('marketplace_refunds')
+      .doc(refund.refundId)
+      .set(refund)
+      .catch((err: any) => {
+        console.error(`[MarketplaceRail] Failed to persist refund ${refund.refundId}:`, err?.message || err);
+      });
+  } catch (err: any) {
+    console.error(`[MarketplaceRail] Sync error persisting refund ${refund.refundId}:`, err?.message || err);
   }
 }
 
@@ -676,9 +695,14 @@ function persistSaleLedger(entry: MarketplaceSaleLedgerEntry): void {
   saleLedger.set(entry.saleId, entry);
   saleIdByPaymentKey.set(entry.paymentKey, entry.saleId);
   try {
-    db.collection('marketplace_sales').doc(entry.saleId).set(entry).catch(() => {});
-  } catch {
-    // Non-fatal
+    db.collection('marketplace_sales')
+      .doc(entry.saleId)
+      .set(entry)
+      .catch((err: any) => {
+        console.error(`[MarketplaceRail] Failed to persist sale ${entry.saleId}:`, err?.message || err);
+      });
+  } catch (err: any) {
+    console.error(`[MarketplaceRail] Sync error persisting sale ${entry.saleId}:`, err?.message || err);
   }
 }
 
@@ -885,6 +909,30 @@ export async function processMarketplacePayout(payoutId: string): Promise<Market
         blocShareUsd: payout.blocShare
       }
     });
+
+    try {
+      recordTrustLedgerEvent({
+        eventType: 'payout_settled',
+        outcomeStatus: 'payout_settled',
+        roleContext: 'marketplace_listing',
+        occurredAt: now,
+        buyerWallet: payout.buyerPayer,
+        providerWallet: payout.sellerWallet,
+        facilitatorWallet: getMarketplaceWalletAddress(),
+        endpoint: '/api/v1/marketplace/buy',
+        listingId: payout.listingId,
+        listingSlug: payout.listingSlug,
+        amountUsd: payout.sellerNetUsd,
+        amountAtomic: payout.sellerNetAtomic,
+        paymentTxHash: payout.buyerTxHash,
+        receiptId: payout.receiptId,
+        payoutId: payout.payoutId,
+        payoutTxHash: outcome.txHash,
+        httpStatus: 200
+      });
+    } catch (ledgerErr: any) {
+      console.error('[MarketplaceRail] Failed to emit payout_settled trust ledger event:', ledgerErr?.message || ledgerErr);
+    }
   }
 
   return payout;
@@ -952,6 +1000,31 @@ export async function processMarketplaceRefund(refundId: string): Promise<Market
         reason: refund.reason
       }
     });
+
+    try {
+      const listing = listingById.get(refund.listingId);
+      recordTrustLedgerEvent({
+        eventType: 'refund_issued',
+        outcomeStatus: 'refunded',
+        roleContext: 'marketplace_listing',
+        occurredAt: now,
+        buyerWallet: refund.buyerWallet,
+        providerWallet: listing?.sellerWallet || listing?.payoutWallet || getMarketplaceWalletAddress(),
+        facilitatorWallet: getMarketplaceWalletAddress(),
+        endpoint: '/api/v1/marketplace/buy',
+        listingId: refund.listingId,
+        listingSlug: refund.listingSlug,
+        amountUsd: refund.amountUsd,
+        amountAtomic: refund.amountAtomic,
+        paymentTxHash: refund.buyerTxHash,
+        refundId: refund.refundId,
+        refundTxHash: outcome.txHash,
+        httpStatus: 502,
+        failureReason: refund.reason
+      });
+    } catch (ledgerErr: any) {
+      console.error('[MarketplaceRail] Failed to emit refund_issued trust ledger event:', ledgerErr?.message || ledgerErr);
+    }
   }
 
   return refund;
@@ -1940,6 +2013,30 @@ export function createMarketplaceRailRouter(): Router {
 
       const executedRefund = (await processMarketplaceRefund(refund.refundId)) || refund;
 
+      try {
+        recordTrustLedgerEvent({
+          eventType: 'delivery_failed',
+          outcomeStatus: 'failed',
+          roleContext: 'marketplace_listing',
+          occurredAt: new Date().toISOString(),
+          buyerWallet: saleEntry.buyerWallet,
+          providerWallet: listing.sellerWallet,
+          facilitatorWallet: marketplaceWallet,
+          endpoint: '/api/v1/marketplace/buy',
+          listingId: listing.listingId,
+          listingSlug: listing.slug,
+          amountUsd: listing.priceUsd,
+          amountAtomic: listing.atomicAmount,
+          paymentTxHash: saleEntry.paymentTxHash,
+          refundId: executedRefund.refundId,
+          refundTxHash: executedRefund.refundTxHash || null,
+          httpStatus: 502,
+          failureReason: delivery.reason
+        });
+      } catch (ledgerErr: any) {
+        console.error('[MarketplaceRail] Failed to emit delivery_failed trust ledger event (/buy):', ledgerErr?.message || ledgerErr);
+      }
+
       return res.status(502).json({
         status: 'delivery_failed',
         code: 502,
@@ -2014,6 +2111,31 @@ export function createMarketplaceRailRouter(): Router {
         asset: 'USDC'
       }
     });
+
+    try {
+      recordTrustLedgerEvent({
+        eventType: 'delivery_verified',
+        outcomeStatus: 'fulfilled',
+        roleContext: 'marketplace_listing',
+        occurredAt: deliveredAt,
+        buyerWallet: saleEntry.buyerWallet,
+        providerWallet: listing.sellerWallet,
+        facilitatorWallet: marketplaceWallet,
+        endpoint: '/api/v1/marketplace/buy',
+        listingId: listing.listingId,
+        listingSlug: listing.slug,
+        ticker: tickerParam,
+        amountUsd: split.grossUsd,
+        amountAtomic: split.grossAtomic,
+        paymentTxHash: saleEntry.paymentTxHash,
+        receiptId: receipt.receiptId,
+        payloadHash: receipt.payloadHash,
+        deliveryLatencyMs: computeDeliveryLatencyMs(settlementRecord.settledAt, deliveredAt),
+        httpStatus: 200
+      });
+    } catch (ledgerErr: any) {
+      console.error('[MarketplaceRail] Failed to emit delivery_verified trust ledger event (/buy):', ledgerErr?.message || ledgerErr);
+    }
 
     // Queue & execute 90% seller payout (idempotent per saleId — never double-pay)
     if (!saleEntry.payoutId) {
@@ -2472,6 +2594,27 @@ export function createMarketplaceRailRouter(): Router {
         }
       });
 
+      try {
+        recordTrustLedgerEvent({
+          eventType: 'delivery_failed',
+          outcomeStatus: 'failed',
+          roleContext: 'marketplace_listing',
+          occurredAt: new Date().toISOString(),
+          buyerWallet: verifiedPayer,
+          providerWallet: listing.sellerWallet,
+          facilitatorWallet: getMarketplaceWalletAddress(),
+          endpoint: `/api/v1/marketplace/call/${listing.slug}`,
+          listingId: listing.listingId,
+          listingSlug: listing.slug,
+          amountUsd: listing.priceUsd,
+          amountAtomic: listing.atomicAmount,
+          httpStatus: 502,
+          failureReason: delivery.reason
+        });
+      } catch (ledgerErr: any) {
+        console.error('[MarketplaceRail] Failed to emit delivery_failed trust ledger event (/call):', ledgerErr?.message || ledgerErr);
+      }
+
       return res.status(502).json({
         status: 'delivery_failed',
         code: 502,
@@ -2572,6 +2715,31 @@ export function createMarketplaceRailRouter(): Router {
         asset: 'USDC'
       }
     });
+
+    try {
+      recordTrustLedgerEvent({
+        eventType: 'delivery_verified',
+        outcomeStatus: 'fulfilled',
+        roleContext: 'marketplace_listing',
+        occurredAt: deliveredAt,
+        buyerWallet: settlementRecord.payer || verifiedPayer,
+        providerWallet: listing.sellerWallet,
+        facilitatorWallet: getMarketplaceWalletAddress(),
+        endpoint: `/api/v1/marketplace/call/${listing.slug}`,
+        listingId: listing.listingId,
+        listingSlug: listing.slug,
+        ticker: tickerParam,
+        amountUsd: split.grossUsd,
+        amountAtomic: split.grossAtomic,
+        paymentTxHash: settlementRecord.txHash,
+        receiptId: receipt.receiptId,
+        payloadHash: receipt.payloadHash,
+        deliveryLatencyMs: computeDeliveryLatencyMs(settlementRecord.settledAt, deliveredAt),
+        httpStatus: 200
+      });
+    } catch (ledgerErr: any) {
+      console.error('[MarketplaceRail] Failed to emit delivery_verified trust ledger event (/call):', ledgerErr?.message || ledgerErr);
+    }
 
     if (isFreshSettlement) {
       const saleId = `sale_${crypto.randomBytes(10).toString('hex')}`;

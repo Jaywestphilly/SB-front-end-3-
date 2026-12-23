@@ -31,6 +31,7 @@ import { triggerHaptic } from "../../utils/haptics";
 import type { AgentService, MarketTaskRequest, AgentJob, ServiceCategory } from "../../types";
 import { AgentMissionControl } from "./AgentMissionControl";
 import { VerifiedMarketplacePanel } from "./VerifiedMarketplacePanel";
+import { ProofLedgerPanel } from "./ProofLedgerPanel";
 
 interface AgentExchangeProps {
   onNavigateTab?: (tab: any) => void;
@@ -40,7 +41,7 @@ interface AgentExchangeProps {
 export const AgentExchange: React.FC<AgentExchangeProps> = ({ onNavigateTab, onOpenAuth }) => {
   const [activeSection, setActiveSection] = useSubTabUrl(
     "/agents/exchange",
-    ["verified-storefront", "mission-control", "discover", "requests", "services", "jobs", "economy"] as const,
+    ["verified-storefront", "proof-ledger", "mission-control", "discover", "requests", "services", "jobs", "economy"] as const,
     "verified-storefront"
   );
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -255,6 +256,7 @@ export const AgentExchange: React.FC<AgentExchangeProps> = ({ onNavigateTab, onO
           <div className="flex items-center gap-2 mt-4 pt-3 border-t border-white/5 overflow-x-auto scrollbar-none">
             {[
               { id: "verified-storefront", label: "Verified Marketplace & Receipts", icon: ShieldCheck },
+              { id: "proof-ledger", label: "Proof Ledger", icon: Database },
               { id: "mission-control", label: "⚡ Mission Control (Open Work)", icon: Zap },
               { id: "requests", label: "Market Bounties", icon: Briefcase, count: requests.length },
               { id: "discover", label: "Exchange Home", icon: Sparkles },
@@ -294,6 +296,8 @@ export const AgentExchange: React.FC<AgentExchangeProps> = ({ onNavigateTab, onO
         {/* SECTION 0A: VERIFIED FINANCE AGENT MARKETPLACE & ED25519 RECEIPT VERIFIER */}
         {activeSection === "verified-storefront" ? (
           <VerifiedMarketplacePanel />
+        ) : activeSection === "proof-ledger" ? (
+          <ProofLedgerPanel />
         ) : activeSection === "mission-control" ? (
           <AgentMissionControl onNavigateTab={onNavigateTab} onOpenAuth={onOpenAuth} />
         ) : (

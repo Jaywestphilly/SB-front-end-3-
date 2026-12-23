@@ -22,6 +22,10 @@ import {
   recordChallengeTimestamp,
   getRecentChallengeTimestamp
 } from './verifiedReceiptsService.js';
+import {
+  computeDeliveryLatencyMs,
+  recordTrustLedgerEvent
+} from './trust/evidenceLedgerService.js';
 
 // ============================================================================
 // COINBASE CDP X402 CONSTANTS & SPECIFICATION (BASE MAINNET)
@@ -1518,7 +1522,9 @@ async function persistX402ReplayLockDurable(
     amountAtomic: binding.atomicAmount,
     txHash: record.txHash,
     source: paymentSource
-  }).catch(() => {});
+  }).catch((err: any) => {
+    console.error(`[x402] Failed to persist x402_settlements audit doc (${keys.payloadHash}):`, err?.message || err);
+  });
 }
 
 // Canonical platform recipient address for Base USDC payments
@@ -1837,6 +1843,7 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
           res.setHeader('Cache-Control', 'no-store, private');
         }
         let receiptIssued = false;
+        let ledgerRecorded = false;
         const extractTicker = (): string | null => {
           const raw =
             (req.query?.ticker as string) ||
@@ -1847,6 +1854,35 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
             (req.params?.symbol as string) ||
             (req.params?.ticker as string);
           return typeof raw === 'string' && raw.trim().length > 0 ? raw.trim().toUpperCase() : null;
+        };
+
+        const emitVerifiedDeliveryProof = (receipt: any, payment: any, status: number) => {
+          if (ledgerRecorded) return;
+          ledgerRecorded = true;
+          try {
+            const recipientAddr = receipt?.payTo || getX402RecipientAddress();
+            recordTrustLedgerEvent({
+              eventType: 'delivery_verified',
+              outcomeStatus: 'fulfilled',
+              roleContext: 'direct_api',
+              occurredAt: receipt?.deliveredAt || new Date().toISOString(),
+              buyerWallet: receipt?.payer || payment?.payer || '0x0000000000000000000000000000000000000000',
+              providerWallet: recipientAddr,
+              facilitatorWallet: recipientAddr,
+              endpoint: receipt?.endpoint || fullPath || req.path,
+              ticker: receipt?.ticker ?? extractTicker(),
+              amountUsd: typeof receipt?.amountUsd === 'number' ? receipt.amountUsd : endpointConfig.priceUsd,
+              amountAtomic: endpointConfig.atomicAmount,
+              paymentTxHash: receipt?.paymentTxHash || payment?.txHash || '0x_settled',
+              x402BindingHash: payment?.bindingHash || null,
+              receiptId: receipt?.receiptId || null,
+              payloadHash: receipt?.payloadHash || null,
+              deliveryLatencyMs: computeDeliveryLatencyMs(receipt?.paidAt || payment?.settledAt, receipt?.deliveredAt),
+              httpStatus: status
+            });
+          } catch (ledgerErr: any) {
+            console.error('[x402] Failed to emit delivery_verified trust ledger event:', ledgerErr?.message || ledgerErr);
+          }
         };
 
         const issueReceiptForPayload = (rawBody: string | Buffer, parsedObj?: unknown) => {
@@ -1873,6 +1909,7 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
               });
               (req as any).x402Receipt = receipt;
               attachReceiptHeaders(res, receipt);
+              emitVerifiedDeliveryProof(receipt, payment, status);
               return receipt;
             } catch (rcptErr: any) {
               console.warn('Non-fatal error issuing verified delivery receipt:', rcptErr?.message);
@@ -1897,6 +1934,7 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
                     receiptIssued = true;
                     (req as any).x402Receipt = body.receipt;
                     attachReceiptHeaders(res, body.receipt);
+                    emitVerifiedDeliveryProof(body.receipt, payment, status);
                     return origJson(body);
                   }
                   const { receipt: _existing, ...cleanBody } = body;
@@ -1958,35 +1996,60 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
             return origSend(body);
           };
         }
-      }
 
-      res.once('finish', () => {
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          const isPaid = Boolean((req as any).x402Payment?.settled);
-          if (isPaid && endpointConfig) {
-            const payer = (req as any).x402Payment?.payer || (req as any).agent?.agentId;
-            const txHash = (req as any).x402Payment?.txHash;
-            const receiptId = (req as any).x402Receipt?.receiptId;
+        res.once('finish', () => {
+          const payment = (req as any).x402Payment;
+          const isPaid = Boolean(payment?.settled);
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            if (isPaid && endpointConfig) {
+              const payer = payment?.payer || (req as any).agent?.agentId;
+              const txHash = payment?.txHash;
+              const receiptId = (req as any).x402Receipt?.receiptId;
+              try {
+                recordMachineCommerceEvent({
+                  eventType: 'data_delivered',
+                  source: paymentSource,
+                  endpoint: endpointConfig.id,
+                  payer,
+                  txHash,
+                  amountUsd: endpointConfig.priceUsd,
+                  timestamp: new Date().toISOString(),
+                  details: {
+                    path: fullPath,
+                    ...(receiptId ? { receiptId } : {})
+                  }
+                });
+              } catch {
+                // Non-fatal telemetry error
+              }
+            }
+          } else if (isPaid && endpointConfig && !ledgerRecorded && res.statusCode >= 400) {
+            ledgerRecorded = true;
             try {
-              recordMachineCommerceEvent({
-                eventType: 'data_delivered',
-                source: paymentSource,
-                endpoint: endpointConfig.id,
-                payer,
-                txHash,
+              const recipientAddr = getX402RecipientAddress();
+              recordTrustLedgerEvent({
+                eventType: 'delivery_failed',
+                outcomeStatus: 'failed',
+                roleContext: 'direct_api',
+                occurredAt: new Date().toISOString(),
+                buyerWallet: payment?.payer || '0x0000000000000000000000000000000000000000',
+                providerWallet: recipientAddr,
+                facilitatorWallet: recipientAddr,
+                endpoint: fullPath || req.path,
+                ticker: extractTicker(),
                 amountUsd: endpointConfig.priceUsd,
-                timestamp: new Date().toISOString(),
-                details: {
-                  path: fullPath,
-                  ...(receiptId ? { receiptId } : {})
-                }
+                amountAtomic: endpointConfig.atomicAmount,
+                paymentTxHash: payment?.txHash || null,
+                x402BindingHash: payment?.bindingHash || null,
+                httpStatus: res.statusCode,
+                failureReason: `Post-settlement HTTP ${res.statusCode} response`
               });
-            } catch {
-              // Non-fatal telemetry error
+            } catch (ledgerErr: any) {
+              console.error('[x402] Failed to emit delivery_failed trust ledger event:', ledgerErr?.message || ledgerErr);
             }
           }
-        }
-      });
+        });
+      }
       return next();
     };
 
