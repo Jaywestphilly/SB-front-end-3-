@@ -61,8 +61,10 @@ import { fetchCongressTrades } from './server/congressTradesService.js';
 import { buildUiDossierPayload } from './server/dossierService.js';
 import {
   createVerifiedReceiptsRouter,
-  getPublicReceiptKey
+  getPublicReceiptKey,
+  getPublicReceiptKeyJwks
 } from './server/verifiedReceiptsService.js';
+import { createTrustLedgerRouter } from './server/trust/trustLedgerRouter.js';
 import { createMarketplaceRailRouter } from './server/marketplaceRailService.js';
 import { getMarketplaceWalletAddress } from './server/marketplacePayoutService.js';
 import { getBlocPicksMerch } from './server/blocPicksMerch.js';
@@ -883,6 +885,7 @@ app.use(requireX402Payment());
 
 // 2. Direct Bounties, Verified Delivery Receipts & Marketplace API Routers
 app.use('/api/v1/receipts', createVerifiedReceiptsRouter());
+app.use('/api/v1/trust', createTrustLedgerRouter());
 app.use('/api/v1/marketplace', createMarketplaceRailRouter());
 app.use('/api/v1/bounties', agentExchangeRouter);
 app.use('/api/bounties', agentExchangeRouter);
@@ -1441,11 +1444,11 @@ app.get('/.well-known/stock-bloc-agent.json', (req, res) => {
   res.redirect('/api/v1/.well-known/stock-bloc-agent.json');
 });
 
-// Public Ed25519 signing key for Stock Bloc Verified Delivery Receipts
-app.get(['/.well-known/receipts-pubkey.json', '/.well-known/receipt-key.json'], (_req, res) => {
+// Public Ed25519 signing key + multi-key JWKS history for Stock Bloc Verified Delivery Receipts & Trust Ledger
+app.get(['/.well-known/receipts-pubkey.json', '/.well-known/receipt-key.json'], async (_req, res) => {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'public, max-age=300');
-  return res.status(200).json(getPublicReceiptKey());
+  return res.status(200).json(await getPublicReceiptKeyJwks());
 });
 
 // agent402.tools and x402scan crawler discovery endpoint
