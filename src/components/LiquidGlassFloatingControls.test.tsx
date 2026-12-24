@@ -35,7 +35,7 @@ function mockReducedMotion(matches: boolean) {
   });
 }
 
-describe("Bloc HoloGlass v4 Live Crystal + Alien Glitch design system, controller & accessibility contract", () => {
+describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, controller & accessibility contract", () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
@@ -361,10 +361,16 @@ describe("Bloc HoloGlass v4 Live Crystal + Alien Glitch design system, controlle
     expect(css).toContain(".sb-hologlass-btn.sb-hg-magnify");
     expect(css).toContain("--hg-scale: 1.12;");
 
-    // Bloc HoloGlass v4 Live Crystal tokens: cleaner fill, stronger blur+saturate, specular edge ring, facets, caustics, sparkles, iridescent edge, deeper float
+    // Bloc HoloGlass v5 Crystal Clarity tokens: dark transparent fill (no milky white wash), low blur + high saturate, sharp top edge light, thin diagonal facet lines, tiny bright edge sparkles, bottom-only saturated bloom, thin bright laser edge
     expect(css).toContain("--sb-hg-crystal-fill:");
-    expect(css).toContain("--sb-hg-crystal-blur: blur(30px) saturate(230%);");
-    expect(css).toContain("--sb-hg-edge-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.34);");
+    expect(css).toContain("--sb-hg-crystal-blur: blur(7px) saturate(210%);");
+    expect(css).toContain("--sb-hg-edge-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.24);");
+    expect(css).toContain("rgba(2, 8, 18, 0.1) 0%");
+    expect(css).toContain("transparent 8px"); // narrow sharp top-edge glaze, not broad wash
+    expect(css).toContain("calc(26% + 1px)"); // thin crisp diagonal facet line
+    expect(css).toContain("3px 3px at 14% 1.5px"); // tiny bright edge sparkle
+    expect(css).toContain("56% 24% at calc(50% + var(--hg-caustic-x)) 98%"); // bottom-only caustic light pool
+    expect(css).toContain("92% 48% at calc(50% + var(--hg-bloom-x))"); // bottom-only bloom fading clear at top
     expect(css).toContain("--hg-edge-angle:");
     expect(css).toContain("--hg-facet-a:");
     expect(css).toContain("--hg-facet-b:");
@@ -375,7 +381,8 @@ describe("Bloc HoloGlass v4 Live Crystal + Alien Glitch design system, controlle
     expect(css).toContain("--hg-content-z: 18px;");
     expect(css).toContain("--hg-content-z: 26px;");
     expect(css).toContain("mask-composite: exclude;");
-    expect(css).toContain("text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);");
+    expect(css).toContain("text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);");
+    expect(css).not.toContain("inset 0 0 34px rgba(255, 255, 255, 0.18)"); // no milky interior fog on magnify
 
     // Solid fallback where backdrop-filter is unsupported
     expect(css).toContain("@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))");
