@@ -65,12 +65,12 @@
   --sb-space-6: 24px;
   --sb-touch-min: 44px;
 
-  /* Apple Liquid Glass Material Tokens (Visible on Stock Bloc Black Background) */
+  /* Apple Liquid Glass Material Tokens (Crystal-clear on Stock Bloc dark canvas) */
   --sb-lg-fill: linear-gradient(
-    172deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(26, 46, 74, 0.62) 34%,
-    rgba(11, 22, 40, 0.78) 100%
+    170deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(20, 40, 68, 0.34) 38%,
+    rgba(8, 19, 36, 0.52) 100%
   );
   --sb-lg-fill-header: linear-gradient(
     180deg,
@@ -86,24 +86,32 @@
     rgba(7, 14, 27, 0.92) 100%
   );
   --sb-lg-fill-solid: #0b1524;
-  --sb-lg-blur: blur(24px) saturate(190%);
-  --sb-lg-border: rgba(235, 246, 255, 0.28);
-  --sb-lg-border-strong: rgba(235, 246, 255, 0.42);
-  --sb-lg-specular-top: rgba(255, 255, 255, 0.48);
-  --sb-lg-specular-bright: rgba(255, 255, 255, 0.78);
-  --sb-lg-inner-glow: rgba(255, 255, 255, 0.08);
+  --sb-lg-blur: blur(28px) saturate(215%);
+  --sb-lg-border: rgba(235, 246, 255, 0.3);
+  --sb-lg-border-strong: rgba(235, 246, 255, 0.46);
+  --sb-lg-specular-top: rgba(255, 255, 255, 0.62);
+  --sb-lg-specular-bright: rgba(255, 255, 255, 0.9);
+  --sb-lg-inner-glow: rgba(255, 255, 255, 0.11);
   --sb-lg-shadow-deep:
-    0 20px 48px -12px rgba(0, 0, 0, 0.9),
-    0 8px 22px -8px rgba(0, 0, 0, 0.72);
+    0 24px 56px -12px rgba(0, 0, 0, 0.88),
+    0 10px 26px -8px rgba(0, 0, 0, 0.68);
 
-  /* Bloc HoloGlass v3 + Alien Glitch Tokens */
+  /* Bloc HoloGlass v4 Live Crystal + Alien Glitch Tokens */
   --sb-hg-max-tilt: 8deg;
-  --sb-hg-rgb-cyan: rgba(0, 245, 212, 0.44);
-  --sb-hg-rgb-magenta: rgba(255, 46, 147, 0.34);
+  --sb-hg-crystal-fill: linear-gradient(
+    168deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(18, 36, 64, 0.28) 36%,
+    rgba(6, 16, 32, 0.46) 100%
+  );
+  --sb-hg-crystal-blur: blur(30px) saturate(230%);
+  --sb-hg-edge-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.34);
+  --sb-hg-rgb-cyan: rgba(0, 245, 212, 0.48);
+  --sb-hg-rgb-magenta: rgba(255, 46, 147, 0.36);
   --sb-hg-scanlines: repeating-linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.032) 0px,
-    rgba(255, 255, 255, 0.032) 1px,
+    rgba(255, 255, 255, 0.028) 0px,
+    rgba(255, 255, 255, 0.028) 1px,
     transparent 1px,
     transparent 3px
   );
@@ -432,10 +440,11 @@
 }
 
 /* ==========================================================================
-   BLOC HOLOGLASS v3 + ALIEN GLITCH SYSTEM
-   Original 3D holographic laser glass on ALL buttons & controls via one
-   shared class (.sb-hologlass-btn) and unified tokens. Cards retain Credit
-   Hub cut-corner frames (.sb-terminal-frame / .sb-terminal-card).
+   BLOC HOLOGLASS v4 LIVE CRYSTAL + ALIEN GLITCH SYSTEM
+   Deep transparent crystal glass with diamond facets, bottom caustics, edge
+   sparkles, and pointer-reactive iridescent laser edge on ALL buttons &
+   controls via one shared class (.sb-hologlass-btn) and unified tokens.
+   Cards retain Credit Hub cut-corner frames (.sb-terminal-frame / .sb-terminal-card).
    ========================================================================== */
 
 /* One-shot laser line sweep across the button edge on activation (never loops) */
@@ -460,27 +469,30 @@
 @keyframes sb-hg-edge-glitch {
   0% {
     box-shadow:
-      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 18px) 38px -12px rgba(0, 0, 0, 0.9),
-      -2.5px 0 0 rgba(0, 245, 212, 0.82),
-      2.5px 0 0 rgba(255, 46, 147, 0.72),
-      inset 0 1px 0 0 var(--sb-lg-specular-bright),
-      inset 0 -10px 24px -10px rgba(var(--sb-tile-rgb), 0.75);
+      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 22px) 54px -10px rgba(0, 0, 0, 0.88),
+      -2.5px 0 0 rgba(0, 245, 212, 0.84),
+      2.5px 0 0 rgba(255, 46, 147, 0.74),
+      var(--sb-hg-edge-ring),
+      inset 0 1.5px 0 0 var(--sb-lg-specular-bright),
+      inset 0 -14px 30px -10px rgba(var(--sb-tile-rgb), 0.78);
   }
   50% {
     box-shadow:
-      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 18px) 38px -12px rgba(0, 0, 0, 0.9),
-      2px -1px 0 rgba(0, 245, 212, 0.7),
-      -2px 1px 0 rgba(255, 46, 147, 0.62),
-      inset 0 1px 0 0 var(--sb-lg-specular-bright),
-      inset 0 -10px 24px -10px rgba(var(--sb-tile-rgb), 0.65);
+      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 22px) 54px -10px rgba(0, 0, 0, 0.88),
+      2px -1px 0 rgba(0, 245, 212, 0.72),
+      -2px 1px 0 rgba(255, 46, 147, 0.64),
+      var(--sb-hg-edge-ring),
+      inset 0 1.5px 0 0 var(--sb-lg-specular-bright),
+      inset 0 -14px 30px -10px rgba(var(--sb-tile-rgb), 0.68);
   }
   100% {
     box-shadow:
-      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 18px) 38px -12px rgba(0, 0, 0, 0.9),
+      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 22px) 54px -10px rgba(0, 0, 0, 0.88),
       -1px 0 0 var(--sb-hg-rgb-cyan),
       1px 0 0 var(--sb-hg-rgb-magenta),
-      inset 0 1px 0 0 var(--sb-lg-specular-top),
-      inset 0 -10px 22px -12px rgba(var(--sb-tile-rgb), 0.5);
+      var(--sb-hg-edge-ring),
+      inset 0 1.5px 0 0 var(--sb-lg-specular-top),
+      inset 0 -14px 28px -12px rgba(var(--sb-tile-rgb), 0.56);
   }
 }
 
@@ -490,23 +502,25 @@
   92%,
   100% {
     box-shadow:
-      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 24px) 48px -10px rgba(0, 0, 0, 0.92),
+      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 28px) 62px -10px rgba(0, 0, 0, 0.9),
       -1px 0 0 var(--sb-hg-rgb-cyan),
       1px 0 0 var(--sb-hg-rgb-magenta),
-      0 10px 28px -6px rgba(var(--sb-tile-rgb), 0.52),
-      inset 0 1px 0 0 var(--sb-lg-specular-bright),
-      inset 0 0 24px rgba(var(--sb-tile-rgb), 0.24),
-      inset 0 -12px 26px -10px rgba(var(--sb-tile-rgb), 0.74);
+      0 14px 36px -6px rgba(var(--sb-tile-rgb), 0.52),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.42),
+      inset 0 1.5px 0 0 var(--sb-lg-specular-bright),
+      inset 0 0 28px rgba(var(--sb-tile-rgb), 0.26),
+      inset 0 -16px 32px -10px rgba(var(--sb-tile-rgb), 0.78);
   }
   95% {
     box-shadow:
-      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 24px) 48px -10px rgba(0, 0, 0, 0.92),
-      -2px 0 0 rgba(0, 245, 212, 0.78),
-      2px 0 0 rgba(255, 46, 147, 0.65),
-      0 12px 32px -6px rgba(var(--sb-tile-rgb), 0.64),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.88),
-      inset 0 0 26px rgba(var(--sb-tile-rgb), 0.3),
-      inset 0 -12px 26px -10px rgba(var(--sb-tile-rgb), 0.82);
+      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 28px) 62px -10px rgba(0, 0, 0, 0.9),
+      -2px 0 0 rgba(0, 245, 212, 0.82),
+      2px 0 0 rgba(255, 46, 147, 0.68),
+      0 16px 40px -6px rgba(var(--sb-tile-rgb), 0.64),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.52),
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.94),
+      inset 0 0 32px rgba(var(--sb-tile-rgb), 0.34),
+      inset 0 -16px 32px -10px rgba(var(--sb-tile-rgb), 0.86);
   }
 }
 
@@ -519,7 +533,7 @@
   gap: var(--sb-space-2); /* 8px between tiles */
 }
 
-/* Unified Bloc HoloGlass shared button primitive */
+/* Unified Bloc HoloGlass v4 Live Crystal shared button primitive */
 @layer components {
   .sb-hologlass-btn,
   .sb-glass-tile,
@@ -528,47 +542,106 @@
     --hg-px: 50%;
     --hg-py: 18%;
     --hg-angle: 132deg;
+    --hg-edge-angle: 122deg;
+    --hg-edge-alpha: 0.72;
+    --hg-edge-pad: 1px;
     --hg-rx: 0deg;
     --hg-ry: 0deg;
     --hg-lift: 0px;
     --hg-scale: 1;
-    --hg-content-z: 12px;
+    --hg-content-z: 18px;
     --hg-content-scale: 1;
     --hg-bloom-x: 0px;
     --hg-bloom-y: 0px;
+    --hg-caustic-x: 0px;
     --hg-shadow-x: 0px;
-    --hg-shadow-y: 16px;
-    --hg-spot-opacity: 0.14;
+    --hg-shadow-y: 22px;
+    --hg-spot-opacity: 0.16;
+    --hg-glaze-alpha: 0.34;
+    --hg-facet-a: 0.055;
+    --hg-facet-b: 0.042;
+    --hg-facet-c: 0.032;
+    --hg-spark-1: 0.34;
+    --hg-spark-2: 0.24;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     border-radius: 14px;
     color: #ffffff;
     background:
-      var(--sb-hg-scanlines),
+      /* Two tiny edge sparkle points that brighten with pointer angle (never glitter noise) */
       radial-gradient(
-        140px circle at var(--hg-px) var(--hg-py),
+        4px 4px at 14% 2px,
+        rgba(255, 255, 255, var(--hg-spark-1)) 0%,
+        rgba(0, 245, 212, calc(var(--hg-spark-1) * 0.45)) 42%,
+        transparent 76%
+      ),
+      radial-gradient(
+        4px 4px at 88% calc(100% - 2px),
+        rgba(255, 255, 255, var(--hg-spark-2)) 0%,
+        rgba(245, 158, 11, calc(var(--hg-spark-2) * 0.42)) 42%,
+        transparent 76%
+      ),
+      /* Bright polished crystal glaze across the top third */
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, var(--hg-glaze-alpha)) 0%,
+        rgba(255, 255, 255, calc(var(--hg-glaze-alpha) * 0.34)) 26%,
+        rgba(255, 255, 255, 0.02) 34%,
+        transparent 38%
+      ),
+      /* Subtle pointer-tracked specular spotlight */
+      radial-gradient(
+        150px circle at var(--hg-px) var(--hg-py),
         rgba(255, 255, 255, var(--hg-spot-opacity)) 0%,
         transparent 68%
       ),
+      /* Faint alien scanlines preserved underneath crystal sheen */
+      var(--sb-hg-scanlines),
+      /* Three angled diamond facet planes shifting brightness with pointer angle */
+      linear-gradient(
+        118deg,
+        transparent 22%,
+        rgba(255, 255, 255, var(--hg-facet-a)) 22.8%,
+        rgba(220, 248, 255, calc(var(--hg-facet-a) * 0.24)) 39%,
+        transparent 40%
+      ),
+      linear-gradient(
+        56deg,
+        transparent 52%,
+        rgba(215, 246, 255, var(--hg-facet-b)) 52.8%,
+        rgba(168, 85, 247, calc(var(--hg-facet-b) * 0.38)) 67%,
+        transparent 68%
+      ),
+      linear-gradient(
+        146deg,
+        transparent 66%,
+        rgba(255, 255, 255, var(--hg-facet-c)) 66.8%,
+        rgba(245, 158, 11, calc(var(--hg-facet-c) * 0.28)) 80%,
+        transparent 81%
+      ),
+      /* Iridescent prism whisper across transparent crystal body */
       linear-gradient(
         var(--hg-angle),
-        rgba(0, 245, 212, 0.15) 0%,
-        rgba(168, 85, 247, 0.15) 50%,
-        rgba(245, 158, 11, 0.13) 100%
+        rgba(0, 245, 212, 0.14) 0%,
+        rgba(168, 85, 247, 0.13) 50%,
+        rgba(245, 158, 11, 0.11) 100%
       ),
-      var(--sb-lg-fill);
-    backdrop-filter: var(--sb-lg-blur);
-    -webkit-backdrop-filter: var(--sb-lg-blur);
-    border: 1px solid rgba(var(--sb-tile-rgb), 0.42);
+      /* Lighter, cleaner crystal fill so background color shows through */
+      var(--sb-hg-crystal-fill);
+    backdrop-filter: var(--sb-hg-crystal-blur);
+    -webkit-backdrop-filter: var(--sb-hg-crystal-blur);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow:
-      var(--hg-shadow-x) var(--hg-shadow-y) 34px -12px rgba(0, 0, 0, 0.88),
+      var(--hg-shadow-x) var(--hg-shadow-y) 54px -10px rgba(0, 0, 0, 0.86),
+      0 10px 28px -10px rgba(0, 0, 0, 0.56),
       -1px 0 0 var(--sb-hg-rgb-cyan),
       1px 0 0 var(--sb-hg-rgb-magenta),
-      inset 0 1px 0 0 var(--sb-lg-specular-top),
-      inset 0 0 18px var(--sb-lg-inner-glow),
-      inset 0 -10px 22px -12px rgba(var(--sb-tile-rgb), 0.48),
-      0 6px 20px -8px rgba(var(--sb-tile-rgb), 0.24);
+      var(--sb-hg-edge-ring),
+      inset 0 1.5px 0 0 var(--sb-lg-specular-top),
+      inset 0 0 24px var(--sb-lg-inner-glow),
+      inset 0 -14px 28px -12px rgba(var(--sb-tile-rgb), 0.52),
+      0 8px 26px -8px rgba(var(--sb-tile-rgb), 0.28);
     transform-style: preserve-3d;
     transform: perspective(640px)
       translateY(var(--hg-lift))
@@ -589,36 +662,43 @@
     min-width: var(--sb-touch-min);
   }
 
-  /* Raised icon & label depth layer above glass (always crisp white, never glitched) */
+  /* Higher-floating crisp white icon & label layer above crystal glass (never glitched) */
   .sb-hologlass-btn > *,
   .sb-glass-tile > *,
   .xeno-cmd-btn > * {
     position: relative;
     z-index: 2;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
     transform: translateZ(var(--hg-content-z)) scale(var(--hg-content-scale));
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Specular highlight band across top of the glass */
+  /* Iridescent laser edge ring shifting teal -> purple -> amber with pointer position */
   .sb-hologlass-btn::before,
   .sb-glass-tile::before,
   .xeno-cmd-btn::before {
     content: "";
     position: absolute;
-    inset: 0 0 auto 0;
-    height: 46%;
+    inset: 0;
+    border-radius: inherit;
+    padding: var(--hg-edge-pad);
     pointer-events: none;
     z-index: 1;
     background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.28) 0%,
-      rgba(255, 255, 255, 0.07) 44%,
-      transparent 100%
+      var(--hg-edge-angle),
+      rgba(0, 245, 212, var(--hg-edge-alpha)) 0%,
+      rgba(168, 85, 247, var(--hg-edge-alpha)) 50%,
+      rgba(245, 158, 11, var(--hg-edge-alpha)) 100%
     );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
     transition: opacity 200ms ease;
   }
 
-  /* Internal bottom color bloom shifting opposite pointer tilt */
+  /* Soft bottom caustic light pool layered over deeper internal color bloom */
   .sb-hologlass-btn::after,
   .sb-glass-tile::after,
   .xeno-cmd-btn::after {
@@ -627,13 +707,20 @@
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    background: radial-gradient(
-      92% 80% at calc(50% + var(--hg-bloom-x)) calc(108% + var(--hg-bloom-y)),
-      rgba(var(--sb-tile-rgb), 0.62) 0%,
-      rgba(var(--sb-tile-rgb), 0.26) 46%,
-      transparent 78%
-    );
-    opacity: 0.88;
+    background:
+      radial-gradient(
+        62% 36% at calc(50% + var(--hg-caustic-x)) 96%,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(var(--sb-tile-rgb), 0.54) 36%,
+        transparent 74%
+      ),
+      radial-gradient(
+        106% 92% at calc(50% + var(--hg-bloom-x)) calc(116% + var(--hg-bloom-y)),
+        rgba(var(--sb-tile-rgb), 0.64) 0%,
+        rgba(var(--sb-tile-rgb), 0.26) 48%,
+        transparent 80%
+      );
+    opacity: 0.9;
     transition: opacity 200ms ease;
   }
 }
@@ -664,41 +751,47 @@
   --sb-tile-rgb: 245, 158, 11;
 }
 
-/* Desktop hover: tilts toward pointer (driven by --hg-rx / --hg-ry up to 8deg), brightens laser edge & bloom */
+/* Desktop hover: tilts toward pointer (driven by --hg-rx / --hg-ry up to 8deg), sharpens crystal edge & bloom */
 @media (hover: hover) {
   .sb-hologlass-btn:hover,
   .xeno-cmd-btn:hover {
     --hg-lift: -2px;
     --hg-scale: 1.03;
-    --hg-spot-opacity: 0.28;
+    --hg-spot-opacity: 0.3;
+    --hg-glaze-alpha: 0.44;
+    --hg-edge-alpha: 0.92;
     z-index: 2;
     color: #ffffff;
-    border-color: rgba(var(--sb-tile-rgb), 0.8);
+    border-color: rgba(var(--sb-tile-rgb), 0.54);
     box-shadow:
-      var(--hg-shadow-x) var(--hg-shadow-y) 42px -10px rgba(0, 0, 0, 0.92),
-      -1.25px 0 0 rgba(0, 245, 212, 0.56),
-      1.25px 0 0 rgba(255, 46, 147, 0.44),
-      0 10px 26px -6px rgba(var(--sb-tile-rgb), 0.42),
-      inset 0 1px 0 0 var(--sb-lg-specular-bright),
-      inset 0 0 22px rgba(var(--sb-tile-rgb), 0.2),
-      inset 0 -12px 24px -10px rgba(var(--sb-tile-rgb), 0.66);
+      var(--hg-shadow-x) var(--hg-shadow-y) 60px -10px rgba(0, 0, 0, 0.9),
+      -1.25px 0 0 rgba(0, 245, 212, 0.6),
+      1.25px 0 0 rgba(255, 46, 147, 0.46),
+      0 14px 34px -6px rgba(var(--sb-tile-rgb), 0.44),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.46),
+      inset 0 1.5px 0 0 var(--sb-lg-specular-bright),
+      inset 0 0 26px rgba(var(--sb-tile-rgb), 0.22),
+      inset 0 -16px 30px -10px rgba(var(--sb-tile-rgb), 0.7);
   }
 
   /* BottomNav floating tiles preserve v2 6px lift & 1.08 scale on hover */
   .sb-glass-tile:hover {
     --hg-lift: -6px;
     --hg-scale: 1.08;
-    --hg-spot-opacity: 0.34;
+    --hg-spot-opacity: 0.36;
+    --hg-glaze-alpha: 0.48;
+    --hg-edge-alpha: 0.96;
     z-index: 3;
-    border-color: rgba(var(--sb-tile-rgb), 0.86);
+    border-color: rgba(var(--sb-tile-rgb), 0.58);
     box-shadow:
-      var(--hg-shadow-x) var(--hg-shadow-y) 48px -10px rgba(0, 0, 0, 0.94),
-      -1.5px 0 0 rgba(0, 245, 212, 0.62),
-      1.5px 0 0 rgba(255, 46, 147, 0.48),
-      0 10px 28px -6px rgba(var(--sb-tile-rgb), 0.52),
-      inset 0 1px 0 0 var(--sb-lg-specular-bright),
-      inset 0 0 24px rgba(var(--sb-tile-rgb), 0.24),
-      inset 0 -12px 26px -10px rgba(var(--sb-tile-rgb), 0.74);
+      var(--hg-shadow-x) var(--hg-shadow-y) 66px -10px rgba(0, 0, 0, 0.92),
+      -1.5px 0 0 rgba(0, 245, 212, 0.66),
+      1.5px 0 0 rgba(255, 46, 147, 0.5),
+      0 14px 38px -6px rgba(var(--sb-tile-rgb), 0.54),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+      inset 0 1.5px 0 0 var(--sb-lg-specular-bright),
+      inset 0 0 28px rgba(var(--sb-tile-rgb), 0.26),
+      inset 0 -16px 32px -10px rgba(var(--sb-tile-rgb), 0.78);
   }
 
   .sb-hologlass-btn:hover::after,
@@ -708,49 +801,53 @@
   }
 }
 
-/* Active HoloGlass button (header / menu / tabs): brighter laser edge, readable white text */
+/* Active HoloGlass button (header / menu / tabs): brighter iridescent crystal edge, readable white text */
 .sb-hologlass-btn--active,
 .xeno-cmd-btn-active {
+  --hg-glaze-alpha: 0.46;
+  --hg-edge-alpha: 0.95;
+  --hg-edge-pad: 1.25px;
   color: #ffffff;
-  border-color: rgba(var(--sb-tile-rgb), 0.88);
+  border-color: rgba(var(--sb-tile-rgb), 0.62);
   box-shadow:
-    var(--hg-shadow-x) var(--hg-shadow-y) 42px -10px rgba(0, 0, 0, 0.92),
-    -1.25px 0 0 rgba(0, 245, 212, 0.62),
-    1.25px 0 0 rgba(255, 46, 147, 0.46),
-    0 8px 24px -6px rgba(var(--sb-tile-rgb), 0.48),
-    inset 0 1px 0 0 var(--sb-lg-specular-bright),
-    inset 0 0 22px rgba(var(--sb-tile-rgb), 0.24),
-    inset 0 -12px 24px -10px rgba(var(--sb-tile-rgb), 0.72);
+    var(--hg-shadow-x) var(--hg-shadow-y) 60px -10px rgba(0, 0, 0, 0.9),
+    -1.25px 0 0 rgba(0, 245, 212, 0.66),
+    1.25px 0 0 rgba(255, 46, 147, 0.48),
+    0 12px 32px -6px rgba(var(--sb-tile-rgb), 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.48),
+    inset 0 1.5px 0 0 var(--sb-lg-specular-bright),
+    inset 0 0 26px rgba(var(--sb-tile-rgb), 0.26),
+    inset 0 -16px 30px -10px rgba(var(--sb-tile-rgb), 0.76);
 }
 
 /* Active BottomNav tile: keeps v2 6px lift & 1.08 scale + occasional soft edge glitch pulse */
 .sb-glass-tile--active {
   --hg-lift: -6px;
   --hg-scale: 1.08;
+  --hg-glaze-alpha: 0.48;
+  --hg-edge-alpha: 0.96;
+  --hg-edge-pad: 1.25px;
   z-index: 2;
   color: #ffffff;
-  border-color: rgba(var(--sb-tile-rgb), 0.88);
+  border-color: rgba(var(--sb-tile-rgb), 0.66);
   animation: sb-hg-active-edge-pulse 9.5s ease-in-out infinite;
-}
-
-.sb-glass-tile--active::before,
-.sb-hologlass-btn--active::before {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.4) 0%,
-    rgba(255, 255, 255, 0.12) 44%,
-    transparent 100%
-  );
 }
 
 .sb-glass-tile--active::after,
 .sb-hologlass-btn--active::after {
-  background: radial-gradient(
-    98% 90% at calc(50% + var(--hg-bloom-x)) calc(104% + var(--hg-bloom-y)),
-    rgba(var(--sb-tile-rgb), 0.9) 0%,
-    rgba(var(--sb-tile-rgb), 0.42) 50%,
-    transparent 82%
-  );
+  background:
+    radial-gradient(
+      68% 40% at calc(50% + var(--hg-caustic-x)) 95%,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(var(--sb-tile-rgb), 0.72) 38%,
+      transparent 76%
+    ),
+    radial-gradient(
+      110% 96% at calc(50% + var(--hg-bloom-x)) calc(112% + var(--hg-bloom-y)),
+      rgba(var(--sb-tile-rgb), 0.88) 0%,
+      rgba(var(--sb-tile-rgb), 0.4) 50%,
+      transparent 82%
+    );
   opacity: 1;
 }
 
@@ -764,26 +861,30 @@
   --hg-lift: 0px;
 }
 
-/* Press & hold magnifier bubble (Apple long-press cursor bubble feel): brighter dome, stronger edge ring, raised zoom */
+/* Press & hold magnifier bubble (Apple long-press cursor bubble feel): brighter dome, stronger crystal ring, higher zoom */
 .sb-hologlass-btn.sb-hg-magnify,
 .sb-glass-tile.sb-hg-magnify,
 .xeno-cmd-btn.sb-hg-magnify {
   --hg-scale: 1.12;
   --hg-lift: -4px;
-  --hg-content-z: 20px;
+  --hg-content-z: 26px;
   --hg-content-scale: 1.07;
-  --hg-spot-opacity: 0.42;
+  --hg-spot-opacity: 0.44;
+  --hg-glaze-alpha: 0.56;
+  --hg-edge-alpha: 1;
+  --hg-edge-pad: 1.5px;
   z-index: 10;
-  border-color: rgba(255, 255, 255, 0.78);
+  border-color: rgba(255, 255, 255, 0.82);
   box-shadow:
-    0 26px 52px -10px rgba(0, 0, 0, 0.95),
-    0 0 0 1.5px rgba(255, 255, 255, 0.55),
-    -2px 0 0 rgba(0, 245, 212, 0.72),
-    2px 0 0 rgba(255, 46, 147, 0.58),
-    0 12px 32px -4px rgba(var(--sb-tile-rgb), 0.68),
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.9),
-    inset 0 0 30px rgba(255, 255, 255, 0.16),
-    inset 0 -14px 28px -8px rgba(var(--sb-tile-rgb), 0.85);
+    0 32px 68px -10px rgba(0, 0, 0, 0.94),
+    0 0 0 1.5px rgba(255, 255, 255, 0.58),
+    -2px 0 0 rgba(0, 245, 212, 0.76),
+    2px 0 0 rgba(255, 46, 147, 0.6),
+    0 16px 40px -4px rgba(var(--sb-tile-rgb), 0.7),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 34px rgba(255, 255, 255, 0.18),
+    inset 0 -18px 34px -8px rgba(var(--sb-tile-rgb), 0.88);
 }
 
 /* On activation: single 120ms alien micro-glitch on edge + single one-shot laser sweep (never loops) */
@@ -799,12 +900,15 @@
   inset: 0;
   height: 100%;
   width: 55%;
+  padding: 0;
+  -webkit-mask: none;
+  mask: none;
   background: linear-gradient(
     108deg,
     transparent 0%,
     rgba(255, 255, 255, 0.12) 32%,
-    rgba(255, 255, 255, 0.88) 49%,
-    rgba(var(--sb-tile-rgb), 0.85) 54%,
+    rgba(255, 255, 255, 0.9) 49%,
+    rgba(var(--sb-tile-rgb), 0.88) 54%,
     transparent 74%
   );
   animation: sb-hg-laser-sweep 360ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
@@ -1518,7 +1622,7 @@
   .sb-glass-tile::after,
   .xeno-cmd-btn::before,
   .xeno-cmd-btn::after {
-    opacity: 0.25 !important;
+    opacity: 0.18 !important;
   }
 
   .sb-hologlass-btn,
@@ -1584,8 +1688,15 @@
     --hg-ry: 0deg !important;
     --hg-bloom-x: 0px !important;
     --hg-bloom-y: 0px !important;
+    --hg-caustic-x: 0px !important;
+    --hg-edge-angle: 122deg !important;
+    --hg-facet-a: 0.04 !important;
+    --hg-facet-b: 0.03 !important;
+    --hg-facet-c: 0.02 !important;
+    --hg-spark-1: 0.2 !important;
+    --hg-spark-2: 0.16 !important;
     --hg-shadow-x: 0px !important;
-    --hg-shadow-y: 16px !important;
+    --hg-shadow-y: 22px !important;
     transition: none !important;
     animation: none !important;
     transform: none !important;

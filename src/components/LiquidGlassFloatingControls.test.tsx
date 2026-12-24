@@ -35,7 +35,7 @@ function mockReducedMotion(matches: boolean) {
   });
 }
 
-describe("Bloc HoloGlass v3 + Alien Glitch design system, controller & accessibility contract", () => {
+describe("Bloc HoloGlass v4 Live Crystal + Alien Glitch design system, controller & accessibility contract", () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
@@ -225,15 +225,39 @@ describe("Bloc HoloGlass v3 + Alien Glitch design system, controller & accessibi
     expect(rx).toBe(HOLOGLASS_MAX_TILT_DEG);
     expect(ry).toBe(HOLOGLASS_MAX_TILT_DEG);
 
-    // Bloom & shadow shift opposite pointer (+dx -> negative bloomX & shadowX)
+    // Bloom, caustic pool & shadow shift opposite pointer (+dx -> negative bloomX, causticX & shadowX)
     expect(parseFloat(btn.style.getPropertyValue("--hg-bloom-x"))).toBeLessThan(0);
+    expect(parseFloat(btn.style.getPropertyValue("--hg-caustic-x"))).toBeLessThan(0);
     expect(parseFloat(btn.style.getPropertyValue("--hg-shadow-x"))).toBeLessThan(0);
 
-    // 2. Pointer out resets inline CSS variables cleanly
+    // Crystal v4: iridescent edge angle, 3 diagonal diamond facets, and 2 edge sparkle points update dynamically
+    expect(btn.style.getPropertyValue("--hg-edge-angle")).toMatch(/deg$/);
+    const facetA = parseFloat(btn.style.getPropertyValue("--hg-facet-a"));
+    const facetB = parseFloat(btn.style.getPropertyValue("--hg-facet-b"));
+    const facetC = parseFloat(btn.style.getPropertyValue("--hg-facet-c"));
+    expect(facetA).toBeGreaterThan(0);
+    expect(facetB).toBeGreaterThan(facetA); // top-right pointer lights facet B brighter than top-left facet A
+    expect(facetC).toBeGreaterThan(0);
+
+    const spark1TopRight = parseFloat(btn.style.getPropertyValue("--hg-spark-1"));
+    const spark2TopRight = parseFloat(btn.style.getPropertyValue("--hg-spark-2"));
+    fireEvent.pointerMove(btn, { clientX: 112, clientY: 102, pointerType: "mouse" });
+    expect(parseFloat(btn.style.getPropertyValue("--hg-spark-1"))).toBeGreaterThan(spark1TopRight);
+    fireEvent.pointerMove(btn, { clientX: 188, clientY: 148, pointerType: "mouse" });
+    expect(parseFloat(btn.style.getPropertyValue("--hg-spark-2"))).toBeGreaterThan(spark2TopRight);
+
+    // 2. Pointer out resets all inline CSS variables cleanly (including v4 crystal vars)
     fireEvent.pointerOut(btn, { relatedTarget: document.body });
     expect(btn.style.getPropertyValue("--hg-rx")).toBe("");
     expect(btn.style.getPropertyValue("--hg-ry")).toBe("");
     expect(btn.style.getPropertyValue("--hg-px")).toBe("");
+    expect(btn.style.getPropertyValue("--hg-edge-angle")).toBe("");
+    expect(btn.style.getPropertyValue("--hg-facet-a")).toBe("");
+    expect(btn.style.getPropertyValue("--hg-facet-b")).toBe("");
+    expect(btn.style.getPropertyValue("--hg-facet-c")).toBe("");
+    expect(btn.style.getPropertyValue("--hg-spark-1")).toBe("");
+    expect(btn.style.getPropertyValue("--hg-spark-2")).toBe("");
+    expect(btn.style.getPropertyValue("--hg-caustic-x")).toBe("");
 
     // 3. Press & hold >= 160ms activates magnifier bubble, release springs back cleanly
     fireEvent.pointerDown(btn, { button: 0, pointerType: "mouse" });
@@ -278,6 +302,9 @@ describe("Bloc HoloGlass v3 + Alien Glitch design system, controller & accessibi
     fireEvent.pointerMove(btn, { clientX: 50, clientY: 10, pointerType: "mouse" });
     expect(btn.style.getPropertyValue("--hg-rx")).toBe("");
     expect(btn.style.getPropertyValue("--hg-ry")).toBe("");
+    expect(btn.style.getPropertyValue("--hg-edge-angle")).toBe("");
+    expect(btn.style.getPropertyValue("--hg-facet-a")).toBe("");
+    expect(btn.style.getPropertyValue("--hg-spark-1")).toBe("");
 
     // Simple press state still works, but hold NEVER activates magnifier bubble
     fireEvent.pointerDown(btn, { button: 0, pointerType: "mouse" });
@@ -334,12 +361,30 @@ describe("Bloc HoloGlass v3 + Alien Glitch design system, controller & accessibi
     expect(css).toContain(".sb-hologlass-btn.sb-hg-magnify");
     expect(css).toContain("--hg-scale: 1.12;");
 
+    // Bloc HoloGlass v4 Live Crystal tokens: cleaner fill, stronger blur+saturate, specular edge ring, facets, caustics, sparkles, iridescent edge, deeper float
+    expect(css).toContain("--sb-hg-crystal-fill:");
+    expect(css).toContain("--sb-hg-crystal-blur: blur(30px) saturate(230%);");
+    expect(css).toContain("--sb-hg-edge-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.34);");
+    expect(css).toContain("--hg-edge-angle:");
+    expect(css).toContain("--hg-facet-a:");
+    expect(css).toContain("--hg-facet-b:");
+    expect(css).toContain("--hg-facet-c:");
+    expect(css).toContain("--hg-spark-1:");
+    expect(css).toContain("--hg-spark-2:");
+    expect(css).toContain("--hg-caustic-x:");
+    expect(css).toContain("--hg-content-z: 18px;");
+    expect(css).toContain("--hg-content-z: 26px;");
+    expect(css).toContain("mask-composite: exclude;");
+    expect(css).toContain("text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);");
+
     // Solid fallback where backdrop-filter is unsupported
     expect(css).toContain("@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))");
 
-    // Accessibility: reduced transparency solid fallback + reduced motion simple press scale only
+    // Accessibility: reduced transparency solid fallback + reduced motion simple press scale & frozen crystal vars
     expect(css).toContain("@media (prefers-reduced-transparency: reduce)");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(css).toContain("--hg-facet-a: 0.04 !important;");
+    expect(css).toContain("--hg-edge-angle: 122deg !important;");
     expect(css).toContain("transform: scale(0.97) !important;");
 
     // Credit Hub cut-corner frames remain preserved for cards
