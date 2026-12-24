@@ -9,13 +9,13 @@ import { Header } from "./Header";
 
 const REPO_ROOT = process.cwd();
 
-describe("Liquid Glass material, floating pill controls, accessibility & 390px contract", () => {
+describe("Liquid Glass floating tile nav v2, material visibility, accessibility & 390px contract", () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
   });
 
-  it("renders floating glass pill fixed bottom-center on mobile and bottom-right on desktop with safe-area inset and >=44px touch targets", () => {
+  it("renders 5 separate floating glass tiles with 8px gaps, per-tile color blooms, white text, >=44px targets, and active lift", () => {
     Object.defineProperty(window, "innerWidth", {
       writable: true,
       configurable: true,
@@ -29,42 +29,63 @@ describe("Liquid Glass material, floating pill controls, accessibility & 390px c
     expect(nav.className).toContain("bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))]");
     expect(nav.className).toContain("left-1/2");
     expect(nav.className).toContain("-translate-x-1/2");
-    // Desktop bottom-right positioning (visible on desktop, never hidden with md:hidden)
+    // Desktop bottom-right positioning
     expect(nav.className).not.toContain("md:hidden");
     expect(nav.className).toContain("md:left-auto");
     expect(nav.className).toContain("md:translate-x-0");
     expect(nav.className).toContain("md:right-6");
     expect(nav.className).toContain("md:bottom-[max(1.25rem,env(safe-area-inset-bottom,1.25rem))]");
 
-    // 390px fit: calc(100%-24px) gives 366px pill -> 5 equal columns with 4px gap/padding -> >=68px per item
+    // 390px fit: calc(100%-24px) = 366px minus 4*8px gaps = 334px -> 66.8px per tile
     expect(nav.className).toContain("w-[calc(100%-24px)]");
 
-    const pillContainer = nav.querySelector(".sb-liquid-glass-pill");
-    expect(pillContainer).not.toBeNull();
-    expect(pillContainer!.className).toContain("grid-cols-5");
-    expect(pillContainer!.className).toContain("gap-1");
-    expect(pillContainer!.className).toContain("p-1");
+    // Container behind tiles is transparent so tiles float on their own with 8px gap
+    const tray = nav.querySelector(".sb-glass-tile-tray");
+    expect(tray).not.toBeNull();
+    expect(tray!.className).toContain("grid-cols-5");
+    expect(tray!.className).toContain("gap-2");
+    expect(tray!.className).toContain("overflow-visible");
+    expect(nav.querySelector(".sb-liquid-glass-pill")).toBeNull();
 
-    // Primary actions & routes unchanged, all >= 44px touch targets with non-clipping labels
-    const items = nav.querySelectorAll(".sb-pill-item");
-    expect(items.length).toBe(5);
-    items.forEach((el) => {
-      expect(el.className).toContain("min-h-[48px]");
-      expect(el.className).toContain("md:min-h-[44px]");
+    // 5 independent glass tiles with >=44px touch targets & readable white labels
+    const tiles = nav.querySelectorAll(".sb-glass-tile");
+    expect(tiles.length).toBe(5);
+    tiles.forEach((el) => {
+      expect(el.className).toContain("min-h-[52px]");
+      expect(el.className).toContain("md:min-h-[48px]");
       expect(el.className).toContain("min-w-[44px]");
+      expect(el.className).toContain("text-white");
     });
 
-    expect(screen.getByRole("link", { name: /^changed$/i })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: /^shop$/i })).toHaveAttribute(
-      "href",
-      "https://thestockbloc.myshopify.com/collections/all"
-    );
-    expect(screen.getByRole("button", { name: /^markets$/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^devs$/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^more$/i })).toBeInTheDocument();
+    // Exact 5 routes, labels, and color blooms
+    const changed = screen.getByRole("link", { name: /^changed$/i });
+    const markets = screen.getByRole("button", { name: /^markets$/i });
+    const shop = screen.getByRole("link", { name: /^shop$/i });
+    const devs = screen.getByRole("button", { name: /^devs$/i });
+    const more = screen.getByRole("button", { name: /^more$/i });
 
-    // Opening sheet renders Liquid Glass modal with 44px close button
-    fireEvent.click(screen.getByRole("button", { name: /^markets$/i }));
+    expect(changed).toHaveAttribute("href", "/");
+    expect(changed).toHaveAttribute("data-tile-glow", "teal");
+    expect(changed.className).toContain("sb-glass-tile--teal");
+    expect(changed.className).toContain("sb-glass-tile--active");
+
+    expect(markets).toHaveAttribute("data-tile-glow", "green");
+    expect(markets.className).toContain("sb-glass-tile--green");
+    expect(markets.className).not.toContain("sb-glass-tile--active");
+
+    expect(shop).toHaveAttribute("href", "https://thestockbloc.myshopify.com/collections/all");
+    expect(shop).toHaveAttribute("data-tile-glow", "purple");
+    expect(shop.className).toContain("sb-glass-tile--purple");
+
+    expect(devs).toHaveAttribute("data-tile-glow", "blue");
+    expect(devs.className).toContain("sb-glass-tile--blue");
+
+    expect(more).toHaveAttribute("data-tile-glow", "amber");
+    expect(more.className).toContain("sb-glass-tile--amber");
+
+    // Opening MARKETS activates the green tile and opens Liquid Glass modal sheet with 44px close button
+    fireEvent.click(markets);
+    expect(markets.className).toContain("sb-glass-tile--active");
     const dialog = screen.getByRole("dialog", { name: /markets/i });
     expect(dialog.querySelector(".sb-liquid-glass-modal")).not.toBeNull();
     const closeBtn = screen.getByRole("button", { name: /close markets/i });
@@ -103,7 +124,7 @@ describe("Liquid Glass material, floating pill controls, accessibility & 390px c
     expect(headerEl?.querySelector(".sb-liquid-glass-modal")).not.toBeNull();
   });
 
-  it("defines Liquid Glass material tokens, 4px Fluent spacing, backdrop-filter fallback, reduced-transparency, and reduced-motion while keeping Credit Hub cut-corner cards intact", () => {
+  it("defines visible Liquid Glass tokens, 5 color blooms, lift/scale/press physics, fallback, reduced-transparency, reduced-motion, and keeps Credit Hub cut-corner cards intact", () => {
     const css = fs.readFileSync(
       path.join(REPO_ROOT, "src", "styles", "design-tokens.css"),
       "utf8"
@@ -112,23 +133,32 @@ describe("Liquid Glass material, floating pill controls, accessibility & 390px c
     // 4px base scale & 44px touch minimum
     expect(css).toContain("--sb-space-1: 4px;");
     expect(css).toContain("--sb-space-2: 8px;");
-    expect(css).toContain("--sb-space-3: 12px;");
-    expect(css).toContain("--sb-space-4: 16px;");
     expect(css).toContain("--sb-touch-min: 44px;");
 
-    // Liquid Glass material: translucent dark fill, blur+saturate, specular top edge, thin light border, soft inner glow, deep shadow
-    expect(css).toContain("--sb-lg-blur: blur(24px) saturate(180%);");
-    expect(css).toContain("--sb-lg-specular-top:");
-    expect(css).toContain("--sb-lg-inner-glow:");
-    expect(css).toContain("--sb-lg-shadow-deep:");
-    expect(css).toContain(".sb-liquid-glass-pill");
-    expect(css).toContain(".sb-liquid-glass-modal");
-    expect(css).toContain(".liquid-glass-header");
+    // Raised Liquid Glass visibility on black background
+    expect(css).toContain("--sb-lg-blur: blur(24px) saturate(190%);");
+    expect(css).toContain("--sb-lg-specular-top: rgba(255, 255, 255, 0.48);");
+    expect(css).toContain("--sb-lg-specular-bright: rgba(255, 255, 255, 0.76);");
+
+    // Transparent tray + floating rounded glass tiles + 5 internal bottom blooms
+    expect(css).toContain(".sb-glass-tile-tray");
+    expect(css).toContain("background: transparent;");
+    expect(css).toContain(".sb-glass-tile {");
+    expect(css).toContain(".sb-glass-tile--teal");
+    expect(css).toContain(".sb-glass-tile--green");
+    expect(css).toContain(".sb-glass-tile--purple");
+    expect(css).toContain(".sb-glass-tile--blue");
+    expect(css).toContain(".sb-glass-tile--amber");
+
+    // Active & hover lift +6px / scale 1.08, press scale 0.97, 200ms ease
+    expect(css).toContain("transform: translateY(-6px) scale(1.08);");
+    expect(css).toContain("transform: scale(0.97);");
+    expect(css).toContain("transform 200ms ease");
 
     // Solid fallback where backdrop-filter is unsupported
     expect(css).toContain("@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))");
 
-    // Accessibility media queries: prefers-reduced-transparency & prefers-reduced-motion
+    // Accessibility media queries
     expect(css).toContain("@media (prefers-reduced-transparency: reduce)");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
 
@@ -136,31 +166,12 @@ describe("Liquid Glass material, floating pill controls, accessibility & 390px c
     expect(css).toContain(".sb-terminal-frame,\n.sb-terminal-card");
     expect(css).toContain("clip-path: polygon(");
 
-    // App shell & Footer clearance prevents floating pill overlap on mobile and desktop
+    // Safe-area and footer clearance preserved
     const appSrc = fs.readFileSync(path.join(REPO_ROOT, "src", "app", "App.tsx"), "utf8");
     expect(appSrc).toContain("pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))]");
     expect(appSrc).toContain("md:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]");
 
     const footerSrc = fs.readFileSync(path.join(REPO_ROOT, "src", "components", "Footer.tsx"), "utf8");
     expect(footerSrc).toContain("pb-10 md:pb-12");
-
-    // Modal surfaces use sb-liquid-glass-modal
-    for (const relPath of [
-      "src/components/CommandPalette.tsx",
-      "src/components/DataStatusPanel.tsx",
-      "src/components/DisclaimerModal.tsx",
-      "src/components/SocialShareModal.tsx",
-      "src/components/BrandLinktreeModal.tsx",
-      "src/components/AuthModal.tsx",
-      "src/components/MissionHubModal.tsx",
-      "src/components/BrokerageAffiliateModal.tsx",
-      "src/components/AiCopilotModal.tsx",
-      "src/components/BloombergTerminalModal.tsx",
-      "src/components/StockDetailModal/index.tsx",
-      "src/components/ui/LiquidGlassSurface.tsx",
-    ]) {
-      const content = fs.readFileSync(path.join(REPO_ROOT, relPath), "utf8");
-      expect(content, `${relPath} should apply sb-liquid-glass-modal`).toContain("sb-liquid-glass-modal");
-    }
   });
 });

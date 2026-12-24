@@ -137,6 +137,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const dockItems: Array<{
     id: string;
     label: string;
+    glow: "teal" | "green" | "purple" | "blue" | "amber";
     icon: React.ElementType;
     isActive: boolean;
     href?: string;
@@ -147,6 +148,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {
       id: "what_changed",
       label: "CHANGED",
+      glow: "teal",
       icon: Activity,
       isActive: isHomeActive,
       href: "/",
@@ -155,6 +157,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {
       id: "markets",
       label: "MARKETS",
+      glow: "green",
       icon: TrendingUp,
       isActive: isMarketsActive || activeSheet === "markets",
       onClick: () => handleOpenSheet("markets"),
@@ -162,6 +165,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {
       id: "shop",
       label: "SHOP",
+      glow: "purple",
       icon: ShoppingBag,
       isActive: false,
       href: "https://thestockbloc.myshopify.com/collections/all",
@@ -170,6 +174,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {
       id: "developers",
       label: "DEVS",
+      glow: "blue",
       icon: Terminal,
       isActive: isDevelopersActive || activeSheet === "developers",
       onClick: () => handleOpenSheet("developers"),
@@ -177,6 +182,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {
       id: "more",
       label: "MORE",
+      glow: "amber",
       icon: MoreHorizontal,
       isActive: isMoreActive || activeSheet === "more",
       onClick: () => handleOpenSheet("more"),
@@ -311,14 +317,21 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           demoted ? "opacity-95" : ""
         }`}
       >
-        <div className="sb-liquid-glass-pill grid grid-cols-5 md:flex md:items-center gap-1 p-1 relative overflow-hidden">
+        <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">
           {dockItems.map((item) => {
             const Icon = item.icon;
-            const sharedItemClass = `sb-fold-dock-btn sb-pill-item min-h-[48px] md:min-h-[44px] min-w-[44px] py-1 px-1 md:px-3 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 cursor-pointer w-full md:w-auto min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] focus-visible:ring-offset-1 focus-visible:ring-offset-[#040a14] ${
-              item.isActive
-                ? "sb-pill-item--active"
-                : "border-transparent"
+            const sharedTileClass = `sb-fold-dock-btn sb-glass-tile sb-glass-tile--${item.glow} min-h-[52px] md:min-h-[48px] min-w-[44px] py-2 px-1 md:px-4 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040a14] ${
+              item.isActive ? "sb-glass-tile--active" : ""
             }`;
+
+            const tileContent = (
+              <>
+                <Icon className="w-4 h-4 shrink-0 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]" />
+                <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.03em] whitespace-nowrap leading-none text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
+                  {item.label}
+                </span>
+              </>
+            );
 
             if (item.href && item.external) {
               return (
@@ -327,14 +340,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-tile-glow={item.glow}
                   onClick={() => triggerHaptic("selection")}
-                  className={sharedItemClass}
+                  className={sharedTileClass}
                   title="Stock Bloc Merch Store"
                 >
-                  <Icon className="w-4 h-4 shrink-0 text-[#00f5d4]" />
-                  <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap leading-none">
-                    {item.label}
-                  </span>
+                  {tileContent}
                 </a>
               );
             }
@@ -345,21 +356,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   key={item.id}
                   href={item.href}
                   aria-current={item.isActive ? "page" : undefined}
+                  data-tile-glow={item.glow}
                   onClick={(e) => {
                     if (!isPlainLeftClick(e)) return;
                     e.preventDefault();
                     handleNavigate(targetTab);
                   }}
-                  className={sharedItemClass}
+                  className={sharedTileClass}
                 >
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      item.isActive ? "text-[#00f5d4]" : "text-cyan-200/90"
-                    }`}
-                  />
-                  <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap leading-none">
-                    {item.label}
-                  </span>
+                  {tileContent}
                 </a>
               );
             }
@@ -369,16 +374,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 type="button"
                 onClick={item.onClick}
                 aria-pressed={item.isActive}
-                className={sharedItemClass}
+                data-tile-glow={item.glow}
+                className={sharedTileClass}
               >
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    item.isActive ? "text-[#00f5d4]" : "text-cyan-200/90"
-                  }`}
-                />
-                <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap leading-none">
-                  {item.label}
-                </span>
+                {tileContent}
               </button>
             );
           })}
