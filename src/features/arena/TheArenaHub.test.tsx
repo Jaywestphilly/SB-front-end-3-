@@ -1,24 +1,28 @@
 // @vitest-environment jsdom
 import React from "react";
+import fs from "fs";
+import path from "path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   ARENA_SCENARIOS,
   ARENA_STORAGE_KEY,
   advanceMissionTick,
+  buildArenaActionFeed,
   computeAfterActionReport,
   createInitialMissionState,
   executeMissionOrder,
   finalizeMission,
   generateSimulatedOrderBook,
   generateSimulatedTape,
+  getConceptTimelineEvents,
   getScenarioById,
 } from "./arenaSimulationEngine";
 import { TheArenaHub } from "./TheArenaHub";
 import { ROUTE_MAP, TAB_TO_ROUTE } from "../../app/router";
 import { renderPublicPageHtml } from "../../../server/seoRoutes";
 
-describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", () => {
+describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Concept Teaching", () => {
   beforeEach(() => {
     window.localStorage.removeItem(ARENA_STORAGE_KEY);
   });
@@ -28,10 +32,22 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     window.localStorage.removeItem(ARENA_STORAGE_KEY);
   });
 
-  it("produces 100% deterministic scenario bars, order book, tape, and trust receipts", () => {
+  it("produces 100% deterministic scenario bars, concept timelines, order book, tape, and trust receipts", () => {
     expect(ARENA_SCENARIOS).toHaveLength(3);
+    expect(ARENA_SCENARIOS.map((s) => s.conceptName)).toEqual([
+      "Breakout Trap",
+      "Liquidity Sweep",
+      "Volatility Squeeze",
+    ]);
+
     const sc = getScenarioById("breakout-trap");
     expect(sc.bars).toHaveLength(91);
+
+    for (const scenario of ARENA_SCENARIOS) {
+      const conceptEvents = getConceptTimelineEvents(scenario);
+      expect(conceptEvents.length).toBeGreaterThanOrEqual(4);
+      expect(conceptEvents.every((ev) => ev.conceptName === scenario.conceptName)).toBe(true);
+    }
 
     const bookA = generateSimulatedOrderBook(sc, 15);
     const bookB = generateSimulatedOrderBook(sc, 15);
@@ -48,7 +64,7 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     );
   });
 
-  it("rewards disciplined risk management over reckless all-in profit in SB IQ", () => {
+  it("rewards disciplined risk management over reckless all-in profit in SB IQ and generates plain 3-part debriefs", () => {
     // Disciplined profitable operator: 25% size, 2% SL, 4% TP, 2 patient HOLDs, enters after trap flush
     let disciplined = createInitialMissionState("breakout-trap");
     disciplined = {
@@ -84,14 +100,20 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     expect(recklessReport.netPnlDollar).toBeGreaterThan(0);
     expect(recklessReport.recklessProfitWarning).toBe(true);
     expect(recklessReport.sbIqScore).toBeLessThanOrEqual(62);
+    expect(recklessReport.debrief.whatHappened).toContain("Breakout Trap");
+    expect(recklessReport.debrief.whatYouDid).toContain("0% with Stop Loss");
+    expect(recklessReport.debrief.tryNextRun).toContain("Stop Loss");
+
     expect(disciplinedReport.recklessProfitWarning).toBe(false);
     expect(disciplinedReport.netPnlDollar).toBeGreaterThan(0);
     expect(disciplinedReport.grade).toBe("S");
     expect(disciplinedReport.sbIqScore).toBeGreaterThan(recklessReport.sbIqScore);
+    expect(disciplinedReport.debrief.conceptName).toBe("Breakout Trap");
+    expect(disciplinedReport.debrief.whatHappened).toContain("Breakout Trap");
+    expect(disciplinedReport.debrief.whatYouDid).toContain("100% with Stop Loss");
   });
 
   it("prevents a losing run stopped out early from scoring Grade S while still rewarding discipline", () => {
-    // Chases opening spike on Breakout Trap with disciplined 25% size & 1% SL -> stopped out early for a loss
     let stoppedOut = createInitialMissionState("breakout-trap");
     stoppedOut = {
       ...stoppedOut,
@@ -104,7 +126,6 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     stoppedOut = executeMissionOrder(stoppedOut, "HOLD");
     for (let i = 0; i < 14; i++) stoppedOut = advanceMissionTick(stoppedOut);
     stoppedOut = executeMissionOrder(stoppedOut, "BUY");
-    // Advance through the bull trap flush so 1% stop triggers early (tick < 45)
     for (let i = 0; i < 18; i++) stoppedOut = advanceMissionTick(stoppedOut);
     stoppedOut = finalizeMission(stoppedOut);
     const report = computeAfterActionReport(stoppedOut);
@@ -113,21 +134,40 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     expect(report.netPnlDollar).toBeLessThan(0);
     expect(report.grade).not.toBe("S");
     expect(report.sbIqScore).toBeLessThanOrEqual(79);
-    // Discipline is still rewarded meaningfully above reckless gamblers
     expect(report.sbIqScore).toBeGreaterThanOrEqual(70);
   });
 
-  it("renders plain first screen, dark-ink crystal buttons with clear selected state, safe padding, and resets speed to 1x on Replay and Next Scenario with consistent trust receipts", () => {
+  it("renders clear dark HoloGlass crystal buttons (no cloudy mint slabs), plain 3-step instructions, How To Play modal, and resets speed on Replay/Next Scenario", () => {
     render(<TheArenaHub />);
 
     const root = screen.getByTestId("the-arena-root");
     expect(root.className).toContain("pb-32");
-    expect(screen.getByTestId("arena-plain-intro").textContent).toBe(
-      "90 seconds. Fake money. Do not chase the pump. HOLD is a winning move in a trap."
+
+    // Requirement 2: Plain 3-step instructions right at the top
+    const steps = screen.getByTestId("arena-three-steps");
+    expect(steps.textContent).toContain("Pick a trap.");
+    expect(steps.textContent).toContain("You get $100,000 fake money for 90 seconds.");
+    expect(steps.textContent).toContain("BUY, SELL, or HOLD. Waiting is a move.");
+    expect(screen.getByTestId("arena-plain-intro").textContent).toContain(
+      "Beat FOMO, Paper Hands, Diamond Hands, and Aegis."
     );
     expect(screen.getByTestId("mission-objective").textContent).toContain("Objective:");
 
-    // Core buttons use dark ink on luminous crystal glass (never white on white)
+    // Requirement 2: HOW TO PLAY button opens short overlay explaining Stop Loss, Take Profit, and SB IQ with 1 example each
+    const howToPlayBtn = screen.getByTestId("how-to-play-btn");
+    expect(howToPlayBtn.className).toContain("sb-hologlass-btn");
+    expect(howToPlayBtn.className).toContain("text-white");
+    fireEvent.click(howToPlayBtn);
+
+    const modal = screen.getByTestId("how-to-play-modal");
+    expect(modal.getAttribute("role")).toBe("dialog");
+    expect(screen.getByTestId("howto-stop-loss").textContent).toContain("Example:");
+    expect(screen.getByTestId("howto-take-profit").textContent).toContain("Example:");
+    expect(screen.getByTestId("howto-sb-iq").textContent).toContain("Example:");
+    fireEvent.click(screen.getByRole("button", { name: /Got It/i }));
+    expect(screen.queryByTestId("how-to-play-modal")).toBeNull();
+
+    // Requirement 1: Pure clear dark HoloGlass crystal buttons with crisp white labels & saturated color blooms (ZERO sb-crystal-ink / slate-950 slabs)
     const buyBtn = screen.getByRole("button", { name: /^BUY$/i });
     const sellBtn = screen.getByRole("button", { name: /^SELL$/i });
     const holdBtn = screen.getByRole("button", { name: /^HOLD/i });
@@ -135,17 +175,36 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     const speedBtn = screen.getByTestId("speed-toggle-btn");
     const stepBtn = screen.getByRole("button", { name: /\+10s Step/i });
     const endBtn = screen.getByRole("button", { name: /End & Score/i });
+    const selectedScenarioBtn = screen.getByTestId("scenario-card-breakout-trap");
 
-    for (const btn of [buyBtn, sellBtn, holdBtn, startBtn, speedBtn, stepBtn, endBtn]) {
-      expect(btn.className).toContain("sb-crystal-ink");
-      expect(btn.className).toContain("text-slate-950");
-      expect(btn.className).not.toContain("text-white");
+    expect(buyBtn.className).toContain("sb-hologlass-btn--green");
+    expect(sellBtn.className).toContain("sb-hologlass-btn--red");
+    expect(holdBtn.className).toContain("sb-hologlass-btn--blue");
+    expect(startBtn.className).toContain("sb-hologlass-btn--teal");
+    expect(selectedScenarioBtn.className).toContain("sb-hologlass-btn--selected");
+    expect(selectedScenarioBtn.getAttribute("aria-pressed")).toBe("true");
+
+    for (const btn of [
+      buyBtn,
+      sellBtn,
+      holdBtn,
+      startBtn,
+      speedBtn,
+      stepBtn,
+      endBtn,
+      selectedScenarioBtn,
+      howToPlayBtn,
+    ]) {
+      expect(btn.className).toContain("sb-hologlass-btn");
+      expect(btn.className).toContain("text-white");
+      expect(btn.className).not.toContain("sb-crystal-ink");
+      expect(btn.className).not.toContain("text-slate-950");
     }
 
-    // Selected state clearly visible on default 25% size button
+    // Selected state clearly visible with laser ring on default 25% size button
     const size25Btn = screen.getByRole("button", { name: "25%" });
     expect(size25Btn.getAttribute("aria-pressed")).toBe("true");
-    expect(size25Btn.className).toContain("sb-crystal-ink--selected");
+    expect(size25Btn.className).toContain("sb-hologlass-btn--selected");
 
     // Toggle speed to 2x, execute BUY + HOLD, end run
     fireEvent.click(speedBtn);
@@ -159,6 +218,9 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
 
     const report1 = screen.getByTestId("after-action-report");
     expect(report1.textContent).toContain("After-Action SB IQ Report");
+    expect(screen.getByTestId("debrief-what-happened").textContent).toContain("Breakout Trap");
+    expect(screen.getByTestId("debrief-what-you-did").textContent).toContain("1 trade");
+    expect(screen.getByTestId("debrief-try-next").textContent?.length).toBeGreaterThan(20);
     expect(screen.getByTestId("human-operators-list").textContent).toContain("1 runs");
 
     // Replay Scenario must reset speed to 1x
@@ -195,7 +257,7 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     expect(rendered.html).toContain("Stock Bloc: The Arena");
   });
 
-  it("renders FOMO, Paper Hands, Diamond Hands, and Aegis with live liquidation lessons, live leaderboard, action feed, and plain best decision on end screen", () => {
+  it("renders racing character name+equity tags, concept lesson labels, FOMO liquidation explosion, live leaderboard, and plain debrief", () => {
     render(<TheArenaHub />);
 
     const stations = screen.getByTestId("character-stations");
@@ -209,7 +271,7 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     expect(leaderboard.textContent).toContain("Aegis");
     expect(leaderboard.textContent).toContain("FOMO");
 
-    // Log 2 disciplined HOLDs and fast-forward 30 seconds past FOMO's liquidation tick (tick 22)
+    // Log 2 disciplined HOLDs and fast-forward 30 seconds past Breakout Trap concept ticks (8, 20) & FOMO liquidation (tick 22)
     fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
     fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
     const stepBtn = screen.getByRole("button", { name: /\+10s Step/i });
@@ -217,7 +279,12 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     fireEvent.click(stepBtn);
     fireEvent.click(stepBtn);
 
-    // FOMO is liquidated with plain lesson label & action feed logs both HOLD and liquidation
+    // Chart renders character name tags WITH simulated equity
+    const chartSurface = screen.getByTestId("arena-chart-surface");
+    expect(chartSurface.textContent).toContain("AEGIS $100k");
+    expect(chartSurface.textContent).toContain("FOMO $22k LIQ!");
+
+    // FOMO is liquidated with plain lesson label & action feed logs concept + character + human lessons
     expect(screen.getByTestId("character-card-char-fomo").textContent).toContain(
       "FOMO chased. Liquidated."
     );
@@ -226,18 +293,28 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     );
 
     const feed = screen.getByTestId("arena-action-feed");
+    expect(feed.textContent).toContain("CONCEPT · Breakout Trap");
     expect(feed.textContent).toContain("FOMO chased. Liquidated.");
     expect(feed.textContent).toContain("Aegis waited. Still alive.");
     expect(feed.textContent).toContain("You chose HOLD");
 
-    // End run and confirm final standings + plain-English best decision appear
+    // Verify all 3 scenarios emit their real technical concept in the action feed when ticks advance
+    for (const sc of ARENA_SCENARIOS) {
+      const state = { ...createInitialMissionState(sc.id), status: "RUNNING" as const, tick: 60 };
+      const scFeed = buildArenaActionFeed(state, sc);
+      expect(scFeed.some((ev) => ev.isConcept && ev.conceptName === sc.conceptName)).toBe(true);
+    }
+
+    // End run and confirm final standings + plain 3-part debrief + best decision appear
     fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
     expect(screen.getByTestId("final-standings").textContent).toContain("LIQUIDATED");
     expect(screen.getByTestId("best-decision-card").textContent).toContain("Your Best Decision");
-    expect(screen.getByTestId("best-decision-card").textContent).toContain("HOLD");
+    expect(screen.getByTestId("debrief-what-happened").textContent).toContain("Breakout Trap");
+    expect(screen.getByTestId("debrief-what-you-did").textContent).toContain("2 HOLDs");
+    expect(screen.getByTestId("debrief-try-next").textContent).toContain("HOLD");
   });
 
-  it("activates one-screen mobile live cockpit with sticky execution deck, Top-3 standings, and chrome shrink callback during a live mission", () => {
+  it("activates one-screen mobile live cockpit with sticky dark-crystal execution deck, Top-3 standings, and chrome shrink callback during a live mission", () => {
     const origMatchMedia = window.matchMedia;
     window.matchMedia = ((query: string) => ({
       matches: query.includes("1023px"),
@@ -264,10 +341,11 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
       expect(screen.getByTestId("mobile-live-hud").textContent).toContain("Fake Equity");
       expect(screen.getByTestId("mobile-top3-leaderboard").textContent).toContain("Top 3 Live");
 
-      // Execution deck portals to document.body as fixed sticky bar above BottomNav on mobile
+      // Execution deck portals to document.body as fixed sticky bar cleanly above BottomNav on mobile
       const deck = screen.getByTestId("arena-execution-deck");
       expect(deck.parentElement).toBe(document.body);
       expect(deck.className).toContain("fixed");
+      expect(deck.className).toContain("bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]");
 
       // Ending mission restores chrome and un-portals execution deck
       fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
@@ -278,6 +356,25 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
       window.matchMedia = origMatchMedia;
     }
   });
+
+  it("defines dark crystal selected laser ring & 60fps Arena hyper-viz animations with full prefers-reduced-motion overrides in CSS", () => {
+    const css = fs.readFileSync(
+      path.join(process.cwd(), "src", "styles", "design-tokens.css"),
+      "utf8"
+    );
+    expect(css).toContain(".sb-hologlass-btn--red");
+    expect(css).toContain(".sb-hologlass-btn--selected");
+    expect(css).toContain(".arena-explosion-ring-outer");
+    expect(css).toContain(".arena-explosion-shard");
+    expect(css).toContain(".arena-tp-ring");
+    expect(css).toContain(".arena-feed-pop");
+    expect(css).toContain(".arena-rank-slam-up");
+    expect(css).toContain(".arena-heartbeat-frame");
+
+    const reducedMotionSection = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reducedMotionSection).toContain(".arena-explosion-shard");
+    expect(reducedMotionSection).toContain(".arena-heartbeat-frame");
+    expect(reducedMotionSection).toContain(".arena-feed-pop");
+    expect(reducedMotionSection).toContain(".arena-rank-slam-up");
+  });
 });
-
-

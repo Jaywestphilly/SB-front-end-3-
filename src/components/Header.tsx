@@ -381,10 +381,7 @@ export const Header: React.FC<HeaderProps> = ({
   const liveStatus = formatLiveStatusButton(dataStatus, statusError, statusLoading);
 
   return (
-    <header
-      data-arena-compact={minimalMobile ? "true" : "false"}
-      className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip"
-    >
+    <header className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip">
       {/* Top Plasma Conduit Line */}
       <div
         aria-hidden="true"
@@ -392,6 +389,7 @@ export const Header: React.FC<HeaderProps> = ({
       />
 
       <div
+        data-arena-compact={minimalMobile ? "true" : "false"}
         className={`sb-fold-header-inner max-w-[1800px] mx-auto px-2.5 sm:px-5 ${
           minimalMobile ? "py-1 min-h-[46px] sm:py-0 sm:h-[60px]" : "py-2 sm:py-0 sm:h-[60px]"
         } flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-3 relative`}

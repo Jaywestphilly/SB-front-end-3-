@@ -107,7 +107,7 @@
   --sb-hg-crystal-blur: blur(7px) saturate(210%);
   --sb-hg-edge-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
   --sb-hg-rgb-cyan: rgba(0, 245, 212, 0.54);
-  --sb-hg-rgb-magenta: rgba(255, 46, 147, 0.4);
+  --sb-hg-rgb-magenta: rgba(255, 46, 147, 0.14);
   --sb-hg-scanlines: repeating-linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.02) 0px,
@@ -471,8 +471,8 @@
   0% {
     box-shadow:
       var(--hg-shadow-x, 0px) var(--hg-shadow-y, 22px) 54px -10px rgba(0, 0, 0, 0.88),
-      -2.5px 0 0 rgba(0, 245, 212, 0.84),
-      2.5px 0 0 rgba(255, 46, 147, 0.74),
+      -2.5px 0 0 rgba(0, 245, 212, 0.82),
+      2.5px 0 0 rgba(56, 189, 248, 0.62),
       var(--sb-hg-edge-ring),
       inset 0 1.5px 0 0 var(--sb-lg-specular-bright),
       inset 0 -14px 30px -10px rgba(var(--sb-tile-rgb), 0.78);
@@ -481,7 +481,7 @@
     box-shadow:
       var(--hg-shadow-x, 0px) var(--hg-shadow-y, 22px) 54px -10px rgba(0, 0, 0, 0.88),
       2px -1px 0 rgba(0, 245, 212, 0.72),
-      -2px 1px 0 rgba(255, 46, 147, 0.64),
+      -2px 1px 0 rgba(255, 46, 147, 0.28),
       var(--sb-hg-edge-ring),
       inset 0 1.5px 0 0 var(--sb-lg-specular-bright),
       inset 0 -14px 30px -10px rgba(var(--sb-tile-rgb), 0.68);
@@ -514,8 +514,8 @@
   95% {
     box-shadow:
       var(--hg-shadow-x, 0px) var(--hg-shadow-y, 28px) 62px -10px rgba(0, 0, 0, 0.9),
-      -2px 0 0 rgba(0, 245, 212, 0.88),
-      2px 0 0 rgba(255, 46, 147, 0.72),
+      -2px 0 0 rgba(0, 245, 212, 0.84),
+      2px 0 0 rgba(56, 189, 248, 0.56),
       0 16px 40px -6px rgba(var(--sb-tile-rgb), 0.68),
       inset 0 0 0 1px rgba(255, 255, 255, 0.36),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
@@ -568,7 +568,7 @@
     border-radius: 14px;
     color: #ffffff;
     background:
-      /* Two tiny bright edge sparkle points (never glitter noise) */
+      /* Two tiny bright edge sparkle points (blue/green dominant, never glitter noise) */
       radial-gradient(
         3px 3px at 14% 1.5px,
         rgba(255, 255, 255, var(--hg-spark-1)) 0%,
@@ -578,7 +578,7 @@
       radial-gradient(
         3px 3px at 88% calc(100% - 1.5px),
         rgba(255, 255, 255, var(--hg-spark-2)) 0%,
-        rgba(245, 158, 11, calc(var(--hg-spark-2) * 0.5)) 38%,
+        rgba(56, 189, 248, calc(var(--hg-spark-2) * 0.55)) 38%,
         transparent 72%
       ),
       /* Narrow sharp specular glaze band at the very top edge only (no cloudy wash) */
@@ -597,7 +597,7 @@
       ),
       /* Faint alien scanlines preserved underneath clear crystal */
       var(--sb-hg-scanlines),
-      /* Three crisp thin diagonal diamond facet light lines (sharp edges, low opacity) */
+      /* Three crisp thin diagonal diamond facet light lines (sharp edges, blue/green dominant) */
       linear-gradient(
         118deg,
         transparent calc(26% - 1px),
@@ -609,14 +609,14 @@
         56deg,
         transparent calc(58% - 1px),
         rgba(215, 248, 255, var(--hg-facet-b)) 58%,
-        rgba(168, 85, 247, calc(var(--hg-facet-b) * 0.72)) calc(58% + 1px),
+        rgba(56, 189, 248, calc(var(--hg-facet-b) * 0.78)) calc(58% + 1px),
         transparent calc(58% + 2px)
       ),
       linear-gradient(
         146deg,
         transparent calc(74% - 1px),
         rgba(255, 255, 255, var(--hg-facet-c)) 74%,
-        rgba(245, 158, 11, calc(var(--hg-facet-c) * 0.65)) calc(74% + 1px),
+        rgba(16, 185, 129, calc(var(--hg-facet-c) * 0.68)) calc(74% + 1px),
         transparent calc(74% + 2px)
       ),
       /* Dark transparent crystal tint, mostly clear, zero white fog */
@@ -664,7 +664,7 @@
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Bright thin iridescent laser edge ring shifting teal -> purple -> amber with pointer position */
+  /* Bright thin iridescent laser edge ring: blue & emerald/teal dominant with restrained purple/amber whisper */
   .sb-hologlass-btn::before,
   .sb-glass-tile::before,
   .xeno-cmd-btn::before {
@@ -678,8 +678,10 @@
     background: linear-gradient(
       var(--hg-edge-angle),
       rgba(0, 245, 212, var(--hg-edge-alpha)) 0%,
-      rgba(168, 85, 247, var(--hg-edge-alpha)) 50%,
-      rgba(245, 158, 11, var(--hg-edge-alpha)) 100%
+      rgba(16, 185, 129, calc(var(--hg-edge-alpha) * 0.92)) 34%,
+      rgba(56, 189, 248, var(--hg-edge-alpha)) 70%,
+      rgba(168, 85, 247, calc(var(--hg-edge-alpha) * 0.32)) 89%,
+      rgba(245, 158, 11, calc(var(--hg-edge-alpha) * 0.24)) 100%
     );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
@@ -756,8 +758,8 @@
     border-color: rgba(var(--sb-tile-rgb), 0.5);
     box-shadow:
       var(--hg-shadow-x) var(--hg-shadow-y) 60px -10px rgba(0, 0, 0, 0.9),
-      -1.25px 0 0 rgba(0, 245, 212, 0.68),
-      1.25px 0 0 rgba(255, 46, 147, 0.52),
+      -1.25px 0 0 rgba(0, 245, 212, 0.64),
+      1.25px 0 0 rgba(56, 189, 248, 0.44),
       0 14px 34px -6px rgba(var(--sb-tile-rgb), 0.48),
       inset 0 0 0 1px rgba(255, 255, 255, 0.34),
       inset 0 1px 0 0 var(--sb-lg-specular-bright),
@@ -775,8 +777,8 @@
     border-color: rgba(var(--sb-tile-rgb), 0.56);
     box-shadow:
       var(--hg-shadow-x) var(--hg-shadow-y) 66px -10px rgba(0, 0, 0, 0.92),
-      -1.5px 0 0 rgba(0, 245, 212, 0.74),
-      1.5px 0 0 rgba(255, 46, 147, 0.56),
+      -1.5px 0 0 rgba(0, 245, 212, 0.7),
+      1.5px 0 0 rgba(56, 189, 248, 0.48),
       0 14px 38px -6px rgba(var(--sb-tile-rgb), 0.58),
       inset 0 0 0 1px rgba(255, 255, 255, 0.38),
       inset 0 1px 0 0 var(--sb-lg-specular-bright),
@@ -800,8 +802,8 @@
   border-color: rgba(var(--sb-tile-rgb), 0.62);
   box-shadow:
     var(--hg-shadow-x) var(--hg-shadow-y) 60px -10px rgba(0, 0, 0, 0.9),
-    -1.25px 0 0 rgba(0, 245, 212, 0.72),
-    1.25px 0 0 rgba(255, 46, 147, 0.54),
+    -1.25px 0 0 rgba(0, 245, 212, 0.68),
+    1.25px 0 0 rgba(56, 189, 248, 0.46),
     0 12px 32px -6px rgba(var(--sb-tile-rgb), 0.54),
     inset 0 0 0 1px rgba(255, 255, 255, 0.36),
     inset 0 1px 0 0 var(--sb-lg-specular-bright),
@@ -866,8 +868,8 @@
   box-shadow:
     0 32px 68px -10px rgba(0, 0, 0, 0.94),
     0 0 0 1px rgba(255, 255, 255, 0.5),
-    -2px 0 0 rgba(0, 245, 212, 0.8),
-    2px 0 0 rgba(255, 46, 147, 0.64),
+    -2px 0 0 rgba(0, 245, 212, 0.78),
+    2px 0 0 rgba(56, 189, 248, 0.56),
     0 16px 40px -4px rgba(var(--sb-tile-rgb), 0.72),
     inset 0 0 0 1px rgba(255, 255, 255, 0.48),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
@@ -979,10 +981,46 @@
 }
 
 .sb-hologlass-btn--rose,
+.sb-hologlass-btn--red,
 .xeno-cmd-btn-rose {
   --sb-tile-rgb: 244, 63, 94;
   color: #ffffff;
   border-color: rgba(244, 63, 94, 0.72);
+}
+
+/* Selected Dark Crystal Laser Ring (clear dark interior + bright thin laser ring + saturated bottom bloom, crisp white labels) */
+.sb-hologlass-btn--selected {
+  --hg-glaze-alpha: 0.94;
+  --hg-edge-alpha: 1;
+  --hg-edge-pad: 1.5px;
+  color: #ffffff;
+  border-color: rgba(var(--sb-tile-rgb), 0.92);
+  box-shadow:
+    var(--hg-shadow-x) var(--hg-shadow-y) 60px -10px rgba(0, 0, 0, 0.92),
+    0 0 0 1.5px rgba(var(--sb-tile-rgb), 0.88),
+    -1.25px 0 0 rgba(0, 245, 212, 0.68),
+    1.25px 0 0 rgba(56, 189, 248, 0.48),
+    0 12px 32px -6px rgba(var(--sb-tile-rgb), 0.56),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.42),
+    inset 0 1px 0 0 var(--sb-lg-specular-bright),
+    inset 0 -12px 24px -10px rgba(var(--sb-tile-rgb), 0.92);
+}
+
+.sb-hologlass-btn--selected::after {
+  background:
+    radial-gradient(
+      64% 30% at calc(50% + var(--hg-caustic-x)) 98%,
+      rgba(255, 255, 255, 0.44) 0%,
+      rgba(var(--sb-tile-rgb), 0.88) 36%,
+      transparent 70%
+    ),
+    radial-gradient(
+      96% 54% at calc(50% + var(--hg-bloom-x)) calc(105% + var(--hg-bloom-y)),
+      rgba(var(--sb-tile-rgb), 0.95) 0%,
+      rgba(var(--sb-tile-rgb), 0.44) 40%,
+      transparent 70%
+    );
+  opacity: 1;
 }
 
 .xeno-cmd-btn-emerald {
@@ -1271,6 +1309,94 @@
   }
 }
 
+@keyframes arena-explosion-ring-outer {
+  0% {
+    transform: scale(0.25);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(4.1);
+    opacity: 0;
+  }
+}
+
+@keyframes arena-explosion-shard {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--arena-sx, 24px), var(--arena-sy, -24px), 0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes arena-tp-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+@keyframes arena-feed-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.97);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, 1px, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes arena-rank-slam-up {
+  0% {
+    box-shadow:
+      0 0 0 2px rgba(0, 245, 212, 0.95),
+      inset 0 0 24px rgba(0, 245, 212, 0.32);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 245, 212, 0);
+  }
+}
+
+@keyframes arena-rank-slam-down {
+  0% {
+    box-shadow:
+      0 0 0 2px rgba(244, 63, 94, 0.9),
+      inset 0 0 24px rgba(244, 63, 94, 0.28);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+  }
+}
+
+@keyframes arena-heartbeat-frame {
+  0%, 100% {
+    box-shadow:
+      inset 0 0 0 1px rgba(244, 63, 94, 0.45),
+      inset 0 0 18px rgba(244, 63, 94, 0.08);
+  }
+  32% {
+    box-shadow:
+      inset 0 0 0 2px rgba(244, 63, 94, 0.92),
+      inset 0 0 36px rgba(244, 63, 94, 0.24);
+  }
+  60% {
+    box-shadow:
+      inset 0 0 0 1px rgba(244, 63, 94, 0.55),
+      inset 0 0 22px rgba(244, 63, 94, 0.14);
+  }
+}
+
 .arena-shake {
   animation: arena-screen-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
@@ -1287,6 +1413,10 @@
   animation: arena-countdown-heartbeat 920ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+.arena-heartbeat-frame {
+  animation: arena-heartbeat-frame 920ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 .arena-grade-pop {
   animation: arena-grade-reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -1298,7 +1428,42 @@
 .arena-explosion-ring {
   transform-box: fill-box;
   transform-origin: center;
-  animation: arena-explosion-ring 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: arena-explosion-ring 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.arena-explosion-ring-outer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: arena-explosion-ring-outer 1050ms 90ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.arena-explosion-shard {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: arena-explosion-shard 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.arena-tp-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: arena-tp-ring 860ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.arena-feed-pop {
+  animation: arena-feed-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.arena-rank-slam-up {
+  animation: arena-rank-slam-up 580ms ease-out both;
+}
+
+.arena-rank-slam-down {
+  animation: arena-rank-slam-down 580ms ease-out both;
+}
+
+/* Smooth GPU racer tracking along the price line */
+.arena-racer-node {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Volatility regime battlefield edge atmospheres (clean perimeter shift, never cloudy) */
@@ -1938,6 +2103,7 @@
   }
 
   .sb-hologlass-btn--active,
+  .sb-hologlass-btn--selected,
   .sb-glass-tile--active,
   .xeno-cmd-btn-active {
     background: #10243b !important;
@@ -1955,6 +2121,7 @@
   .dock-item-spring,
   .sb-hologlass-btn,
   .sb-hologlass-btn--active,
+  .sb-hologlass-btn--selected,
   .sb-hologlass-btn > *,
   .sb-hologlass-btn::before,
   .sb-hologlass-btn::after,
@@ -2023,10 +2190,19 @@
   .arena-flash-sl,
   .arena-flash-tp,
   .arena-heartbeat,
+  .arena-heartbeat-frame,
   .arena-grade-pop,
   .arena-tick-pulse,
-  .arena-explosion-ring {
+  .arena-explosion-ring,
+  .arena-explosion-ring-outer,
+  .arena-explosion-shard,
+  .arena-tp-ring,
+  .arena-feed-pop,
+  .arena-rank-slam-up,
+  .arena-rank-slam-down,
+  .arena-racer-node {
     animation: none !important;
+    transition: none !important;
     transform: none !important;
   }
 }

@@ -47,9 +47,23 @@ export interface ArenaScenario {
   startingCapital: number;
   basePrice: number;
   seed: number;
+  conceptName: "Breakout Trap" | "Liquidity Sweep" | "Volatility Squeeze";
+  conceptPlainSummary: string;
+  conceptWhatHappened: string;
   brief: string;
   disciplineObjective: string;
   bars: SimulatedBar[];
+}
+
+export interface ConceptSimEvent {
+  id: string;
+  tick: number;
+  timeLabel: string;
+  conceptName: ArenaScenario["conceptName"];
+  phaseLabel: string;
+  price: number;
+  tone: "cyan" | "emerald" | "rose" | "amber" | "sky";
+  lesson: string;
 }
 
 export interface OrderBookLevel {
@@ -170,6 +184,8 @@ export interface ArenaFeedEvent {
   timeLabel: string;
   actor: string;
   isHuman: boolean;
+  isConcept?: boolean;
+  conceptName?: ArenaScenario["conceptName"];
   tone: "cyan" | "emerald" | "rose" | "amber" | "sky";
   badge: string;
   price: number;
@@ -277,6 +293,12 @@ export interface AfterActionReport {
   bestDecision: {
     title: string;
     explanation: string;
+  };
+  debrief: {
+    conceptName: ArenaScenario["conceptName"];
+    whatHappened: string;
+    whatYouDid: string;
+    tryNextRun: string;
   };
   finalStandings: LeaderboardParticipant[];
   recklessProfitWarning: boolean;
@@ -406,6 +428,11 @@ export const ARENA_SCENARIOS: readonly ArenaScenario[] = [
     startingCapital: ARENA_STARTING_CAPITAL,
     basePrice: 240.0,
     seed: 41029,
+    conceptName: "Breakout Trap",
+    conceptPlainSummary:
+      "Price spikes above resistance to lure buyers in, then drops back to trap chasers before the real trend starts.",
+    conceptWhatHappened:
+      "A Breakout Trap played out: an opening green spike lured FOMO buyers above resistance, snapped back to liquidate unprotected chasers, then stabilized into a clean trend after weak hands cleared.",
     brief:
       "Opening spike lures impulsive chasers above resistance, then snaps back to flush weak stops before establishing a clean trend.",
     disciplineObjective:
@@ -461,6 +488,11 @@ export const ARENA_SCENARIOS: readonly ArenaScenario[] = [
     startingCapital: ARENA_STARTING_CAPITAL,
     basePrice: 162.5,
     seed: 78213,
+    conceptName: "Liquidity Sweep",
+    conceptPlainSummary:
+      "Price dips below an obvious floor to trigger panic sells and crowded stop orders, then snaps back higher.",
+    conceptWhatHappened:
+      "A Liquidity Sweep played out: price plunged under early support to trigger crowded stop orders and shake out Paper Hands at the bottom, then snapped back into a steady climb.",
     brief:
       "A sharp stop-run breaks range lows early, followed by steady institutional-style accumulation into a clean upside rotation.",
     disciplineObjective:
@@ -508,6 +540,11 @@ export const ARENA_SCENARIOS: readonly ArenaScenario[] = [
     startingCapital: ARENA_STARTING_CAPITAL,
     basePrice: 318.0,
     seed: 93511,
+    conceptName: "Volatility Squeeze",
+    conceptPlainSummary:
+      "Price coils into an unusually tight range like a loaded spring, then erupts with violent whipsaws before the true break.",
+    conceptWhatHappened:
+      "A Volatility Squeeze played out: price coiled quietly like a spring, exploded into violent two-way whipsaws that wiped out oversized accounts, and then broke decisively lower.",
     brief:
       "Compressed coiling erupts into two-way whipsaw spikes before breaking decisively lower. Over-sized accounts get shredded.",
     disciplineObjective:
@@ -1134,10 +1171,178 @@ export function computeLiveLeaderboard(
   return unsorted.map((p, idx) => ({ ...p, rank: idx + 1 }));
 }
 
+export function getConceptTimelineEvents(
+  scenario: ArenaScenario
+): ConceptSimEvent[] {
+  const barAt = (t: number) =>
+    scenario.bars[clamp(t, 0, scenario.bars.length - 1)];
+
+  if (scenario.id === "liquidity-sweep") {
+    return [
+      {
+        id: `${scenario.id}-concept-stop-run`,
+        tick: 12,
+        timeLabel: barAt(12).timeLabel,
+        conceptName: "Liquidity Sweep",
+        phaseLabel: "Stop Run",
+        price: barAt(12).close,
+        tone: "rose",
+        lesson:
+          "Liquidity Sweep happening: price dips below support to trigger crowded stop losses and shake out panic sellers.",
+      },
+      {
+        id: `${scenario.id}-concept-snapback`,
+        tick: 25,
+        timeLabel: barAt(25).timeLabel,
+        conceptName: "Liquidity Sweep",
+        phaseLabel: "Snapback",
+        price: barAt(25).close,
+        tone: "cyan",
+        lesson:
+          "Liquidity Sweep complete: buyers step in after cheap stops get flushed and price stabilizes.",
+      },
+      {
+        id: `${scenario.id}-concept-reentry`,
+        tick: 46,
+        timeLabel: barAt(46).timeLabel,
+        conceptName: "Liquidity Sweep",
+        phaseLabel: "Range Reclaim",
+        price: barAt(46).close,
+        tone: "emerald",
+        lesson:
+          "Liquidity Sweep reversal confirmed: price climbs back above the swept floor into a clean upward move.",
+      },
+      {
+        id: `${scenario.id}-concept-upper-test`,
+        tick: 74,
+        timeLabel: barAt(74).timeLabel,
+        conceptName: "Liquidity Sweep",
+        phaseLabel: "Upper Test",
+        price: barAt(74).close,
+        tone: "amber",
+        lesson:
+          "Upper liquidity test: price taps highs where early buyers lock profit — let Take Profit do its job.",
+      },
+    ];
+  }
+
+  if (scenario.id === "volatility-squeeze") {
+    return [
+      {
+        id: `${scenario.id}-concept-coil`,
+        tick: 14,
+        timeLabel: barAt(14).timeLabel,
+        conceptName: "Volatility Squeeze",
+        phaseLabel: "Tight Coil",
+        price: barAt(14).close,
+        tone: "sky",
+        lesson:
+          "Volatility Squeeze building: price compresses into a tight coil like a loaded spring — wait and size small.",
+      },
+      {
+        id: `${scenario.id}-concept-whipsaw`,
+        tick: 30,
+        timeLabel: barAt(30).timeLabel,
+        conceptName: "Volatility Squeeze",
+        phaseLabel: "Whipsaw Fakeout",
+        price: barAt(30).close,
+        tone: "rose",
+        lesson:
+          "Volatility Squeeze whipsaw: sudden spikes whip both ways first, shredding oversized 100% bets.",
+      },
+      {
+        id: `${scenario.id}-concept-breakdown`,
+        tick: 50,
+        timeLabel: barAt(50).timeLabel,
+        conceptName: "Volatility Squeeze",
+        phaseLabel: "True Break",
+        price: barAt(50).close,
+        tone: "emerald",
+        lesson:
+          "Volatility Squeeze breaks lower: the true move confirms after the fakeout — small size + hard stop wins.",
+      },
+      {
+        id: `${scenario.id}-concept-bounce`,
+        tick: 83,
+        timeLabel: barAt(83).timeLabel,
+        conceptName: "Volatility Squeeze",
+        phaseLabel: "Cover Bounce",
+        price: barAt(83).close,
+        tone: "amber",
+        lesson:
+          "Late short-cover bounce into the bell — lock profit instead of chasing the last few seconds.",
+      },
+    ];
+  }
+
+  return [
+    {
+      id: `${scenario.id}-concept-spike`,
+      tick: 8,
+      timeLabel: barAt(8).timeLabel,
+      conceptName: "Breakout Trap",
+      phaseLabel: "Fake Spike",
+      price: barAt(8).close,
+      tone: "amber",
+      lesson:
+        "Breakout Trap forming: fast green candles push above resistance to lure impulsive buyers into chasing.",
+    },
+    {
+      id: `${scenario.id}-concept-flush`,
+      tick: 20,
+      timeLabel: barAt(20).timeLabel,
+      conceptName: "Breakout Trap",
+      phaseLabel: "Trap Snaps",
+      price: barAt(20).close,
+      tone: "rose",
+      lesson:
+        "Breakout Trap triggered: price drops back under the breakout level, trapping late buyers and flushing weak stops.",
+    },
+    {
+      id: `${scenario.id}-concept-absorption`,
+      tick: 42,
+      timeLabel: barAt(42).timeLabel,
+      conceptName: "Breakout Trap",
+      phaseLabel: "Absorption",
+      price: barAt(42).close,
+      tone: "sky",
+      lesson:
+        "Breakout Trap clearing: sellers run out of steam and calm buyers absorb shares before the real move.",
+    },
+    {
+      id: `${scenario.id}-concept-reclaim`,
+      tick: 58,
+      timeLabel: barAt(58).timeLabel,
+      conceptName: "Breakout Trap",
+      phaseLabel: "True Reclaim",
+      price: barAt(58).close,
+      tone: "emerald",
+      lesson:
+        "Confirmed reclaim after the Breakout Trap: price holds higher with control — this is the patient setup.",
+    },
+  ];
+}
+
 export function buildArenaActionFeed(
   mission: MissionState,
   scenario: ArenaScenario
 ): ArenaFeedEvent[] {
+  const conceptEvents = getConceptTimelineEvents(scenario)
+    .filter((ev) => ev.tick <= mission.tick)
+    .map<ArenaFeedEvent>((ev) => ({
+      id: ev.id,
+      tick: ev.tick,
+      timeLabel: ev.timeLabel,
+      actor: ev.conceptName,
+      isHuman: false,
+      isConcept: true,
+      conceptName: ev.conceptName,
+      tone: ev.tone,
+      badge: ev.phaseLabel,
+      price: ev.price,
+      lesson: ev.lesson,
+    }));
+
   const charEvents = getCharacterTimelineEvents(scenario)
     .filter((ev) => ev.tick <= mission.tick)
     .map<ArenaFeedEvent>((ev) => ({
@@ -1210,12 +1415,14 @@ export function buildArenaActionFeed(
       };
     });
 
-  return [...humanEvents, ...charEvents]
+  return [...humanEvents, ...conceptEvents, ...charEvents]
     .sort((a, b) => {
       if (b.tick !== a.tick) return b.tick - a.tick;
-      return a.isHuman === b.isHuman ? 0 : a.isHuman ? -1 : 1;
+      if (a.isHuman !== b.isHuman) return a.isHuman ? -1 : 1;
+      if (Boolean(a.isConcept) !== Boolean(b.isConcept)) return a.isConcept ? -1 : 1;
+      return 0;
     })
-    .slice(0, 40);
+    .slice(0, 44);
 }
 
 export function getSimulatedHumanBenchmarks(
@@ -2039,6 +2246,50 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
 
   const finalStandings = computeLiveLeaderboard(state, scenario);
 
+  const pnlFormatted = `${netPnlDollar >= 0 ? "+" : "-"}$${Math.abs(netPnlDollar).toLocaleString("en-US", { maximumFractionDigits: 0 })} (${netPnlPct >= 0 ? "+" : ""}${netPnlPct.toFixed(1)}%)`;
+
+  let whatYouDid: string;
+  if (state.totalEntries === 0) {
+    whatYouDid =
+      state.holdCount > 0
+        ? `You stayed 100% in cash, logged ${state.holdCount} HOLD${state.holdCount === 1 ? "" : "s"}, dodged the trap with 0.0% drawdown, and finished at $${finalEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}.`
+        : `You watched the ${scenario.conceptName} without entering a trade and kept all $${finalEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })} fake cash intact.`;
+  } else {
+    const exitSummary = tpTrade
+      ? "hit Take Profit on plan"
+      : slTrade
+      ? "let your Stop Loss cap the loss"
+      : "exited manually or at the bell";
+    whatYouDid = `You took ${state.totalEntries} trade${state.totalEntries === 1 ? "" : "s"} (avg ${avgPositionSizePct}% size, ${stopUsagePct}% with Stop Loss), logged ${state.holdCount} HOLD${state.holdCount === 1 ? "" : "s"}, ${exitSummary}, and finished ${pnlFormatted}.`;
+  }
+
+  let tryNextRun: string;
+  if (state.totalEntries > 0 && stopUsagePct < 100) {
+    tryNextRun =
+      "Before clicking BUY or SELL, arm a 2% Stop Loss first so one bad candle can never turn into a FOMO wipeout.";
+  } else if (state.oversizedEntries > 0 || avgPositionSizePct >= 75) {
+    tryNextRun = `Cut your position size from ${avgPositionSizePct}% down to 25% so whipsaws shake the chart, not your account.`;
+  } else if (stoppedOutEarlyLoss) {
+    tryNextRun = `Hit HOLD through the opening ${scenario.conceptName} until the flush finishes, then enter small on the reclaim.`;
+  } else if (state.totalEntries === 0) {
+    tryNextRun = `After dodging the opening ${scenario.conceptName} with HOLD, try one 25% entry with 2% SL and 4% TP once the trend confirms.`;
+  } else if (state.holdCount < 2) {
+    tryNextRun = `Tap HOLD at least twice while the ${scenario.conceptName} is setting up — waiting filters out fake candles and lifts your SB IQ.`;
+  } else if (grade === "S") {
+    tryNextRun =
+      "You mastered this trap — click Next Scenario or toggle 2x Speed to test your discipline under faster pressure.";
+  } else {
+    tryNextRun =
+      "Pair a 2% Stop Loss with a 4% Take Profit (2:1 reward-to-risk) at 25% size and let your target fill without panic-closing early.";
+  }
+
+  const debrief: AfterActionReport["debrief"] = {
+    conceptName: scenario.conceptName,
+    whatHappened: scenario.conceptWhatHappened,
+    whatYouDid,
+    tryNextRun,
+  };
+
   return {
     scenarioId: scenario.id,
     scenarioName: scenario.name,
@@ -2049,6 +2300,7 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
     verdictTitle,
     verdictSummary,
     bestDecision,
+    debrief,
     finalStandings,
     recklessProfitWarning,
     netPnlDollar,
