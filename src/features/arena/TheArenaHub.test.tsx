@@ -194,4 +194,47 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     expect(rendered.noindex).toBe(true);
     expect(rendered.html).toContain("Stock Bloc: The Arena");
   });
+
+  it("renders FOMO, Paper Hands, Diamond Hands, and Aegis with live liquidation lessons, live leaderboard, action feed, and plain best decision on end screen", () => {
+    render(<TheArenaHub />);
+
+    const stations = screen.getByTestId("character-stations");
+    expect(stations.textContent).toContain("Aegis");
+    expect(stations.textContent).toContain("Diamond Hands");
+    expect(stations.textContent).toContain("Paper Hands");
+    expect(stations.textContent).toContain("FOMO");
+
+    const leaderboard = screen.getByTestId("live-leaderboard");
+    expect(leaderboard.textContent).toContain("You");
+    expect(leaderboard.textContent).toContain("Aegis");
+    expect(leaderboard.textContent).toContain("FOMO");
+
+    // Log 2 disciplined HOLDs and fast-forward 30 seconds past FOMO's liquidation tick (tick 22)
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    const stepBtn = screen.getByRole("button", { name: /\+10s Step/i });
+    fireEvent.click(stepBtn);
+    fireEvent.click(stepBtn);
+    fireEvent.click(stepBtn);
+
+    // FOMO is liquidated with plain lesson label & action feed logs both HOLD and liquidation
+    expect(screen.getByTestId("character-card-char-fomo").textContent).toContain(
+      "FOMO chased. Liquidated."
+    );
+    expect(screen.getByTestId("character-card-char-aegis").textContent).toContain(
+      "Aegis waited. Still alive."
+    );
+
+    const feed = screen.getByTestId("arena-action-feed");
+    expect(feed.textContent).toContain("FOMO chased. Liquidated.");
+    expect(feed.textContent).toContain("Aegis waited. Still alive.");
+    expect(feed.textContent).toContain("You chose HOLD");
+
+    // End run and confirm final standings + plain-English best decision appear
+    fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+    expect(screen.getByTestId("final-standings").textContent).toContain("LIQUIDATED");
+    expect(screen.getByTestId("best-decision-card").textContent).toContain("Your Best Decision");
+    expect(screen.getByTestId("best-decision-card").textContent).toContain("HOLD");
+  });
 });
+

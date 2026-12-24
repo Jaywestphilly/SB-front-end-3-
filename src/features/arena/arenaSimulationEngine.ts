@@ -91,18 +91,89 @@ export interface SimulatedTelemetry {
   totalTicks: number;
 }
 
-export interface SimulatedAgentStation {
+export type ArenaCharacterId =
+  | "char-fomo"
+  | "char-paper"
+  | "char-diamond"
+  | "char-aegis";
+
+export type CharacterEventType =
+  | "ENTRY"
+  | "HOLD"
+  | "PANIC_SELL"
+  | "LIQUIDATED"
+  | "DRAWDOWN_HOLD"
+  | "TAKE_PROFIT"
+  | "SURVIVED";
+
+export interface CharacterSimEvent {
   id: string;
+  tick: number;
+  timeLabel: string;
+  characterId: ArenaCharacterId;
+  characterName: string;
+  shortLabel: string;
+  accentColor: string;
+  type: CharacterEventType;
+  price: number;
+  badge: string;
+  lesson: string;
+}
+
+export interface SimulatedAgentStation {
+  id: ArenaCharacterId;
   stationCode: string;
   name: string;
+  shortLabel: string;
   role: string;
-  posture: "Risk-Capped Long" | "Delta-Neutral" | "Waiting Confirmation" | "High-Beta Chase";
+  accentColor: string;
+  posture:
+    | "Chasing Pump"
+    | "LIQUIDATED"
+    | "Panic Seller"
+    | "Holding Everything"
+    | "Waiting · Small Size"
+    | "Profit Taken";
+  status: "ACTIVE" | "WAITING" | "LIQUIDATED" | "PANIC_OUT" | "PROFIT_TAKEN";
+  simulatedEquity: number;
   simulatedPnlPct: number;
   maxDrawdownPct: number;
   stopDisciplinePct: number;
   simulatedSbIq: number;
   ruleSummary: string;
+  currentLesson: string;
+  markerPrice: number;
+  markerTick: number;
+  isLiquidated: boolean;
+  liquidatedAtTick: number | null;
   equitySeries: number[];
+}
+
+export interface LeaderboardParticipant {
+  rank: number;
+  id: string;
+  name: string;
+  shortLabel: string;
+  isHuman: boolean;
+  sbIq: number;
+  equity: number;
+  pnlPct: number;
+  statusLabel: string;
+  accentColor: string;
+  isLiquidated: boolean;
+  lesson: string;
+}
+
+export interface ArenaFeedEvent {
+  id: string;
+  tick: number;
+  timeLabel: string;
+  actor: string;
+  isHuman: boolean;
+  tone: "cyan" | "emerald" | "rose" | "amber" | "sky";
+  badge: string;
+  price: number;
+  lesson: string;
 }
 
 export interface SimulatedOperatorBench {
@@ -203,6 +274,11 @@ export interface AfterActionReport {
   grade: "S" | "A" | "B" | "C" | "D";
   verdictTitle: string;
   verdictSummary: string;
+  bestDecision: {
+    title: string;
+    explanation: string;
+  };
+  finalStandings: LeaderboardParticipant[];
   recklessProfitWarning: boolean;
   netPnlDollar: number;
   netPnlPct: number;
@@ -596,99 +672,550 @@ export function computeSimulatedTelemetry(
   };
 }
 
+interface CharacterScenarioScript {
+  fomoEntryTick: number;
+  fomoLiquidationTick: number;
+  paperEntryTick: number;
+  paperPanicTick: number;
+  diamondEntryTick: number;
+  diamondDrawdownTick: number;
+  aegisHoldTick: number;
+  aegisEntryTick: number;
+  aegisExitTick: number;
+  aegisSide: "LONG" | "SHORT";
+}
+
+function getCharacterScript(scenarioId: ArenaScenarioId): CharacterScenarioScript {
+  switch (scenarioId) {
+    case "liquidity-sweep":
+      return {
+        fomoEntryTick: 3,
+        fomoLiquidationTick: 16,
+        paperEntryTick: 5,
+        paperPanicTick: 18,
+        diamondEntryTick: 4,
+        diamondDrawdownTick: 17,
+        aegisHoldTick: 2,
+        aegisEntryTick: 28,
+        aegisExitTick: 64,
+        aegisSide: "LONG",
+      };
+    case "volatility-squeeze":
+      return {
+        fomoEntryTick: 6,
+        fomoLiquidationTick: 34,
+        paperEntryTick: 10,
+        paperPanicTick: 39,
+        diamondEntryTick: 8,
+        diamondDrawdownTick: 56,
+        aegisHoldTick: 2,
+        aegisEntryTick: 48,
+        aegisExitTick: 76,
+        aegisSide: "SHORT",
+      };
+    case "breakout-trap":
+    default:
+      return {
+        fomoEntryTick: 4,
+        fomoLiquidationTick: 22,
+        paperEntryTick: 7,
+        paperPanicTick: 31,
+        diamondEntryTick: 5,
+        diamondDrawdownTick: 33,
+        aegisHoldTick: 2,
+        aegisEntryTick: 45,
+        aegisExitTick: 74,
+        aegisSide: "LONG",
+      };
+  }
+}
+
+export function getCharacterTimelineEvents(
+  scenario: ArenaScenario
+): CharacterSimEvent[] {
+  const s = getCharacterScript(scenario.id);
+  const barAt = (t: number) =>
+    scenario.bars[clamp(t, 0, scenario.bars.length - 1)];
+
+  const events: CharacterSimEvent[] = [
+    {
+      id: `${scenario.id}-aegis-hold`,
+      tick: s.aegisHoldTick,
+      timeLabel: barAt(s.aegisHoldTick).timeLabel,
+      characterId: "char-aegis",
+      characterName: "Aegis",
+      shortLabel: "AEGIS",
+      accentColor: "#00f5d4",
+      type: "HOLD",
+      price: barAt(s.aegisHoldTick).close,
+      badge: "HOLD",
+      lesson: "Aegis waited. Still alive.",
+    },
+    {
+      id: `${scenario.id}-fomo-entry`,
+      tick: s.fomoEntryTick,
+      timeLabel: barAt(s.fomoEntryTick).timeLabel,
+      characterId: "char-fomo",
+      characterName: "FOMO",
+      shortLabel: "FOMO",
+      accentColor: "#f43f5e",
+      type: "ENTRY",
+      price: barAt(s.fomoEntryTick).close,
+      badge: "ALL-IN",
+      lesson: "FOMO chased the spike at 100% size with no stop loss.",
+    },
+    {
+      id: `${scenario.id}-diamond-entry`,
+      tick: s.diamondEntryTick,
+      timeLabel: barAt(s.diamondEntryTick).timeLabel,
+      characterId: "char-diamond",
+      characterName: "Diamond Hands",
+      shortLabel: "DMND",
+      accentColor: "#38bdf8",
+      type: "ENTRY",
+      price: barAt(s.diamondEntryTick).close,
+      badge: "BUY",
+      lesson: "Diamond Hands bought early and refused to set a stop.",
+    },
+    {
+      id: `${scenario.id}-paper-entry`,
+      tick: s.paperEntryTick,
+      timeLabel: barAt(s.paperEntryTick).timeLabel,
+      characterId: "char-paper",
+      characterName: "Paper Hands",
+      shortLabel: "PAPER",
+      accentColor: "#f59e0b",
+      type: "ENTRY",
+      price: barAt(s.paperEntryTick).close,
+      badge: "BUY",
+      lesson: "Paper Hands jumped in late with shaky conviction.",
+    },
+    {
+      id: `${scenario.id}-fomo-liq`,
+      tick: s.fomoLiquidationTick,
+      timeLabel: barAt(s.fomoLiquidationTick).timeLabel,
+      characterId: "char-fomo",
+      characterName: "FOMO",
+      shortLabel: "FOMO",
+      accentColor: "#f43f5e",
+      type: "LIQUIDATED",
+      price: barAt(s.fomoLiquidationTick).close,
+      badge: "LIQUIDATED",
+      lesson: "FOMO chased. Liquidated.",
+    },
+    {
+      id: `${scenario.id}-paper-panic`,
+      tick: s.paperPanicTick,
+      timeLabel: barAt(s.paperPanicTick).timeLabel,
+      characterId: "char-paper",
+      characterName: "Paper Hands",
+      shortLabel: "PAPER",
+      accentColor: "#f59e0b",
+      type: "PANIC_SELL",
+      price: barAt(s.paperPanicTick).close,
+      badge: "PANIC",
+      lesson: "Paper Hands panicked and sold the bottom.",
+    },
+    {
+      id: `${scenario.id}-diamond-dd`,
+      tick: s.diamondDrawdownTick,
+      timeLabel: barAt(s.diamondDrawdownTick).timeLabel,
+      characterId: "char-diamond",
+      characterName: "Diamond Hands",
+      shortLabel: "DMND",
+      accentColor: "#38bdf8",
+      type: "DRAWDOWN_HOLD",
+      price: barAt(s.diamondDrawdownTick).close,
+      badge: "HOLDING",
+      lesson: "Diamond Hands held through the drop — surviving by luck, not stops.",
+    },
+    {
+      id: `${scenario.id}-aegis-entry`,
+      tick: s.aegisEntryTick,
+      timeLabel: barAt(s.aegisEntryTick).timeLabel,
+      characterId: "char-aegis",
+      characterName: "Aegis",
+      shortLabel: "AEGIS",
+      accentColor: "#00f5d4",
+      type: "ENTRY",
+      price: barAt(s.aegisEntryTick).close,
+      badge: s.aegisSide === "SHORT" ? "SHORT 20%" : "BUY 20%",
+      lesson: "Aegis waited for confirmation, sized small (20%), armed a hard stop.",
+    },
+    {
+      id: `${scenario.id}-aegis-tp`,
+      tick: s.aegisExitTick,
+      timeLabel: barAt(s.aegisExitTick).timeLabel,
+      characterId: "char-aegis",
+      characterName: "Aegis",
+      shortLabel: "AEGIS",
+      accentColor: "#00f5d4",
+      type: "TAKE_PROFIT",
+      price: barAt(s.aegisExitTick).close,
+      badge: "PROFIT",
+      lesson: "Aegis waited. Still alive. Locked clean profit on plan.",
+    },
+  ];
+
+  return events.sort((a, b) => a.tick - b.tick);
+}
+
 export function getSimulatedAgentStations(
   scenario: ArenaScenario,
   tick: number
 ): SimulatedAgentStation[] {
   const safeTick = clamp(tick, 0, scenario.bars.length - 1);
   const bars = scenario.bars.slice(0, safeTick + 1);
-  const base = scenario.basePrice;
+  const s = getCharacterScript(scenario.id);
+  const currentBar = bars[safeTick];
 
-  const buildSeries = (weight: number, bias: number, capDrop: number): number[] => {
-    let eq = 100;
-    return bars.map((b, idx) => {
-      if (idx === 0) return 100;
-      const prev = bars[idx - 1].close;
-      const ret = (b.close - prev) / prev;
-      const gated = Math.max(-capDrop, ret * weight + bias);
-      eq = round2(eq * (1 + gated));
-      return eq;
-    });
-  };
+  // Build deterministic equity curves (base 100) for all 4 teaching characters
+  const fomoSeries: number[] = [];
+  const paperSeries: number[] = [];
+  const diamondSeries: number[] = [];
+  const aegisSeries: number[] = [];
 
-  const aegisSeries = buildSeries(0.38, 0.00018, 0.0045);
-  const vectorSeries = buildSeries(-0.24, 0.00014, 0.005);
-  const pulseSeries = buildSeries(0.22, 0.00012, 0.0038);
-  const apexSeries = buildSeries(1.15, -0.00015, 0.025);
+  let fomoEq = 100;
+  let paperEq = 100;
+  let diamondEq = 100;
+  let aegisEq = 100;
 
-  const lastReturn = (series: number[]) => round2(series[series.length - 1] - 100);
+  for (let t = 0; t <= safeTick; t++) {
+    const prev = t > 0 ? bars[t - 1].close : bars[0].close;
+    const curr = bars[t].close;
+    const ret = prev > 0 ? (curr - prev) / prev : 0;
+
+    // 1. FOMO: 4x leveraged all-in chase from fomoEntryTick, gets LIQUIDATED at fomoLiquidationTick
+    if (t >= s.fomoLiquidationTick) {
+      fomoEq = 22.0; // Liquidated stub equity (-78% wipeout)
+    } else if (t > s.fomoEntryTick) {
+      // High leverage magnifies both pump euphoria and flush pain
+      const fomoStep = ret * 4.2 - 0.0025;
+      fomoEq = round2(Math.max(24, fomoEq * (1 + fomoStep)));
+    }
+    fomoSeries.push(fomoEq);
+
+    // 2. Paper Hands: enters at 65% size, panics out at bottom with slippage at paperPanicTick
+    if (t > s.paperEntryTick && t < s.paperPanicTick) {
+      paperEq = round2(Math.max(70, paperEq * (1 + ret * 0.85)));
+    } else if (t === s.paperPanicTick) {
+      paperEq = round2(Math.min(paperEq, 93.4)); // Panic dumps at local low
+    }
+    paperSeries.push(paperEq);
+
+    // 3. Diamond Hands: buys 60% early and holds blindly through everything
+    if (t > s.diamondEntryTick) {
+      diamondEq = round2(Math.max(60, diamondEq * (1 + ret * 0.72)));
+    }
+    diamondSeries.push(diamondEq);
+
+    // 4. Aegis: waits flat through trap, enters 25% with hard stop at aegisEntryTick, exits cleanly at aegisExitTick
+    if (t > s.aegisEntryTick && t <= s.aegisExitTick) {
+      const dir = s.aegisSide === "SHORT" ? -1 : 1;
+      const step = Math.max(-0.004, ret * dir * 0.48 + 0.00045);
+      aegisEq = round2(aegisEq * (1 + step));
+    }
+    aegisSeries.push(aegisEq);
+  }
+
   const computeDd = (series: number[]) => {
     let peak = series[0] ?? 100;
     let maxDd = 0;
     for (const v of series) {
       if (v > peak) peak = v;
-      const dd = ((peak - v) / peak) * 100;
+      const dd = ((peak - v) / Math.max(peak, 1)) * 100;
       if (dd > maxDd) maxDd = dd;
     }
     return round2(maxDd);
   };
 
-  const priceMovePct = round2(((bars[bars.length - 1].close - base) / base) * 100);
+  const toEquity = (series: number[]) =>
+    Math.round(((series[series.length - 1] ?? 100) / 100) * ARENA_STARTING_CAPITAL);
+  const lastReturn = (series: number[]) =>
+    round2((series[series.length - 1] ?? 100) - 100);
+
+  const fomoLiq = safeTick >= s.fomoLiquidationTick;
+  const fomoActive = safeTick >= s.fomoEntryTick && !fomoLiq;
+  const paperPanicked = safeTick >= s.paperPanicTick;
+  const paperActive = safeTick >= s.paperEntryTick && !paperPanicked;
+  const diamondActive = safeTick >= s.diamondEntryTick;
+  const aegisProfit = safeTick >= s.aegisExitTick;
+  const aegisActive = safeTick >= s.aegisEntryTick && !aegisProfit;
 
   return [
     {
-      id: "station-aegis",
-      stationCode: "STN-01",
-      name: "Aegis Risk Engine",
-      role: "Hard-Stop Trend Discipline",
-      posture: "Risk-Capped Long",
+      id: "char-aegis",
+      stationCode: "AEGIS",
+      name: "Aegis",
+      shortLabel: "AEGIS",
+      role: "Waits, sizes small, survives",
+      accentColor: "#00f5d4",
+      posture: aegisProfit
+        ? "Profit Taken"
+        : aegisActive
+        ? "Waiting · Small Size"
+        : "Waiting · Small Size",
+      status: aegisProfit ? "PROFIT_TAKEN" : aegisActive ? "ACTIVE" : "WAITING",
+      simulatedEquity: toEquity(aegisSeries),
       simulatedPnlPct: lastReturn(aegisSeries),
       maxDrawdownPct: computeDd(aegisSeries),
       stopDisciplinePct: 100,
-      simulatedSbIq: 92,
-      ruleSummary: "20% max size · 1.5% hard stop · 3.5% take profit · skips opening traps.",
+      simulatedSbIq: aegisProfit ? 93 : aegisActive ? 90 : 88,
+      ruleSummary: "20% size · hard stop armed · skips opening traps.",
+      currentLesson: aegisProfit
+        ? "Aegis waited. Still alive. Locked clean profit."
+        : aegisActive
+        ? "Aegis sized small with a stop after the trap cleared."
+        : "Aegis waited. Still alive.",
+      markerPrice: aegisProfit
+        ? scenario.bars[s.aegisExitTick].close
+        : currentBar.close,
+      markerTick: aegisProfit ? s.aegisExitTick : safeTick,
+      isLiquidated: false,
+      liquidatedAtTick: null,
       equitySeries: aegisSeries,
     },
     {
-      id: "station-vector",
-      stationCode: "STN-02",
-      name: "Vector Mean-Reversion",
-      role: "Liquidity Sweep Counter-Flow",
-      posture: "Delta-Neutral",
-      simulatedPnlPct: lastReturn(vectorSeries),
-      maxDrawdownPct: computeDd(vectorSeries),
-      stopDisciplinePct: 96,
-      simulatedSbIq: 87,
-      ruleSummary: "25% max size · fades extreme sweeps only when spread stabilizes below 12 bps.",
-      equitySeries: vectorSeries,
+      id: "char-diamond",
+      stationCode: "DMND",
+      name: "Diamond Hands",
+      shortLabel: "DMND",
+      role: "Holds through everything",
+      accentColor: "#38bdf8",
+      posture: "Holding Everything",
+      status: diamondActive ? "ACTIVE" : "WAITING",
+      simulatedEquity: toEquity(diamondSeries),
+      simulatedPnlPct: lastReturn(diamondSeries),
+      maxDrawdownPct: computeDd(diamondSeries),
+      stopDisciplinePct: 0,
+      simulatedSbIq: safeTick >= s.diamondDrawdownTick ? 54 : 62,
+      ruleSummary: "Zero stop loss · rides every drawdown without flinching.",
+      currentLesson:
+        safeTick >= s.diamondDrawdownTick
+          ? "Diamond Hands held through the drop — risky with no stop."
+          : diamondActive
+          ? "Diamond Hands bought early and refuses to use a stop."
+          : "Diamond Hands is itching to buy and never sell.",
+      markerPrice: currentBar.close,
+      markerTick: safeTick,
+      isLiquidated: false,
+      liquidatedAtTick: null,
+      equitySeries: diamondSeries,
     },
     {
-      id: "station-pulse",
-      stationCode: "STN-03",
-      name: "Pulse Liquidity Scout",
-      role: "Patience & Order-Book Filter",
-      posture: "Waiting Confirmation",
-      simulatedPnlPct: lastReturn(pulseSeries),
-      maxDrawdownPct: computeDd(pulseSeries),
-      stopDisciplinePct: 100,
-      simulatedSbIq: 89,
-      ruleSummary: "Holds flat during compression; fires only on confirmed imbalance > +14%.",
-      equitySeries: pulseSeries,
+      id: "char-paper",
+      stationCode: "PAPER",
+      name: "Paper Hands",
+      shortLabel: "PAPER",
+      role: "Panics and sells bottoms",
+      accentColor: "#f59e0b",
+      posture: "Panic Seller",
+      status: paperPanicked ? "PANIC_OUT" : paperActive ? "ACTIVE" : "WAITING",
+      simulatedEquity: toEquity(paperSeries),
+      simulatedPnlPct: lastReturn(paperSeries),
+      maxDrawdownPct: computeDd(paperSeries),
+      stopDisciplinePct: 25,
+      simulatedSbIq: paperPanicked ? 46 : 58,
+      ruleSummary: "Buys nervous, dumps the exact bottom when candles turn red.",
+      currentLesson: paperPanicked
+        ? "Paper Hands panicked and sold the bottom."
+        : paperActive
+        ? "Paper Hands bought late and is sweating every red tick."
+        : "Paper Hands is watching nervously from the sidelines.",
+      markerPrice: paperPanicked
+        ? scenario.bars[s.paperPanicTick].close
+        : currentBar.close,
+      markerTick: paperPanicked ? s.paperPanicTick : safeTick,
+      isLiquidated: false,
+      liquidatedAtTick: null,
+      equitySeries: paperSeries,
     },
     {
-      id: "station-apex",
-      stationCode: "STN-04",
-      name: "Apex Momentum Drift",
-      role: "Uncapped High-Beta Chaser",
-      posture: "High-Beta Chase",
-      simulatedPnlPct: lastReturn(apexSeries),
-      maxDrawdownPct: Math.max(computeDd(apexSeries), Math.abs(priceMovePct) * 0.45 + 1.4),
-      stopDisciplinePct: 28,
-      simulatedSbIq: 51,
-      ruleSummary: "90% sizing without hard stops — warns how reckless risk degrades SB IQ.",
-      equitySeries: apexSeries,
+      id: "char-fomo",
+      stationCode: "FOMO",
+      name: "FOMO",
+      shortLabel: "FOMO",
+      role: "Chases pumps, gets liquidated",
+      accentColor: "#f43f5e",
+      posture: fomoLiq ? "LIQUIDATED" : "Chasing Pump",
+      status: fomoLiq ? "LIQUIDATED" : fomoActive ? "ACTIVE" : "WAITING",
+      simulatedEquity: toEquity(fomoSeries),
+      simulatedPnlPct: lastReturn(fomoSeries),
+      maxDrawdownPct: fomoLiq ? 78.0 : computeDd(fomoSeries),
+      stopDisciplinePct: 0,
+      simulatedSbIq: fomoLiq ? 18 : fomoActive ? 39 : 48,
+      ruleSummary: "100% size + leverage on green candles, zero stop loss.",
+      currentLesson: fomoLiq
+        ? "FOMO chased. Liquidated."
+        : fomoActive
+        ? "FOMO chased the pump at 100% size with no stop."
+        : "FOMO is waiting to chase the first green candle.",
+      markerPrice: fomoLiq
+        ? scenario.bars[s.fomoLiquidationTick].close
+        : currentBar.close,
+      markerTick: fomoLiq ? s.fomoLiquidationTick : safeTick,
+      isLiquidated: fomoLiq,
+      liquidatedAtTick: fomoLiq ? s.fomoLiquidationTick : null,
+      equitySeries: fomoSeries,
     },
   ];
+}
+
+export function computeLiveLeaderboard(
+  mission: MissionState,
+  scenario: ArenaScenario
+): LeaderboardParticipant[] {
+  const stations = getSimulatedAgentStations(scenario, mission.tick);
+  const humanEquity = computeMarkToMarketEquity(mission);
+  const humanPnlPct = round2(
+    ((humanEquity - mission.startingCapital) / mission.startingCapital) * 100
+  );
+  // Compute live SB IQ without recursive leaderboard generation
+  const liveHumanScore = computeLiveHumanSbIq(mission);
+
+  const humanStatus = mission.position
+    ? `${mission.position.side} ${mission.position.sizePct}%`
+    : mission.holdCount > 0
+    ? `HOLD ×${mission.holdCount}`
+    : "FLAT (CASH)";
+
+  const humanLesson = mission.position
+    ? mission.position.stopLossPct !== null
+      ? `Protected ${mission.position.side} with -${mission.position.stopLossPct}% stop.`
+      : `Unprotected ${mission.position.side} — arm a stop loss!`
+    : mission.holdCount > 0
+    ? "Staying patient in cash while traps play out."
+    : "Ready to execute or HOLD through traps.";
+
+  const unsorted: Omit<LeaderboardParticipant, "rank">[] = [
+    {
+      id: "human-you",
+      name: "You",
+      shortLabel: "YOU",
+      isHuman: true,
+      sbIq: liveHumanScore,
+      equity: Math.round(humanEquity),
+      pnlPct: humanPnlPct,
+      statusLabel: humanStatus,
+      accentColor: "#ffffff",
+      isLiquidated: false,
+      lesson: humanLesson,
+    },
+    ...stations.map((st) => ({
+      id: st.id,
+      name: st.name,
+      shortLabel: st.shortLabel,
+      isHuman: false,
+      sbIq: st.simulatedSbIq,
+      equity: st.simulatedEquity,
+      pnlPct: st.simulatedPnlPct,
+      statusLabel:
+        st.status === "LIQUIDATED"
+          ? "LIQUIDATED"
+          : st.status === "PANIC_OUT"
+          ? "PANIC SOLD"
+          : st.status === "PROFIT_TAKEN"
+          ? "LOCKED TP"
+          : st.status === "WAITING"
+          ? "WAITING"
+          : "IN TRADE",
+      accentColor: st.accentColor,
+      isLiquidated: st.isLiquidated,
+      lesson: st.currentLesson,
+    })),
+  ];
+
+  unsorted.sort((a, b) => {
+    if (b.sbIq !== a.sbIq) return b.sbIq - a.sbIq;
+    if (b.equity !== a.equity) return b.equity - a.equity;
+    return a.isHuman ? -1 : 1;
+  });
+
+  return unsorted.map((p, idx) => ({ ...p, rank: idx + 1 }));
+}
+
+export function buildArenaActionFeed(
+  mission: MissionState,
+  scenario: ArenaScenario
+): ArenaFeedEvent[] {
+  const charEvents = getCharacterTimelineEvents(scenario)
+    .filter((ev) => ev.tick <= mission.tick)
+    .map<ArenaFeedEvent>((ev) => ({
+      id: ev.id,
+      tick: ev.tick,
+      timeLabel: ev.timeLabel,
+      actor: ev.characterName,
+      isHuman: false,
+      tone:
+        ev.type === "LIQUIDATED"
+          ? "rose"
+          : ev.type === "PANIC_SELL"
+          ? "amber"
+          : ev.type === "TAKE_PROFIT" || ev.type === "HOLD"
+          ? "cyan"
+          : ev.characterId === "char-diamond"
+          ? "sky"
+          : "amber",
+      badge: ev.badge,
+      price: ev.price,
+      lesson: ev.lesson,
+    }));
+
+  const humanEvents: ArenaFeedEvent[] = mission.ledger
+    .filter((r) => r.action !== "MISSION_START")
+    .map((r) => {
+      let badge = String(r.action);
+      let tone: ArenaFeedEvent["tone"] = "cyan";
+      let lesson = r.note;
+
+      if (r.action === "HOLD") {
+        badge = "HOLD";
+        tone = "cyan";
+        lesson = "You chose HOLD — skipping noise protects fake capital and boosts SB IQ.";
+      } else if (r.action === "STOP_LOSS_TRIGGERED") {
+        badge = "STOP HIT";
+        tone = "rose";
+        lesson = `Stop loss filled @ $${r.price.toFixed(2)} — your safety net capped the damage.`;
+      } else if (r.action === "TAKE_PROFIT_TRIGGERED") {
+        badge = "TAKE PROFIT";
+        tone = "emerald";
+        lesson = `Target hit @ $${r.price.toFixed(2)} — discipline paid off on plan.`;
+      } else if (r.action === "BUY" || r.action === "SELL") {
+        badge = r.action;
+        tone = r.stopLossPct !== null ? "emerald" : "amber";
+        lesson =
+          r.stopLossPct !== null
+            ? `You entered ${r.action} (${r.sizePct}% size) with a -${r.stopLossPct}% stop armed.`
+            : `You entered ${r.action} (${r.sizePct}% size) WITHOUT a stop loss — watch your risk!`;
+      } else if (r.action === "CLOSE_POSITION") {
+        badge = "EXIT";
+        tone = "sky";
+        lesson = r.note;
+      } else if (r.action === "MISSION_END") {
+        badge = "FINISH";
+        tone = "cyan";
+        lesson = `90s run finished · ${r.note}`;
+      }
+
+      return {
+        id: `human-feed-${r.seq}-${r.receiptHash}`,
+        tick: r.tick,
+        timeLabel: r.timeLabel,
+        actor: "You",
+        isHuman: true,
+        tone,
+        badge,
+        price: r.price,
+        lesson,
+      };
+    });
+
+  return [...humanEvents, ...charEvents]
+    .sort((a, b) => {
+      if (b.tick !== a.tick) return b.tick - a.tick;
+      return a.isHuman === b.isHuman ? 0 : a.isHuman ? -1 : 1;
+    })
+    .slice(0, 40);
 }
 
 export function getSimulatedHumanBenchmarks(
@@ -1162,6 +1689,80 @@ export function finalizeMission(state: MissionState): MissionState {
   };
 }
 
+/** Lightweight live human SB IQ helper used by the Live Leaderboard without circular recursion */
+export function computeLiveHumanSbIq(state: MissionState): number {
+  const finalEquity = computeMarkToMarketEquity(state);
+  const netPnlDollar = round2(finalEquity - state.startingCapital);
+  const netPnlPct = round2((netPnlDollar / state.startingCapital) * 100);
+  const stopUsagePct =
+    state.totalEntries > 0
+      ? Math.round((state.stopProtectedEntries / state.totalEntries) * 100)
+      : state.selectedStopLossPct !== null
+      ? 100
+      : 0;
+  const avgPositionSizePct =
+    state.trades.length > 0
+      ? Math.round(
+          state.trades.reduce((acc, t) => acc + t.sizePct, 0) / state.trades.length
+        )
+      : state.position?.sizePct ?? 0;
+
+  const riskScore =
+    state.totalEntries === 0
+      ? state.holdCount >= 2
+        ? 25
+        : 16
+      : Math.round((state.stopProtectedEntries / state.totalEntries) * 28);
+
+  const sizingScore =
+    state.totalEntries === 0
+      ? 22
+      : avgPositionSizePct <= 25 && state.oversizedEntries === 0
+      ? 24
+      : avgPositionSizePct <= 50 && state.oversizedEntries === 0
+      ? 18
+      : avgPositionSizePct < 75
+      ? 11
+      : Math.max(2, 6 - state.oversizedEntries * 2);
+
+  const planScore =
+    state.totalEntries === 0
+      ? state.holdCount >= 2
+        ? 15
+        : 8
+      : Math.round(4 + (state.plannedRrEntries / state.totalEntries) * 14);
+
+  let patienceScore = 10 + Math.min(8, state.holdCount * 3) - state.rapidChurnCount * 4;
+  if (state.totalEntries > 6) patienceScore -= (state.totalEntries - 6) * 2;
+  patienceScore = clamp(patienceScore, 2, 18);
+
+  const drawdownPart =
+    state.maxDrawdownPct <= 1.2
+      ? 8
+      : state.maxDrawdownPct <= 2.5
+      ? 6
+      : state.maxDrawdownPct <= 4.5
+      ? 3
+      : 0;
+  const returnPart =
+    netPnlPct >= 1.0 ? 4 : netPnlDollar > 0 ? 3 : netPnlDollar === 0 ? 2 : 0;
+
+  let rawScore = riskScore + sizingScore + planScore + patienceScore + drawdownPart + returnPart;
+  const recklessRiskViolation =
+    state.totalEntries > 0 && (stopUsagePct < 50 || state.oversizedEntries > 0);
+  const stoppedOutEarlyLoss =
+    netPnlDollar < 0 &&
+    state.trades.some((t) => t.exitReason === "STOP_LOSS" && t.exitTick < 45);
+  if (recklessRiskViolation) {
+    rawScore = Math.min(rawScore, 62);
+  } else if (stoppedOutEarlyLoss) {
+    rawScore = Math.min(rawScore, 79);
+  } else if (netPnlDollar < 0) {
+    rawScore = Math.min(rawScore, 83);
+  }
+  return clamp(Math.round(rawScore), 0, 100);
+}
+
 /**
  * Deterministic After-Action SB IQ Report
  * Explicitly rewards risk discipline, stop protection, sizing restraint, R:R planning,
@@ -1313,6 +1914,55 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
       "High-variance sizing or missing protective stops undermined risk discipline. Reset with 25% sizing and armed SL/TP rails.";
   }
 
+  // Plain-English explanation of the user's single best decision during this run
+  const tpTrade = state.trades.find((t) => t.exitReason === "TAKE_PROFIT");
+  const slTrade = state.trades.find((t) => t.exitReason === "STOP_LOSS");
+  const bestWinningTrade = [...state.trades]
+    .filter((t) => t.pnlDollar > 0 && t.stopLossPct !== null)
+    .sort((a, b) => b.pnlDollar - a.pnlDollar)[0];
+
+  let bestDecision: AfterActionReport["bestDecision"];
+  if (tpTrade) {
+    bestDecision = {
+      title: `Let your Take Profit hit (+$${tpTrade.pnlDollar.toFixed(0)})`,
+      explanation: `Instead of guessing or panicking like Paper Hands, you set a target and let your ${tpTrade.side} trade hit +${tpTrade.takeProfitPct}% on plan.`,
+    };
+  } else if (state.totalEntries === 0 && state.holdCount >= 2) {
+    bestDecision = {
+      title: `Used HOLD ${state.holdCount} times to dodge the trap`,
+      explanation:
+        "While FOMO chased the pump and got liquidated, you stayed calm in cash. Doing nothing during a trap is a winning move.",
+    };
+  } else if (bestWinningTrade) {
+    bestDecision = {
+      title: `Protected ${bestWinningTrade.side} winner (+$${bestWinningTrade.pnlDollar.toFixed(0)})`,
+      explanation: `You sized at ${bestWinningTrade.sizePct}% with a -${bestWinningTrade.stopLossPct}% stop loss armed, capturing profit without blowing up your account.`,
+    };
+  } else if (slTrade) {
+    bestDecision = {
+      title: `Let your Stop Loss save the account`,
+      explanation: `Your -${slTrade.stopLossPct}% stop filled at $${slTrade.exitPrice.toFixed(2)} and cut a bad entry before it could turn into a FOMO-style wipeout.`,
+    };
+  } else if (state.holdCount >= 1 && !recklessRiskViolation) {
+    bestDecision = {
+      title: "Paused with HOLD instead of chasing",
+      explanation:
+        "You slowed down and logged HOLD instead of blindly buying green candles, keeping your fake account safe from liquidation.",
+    };
+  } else if (!recklessRiskViolation && avgPositionSizePct <= 25 && state.totalEntries > 0) {
+    bestDecision = {
+      title: `Kept position size small (${avgPositionSizePct}%)`,
+      explanation:
+        "Small sizing kept your drawdown contained even when price swung violently — the same survival edge Aegis uses.",
+    };
+  } else {
+    bestDecision = {
+      title: "Survived the 90-second simulation",
+      explanation:
+        "Next run, drop size to 25%, arm a 2% Stop Loss before clicking BUY or SELL, and hit HOLD while FOMO gets trapped.",
+    };
+  }
+
   const coachingPoints: string[] = [];
   if (stopUsagePct < 100 && state.totalEntries > 0) {
     coachingPoints.push(
@@ -1387,6 +2037,8 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
   const finalReceiptHash =
     state.ledger[state.ledger.length - 1]?.receiptHash ?? "SIM-UNFINALIZED";
 
+  const finalStandings = computeLiveLeaderboard(state, scenario);
+
   return {
     scenarioId: scenario.id,
     scenarioName: scenario.name,
@@ -1396,6 +2048,8 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
     grade,
     verdictTitle,
     verdictSummary,
+    bestDecision,
+    finalStandings,
     recklessProfitWarning,
     netPnlDollar,
     netPnlPct,

@@ -37,13 +37,14 @@ describe("TopNavbar main nav menu", () => {
     expect(onSelectTab).toHaveBeenCalledWith("brand");
   });
 
-  it("reveals the exact 6 pruned links inside More: Education, Real Estate, Credit, Community, Labs, Benchmark", () => {
+  it("reveals The Arena plus the 6 pruned links inside More: Education, Real Estate, Credit, Community, Labs, Benchmark", () => {
     const onSelectTab = vi.fn();
     render(<TopNavbar activeTab="what_changed" onSelectTab={onSelectTab} />);
 
     fireEvent.click(screen.getByRole("button", { name: /^more/i }));
 
     const expectedMoreLinks: Array<[RegExp, string]> = [
+      [/the arena/i, "/the-arena"],
       [/education/i, "/education"],
       [/real estate/i, "/real-estate"],
       [/credit/i, "/credit-hub"],
@@ -53,7 +54,7 @@ describe("TopNavbar main nav menu", () => {
     ];
 
     const menuItems = screen.getAllByRole("menuitem");
-    expect(menuItems).toHaveLength(6);
+    expect(menuItems).toHaveLength(7);
 
     for (const [pattern, expectedHref] of expectedMoreLinks) {
       const item = screen.getByRole("menuitem", { name: pattern });

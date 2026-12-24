@@ -25,6 +25,7 @@ import {
   ChevronRight,
   ExternalLink,
   FlaskConical,
+  Target,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { LiquidGlassSurface, LiquidGlassAccent } from "./ui/LiquidGlassSurface";
@@ -131,6 +132,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       "war_gov_ufo",
       "bloc",
       "my_bloc",
+      "the_arena",
       ...LABS_TABS,
     ].includes(activeTab);
 
@@ -254,6 +256,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       subtitle: "About Stock Bloc & additional modules",
       accent: "cyan",
       items: [
+        {
+          tab: "the_arena",
+          icon: Target,
+          title: "The Arena",
+          desc: "90-second simulation game. Beat FOMO & test your SB IQ.",
+        },
         {
           tab: "brand",
           icon: Info,

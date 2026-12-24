@@ -20,6 +20,7 @@ import {
   Building2,
   GraduationCap,
   FlaskConical,
+  Target,
   Trophy,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
@@ -710,6 +711,21 @@ export const Header: React.FC<HeaderProps> = ({
               More
             </div>
             <div className="grid grid-cols-2 gap-2">
+              <a
+                href={TAB_TO_ROUTE.the_arena}
+                onClick={(e) => {
+                  if (!isPlainLeftClick(e)) return;
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onSelectTab) onSelectTab("the_arena");
+                }}
+                className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans font-bold flex items-center gap-2 cursor-pointer"
+              >
+                <Target className="w-3.5 h-3.5 text-[#00f5d4]" />
+                <span>The Arena</span>
+                <span className="ml-auto text-[10px] font-mono text-[#00f5d4]">90s SIM</span>
+              </a>
               <a
                 href={TAB_TO_ROUTE.education}
                 onClick={(e) => {

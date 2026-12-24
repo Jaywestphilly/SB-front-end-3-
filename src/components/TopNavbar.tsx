@@ -27,6 +27,7 @@ import {
   MoreHorizontal,
   UserCheck,
   FlaskConical,
+  Target,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { LABS_NOTE, LABS_TABS } from "../features/labs/labsCatalog";
@@ -55,6 +56,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 }) => {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const hoverOpenedRef = useRef<{ key: string; at: number } | null>(null);
 
   useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
@@ -96,6 +98,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   ];
 
   const moreMenu: MenuItem[] = [
+    { id: "the_arena", label: "The Arena", icon: Target },
     { id: "education", label: "Education", icon: GraduationCap },
     { id: "real_estate", label: "Real Estate", icon: Building2 },
     { id: "credit", label: "Credit", icon: ShieldCheck },
@@ -152,8 +155,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     return (
       <div
         className="relative group"
-        onMouseEnter={() => setActiveDropdown(menuKey)}
-        onMouseLeave={() => setActiveDropdown(null)}
+        onMouseEnter={() => {
+          hoverOpenedRef.current = { key: menuKey, at: Date.now() };
+          setActiveDropdown(menuKey);
+        }}
+        onMouseLeave={() => {
+          hoverOpenedRef.current = null;
+          setActiveDropdown(null);
+        }}
       >
         {navigateFirstOnClick && items.length > 0 ? (
           <a
@@ -179,6 +188,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             aria-haspopup="menu"
             onClick={() => {
               triggerHaptic("selection");
+              const justHovered =
+                hoverOpenedRef.current?.key === menuKey &&
+                Date.now() - hoverOpenedRef.current.at < 350;
+              if (justHovered) {
+                hoverOpenedRef.current = null;
+                setActiveDropdown(menuKey);
+                return;
+              }
               setActiveDropdown((prev) => (prev === menuKey ? null : menuKey));
             }}
             className={triggerClass}
@@ -297,6 +314,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     "ai_revolution",
     "ai_insights",
     "benchmark",
+    "the_arena",
     ...LABS_TABS,
   ].includes(activeTab);
 

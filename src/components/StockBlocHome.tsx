@@ -8,6 +8,7 @@ import {
   Play,
   RefreshCw,
   ShoppingBag,
+  Target,
   Trophy,
   Youtube,
 } from "lucide-react";
@@ -604,6 +605,22 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
             {/* Primary & Secondary CTAs */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
+                href="/the-arena"
+                data-testid="home-hero-arena-cta"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  onSelectTab("the_arena");
+                }}
+                className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs sm:text-sm uppercase tracking-wider text-white cursor-pointer"
+              >
+                <Target className="w-4 h-4 shrink-0 text-[#00f5d4]" aria-hidden="true" />
+                <span>PLAY THE ARENA</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[#00f5d4]" aria-hidden="true" />
+              </a>
+
+              <a
                 href={STOCK_BLOC_SUBSCRIBE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1119,6 +1136,59 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 </article>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          SECTION 3.5 — STOCK BLOC: THE ARENA (BELOW YOUTUBE & BLOC PICKS MERCH)
+         ═══════════════════════════════════════════════════════════════════════ */}
+      <section aria-labelledby="home-arena-tile-heading">
+        <div
+          data-testid="home-arena-tile"
+          className="sb-terminal-frame sb-arena-frame sb-accent-cyan p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+        >
+          <div className="space-y-2.5 min-w-0">
+            <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono uppercase tracking-[0.18em] text-[#00f5d4]">
+              <Target className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>SIMULATION</span>
+              <span className="text-slate-600">&middot;</span>
+              <span className="text-slate-200">90 Seconds</span>
+              <span className="text-slate-600">&middot;</span>
+              <span className="text-slate-300">Fake Money Only</span>
+            </div>
+
+            <h2
+              id="home-arena-tile-heading"
+              className="text-xl sm:text-2xl font-black font-display text-[#f2faff] tracking-tight text-balance"
+            >
+              Stock Bloc: The Arena
+            </h2>
+
+            <p className="text-sm sm:text-base font-sans text-[#cde2f0] max-w-2xl leading-relaxed">
+              Learn trading discipline in 90 seconds without risking real money. Watch{" "}
+              <span className="text-rose-300 font-semibold">FOMO</span> get liquidated,{" "}
+              <span className="text-amber-300 font-semibold">Paper Hands</span> panic-sell bottoms,{" "}
+              <span className="text-sky-300 font-semibold">Diamond Hands</span> ride every drop, and{" "}
+              <span className="text-[#00f5d4] font-semibold">Aegis</span> survive with stops and patience.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href="/the-arena"
+              data-testid="home-arena-tile-cta"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                onSelectTab("the_arena");
+              }}
+              className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-h-[48px] px-6 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs sm:text-sm uppercase tracking-wider text-white shrink-0 cursor-pointer"
+            >
+              <span>PLAY THE ARENA</span>
+              <ArrowRight className="w-4 h-4 text-[#00f5d4]" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>
