@@ -437,14 +437,12 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               aria-label={`Data feed status: ${liveStatus.label}`}
               data-status-severity={liveStatus.severity}
-              className={`xeno-clip-sm px-2 sm:px-2.5 py-1 border text-[10px] font-mono font-semibold tracking-normal flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap max-w-full sm:max-w-[300px] min-w-0 ${
+              className={`sb-hologlass-btn px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] text-[10px] font-mono font-semibold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap max-w-full sm:max-w-[300px] min-w-0 text-white ${
                 liveStatus.severity === "fresh"
-                  ? "bg-[#041d24]/80 text-[#00ff9d] border-[#00ff9d]/35 hover:border-[#00ff9d]/70"
-                  : liveStatus.severity === "delayed"
-                    ? "bg-amber-950/60 text-amber-200 border-amber-500/45 hover:border-amber-400"
-                    : liveStatus.severity === "unavailable"
-                      ? "bg-slate-900/90 text-amber-200 border-amber-500/45 hover:border-amber-400"
-                      : "bg-slate-900/80 text-slate-300 border-slate-600/50 hover:border-slate-400"
+                  ? "sb-hologlass-btn--green"
+                  : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"
+                    ? "sb-hologlass-btn--amber"
+                    : "sb-hologlass-btn--teal"
               }`}
               title={liveStatus.title}
             >
@@ -457,7 +455,7 @@ export const Header: React.FC<HeaderProps> = ({
                       ? "bg-amber-400"
                       : liveStatus.severity === "unavailable"
                         ? "bg-amber-400"
-                        : "bg-slate-400"
+                        : "bg-slate-300"
                 }`}
               />
               <span className="tabular-nums-strict truncate">{liveStatus.label}</span>
@@ -473,16 +471,16 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="w-full px-3.5 py-1.5 xeno-clip-sm bg-[#041122]/90 hover:bg-[#071c36]/95 border border-[#00f5d4]/30 hover:border-[#00f5d4]/75 text-left flex items-center justify-between gap-2 text-xs text-slate-200 hover:text-white group cursor-pointer transition-all shadow-[inset_0_0_16px_rgba(0,245,212,0.08)]"
+            className="sb-hologlass-btn sb-hologlass-btn--teal w-full min-h-[44px] px-3.5 py-1.5 text-left flex items-center justify-between gap-2 text-xs text-white group cursor-pointer"
             title="Search tickers, filings, or views (⌘K)"
           >
             <span className="flex items-center gap-2 truncate">
-              <Search className="w-3.5 h-3.5 text-[#00f5d4] group-hover:scale-110 transition-transform shrink-0" />
-              <span className="font-mono text-[11px] text-slate-300 group-hover:text-cyan-50 truncate">
+              <Search className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
+              <span className="font-mono text-[11px] text-white/90 truncate">
                 Search tickers or jump to any section...
               </span>
             </span>
-            <kbd className="px-1.5 py-0.5 text-[9.5px] font-martian font-bold text-[#00f5d4] bg-[#020a15] border border-[#00f5d4]/45 shrink-0">
+            <kbd className="px-1.5 py-0.5 text-[9.5px] font-martian font-bold text-white bg-[#020a15]/80 border border-[#00f5d4]/50 rounded shrink-0">
               ⌘K
             </kbd>
           </button>
@@ -496,7 +494,7 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-[#00f5d4] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label="Search tickers"
           >
             <Search className="w-4 h-4" />
@@ -507,7 +505,7 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               setIsMobileMenuOpen((prev) => !prev);
             }}
-            className="min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-[#00f5d4] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label={isMobileMenuOpen ? "Close menu" : "Open navigation menu"}
           >
             {isMobileMenuOpen ? (
@@ -526,7 +524,7 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="md:hidden p-2 xeno-cmd-btn text-[#00f5d4] hover:text-white cursor-pointer"
+            className="md:hidden sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer"
             title="Search tickers (⌘K)"
           >
             <Search className="w-4 h-4" />
@@ -539,7 +537,7 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               if (onOpenAiAssistant) onOpenAiAssistant();
             }}
-            className="px-3 py-1.5 xeno-cmd-btn text-cyan-100 hover:text-white text-[11px] font-alien-hud font-bold tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0 border-[#00f5d4]/55"
+            className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
             title="Launch AI Market Copilot Chat"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#00f5d4]" />
@@ -555,10 +553,10 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("my_bloc");
             }}
-            className="px-3 py-1.5 xeno-cmd-btn text-amber-200 hover:text-amber-100 border-amber-500/45 hover:border-amber-400/80 text-[11px] font-alien-hud font-bold tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
             title="My Bloc Saved Portfolio"
           >
-            <UserCheck className="w-3.5 h-3.5 text-amber-400" />
+            <UserCheck className="w-3.5 h-3.5 text-amber-300" />
             <span>MY BLOC</span>
           </a>
 
@@ -570,10 +568,10 @@ export const Header: React.FC<HeaderProps> = ({
                 triggerHaptic("selection");
                 onOpenBloombergTerminal();
               }}
-              className="px-3 py-1.5 xeno-clip-sm bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 border border-amber-200 text-[11px] font-alien-hud font-black tracking-wider transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-[0_0_20px_rgba(245,158,11,0.38)] shrink-0"
+              className="sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] px-3 py-1.5 text-white text-[11px] font-alien-hud font-black tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
               title="Open SB Terminal Workstation"
             >
-              <Terminal className="w-3.5 h-3.5 text-slate-950" />
+              <Terminal className="w-3.5 h-3.5 text-amber-300" />
               <span>TERMINAL</span>
             </button>
           )}
@@ -586,10 +584,8 @@ export const Header: React.FC<HeaderProps> = ({
                 triggerHaptic("medium");
                 onToggleDayMode();
               }}
-              className={`p-1.5 xeno-clip-sm border text-[10px] font-mono font-bold transition-all active:scale-95 flex items-center gap-1 cursor-pointer shrink-0 ${
-                isDayMode
-                  ? "bg-slate-200 text-slate-900 border-slate-400 shadow-md"
-                  : "xeno-cmd-btn text-slate-300 hover:text-white"
+              className={`sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 text-[10px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer shrink-0 text-white ${
+                isDayMode ? "sb-hologlass-btn--active" : "xeno-cmd-btn"
               }`}
               title="Toggle Day Mode / Dark Mode"
             >
@@ -604,7 +600,7 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("light");
               onOpenShare();
             }}
-            className="p-1.5 xeno-cmd-btn text-[#00f5d4] hover:text-white cursor-pointer shrink-0"
+            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer shrink-0"
             title="Share Stock Bloc"
           >
             <Share2 className="w-4 h-4" />
@@ -626,7 +622,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("what_changed");
               }}
-              className="col-span-2 p-2.5 xeno-cmd-btn text-[#00f5d4] text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
             >
               <Activity className="w-4 h-4 text-[#00f5d4]" />
               <span>WHAT CHANGED</span>
@@ -641,9 +637,9 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("watchlist");
               }}
-              className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--green min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
             >
-              <TrendingUp className="w-4 h-4 text-[#00f5d4]" />
+              <TrendingUp className="w-4 h-4 text-emerald-300" />
               <span>MARKETS</span>
             </a>
 
@@ -656,9 +652,9 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("developers");
               }}
-              className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
             >
-              <Terminal className="w-4 h-4 text-[#00f5d4]" />
+              <Terminal className="w-4 h-4 text-sky-300" />
               <span>DEVELOPERS</span>
             </a>
 
@@ -670,11 +666,11 @@ export const Header: React.FC<HeaderProps> = ({
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
               }}
-              className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--purple min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
             >
-              <ShoppingBag className="w-4 h-4 text-[#00f5d4]" />
+              <ShoppingBag className="w-4 h-4 text-purple-300" />
               <span>SHOP</span>
-              <ExternalLink className="w-3 h-3 text-[#00f5d4]/80 ml-auto" />
+              <ExternalLink className="w-3 h-3 text-purple-200 ml-auto" />
             </a>
 
             <a
@@ -686,7 +682,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("pricing");
               }}
-              className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
             >
               <BookOpen className="w-4 h-4 text-purple-300" />
               <span>BOOKS &amp; STORE</span>
@@ -701,16 +697,16 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("brand");
               }}
-              className="p-2.5 xeno-cmd-btn text-cyan-100 text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
             >
-              <Info className="w-4 h-4 text-amber-400" />
+              <Info className="w-4 h-4 text-amber-300" />
               <span>ABOUT</span>
             </a>
           </div>
 
           {/* Secondary More Links (exact 6 items matching desktop MORE menu) */}
           <div className="pt-2 border-t border-[#00f5d4]/20">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-300 mb-2">
               More
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -723,7 +719,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("education");
                 }}
-                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
               >
                 <GraduationCap className="w-3.5 h-3.5 text-cyan-300" />
                 <span>Education</span>
@@ -737,9 +733,9 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("real_estate");
                 }}
-                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
               >
-                <Building2 className="w-3.5 h-3.5 text-amber-400" />
+                <Building2 className="w-3.5 h-3.5 text-amber-300" />
                 <span>Real Estate</span>
               </a>
               <a
@@ -751,7 +747,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("credit");
                 }}
-                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-[#00ff9d]" />
                 <span>Credit</span>
@@ -765,7 +761,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("community");
                 }}
-                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
               >
                 <Users className="w-3.5 h-3.5 text-[#00f5d4]" />
                 <span>Community</span>
@@ -779,9 +775,9 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("labs");
                 }}
-                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
               >
-                <FlaskConical className="w-3.5 h-3.5 text-cyan-400/80" />
+                <FlaskConical className="w-3.5 h-3.5 text-cyan-300" />
                 <span>Labs</span>
               </a>
               <a
@@ -793,7 +789,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsMobileMenuOpen(false);
                   if (onSelectTab) onSelectTab("benchmark");
                 }}
-                className="p-2 xeno-cmd-btn text-slate-200 text-xs font-sans flex items-center gap-2 cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
               >
                 <Trophy className="w-3.5 h-3.5 text-amber-300" />
                 <span>Benchmark</span>

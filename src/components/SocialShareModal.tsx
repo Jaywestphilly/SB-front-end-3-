@@ -230,7 +230,8 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded-lg transition-colors cursor-pointer"
+              aria-label="Close share modal"
+              className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-1.5 flex items-center justify-center text-white rounded-lg cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -244,13 +245,11 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
             {activeStock && (
               <button
                 onClick={() => setSelectedFeatureTab("stock")}
-                className={`px-2.5 py-1 rounded text-xs font-mono shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
-                  selectedFeatureTab === "stock"
-                    ? "bg-cyan-500 text-black font-bold shadow-md shadow-cyan-500/30"
-                    : "bg-neutral-800/80 text-neutral-300 hover:bg-neutral-700"
+                className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1 rounded text-xs font-mono shrink-0 cursor-pointer flex items-center gap-1.5 text-white ${
+                  selectedFeatureTab === "stock" ? "sb-hologlass-btn--active font-bold" : ""
                 }`}
               >
-                <TrendingUp className="w-3 h-3" />
+                <TrendingUp className="w-3 h-3 text-[#00f5d4]" />
                 <span>${activeStock.symbol} Stock Card</span>
               </button>
             )}
@@ -261,13 +260,11 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
                 <button
                   key={item.id}
                   onClick={() => setSelectedFeatureTab(item.id)}
-                  className={`px-2.5 py-1 rounded text-xs font-mono shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isSelected
-                      ? "bg-cyan-500 text-black font-bold shadow-md shadow-cyan-500/30"
-                      : "bg-neutral-800/80 text-neutral-300 hover:bg-neutral-700"
+                  className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1 rounded text-xs font-mono shrink-0 cursor-pointer flex items-center gap-1.5 text-white ${
+                    isSelected ? "sb-hologlass-btn--active font-bold" : ""
                   }`}
                 >
-                  <Icon className="w-3 h-3" />
+                  <Icon className="w-3 h-3 text-[#00f5d4]" />
                   <span>{item.label}</span>
                 </button>
               );
@@ -400,9 +397,9 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
                   </div>
                   <button
                     onClick={handleCopyOgUrl}
-                    className="px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs rounded font-mono shrink-0 transition-colors cursor-pointer flex items-center gap-1"
+                    className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 text-white text-xs rounded font-mono shrink-0 cursor-pointer flex items-center gap-1"
                   >
-                    {copiedOgUrl ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedOgUrl ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5 text-[#00f5d4]" />}
                     <span>{copiedOgUrl ? "COPIED" : "COPY IMAGE"}</span>
                   </button>
                 </div>
@@ -411,17 +408,17 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                   <button
                     onClick={handleSendSms}
-                    className="w-full py-2.5 px-4 bg-cyan-500 hover:bg-cyan-400 text-black font-bold font-alien-hud text-xs rounded-lg transition-all shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 cursor-pointer"
+                    className="sb-hologlass-btn sb-hologlass-btn--teal sb-hologlass-btn--active min-h-[44px] w-full py-2.5 px-4 text-white font-bold font-alien-hud text-xs rounded-lg flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Smartphone className="w-4 h-4" />
+                    <Smartphone className="w-4 h-4 text-[#00f5d4]" />
                     <span>SEND VIA TEXT / iMESSAGE</span>
                   </button>
 
                   <button
                     onClick={handleNativeShare}
-                    className="w-full py-2.5 px-4 bg-neutral-800 hover:bg-neutral-700 text-white font-bold font-alien-hud text-xs rounded-lg border border-neutral-700 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] w-full py-2.5 px-4 text-white font-bold font-alien-hud text-xs rounded-lg flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Share2 className="w-4 h-4 text-cyan-400" />
+                    <Share2 className="w-4 h-4 text-[#00f5d4]" />
                     <span>NATIVE MOBILE SHARE SHEET</span>
                   </button>
                 </div>
@@ -431,17 +428,17 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleCopyMessage}
-                      className="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 text-xs rounded-lg border border-neutral-800 transition-all flex items-center gap-1.5 cursor-pointer font-mono"
+                      className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 text-white text-xs rounded-lg flex items-center gap-1.5 cursor-pointer font-mono"
                     >
-                      {copiedMessage ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedMessage ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5 text-[#00f5d4]" />}
                       <span>{copiedMessage ? "MESSAGE COPIED" : "COPY MESSAGE"}</span>
                     </button>
 
                     <button
                       onClick={handleCopyLink}
-                      className="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 text-xs rounded-lg border border-neutral-800 transition-all flex items-center gap-1.5 cursor-pointer font-mono"
+                      className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 text-white text-xs rounded-lg flex items-center gap-1.5 cursor-pointer font-mono"
                     >
-                      {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5" />}
+                      {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Link2 className="w-3.5 h-3.5 text-[#00f5d4]" />}
                       <span>{copiedLink ? "LINK COPIED" : "COPY LINK"}</span>
                     </button>
                   </div>
@@ -451,23 +448,23 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
                     <button
                       onClick={handleTwitterShare}
                       title="Share to 𝕏"
-                      className="p-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white rounded-lg border border-neutral-800 transition-colors cursor-pointer"
+                      className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 flex items-center justify-center text-white rounded-lg cursor-pointer"
                     >
                       <Twitter className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={handleWhatsAppShare}
                       title="Share to WhatsApp"
-                      className="p-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-emerald-400 rounded-lg border border-neutral-800 transition-colors cursor-pointer"
+                      className="sb-hologlass-btn sb-hologlass-btn--green min-w-[44px] min-h-[44px] p-2 flex items-center justify-center text-white rounded-lg cursor-pointer"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" />
+                      <MessageCircle className="w-3.5 h-3.5 text-emerald-300" />
                     </button>
                     <button
                       onClick={handleTelegramShare}
                       title="Share to Telegram"
-                      className="p-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-cyan-400 rounded-lg border border-neutral-800 transition-colors cursor-pointer"
+                      className="sb-hologlass-btn sb-hologlass-btn--blue min-w-[44px] min-h-[44px] p-2 flex items-center justify-center text-white rounded-lg cursor-pointer"
                     >
-                      <Send className="w-3.5 h-3.5" />
+                      <Send className="w-3.5 h-3.5 text-sky-300" />
                     </button>
                   </div>
                 </div>

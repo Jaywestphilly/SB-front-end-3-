@@ -162,10 +162,10 @@ export const Footer: React.FC<FooterProps> = ({
                 triggerHaptic("selection");
                 onOpenDataStatus();
               }}
-              className="w-full py-2 px-3 bg-[#04141d] border border-cyan-500/35 hover:border-cyan-400 text-cyan-200 hover:text-white text-xs font-mono font-bold flex items-center justify-between transition-colors cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal w-full min-h-[44px] py-2 px-3 text-white text-xs font-mono font-bold flex items-center justify-between cursor-pointer"
             >
               <span>Inspect Data Feed Status</span>
-              <Radio className="w-3.5 h-3.5 text-cyan-400" />
+              <Radio className="w-3.5 h-3.5 text-[#00f5d4]" />
             </button>
 
             <div className="flex items-center gap-2">
@@ -177,7 +177,7 @@ export const Footer: React.FC<FooterProps> = ({
                   triggerHaptic("selection");
                   trackEvent("social_clicked");
                 }}
-                className="flex-1 py-2 bg-[#04141d]/80 border border-cyan-500/25 hover:border-cyan-400 text-cyan-300 flex items-center justify-center transition-colors cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal flex-1 min-h-[44px] py-2 text-white flex items-center justify-center cursor-pointer"
                 title="Follow on X (Twitter)"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
@@ -192,10 +192,10 @@ export const Footer: React.FC<FooterProps> = ({
                   triggerHaptic("selection");
                   trackEvent("social_clicked");
                 }}
-                className="flex-1 py-2 bg-[#04141d]/80 border border-red-500/25 hover:border-red-400 text-red-400 flex items-center justify-center transition-colors cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--rose flex-1 min-h-[44px] py-2 text-white flex items-center justify-center cursor-pointer"
                 title="Subscribe on YouTube"
               >
-                <Youtube className="w-4 h-4" />
+                <Youtube className="w-4 h-4 text-rose-300" />
               </a>
               <a
                 href="https://linktr.ee/stockbloc"
@@ -205,10 +205,10 @@ export const Footer: React.FC<FooterProps> = ({
                   triggerHaptic("selection");
                   trackEvent("social_clicked");
                 }}
-                className="flex-1 py-2 bg-[#04141d]/80 border border-emerald-500/25 hover:border-emerald-400 text-emerald-400 flex items-center justify-center transition-colors cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--green flex-1 min-h-[44px] py-2 text-white flex items-center justify-center cursor-pointer"
                 title="Community Linktree"
               >
-                <Globe className="w-4 h-4" />
+                <Globe className="w-4 h-4 text-emerald-300" />
               </a>
             </div>
           </div>

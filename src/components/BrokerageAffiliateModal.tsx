@@ -173,7 +173,8 @@ export const BrokerageAffiliateModal: React.FC<
                   triggerHaptic("light");
                   onClose();
                 }}
-                className="p-2 rounded-full bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-800 transition-all active:scale-95 cursor-pointer"
+                aria-label="Close brokerages"
+                className="sb-hologlass-btn sb-hologlass-btn--green min-w-[44px] min-h-[44px] p-2 rounded-full flex items-center justify-center text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -187,13 +188,11 @@ export const BrokerageAffiliateModal: React.FC<
                     triggerHaptic("selection");
                     setActiveTab("trade");
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                    activeTab === "trade"
-                      ? "bg-emerald-500 text-black font-black shadow-md shadow-emerald-500/20"
-                      : "bg-emerald-950/40 text-emerald-300 border border-emerald-800/60 hover:bg-emerald-900/40"
+                  className={`sb-hologlass-btn sb-hologlass-btn--green min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white cursor-pointer ${
+                    activeTab === "trade" ? "sb-hologlass-btn--active font-black" : ""
                   }`}
                 >
-                  <Zap className="w-3.5 h-3.5" />
+                  <Zap className="w-3.5 h-3.5 text-emerald-300" />
                   <span>Trade {stock ? `$${stock.symbol}` : "Stocks"}</span>
                 </button>
 
@@ -202,13 +201,11 @@ export const BrokerageAffiliateModal: React.FC<
                     triggerHaptic("selection");
                     setActiveTab("settings");
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                    activeTab === "settings"
-                      ? "bg-emerald-500 text-black font-black shadow-md shadow-emerald-500/20"
-                      : "bg-emerald-950/40 text-emerald-300 border border-emerald-800/60 hover:bg-emerald-900/40"
+                  className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 text-white cursor-pointer ${
+                    activeTab === "settings" ? "sb-hologlass-btn--active font-black" : ""
                   }`}
                 >
-                  <Settings className="w-3.5 h-3.5" />
+                  <Settings className="w-3.5 h-3.5 text-[#00f5d4]" />
                   <span>Custom Referral Links</span>
                 </button>
               </div>
@@ -260,9 +257,9 @@ export const BrokerageAffiliateModal: React.FC<
                         </div>
                       </div>
 
-                      <button className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black shrink-0 flex items-center gap-1 active:scale-95 transition-all shadow-md shadow-emerald-500/20">
+                      <button className="sb-hologlass-btn sb-hologlass-btn--green min-h-[44px] px-3.5 py-1.5 rounded-xl text-white text-xs font-black shrink-0 flex items-center gap-1 cursor-pointer">
                         <span>Trade</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5 text-emerald-300" />
                       </button>
                     </div>
 

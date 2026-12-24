@@ -245,7 +245,7 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close data status panel"
-              className="p-1.5 hover:bg-cyan-950 rounded-lg text-neutral-400 hover:text-white cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-1.5 flex items-center justify-center text-white cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -257,7 +257,7 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
               <button
                 type="button"
                 onClick={loadStatus}
-                className="px-2.5 py-1 bg-rose-900/60 hover:bg-rose-800/70 text-white font-mono text-[11px] uppercase cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--rose min-h-[44px] px-3 py-1.5 text-white font-mono text-[11px] uppercase cursor-pointer"
               >
                 Retry
               </button>
@@ -321,9 +321,9 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
                 loadStatus();
               }}
               disabled={loading}
-              className="px-3.5 py-2 rounded-xl bg-black/70 border border-cyan-500/35 hover:border-cyan-400 text-cyan-200 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-4 py-2 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#00f5d4] ${loading ? "animate-spin" : ""}`} />
               <span>Refresh</span>
             </button>
 
@@ -333,7 +333,7 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
                 triggerHaptic("selection");
                 onClose();
               }}
-              className="px-5 py-2 rounded-xl bg-cyan-500 text-black font-extrabold text-xs uppercase hover:bg-cyan-400 transition-all cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-hologlass-btn--active min-h-[44px] px-5 py-2 text-white font-extrabold text-xs uppercase cursor-pointer"
             >
               Close
             </button>

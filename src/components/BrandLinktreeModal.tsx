@@ -78,7 +78,7 @@ export const BrandLinktreeModal: React.FC<BrandLinktreeModalProps> = ({
             <button
               onClick={onClose}
               aria-label="Close links"
-              className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-all active:scale-95 z-10 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-white z-10 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -119,14 +119,14 @@ export const BrandLinktreeModal: React.FC<BrandLinktreeModalProps> = ({
               {/* Linktree URL Pill Button */}
               <button
                 onClick={handleCopyLink}
-                className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs text-cyan-300 font-mono transition-all active:scale-95"
+                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] flex items-center gap-2 px-4 py-1.5 rounded-full text-xs text-white font-mono cursor-pointer"
               >
-                <Globe className="w-3.5 h-3.5 text-cyan-400" />
+                <Globe className="w-3.5 h-3.5 text-[#00f5d4]" />
                 <span>linktr.ee/StockBloc</span>
                 {copied ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-emerald-300" />
                 ) : (
-                  <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
+                  <ExternalLink className="w-3.5 h-3.5 text-cyan-200" />
                 )}
               </button>
             </div>
@@ -141,7 +141,7 @@ export const BrandLinktreeModal: React.FC<BrandLinktreeModalProps> = ({
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all hover:scale-[1.02] active:scale-95 block"
+                    className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] group relative flex items-center gap-3.5 p-3.5 rounded-2xl text-white"
                   >
                     <div
                       className={`w-10 h-10 rounded-xl bg-gradient-to-br ${link.color} flex items-center justify-center text-white shrink-0 shadow-md`}
@@ -151,19 +151,19 @@ export const BrandLinktreeModal: React.FC<BrandLinktreeModalProps> = ({
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className="font-bold text-sm text-white truncate group-hover:text-cyan-300 transition-colors">
+                        <h4 className="font-bold text-sm text-white truncate">
                           {link.title}
                         </h4>
-                        <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white/10 text-neutral-300 border border-white/10 shrink-0">
+                        <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white/10 text-neutral-200 border border-white/15 shrink-0">
                           {link.badge}
                         </span>
                       </div>
-                      <p className="text-[11px] text-neutral-400 truncate mt-0.5">
+                      <p className="text-[11px] text-neutral-300 truncate mt-0.5">
                         {link.subtitle}
                       </p>
                     </div>
 
-                    <ExternalLink className="w-4 h-4 text-neutral-500 group-hover:text-white shrink-0 transition-colors" />
+                    <ExternalLink className="w-4 h-4 text-cyan-200 shrink-0" />
                   </a>
                 );
               })}

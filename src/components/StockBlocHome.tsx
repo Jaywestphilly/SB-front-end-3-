@@ -608,9 +608,9 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerHaptic("selection")}
-                className="xeno-cmd-btn-emerald xeno-clip-sm min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--green xeno-cmd-btn-emerald min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs sm:text-sm uppercase tracking-wider text-white cursor-pointer"
               >
-                <Youtube className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Youtube className="w-4 h-4 shrink-0 text-emerald-300" aria-hidden="true" />
                 <span>Subscribe on YouTube</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </a>
@@ -618,9 +618,9 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
               <a
                 href="#bloc-picks"
                 onClick={() => triggerHaptic("light")}
-                className="xeno-cmd-btn min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 text-[#00f5d4] font-mono font-bold text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--purple xeno-cmd-btn min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 text-white font-mono font-bold text-xs sm:text-sm uppercase tracking-wider cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <ShoppingBag className="w-4 h-4 shrink-0 text-purple-300" aria-hidden="true" />
                 <span>Shop Bloc Picks</span>
               </a>
             </div>
@@ -665,7 +665,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                       href={STOCK_BLOC_YOUTUBE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="xeno-cmd-btn-emerald xeno-clip-sm min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider"
+                      className="sb-hologlass-btn sb-hologlass-btn--green xeno-cmd-btn-emerald min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white"
                     >
                       <span>Open @stockbloc</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -676,9 +676,9 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                         triggerHaptic("light");
                         loadYouTubeFeed();
                       }}
-                      className="xeno-cmd-btn min-h-[44px] px-4 py-2.5 inline-flex items-center gap-1.5 text-[#00f5d4] font-mono font-bold text-xs uppercase tracking-wider cursor-pointer"
+                      className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-h-[44px] px-4 py-2.5 inline-flex items-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider cursor-pointer"
                     >
-                      <RefreshCw className="w-3.5 h-3.5" />
+                      <RefreshCw className="w-3.5 h-3.5 text-[#00f5d4]" />
                       <span>Retry</span>
                     </button>
                   </div>
@@ -786,10 +786,10 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => triggerHaptic("light")}
-                      className="xeno-cmd-btn min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4] shrink-0"
+                      className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-white shrink-0"
                     >
                       <span>Watch on YouTube</span>
-                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      <ExternalLink className="w-3.5 h-3.5 text-[#00f5d4]" aria-hidden="true" />
                     </a>
                   </div>
                 </>
@@ -925,7 +925,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                   type="button"
                   onClick={() => scrollCarousel("prev")}
                   aria-label="Previous Bloc Picks"
-                  className="xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-[#00f5d4] cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-white cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -933,7 +933,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                   type="button"
                   onClick={() => scrollCarousel("next")}
                   aria-label="Next Bloc Picks"
-                  className="xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-[#00f5d4] cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-white cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -944,7 +944,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerHaptic("selection")}
-                className="xeno-cmd-btn-emerald xeno-clip-sm min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider"
+                className="sb-hologlass-btn sb-hologlass-btn--purple xeno-cmd-btn-emerald min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white"
               >
                 <span>Shop Bloc Picks</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1016,7 +1016,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => triggerHaptic("selection")}
-                    className="xeno-cmd-btn min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-[#00f5d4] hover:text-[#f2faff] font-mono font-bold text-xs uppercase tracking-wider"
+                    className="sb-hologlass-btn sb-hologlass-btn--purple xeno-cmd-btn min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
                   >
                     <span>Shop</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1111,7 +1111,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => triggerHaptic("selection")}
-                    className="xeno-cmd-btn min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-[#00f5d4] hover:text-[#f2faff] font-mono font-bold text-xs uppercase tracking-wider"
+                    className="sb-hologlass-btn sb-hologlass-btn--purple xeno-cmd-btn min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
                   >
                     <span>Shop</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1217,7 +1217,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 triggerHaptic("selection");
                 onSelectTab("benchmark");
               }}
-              className="xeno-cmd-btn-emerald xeno-clip-sm min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs uppercase tracking-wider shrink-0"
+              className="sb-hologlass-btn sb-hologlass-btn--green xeno-cmd-btn-emerald min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white shrink-0"
             >
               <span>View Value Bench</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
