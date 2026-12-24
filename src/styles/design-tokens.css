@@ -55,6 +55,43 @@
   /* Motion Curves */
   --ease-spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-glass-glide: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Microsoft Fluent 2 — 4px Base Spacing & Apple HIG Touch Targets */
+  --sb-space-1: 4px;
+  --sb-space-2: 8px;
+  --sb-space-3: 12px;
+  --sb-space-4: 16px;
+  --sb-space-5: 20px;
+  --sb-space-6: 24px;
+  --sb-touch-min: 44px;
+
+  /* Apple Liquid Glass Material Tokens (Tuned for Stock Bloc Dark Frame Language) */
+  --sb-lg-fill: linear-gradient(
+    168deg,
+    rgba(11, 22, 38, 0.78) 0%,
+    rgba(5, 12, 23, 0.86) 56%,
+    rgba(3, 8, 17, 0.91) 100%
+  );
+  --sb-lg-fill-header: linear-gradient(
+    180deg,
+    rgba(8, 17, 30, 0.82) 0%,
+    rgba(4, 10, 20, 0.88) 100%
+  );
+  --sb-lg-fill-modal: linear-gradient(
+    162deg,
+    rgba(10, 21, 36, 0.84) 0%,
+    rgba(4, 11, 21, 0.91) 58%,
+    rgba(3, 7, 15, 0.94) 100%
+  );
+  --sb-lg-fill-solid: #060d18;
+  --sb-lg-blur: blur(24px) saturate(180%);
+  --sb-lg-border: rgba(226, 244, 255, 0.17);
+  --sb-lg-border-strong: rgba(226, 244, 255, 0.32);
+  --sb-lg-specular-top: rgba(255, 255, 255, 0.28);
+  --sb-lg-inner-glow: rgba(0, 245, 212, 0.08);
+  --sb-lg-shadow-deep:
+    0 20px 48px -12px rgba(0, 0, 0, 0.88),
+    0 8px 20px -8px rgba(0, 0, 0, 0.68);
 }
 
 /* ==========================================================================
@@ -379,19 +416,128 @@
   }
 }
 
-/* Alien Command Bridge Header & Holographic Dropdowns */
-.liquid-glass-header {
+/* ==========================================================================
+   LIQUID GLASS FLOATING PILL, HEADER BAR & MODAL MATERIAL SYSTEM
+   Apple HIG materials + Microsoft Fluent 2 4px spacing inside Stock Bloc's
+   dark frame language (Header bar, floating pill, and modal surfaces ONLY;
+   cards retain Credit Hub cut-corner .sb-terminal-frame / .sb-terminal-card).
+   ========================================================================== */
+
+.sb-liquid-glass-pill {
+  position: relative;
+  border-radius: 9999px;
+  padding: var(--sb-space-1);
+  background: var(--sb-lg-fill);
+  backdrop-filter: var(--sb-lg-blur);
+  -webkit-backdrop-filter: var(--sb-lg-blur);
+  border: 1px solid var(--sb-lg-border);
+  box-shadow:
+    var(--sb-lg-shadow-deep),
+    inset 0 1px 0 0 var(--sb-lg-specular-top),
+    inset 0 0 24px var(--sb-lg-inner-glow),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06);
+  transition:
+    border-color 180ms var(--ease-glass-glide),
+    box-shadow 200ms var(--ease-glass-glide);
+}
+
+.sb-liquid-glass-pill::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 24%,
+    rgba(0, 245, 212, 0.5) 50%,
+    rgba(255, 255, 255, 0.42) 76%,
+    transparent 100%
+  );
+}
+
+.sb-pill-item {
+  position: relative;
+  border-radius: 9999px;
+  min-height: var(--sb-touch-min);
+  min-width: var(--sb-touch-min);
+  color: #dcebf7;
+  transition:
+    transform 180ms var(--ease-spring-snappy),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.sb-pill-item:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+.sb-pill-item--active {
+  color: #ffffff;
   background: linear-gradient(
     180deg,
-    rgba(2, 8, 17, 0.94) 0%,
-    rgba(4, 13, 25, 0.88) 100%
+    rgba(0, 245, 212, 0.22) 0%,
+    rgba(8, 30, 50, 0.88) 100%
   );
-  backdrop-filter: blur(24px) saturate(175%);
-  -webkit-backdrop-filter: blur(24px) saturate(175%);
-  border-bottom: 1px solid rgba(0, 245, 212, 0.24);
+  border-color: rgba(0, 245, 212, 0.52);
   box-shadow:
-    0 12px 36px -14px rgba(0, 0, 0, 0.92),
-    0 1px 24px -6px rgba(0, 229, 255, 0.16);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 16px rgba(0, 245, 212, 0.14),
+    0 4px 14px -4px rgba(0, 0, 0, 0.65);
+}
+
+@media (hover: hover) {
+  .sb-pill-item:hover {
+    transform: translateY(-1px);
+  }
+  .sb-pill-item:active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* Liquid Glass Modal Surface (modals & sheets only) */
+.sb-liquid-glass-modal {
+  position: relative;
+  background: var(--sb-lg-fill-modal);
+  backdrop-filter: var(--sb-lg-blur);
+  -webkit-backdrop-filter: var(--sb-lg-blur);
+  border: 1px solid var(--sb-lg-border);
+  box-shadow:
+    var(--sb-lg-shadow-deep),
+    inset 0 1px 0 0 var(--sb-lg-specular-top),
+    inset 0 0 28px var(--sb-lg-inner-glow),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Liquid Glass Header Bar */
+.liquid-glass-header {
+  background: var(--sb-lg-fill-header);
+  backdrop-filter: var(--sb-lg-blur);
+  -webkit-backdrop-filter: var(--sb-lg-blur);
+  border-bottom: 1px solid var(--sb-lg-border);
+  box-shadow:
+    0 14px 36px -14px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 0 rgba(0, 245, 212, 0.14);
+}
+
+/* Solid dark fallback when backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sb-liquid-glass-pill,
+  .sb-liquid-glass-modal,
+  .liquid-glass-header {
+    background: var(--sb-lg-fill-solid) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: var(--sb-lg-border-strong);
+  }
 }
 
 .xeno-dropdown-tray {
@@ -1063,26 +1209,26 @@
 
   .sb-fold-bottom-nav {
     display: block !important;
-    bottom: 0.25rem !important;
-    width: min(96%, 640px) !important;
+    bottom: max(4px, env(safe-area-inset-bottom, 4px)) !important;
+    width: min(calc(100% - 16px), 640px) !important;
     max-width: 640px !important;
   }
 
-  .sb-fold-bottom-nav .xeno-dock-console {
-    padding-top: 0.2rem !important;
-    padding-bottom: 0.2rem !important;
+  .sb-fold-bottom-nav .xeno-dock-console,
+  .sb-fold-bottom-nav .sb-liquid-glass-pill {
+    padding: 4px !important;
   }
 
   .sb-fold-bottom-nav .sb-fold-dock-btn {
-    min-height: 36px !important;
-    padding-top: 0.25rem !important;
-    padding-bottom: 0.25rem !important;
+    min-height: 44px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
     flex-direction: row !important;
-    gap: 0.35rem !important;
+    gap: 4px !important;
   }
 
   .sb-fold-main {
-    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .sb-fold-modal-dialog {
@@ -1095,10 +1241,50 @@
 }
 
 /* ==========================================================================
+   ACCESSIBILITY: PREFERS-REDUCED-TRANSPARENCY OVERRIDES (APPLE HIG)
+   Replaces translucent glass with high-contrast solid dark surfaces so text
+   remains crisp and legible over any background.
+   ========================================================================== */
+@media (prefers-reduced-transparency: reduce) {
+  .sb-liquid-glass-pill,
+  .sb-liquid-glass-modal,
+  .liquid-glass-header,
+  .liquid-glass-surface,
+  .liquid-glass-slab,
+  .liquid-glass-dropdown,
+  .xeno-dropdown-tray,
+  .xeno-dock-console {
+    background: var(--sb-lg-fill-solid) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: var(--sb-lg-border-strong) !important;
+    box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.92) !important;
+  }
+
+  .sb-liquid-glass-pill::before {
+    opacity: 0.4;
+  }
+
+  .sb-pill-item {
+    color: #f2faff !important;
+  }
+
+  .sb-pill-item--active {
+    background: #0b2438 !important;
+    border-color: #00f5d4 !important;
+    color: #ffffff !important;
+  }
+}
+
+/* ==========================================================================
    ACCESSIBILITY: PREFERS-REDUCED-MOTION OVERRIDES
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .dock-item-spring,
+  .sb-liquid-glass-pill,
+  .sb-pill-item,
+  .sb-liquid-glass-modal,
+  .liquid-glass-header,
   .liquid-glass-surface,
   .glass-skeleton-shimmer,
   .copilot-streaming-frame,

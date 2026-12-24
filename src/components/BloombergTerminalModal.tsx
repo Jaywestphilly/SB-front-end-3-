@@ -372,7 +372,7 @@ export const BloombergTerminalModal: React.FC<BloombergTerminalModalProps> = ({
     <div className="fixed inset-0 z-[85] flex items-center justify-center p-2 sm:p-4 bg-[#02050a]/88 backdrop-blur-xl animate-fadeIn">
       {/* TERMINAL CONTAINER */}
       <div
-        className={`w-full max-w-6xl max-h-[92vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden font-mono text-xs transition-all ${themeClasses.container} ${
+        className={`sb-liquid-glass-modal w-full max-w-6xl max-h-[92vh] flex flex-col rounded-2xl border overflow-hidden font-mono text-xs transition-all ${themeClasses.container} ${
           crtDepthMode ? "crt-spatial-bezel" : ""
         }`}
       >

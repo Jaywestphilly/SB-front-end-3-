@@ -286,10 +286,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200 font-sans">
-      <div className="w-full max-w-md bg-neutral-950 border border-amber-500/30 rounded-3xl p-6 shadow-2xl relative text-white space-y-5">
+      <div className="sb-liquid-glass-modal w-full max-w-md rounded-3xl p-6 relative text-white space-y-5">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+          aria-label="Close sign in"
+          className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>

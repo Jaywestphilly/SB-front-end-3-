@@ -1252,7 +1252,7 @@ export function App() {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={`min-h-screen bg-[#03060a] grid-bg scanlines text-cyan-100 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-10 font-mono select-none antialiased relative overflow-x-clip`}
+      className={`min-h-screen bg-[#03060a] grid-bg scanlines text-cyan-100 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-[calc(6rem+env(safe-area-inset-bottom,0px))] font-mono select-none antialiased relative overflow-x-clip`}
     >
       {/* Alien Laser Scan Beam */}
       <div className="scan-beam-line" />
@@ -1959,8 +1959,8 @@ export function App() {
 
       {/* Search Drawer Modal */}
       {isSearchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-black/80 backdrop-blur-xl">
-          <div className="w-full max-w-lg bg-neutral-950 border border-white/15 rounded-3xl p-4 shadow-2xl space-y-3">
+        <div role="dialog" aria-modal="true" aria-label="Search tickers" className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-black/80 backdrop-blur-xl">
+          <div className="sb-liquid-glass-modal w-full max-w-lg rounded-3xl p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2 flex-1">
                 <Search className="w-4 h-4 text-cyan-400" />
@@ -1970,12 +1970,13 @@ export function App() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search BTC, ASML, SKHY, BE, PLPC, POET..."
-                  className="w-full bg-transparent text-sm font-medium text-white placeholder-neutral-500 focus:outline-none"
+                  className="w-full bg-transparent text-sm font-medium text-white placeholder-neutral-400 focus:outline-none"
                 />
               </div>
               <button
                 onClick={() => setIsSearchOpen(false)}
-                className="p-1 rounded-full bg-white/10 text-neutral-300 hover:text-white"
+                aria-label="Close search"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-neutral-200 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

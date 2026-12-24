@@ -58,7 +58,7 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-xl animate-in fade-in select-none">
       <div 
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl max-h-[92vh] flex flex-col bg-[#030914] border-2 border-cyan-400/80 rounded-2xl sm:rounded-3xl shadow-2xl shadow-cyan-950/80 overflow-hidden font-mono text-cyan-100"
+        className="sb-liquid-glass-modal w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden font-mono text-cyan-100"
       >
         {/* Top Header Bar */}
         <div className="px-4 sm:px-6 py-4 bg-black/90 border-b border-cyan-500/40 flex items-center justify-between gap-3 shrink-0">

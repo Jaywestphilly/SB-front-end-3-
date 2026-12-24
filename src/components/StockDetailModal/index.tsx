@@ -663,7 +663,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="sb-terminal-frame sb-accent-teal sb-fold-modal-panel w-full max-w-4xl max-h-[92vh] overflow-y-auto custom-scrollbar shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+        className="sb-terminal-frame sb-accent-teal sb-fold-modal-panel sb-liquid-glass-modal w-full max-w-4xl max-h-[92vh] overflow-y-auto custom-scrollbar shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
         onClick={(e) => e.stopPropagation()}
       >
         <StockHeader

@@ -68,7 +68,7 @@ export const BrandLinktreeModal: React.FC<BrandLinktreeModalProps> = ({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="w-full max-w-md bg-neutral-950 border border-white/15 rounded-3xl p-6 shadow-2xl relative text-white space-y-6 overflow-hidden"
+            className="sb-liquid-glass-modal w-full max-w-md rounded-3xl p-6 relative text-white space-y-6 overflow-hidden"
           >
             {/* Background Glow */}
             <div className="absolute -top-20 -left-20 w-48 h-48 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -77,7 +77,8 @@ export const BrandLinktreeModal: React.FC<BrandLinktreeModalProps> = ({
             {/* Close button */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all active:scale-95 z-10"
+              aria-label="Close links"
+              className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-all active:scale-95 z-10 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

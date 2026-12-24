@@ -306,97 +306,95 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     <>
       <nav
         aria-label="Mobile Bottom Navigation"
-        className={
-          demoted
-            ? "sb-fold-bottom-nav fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] left-1/2 -translate-x-1/2 z-[60] w-[94%] max-w-[520px] font-mono select-none md:hidden opacity-95"
-            : "sb-fold-bottom-nav fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] left-1/2 -translate-x-1/2 z-[60] w-[94%] max-w-[520px] font-mono select-none md:hidden"
-        }
+        data-testid="floating-glass-pill-nav"
+        className={`sb-fold-bottom-nav fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-6 md:bottom-[max(1.25rem,env(safe-area-inset-bottom,1.25rem))] z-[60] w-[calc(100%-24px)] max-w-[440px] md:w-auto md:max-w-none font-mono select-none ${
+          demoted ? "opacity-95" : ""
+        }`}
       >
-        <div className="xeno-dock-wrap relative">
-          <div className="xeno-dock-console border border-[#00f5d4]/35 px-2 py-1.5 grid grid-cols-5 gap-1 relative overflow-hidden">
-            {dockItems.map((item) => {
-              const Icon = item.icon;
-              if (item.href && item.external) {
-                return (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => triggerHaptic("selection")}
-                    className="sb-fold-dock-btn xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border border-transparent text-slate-300 hover:text-white hover:bg-[#00f5d4]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
-                    title="Stock Bloc Merch Store"
-                  >
-                    <Icon className="w-4 h-4 shrink-0 text-[#00f5d4]" />
-                    <span className="font-tech text-[8.5px] font-bold uppercase tracking-wider whitespace-nowrap leading-none">
-                      {item.label}
-                    </span>
-                  </a>
-                );
-              }
-              if (item.href && item.tab) {
-                const targetTab = item.tab;
-                return (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    aria-current={item.isActive ? "page" : undefined}
-                    onClick={(e) => {
-                      if (!isPlainLeftClick(e)) return;
-                      e.preventDefault();
-                      handleNavigate(targetTab);
-                    }}
-                    className={`sb-fold-dock-btn xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
-                      item.isActive
-                        ? "border-[#00f5d4]/70 text-white bg-[#061c33]/90"
-                        : "border-transparent text-slate-300 hover:text-white hover:bg-[#00f5d4]/10"
-                    }`}
-                  >
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        item.isActive ? "text-[#00f5d4]" : "text-cyan-300/80"
-                      }`}
-                    />
-                    <span className="font-tech text-[8.5px] font-bold uppercase tracking-wider whitespace-nowrap leading-none">
-                      {item.label}
-                    </span>
-                  </a>
-                );
-              }
+        <div className="sb-liquid-glass-pill grid grid-cols-5 md:flex md:items-center gap-1 p-1 relative overflow-hidden">
+          {dockItems.map((item) => {
+            const Icon = item.icon;
+            const sharedItemClass = `sb-fold-dock-btn sb-pill-item min-h-[48px] md:min-h-[44px] min-w-[44px] py-1 px-1 md:px-3 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 cursor-pointer w-full md:w-auto min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] focus-visible:ring-offset-1 focus-visible:ring-offset-[#040a14] ${
+              item.isActive
+                ? "sb-pill-item--active"
+                : "border-transparent"
+            }`;
+
+            if (item.href && item.external) {
               return (
-                <button
+                <a
                   key={item.id}
-                  type="button"
-                  onClick={item.onClick}
-                  aria-pressed={item.isActive}
-                  className={`sb-fold-dock-btn xeno-clip-sm relative min-h-[48px] py-1.5 px-1 flex flex-col items-center justify-center gap-1 cursor-pointer w-full min-w-0 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
-                    item.isActive
-                      ? "border-[#00f5d4]/70 text-white bg-[#061c33]/90"
-                      : "border-transparent text-slate-300 hover:text-white hover:bg-[#00f5d4]/10"
-                  }`}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => triggerHaptic("selection")}
+                  className={sharedItemClass}
+                  title="Stock Bloc Merch Store"
+                >
+                  <Icon className="w-4 h-4 shrink-0 text-[#00f5d4]" />
+                  <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap leading-none">
+                    {item.label}
+                  </span>
+                </a>
+              );
+            }
+            if (item.href && item.tab) {
+              const targetTab = item.tab;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  aria-current={item.isActive ? "page" : undefined}
+                  onClick={(e) => {
+                    if (!isPlainLeftClick(e)) return;
+                    e.preventDefault();
+                    handleNavigate(targetTab);
+                  }}
+                  className={sharedItemClass}
                 >
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
-                      item.isActive ? "text-[#00f5d4]" : "text-cyan-300/80"
+                      item.isActive ? "text-[#00f5d4]" : "text-cyan-200/90"
                     }`}
                   />
-                  <span className="font-tech text-[8.5px] font-bold uppercase tracking-wider whitespace-nowrap leading-none">
+                  <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap leading-none">
                     {item.label}
                   </span>
-                </button>
+                </a>
               );
-            })}
-          </div>
+            }
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={item.onClick}
+                aria-pressed={item.isActive}
+                className={sharedItemClass}
+              >
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${
+                    item.isActive ? "text-[#00f5d4]" : "text-cyan-200/90"
+                  }`}
+                />
+                <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap leading-none">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </nav>
 
       {currentSheet && (
         <div
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#01040a]/86 backdrop-blur-lg p-3 sm:p-4 font-mono"
+          role="dialog"
+          aria-modal="true"
+          aria-label={currentSheet.title}
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#01040a]/84 backdrop-blur-lg p-3 sm:p-4 font-mono"
           onClick={() => setActiveSheet(null)}
         >
           <div
-            className="w-full max-w-xl z-[75] mb-16 sm:mb-0 xeno-glow-shell"
+            className="w-full max-w-xl z-[75] mb-20 md:mb-0"
             onClick={(e) => e.stopPropagation()}
           >
             <LiquidGlassSurface
@@ -404,14 +402,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               variant="modal"
               shape="chamfered-lg"
               reticles={true}
-              className="p-5"
+              className="p-4 sm:p-5"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-[#00f5d4]/25 pb-3.5 mb-4">
+              <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-3 mb-4">
                 <div>
                   <h3 className="font-display text-sm font-black uppercase tracking-[0.14em] text-white">
                     {currentSheet.title}
                   </h3>
-                  <p className="text-xs text-slate-300 font-sans mt-0.5">
+                  <p className="text-xs text-slate-200 font-sans mt-1">
                     {currentSheet.subtitle}
                   </p>
                 </div>
@@ -419,13 +417,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   type="button"
                   onClick={() => setActiveSheet(null)}
                   aria-label={`Close ${currentSheet.title}`}
-                  className="xeno-cmd-btn w-9 h-9 flex items-center justify-center text-cyan-200 hover:text-white cursor-pointer"
+                  className="xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-cyan-200 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60vh] overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto">
                 {currentSheet.items.map((item) => {
                   const Icon = item.icon;
                   if (item.href) {

@@ -489,14 +489,14 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Mobile Quick Actions & Hamburger (< 640px) */}
-        <div className="order-2 flex sm:hidden items-center gap-1.5 shrink-0 ml-auto">
+        <div className="order-2 flex sm:hidden items-center gap-2 shrink-0 ml-auto">
           <button
             type="button"
             onClick={() => {
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="p-2 xeno-cmd-btn text-[#00f5d4] flex items-center justify-center cursor-pointer"
+            className="min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-[#00f5d4] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label="Search tickers"
           >
             <Search className="w-4 h-4" />
@@ -507,7 +507,7 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               setIsMobileMenuOpen((prev) => !prev);
             }}
-            className="p-2 xeno-cmd-btn text-[#00f5d4] flex items-center justify-center cursor-pointer"
+            className="min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-[#00f5d4] flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label={isMobileMenuOpen ? "Close menu" : "Open navigation menu"}
           >
             {isMobileMenuOpen ? (
@@ -614,7 +614,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Navigation Drawer (< 640px) */}
       {isMobileMenuOpen && (
-        <div className="sm:hidden bg-[#020814]/98 border-t border-[#00f5d4]/45 p-3.5 shadow-2xl space-y-2.5 animate-in fade-in slide-in-from-top-2 duration-150 relative">
+        <div className="sm:hidden sb-liquid-glass-modal border-x-0 border-t border-white/15 p-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150 relative">
           {/* Core 5 Navigation Items */}
           <div className="grid grid-cols-2 gap-2">
             <a
