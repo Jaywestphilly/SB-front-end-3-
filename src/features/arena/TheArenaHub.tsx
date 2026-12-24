@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
   Award,
+  ChevronDown,
+  ChevronUp,
   FastForward,
   FileCheck2,
   Flame,
@@ -79,7 +82,13 @@ function saveLocalHistory(records: LocalOperatorRecord[]) {
   }
 }
 
-export const TheArenaHub: React.FC = () => {
+export interface TheArenaHubProps {
+  onMissionActiveChange?: (isLive: boolean) => void;
+}
+
+export const TheArenaHub: React.FC<TheArenaHubProps> = ({
+  onMissionActiveChange,
+}) => {
   const prefersReducedMotion = useReducedMotion();
   const [mission, setMission] = useState<MissionState>(() =>
     createInitialMissionState("breakout-trap")
@@ -88,9 +97,60 @@ export const TheArenaHub: React.FC = () => {
   const [selectedStationId, setSelectedStationId] =
     useState<ArenaCharacterId>("char-aegis");
   const [microBookTab, setMicroBookTab] = useState<"book" | "tape">("book");
+  const [isMobileRiskOpen, setIsMobileRiskOpen] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
+    }
+    return window.matchMedia("(max-width: 1023px)").matches;
+  });
   const [localHistory, setLocalHistory] = useState<LocalOperatorRecord[]>(() =>
     loadLocalHistory()
   );
+
+  const isLiveMission =
+    mission.status === "RUNNING" || mission.status === "PAUSED";
+
+  // Track mobile (<1024px) viewport so live-mission sticky Execution Deck portals to document.body (immune to ancestor transforms/backdrop-filter)
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const update = () => setIsMobileViewport(mq.matches);
+    update();
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", update);
+      return () => mq.removeEventListener("change", update);
+    }
+    mq.addListener(update);
+    return () => mq.removeListener(update);
+  }, []);
+
+  // Notify App shell to shrink mobile sticky header & hide Senate/SEC banner during live mission
+  useEffect(() => {
+    onMissionActiveChange?.(isLiveMission);
+  }, [isLiveMission, onMissionActiveChange]);
+
+  useEffect(() => {
+    return () => {
+      onMissionActiveChange?.(false);
+    };
+  }, [onMissionActiveChange]);
+
+  // Snap to top on mobile when entering a live mission so the one-screen cockpit frames instantly
+  const prevLiveRef = useRef(false);
+  useEffect(() => {
+    if (isLiveMission && !prevLiveRef.current) {
+      if (typeof window !== "undefined" && window.innerWidth < 1024) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      }
+    }
+    if (!isLiveMission) {
+      setIsMobileRiskOpen(false);
+    }
+    prevLiveRef.current = isLiveMission;
+  }, [isLiveMission]);
 
   // Event-driven cinematic feedback state (strictly bound to real simulation events)
   const [activeFlash, setActiveFlash] = useState<
@@ -349,13 +409,251 @@ export const TheArenaHub: React.FC = () => {
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 520, damping: 34 };
 
+  const isPortaledMobileDeck =
+    isLiveMission && isMobileViewport && typeof document !== "undefined";
+
+  const executionDeckNode = (
+    <div
+      data-testid="arena-execution-deck"
+      className={`flex flex-col ${
+        isPortaledMobileDeck
+          ? "fixed bottom-[calc(4.65rem+env(safe-area-inset-bottom,0px))] inset-x-2 z-[55] rounded-xl border border-cyan-400/55 bg-[#040c18]/96 backdrop-blur-xl shadow-[0_-12px_32px_rgba(0,0,0,0.88)] p-2.5 gap-1.5"
+          : "rounded-lg border border-cyan-400/25 bg-[#050c18] p-3 lg:p-3.5 gap-2.5 lg:gap-3"
+      }`}
+    >
+      {/* Header / Mobile Live Risk Rail Toggle */}
+      <div className="order-1 flex items-center justify-between gap-2">
+        <span className="text-[11px] lg:text-xs font-mono font-bold uppercase tracking-[0.12em] text-white truncate">
+          {isPortaledMobileDeck ? (
+            <span className="text-[#00f5d4]">
+              Size {mission.selectedSizePct}% · SL{" "}
+              {mission.selectedStopLossPct !== null
+                ? `-${mission.selectedStopLossPct}%`
+                : "OFF"}{" "}
+              · TP{" "}
+              {mission.selectedTakeProfitPct !== null
+                ? `+${mission.selectedTakeProfitPct}%`
+                : "OFF"}
+            </span>
+          ) : (
+            "Execution Deck"
+          )}
+        </span>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <span
+            className={`${
+              isPortaledMobileDeck ? "hidden" : "inline"
+            } text-[11px] font-mono text-slate-300 tabular-nums`}
+          >
+            R:R{" "}
+            <strong className="text-white">
+              {plannedRrRatio ? `${plannedRrRatio}:1` : "Off"}
+            </strong>{" "}
+            · Max Risk{" "}
+            <strong className="text-sky-300">
+              {maxRiskDollar !== null
+                ? `-$${maxRiskDollar.toLocaleString()}`
+                : "Uncapped"}
+            </strong>
+          </span>
+
+          {isPortaledMobileDeck && (
+            <button
+              type="button"
+              onClick={() => setIsMobileRiskOpen((v) => !v)}
+              aria-expanded={isMobileRiskOpen}
+              className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-ink sb-crystal-ink--blue min-h-[34px] px-2.5 py-1 rounded-md text-[11px] font-mono font-extrabold text-slate-950 inline-flex items-center gap-1"
+            >
+              <span>Risk</span>
+              {isMobileRiskOpen ? (
+                <ChevronDown className="h-3.5 w-3.5 text-slate-950" aria-hidden="true" />
+              ) : (
+                <ChevronUp className="h-3.5 w-3.5 text-slate-950" aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Risk Rail Drawer — Expands upward above BUY/SELL/HOLD on mobile live mission, sits below BUY/SELL/HOLD on Tesla landscape */}
+      <div
+        className={`order-2 lg:order-4 ${
+          isPortaledMobileDeck && !isMobileRiskOpen ? "hidden" : "grid"
+        } grid-cols-1 md:grid-cols-3 gap-2.5 lg:gap-3 pt-1.5 border-t border-white/10`}
+      >
+        {/* Position Size */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-[11px] font-mono">
+            <span className="text-slate-200">Size</span>
+            <span
+              className={`font-bold tabular-nums ${
+                isOversizedSelection ? "text-[#d49a6a]" : "text-[#00f5d4]"
+              }`}
+            >
+              {mission.selectedSizePct}%
+            </span>
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {SIZE_OPTIONS.map((sz) => {
+              const active = mission.selectedSizePct === sz;
+              return (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() =>
+                    setMission((prev) => ({ ...prev, selectedSizePct: sz }))
+                  }
+                  aria-pressed={active}
+                  className={`sb-hologlass-btn sb-crystal-ink ${
+                    active
+                      ? sz >= 75
+                        ? "sb-hologlass-btn--amber sb-crystal-ink--amber sb-crystal-ink--selected"
+                        : "sb-hologlass-btn--teal sb-crystal-ink--teal sb-crystal-ink--selected"
+                      : "sb-hologlass-btn--blue sb-crystal-ink--blue"
+                  } min-h-[44px] px-0.5 rounded-md text-[11px] font-mono font-extrabold text-slate-950`}
+                >
+                  {sz}%
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Stop Loss */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-[11px] font-mono">
+            <span className="text-slate-200">Stop Loss</span>
+            <span
+              className={`font-bold tabular-nums ${
+                isUnprotectedSelection ? "text-rose-400" : "text-white"
+              }`}
+            >
+              {mission.selectedStopLossPct !== null
+                ? `-${mission.selectedStopLossPct}%`
+                : "OFF"}
+            </span>
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {STOP_LOSS_OPTIONS.map((sl) => {
+              const active = mission.selectedStopLossPct === sl;
+              return (
+                <button
+                  key={String(sl)}
+                  type="button"
+                  onClick={() =>
+                    setMission((prev) => ({ ...prev, selectedStopLossPct: sl }))
+                  }
+                  aria-pressed={active}
+                  className={`sb-hologlass-btn sb-crystal-ink ${
+                    active
+                      ? sl === null
+                        ? "sb-hologlass-btn--rose sb-crystal-ink--rose sb-crystal-ink--selected"
+                        : "sb-hologlass-btn--teal sb-crystal-ink--teal sb-crystal-ink--selected"
+                      : "sb-hologlass-btn--blue sb-crystal-ink--blue"
+                  } min-h-[44px] px-0.5 rounded-md text-[11px] font-mono font-extrabold text-slate-950`}
+                >
+                  {sl === null ? "Off" : `${sl}%`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Take Profit */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-[11px] font-mono">
+            <span className="text-slate-200">Take Profit</span>
+            <span className="font-bold tabular-nums text-[#00f5d4]">
+              {mission.selectedTakeProfitPct !== null
+                ? `+${mission.selectedTakeProfitPct}%`
+                : "OFF"}
+            </span>
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {TAKE_PROFIT_OPTIONS.map((tp) => {
+              const active = mission.selectedTakeProfitPct === tp;
+              return (
+                <button
+                  key={String(tp)}
+                  type="button"
+                  onClick={() =>
+                    setMission((prev) => ({ ...prev, selectedTakeProfitPct: tp }))
+                  }
+                  aria-pressed={active}
+                  className={`sb-hologlass-btn sb-crystal-ink ${
+                    active
+                      ? "sb-hologlass-btn--teal sb-crystal-ink--teal sb-crystal-ink--selected"
+                      : "sb-hologlass-btn--blue sb-crystal-ink--blue"
+                  } min-h-[44px] px-0.5 rounded-md text-[11px] font-mono font-extrabold text-slate-950`}
+                >
+                  {tp === null ? "Off" : `${tp}%`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {mission.position && (
+        <button
+          type="button"
+          onClick={() => handleOrder("CLOSE")}
+          disabled={mission.status === "COMPLETED"}
+          className="order-3 sb-hologlass-btn sb-hologlass-btn--amber sb-crystal-ink sb-crystal-ink--amber w-full min-h-[44px] lg:min-h-[46px] px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-slate-950 disabled:opacity-45"
+        >
+          Close {mission.position.side} @ ${currentBar.close.toFixed(2)}
+        </button>
+      )}
+
+      {/* Primary Row: BUY / SELL / HOLD — Always 3 columns side-by-side; top of deck on Tesla, thumb zone on phone */}
+      <div className="order-4 lg:order-2 grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          onClick={() => handleOrder("BUY")}
+          disabled={mission.status === "COMPLETED"}
+          className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-ink sb-crystal-ink--green min-h-[48px] lg:min-h-[50px] px-2 lg:px-3 py-2 rounded-lg text-sm lg:text-base font-extrabold tracking-wide text-slate-950 inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
+        >
+          <TrendingUp className="h-4 w-4 lg:h-5 lg:w-5 text-slate-950 shrink-0" aria-hidden="true" />
+          BUY
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleOrder("SELL")}
+          disabled={mission.status === "COMPLETED"}
+          className="sb-hologlass-btn sb-hologlass-btn--rose sb-crystal-ink sb-crystal-ink--rose min-h-[48px] lg:min-h-[50px] px-2 lg:px-3 py-2 rounded-lg text-sm lg:text-base font-extrabold tracking-wide text-slate-950 inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
+        >
+          <TrendingDown className="h-4 w-4 lg:h-5 lg:w-5 text-slate-950 shrink-0" aria-hidden="true" />
+          SELL
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleOrder("HOLD")}
+          disabled={mission.status === "COMPLETED"}
+          className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-ink sb-crystal-ink--blue min-h-[48px] lg:min-h-[50px] px-2 lg:px-3 py-2 rounded-lg text-sm font-extrabold tracking-wide text-slate-950 inline-flex items-center justify-center disabled:opacity-45"
+        >
+          HOLD<span className="hidden lg:inline"> · Skip Trap</span>
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div
-      className="w-full max-w-[1780px] mx-auto px-3 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-32 sm:pb-36 text-white overflow-x-hidden relative z-[10]"
+      className={`w-full max-w-[1780px] mx-auto px-2 sm:px-5 lg:px-6 ${
+        isLiveMission ? "pt-1.5 sm:pt-3 lg:pt-3" : "pt-3 sm:pt-4"
+      } pb-56 lg:pb-32 text-white overflow-x-hidden relative z-[10]`}
       data-testid="the-arena-root"
+      data-live-mission={isLiveMission ? "true" : "false"}
     >
-      {/* FIRST SCREEN: Plain-English Hero + Scenario Selector (ZERO cyan blob) */}
-      <section className="sb-terminal-frame sb-arena-frame sb-accent-cyan p-3.5 sm:p-4 mb-3 scroll-mt-32">
+      {/* FIRST SCREEN: Plain-English Hero + Scenario Selector (hidden on mobile during live mission so 390px cockpit fits on ONE screen) */}
+      <section
+        className={`${
+          isLiveMission ? "hidden lg:block" : "block"
+        } sb-terminal-frame sb-arena-frame sb-accent-cyan p-3.5 sm:p-4 mb-3 scroll-mt-32`}
+      >
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div className="space-y-1 max-w-3xl min-w-0">
             <div
@@ -630,18 +928,28 @@ export const TheArenaHub: React.FC = () => {
       )}
 
       {/* MAIN COMMAND CENTER: Tesla Landscape (Stations Left | Chart + Controls Center | Leaderboard Right | Feed Bottom)
-          Phone 390px stacks cleanly: Chart + Controls -> Live Leaderboard -> Action Feed -> Character Stations */}
+          Phone 390px Live Mission: ONE-SCREEN (Shrunk Header -> Clock + Equity + Chart + Top-3 Leaderboard -> Sticky BUY/SELL/HOLD above BottomNav) */}
       <section
         key={shakeKey > 0 ? `cockpit-shake-${shakeKey}` : "cockpit-steady"}
-        className={`sb-terminal-frame sb-arena-frame sb-accent-blue p-3.5 sm:p-5 mb-5 scroll-mt-32 ${
+        className={`sb-terminal-frame sb-arena-frame sb-accent-blue ${
+          isLiveMission ? "p-2.5 sm:p-4 lg:p-5" : "p-3.5 sm:p-5"
+        } mb-4 lg:mb-5 scroll-mt-24 ${
           activeFlash === "LIQUIDATION" ? "arena-shake" : ""
         }`}
         aria-label="Solo Ops Cockpit"
         data-testid="solo-ops-cockpit"
       >
         {/* Cockpit Top Control Strip: Objective + 90s Clock (heartbeat final 10s) + Playback */}
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 pb-4 mb-4 border-b border-sky-400/20">
-          <div className="space-y-1.5 min-w-0 flex-1">
+        <div
+          className={`flex flex-col xl:flex-row xl:items-center justify-between ${
+            isLiveMission ? "gap-2 pb-2 mb-2 lg:gap-3.5 lg:pb-4 lg:mb-4" : "gap-3.5 pb-4 mb-4"
+          } border-b border-sky-400/20`}
+        >
+          <div
+            className={`${
+              isLiveMission ? "hidden lg:block" : "block"
+            } space-y-1.5 min-w-0 flex-1`}
+          >
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono uppercase tracking-[0.14em] text-[#00f5d4]">
               <Target className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Command Center</span>
@@ -664,21 +972,31 @@ export const TheArenaHub: React.FC = () => {
             </div>
           </div>
 
-          {/* 90-Second Timer & Crystal Dark-Ink Controls */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {/* 90-Second Timer & Crystal Dark-Ink Controls (single compact row on 390px live mission) */}
+          <div
+            className={`flex ${
+              isLiveMission ? "flex-nowrap items-center gap-1.5 lg:gap-2" : "flex-wrap items-center gap-2"
+            } shrink-0`}
+          >
             <div
-              className={`rounded-lg border px-3.5 py-2 text-center min-w-[106px] transition-colors ${
+              className={`rounded-lg border ${
+                isLiveMission
+                  ? "px-2 py-1 min-w-[66px] lg:px-3.5 lg:py-2 lg:min-w-[106px]"
+                  : "px-3.5 py-2 min-w-[106px]"
+              } text-center transition-colors shrink-0 ${
                 isFinalTenSeconds
                   ? "border-rose-500 bg-[#2b0913] arena-heartbeat"
                   : "border-cyan-400/35 bg-[#030916]"
               }`}
               data-testid="mission-timer"
             >
-              <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-300">
-                {isFinalTenSeconds ? "FINAL 10S" : "90s Clock"}
+              <div className="text-[9px] lg:text-[10px] font-mono uppercase tracking-[0.12em] text-slate-300 leading-none">
+                {isFinalTenSeconds ? "FINAL 10S" : "90s"}
               </div>
               <div
-                className={`text-2xl font-mono font-extrabold tabular-nums ${
+                className={`${
+                  isLiveMission ? "text-lg lg:text-2xl" : "text-2xl"
+                } font-mono font-extrabold tabular-nums leading-tight ${
                   mission.remainingSeconds <= 10 && mission.status === "RUNNING"
                     ? "text-rose-400"
                     : "text-[#00f5d4]"
@@ -691,27 +1009,31 @@ export const TheArenaHub: React.FC = () => {
             <button
               type="button"
               onClick={handleToggleRun}
-              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-ink sb-crystal-ink--teal min-h-[48px] px-4 py-2 rounded-lg text-sm font-extrabold text-slate-950 inline-flex items-center gap-1.5"
+              className={`sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-ink sb-crystal-ink--teal ${
+                isLiveMission
+                  ? "min-h-[44px] lg:min-h-[48px] px-2.5 lg:px-4 text-xs lg:text-sm"
+                  : "min-h-[48px] px-4 text-sm"
+              } py-2 rounded-lg font-extrabold text-slate-950 inline-flex items-center justify-center gap-1 shrink-0`}
             >
               {mission.status === "RUNNING" ? (
                 <>
-                  <Pause className="h-4 w-4 text-slate-950" aria-hidden="true" />
-                  Pause
+                  <Pause className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-slate-950" aria-hidden="true" />
+                  <span>Pause</span>
                 </>
               ) : mission.status === "PAUSED" ? (
                 <>
-                  <Play className="h-4 w-4 text-slate-950" aria-hidden="true" />
-                  Resume
+                  <Play className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-slate-950" aria-hidden="true" />
+                  <span>Resume</span>
                 </>
               ) : mission.status === "COMPLETED" ? (
                 <>
                   <RotateCcw className="h-4 w-4 text-slate-950" aria-hidden="true" />
-                  Restart 90s
+                  <span>Restart 90s</span>
                 </>
               ) : (
                 <>
                   <Play className="h-4 w-4 text-slate-950" aria-hidden="true" />
-                  Start Mission
+                  <span>Start Mission</span>
                 </>
               )}
             </button>
@@ -721,40 +1043,110 @@ export const TheArenaHub: React.FC = () => {
               onClick={() => setPlaybackSpeed((s) => (s === 1 ? 2 : 1))}
               className={`sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-ink sb-crystal-ink--blue ${
                 playbackSpeed === 2 ? "sb-crystal-ink--selected" : ""
-              } min-h-[48px] px-3.5 py-2 rounded-lg text-xs font-mono font-extrabold text-slate-950`}
+              } ${
+                isLiveMission
+                  ? "min-h-[44px] lg:min-h-[48px] px-2 lg:px-3.5"
+                  : "min-h-[48px] px-3.5"
+              } py-2 rounded-lg text-xs font-mono font-extrabold text-slate-950 shrink-0`}
               aria-label="Toggle simulation speed"
               aria-pressed={playbackSpeed === 2}
               data-testid="speed-toggle-btn"
             >
-              {playbackSpeed}x Speed
+              {playbackSpeed}x{" "}
+              <span className={isLiveMission ? "sr-only sm:not-sr-only" : ""}>Speed</span>
             </button>
 
             <button
               type="button"
               onClick={handleFastForward}
               disabled={mission.status === "COMPLETED"}
-              className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-ink sb-crystal-ink--blue min-h-[48px] px-3.5 py-2 rounded-lg text-xs font-mono font-extrabold text-slate-950 disabled:opacity-45"
+              aria-label="+10s Step"
+              className={`sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-ink sb-crystal-ink--blue ${
+                isLiveMission
+                  ? "min-h-[44px] lg:min-h-[48px] px-2 lg:px-3.5"
+                  : "min-h-[48px] px-3.5"
+              } py-2 rounded-lg text-xs font-mono font-extrabold text-slate-950 disabled:opacity-45 shrink-0`}
             >
-              +10s Step
+              +10s{" "}
+              <span className={isLiveMission ? "sr-only sm:not-sr-only" : ""}>Step</span>
             </button>
 
             <button
               type="button"
               onClick={handleFinishEarly}
               disabled={mission.status === "COMPLETED"}
-              className="sb-hologlass-btn sb-hologlass-btn--amber sb-crystal-ink sb-crystal-ink--amber min-h-[48px] px-3.5 py-2 rounded-lg text-xs font-mono font-extrabold text-slate-950 disabled:opacity-45"
+              aria-label="End & Score"
+              className={`sb-hologlass-btn sb-hologlass-btn--amber sb-crystal-ink sb-crystal-ink--amber ${
+                isLiveMission
+                  ? "min-h-[44px] lg:min-h-[48px] px-2.5 lg:px-3.5 ml-auto lg:ml-0"
+                  : "min-h-[48px] px-3.5"
+              } py-2 rounded-lg text-xs font-mono font-extrabold text-slate-950 disabled:opacity-45 shrink-0`}
             >
-              End &amp; Score
+              End{" "}
+              <span className={isLiveMission ? "sr-only sm:not-sr-only" : ""}>&amp; Score</span>
             </button>
           </div>
         </div>
 
-        {/* Event Flash Banner for Stop Loss / Take Profit / FOMO Liquidation */}
+        {/* Mobile Live Mission Compact Telemetry Bar (Price + Fake Equity + Position in 1 crisp strip) */}
+        {isLiveMission && (
+          <div
+            className="lg:hidden grid grid-cols-3 gap-1.5 mb-2 font-mono"
+            data-testid="mobile-live-hud"
+          >
+            <div className="rounded-md border border-cyan-400/25 bg-[#050c18] px-2 py-1.5 min-w-0">
+              <div className="text-[9px] uppercase tracking-wider text-[#00f5d4] truncate">
+                SIM · {scenario.symbol}
+              </div>
+              <div className="text-sm font-extrabold tabular-nums text-white leading-tight">
+                ${currentBar.close.toFixed(2)}
+              </div>
+            </div>
+            <div className="rounded-md border border-white/15 bg-[#050c18] px-2 py-1.5 min-w-0">
+              <div className="text-[9px] uppercase tracking-wider text-slate-400 truncate">
+                Fake Equity
+              </div>
+              <div className="text-sm font-extrabold tabular-nums text-white leading-tight">
+                ${markEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                <span
+                  className={`ml-1 text-[10px] ${
+                    sessionPnlPct >= 0 ? "text-[#00f5d4]" : "text-rose-400"
+                  }`}
+                >
+                  {sessionPnlPct >= 0 ? "+" : ""}
+                  {sessionPnlPct.toFixed(1)}%
+                </span>
+              </div>
+            </div>
+            <div className="rounded-md border border-white/15 bg-[#050c18] px-2 py-1.5 min-w-0">
+              <div className="text-[9px] uppercase tracking-wider text-slate-400 truncate">
+                Position
+              </div>
+              <div
+                className={`text-xs font-extrabold leading-tight truncate mt-0.5 ${
+                  mission.position?.side === "LONG"
+                    ? "text-[#00f5d4]"
+                    : mission.position?.side === "SHORT"
+                    ? "text-rose-400"
+                    : "text-slate-200"
+                }`}
+              >
+                {mission.position
+                  ? `${mission.position.side} ${mission.position.sizePct}%`
+                  : "FLAT (CASH)"}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Event Flash Banner for Stop Loss / Take Profit / FOMO Liquidation (hidden on <1024px live mission since compact chart lesson bar displays the alert inline) */}
         {activeFlash && (
           <div
             role="alert"
             data-testid="arena-event-banner"
-            className={`mb-3 rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-mono font-bold flex items-center justify-between gap-2 ${
+            className={`${
+              isLiveMission ? "hidden lg:flex" : "flex"
+            } mb-3 rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-mono font-bold items-center justify-between gap-2 ${
               activeFlash === "LIQUIDATION"
                 ? "border-rose-500 bg-[#3a0715] text-rose-100"
                 : activeFlash === "STOP_LOSS"
@@ -789,9 +1181,10 @@ export const TheArenaHub: React.FC = () => {
             Bottom Full-Width (lg+): Live Scrolling Action Feed
             Phone 390px: 1. Chart + Execution Deck -> 2. Live Leaderboard -> 3. Action Feed -> 4. Character Stations */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* LEFT RAIL ON BIG SCREEN (order-4 on mobile, lg:order-1 lg:col-span-3): 4 CHARACTERS THAT TEACH */}
+          {/* LEFT RAIL ON BIG SCREEN (order-4 on mobile, lg:order-1 lg:col-span-3): 4 CHARACTERS THAT TEACH
+              2x2 grid on phone (390px) — fits 100% phone width with ZERO right-edge clipping */}
           <div
-            className="order-4 lg:order-1 lg:col-span-3 space-y-2.5 min-w-0"
+            className="order-4 lg:order-1 lg:col-span-3 space-y-2 min-w-0"
             data-testid="character-stations"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
@@ -801,7 +1194,7 @@ export const TheArenaHub: React.FC = () => {
               <span className="text-[10px] font-mono text-slate-400">4 AGENTS</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-2">
               {agentStations.map((st) => {
                 const isSelected = st.id === selectedStation.id;
                 return (
@@ -811,26 +1204,26 @@ export const TheArenaHub: React.FC = () => {
                     onClick={() => setSelectedStationId(st.id)}
                     aria-pressed={isSelected}
                     data-testid={`character-card-${st.id}`}
-                    className={`w-full text-left rounded-lg border p-3 transition-colors ${
+                    className={`w-full min-w-0 overflow-hidden text-left rounded-lg border p-2.5 lg:p-3 transition-colors ${
                       st.isLiquidated
                         ? "border-rose-500/75 bg-[#250711]"
                         : isSelected
-                        ? "border-[#00f5d4]/75 bg-[#081c2c]"
+                        ? "border-[#00f5d4]/85 bg-[#081c2c] ring-1 ring-[#00f5d4]/50"
                         : "border-white/10 bg-[#050c18] hover:border-sky-400/40"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center justify-between gap-1.5 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         <span
                           className="h-2.5 w-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: st.accentColor }}
                         />
-                        <span className="text-sm font-bold text-white truncate">
+                        <span className="text-xs sm:text-sm font-bold text-white truncate">
                           {st.name}
                         </span>
                       </div>
                       <span
-                        className={`text-[10px] font-mono font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 ${
+                        className={`text-[9px] sm:text-[10px] font-mono font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 ${
                           st.isLiquidated
                             ? "bg-rose-500/25 text-rose-300 border border-rose-500/60"
                             : st.status === "PANIC_OUT"
@@ -841,29 +1234,29 @@ export const TheArenaHub: React.FC = () => {
                         }`}
                       >
                         {st.isLiquidated
-                          ? "LIQUIDATED"
+                          ? "LIQ"
                           : st.status === "PANIC_OUT"
-                          ? "PANICKED"
+                          ? "PANIC"
                           : st.status === "PROFIT_TAKEN"
                           ? "PROFIT"
                           : st.status === "WAITING"
-                          ? "WAITING"
-                          : "ACTIVE"}
+                          ? "WAIT"
+                          : "LIVE"}
                       </span>
                     </div>
 
-                    <p className="mt-1.5 text-xs font-semibold text-slate-100 leading-snug">
+                    <p className="mt-1.5 text-[11px] sm:text-xs font-semibold text-slate-100 leading-snug break-words">
                       {st.currentLesson}
                     </p>
 
-                    <div className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between text-[11px] font-mono tabular-nums">
+                    <div className="mt-2 pt-1.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-1 text-[10.5px] sm:text-[11px] font-mono tabular-nums">
                       <span
                         className={
                           st.simulatedPnlPct >= 0 ? "text-[#00f5d4]" : "text-rose-400"
                         }
                       >
-                        ${st.simulatedEquity.toLocaleString()} ({st.simulatedPnlPct >= 0 ? "+" : ""}
-                        {st.simulatedPnlPct.toFixed(1)}%)
+                        ${Math.round(st.simulatedEquity / 1000)}k ({st.simulatedPnlPct >= 0 ? "+" : ""}
+                        {st.simulatedPnlPct.toFixed(0)}%)
                       </span>
                       <span className="text-slate-300">
                         IQ <strong className="text-white">{st.simulatedSbIq}</strong>
@@ -875,8 +1268,8 @@ export const TheArenaHub: React.FC = () => {
             </div>
           </div>
 
-          {/* CENTER STAGE (order-1 on mobile, lg:order-2 lg:col-span-6): HYPER CHART + EXECUTION DECK */}
-          <div className="order-1 lg:order-2 lg:col-span-6 space-y-3 min-w-0">
+          {/* CENTER STAGE (order-1 on mobile, lg:order-2 lg:col-span-6): HYPER CHART + TOP-3 MOBILE + EXECUTION DECK */}
+          <div className="order-1 lg:order-2 lg:col-span-6 space-y-2.5 lg:space-y-3 min-w-0">
             <SoloOpsChart
               scenario={scenario}
               tick={mission.tick}
@@ -888,10 +1281,76 @@ export const TheArenaHub: React.FC = () => {
               characterEvents={characterEvents}
               flashEvent={activeFlash}
               isRunning={mission.status === "RUNNING"}
+              compactMobile={isLiveMission}
             />
 
-            {/* Compact 4-Stat Account HUD */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
+            {/* Mobile One-Screen Live Top-3 Leaderboard (visible without scrolling during live mission on 390px) */}
+            {isLiveMission && (
+              <div
+                className="lg:hidden rounded-lg border border-cyan-400/30 bg-[#050c18] p-2 space-y-1"
+                data-testid="mobile-top3-leaderboard"
+              >
+                <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.1em] px-1 whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 font-bold text-[#00f5d4]">
+                    <Trophy className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    Top 3 Live
+                  </span>
+                  <span className="text-slate-400">Full board &amp; feed ↓</span>
+                </div>
+                <div className="space-y-1">
+                  {liveLeaderboard.slice(0, 3).map((entry) => (
+                    <motion.div
+                      key={`m3-${entry.id}`}
+                      layout
+                      transition={rankTransition}
+                      className={`rounded border px-2 py-0.5 flex items-center justify-between gap-2 text-xs ${
+                        entry.isHuman
+                          ? "border-[#00f5d4]/80 bg-[#072330]"
+                          : entry.isLiquidated
+                          ? "border-rose-500/60 bg-[#250811]"
+                          : "border-white/10 bg-[#030812]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span
+                          className={`font-mono text-[11px] font-extrabold w-5 shrink-0 ${
+                            entry.rank === 1 ? "text-[#00f5d4]" : "text-slate-400"
+                          }`}
+                        >
+                          #{entry.rank}
+                        </span>
+                        <span
+                          className="h-2 w-2 rounded-full shrink-0"
+                          style={{ backgroundColor: entry.accentColor }}
+                        />
+                        <span className="font-bold text-white truncate">
+                          {entry.name}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 font-mono tabular-nums shrink-0 text-[11px]">
+                        <span
+                          className={
+                            entry.pnlPct >= 0 ? "text-[#00f5d4]" : "text-rose-400"
+                          }
+                        >
+                          ${entry.equity.toLocaleString()}
+                        </span>
+                        <span className="font-extrabold text-white">
+                          IQ {entry.sbIq}
+                        </span>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Compact 4-Stat Account HUD (always visible on lg+ and READY; hidden on mobile live mission since compact HUD bar above chart already shows Equity & Position) */}
+            <div
+              className={`${
+                isLiveMission ? "hidden lg:grid" : "grid"
+              } grid-cols-2 sm:grid-cols-4 gap-2 font-mono`}
+            >
               <div className="rounded-lg border border-white/10 bg-[#050c18] px-3 py-2">
                 <div className="text-[10px] uppercase tracking-wider text-slate-400">
                   Fake Equity
@@ -966,184 +1425,12 @@ export const TheArenaHub: React.FC = () => {
               </div>
             </div>
 
-            {/* TOUCH-FIRST EXECUTION DECK (Large targets >= 48px, Dark Ink on Luminous Crystal Glass) */}
-            <div className="rounded-lg border border-cyan-400/25 bg-[#050c18] p-3.5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-mono font-bold uppercase tracking-[0.14em] text-white">
-                  Execution Deck
-                </span>
-                <span className="text-[11px] font-mono text-slate-300 tabular-nums">
-                  R:R{" "}
-                  <strong className="text-white">
-                    {plannedRrRatio ? `${plannedRrRatio}:1` : "Off"}
-                  </strong>{" "}
-                  · Max Risk{" "}
-                  <strong className="text-sky-300">
-                    {maxRiskDollar !== null
-                      ? `-$${maxRiskDollar.toLocaleString()}`
-                      : "Uncapped"}
-                  </strong>
-                </span>
-              </div>
-
-              {/* Primary Row: BUY / SELL / HOLD */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleOrder("BUY")}
-                  disabled={mission.status === "COMPLETED"}
-                  className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-ink sb-crystal-ink--green min-h-[54px] px-3 py-2.5 rounded-lg text-base font-extrabold tracking-wide text-slate-950 inline-flex items-center justify-center gap-2 disabled:opacity-45"
-                >
-                  <TrendingUp className="h-5 w-5 text-slate-950" aria-hidden="true" />
-                  BUY
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleOrder("SELL")}
-                  disabled={mission.status === "COMPLETED"}
-                  className="sb-hologlass-btn sb-hologlass-btn--rose sb-crystal-ink sb-crystal-ink--rose min-h-[54px] px-3 py-2.5 rounded-lg text-base font-extrabold tracking-wide text-slate-950 inline-flex items-center justify-center gap-2 disabled:opacity-45"
-                >
-                  <TrendingDown className="h-5 w-5 text-slate-950" aria-hidden="true" />
-                  SELL
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleOrder("HOLD")}
-                  disabled={mission.status === "COMPLETED"}
-                  className="col-span-2 sm:col-span-1 sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-ink sb-crystal-ink--blue min-h-[54px] px-3 py-2.5 rounded-lg text-sm font-extrabold tracking-wide text-slate-950 disabled:opacity-45"
-                >
-                  HOLD · Skip Trap
-                </button>
-              </div>
-
-              {mission.position && (
-                <button
-                  type="button"
-                  onClick={() => handleOrder("CLOSE")}
-                  disabled={mission.status === "COMPLETED"}
-                  className="sb-hologlass-btn sb-hologlass-btn--amber sb-crystal-ink sb-crystal-ink--amber w-full min-h-[48px] px-4 py-2 rounded-lg text-sm font-extrabold text-slate-950 disabled:opacity-45"
-                >
-                  Close {mission.position.side} @ ${currentBar.close.toFixed(2)}
-                </button>
-              )}
-
-              {/* Compact 3-Column Risk Rail Controls on Desktop, Cleanly Stacked on Phone */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-white/10">
-                {/* Position Size */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-slate-200">Size</span>
-                    <span
-                      className={`font-bold tabular-nums ${
-                        isOversizedSelection ? "text-[#d49a6a]" : "text-[#00f5d4]"
-                      }`}
-                    >
-                      {mission.selectedSizePct}%
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-5 gap-1">
-                    {SIZE_OPTIONS.map((sz) => {
-                      const active = mission.selectedSizePct === sz;
-                      return (
-                        <button
-                          key={sz}
-                          type="button"
-                          onClick={() =>
-                            setMission((prev) => ({ ...prev, selectedSizePct: sz }))
-                          }
-                          aria-pressed={active}
-                          className={`sb-hologlass-btn sb-crystal-ink ${
-                            active
-                              ? sz >= 75
-                                ? "sb-hologlass-btn--amber sb-crystal-ink--amber sb-crystal-ink--selected"
-                                : "sb-hologlass-btn--teal sb-crystal-ink--teal sb-crystal-ink--selected"
-                              : "sb-hologlass-btn--blue sb-crystal-ink--blue"
-                          } min-h-[44px] px-0.5 rounded-md text-[11px] font-mono font-extrabold text-slate-950`}
-                        >
-                          {sz}%
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Stop Loss */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-slate-200">Stop Loss</span>
-                    <span
-                      className={`font-bold tabular-nums ${
-                        isUnprotectedSelection ? "text-rose-400" : "text-white"
-                      }`}
-                    >
-                      {mission.selectedStopLossPct !== null
-                        ? `-${mission.selectedStopLossPct}%`
-                        : "OFF"}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-5 gap-1">
-                    {STOP_LOSS_OPTIONS.map((sl) => {
-                      const active = mission.selectedStopLossPct === sl;
-                      return (
-                        <button
-                          key={String(sl)}
-                          type="button"
-                          onClick={() =>
-                            setMission((prev) => ({ ...prev, selectedStopLossPct: sl }))
-                          }
-                          aria-pressed={active}
-                          className={`sb-hologlass-btn sb-crystal-ink ${
-                            active
-                              ? sl === null
-                                ? "sb-hologlass-btn--rose sb-crystal-ink--rose sb-crystal-ink--selected"
-                                : "sb-hologlass-btn--teal sb-crystal-ink--teal sb-crystal-ink--selected"
-                              : "sb-hologlass-btn--blue sb-crystal-ink--blue"
-                          } min-h-[44px] px-0.5 rounded-md text-[11px] font-mono font-extrabold text-slate-950`}
-                        >
-                          {sl === null ? "Off" : `${sl}%`}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Take Profit */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-slate-200">Take Profit</span>
-                    <span className="font-bold tabular-nums text-[#00f5d4]">
-                      {mission.selectedTakeProfitPct !== null
-                        ? `+${mission.selectedTakeProfitPct}%`
-                        : "OFF"}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-5 gap-1">
-                    {TAKE_PROFIT_OPTIONS.map((tp) => {
-                      const active = mission.selectedTakeProfitPct === tp;
-                      return (
-                        <button
-                          key={String(tp)}
-                          type="button"
-                          onClick={() =>
-                            setMission((prev) => ({ ...prev, selectedTakeProfitPct: tp }))
-                          }
-                          aria-pressed={active}
-                          className={`sb-hologlass-btn sb-crystal-ink ${
-                            active
-                              ? "sb-hologlass-btn--teal sb-crystal-ink--teal sb-crystal-ink--selected"
-                              : "sb-hologlass-btn--blue sb-crystal-ink--blue"
-                          } min-h-[44px] px-0.5 rounded-md text-[11px] font-mono font-extrabold text-slate-950`}
-                        >
-                          {tp === null ? "Off" : `${tp}%`}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* TOUCH-FIRST EXECUTION DECK
+                Portaled directly to document.body during mobile live mission (pinned cleanly above BottomNav, immune to ancestor transforms/clip-path),
+                rendered inline in the center column on Tesla landscape / READY / COMPLETED */}
+            {isPortaledMobileDeck
+              ? createPortal(executionDeckNode, document.body)
+              : executionDeckNode}
           </div>
 
           {/* RIGHT RAIL (order-2 on mobile, lg:order-3 lg:col-span-3): ANIMATED LIVE LEADERBOARD + ORDER BOOK / TAPE */}

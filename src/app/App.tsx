@@ -392,10 +392,17 @@ export function App() {
     return getRouteFromLocation();
   }, []);
   const [activeTab, setActiveTab] = useState<ViewTab>(initialRoute.tab);
+  const [isArenaLiveMission, setIsArenaLiveMission] = useState(false);
   const didAutoOpenRouteStockRef = useRef(false);
   const isAgentRoute = activeTab === "agents" || activeTab === "agent_feed";
   const isPricingRoute = activeTab === "pricing";
+  const isArenaRoute = activeTab === "the_arena";
   const isReducedChromeRoute = isAgentRoute || isPricingRoute;
+  useEffect(() => {
+    if (activeTab !== "the_arena") {
+      setIsArenaLiveMission(false);
+    }
+  }, [activeTab]);
   const { isCommandPaletteOpen, setIsCommandPaletteOpen } = useModalStore();
   const { isBloombergTerminalOpen, setIsBloombergTerminalOpen } = useModalStore();
   const [magmaMode, setMagmaMode] = useState<"standard" | "surge" | "slow" | "off">("standard");
@@ -1297,6 +1304,7 @@ export function App() {
         onToggleDayMode={handleToggleDayMode}
         onOpenMissionHub={() => setIsMissionHubOpen(true)}
         compact={isAgentRoute || isPricingRoute}
+        minimalMobile={isArenaRoute && isArenaLiveMission}
       />
 
       {/* Desktop Top Navigation Bar */}
@@ -1817,7 +1825,9 @@ export function App() {
           </LabsChrome>
         )}
 
-        {activeTab === "the_arena" && <TheArenaHub />}
+        {activeTab === "the_arena" && (
+          <TheArenaHub onMissionActiveChange={setIsArenaLiveMission} />
+        )}
 
         {activeTab === "vacancy_empire" && (
           <div className="p-2 sm:p-4 w-full">
@@ -2133,7 +2143,7 @@ export function App() {
       </Suspense>
 
       {/* Floating Bottom Navigation - Demoted on agents, agent_feed, and pricing */}
-      {!isReducedChromeRoute && activeTab !== "what_changed" && (
+      {!isReducedChromeRoute && activeTab !== "what_changed" && !(isArenaRoute && isArenaLiveMission) && (
         <GlobalDisclaimerBar onOpenDisclaimerModal={() => setIsDisclaimerOpen(true)} />
       )}
       <BottomNav

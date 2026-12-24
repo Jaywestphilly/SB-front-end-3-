@@ -236,5 +236,48 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", 
     expect(screen.getByTestId("best-decision-card").textContent).toContain("Your Best Decision");
     expect(screen.getByTestId("best-decision-card").textContent).toContain("HOLD");
   });
+
+  it("activates one-screen mobile live cockpit with sticky execution deck, Top-3 standings, and chrome shrink callback during a live mission", () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("1023px"),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+
+    try {
+      const states: boolean[] = [];
+      render(<TheArenaHub onMissionActiveChange={(live) => states.push(live)} />);
+
+      expect(states[states.length - 1]).toBe(false);
+      expect(screen.queryByTestId("mobile-top3-leaderboard")).toBeNull();
+
+      // Start live mission
+      fireEvent.click(screen.getByRole("button", { name: /Start Mission/i }));
+      expect(states[states.length - 1]).toBe(true);
+      expect(screen.getByTestId("the-arena-root").getAttribute("data-live-mission")).toBe("true");
+      expect(screen.getByTestId("mobile-live-hud").textContent).toContain("Fake Equity");
+      expect(screen.getByTestId("mobile-top3-leaderboard").textContent).toContain("Top 3 Live");
+
+      // Execution deck portals to document.body as fixed sticky bar above BottomNav on mobile
+      const deck = screen.getByTestId("arena-execution-deck");
+      expect(deck.parentElement).toBe(document.body);
+      expect(deck.className).toContain("fixed");
+
+      // Ending mission restores chrome and un-portals execution deck
+      fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+      expect(states[states.length - 1]).toBe(false);
+      expect(screen.queryByTestId("mobile-top3-leaderboard")).toBeNull();
+      expect(screen.getByTestId("arena-execution-deck").parentElement).not.toBe(document.body);
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
 });
+
 

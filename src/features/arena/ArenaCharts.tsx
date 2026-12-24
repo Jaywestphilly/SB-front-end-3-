@@ -18,6 +18,7 @@ interface SoloOpsChartProps {
   characterEvents: CharacterSimEvent[];
   flashEvent?: "LIQUIDATION" | "STOP_LOSS" | "TAKE_PROFIT" | null;
   isRunning?: boolean;
+  compactMobile?: boolean;
 }
 
 function getRegimeVisuals(regime: ArenaScenario["bars"][number]["regime"]) {
@@ -77,6 +78,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   characterEvents,
   flashEvent = null,
   isRunning = false,
+  compactMobile = false,
 }) => {
   const safeTick = Math.max(0, Math.min(tick, scenario.bars.length - 1));
   const visibleCount = Math.max(18, Math.min(safeTick + 1, scenario.bars.length));
@@ -178,13 +180,138 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const isFreshLiqBurst =
     fomoLiqEvent && safeTick >= fomoLiqEvent.tick && safeTick <= fomoLiqEvent.tick + 5;
 
-  // Racing markers for active characters positioned cleanly near the leading price tick
-  const racingOffsets: Record<string, { dx: number; dy: number }> = {
-    "char-aegis": { dx: 12, dy: -22 },
-    "char-diamond": { dx: 12, dy: 22 },
-    "char-paper": { dx: -52, dy: 22 },
-    "char-fomo": { dx: -52, dy: -22 },
+  // Deterministic collision-free label placement with leader lines for BOTH event pins and racing markers
+  type ChartCallout = {
+    id: string;
+    kind: "event" | "racing";
+    anchorX: number;
+    anchorY: number;
+    boxX: number;
+    boxY: number;
+    boxW: number;
+    boxH: number;
+    label: string;
+    accentColor: string;
+    bgFill: string;
+    textFill: string;
+    isLiq: boolean;
   };
+
+  const chartCallouts: ChartCallout[] = [];
+  const pinEvents = triggeredEvents.filter(
+    (ev) =>
+      ev.type === "LIQUIDATED" ||
+      ev.type === "PANIC_SELL" ||
+      ev.type === "TAKE_PROFIT" ||
+      (ev.characterId === "char-aegis" && ev.type === "ENTRY")
+  );
+
+  for (const ev of pinEvents) {
+    const ex = toX(ev.tick);
+    const ey = toY(ev.price);
+    const isLiq = ev.type === "LIQUIDATED";
+    const label = `${ev.shortLabel} ${isLiq ? "LIQ!" : ev.badge}`;
+    const boxW = Math.max(96, Math.min(128, label.length * 8.6 + 16));
+    const boxH = 25;
+    const desiredY = isLiq ? ey - 42 : ey + 18;
+    chartCallouts.push({
+      id: ev.id,
+      kind: "event",
+      anchorX: ex,
+      anchorY: ey,
+      boxX: Math.min(Math.max(marginLeft + 4, ex - boxW / 2), width - marginRight - boxW - 4),
+      boxY: Math.min(Math.max(marginTop + 4, desiredY), marginTop + plotH - boxH - 4),
+      boxW,
+      boxH,
+      label,
+      accentColor: ev.accentColor,
+      bgFill: isLiq ? "#4c0519" : "#071426",
+      textFill: isLiq ? "#ffe4e6" : ev.accentColor,
+      isLiq,
+    });
+  }
+
+  const racingOffsets: Record<string, { dx: number; dy: number }> = {
+    "char-aegis": { dx: 18, dy: -38 },
+    "char-diamond": { dx: 18, dy: 16 },
+    "char-paper": { dx: -94, dy: 18 },
+    "char-fomo": { dx: -94, dy: -38 },
+  };
+
+  for (const ch of characters) {
+    if (
+      ch.isLiquidated ||
+      ch.status === "PANIC_OUT" ||
+      ch.status === "PROFIT_TAKEN"
+    ) {
+      continue;
+    }
+    const cx = toX(ch.markerTick);
+    const cy = toY(ch.markerPrice);
+    const off = racingOffsets[ch.id] ?? { dx: 16, dy: -28 };
+    const boxW = 74;
+    const boxH = 25;
+    const boxX = Math.min(
+      Math.max(marginLeft + 4, cx + off.dx),
+      width - marginRight - boxW - 4
+    );
+    const boxY = Math.min(
+      Math.max(marginTop + 4, cy + off.dy),
+      marginTop + plotH - boxH - 4
+    );
+    chartCallouts.push({
+      id: `race-${ch.id}`,
+      kind: "racing",
+      anchorX: cx,
+      anchorY: cy,
+      boxX,
+      boxY,
+      boxW,
+      boxH,
+      label: ch.shortLabel,
+      accentColor: ch.accentColor,
+      bgFill: "rgba(4, 10, 20, 0.94)",
+      textFill: ch.accentColor,
+      isLiq: false,
+    });
+  }
+
+  // Deterministic collision resolution pass (keeps pills crisp & non-overlapping with leader lines)
+  const minY = marginTop + 4;
+  const maxY = marginTop + plotH - 26;
+  const minX = marginLeft + 4;
+  const maxRightX = width - marginRight - 4;
+  for (let pass = 0; pass < 4; pass++) {
+    for (let i = 0; i < chartCallouts.length; i++) {
+      for (let j = i + 1; j < chartCallouts.length; j++) {
+        const a = chartCallouts[i];
+        const b = chartCallouts[j];
+        const overlapX =
+          a.boxX < b.boxX + b.boxW + 6 && a.boxX + a.boxW + 6 > b.boxX;
+        const overlapY =
+          a.boxY < b.boxY + b.boxH + 5 && a.boxY + a.boxH + 5 > b.boxY;
+        if (!overlapX || !overlapY) continue;
+
+        // Push b vertically away from a first
+        const pushDownY = a.boxY + a.boxH + 6;
+        const pushUpY = a.boxY - b.boxH - 6;
+        if (pushDownY <= maxY) {
+          b.boxY = pushDownY;
+        } else if (pushUpY >= minY) {
+          b.boxY = pushUpY;
+        } else {
+          // If vertically tight, nudge horizontally left or right
+          const shiftRight = a.boxX + a.boxW + 8;
+          const shiftLeft = a.boxX - b.boxW - 8;
+          if (shiftRight + b.boxW <= maxRightX) {
+            b.boxX = shiftRight;
+          } else if (shiftLeft >= minX) {
+            b.boxX = shiftLeft;
+          }
+        }
+      }
+    }
+  }
 
   const flashClass =
     flashEvent === "STOP_LOSS"
@@ -194,9 +321,13 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       : "";
 
   return (
-    <div className="space-y-2">
-      {/* Header Row: Unboxed crisp tabular metadata + price tick pulse */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 border-b border-cyan-400/15 pb-2">
+    <div className="space-y-1.5 lg:space-y-2">
+      {/* Header Row: Hidden on mobile during live mission (shown in unified mobile Equity+Price bar), always shown on lg+ & READY */}
+      <div
+        className={`${
+          compactMobile ? "hidden lg:flex" : "flex"
+        } flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 border-b border-cyan-400/15 pb-2`}
+      >
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#00f5d4]">
             SIMULATION · {scenario.symbol}
@@ -232,9 +363,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
 
       {/* Live Character Lesson Callout Bar (Plain English, tied directly to real simulation events) */}
       <div
-        className={`rounded-lg border px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm transition-colors duration-300 ${
-          latestEvent?.type === "LIQUIDATED"
-            ? "border-rose-500/70 bg-[#2a0912] text-rose-100"
+        className={`rounded-lg border px-2.5 py-1.5 lg:px-3 lg:py-2 flex items-center justify-between gap-2 text-[11.5px] sm:text-sm transition-colors duration-300 ${
+          flashEvent === "LIQUIDATION" || flashEvent === "STOP_LOSS" || latestEvent?.type === "LIQUIDATED"
+            ? "border-rose-500/75 bg-[#2a0912] text-rose-100"
+            : flashEvent === "TAKE_PROFIT"
+            ? "border-[#00f5d4]/75 bg-[#042c28] text-cyan-50"
             : latestEvent?.type === "PANIC_SELL"
             ? "border-amber-400/60 bg-[#241707] text-amber-100"
             : latestEvent?.type === "TAKE_PROFIT" || latestEvent?.type === "HOLD"
@@ -243,34 +376,52 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         }`}
         data-testid="chart-lesson-callout"
       >
-        {latestEvent ? (
+        {flashEvent === "STOP_LOSS" ? (
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-rose-500/25 text-rose-300 border border-rose-500/60">
+              STOP LOSS
+            </span>
+            <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
+              Protective stop triggered — account saved from deeper loss.
+            </span>
+          </div>
+        ) : flashEvent === "TAKE_PROFIT" ? (
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-cyan-500/25 text-[#00f5d4] border border-[#00f5d4]/60">
+              TAKE PROFIT
+            </span>
+            <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
+              Target filled on plan — disciplined execution rewarded.
+            </span>
+          </div>
+        ) : latestEvent ? (
           <>
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span
-                className="font-mono text-[10.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0"
+                className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0"
                 style={{
                   backgroundColor: `${latestEvent.accentColor}26`,
                   color: latestEvent.accentColor,
                   border: `1px solid ${latestEvent.accentColor}66`,
                 }}
               >
-                {latestEvent.characterName} · {latestEvent.badge}
+                {latestEvent.characterName}
               </span>
-              <span className="font-semibold text-white leading-snug">
+              <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
                 {latestEvent.lesson}
               </span>
             </div>
-            <span className="font-mono text-[11px] tabular-nums text-slate-300 shrink-0">
+            <span className="font-mono text-[10.5px] tabular-nums text-slate-300 shrink-0 hidden sm:inline">
               {latestEvent.timeLabel} · ${latestEvent.price.toFixed(2)}
             </span>
           </>
         ) : (
-          <div className="flex items-center gap-2 text-slate-200">
-            <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#00f5d4]">
+          <div className="flex items-center gap-2 text-slate-200 min-w-0">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#00f5d4] shrink-0">
               LIVE LESSON
             </span>
-            <span>
-              Watch FOMO, Paper Hands, Diamond Hands, and Aegis race the price line.
+            <span className="truncate sm:whitespace-normal">
+              Watch FOMO, Paper Hands, Diamond Hands, and Aegis race the chart.
             </span>
           </div>
         )}
@@ -282,7 +433,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       >
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="block w-full h-[235px] sm:h-[260px] lg:h-[250px]"
+          className={`block w-full ${
+            compactMobile
+              ? "h-[184px] sm:h-[225px] lg:h-[225px]"
+              : "h-[230px] sm:h-[250px] lg:h-[225px]"
+          }`}
           role="img"
           aria-label={`Simulated Solo Ops price chart for ${scenario.symbol} with live character markers`}
         >
@@ -308,8 +463,8 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               <text
                 x={width - marginRight + 8}
                 y={lvl.y + 4}
-                fill="#8fb2c9"
-                fontSize="10.5"
+                fill="#9ec0d6"
+                fontSize="12"
                 fontFamily="monospace"
               >
                 {lvl.price.toFixed(2)}
@@ -330,10 +485,10 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               />
               <text
                 x={toX(t)}
-                y={height - 8}
+                y={height - 7}
                 textAnchor={t === 0 ? "start" : t === 90 ? "end" : "middle"}
-                fill="#7b96ad"
-                fontSize="10"
+                fill="#89a8c0"
+                fontSize="11.5"
                 fontFamily="monospace"
               >
                 {t === 0 ? "00s" : `${t}s`}
@@ -505,141 +660,94 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             </g>
           )}
 
-          {/* Historical Triggered Character Event Pins on Chart (Liquidations, Panic Sells, Aegis Entries) */}
-          {triggeredEvents
-            .filter(
-              (ev) =>
-                ev.type === "LIQUIDATED" ||
-                ev.type === "PANIC_SELL" ||
-                ev.type === "TAKE_PROFIT" ||
-                (ev.characterId === "char-aegis" && ev.type === "ENTRY")
-            )
-            .map((ev) => {
-              const ex = toX(ev.tick);
-              const ey = toY(ev.price);
-              const isLiq = ev.type === "LIQUIDATED";
-              const labelY = isLiq ? Math.max(marginTop + 14, ey - 18) : Math.min(marginTop + plotH - 8, ey + 20);
-              return (
-                <g key={ev.id}>
-                  {/* Dramatic Liquidation Shockwave Burst */}
-                  {isLiq && (
-                    <>
-                      {isFreshLiqBurst && (
-                        <circle
-                          key={`burst-${safeTick}`}
-                          cx={ex}
-                          cy={ey}
-                          r="12"
-                          fill="none"
-                          stroke="#f43f5e"
-                          strokeWidth="2.4"
-                          className="arena-explosion-ring"
-                        />
-                      )}
-                      <circle cx={ex} cy={ey} r="9" fill="rgba(244, 63, 94, 0.28)" />
-                      <line x1={ex - 6} y1={ey - 6} x2={ex + 6} y2={ey + 6} stroke="#fda4af" strokeWidth="2.2" />
-                      <line x1={ex + 6} y1={ey - 6} x2={ex - 6} y2={ey + 6} stroke="#fda4af" strokeWidth="2.2" />
-                    </>
-                  )}
-                  {!isLiq && (
-                    <circle
-                      cx={ex}
-                      cy={ey}
-                      r="4.2"
-                      fill={ev.accentColor}
-                      stroke="#030711"
-                      strokeWidth="1.4"
-                    />
-                  )}
-                  <rect
-                    x={Math.min(Math.max(marginLeft + 2, ex - 34), width - marginRight - 72)}
-                    y={labelY - 11}
-                    width={70}
-                    height={15}
-                    rx={2.5}
-                    fill={isLiq ? "#4c0519" : "#071426"}
-                    stroke={ev.accentColor}
-                    strokeWidth="0.9"
-                  />
-                  <text
-                    x={Math.min(Math.max(marginLeft + 37, ex + 1), width - marginRight - 37)}
-                    y={labelY - 0.5}
-                    textAnchor="middle"
-                    fill={isLiq ? "#ffe4e6" : ev.accentColor}
-                    fontSize="8.5"
-                    fontFamily="monospace"
-                    fontWeight="bold"
-                  >
-                    {ev.shortLabel} {isLiq ? "LIQ!" : ev.badge}
-                  </text>
-                </g>
-              );
-            })}
-
-          {/* Live Racing Character Markers Along the Active Price Line */}
-          {characters.map((ch) => {
-            if (
-              ch.isLiquidated ||
-              ch.status === "PANIC_OUT" ||
-              ch.status === "PROFIT_TAKEN"
-            ) {
-              // Exited characters stay pinned at their chart event badge with zero overlap
-              return null;
-            }
-            const cx = toX(ch.markerTick);
-            const cy = toY(ch.markerPrice);
-            const off = racingOffsets[ch.id] ?? { dx: 10, dy: -16 };
-            const tagX = Math.min(
-              Math.max(marginLeft + 4, cx + off.dx),
-              width - marginRight - 48
-            );
-            const tagY = Math.min(
-              Math.max(marginTop + 12, cy + off.dy),
-              marginTop + plotH - 6
-            );
-
+          {/* Collision-Resolved Character Event Pins & Racing Badges with Leader Lines */}
+          {chartCallouts.map((c) => {
+            const boxCenterX = c.boxX + c.boxW / 2;
+            const boxEdgeY = c.boxY > c.anchorY ? c.boxY : c.boxY + c.boxH;
             return (
-              <g
-                key={ch.id}
-                style={{ transition: "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)" }}
-              >
+              <g key={c.id}>
+                {/* Leader line from exact chart coordinate to collision-free pill */}
                 <line
-                  x1={cx}
-                  y1={cy}
-                  x2={tagX + 20}
-                  y2={tagY - 4}
-                  stroke={ch.accentColor}
-                  strokeWidth="0.8"
-                  strokeOpacity="0.55"
+                  x1={c.anchorX}
+                  y1={c.anchorY}
+                  x2={boxCenterX}
+                  y2={boxEdgeY}
+                  stroke={c.accentColor}
+                  strokeWidth="1.4"
+                  strokeOpacity="0.82"
+                  strokeDasharray={c.kind === "racing" ? "3 2" : undefined}
                 />
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r="4"
-                  fill={ch.accentColor}
-                  stroke="#030711"
-                  strokeWidth="1.2"
-                />
+
+                {/* Anchor Marker on Price Line */}
+                {c.isLiq ? (
+                  <>
+                    {isFreshLiqBurst && (
+                      <circle
+                        key={`burst-${safeTick}`}
+                        cx={c.anchorX}
+                        cy={c.anchorY}
+                        r="13"
+                        fill="none"
+                        stroke="#f43f5e"
+                        strokeWidth="2.6"
+                        className="arena-explosion-ring"
+                      />
+                    )}
+                    <circle
+                      cx={c.anchorX}
+                      cy={c.anchorY}
+                      r="10"
+                      fill="rgba(244, 63, 94, 0.32)"
+                    />
+                    <line
+                      x1={c.anchorX - 6.5}
+                      y1={c.anchorY - 6.5}
+                      x2={c.anchorX + 6.5}
+                      y2={c.anchorY + 6.5}
+                      stroke="#fda4af"
+                      strokeWidth="2.4"
+                    />
+                    <line
+                      x1={c.anchorX + 6.5}
+                      y1={c.anchorY - 6.5}
+                      x2={c.anchorX - 6.5}
+                      y2={c.anchorY + 6.5}
+                      stroke="#fda4af"
+                      strokeWidth="2.4"
+                    />
+                  </>
+                ) : (
+                  <circle
+                    cx={c.anchorX}
+                    cy={c.anchorY}
+                    r="4.8"
+                    fill={c.accentColor}
+                    stroke="#030711"
+                    strokeWidth="1.5"
+                  />
+                )}
+
+                {/* Larger High-Contrast Pill Label (readable at 390px phone & 1440px Tesla) */}
                 <rect
-                  x={tagX}
-                  y={tagY - 11}
-                  width={44}
-                  height={14}
-                  rx={3}
-                  fill="rgba(4, 10, 20, 0.92)"
-                  stroke={ch.accentColor}
-                  strokeWidth="1"
+                  x={c.boxX}
+                  y={c.boxY}
+                  width={c.boxW}
+                  height={c.boxH}
+                  rx={4}
+                  fill={c.bgFill}
+                  stroke={c.accentColor}
+                  strokeWidth="1.5"
                 />
                 <text
-                  x={tagX + 22}
-                  y={tagY - 1}
+                  x={boxCenterX}
+                  y={c.boxY + 17}
                   textAnchor="middle"
-                  fill={ch.accentColor}
-                  fontSize="8.5"
+                  fill={c.textFill}
+                  fontSize="14"
                   fontFamily="monospace"
                   fontWeight="bold"
                 >
-                  {ch.shortLabel}
+                  {c.label}
                 </text>
               </g>
             );
@@ -687,8 +795,12 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         </svg>
       </div>
 
-      {/* Clean Legend Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+      {/* Clean Legend Footer (hidden on mobile during live mission so Top-3 + Sticky Deck fit one 390px screen) */}
+      <div
+        className={`${
+          compactMobile ? "hidden lg:flex" : "flex"
+        } flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400`}
+      >
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
           <span className="inline-flex items-center gap-1.5 text-[#00f5d4]">
             <span className="inline-block h-2 w-2 rounded-full bg-[#00f5d4]" />

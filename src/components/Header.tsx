@@ -49,6 +49,7 @@ interface HeaderProps {
   onToggleDayMode?: () => void;
   onOpenMissionHub?: () => void;
   compact?: boolean;
+  minimalMobile?: boolean;
 }
 
 export interface CoreSourceStatus {
@@ -330,6 +331,7 @@ export const Header: React.FC<HeaderProps> = ({
   isDayMode = false,
   onToggleDayMode,
   compact = false,
+  minimalMobile = false,
 }) => {
   const [timeStr, setTimeStr] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -379,14 +381,21 @@ export const Header: React.FC<HeaderProps> = ({
   const liveStatus = formatLiveStatusButton(dataStatus, statusError, statusLoading);
 
   return (
-    <header className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip">
+    <header
+      data-arena-compact={minimalMobile ? "true" : "false"}
+      className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip"
+    >
       {/* Top Plasma Conduit Line */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-[2px] xeno-conduit-rail pointer-events-none"
       />
 
-      <div className="sb-fold-header-inner max-w-[1800px] mx-auto px-2.5 sm:px-5 py-2 sm:py-0 sm:h-[60px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-3 relative">
+      <div
+        className={`sb-fold-header-inner max-w-[1800px] mx-auto px-2.5 sm:px-5 ${
+          minimalMobile ? "py-1 min-h-[46px] sm:py-0 sm:h-[60px]" : "py-2 sm:py-0 sm:h-[60px]"
+        } flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-3 relative`}
+      >
         {/* Brand Identity */}
         <a
           href="/"
@@ -402,7 +411,7 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <div className="relative">
             <StockBlocLogo
-              size="md"
+              size={minimalMobile ? "sm" : "md"}
               showText={false}
               className="group-hover:scale-105 transition-transform duration-200 drop-shadow-[0_0_12px_rgba(0,245,212,0.5)]"
             />
@@ -412,6 +421,11 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="font-display text-xs sm:text-base tracking-[0.14em] sm:tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors flex items-center gap-1 leading-none xeno-neon-text">
                 STOCK BLOC<span className="text-[#00f5d4]">.</span>
               </span>
+              {minimalMobile && (
+                <span className="sm:hidden text-[9.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-[#00f5d4]">
+                  ARENA SIM
+                </span>
+              )}
             </div>
             <p className="sb-fold-header-sub hidden sm:flex text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
               <span>QUANT TERMINAL</span>
@@ -427,8 +441,8 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </a>
 
-        {/* Live Data Status Button — below header row on mobile (<640px) so it never overlaps icons; inline on desktop */}
-        {!compact && (
+        {/* Live Data Status Button — hidden on compact/minimalMobile routes so live Arena missions never lose vertical space to the Senate/SEC pill */}
+        {!compact && !minimalMobile && (
           <div className="order-3 sm:order-2 w-full sm:w-auto sm:mr-auto md:mr-0 flex items-center pt-1.5 sm:pt-0 border-t border-[#00f5d4]/15 sm:border-t-0 sm:pl-3 sm:border-l sm:border-[#00f5d4]/25 min-w-0">
             <button
               type="button"

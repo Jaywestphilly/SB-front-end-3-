@@ -613,11 +613,11 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                   triggerHaptic("selection");
                   onSelectTab("the_arena");
                 }}
-                className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs sm:text-sm uppercase tracking-wider text-white cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-ink sb-crystal-ink--teal min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-extrabold text-xs sm:text-sm uppercase tracking-wider text-slate-950 cursor-pointer"
               >
-                <Target className="w-4 h-4 shrink-0 text-[#00f5d4]" aria-hidden="true" />
+                <Target className="w-4 h-4 shrink-0 text-slate-950" aria-hidden="true" />
                 <span>PLAY THE ARENA</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[#00f5d4]" aria-hidden="true" />
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 text-slate-950" aria-hidden="true" />
               </a>
 
               <a
@@ -1184,10 +1184,10 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 triggerHaptic("selection");
                 onSelectTab("the_arena");
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-h-[48px] px-6 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs sm:text-sm uppercase tracking-wider text-white shrink-0 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-ink sb-crystal-ink--teal min-h-[48px] px-6 py-3 inline-flex items-center justify-center gap-2 font-mono font-extrabold text-xs sm:text-sm uppercase tracking-wider text-slate-950 shrink-0 cursor-pointer"
             >
               <span>PLAY THE ARENA</span>
-              <ArrowRight className="w-4 h-4 text-[#00f5d4]" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-slate-950" aria-hidden="true" />
             </a>
           </div>
         </div>
