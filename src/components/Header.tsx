@@ -437,28 +437,28 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               aria-label={`Data feed status: ${liveStatus.label}`}
               data-status-severity={liveStatus.severity}
-              className={`sb-hologlass-btn px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] text-[10px] font-mono font-semibold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap max-w-full sm:max-w-[300px] min-w-0 text-white ${
+              className={`sb-hologlass-btn sb-crystal-ink px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap max-w-full sm:max-w-[300px] min-w-0 text-slate-950 ${
                 liveStatus.severity === "fresh"
-                  ? "sb-hologlass-btn--green"
+                  ? "sb-hologlass-btn--green sb-crystal-ink--green"
                   : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"
-                    ? "sb-hologlass-btn--amber"
-                    : "sb-hologlass-btn--teal"
+                    ? "sb-hologlass-btn--amber sb-crystal-ink--amber"
+                    : "sb-hologlass-btn--teal sb-crystal-ink--teal"
               }`}
               title={liveStatus.title}
             >
               <span
                 aria-hidden="true"
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                className={`w-2 h-2 rounded-full shrink-0 ${
                   liveStatus.severity === "fresh"
-                    ? "bg-[#00ff9d]"
+                    ? "bg-teal-800"
                     : liveStatus.severity === "delayed"
-                      ? "bg-amber-400"
+                      ? "bg-amber-800"
                       : liveStatus.severity === "unavailable"
-                        ? "bg-amber-400"
-                        : "bg-slate-300"
+                        ? "bg-amber-800"
+                        : "bg-slate-700"
                 }`}
               />
-              <span className="tabular-nums-strict truncate">{liveStatus.label}</span>
+              <span className="tabular-nums-strict truncate text-slate-950">{liveStatus.label}</span>
             </button>
           </div>
         )}
@@ -471,16 +471,16 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="sb-hologlass-btn sb-hologlass-btn--teal w-full min-h-[44px] px-3.5 py-1.5 text-left flex items-center justify-between gap-2 text-xs text-white group cursor-pointer"
+            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-ink sb-crystal-ink--teal w-full min-h-[44px] px-3.5 py-1.5 text-left flex items-center justify-between gap-2 text-xs text-slate-950 group cursor-pointer"
             title="Search tickers, filings, or views (⌘K)"
           >
             <span className="flex items-center gap-2 truncate">
-              <Search className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
-              <span className="font-mono text-[11px] text-white/90 truncate">
+              <Search className="w-3.5 h-3.5 text-slate-950 shrink-0" />
+              <span className="font-mono text-[11px] font-semibold text-slate-950 truncate">
                 Search tickers or jump to any section...
               </span>
             </span>
-            <kbd className="px-1.5 py-0.5 text-[9.5px] font-martian font-bold text-white bg-[#020a15]/80 border border-[#00f5d4]/50 rounded shrink-0">
+            <kbd className="px-1.5 py-0.5 text-[9.5px] font-martian font-bold text-slate-950 bg-white/80 border border-slate-900/30 rounded shrink-0">
               ⌘K
             </kbd>
           </button>
@@ -494,10 +494,10 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-ink sb-crystal-ink--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-slate-950 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label="Search tickers"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-4 h-4 text-slate-950" />
           </button>
           <button
             type="button"
@@ -505,13 +505,13 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               setIsMobileMenuOpen((prev) => !prev);
             }}
-            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-ink sb-crystal-ink--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-slate-950 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label={isMobileMenuOpen ? "Close menu" : "Open navigation menu"}
           >
             {isMobileMenuOpen ? (
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5 text-slate-950" />
             ) : (
-              <Menu className="w-5 h-5" />
+              <Menu className="w-5 h-5 text-slate-950" />
             )}
           </button>
         </div>
@@ -524,10 +524,10 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="md:hidden sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer"
+            className="md:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-ink sb-crystal-ink--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-slate-950 flex items-center justify-center cursor-pointer"
             title="Search tickers (⌘K)"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-4 h-4 text-slate-950" />
           </button>
 
           {/* AI Market Copilot */}

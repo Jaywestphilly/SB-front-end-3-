@@ -1307,8 +1307,8 @@ export function App() {
         onOpenMissionHub={() => setIsMissionHubOpen(true)}
       />
 
-      {/* Slim Optical Ticker Tape Ribbon with Pause-on-Hover - Hidden on default What Changed screen and agent routes */}
-      {!isAgentRoute && activeTab !== "what_changed" && (
+      {/* Slim Optical Ticker Tape Ribbon with Pause-on-Hover - Hidden on default What Changed screen, agent routes, and The Arena simulation */}
+      {!isAgentRoute && activeTab !== "what_changed" && activeTab !== "the_arena" && (
         <div
           className={`w-full h-[30px] bg-[#030812]/92 backdrop-blur-xl border-b px-3 flex items-center gap-2.5 text-xs font-mono transition-all relative z-[20] marquee-pause-on-hover ${
             isSyncingLiveQuotes

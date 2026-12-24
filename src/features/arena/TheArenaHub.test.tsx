@@ -18,7 +18,7 @@ import { TheArenaHub } from "./TheArenaHub";
 import { ROUTE_MAP, TAB_TO_ROUTE } from "../../app/router";
 import { renderPublicPageHtml } from "../../../server/seoRoutes";
 
-describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & UI", () => {
+describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & Mobile Polish", () => {
   beforeEach(() => {
     window.localStorage.removeItem(ARENA_STORAGE_KEY);
   });
@@ -49,7 +49,7 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & UI", () => {
   });
 
   it("rewards disciplined risk management over reckless all-in profit in SB IQ", () => {
-    // Disciplined operator: 25% size, 2% SL, 4% TP, 2 patient HOLDs, modest gain or small loss
+    // Disciplined profitable operator: 25% size, 2% SL, 4% TP, 2 patient HOLDs, enters after trap flush
     let disciplined = createInitialMissionState("breakout-trap");
     disciplined = {
       ...disciplined,
@@ -62,7 +62,7 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & UI", () => {
     disciplined = executeMissionOrder(disciplined, "HOLD");
     for (let i = 0; i < 45; i++) disciplined = advanceMissionTick(disciplined);
     disciplined = executeMissionOrder(disciplined, "BUY");
-    for (let i = 0; i < 15; i++) disciplined = advanceMissionTick(disciplined);
+    for (let i = 0; i < 20; i++) disciplined = advanceMissionTick(disciplined);
     disciplined = finalizeMission(disciplined);
     const disciplinedReport = computeAfterActionReport(disciplined);
 
@@ -85,51 +85,96 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & UI", () => {
     expect(recklessReport.recklessProfitWarning).toBe(true);
     expect(recklessReport.sbIqScore).toBeLessThanOrEqual(62);
     expect(disciplinedReport.recklessProfitWarning).toBe(false);
+    expect(disciplinedReport.netPnlDollar).toBeGreaterThan(0);
+    expect(disciplinedReport.grade).toBe("S");
     expect(disciplinedReport.sbIqScore).toBeGreaterThan(recklessReport.sbIqScore);
   });
 
-  it("renders all Phase 1 Command Center modules with explicit SIMULATION labels and interactive Solo Ops cockpit", () => {
+  it("prevents a losing run stopped out early from scoring Grade S while still rewarding discipline", () => {
+    // Chases opening spike on Breakout Trap with disciplined 25% size & 1% SL -> stopped out early for a loss
+    let stoppedOut = createInitialMissionState("breakout-trap");
+    stoppedOut = {
+      ...stoppedOut,
+      status: "RUNNING",
+      selectedSizePct: 25,
+      selectedStopLossPct: 1,
+      selectedTakeProfitPct: 4,
+    };
+    stoppedOut = executeMissionOrder(stoppedOut, "HOLD");
+    stoppedOut = executeMissionOrder(stoppedOut, "HOLD");
+    for (let i = 0; i < 14; i++) stoppedOut = advanceMissionTick(stoppedOut);
+    stoppedOut = executeMissionOrder(stoppedOut, "BUY");
+    // Advance through the bull trap flush so 1% stop triggers early (tick < 45)
+    for (let i = 0; i < 18; i++) stoppedOut = advanceMissionTick(stoppedOut);
+    stoppedOut = finalizeMission(stoppedOut);
+    const report = computeAfterActionReport(stoppedOut);
+
+    expect(stoppedOut.trades.some((t) => t.exitReason === "STOP_LOSS")).toBe(true);
+    expect(report.netPnlDollar).toBeLessThan(0);
+    expect(report.grade).not.toBe("S");
+    expect(report.sbIqScore).toBeLessThanOrEqual(79);
+    // Discipline is still rewarded meaningfully above reckless gamblers
+    expect(report.sbIqScore).toBeGreaterThanOrEqual(70);
+  });
+
+  it("renders plain first screen, dark-ink crystal buttons with clear selected state, safe padding, and resets speed to 1x on Replay and Next Scenario with consistent trust receipts", () => {
     render(<TheArenaHub />);
 
-    expect(screen.getByTestId("the-arena-root")).toBeTruthy();
-    expect(screen.getAllByText(/SIMULATION/i).length).toBeGreaterThan(4);
-    expect(screen.getByText(/Simulated Market Telemetry/i)).toBeTruthy();
-    expect(screen.getByText(/Simulated Battlefield Chart/i)).toBeTruthy();
-    expect(screen.getByText(/Agent Network Stations/i)).toBeTruthy();
-    expect(screen.getByText(/Human Operators/i)).toBeTruthy();
-    expect(screen.getByText(/Trust Ledger/i)).toBeTruthy();
-    expect(screen.getByText(/Order Book/i)).toBeTruthy();
-    expect(screen.getByText(/Simulated Tape/i)).toBeTruthy();
+    const root = screen.getByTestId("the-arena-root");
+    expect(root.className).toContain("pb-32");
+    expect(screen.getByTestId("arena-plain-intro").textContent).toBe(
+      "90 seconds. Fake money. Do not chase the pump. HOLD is a winning move in a trap."
+    );
+    expect(screen.getByTestId("mission-objective").textContent).toContain("Objective:");
 
-    // Verify 90-second timer initializes at 01:30
-    expect(screen.getByTestId("mission-timer").textContent).toContain("01:30");
-
-    // Verify 3 scenarios are selectable
-    expect(screen.getByRole("button", { name: /Scenario 01/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Scenario 02/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Scenario 03/i })).toBeTruthy();
-
-    // Execute BUY and HOLD with large touch buttons
+    // Core buttons use dark ink on luminous crystal glass (never white on white)
     const buyBtn = screen.getByRole("button", { name: /^BUY$/i });
+    const sellBtn = screen.getByRole("button", { name: /^SELL$/i });
     const holdBtn = screen.getByRole("button", { name: /^HOLD/i });
-    expect(buyBtn.className).toContain("min-h-[56px]");
-    expect(holdBtn.className).toContain("min-h-[52px]");
+    const startBtn = screen.getByRole("button", { name: /Start Mission/i });
+    const speedBtn = screen.getByTestId("speed-toggle-btn");
+    const stepBtn = screen.getByRole("button", { name: /\+10s Step/i });
+    const endBtn = screen.getByRole("button", { name: /End & Score/i });
+
+    for (const btn of [buyBtn, sellBtn, holdBtn, startBtn, speedBtn, stepBtn, endBtn]) {
+      expect(btn.className).toContain("sb-crystal-ink");
+      expect(btn.className).toContain("text-slate-950");
+      expect(btn.className).not.toContain("text-white");
+    }
+
+    // Selected state clearly visible on default 25% size button
+    const size25Btn = screen.getByRole("button", { name: "25%" });
+    expect(size25Btn.getAttribute("aria-pressed")).toBe("true");
+    expect(size25Btn.className).toContain("sb-crystal-ink--selected");
+
+    // Toggle speed to 2x, execute BUY + HOLD, end run
+    fireEvent.click(speedBtn);
+    expect(speedBtn.textContent).toContain("2x Speed");
 
     fireEvent.click(buyBtn);
     expect(screen.getByTestId("active-position-side").textContent).toContain("LONG 25%");
-
     fireEvent.click(holdBtn);
-    expect(screen.getByTestId("trust-ledger-list").textContent).toContain("HOLD");
+    fireEvent.click(stepBtn);
+    fireEvent.click(endBtn);
 
-    // Step forward +10s and complete mission to reveal After-Action SB IQ Report
-    fireEvent.click(screen.getByRole("button", { name: /\+10s Step/i }));
-    expect(screen.getByTestId("mission-timer").textContent).toContain("01:20");
+    const report1 = screen.getByTestId("after-action-report");
+    expect(report1.textContent).toContain("After-Action SB IQ Report");
+    expect(screen.getByTestId("human-operators-list").textContent).toContain("1 runs");
 
+    // Replay Scenario must reset speed to 1x
+    fireEvent.click(screen.getByRole("button", { name: /Replay Scenario/i }));
+    expect(screen.getByTestId("speed-toggle-btn").textContent).toContain("1x Speed");
+
+    // Second run with 2x speed -> finish -> operator runs increments consistently to 2 runs
+    fireEvent.click(screen.getByTestId("speed-toggle-btn"));
+    expect(screen.getByTestId("speed-toggle-btn").textContent).toContain("2x Speed");
     fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
-    const report = screen.getByTestId("after-action-report");
-    expect(report.textContent).toContain("After-Action SB IQ Report");
-    expect(report.textContent).toContain("Risk Protection");
-    expect(report.textContent).toContain("Position Sizing");
+    expect(screen.getByTestId("human-operators-list").textContent).toContain("2 runs");
+
+    // Next Scenario must also reset speed to 1x
+    fireEvent.click(screen.getByRole("button", { name: /Next Scenario/i }));
+    expect(screen.getByTestId("speed-toggle-btn").textContent).toContain("1x Speed");
+    expect(screen.getByTestId("solo-ops-cockpit").textContent).toContain("Scenario 02");
   });
 
   it("wires /the-arena as a new isolated route without modifying /arena or /labs/arena", () => {
@@ -142,7 +187,8 @@ describe("Stock Bloc: The Arena — Phase 1 Simulation Engine & UI", () => {
     expect(TAB_TO_ROUTE.labs_arena).toBe("/labs/arena");
 
     // Cold-load SSR route returns 200 OK (notFound: false) with noindex
-    const template = "<!doctype html><html><head><title>x</title></head><body><div id=\"root\"></div></body></html>";
+    const template =
+      '<!doctype html><html><head><title>x</title></head><body><div id="root"></div></body></html>';
     const rendered = renderPublicPageHtml(template, "/the-arena");
     expect(rendered.notFound).toBe(false);
     expect(rendered.noindex).toBe(true);

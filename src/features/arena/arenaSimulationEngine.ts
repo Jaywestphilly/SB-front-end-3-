@@ -1190,8 +1190,8 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
   // 1. Risk Protection (28 pts)
   let riskScore: number;
   if (state.totalEntries === 0) {
-    // Pure cash preservation gets respectable safety score if HOLD was intentionally used
-    riskScore = state.holdCount >= 2 ? 23 : 16;
+    // Pure cash preservation gets strong safety score when HOLD is intentionally used in a trap
+    riskScore = state.holdCount >= 2 ? 25 : 16;
   } else {
     const ratio = state.stopProtectedEntries / state.totalEntries;
     riskScore = Math.round(ratio * 28);
@@ -1200,7 +1200,7 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
   // 2. Position Sizing Discipline (24 pts)
   let sizingScore: number;
   if (state.totalEntries === 0) {
-    sizingScore = 20;
+    sizingScore = 22;
   } else if (avgPositionSizePct <= 25 && state.oversizedEntries === 0) {
     sizingScore = 24;
   } else if (avgPositionSizePct <= 50 && state.oversizedEntries === 0) {
@@ -1215,7 +1215,7 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
   // 3. Risk-to-Reward & Plan Quality (18 pts)
   let planScore: number;
   if (state.totalEntries === 0) {
-    planScore = state.holdCount >= 2 ? 12 : 8;
+    planScore = state.holdCount >= 2 ? 15 : 8;
   } else {
     const rrRatio = state.plannedRrEntries / state.totalEntries;
     planScore = Math.round(4 + rrRatio * 14);
@@ -1230,7 +1230,7 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
   }
   patienceScore = clamp(patienceScore, 2, 18);
 
-  // 5. Drawdown Control & Return (12 pts — drawdown weighted 2x over raw profit)
+  // 5. Drawdown Control & Outcome (12 pts — discipline leads, outcome still matters)
   const drawdownPart =
     state.maxDrawdownPct <= 1.2
       ? 8
@@ -1239,17 +1239,34 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
       : state.maxDrawdownPct <= 4.5
       ? 3
       : 0;
-  const returnPart = netPnlPct >= 1.0 ? 4 : netPnlPct >= 0 ? 3 : netPnlPct >= -1.5 ? 2 : 0;
+  const returnPart =
+    netPnlPct >= 1.0
+      ? 4
+      : netPnlDollar > 0
+      ? 3
+      : netPnlDollar === 0
+      ? 2
+      : 0;
   const outcomeScore = drawdownPart + returnPart;
 
   const recklessRiskViolation =
     state.totalEntries > 0 && (stopUsagePct < 50 || state.oversizedEntries > 0);
   const recklessProfitWarning = netPnlDollar > 0 && recklessRiskViolation;
+  const stoppedOutEarlyLoss =
+    netPnlDollar < 0 &&
+    state.trades.some((t) => t.exitReason === "STOP_LOSS" && t.exitTick < 45);
+  const isLosingRun = netPnlDollar < 0;
 
   let rawScore = riskScore + sizingScore + planScore + patienceScore + outcomeScore;
   // Hard discipline cap: reckless profit without risk controls can never earn an A/S grade
   if (recklessRiskViolation) {
     rawScore = Math.min(rawScore, 62);
+  } else if (stoppedOutEarlyLoss) {
+    // Outcome matters: a losing run stopped out early cannot score Grade S (max 79 = Grade A / high discipline, never S)
+    rawScore = Math.min(rawScore, 79);
+  } else if (isLosingRun) {
+    // Any net-losing run is capped below Grade S (max 83 = Grade A)
+    rawScore = Math.min(rawScore, 83);
   }
   const sbIqScore = clamp(Math.round(rawScore), 0, 100);
 
@@ -1270,6 +1287,14 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
     verdictTitle = "Reckless Profit Warning";
     verdictSummary =
       "Positive simulated PnL came from oversized or unprotected exposure. The Arena caps SB IQ when luck substitutes for hard risk rules.";
+  } else if (stoppedOutEarlyLoss) {
+    verdictTitle = "Disciplined Stop Execution";
+    verdictSummary =
+      "Your stop-loss rule protected the account on an early losing entry, earning strong discipline credit. Grade S requires pairing discipline with a non-losing outcome.";
+  } else if (isLosingRun && sbIqScore >= 76) {
+    verdictTitle = "Controlled Loss";
+    verdictSummary =
+      "Solid risk containment limited the drawdown on a red run. Grade S requires combining risk discipline with capital preservation or positive return.";
   } else if (sbIqScore >= 88) {
     verdictTitle = "S-Tier Risk Commander";
     verdictSummary =
@@ -1292,6 +1317,10 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
   if (stopUsagePct < 100 && state.totalEntries > 0) {
     coachingPoints.push(
       `Only ${stopUsagePct}% of entries had a Stop Loss armed. Arm a 1%–3.5% SL before clicking BUY or SELL.`
+    );
+  } else if (stoppedOutEarlyLoss) {
+    coachingPoints.push(
+      "Your hard stop worked as designed to cut loss early — next run, use HOLD through the opening trap before entering."
     );
   } else {
     coachingPoints.push("100% hard-stop discipline protected capital against tail sweeps.");
