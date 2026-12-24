@@ -140,7 +140,7 @@ export const BrokerageAffiliateModal: React.FC<
             initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
-            className="w-full max-w-2xl bg-[#030914] border border-emerald-500/40 rounded-3xl p-5 sm:p-7 shadow-2xl relative text-white space-y-6 overflow-hidden alien-card my-auto"
+            className="sb-liquid-glass-modal w-full max-w-2xl rounded-3xl p-5 sm:p-7 relative text-white space-y-6 overflow-hidden my-auto"
           >
             {/* Background Glow */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />

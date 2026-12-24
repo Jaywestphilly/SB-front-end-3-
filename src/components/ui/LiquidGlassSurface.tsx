@@ -223,7 +223,7 @@ export const LiquidGlassSurface: React.FC<LiquidGlassSurfaceProps> = ({
     variant === "slab"
       ? "liquid-glass-slab"
       : variant === "modal"
-        ? "liquid-glass-surface bg-[#030a16]/95"
+        ? "sb-liquid-glass-modal"
         : "liquid-glass-surface";
 
   const shapeClass =

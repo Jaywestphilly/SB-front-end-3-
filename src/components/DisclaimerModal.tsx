@@ -34,7 +34,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-3xl max-h-[85vh] bg-[#05111d] border-2 border-amber-500/50 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+          className="sb-liquid-glass-modal relative w-full max-w-3xl max-h-[85vh] rounded-2xl flex flex-col overflow-hidden"
         >
           {/* Header */}
           <div className="flex items-center justify-between p-4 sm:p-6 border-b border-amber-500/30 bg-amber-500/10">

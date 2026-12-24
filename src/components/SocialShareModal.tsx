@@ -208,7 +208,7 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-2xl bg-neutral-950 border border-cyan-500/40 alien-block-cut shadow-2xl shadow-cyan-950/60 overflow-hidden flex flex-col max-h-[92vh]"
+          className="sb-liquid-glass-modal relative w-full max-w-2xl alien-block-cut overflow-hidden flex flex-col max-h-[92vh]"
         >
           {/* Header Bar */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-cyan-900/40 bg-neutral-900/60">

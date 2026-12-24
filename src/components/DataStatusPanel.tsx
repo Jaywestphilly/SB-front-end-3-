@@ -224,7 +224,7 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-xl max-h-[88vh] overflow-y-auto bg-[#040f18] border border-cyan-500/40 rounded-2xl p-6 space-y-5 text-neutral-100 shadow-2xl font-mono"
+          className="sb-liquid-glass-modal w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl p-6 space-y-5 text-neutral-100 font-mono"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-cyan-500/30 pb-4">

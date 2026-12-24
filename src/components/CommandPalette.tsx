@@ -344,7 +344,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.14 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl bg-[#020608]/95 border border-[#00f5d4]/35 shadow-[0_24px_70px_-14px_rgba(0,0,0,0.95),0_0_40px_-12px_rgba(0,245,212,0.3)] overflow-hidden font-mono text-neutral-100 backdrop-blur-2xl"
+        className="sb-liquid-glass-modal relative w-full max-w-2xl overflow-hidden font-mono text-neutral-100 rounded-2xl"
       >
         {/* Micro-Beveled Alien Corner Brackets */}
         <span className="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00f5d4] z-20" />

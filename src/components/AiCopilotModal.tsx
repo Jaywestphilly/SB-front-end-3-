@@ -100,10 +100,10 @@ export const AiCopilotModal: React.FC<AiCopilotModalProps> = ({
             className="w-full max-w-xl xeno-glow-shell"
           >
             <div
-              className={`w-full liquid-glass-surface sm:xeno-clip-lg h-[86vh] sm:h-[670px] flex flex-col overflow-hidden relative text-[#f2faff] transition-shadow ${
+              className={`w-full sb-liquid-glass-modal sm:xeno-clip-lg h-[86vh] sm:h-[670px] flex flex-col overflow-hidden relative text-[#f2faff] transition-shadow ${
                 isLoading
                   ? "copilot-streaming-frame border-[#00f5d4]/80"
-                  : "border-[#00f5d4]/40"
+                  : ""
               }`}
             >
               {/* Top Plasma Conduit */}
