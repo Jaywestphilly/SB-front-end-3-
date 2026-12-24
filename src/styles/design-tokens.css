@@ -65,33 +65,36 @@
   --sb-space-6: 24px;
   --sb-touch-min: 44px;
 
-  /* Apple Liquid Glass Material Tokens (Tuned for Stock Bloc Dark Frame Language) */
+  /* Apple Liquid Glass Material Tokens (Visible on Stock Bloc Black Background) */
   --sb-lg-fill: linear-gradient(
-    168deg,
-    rgba(11, 22, 38, 0.78) 0%,
-    rgba(5, 12, 23, 0.86) 56%,
-    rgba(3, 8, 17, 0.91) 100%
+    172deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(26, 46, 74, 0.62) 34%,
+    rgba(11, 22, 40, 0.78) 100%
   );
   --sb-lg-fill-header: linear-gradient(
     180deg,
-    rgba(8, 17, 30, 0.82) 0%,
-    rgba(4, 10, 20, 0.88) 100%
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(20, 38, 62, 0.78) 38%,
+    rgba(10, 21, 38, 0.86) 100%
   );
   --sb-lg-fill-modal: linear-gradient(
-    162deg,
-    rgba(10, 21, 36, 0.84) 0%,
-    rgba(4, 11, 21, 0.91) 58%,
-    rgba(3, 7, 15, 0.94) 100%
+    165deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(22, 40, 66, 0.78) 28%,
+    rgba(10, 20, 37, 0.88) 70%,
+    rgba(7, 14, 27, 0.92) 100%
   );
-  --sb-lg-fill-solid: #060d18;
-  --sb-lg-blur: blur(24px) saturate(180%);
-  --sb-lg-border: rgba(226, 244, 255, 0.17);
-  --sb-lg-border-strong: rgba(226, 244, 255, 0.32);
-  --sb-lg-specular-top: rgba(255, 255, 255, 0.28);
-  --sb-lg-inner-glow: rgba(0, 245, 212, 0.08);
+  --sb-lg-fill-solid: #0b1524;
+  --sb-lg-blur: blur(24px) saturate(190%);
+  --sb-lg-border: rgba(235, 246, 255, 0.28);
+  --sb-lg-border-strong: rgba(235, 246, 255, 0.42);
+  --sb-lg-specular-top: rgba(255, 255, 255, 0.48);
+  --sb-lg-specular-bright: rgba(255, 255, 255, 0.76);
+  --sb-lg-inner-glow: rgba(255, 255, 255, 0.08);
   --sb-lg-shadow-deep:
-    0 20px 48px -12px rgba(0, 0, 0, 0.88),
-    0 8px 20px -8px rgba(0, 0, 0, 0.68);
+    0 20px 48px -12px rgba(0, 0, 0, 0.9),
+    0 8px 22px -8px rgba(0, 0, 0, 0.72);
 }
 
 /* ==========================================================================
@@ -417,16 +420,30 @@
 }
 
 /* ==========================================================================
-   LIQUID GLASS FLOATING PILL, HEADER BAR & MODAL MATERIAL SYSTEM
-   Apple HIG materials + Microsoft Fluent 2 4px spacing inside Stock Bloc's
-   dark frame language (Header bar, floating pill, and modal surfaces ONLY;
-   cards retain Credit Hub cut-corner .sb-terminal-frame / .sb-terminal-card).
+   LIQUID GLASS FLOATING TILES, HEADER BAR & MODAL MATERIAL SYSTEM
+   Apple HIG Liquid Glass + Microsoft Fluent 2 floating tile controls on a
+   4px spacing base. Header bar, floating tiles, and modal surfaces ONLY;
+   cards keep Credit Hub cut-corner .sb-terminal-frame / .sb-terminal-card.
    ========================================================================== */
 
-.sb-liquid-glass-pill {
+/* Container behind tiles is transparent so each rounded tile floats on its own */
+.sb-glass-tile-tray {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  gap: var(--sb-space-2); /* 8px between tiles */
+}
+
+.sb-glass-tile {
+  --sb-tile-rgb: 0, 245, 212;
   position: relative;
-  border-radius: 9999px;
-  padding: var(--sb-space-1);
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  min-height: var(--sb-touch-min);
+  min-width: var(--sb-touch-min);
+  color: #ffffff;
   background: var(--sb-lg-fill);
   backdrop-filter: var(--sb-lg-blur);
   -webkit-backdrop-filter: var(--sb-lg-blur);
@@ -434,72 +451,147 @@
   box-shadow:
     var(--sb-lg-shadow-deep),
     inset 0 1px 0 0 var(--sb-lg-specular-top),
-    inset 0 0 24px var(--sb-lg-inner-glow),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06);
+    inset 0 0 18px var(--sb-lg-inner-glow),
+    inset 0 -10px 22px -12px rgba(var(--sb-tile-rgb), 0.45),
+    0 6px 20px -8px rgba(var(--sb-tile-rgb), 0.24);
   transition:
-    border-color 180ms var(--ease-glass-glide),
-    box-shadow 200ms var(--ease-glass-glide);
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease,
+    background 200ms ease;
+  will-change: transform;
 }
 
-.sb-liquid-glass-pill::before {
+/* Bright specular top edge highlight inside the glass */
+.sb-glass-tile::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 16px;
-  right: 16px;
-  height: 1px;
+  inset: 0 0 auto 0;
+  height: 46%;
   pointer-events: none;
-  z-index: 2;
+  z-index: 0;
   background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.42) 24%,
-    rgba(0, 245, 212, 0.5) 50%,
-    rgba(255, 255, 255, 0.42) 76%,
+    180deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.07) 42%,
+    transparent 100%
+  );
+  transition: opacity 200ms ease;
+}
+
+/* Soft color bloom glowing from inside the bottom of the tile */
+.sb-glass-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    90% 78% at 50% 108%,
+    rgba(var(--sb-tile-rgb), 0.62) 0%,
+    rgba(var(--sb-tile-rgb), 0.26) 46%,
+    transparent 78%
+  );
+  opacity: 0.85;
+  transition: opacity 200ms ease;
+}
+
+.sb-glass-tile > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Per-action internal color bloom accents */
+.sb-glass-tile--teal {
+  --sb-tile-rgb: 0, 245, 212;
+}
+
+.sb-glass-tile--green {
+  --sb-tile-rgb: 16, 185, 129;
+}
+
+.sb-glass-tile--purple {
+  --sb-tile-rgb: 168, 85, 247;
+}
+
+.sb-glass-tile--blue {
+  --sb-tile-rgb: 56, 189, 248;
+}
+
+.sb-glass-tile--amber {
+  --sb-tile-rgb: 245, 158, 11;
+}
+
+/* Active tile: lifts up 6px, scales to 1.08, brighter bloom & specular top edge */
+.sb-glass-tile--active {
+  transform: translateY(-6px) scale(1.08);
+  z-index: 2;
+  border-color: rgba(var(--sb-tile-rgb), 0.78);
+  box-shadow:
+    0 24px 48px -10px rgba(0, 0, 0, 0.92),
+    0 10px 28px -6px rgba(var(--sb-tile-rgb), 0.5),
+    inset 0 1px 0 0 var(--sb-lg-specular-bright),
+    inset 0 0 24px rgba(var(--sb-tile-rgb), 0.22),
+    inset 0 -12px 26px -10px rgba(var(--sb-tile-rgb), 0.72);
+}
+
+.sb-glass-tile--active::before {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.11) 44%,
     transparent 100%
   );
 }
 
-.sb-pill-item {
-  position: relative;
-  border-radius: 9999px;
-  min-height: var(--sb-touch-min);
-  min-width: var(--sb-touch-min);
-  color: #dcebf7;
-  transition:
-    transform 180ms var(--ease-spring-snappy),
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    box-shadow 180ms ease;
-}
-
-.sb-pill-item:hover {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.09);
-}
-
-.sb-pill-item--active {
-  color: #ffffff;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 245, 212, 0.22) 0%,
-    rgba(8, 30, 50, 0.88) 100%
+.sb-glass-tile--active::after {
+  background: radial-gradient(
+    98% 90% at 50% 104%,
+    rgba(var(--sb-tile-rgb), 0.9) 0%,
+    rgba(var(--sb-tile-rgb), 0.42) 50%,
+    transparent 82%
   );
-  border-color: rgba(0, 245, 212, 0.52);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
-    inset 0 0 16px rgba(0, 245, 212, 0.14),
-    0 4px 14px -4px rgba(0, 0, 0, 0.65);
+  opacity: 1;
 }
 
+/* Desktop hover: identical 6px lift, 1.08 scale, brighter bloom & specular edge */
 @media (hover: hover) {
-  .sb-pill-item:hover {
-    transform: translateY(-1px);
+  .sb-glass-tile:hover {
+    transform: translateY(-6px) scale(1.08);
+    z-index: 3;
+    border-color: rgba(var(--sb-tile-rgb), 0.78);
+    box-shadow:
+      0 24px 48px -10px rgba(0, 0, 0, 0.92),
+      0 10px 28px -6px rgba(var(--sb-tile-rgb), 0.5),
+      inset 0 1px 0 0 var(--sb-lg-specular-bright),
+      inset 0 0 24px rgba(var(--sb-tile-rgb), 0.22),
+      inset 0 -12px 26px -10px rgba(var(--sb-tile-rgb), 0.72);
   }
-  .sb-pill-item:active {
-    transform: translateY(0) scale(0.98);
+
+  .sb-glass-tile:hover::before {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.38) 0%,
+      rgba(255, 255, 255, 0.11) 44%,
+      transparent 100%
+    );
   }
+
+  .sb-glass-tile:hover::after {
+    background: radial-gradient(
+      98% 90% at 50% 104%,
+      rgba(var(--sb-tile-rgb), 0.9) 0%,
+      rgba(var(--sb-tile-rgb), 0.42) 50%,
+      transparent 82%
+    );
+    opacity: 1;
+  }
+}
+
+/* Tap / click press scales to 0.97 then springs back smoothly */
+.sb-glass-tile:active,
+.sb-glass-tile--active:active {
+  transform: scale(0.97);
 }
 
 /* Liquid Glass Modal Surface (modals & sheets only) */
@@ -513,7 +605,7 @@
     var(--sb-lg-shadow-deep),
     inset 0 1px 0 0 var(--sb-lg-specular-top),
     inset 0 0 28px var(--sb-lg-inner-glow),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06);
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.1);
 }
 
 /* Liquid Glass Header Bar */
@@ -524,13 +616,13 @@
   border-bottom: 1px solid var(--sb-lg-border);
   box-shadow:
     0 14px 36px -14px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 0 rgba(0, 245, 212, 0.14);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 0 rgba(235, 246, 255, 0.14);
 }
 
 /* Solid dark fallback when backdrop-filter is unsupported */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .sb-liquid-glass-pill,
+  .sb-glass-tile,
   .sb-liquid-glass-modal,
   .liquid-glass-header {
     background: var(--sb-lg-fill-solid) !important;
@@ -1214,9 +1306,12 @@
     max-width: 640px !important;
   }
 
-  .sb-fold-bottom-nav .xeno-dock-console,
-  .sb-fold-bottom-nav .sb-liquid-glass-pill {
+  .sb-fold-bottom-nav .xeno-dock-console {
     padding: 4px !important;
+  }
+
+  .sb-fold-bottom-nav .sb-glass-tile-tray {
+    gap: 8px !important;
   }
 
   .sb-fold-bottom-nav .sb-fold-dock-btn {
@@ -1246,7 +1341,7 @@
    remains crisp and legible over any background.
    ========================================================================== */
 @media (prefers-reduced-transparency: reduce) {
-  .sb-liquid-glass-pill,
+  .sb-glass-tile,
   .sb-liquid-glass-modal,
   .liquid-glass-header,
   .liquid-glass-surface,
@@ -1261,17 +1356,18 @@
     box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.92) !important;
   }
 
-  .sb-liquid-glass-pill::before {
-    opacity: 0.4;
+  .sb-glass-tile::before,
+  .sb-glass-tile::after {
+    opacity: 0.25 !important;
   }
 
-  .sb-pill-item {
-    color: #f2faff !important;
+  .sb-glass-tile {
+    color: #ffffff !important;
   }
 
-  .sb-pill-item--active {
-    background: #0b2438 !important;
-    border-color: #00f5d4 !important;
+  .sb-glass-tile--active {
+    background: #10243b !important;
+    border-color: rgba(var(--sb-tile-rgb), 0.95) !important;
     color: #ffffff !important;
   }
 }
@@ -1281,8 +1377,10 @@
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .dock-item-spring,
-  .sb-liquid-glass-pill,
-  .sb-pill-item,
+  .sb-glass-tile,
+  .sb-glass-tile--active,
+  .sb-glass-tile::before,
+  .sb-glass-tile::after,
   .sb-liquid-glass-modal,
   .liquid-glass-header,
   .liquid-glass-surface,
