@@ -115,25 +115,33 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     footerSlot?: React.ReactNode
   ) => {
     const isOpen = activeDropdown === menuKey;
-    const triggerClass = `px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
+    const triggerAccent =
+      menuKey === "markets"
+        ? "sb-hologlass-btn--green"
+        : menuKey === "developers"
+          ? "sb-hologlass-btn--blue"
+          : menuKey === "more"
+            ? "sb-hologlass-btn--amber"
+            : "sb-hologlass-btn--teal";
+    const triggerClass = `sb-hologlass-btn ${triggerAccent} min-h-[44px] px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
       isActive
-        ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
+        ? "sb-hologlass-btn--active xeno-cmd-btn xeno-cmd-btn-active font-black"
         : isOpen
-          ? "xeno-cmd-btn text-white border-[#00f5d4]/80"
-          : "xeno-cmd-btn text-cyan-100/90 hover:text-white"
+          ? "xeno-cmd-btn border-[#00f5d4]/80"
+          : "xeno-cmd-btn"
     }`;
 
     const triggerContent = (
       <>
         <IconHeader
           className={`w-3.5 h-3.5 shrink-0 ${
-            isActive ? "text-slate-950" : "text-[#00f5d4]"
+            isActive ? "text-white" : "text-[#00f5d4]"
           }`}
         />
         <span>{label}</span>
         <ChevronDown
           className={`w-3 h-3 transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-[#00f5d4]" : "opacity-75"
+            isOpen ? "rotate-180 text-[#00f5d4]" : "opacity-80"
           }`}
         />
       </>
@@ -185,7 +193,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             className={`absolute top-full ${alignRight ? "right-0" : "left-0"} pt-2 min-w-[300px] w-max max-w-[360px] z-[50] animate-in fade-in slide-in-from-top-1 duration-150`}
           >
             <div className="xeno-glow-shell">
-              <div className="xeno-dropdown-tray p-2 overflow-y-auto max-h-[70vh] space-y-1 relative">
+              <div className="xeno-dropdown-tray p-2 overflow-y-auto max-h-[70vh] space-y-1.5 relative">
                 <div
                   aria-hidden="true"
                   className="absolute inset-x-4 top-0 h-[1.5px] xeno-conduit-rail pointer-events-none"
@@ -208,30 +216,28 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         setActiveDropdown(null);
                         onSelectTab(item.id);
                       }}
-                      className={`w-full px-3 py-2 xeno-clip-sm text-left font-mono text-[11.5px] flex items-center justify-between gap-3 transition-all cursor-pointer whitespace-nowrap group/item ${
-                        itemActive
-                          ? "bg-[#00f5d4]/18 text-[#00f5d4] border border-[#00f5d4]/55 font-bold"
-                          : "text-slate-200 hover:bg-[#00f5d4]/12 hover:text-white border border-transparent hover:border-[#00f5d4]/30"
+                      className={`sb-hologlass-btn sb-hologlass-btn--teal w-full min-h-[44px] px-3 py-2 text-left font-mono text-[11.5px] flex items-center justify-between gap-3 cursor-pointer whitespace-nowrap text-white group/item ${
+                        itemActive ? "sb-hologlass-btn--active font-bold" : ""
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
-                        <span className="text-[9.5px] text-cyan-400/75 tabular-nums-strict">
+                        <span className="text-[9.5px] text-cyan-300/80 tabular-nums-strict">
                           {num}
                         </span>
                         <span className="w-6 h-6 xeno-hex-pod bg-[#071b30] flex items-center justify-center shrink-0">
                           <Icon
                             className={`w-3 h-3 ${
-                              itemActive ? "text-[#00f5d4]" : "text-cyan-300"
+                              itemActive ? "text-white" : "text-cyan-300"
                             }`}
                           />
                         </span>
-                        <span className="font-sans font-semibold text-xs">
+                        <span className="font-sans font-semibold text-xs text-white">
                           {item.label}
                         </span>
                       </span>
                       <ChevronRight
                         className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover/item:translate-x-0.5 ${
-                          itemActive ? "text-[#00f5d4]" : "text-cyan-400/60"
+                          itemActive ? "text-[#00f5d4]" : "text-cyan-300/75"
                         }`}
                       />
                     </a>
@@ -312,15 +318,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             setActiveDropdown(null);
             onSelectTab("what_changed");
           }}
-          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] transition-all ${
+          className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
             isHomeActive
-              ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
-              : "xeno-cmd-btn text-cyan-100/90 hover:text-white"
+              ? "sb-hologlass-btn--active xeno-cmd-btn xeno-cmd-btn-active font-black"
+              : "xeno-cmd-btn"
           }`}
         >
           <Activity
             className={`w-3.5 h-3.5 shrink-0 ${
-              isHomeActive ? "text-slate-950" : "text-[#00f5d4]"
+              isHomeActive ? "text-white" : "text-[#00f5d4]"
             }`}
           />
           <span>WHAT CHANGED</span>
@@ -361,24 +367,24 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             aria-expanded={activeDropdown === "shop"}
             aria-haspopup="menu"
             onClick={() => triggerHaptic("selection")}
-            className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] transition-all ${
+            className={`sb-hologlass-btn sb-hologlass-btn--purple min-h-[44px] px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
               isShopActive
-                ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
+                ? "sb-hologlass-btn--active xeno-cmd-btn xeno-cmd-btn-active font-black"
                 : activeDropdown === "shop"
-                  ? "xeno-cmd-btn text-white border-[#00f5d4]/80"
-                  : "xeno-cmd-btn text-cyan-100/90 hover:text-white"
+                  ? "xeno-cmd-btn border-[#00f5d4]/80"
+                  : "xeno-cmd-btn"
             }`}
             title="Stock Bloc Merch & Books Store"
           >
             <ShoppingBag
               className={`w-3.5 h-3.5 shrink-0 ${
-                isShopActive ? "text-slate-950" : "text-[#00f5d4]"
+                isShopActive ? "text-white" : "text-purple-300"
               }`}
             />
             <span>SHOP</span>
             <ChevronDown
               className={`w-3 h-3 transition-transform duration-200 ${
-                activeDropdown === "shop" ? "rotate-180 text-[#00f5d4]" : "opacity-75"
+                activeDropdown === "shop" ? "rotate-180 text-purple-300" : "opacity-80"
               }`}
             />
           </a>
@@ -389,7 +395,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               className="absolute top-full left-0 pt-2 min-w-[260px] w-max max-w-[320px] z-[50] animate-in fade-in slide-in-from-top-1 duration-150"
             >
               <div className="xeno-glow-shell">
-                <div className="xeno-dropdown-tray p-2 space-y-1 relative">
+                <div className="xeno-dropdown-tray p-2 space-y-1.5 relative">
                   <div
                     aria-hidden="true"
                     className="absolute inset-x-4 top-0 h-[1.5px] xeno-conduit-rail pointer-events-none"
@@ -403,17 +409,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       triggerHaptic("selection");
                       setActiveDropdown(null);
                     }}
-                    className="w-full px-3 py-2 xeno-clip-sm text-left font-mono text-[11.5px] flex items-center justify-between gap-3 transition-all cursor-pointer whitespace-nowrap text-slate-200 hover:bg-[#00f5d4]/12 hover:text-white border border-transparent hover:border-[#00f5d4]/30"
+                    className="sb-hologlass-btn sb-hologlass-btn--purple w-full min-h-[44px] px-3 py-2 text-left font-mono text-[11.5px] flex items-center justify-between gap-3 cursor-pointer whitespace-nowrap text-white"
                   >
                     <span className="flex items-center gap-2.5">
                       <span className="w-6 h-6 xeno-hex-pod bg-[#071b30] flex items-center justify-center shrink-0">
-                        <ShoppingBag className="w-3 h-3 text-cyan-300" />
+                        <ShoppingBag className="w-3 h-3 text-purple-300" />
                       </span>
-                      <span className="font-sans font-semibold text-xs">
+                      <span className="font-sans font-semibold text-xs text-white">
                         Official Merch (Shopify)
                       </span>
                     </span>
-                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-cyan-400/60" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-purple-300/80" />
                   </a>
                   <a
                     href="/pricing"
@@ -426,21 +432,19 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       setActiveDropdown(null);
                       onSelectTab("pricing");
                     }}
-                    className={`w-full px-3 py-2 xeno-clip-sm text-left font-mono text-[11.5px] flex items-center justify-between gap-3 transition-all cursor-pointer whitespace-nowrap ${
-                      activeTab === "pricing"
-                        ? "bg-[#00f5d4]/18 text-[#00f5d4] border border-[#00f5d4]/55 font-bold"
-                        : "text-slate-200 hover:bg-[#00f5d4]/12 hover:text-white border border-transparent hover:border-[#00f5d4]/30"
+                    className={`sb-hologlass-btn sb-hologlass-btn--teal w-full min-h-[44px] px-3 py-2 text-left font-mono text-[11.5px] flex items-center justify-between gap-3 cursor-pointer whitespace-nowrap text-white ${
+                      activeTab === "pricing" ? "sb-hologlass-btn--active font-bold" : ""
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
                       <span className="w-6 h-6 xeno-hex-pod bg-[#071b30] flex items-center justify-center shrink-0">
                         <BookOpen className="w-3 h-3 text-cyan-300" />
                       </span>
-                      <span className="font-sans font-semibold text-xs">
+                      <span className="font-sans font-semibold text-xs text-white">
                         Books &amp; Store
                       </span>
                     </span>
-                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-cyan-400/60" />
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-cyan-300/80" />
                   </a>
                 </div>
               </div>
@@ -459,16 +463,16 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             setActiveDropdown(null);
             onSelectTab("brand");
           }}
-          className={`px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] transition-all ${
+          className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
             isAboutActive
-              ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
-              : "xeno-cmd-btn text-cyan-100/90 hover:text-white"
+              ? "sb-hologlass-btn--active xeno-cmd-btn xeno-cmd-btn-active font-black"
+              : "xeno-cmd-btn"
           }`}
           title="About Stock Bloc & The Stock Bloc Manifesto"
         >
           <Info
             className={`w-3.5 h-3.5 shrink-0 ${
-              isAboutActive ? "text-slate-950" : "text-amber-400"
+              isAboutActive ? "text-white" : "text-amber-300"
             }`}
           />
           <span>ABOUT</span>

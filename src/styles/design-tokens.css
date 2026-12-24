@@ -90,11 +90,23 @@
   --sb-lg-border: rgba(235, 246, 255, 0.28);
   --sb-lg-border-strong: rgba(235, 246, 255, 0.42);
   --sb-lg-specular-top: rgba(255, 255, 255, 0.48);
-  --sb-lg-specular-bright: rgba(255, 255, 255, 0.76);
+  --sb-lg-specular-bright: rgba(255, 255, 255, 0.78);
   --sb-lg-inner-glow: rgba(255, 255, 255, 0.08);
   --sb-lg-shadow-deep:
     0 20px 48px -12px rgba(0, 0, 0, 0.9),
     0 8px 22px -8px rgba(0, 0, 0, 0.72);
+
+  /* Bloc HoloGlass v3 + Alien Glitch Tokens */
+  --sb-hg-max-tilt: 8deg;
+  --sb-hg-rgb-cyan: rgba(0, 245, 212, 0.44);
+  --sb-hg-rgb-magenta: rgba(255, 46, 147, 0.34);
+  --sb-hg-scanlines: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.032) 0px,
+    rgba(255, 255, 255, 0.032) 1px,
+    transparent 1px,
+    transparent 3px
+  );
 }
 
 /* ==========================================================================
@@ -420,11 +432,83 @@
 }
 
 /* ==========================================================================
-   LIQUID GLASS FLOATING TILES, HEADER BAR & MODAL MATERIAL SYSTEM
-   Apple HIG Liquid Glass + Microsoft Fluent 2 floating tile controls on a
-   4px spacing base. Header bar, floating tiles, and modal surfaces ONLY;
-   cards keep Credit Hub cut-corner .sb-terminal-frame / .sb-terminal-card.
+   BLOC HOLOGLASS v3 + ALIEN GLITCH SYSTEM
+   Original 3D holographic laser glass on ALL buttons & controls via one
+   shared class (.sb-hologlass-btn) and unified tokens. Cards retain Credit
+   Hub cut-corner frames (.sb-terminal-frame / .sb-terminal-card).
    ========================================================================== */
+
+/* One-shot laser line sweep across the button edge on activation (never loops) */
+@keyframes sb-hg-laser-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+/* Single 120ms alien micro-glitch on activation: RGB laser edge splits & snaps back (never on text) */
+@keyframes sb-hg-edge-glitch {
+  0% {
+    box-shadow:
+      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 18px) 38px -12px rgba(0, 0, 0, 0.9),
+      -2.5px 0 0 rgba(0, 245, 212, 0.82),
+      2.5px 0 0 rgba(255, 46, 147, 0.72),
+      inset 0 1px 0 0 var(--sb-lg-specular-bright),
+      inset 0 -10px 24px -10px rgba(var(--sb-tile-rgb), 0.75);
+  }
+  50% {
+    box-shadow:
+      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 18px) 38px -12px rgba(0, 0, 0, 0.9),
+      2px -1px 0 rgba(0, 245, 212, 0.7),
+      -2px 1px 0 rgba(255, 46, 147, 0.62),
+      inset 0 1px 0 0 var(--sb-lg-specular-bright),
+      inset 0 -10px 24px -10px rgba(var(--sb-tile-rgb), 0.65);
+  }
+  100% {
+    box-shadow:
+      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 18px) 38px -12px rgba(0, 0, 0, 0.9),
+      -1px 0 0 var(--sb-hg-rgb-cyan),
+      1px 0 0 var(--sb-hg-rgb-magenta),
+      inset 0 1px 0 0 var(--sb-lg-specular-top),
+      inset 0 -10px 22px -12px rgba(var(--sb-tile-rgb), 0.5);
+  }
+}
+
+/* Occasional soft alien glitch edge pulse on active nav tile ONLY (calm 93% of cycle, never on text, never flashing) */
+@keyframes sb-hg-active-edge-pulse {
+  0%,
+  92%,
+  100% {
+    box-shadow:
+      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 24px) 48px -10px rgba(0, 0, 0, 0.92),
+      -1px 0 0 var(--sb-hg-rgb-cyan),
+      1px 0 0 var(--sb-hg-rgb-magenta),
+      0 10px 28px -6px rgba(var(--sb-tile-rgb), 0.52),
+      inset 0 1px 0 0 var(--sb-lg-specular-bright),
+      inset 0 0 24px rgba(var(--sb-tile-rgb), 0.24),
+      inset 0 -12px 26px -10px rgba(var(--sb-tile-rgb), 0.74);
+  }
+  95% {
+    box-shadow:
+      var(--hg-shadow-x, 0px) var(--hg-shadow-y, 24px) 48px -10px rgba(0, 0, 0, 0.92),
+      -2px 0 0 rgba(0, 245, 212, 0.78),
+      2px 0 0 rgba(255, 46, 147, 0.65),
+      0 12px 32px -6px rgba(var(--sb-tile-rgb), 0.64),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.88),
+      inset 0 0 26px rgba(var(--sb-tile-rgb), 0.3),
+      inset 0 -12px 26px -10px rgba(var(--sb-tile-rgb), 0.82);
+  }
+}
 
 /* Container behind tiles is transparent so each rounded tile floats on its own */
 .sb-glass-tile-tray {
@@ -435,118 +519,234 @@
   gap: var(--sb-space-2); /* 8px between tiles */
 }
 
-.sb-glass-tile {
-  --sb-tile-rgb: 0, 245, 212;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 16px;
-  min-height: var(--sb-touch-min);
-  min-width: var(--sb-touch-min);
-  color: #ffffff;
-  background: var(--sb-lg-fill);
-  backdrop-filter: var(--sb-lg-blur);
-  -webkit-backdrop-filter: var(--sb-lg-blur);
-  border: 1px solid var(--sb-lg-border);
-  box-shadow:
-    var(--sb-lg-shadow-deep),
-    inset 0 1px 0 0 var(--sb-lg-specular-top),
-    inset 0 0 18px var(--sb-lg-inner-glow),
-    inset 0 -10px 22px -12px rgba(var(--sb-tile-rgb), 0.45),
-    0 6px 20px -8px rgba(var(--sb-tile-rgb), 0.24);
-  transition:
-    transform 200ms ease,
-    box-shadow 200ms ease,
-    border-color 200ms ease,
-    background 200ms ease;
-  will-change: transform;
+/* Unified Bloc HoloGlass shared button primitive */
+@layer components {
+  .sb-hologlass-btn,
+  .sb-glass-tile,
+  .xeno-cmd-btn {
+    --sb-tile-rgb: 0, 245, 212;
+    --hg-px: 50%;
+    --hg-py: 18%;
+    --hg-angle: 132deg;
+    --hg-rx: 0deg;
+    --hg-ry: 0deg;
+    --hg-lift: 0px;
+    --hg-scale: 1;
+    --hg-content-z: 12px;
+    --hg-content-scale: 1;
+    --hg-bloom-x: 0px;
+    --hg-bloom-y: 0px;
+    --hg-shadow-x: 0px;
+    --hg-shadow-y: 16px;
+    --hg-spot-opacity: 0.14;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 14px;
+    color: #ffffff;
+    background:
+      var(--sb-hg-scanlines),
+      radial-gradient(
+        140px circle at var(--hg-px) var(--hg-py),
+        rgba(255, 255, 255, var(--hg-spot-opacity)) 0%,
+        transparent 68%
+      ),
+      linear-gradient(
+        var(--hg-angle),
+        rgba(0, 245, 212, 0.15) 0%,
+        rgba(168, 85, 247, 0.15) 50%,
+        rgba(245, 158, 11, 0.13) 100%
+      ),
+      var(--sb-lg-fill);
+    backdrop-filter: var(--sb-lg-blur);
+    -webkit-backdrop-filter: var(--sb-lg-blur);
+    border: 1px solid rgba(var(--sb-tile-rgb), 0.42);
+    box-shadow:
+      var(--hg-shadow-x) var(--hg-shadow-y) 34px -12px rgba(0, 0, 0, 0.88),
+      -1px 0 0 var(--sb-hg-rgb-cyan),
+      1px 0 0 var(--sb-hg-rgb-magenta),
+      inset 0 1px 0 0 var(--sb-lg-specular-top),
+      inset 0 0 18px var(--sb-lg-inner-glow),
+      inset 0 -10px 22px -12px rgba(var(--sb-tile-rgb), 0.48),
+      0 6px 20px -8px rgba(var(--sb-tile-rgb), 0.24);
+    transform-style: preserve-3d;
+    transform: perspective(640px)
+      translateY(var(--hg-lift))
+      scale(var(--hg-scale))
+      rotateX(var(--hg-rx))
+      rotateY(var(--hg-ry));
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms ease,
+      border-color 200ms ease,
+      opacity 180ms ease;
+    will-change: transform;
+  }
+
+  .sb-glass-tile {
+    border-radius: 16px;
+    min-height: var(--sb-touch-min);
+    min-width: var(--sb-touch-min);
+  }
+
+  /* Raised icon & label depth layer above glass (always crisp white, never glitched) */
+  .sb-hologlass-btn > *,
+  .sb-glass-tile > *,
+  .xeno-cmd-btn > * {
+    position: relative;
+    z-index: 2;
+    transform: translateZ(var(--hg-content-z)) scale(var(--hg-content-scale));
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Specular highlight band across top of the glass */
+  .sb-hologlass-btn::before,
+  .sb-glass-tile::before,
+  .xeno-cmd-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 46%;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.07) 44%,
+      transparent 100%
+    );
+    transition: opacity 200ms ease;
+  }
+
+  /* Internal bottom color bloom shifting opposite pointer tilt */
+  .sb-hologlass-btn::after,
+  .sb-glass-tile::after,
+  .xeno-cmd-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(
+      92% 80% at calc(50% + var(--hg-bloom-x)) calc(108% + var(--hg-bloom-y)),
+      rgba(var(--sb-tile-rgb), 0.62) 0%,
+      rgba(var(--sb-tile-rgb), 0.26) 46%,
+      transparent 78%
+    );
+    opacity: 0.88;
+    transition: opacity 200ms ease;
+  }
 }
 
-/* Bright specular top edge highlight inside the glass */
-.sb-glass-tile::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 46%;
-  pointer-events: none;
-  z-index: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.26) 0%,
-    rgba(255, 255, 255, 0.07) 42%,
-    transparent 100%
-  );
-  transition: opacity 200ms ease;
-}
-
-/* Soft color bloom glowing from inside the bottom of the tile */
-.sb-glass-tile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(
-    90% 78% at 50% 108%,
-    rgba(var(--sb-tile-rgb), 0.62) 0%,
-    rgba(var(--sb-tile-rgb), 0.26) 46%,
-    transparent 78%
-  );
-  opacity: 0.85;
-  transition: opacity 200ms ease;
-}
-
-.sb-glass-tile > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* Per-action internal color bloom accents */
+/* Per-action internal color bloom & laser edge accents */
+.sb-hologlass-btn--teal,
 .sb-glass-tile--teal {
   --sb-tile-rgb: 0, 245, 212;
 }
 
+.sb-hologlass-btn--green,
 .sb-glass-tile--green {
   --sb-tile-rgb: 16, 185, 129;
 }
 
+.sb-hologlass-btn--purple,
 .sb-glass-tile--purple {
   --sb-tile-rgb: 168, 85, 247;
 }
 
+.sb-hologlass-btn--blue,
 .sb-glass-tile--blue {
   --sb-tile-rgb: 56, 189, 248;
 }
 
+.sb-hologlass-btn--amber,
 .sb-glass-tile--amber {
   --sb-tile-rgb: 245, 158, 11;
 }
 
-/* Active tile: lifts up 6px, scales to 1.08, brighter bloom & specular top edge */
-.sb-glass-tile--active {
-  transform: translateY(-6px) scale(1.08);
-  z-index: 2;
-  border-color: rgba(var(--sb-tile-rgb), 0.78);
-  box-shadow:
-    0 24px 48px -10px rgba(0, 0, 0, 0.92),
-    0 10px 28px -6px rgba(var(--sb-tile-rgb), 0.5),
-    inset 0 1px 0 0 var(--sb-lg-specular-bright),
-    inset 0 0 24px rgba(var(--sb-tile-rgb), 0.22),
-    inset 0 -12px 26px -10px rgba(var(--sb-tile-rgb), 0.72);
+/* Desktop hover: tilts toward pointer (driven by --hg-rx / --hg-ry up to 8deg), brightens laser edge & bloom */
+@media (hover: hover) {
+  .sb-hologlass-btn:hover,
+  .xeno-cmd-btn:hover {
+    --hg-lift: -2px;
+    --hg-scale: 1.03;
+    --hg-spot-opacity: 0.28;
+    z-index: 2;
+    color: #ffffff;
+    border-color: rgba(var(--sb-tile-rgb), 0.8);
+    box-shadow:
+      var(--hg-shadow-x) var(--hg-shadow-y) 42px -10px rgba(0, 0, 0, 0.92),
+      -1.25px 0 0 rgba(0, 245, 212, 0.56),
+      1.25px 0 0 rgba(255, 46, 147, 0.44),
+      0 10px 26px -6px rgba(var(--sb-tile-rgb), 0.42),
+      inset 0 1px 0 0 var(--sb-lg-specular-bright),
+      inset 0 0 22px rgba(var(--sb-tile-rgb), 0.2),
+      inset 0 -12px 24px -10px rgba(var(--sb-tile-rgb), 0.66);
+  }
+
+  /* BottomNav floating tiles preserve v2 6px lift & 1.08 scale on hover */
+  .sb-glass-tile:hover {
+    --hg-lift: -6px;
+    --hg-scale: 1.08;
+    --hg-spot-opacity: 0.34;
+    z-index: 3;
+    border-color: rgba(var(--sb-tile-rgb), 0.86);
+    box-shadow:
+      var(--hg-shadow-x) var(--hg-shadow-y) 48px -10px rgba(0, 0, 0, 0.94),
+      -1.5px 0 0 rgba(0, 245, 212, 0.62),
+      1.5px 0 0 rgba(255, 46, 147, 0.48),
+      0 10px 28px -6px rgba(var(--sb-tile-rgb), 0.52),
+      inset 0 1px 0 0 var(--sb-lg-specular-bright),
+      inset 0 0 24px rgba(var(--sb-tile-rgb), 0.24),
+      inset 0 -12px 26px -10px rgba(var(--sb-tile-rgb), 0.74);
+  }
+
+  .sb-hologlass-btn:hover::after,
+  .sb-glass-tile:hover::after,
+  .xeno-cmd-btn:hover::after {
+    opacity: 1;
+  }
 }
 
-.sb-glass-tile--active::before {
+/* Active HoloGlass button (header / menu / tabs): brighter laser edge, readable white text */
+.sb-hologlass-btn--active,
+.xeno-cmd-btn-active {
+  color: #ffffff;
+  border-color: rgba(var(--sb-tile-rgb), 0.88);
+  box-shadow:
+    var(--hg-shadow-x) var(--hg-shadow-y) 42px -10px rgba(0, 0, 0, 0.92),
+    -1.25px 0 0 rgba(0, 245, 212, 0.62),
+    1.25px 0 0 rgba(255, 46, 147, 0.46),
+    0 8px 24px -6px rgba(var(--sb-tile-rgb), 0.48),
+    inset 0 1px 0 0 var(--sb-lg-specular-bright),
+    inset 0 0 22px rgba(var(--sb-tile-rgb), 0.24),
+    inset 0 -12px 24px -10px rgba(var(--sb-tile-rgb), 0.72);
+}
+
+/* Active BottomNav tile: keeps v2 6px lift & 1.08 scale + occasional soft edge glitch pulse */
+.sb-glass-tile--active {
+  --hg-lift: -6px;
+  --hg-scale: 1.08;
+  z-index: 2;
+  color: #ffffff;
+  border-color: rgba(var(--sb-tile-rgb), 0.88);
+  animation: sb-hg-active-edge-pulse 9.5s ease-in-out infinite;
+}
+
+.sb-glass-tile--active::before,
+.sb-hologlass-btn--active::before {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.38) 0%,
-    rgba(255, 255, 255, 0.11) 44%,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0.12) 44%,
     transparent 100%
   );
 }
 
-.sb-glass-tile--active::after {
+.sb-glass-tile--active::after,
+.sb-hologlass-btn--active::after {
   background: radial-gradient(
-    98% 90% at 50% 104%,
+    98% 90% at calc(50% + var(--hg-bloom-x)) calc(104% + var(--hg-bloom-y)),
     rgba(var(--sb-tile-rgb), 0.9) 0%,
     rgba(var(--sb-tile-rgb), 0.42) 50%,
     transparent 82%
@@ -554,44 +754,60 @@
   opacity: 1;
 }
 
-/* Desktop hover: identical 6px lift, 1.08 scale, brighter bloom & specular edge */
-@media (hover: hover) {
-  .sb-glass-tile:hover {
-    transform: translateY(-6px) scale(1.08);
-    z-index: 3;
-    border-color: rgba(var(--sb-tile-rgb), 0.78);
-    box-shadow:
-      0 24px 48px -10px rgba(0, 0, 0, 0.92),
-      0 10px 28px -6px rgba(var(--sb-tile-rgb), 0.5),
-      inset 0 1px 0 0 var(--sb-lg-specular-bright),
-      inset 0 0 24px rgba(var(--sb-tile-rgb), 0.22),
-      inset 0 -12px 26px -10px rgba(var(--sb-tile-rgb), 0.72);
-  }
-
-  .sb-glass-tile:hover::before {
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.38) 0%,
-      rgba(255, 255, 255, 0.11) 44%,
-      transparent 100%
-    );
-  }
-
-  .sb-glass-tile:hover::after {
-    background: radial-gradient(
-      98% 90% at 50% 104%,
-      rgba(var(--sb-tile-rgb), 0.9) 0%,
-      rgba(var(--sb-tile-rgb), 0.42) 50%,
-      transparent 82%
-    );
-    opacity: 1;
-  }
+/* Quick tap press: scales cleanly to 0.97 with zero navigation delay */
+.sb-hologlass-btn:active,
+.sb-glass-tile:active,
+.sb-glass-tile--active:active,
+.xeno-cmd-btn:active,
+.sb-hg-pressed {
+  --hg-scale: 0.97;
+  --hg-lift: 0px;
 }
 
-/* Tap / click press scales to 0.97 then springs back smoothly */
-.sb-glass-tile:active,
-.sb-glass-tile--active:active {
-  transform: scale(0.97);
+/* Press & hold magnifier bubble (Apple long-press cursor bubble feel): brighter dome, stronger edge ring, raised zoom */
+.sb-hologlass-btn.sb-hg-magnify,
+.sb-glass-tile.sb-hg-magnify,
+.xeno-cmd-btn.sb-hg-magnify {
+  --hg-scale: 1.12;
+  --hg-lift: -4px;
+  --hg-content-z: 20px;
+  --hg-content-scale: 1.07;
+  --hg-spot-opacity: 0.42;
+  z-index: 10;
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 26px 52px -10px rgba(0, 0, 0, 0.95),
+    0 0 0 1.5px rgba(255, 255, 255, 0.55),
+    -2px 0 0 rgba(0, 245, 212, 0.72),
+    2px 0 0 rgba(255, 46, 147, 0.58),
+    0 12px 32px -4px rgba(var(--sb-tile-rgb), 0.68),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 30px rgba(255, 255, 255, 0.16),
+    inset 0 -14px 28px -8px rgba(var(--sb-tile-rgb), 0.85);
+}
+
+/* On activation: single 120ms alien micro-glitch on edge + single one-shot laser sweep (never loops) */
+.sb-hologlass-btn.sb-hg-activating,
+.sb-glass-tile.sb-hg-activating,
+.xeno-cmd-btn.sb-hg-activating {
+  animation: sb-hg-edge-glitch 120ms steps(2, end) 1;
+}
+
+.sb-hologlass-btn.sb-hg-activating::before,
+.sb-glass-tile.sb-hg-activating::before,
+.xeno-cmd-btn.sb-hg-activating::before {
+  inset: 0;
+  height: 100%;
+  width: 55%;
+  background: linear-gradient(
+    108deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.12) 32%,
+    rgba(255, 255, 255, 0.88) 49%,
+    rgba(var(--sb-tile-rgb), 0.85) 54%,
+    transparent 74%
+  );
+  animation: sb-hg-laser-sweep 360ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
 }
 
 /* Liquid Glass Modal Surface (modals & sheets only) */
@@ -622,7 +838,9 @@
 
 /* Solid dark fallback when backdrop-filter is unsupported */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sb-hologlass-btn,
   .sb-glass-tile,
+  .xeno-cmd-btn,
   .sb-liquid-glass-modal,
   .liquid-glass-header {
     background: var(--sb-lg-fill-solid) !important;
@@ -669,93 +887,29 @@
     inset 0 1px 0 rgba(0, 245, 212, 0.26);
 }
 
-/* Angular Sci-Fi Command Button */
-@layer components {
-  .xeno-cmd-btn {
-    position: relative;
-    background: linear-gradient(
-      180deg,
-      rgba(7, 22, 40, 0.88) 0%,
-      rgba(3, 11, 22, 0.94) 100%
-    );
-    border: 1px solid rgba(0, 245, 212, 0.28);
-    clip-path: polygon(
-      8px 0%,
-      100% 0%,
-      100% calc(100% - 8px),
-      calc(100% - 8px) 100%,
-      0% 100%,
-      0% 8px
-    );
-    transition:
-      background-color 180ms ease,
-      border-color 180ms ease,
-      color 180ms ease,
-      box-shadow 200ms ease,
-      transform 150ms ease;
-  }
-
-  .xeno-cmd-btn:hover {
-    background: linear-gradient(
-      180deg,
-      rgba(0, 245, 212, 0.18) 0%,
-      rgba(7, 25, 44, 0.95) 100%
-    );
-    border-color: rgba(0, 245, 212, 0.72);
-    box-shadow: 0 0 18px rgba(0, 245, 212, 0.26);
-  }
-}
-
-.xeno-cmd-btn-active {
-  background: linear-gradient(
-    135deg,
-    #00f5d4 0%,
-    #00d4ff 100%
-  );
-  border-color: #a5f3fc;
-  color: #020814;
-  box-shadow: 0 0 22px rgba(0, 245, 212, 0.48);
+.sb-hologlass-btn--rose,
+.xeno-cmd-btn-rose {
+  --sb-tile-rgb: 244, 63, 94;
+  color: #ffffff;
+  border-color: rgba(244, 63, 94, 0.72);
 }
 
 .xeno-cmd-btn-emerald {
-  background: linear-gradient(135deg, #00ff9d 0%, #10b981 100%);
-  border-color: #a7f3d0;
-  color: #020814;
-  box-shadow: 0 0 18px rgba(0, 255, 157, 0.42);
-}
-
-.xeno-cmd-btn-emerald:hover {
-  background: linear-gradient(135deg, #34ffc0 0%, #34d399 100%);
-  border-color: #d1fae5;
-  color: #020814;
-  box-shadow: 0 0 22px rgba(0, 255, 157, 0.55);
-}
-
-.xeno-cmd-btn-rose {
-  background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
-  border-color: #fecdd3;
-  color: #020814;
-  box-shadow: 0 0 18px rgba(244, 63, 94, 0.42);
-}
-
-.xeno-cmd-btn-rose:hover {
-  background: linear-gradient(135deg, #fda4af 0%, #fb7185 100%);
-  border-color: #ffe4e6;
-  color: #020814;
+  --sb-tile-rgb: 16, 185, 129;
+  color: #ffffff;
+  border-color: rgba(16, 185, 129, 0.78);
 }
 
 .xeno-cmd-btn-purple {
-  background: linear-gradient(135deg, #c084fc 0%, #a855f7 100%);
-  border-color: #e9d5ff;
-  color: #020814;
-  box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+  --sb-tile-rgb: 168, 85, 247;
+  color: #ffffff;
+  border-color: rgba(168, 85, 247, 0.76);
 }
 
 .xeno-cmd-btn-amber {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-  border-color: #fde68a;
-  color: #020814;
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+  --sb-tile-rgb: 245, 158, 11;
+  color: #ffffff;
+  border-color: rgba(245, 158, 11, 0.78);
 }
 
 /* ==========================================================================
@@ -1341,7 +1495,9 @@
    remains crisp and legible over any background.
    ========================================================================== */
 @media (prefers-reduced-transparency: reduce) {
+  .sb-hologlass-btn,
   .sb-glass-tile,
+  .xeno-cmd-btn,
   .sb-liquid-glass-modal,
   .liquid-glass-header,
   .liquid-glass-surface,
@@ -1356,16 +1512,24 @@
     box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.92) !important;
   }
 
+  .sb-hologlass-btn::before,
+  .sb-hologlass-btn::after,
   .sb-glass-tile::before,
-  .sb-glass-tile::after {
+  .sb-glass-tile::after,
+  .xeno-cmd-btn::before,
+  .xeno-cmd-btn::after {
     opacity: 0.25 !important;
   }
 
-  .sb-glass-tile {
+  .sb-hologlass-btn,
+  .sb-glass-tile,
+  .xeno-cmd-btn {
     color: #ffffff !important;
   }
 
-  .sb-glass-tile--active {
+  .sb-hologlass-btn--active,
+  .sb-glass-tile--active,
+  .xeno-cmd-btn-active {
     background: #10243b !important;
     border-color: rgba(var(--sb-tile-rgb), 0.95) !important;
     color: #ffffff !important;
@@ -1374,13 +1538,35 @@
 
 /* ==========================================================================
    ACCESSIBILITY: PREFERS-REDUCED-MOTION OVERRIDES
+   Disables 3D tilt, laser sweep, magnifier bubble, and all alien glitch motion;
+   preserves only a simple press scale(0.97) feedback on HoloGlass buttons.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .dock-item-spring,
+  .sb-hologlass-btn,
+  .sb-hologlass-btn--active,
+  .sb-hologlass-btn > *,
+  .sb-hologlass-btn::before,
+  .sb-hologlass-btn::after,
+  .sb-hologlass-btn.sb-hg-activating,
+  .sb-hologlass-btn.sb-hg-activating::before,
+  .sb-hologlass-btn.sb-hg-magnify,
   .sb-glass-tile,
   .sb-glass-tile--active,
+  .sb-glass-tile > *,
   .sb-glass-tile::before,
   .sb-glass-tile::after,
+  .sb-glass-tile.sb-hg-activating,
+  .sb-glass-tile.sb-hg-activating::before,
+  .sb-glass-tile.sb-hg-magnify,
+  .xeno-cmd-btn,
+  .xeno-cmd-btn-active,
+  .xeno-cmd-btn > *,
+  .xeno-cmd-btn::before,
+  .xeno-cmd-btn::after,
+  .xeno-cmd-btn.sb-hg-activating,
+  .xeno-cmd-btn.sb-hg-activating::before,
+  .xeno-cmd-btn.sb-hg-magnify,
   .sb-liquid-glass-modal,
   .liquid-glass-header,
   .liquid-glass-surface,
@@ -1394,9 +1580,25 @@
   .xeno-reticle-orbit,
   .sb-terminal-frame,
   .sb-terminal-card {
+    --hg-rx: 0deg !important;
+    --hg-ry: 0deg !important;
+    --hg-bloom-x: 0px !important;
+    --hg-bloom-y: 0px !important;
+    --hg-shadow-x: 0px !important;
+    --hg-shadow-y: 16px !important;
     transition: none !important;
     animation: none !important;
     transform: none !important;
+  }
+
+  /* Simple press scale only under reduced motion */
+  .sb-hologlass-btn:active,
+  .sb-glass-tile:active,
+  .xeno-cmd-btn:active,
+  .sb-hologlass-btn.sb-hg-pressed,
+  .sb-glass-tile.sb-hg-pressed,
+  .xeno-cmd-btn.sb-hg-pressed {
+    transform: scale(0.97) !important;
   }
 
   .animate-marquee-scroll {

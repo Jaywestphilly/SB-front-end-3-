@@ -372,7 +372,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               type="button"
               aria-label="Clear search query"
               onClick={() => setQuery("")}
-              className="p-1 hover:bg-[#00f5d4]/15 text-[#00f5d4] mr-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-1 flex items-center justify-center text-white mr-2 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -381,9 +381,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             type="button"
             aria-label="Close command palette"
             onClick={onClose}
-            className="p-1 hover:bg-rose-950/50 text-slate-400 hover:text-rose-300 cursor-pointer"
+            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] px-2.5 py-1 flex items-center justify-center text-white cursor-pointer"
           >
-            <span className="text-xs font-bold border border-[#00f5d4]/30 px-1.5 py-0.5 text-[#00f5d4]">
+            <span className="text-xs font-bold text-white">
               ESC
             </span>
           </button>
@@ -393,7 +393,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         <div
           role="listbox"
           aria-label="Command palette results"
-          className="max-h-[380px] overflow-y-auto p-2 space-y-1 divide-y divide-cyan-950/40 custom-scrollbar"
+          className="max-h-[380px] overflow-y-auto p-2 space-y-1.5 custom-scrollbar"
         >
           {filteredItems.length === 0 ? (
             <div className="p-8 text-center space-y-2">
@@ -415,10 +415,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   data-testid={`command-item-${item.id}`}
                   onClick={() => executeItem(item)}
                   onMouseEnter={() => setSelectedIndex(index)}
-                  className={`w-full text-left flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${
-                    isSelected
-                      ? "bg-cyan-950/70 border border-cyan-400/60 shadow-lg shadow-cyan-950/50"
-                      : "hover:bg-cyan-950/30 border border-transparent"
+                  className={`sb-hologlass-btn sb-hologlass-btn--teal w-full min-h-[44px] text-left flex items-center justify-between p-3 rounded-xl cursor-pointer text-white ${
+                    isSelected ? "sb-hologlass-btn--active" : ""
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 pr-2">
@@ -434,13 +432,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                           {item.category}
                         </span>
                       </div>
-                      <p className="text-xs text-neutral-400 truncate">{item.subtitle}</p>
+                      <p className="text-xs text-neutral-300 truncate">{item.subtitle}</p>
                     </div>
                   </div>
 
                   <ArrowRight
                     className={`w-4 h-4 shrink-0 transition-transform ${
-                      isSelected ? "text-cyan-400 translate-x-1" : "text-neutral-600"
+                      isSelected ? "text-[#00f5d4] translate-x-1" : "text-neutral-400"
                     }`}
                   />
                 </button>

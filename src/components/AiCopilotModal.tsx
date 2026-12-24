@@ -156,7 +156,7 @@ export const AiCopilotModal: React.FC<AiCopilotModalProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close Stock Bloc Copilot"
-                  className="xeno-cmd-btn w-9 h-9 flex items-center justify-center text-cyan-200 hover:text-white transition-all active:scale-95 cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -270,7 +270,7 @@ export const AiCopilotModal: React.FC<AiCopilotModalProps> = ({
                     type="button"
                     onClick={() => handleSend(q)}
                     disabled={isLoading}
-                    className="px-3 py-1.5 xeno-cmd-btn text-slate-200 hover:text-[#00f5d4] font-medium active:scale-95 transition-all cursor-pointer disabled:opacity-50 text-left"
+                    className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-h-[44px] px-3 py-1.5 text-white font-medium cursor-pointer disabled:opacity-50 text-left"
                   >
                     {q}
                   </button>
@@ -292,7 +292,7 @@ export const AiCopilotModal: React.FC<AiCopilotModalProps> = ({
                   onClick={() => handleSend()}
                   disabled={isLoading || !input.trim()}
                   aria-label="Send message"
-                  className="p-2.5 xeno-clip-sm bg-[#00f5d4] hover:bg-[#00e5ff] text-slate-950 font-bold disabled:opacity-40 transition-all active:scale-95 cursor-pointer shadow-[0_0_18px_rgba(0,245,212,0.4)]"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal sb-hologlass-btn--active min-w-[44px] min-h-[44px] p-2.5 flex items-center justify-center text-white font-bold disabled:opacity-40 cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                 </button>

@@ -320,8 +320,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">
           {dockItems.map((item) => {
             const Icon = item.icon;
-            const sharedTileClass = `sb-fold-dock-btn sb-glass-tile sb-glass-tile--${item.glow} min-h-[52px] md:min-h-[48px] min-w-[44px] py-2 px-1 md:px-4 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040a14] ${
-              item.isActive ? "sb-glass-tile--active" : ""
+            const sharedTileClass = `sb-fold-dock-btn sb-hologlass-btn sb-hologlass-btn--${item.glow} sb-glass-tile sb-glass-tile--${item.glow} min-h-[52px] md:min-h-[48px] min-w-[44px] py-2 px-1 md:px-4 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040a14] ${
+              item.isActive ? "sb-hologlass-btn--active sb-glass-tile--active" : ""
             }`;
 
             const tileContent = (
@@ -416,13 +416,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   type="button"
                   onClick={() => setActiveSheet(null)}
                   aria-label={`Close ${currentSheet.title}`}
-                  className="xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-cyan-200 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto p-0.5">
                 {currentSheet.items.map((item) => {
                   const Icon = item.icon;
                   if (item.href) {
@@ -433,7 +433,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => setActiveSheet(null)}
-                        className="p-3.5 bg-[#04141d]/90 hover:bg-[#072433] border border-[#00f5d4]/25 hover:border-[#00f5d4]/70 text-left flex items-start gap-3 transition-colors"
+                        className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-3.5 text-left flex items-start gap-3 text-white"
                       >
                         <Icon className="w-4 h-4 text-[#00f5d4] shrink-0 mt-0.5" />
                         <div className="min-w-0 flex-1">
@@ -441,9 +441,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                             <span className="font-sans font-bold text-xs text-white">
                               {item.title}
                             </span>
-                            <ExternalLink className="w-3.5 h-3.5 text-[#00f5d4]/75 shrink-0" />
+                            <ExternalLink className="w-3.5 h-3.5 text-[#00f5d4]/80 shrink-0" />
                           </div>
-                          <p className="text-[11px] text-slate-400 font-sans mt-0.5">
+                          <p className="text-[11px] text-slate-200 font-sans mt-0.5">
                             {item.desc}
                           </p>
                         </div>
@@ -462,10 +462,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         e.preventDefault();
                         if (targetTab) handleNavigate(targetTab);
                       }}
-                      className={`p-3.5 bg-[#04141d]/90 hover:bg-[#072433] border text-left flex items-start gap-3 transition-colors cursor-pointer ${
-                        activeTab === targetTab
-                          ? "border-[#00f5d4]/80"
-                          : "border-[#00f5d4]/25 hover:border-[#00f5d4]/70"
+                      className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-3.5 text-left flex items-start gap-3 text-white cursor-pointer ${
+                        activeTab === targetTab ? "sb-hologlass-btn--active" : ""
                       }`}
                     >
                       <Icon className="w-4 h-4 text-[#00f5d4] shrink-0 mt-0.5" />
@@ -474,9 +472,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                           <span className="font-sans font-bold text-xs text-white">
                             {item.title}
                           </span>
-                          <ChevronRight className="w-3.5 h-3.5 text-[#00f5d4]/75 shrink-0" />
+                          <ChevronRight className="w-3.5 h-3.5 text-[#00f5d4]/80 shrink-0" />
                         </div>
-                        <p className="text-[11px] text-slate-400 font-sans mt-0.5">
+                        <p className="text-[11px] text-slate-200 font-sans mt-0.5">
                           {item.desc}
                         </p>
                       </div>
@@ -494,21 +492,19 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       e.preventDefault();
                       handleNavigate("labs");
                     }}
-                    className={`p-3 bg-[#04141d]/70 hover:bg-[#072433] border text-left flex items-start gap-3 transition-colors ${
-                      LABS_TABS.includes(activeTab)
-                        ? "border-[#00f5d4]/70"
-                        : "border-[#00f5d4]/20 hover:border-[#00f5d4]/50"
+                    className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-3 text-left flex items-start gap-3 text-white ${
+                      LABS_TABS.includes(activeTab) ? "sb-hologlass-btn--active" : ""
                     }`}
                   >
-                    <FlaskConical className="w-4 h-4 text-cyan-400/80 shrink-0 mt-0.5" />
+                    <FlaskConical className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-sans font-bold text-xs text-slate-200">
+                        <span className="font-sans font-bold text-xs text-white">
                           Labs
                         </span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#00f5d4]/70 shrink-0" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[#00f5d4]/80 shrink-0" />
                       </div>
-                      <p className="text-[11px] text-slate-400 font-sans mt-0.5 leading-snug">
+                      <p className="text-[11px] text-slate-200 font-sans mt-0.5 leading-snug">
                         {LABS_NOTE}
                       </p>
                     </div>

@@ -355,8 +355,13 @@ import {
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { isAgentOrHeadless } from "../utils/agentDetection";
+import { initHoloGlassController } from "../utils/holoGlassController";
 
 export function App() {
+  useEffect(() => {
+    return initHoloGlassController();
+  }, []);
+
   const { stocks, setStocks } = useMarketStore();
   const { selectedCategory, setSelectedCategory } = useMarketStore();
   const { sortField, setSortField } = useMarketStore();
@@ -1976,7 +1981,7 @@ export function App() {
               <button
                 onClick={() => setIsSearchOpen(false)}
                 aria-label="Close search"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-neutral-200 hover:text-white cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

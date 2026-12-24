@@ -56,7 +56,8 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
                 triggerHaptic("light");
                 onClose();
               }}
-              className="p-2 bg-black/60 border border-amber-500/30 text-amber-300 hover:bg-amber-950/50 hover:border-amber-400 rounded-xl transition-all"
+              aria-label="Close disclaimer"
+              className="sb-hologlass-btn sb-hologlass-btn--amber min-w-[44px] min-h-[44px] p-2 flex items-center justify-center text-white rounded-xl cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -110,7 +111,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
                 triggerHaptic("selection");
                 onClose();
               }}
-              className="w-full py-3 bg-amber-500/20 border border-amber-500/60 hover:bg-amber-500/30 text-amber-300 font-black font-tech uppercase text-sm tracking-widest rounded-xl transition-all"
+              className="sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] w-full py-3 text-white font-black font-tech uppercase text-sm tracking-widest rounded-xl cursor-pointer"
             >
               I UNDERSTAND & AGREE
             </button>

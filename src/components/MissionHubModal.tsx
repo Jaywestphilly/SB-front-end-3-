@@ -84,7 +84,8 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
               triggerHaptic("light");
               onClose();
             }}
-            className="p-1.5 rounded-lg bg-neutral-900 border border-cyan-500/40 text-neutral-400 hover:text-white hover:border-cyan-400 transition-colors cursor-pointer"
+            aria-label="Close Mission Hub"
+            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-1.5 flex items-center justify-center text-white cursor-pointer"
             title="Close Mission Hub"
           >
             <X className="w-5 h-5" />
@@ -98,13 +99,11 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
               triggerHaptic("selection");
               setActiveTab("manifesto");
             }}
-            className={`px-3 py-1.5 alien-block-cut-sm font-alien-hud uppercase font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
-              activeTab === "manifesto"
-                ? "bg-cyan-400 text-black shadow-lg shadow-cyan-400/30"
-                : "text-cyan-300 hover:bg-cyan-950/40 border border-cyan-500/30"
+            className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 font-alien-hud uppercase font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-white ${
+              activeTab === "manifesto" ? "sb-hologlass-btn--active" : ""
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5 text-[#00f5d4]" />
             <span>1. Mission Manifesto</span>
           </button>
 
@@ -113,13 +112,11 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
               triggerHaptic("selection");
               setActiveTab("business-model");
             }}
-            className={`px-3 py-1.5 alien-block-cut-sm font-alien-hud uppercase font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
-              activeTab === "business-model"
-                ? "bg-amber-400 text-black shadow-lg shadow-amber-400/30"
-                : "text-amber-300 hover:bg-amber-950/40 border border-amber-500/30"
+            className={`sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] px-3 py-1.5 font-alien-hud uppercase font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-white ${
+              activeTab === "business-model" ? "sb-hologlass-btn--active" : ""
             }`}
           >
-            <DollarSign className="w-3.5 h-3.5" />
+            <DollarSign className="w-3.5 h-3.5 text-amber-300" />
             <span>2. Business Model & Value</span>
           </button>
 
@@ -128,13 +125,11 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
               triggerHaptic("selection");
               setActiveTab("human-agent");
             }}
-            className={`px-3 py-1.5 alien-block-cut-sm font-alien-hud uppercase font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
-              activeTab === "human-agent"
-                ? "bg-emerald-400 text-black shadow-lg shadow-emerald-400/30"
-                : "text-emerald-300 hover:bg-emerald-950/40 border border-emerald-500/30"
+            className={`sb-hologlass-btn sb-hologlass-btn--green min-h-[44px] px-3 py-1.5 font-alien-hud uppercase font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-white ${
+              activeTab === "human-agent" ? "sb-hologlass-btn--active" : ""
             }`}
           >
-            <Bot className="w-3.5 h-3.5" />
+            <Bot className="w-3.5 h-3.5 text-emerald-300" />
             <span>3. Human + Agent Symbiosis</span>
           </button>
 
@@ -143,13 +138,11 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
               triggerHaptic("selection");
               setActiveTab("pillars");
             }}
-            className={`px-3 py-1.5 alien-block-cut-sm font-alien-hud uppercase font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
-              activeTab === "pillars"
-                ? "bg-cyan-400 text-black shadow-lg shadow-cyan-400/30"
-                : "text-cyan-300 hover:bg-cyan-950/40 border border-cyan-500/30"
+            className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 font-alien-hud uppercase font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-white ${
+              activeTab === "pillars" ? "sb-hologlass-btn--active" : ""
             }`}
           >
-            <Layers className="w-3.5 h-3.5" />
+            <Layers className="w-3.5 h-3.5 text-[#00f5d4]" />
             <span>4. 4 Quantitative Pillars</span>
           </button>
 
@@ -158,13 +151,11 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
               triggerHaptic("selection");
               setActiveTab("faq");
             }}
-            className={`px-3 py-1.5 alien-block-cut-sm font-alien-hud uppercase font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
-              activeTab === "faq"
-                ? "bg-cyan-400 text-black shadow-lg shadow-cyan-400/30"
-                : "text-cyan-300 hover:bg-cyan-950/40 border border-cyan-500/30"
+            className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 font-alien-hud uppercase font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-white ${
+              activeTab === "faq" ? "sb-hologlass-btn--active" : ""
             }`}
           >
-            <Lightbulb className="w-3.5 h-3.5" />
+            <Lightbulb className="w-3.5 h-3.5 text-[#00f5d4]" />
             <span>5. FAQ & Getting Started</span>
           </button>
         </div>
@@ -422,18 +413,18 @@ export const MissionHubModal: React.FC<MissionHubModalProps> = ({
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => handleNavigate("community")}
-              className="flex-1 sm:flex-initial px-4 py-2 alien-block-cut-sm bg-neutral-900 border border-cyan-500/50 text-cyan-300 hover:bg-cyan-950/40 text-xs font-alien-hud font-bold uppercase transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] flex-1 sm:flex-initial px-4 py-2 text-white text-xs font-alien-hud font-bold uppercase cursor-pointer flex items-center justify-center gap-1.5"
             >
-              <Users className="w-3.5 h-3.5" />
+              <Users className="w-3.5 h-3.5 text-[#00f5d4]" />
               <span>JOIN COMMUNITY</span>
             </button>
 
             <button
               onClick={() => handleNavigate("watchlist")}
-              className="flex-1 sm:flex-initial px-5 py-2 alien-block-cut bg-cyan-400 text-black font-alien-hud font-black text-xs uppercase tracking-wider hover:bg-cyan-300 transition-all cursor-pointer glow-cyan shadow-lg flex items-center justify-center gap-1.5"
+              className="sb-hologlass-btn sb-hologlass-btn--green sb-hologlass-btn--active min-h-[44px] flex-1 sm:flex-initial px-5 py-2 text-white font-alien-hud font-black text-xs uppercase tracking-wider cursor-pointer flex items-center justify-center gap-1.5"
             >
               <span>LAUNCH TERMINAL</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 text-emerald-300" />
             </button>
           </div>
         </div>
