@@ -1,0 +1,1382 @@
+/**
+ * Stock Bloc: The Arena — Phase 1 Deterministic Simulation Engine
+ *
+ * 100% deterministic, client-side synthetic market simulation.
+ * Never uses live market feeds, never executes real trades, never touches wallets or accounts.
+ * Every price bar, order book level, tape print, agent station readout, and trust receipt
+ * is deterministically derived from scenario seeds and tick indices.
+ */
+
+export type ArenaScenarioId =
+  | "breakout-trap"
+  | "liquidity-sweep"
+  | "volatility-squeeze";
+
+export type PositionSide = "FLAT" | "LONG" | "SHORT";
+
+export type MissionActionType =
+  | "MISSION_START"
+  | "BUY"
+  | "SELL"
+  | "HOLD"
+  | "STOP_LOSS_TRIGGERED"
+  | "TAKE_PROFIT_TRIGGERED"
+  | "CLOSE_POSITION"
+  | "MISSION_END";
+
+export interface SimulatedBar {
+  tick: number;
+  timeLabel: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  ema: number;
+  volume: number;
+  regime: "Compression" | "Expansion" | "Sweep" | "Trend" | "Mean Revert";
+  catalyst?: string;
+}
+
+export interface ArenaScenario {
+  id: ArenaScenarioId;
+  name: string;
+  symbol: string;
+  instrumentLabel: string;
+  difficulty: "Standard" | "Elevated" | "High Volatility";
+  durationSeconds: number;
+  startingCapital: number;
+  basePrice: number;
+  seed: number;
+  brief: string;
+  disciplineObjective: string;
+  bars: SimulatedBar[];
+}
+
+export interface OrderBookLevel {
+  price: number;
+  size: number;
+  total: number;
+  depthRatio: number;
+}
+
+export interface SimulatedOrderBook {
+  symbol: string;
+  midPrice: number;
+  spread: number;
+  spreadBps: number;
+  imbalancePct: number;
+  asks: OrderBookLevel[];
+  bids: OrderBookLevel[];
+}
+
+export interface SimulatedTapePrint {
+  id: string;
+  tick: number;
+  timeLabel: string;
+  price: number;
+  size: number;
+  side: "BUY" | "SELL";
+  aggressor: "Sweep" | "Block" | "Flow";
+}
+
+export interface SimulatedTelemetry {
+  arenaIndex: number;
+  arenaIndexChangePct: number;
+  simVolatility: number;
+  liquidityDepthM: number;
+  spreadBps: number;
+  flowImbalancePct: number;
+  regime: SimulatedBar["regime"];
+  activeTick: number;
+  totalTicks: number;
+}
+
+export interface SimulatedAgentStation {
+  id: string;
+  stationCode: string;
+  name: string;
+  role: string;
+  posture: "Risk-Capped Long" | "Delta-Neutral" | "Waiting Confirmation" | "High-Beta Chase";
+  simulatedPnlPct: number;
+  maxDrawdownPct: number;
+  stopDisciplinePct: number;
+  simulatedSbIq: number;
+  ruleSummary: string;
+  equitySeries: number[];
+}
+
+export interface SimulatedOperatorBench {
+  id: string;
+  callsign: string;
+  tier: string;
+  runsLogged: number;
+  avgSbIq: number;
+  avgDrawdownPct: number;
+  stopUsagePct: number;
+  styleNote: string;
+  isLocalHuman?: boolean;
+}
+
+export interface TrustLedgerReceipt {
+  seq: number;
+  tick: number;
+  timeLabel: string;
+  action: MissionActionType;
+  symbol: string;
+  price: number;
+  sizePct: number;
+  stopLossPct: number | null;
+  takeProfitPct: number | null;
+  note: string;
+  prevHash: string;
+  receiptHash: string;
+}
+
+export interface MissionTradeRecord {
+  id: string;
+  side: "LONG" | "SHORT";
+  entryTick: number;
+  exitTick: number;
+  entryPrice: number;
+  exitPrice: number;
+  sizePct: number;
+  notional: number;
+  stopLossPct: number | null;
+  takeProfitPct: number | null;
+  pnlDollar: number;
+  pnlPct: number;
+  exitReason: "MANUAL" | "STOP_LOSS" | "TAKE_PROFIT" | "TIMER_CLOSE";
+}
+
+export interface OpenPosition {
+  side: "LONG" | "SHORT";
+  entryTick: number;
+  entryPrice: number;
+  sizePct: number;
+  notional: number;
+  quantity: number;
+  stopLossPct: number | null;
+  takeProfitPct: number | null;
+  stopPrice: number | null;
+  takeProfitPrice: number | null;
+}
+
+export interface MissionState {
+  scenarioId: ArenaScenarioId;
+  status: "READY" | "RUNNING" | "PAUSED" | "COMPLETED";
+  tick: number;
+  remainingSeconds: number;
+  startingCapital: number;
+  cashEquity: number;
+  peakEquity: number;
+  maxDrawdownPct: number;
+  position: OpenPosition | null;
+  selectedSizePct: number;
+  selectedStopLossPct: number | null;
+  selectedTakeProfitPct: number | null;
+  trades: MissionTradeRecord[];
+  holdCount: number;
+  stopProtectedEntries: number;
+  totalEntries: number;
+  oversizedEntries: number;
+  plannedRrEntries: number;
+  rapidChurnCount: number;
+  lastEntryTick: number | null;
+  equityHistory: number[];
+  ledger: TrustLedgerReceipt[];
+}
+
+export interface SbIqPillar {
+  id: string;
+  label: string;
+  score: number;
+  maxScore: number;
+  summary: string;
+}
+
+export interface AfterActionReport {
+  scenarioId: ArenaScenarioId;
+  scenarioName: string;
+  symbol: string;
+  completedAtTick: number;
+  sbIqScore: number;
+  grade: "S" | "A" | "B" | "C" | "D";
+  verdictTitle: string;
+  verdictSummary: string;
+  recklessProfitWarning: boolean;
+  netPnlDollar: number;
+  netPnlPct: number;
+  maxDrawdownPct: number;
+  tradesCount: number;
+  holdCount: number;
+  stopUsagePct: number;
+  avgPositionSizePct: number;
+  pillars: SbIqPillar[];
+  coachingPoints: string[];
+  finalReceiptHash: string;
+}
+
+export interface LocalOperatorRecord {
+  id: string;
+  scenarioId: ArenaScenarioId;
+  scenarioName: string;
+  sbIqScore: number;
+  grade: AfterActionReport["grade"];
+  netPnlPct: number;
+  maxDrawdownPct: number;
+  stopUsagePct: number;
+  finalReceiptHash: string;
+}
+
+export const ARENA_MISSION_DURATION_SECONDS = 90;
+export const ARENA_STARTING_CAPITAL = 100_000;
+export const ARENA_STORAGE_KEY = "sb_arena_solo_ops_history_v1";
+
+/** Deterministic 32-bit FNV-1a hash formatted as uppercase hex */
+export function deterministicHashHex(input: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i++) {
+    const c = input.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= c + i;
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  const part1 = (h1 >>> 0).toString(16).padStart(8, "0");
+  const part2 = (h2 >>> 0).toString(16).padStart(8, "0");
+  return `SIM-${part1}${part2}`.toUpperCase();
+}
+
+/** Deterministic PRNG (Mulberry32) */
+function createSeededRng(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function formatTickClock(tick: number): string {
+  const mins = Math.floor(tick / 60);
+  const secs = tick % 60;
+  return `T+${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function round2(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function buildScenarioBars(
+  basePrice: number,
+  seed: number,
+  driftCurve: (tick: number) => {
+    driftPct: number;
+    volPct: number;
+    regime: SimulatedBar["regime"];
+    catalyst?: string;
+  }
+): SimulatedBar[] {
+  const rng = createSeededRng(seed);
+  const bars: SimulatedBar[] = [];
+  let prevClose = basePrice;
+  let ema = basePrice;
+  const totalTicks = ARENA_MISSION_DURATION_SECONDS + 1; // 0..90
+
+  for (let tick = 0; tick < totalTicks; tick++) {
+    const spec = driftCurve(tick);
+    const noise = (rng() - 0.5) * 2 * spec.volPct;
+    const open = round2(prevClose);
+    const close = round2(Math.max(10, open * (1 + spec.driftPct + noise)));
+    const wickUp = Math.abs(rng() * spec.volPct * 1.15);
+    const wickDown = Math.abs(rng() * spec.volPct * 1.15);
+    const high = round2(Math.max(open, close) * (1 + wickUp));
+    const low = round2(Math.max(5, Math.min(open, close) * (1 - wickDown)));
+    ema = tick === 0 ? close : round2(ema * 0.82 + close * 0.18);
+    const baseVol = 1400 + Math.round(Math.abs(spec.driftPct + noise) * 420_000 + rng() * 1900);
+
+    bars.push({
+      tick,
+      timeLabel: formatTickClock(tick),
+      open,
+      high,
+      low,
+      close,
+      ema,
+      volume: baseVol,
+      regime: spec.regime,
+      catalyst: spec.catalyst,
+    });
+    prevClose = close;
+  }
+
+  return bars;
+}
+
+export const ARENA_SCENARIOS: readonly ArenaScenario[] = [
+  {
+    id: "breakout-trap",
+    name: "Scenario 01 · Breakout Trap",
+    symbol: "SYN-CYBER",
+    instrumentLabel: "Synthetic Cyber Compute Index",
+    difficulty: "Standard",
+    durationSeconds: ARENA_MISSION_DURATION_SECONDS,
+    startingCapital: ARENA_STARTING_CAPITAL,
+    basePrice: 240.0,
+    seed: 41029,
+    brief:
+      "Opening spike lures impulsive chasers above resistance, then snaps back to flush weak stops before establishing a clean trend.",
+    disciplineObjective:
+      "Wait through the opening trap with HOLD, arm a clear stop loss, and scale into the post-flush reclaim with controlled size.",
+    bars: buildScenarioBars(240.0, 41029, (tick) => {
+      if (tick <= 14) {
+        return {
+          driftPct: 0.0042,
+          volPct: 0.0022,
+          regime: "Expansion",
+          catalyst: tick === 8 ? "Simulated Opening Impulse" : undefined,
+        };
+      }
+      if (tick <= 34) {
+        return {
+          driftPct: -0.0056,
+          volPct: 0.0034,
+          regime: "Sweep",
+          catalyst: tick === 20 ? "Simulated Bull Trap Flush" : undefined,
+        };
+      }
+      if (tick <= 48) {
+        return {
+          driftPct: 0.0005,
+          volPct: 0.0018,
+          regime: "Compression",
+          catalyst: tick === 42 ? "Simulated Bid Absorption" : undefined,
+        };
+      }
+      if (tick <= 76) {
+        return {
+          driftPct: 0.0034,
+          volPct: 0.0021,
+          regime: "Trend",
+          catalyst: tick === 58 ? "Simulated Confirmed Reclaim" : undefined,
+        };
+      }
+      return {
+        driftPct: -0.0008,
+        volPct: 0.0019,
+        regime: "Mean Revert",
+        catalyst: tick === 82 ? "Simulated Late Profit Taking" : undefined,
+      };
+    }),
+  },
+  {
+    id: "liquidity-sweep",
+    name: "Scenario 02 · Liquidity Sweep",
+    symbol: "SYN-ORBIT",
+    instrumentLabel: "Synthetic Orbital Relay Basket",
+    difficulty: "Elevated",
+    durationSeconds: ARENA_MISSION_DURATION_SECONDS,
+    startingCapital: ARENA_STARTING_CAPITAL,
+    basePrice: 162.5,
+    seed: 78213,
+    brief:
+      "A sharp stop-run breaks range lows early, followed by steady institutional-style accumulation into a clean upside rotation.",
+    disciplineObjective:
+      "Avoid panic selling the bottom sweep, honor hard stops if early, and pair entries with a 2:1 reward-to-risk target.",
+    bars: buildScenarioBars(162.5, 78213, (tick) => {
+      if (tick <= 18) {
+        return {
+          driftPct: -0.0048,
+          volPct: 0.0032,
+          regime: "Sweep",
+          catalyst: tick === 12 ? "Simulated Support Stop-Run" : undefined,
+        };
+      }
+      if (tick <= 30) {
+        return {
+          driftPct: 0.0012,
+          volPct: 0.0024,
+          regime: "Mean Revert",
+          catalyst: tick === 25 ? "Simulated Demand Stabilization" : undefined,
+        };
+      }
+      if (tick <= 68) {
+        return {
+          driftPct: 0.0036,
+          volPct: 0.002,
+          regime: "Trend",
+          catalyst: tick === 46 ? "Simulated Range Re-Entry" : undefined,
+        };
+      }
+      return {
+        driftPct: -0.0018,
+        volPct: 0.0026,
+        regime: "Mean Revert",
+        catalyst: tick === 74 ? "Simulated Upper Liquidity Test" : undefined,
+      };
+    }),
+  },
+  {
+    id: "volatility-squeeze",
+    name: "Scenario 03 · Volatility Squeeze",
+    symbol: "SYN-GRID",
+    instrumentLabel: "Synthetic Energy Grid Futures",
+    difficulty: "High Volatility",
+    durationSeconds: ARENA_MISSION_DURATION_SECONDS,
+    startingCapital: ARENA_STARTING_CAPITAL,
+    basePrice: 318.0,
+    seed: 93511,
+    brief:
+      "Compressed coiling erupts into two-way whipsaw spikes before breaking decisively lower. Over-sized accounts get shredded.",
+    disciplineObjective:
+      "Stay patient in the coil, cap size at 10%–25%, and use disciplined SHORT or protective stops when breakdown confirms.",
+    bars: buildScenarioBars(318.0, 93511, (tick) => {
+      if (tick <= 24) {
+        return {
+          driftPct: (tick % 4 < 2 ? 1 : -1) * 0.0009,
+          volPct: 0.0013,
+          regime: "Compression",
+          catalyst: tick === 14 ? "Simulated Coil Tightening" : undefined,
+        };
+      }
+      if (tick <= 42) {
+        return {
+          driftPct: (tick % 6 < 3 ? 1 : -1) * 0.0048,
+          volPct: 0.0044,
+          regime: "Expansion",
+          catalyst: tick === 30 ? "Simulated Two-Way Whipsaw" : undefined,
+        };
+      }
+      if (tick <= 78) {
+        return {
+          driftPct: -0.0038,
+          volPct: 0.0025,
+          regime: "Trend",
+          catalyst: tick === 50 ? "Simulated Breakdown Cascade" : undefined,
+        };
+      }
+      return {
+        driftPct: 0.0016,
+        volPct: 0.0022,
+        regime: "Mean Revert",
+        catalyst: tick === 83 ? "Simulated Short Cover Bounce" : undefined,
+      };
+    }),
+  },
+];
+
+export function getScenarioById(id: ArenaScenarioId): ArenaScenario {
+  return ARENA_SCENARIOS.find((s) => s.id === id) ?? ARENA_SCENARIOS[0];
+}
+
+export function generateSimulatedOrderBook(
+  scenario: ArenaScenario,
+  tick: number
+): SimulatedOrderBook {
+  const safeTick = clamp(tick, 0, scenario.bars.length - 1);
+  const bar = scenario.bars[safeTick];
+  const rng = createSeededRng(scenario.seed + safeTick * 97 + 13);
+  const volFactor = bar.regime === "Expansion" || bar.regime === "Sweep" ? 1.8 : 1.0;
+  const halfSpread = Math.max(0.02, round2(bar.close * 0.00035 * volFactor));
+  const step = Math.max(0.04, round2(bar.close * 0.00055 * volFactor));
+
+  const asksRaw: Array<{ price: number; size: number }> = [];
+  const bidsRaw: Array<{ price: number; size: number }> = [];
+
+  for (let i = 0; i < 5; i++) {
+    const askPrice = round2(bar.close + halfSpread + i * step);
+    const bidPrice = round2(Math.max(1, bar.close - halfSpread - i * step));
+    const momentumBias = bar.close >= bar.open ? 1.18 : 0.84;
+    const askSize = Math.round((120 + rng() * 480) * (1 + i * 0.22) / momentumBias);
+    const bidSize = Math.round((120 + rng() * 480) * (1 + i * 0.22) * momentumBias);
+    asksRaw.push({ price: askPrice, size: askSize });
+    bidsRaw.push({ price: bidPrice, size: bidSize });
+  }
+
+  let askCum = 0;
+  const asksWithTotals = asksRaw.map((lvl) => {
+    askCum += lvl.size;
+    return { ...lvl, total: askCum };
+  });
+
+  let bidCum = 0;
+  const bidsWithTotals = bidsRaw.map((lvl) => {
+    bidCum += lvl.size;
+    return { ...lvl, total: bidCum };
+  });
+
+  const maxTotal = Math.max(askCum, bidCum, 1);
+  const asks: OrderBookLevel[] = asksWithTotals
+    .map((lvl) => ({ ...lvl, depthRatio: round2(lvl.total / maxTotal) }))
+    .reverse(); // highest ask on top, best ask closest to mid
+
+  const bids: OrderBookLevel[] = bidsWithTotals.map((lvl) => ({
+    ...lvl,
+    depthRatio: round2(lvl.total / maxTotal),
+  }));
+
+  const bestAsk = asksRaw[0].price;
+  const bestBid = bidsRaw[0].price;
+  const spread = round2(bestAsk - bestBid);
+  const spreadBps = round2((spread / Math.max(bar.close, 1)) * 10_000);
+  const imbalancePct = round2(((bidCum - askCum) / Math.max(bidCum + askCum, 1)) * 100);
+
+  return {
+    symbol: scenario.symbol,
+    midPrice: bar.close,
+    spread,
+    spreadBps,
+    imbalancePct,
+    asks,
+    bids,
+  };
+}
+
+export function generateSimulatedTape(
+  scenario: ArenaScenario,
+  tick: number,
+  count = 10
+): SimulatedTapePrint[] {
+  const safeTick = clamp(tick, 0, scenario.bars.length - 1);
+  const prints: SimulatedTapePrint[] = [];
+  const startTick = Math.max(0, safeTick - count + 1);
+
+  for (let t = safeTick; t >= startTick; t--) {
+    const bar = scenario.bars[t];
+    const rng = createSeededRng(scenario.seed + t * 131 + 7);
+    const side: "BUY" | "SELL" = bar.close >= bar.open ? "BUY" : "SELL";
+    const size = Math.round(45 + rng() * 620);
+    const aggressor: SimulatedTapePrint["aggressor"] =
+      size >= 520 ? "Block" : bar.regime === "Sweep" ? "Sweep" : "Flow";
+    prints.push({
+      id: `${scenario.id}-tape-${t}`,
+      tick: t,
+      timeLabel: bar.timeLabel,
+      price: bar.close,
+      size,
+      side,
+      aggressor,
+    });
+  }
+
+  return prints;
+}
+
+export function computeSimulatedTelemetry(
+  scenario: ArenaScenario,
+  tick: number
+): SimulatedTelemetry {
+  const safeTick = clamp(tick, 0, scenario.bars.length - 1);
+  const bar = scenario.bars[safeTick];
+  const book = generateSimulatedOrderBook(scenario, safeTick);
+  const relChangePct = round2(((bar.close - scenario.basePrice) / scenario.basePrice) * 100);
+  const arenaIndex = round2(4820 * (1 + relChangePct / 180));
+  const rangePct = ((bar.high - bar.low) / Math.max(bar.close, 1)) * 100;
+  const simVolatility = round2(clamp(14.2 + rangePct * 14.5, 11.4, 48.0));
+  const liquidityDepthM = round2(
+    clamp(42.5 - (simVolatility - 15) * 0.65 + (safeTick % 7) * 0.35, 18.0, 56.0)
+  );
+
+  return {
+    arenaIndex,
+    arenaIndexChangePct: relChangePct,
+    simVolatility,
+    liquidityDepthM,
+    spreadBps: book.spreadBps,
+    flowImbalancePct: book.imbalancePct,
+    regime: bar.regime,
+    activeTick: safeTick,
+    totalTicks: ARENA_MISSION_DURATION_SECONDS,
+  };
+}
+
+export function getSimulatedAgentStations(
+  scenario: ArenaScenario,
+  tick: number
+): SimulatedAgentStation[] {
+  const safeTick = clamp(tick, 0, scenario.bars.length - 1);
+  const bars = scenario.bars.slice(0, safeTick + 1);
+  const base = scenario.basePrice;
+
+  const buildSeries = (weight: number, bias: number, capDrop: number): number[] => {
+    let eq = 100;
+    return bars.map((b, idx) => {
+      if (idx === 0) return 100;
+      const prev = bars[idx - 1].close;
+      const ret = (b.close - prev) / prev;
+      const gated = Math.max(-capDrop, ret * weight + bias);
+      eq = round2(eq * (1 + gated));
+      return eq;
+    });
+  };
+
+  const aegisSeries = buildSeries(0.38, 0.00018, 0.0045);
+  const vectorSeries = buildSeries(-0.24, 0.00014, 0.005);
+  const pulseSeries = buildSeries(0.22, 0.00012, 0.0038);
+  const apexSeries = buildSeries(1.15, -0.00015, 0.025);
+
+  const lastReturn = (series: number[]) => round2(series[series.length - 1] - 100);
+  const computeDd = (series: number[]) => {
+    let peak = series[0] ?? 100;
+    let maxDd = 0;
+    for (const v of series) {
+      if (v > peak) peak = v;
+      const dd = ((peak - v) / peak) * 100;
+      if (dd > maxDd) maxDd = dd;
+    }
+    return round2(maxDd);
+  };
+
+  const priceMovePct = round2(((bars[bars.length - 1].close - base) / base) * 100);
+
+  return [
+    {
+      id: "station-aegis",
+      stationCode: "STN-01",
+      name: "Aegis Risk Engine",
+      role: "Hard-Stop Trend Discipline",
+      posture: "Risk-Capped Long",
+      simulatedPnlPct: lastReturn(aegisSeries),
+      maxDrawdownPct: computeDd(aegisSeries),
+      stopDisciplinePct: 100,
+      simulatedSbIq: 92,
+      ruleSummary: "20% max size · 1.5% hard stop · 3.5% take profit · skips opening traps.",
+      equitySeries: aegisSeries,
+    },
+    {
+      id: "station-vector",
+      stationCode: "STN-02",
+      name: "Vector Mean-Reversion",
+      role: "Liquidity Sweep Counter-Flow",
+      posture: "Delta-Neutral",
+      simulatedPnlPct: lastReturn(vectorSeries),
+      maxDrawdownPct: computeDd(vectorSeries),
+      stopDisciplinePct: 96,
+      simulatedSbIq: 87,
+      ruleSummary: "25% max size · fades extreme sweeps only when spread stabilizes below 12 bps.",
+      equitySeries: vectorSeries,
+    },
+    {
+      id: "station-pulse",
+      stationCode: "STN-03",
+      name: "Pulse Liquidity Scout",
+      role: "Patience & Order-Book Filter",
+      posture: "Waiting Confirmation",
+      simulatedPnlPct: lastReturn(pulseSeries),
+      maxDrawdownPct: computeDd(pulseSeries),
+      stopDisciplinePct: 100,
+      simulatedSbIq: 89,
+      ruleSummary: "Holds flat during compression; fires only on confirmed imbalance > +14%.",
+      equitySeries: pulseSeries,
+    },
+    {
+      id: "station-apex",
+      stationCode: "STN-04",
+      name: "Apex Momentum Drift",
+      role: "Uncapped High-Beta Chaser",
+      posture: "High-Beta Chase",
+      simulatedPnlPct: lastReturn(apexSeries),
+      maxDrawdownPct: Math.max(computeDd(apexSeries), Math.abs(priceMovePct) * 0.45 + 1.4),
+      stopDisciplinePct: 28,
+      simulatedSbIq: 51,
+      ruleSummary: "90% sizing without hard stops — warns how reckless risk degrades SB IQ.",
+      equitySeries: apexSeries,
+    },
+  ];
+}
+
+export function getSimulatedHumanBenchmarks(
+  localHistory: LocalOperatorRecord[]
+): SimulatedOperatorBench[] {
+  const localAvgIq =
+    localHistory.length > 0
+      ? Math.round(
+          localHistory.reduce((acc, r) => acc + r.sbIqScore, 0) / localHistory.length
+        )
+      : 0;
+  const localAvgDd =
+    localHistory.length > 0
+      ? round2(
+          localHistory.reduce((acc, r) => acc + r.maxDrawdownPct, 0) / localHistory.length
+        )
+      : 0;
+  const localAvgStop =
+    localHistory.length > 0
+      ? Math.round(
+          localHistory.reduce((acc, r) => acc + r.stopUsagePct, 0) / localHistory.length
+        )
+      : 0;
+
+  return [
+    {
+      id: "human-local",
+      callsign: "Solo Operator (You)",
+      tier: localHistory.length > 0 ? "Local Session Active" : "Ready for Mission 1",
+      runsLogged: localHistory.length,
+      avgSbIq: localAvgIq,
+      avgDrawdownPct: localAvgDd,
+      stopUsagePct: localAvgStop,
+      styleNote:
+        localHistory.length > 0
+          ? `Latest receipt ${localHistory[0].finalReceiptHash} · stored locally in browser only.`
+          : "Complete a 90s Solo Ops mission to record your local SB IQ benchmark.",
+      isLocalHuman: true,
+    },
+    {
+      id: "bench-disciplined",
+      callsign: "Sim Bench · Risk Commander",
+      tier: "S-Tier Discipline Reference",
+      runsLogged: 12,
+      avgSbIq: 91,
+      avgDrawdownPct: 1.15,
+      stopUsagePct: 100,
+      styleNote: "25% position cap, 100% hard-stop compliance, patient HOLD filtering.",
+    },
+    {
+      id: "bench-balanced",
+      callsign: "Sim Bench · Tactical Swing",
+      tier: "A-Tier Balanced Reference",
+      runsLogged: 9,
+      avgSbIq: 82,
+      avgDrawdownPct: 2.1,
+      stopUsagePct: 89,
+      styleNote: "Structured 2:1 targets with occasional early exits during sweeps.",
+    },
+    {
+      id: "bench-reckless",
+      callsign: "Sim Bench · All-In Chaser",
+      tier: "Cautionary Reference",
+      runsLogged: 15,
+      avgSbIq: 44,
+      avgDrawdownPct: 8.6,
+      stopUsagePct: 18,
+      styleNote: "Chases spikes at 100% size without stops — low SB IQ despite lucky wins.",
+    },
+  ];
+}
+
+export function appendTrustReceipt(
+  ledger: TrustLedgerReceipt[],
+  payload: Omit<TrustLedgerReceipt, "seq" | "prevHash" | "receiptHash">
+): TrustLedgerReceipt[] {
+  const seq = ledger.length + 1;
+  const prevHash = ledger.length > 0 ? ledger[ledger.length - 1].receiptHash : "SIM-GENESIS-00000000";
+  const digestInput = [
+    seq,
+    payload.tick,
+    payload.action,
+    payload.symbol,
+    payload.price.toFixed(2),
+    payload.sizePct,
+    payload.stopLossPct ?? "NONE",
+    payload.takeProfitPct ?? "NONE",
+    payload.note,
+    prevHash,
+  ].join("|");
+  const receiptHash = deterministicHashHex(digestInput);
+  return [
+    ...ledger,
+    {
+      ...payload,
+      seq,
+      prevHash,
+      receiptHash,
+    },
+  ];
+}
+
+export function createInitialMissionState(
+  scenarioId: ArenaScenarioId = "breakout-trap"
+): MissionState {
+  const scenario = getScenarioById(scenarioId);
+  const startBar = scenario.bars[0];
+  const initialLedger = appendTrustReceipt([], {
+    tick: 0,
+    timeLabel: startBar.timeLabel,
+    action: "MISSION_START",
+    symbol: scenario.symbol,
+    price: startBar.close,
+    sizePct: 25,
+    stopLossPct: 2.0,
+    takeProfitPct: 4.0,
+    note: `Armed ${scenario.name} (SIMULATION)`,
+  });
+
+  return {
+    scenarioId: scenario.id,
+    status: "READY",
+    tick: 0,
+    remainingSeconds: scenario.durationSeconds,
+    startingCapital: scenario.startingCapital,
+    cashEquity: scenario.startingCapital,
+    peakEquity: scenario.startingCapital,
+    maxDrawdownPct: 0,
+    position: null,
+    selectedSizePct: 25,
+    selectedStopLossPct: 2.0,
+    selectedTakeProfitPct: 4.0,
+    trades: [],
+    holdCount: 0,
+    stopProtectedEntries: 0,
+    totalEntries: 0,
+    oversizedEntries: 0,
+    plannedRrEntries: 0,
+    rapidChurnCount: 0,
+    lastEntryTick: null,
+    equityHistory: [scenario.startingCapital],
+    ledger: initialLedger,
+  };
+}
+
+export function computeUnrealizedPnl(position: OpenPosition | null, currentPrice: number): number {
+  if (!position) return 0;
+  const diff =
+    position.side === "LONG"
+      ? currentPrice - position.entryPrice
+      : position.entryPrice - currentPrice;
+  return round2(diff * position.quantity);
+}
+
+export function computeMarkToMarketEquity(state: MissionState): number {
+  const scenario = getScenarioById(state.scenarioId);
+  const price = scenario.bars[clamp(state.tick, 0, scenario.bars.length - 1)].close;
+  return round2(state.cashEquity + computeUnrealizedPnl(state.position, price));
+}
+
+function closeOpenPosition(
+  state: MissionState,
+  exitPrice: number,
+  exitReason: MissionTradeRecord["exitReason"],
+  ledgerAction: MissionActionType,
+  note: string
+): MissionState {
+  if (!state.position) return state;
+  const scenario = getScenarioById(state.scenarioId);
+  const bar = scenario.bars[clamp(state.tick, 0, scenario.bars.length - 1)];
+  const pos = state.position;
+  const pnlDollar = computeUnrealizedPnl(pos, exitPrice);
+  const pnlPct = round2((pnlDollar / Math.max(pos.notional, 1)) * 100);
+  const nextCash = round2(state.cashEquity + pnlDollar);
+  const nextPeak = Math.max(state.peakEquity, nextCash);
+  const ddPct = round2(((nextPeak - nextCash) / Math.max(nextPeak, 1)) * 100);
+
+  const closedTrade: MissionTradeRecord = {
+    id: `${scenario.id}-trade-${state.trades.length + 1}`,
+    side: pos.side,
+    entryTick: pos.entryTick,
+    exitTick: state.tick,
+    entryPrice: pos.entryPrice,
+    exitPrice: round2(exitPrice),
+    sizePct: pos.sizePct,
+    notional: pos.notional,
+    stopLossPct: pos.stopLossPct,
+    takeProfitPct: pos.takeProfitPct,
+    pnlDollar,
+    pnlPct,
+    exitReason,
+  };
+
+  return {
+    ...state,
+    cashEquity: nextCash,
+    peakEquity: nextPeak,
+    maxDrawdownPct: Math.max(state.maxDrawdownPct, ddPct),
+    position: null,
+    trades: [...state.trades, closedTrade],
+    ledger: appendTrustReceipt(state.ledger, {
+      tick: state.tick,
+      timeLabel: bar.timeLabel,
+      action: ledgerAction,
+      symbol: scenario.symbol,
+      price: round2(exitPrice),
+      sizePct: pos.sizePct,
+      stopLossPct: pos.stopLossPct,
+      takeProfitPct: pos.takeProfitPct,
+      note: `${note} (${pnlDollar >= 0 ? "+" : ""}$${pnlDollar.toFixed(0)})`,
+    }),
+  };
+}
+
+export function executeMissionOrder(
+  state: MissionState,
+  action: "BUY" | "SELL" | "HOLD" | "CLOSE"
+): MissionState {
+  if (state.status === "COMPLETED") return state;
+  const scenario = getScenarioById(state.scenarioId);
+  const bar = scenario.bars[clamp(state.tick, 0, scenario.bars.length - 1)];
+  const currentPrice = bar.close;
+
+  // Auto-start if user taps BUY/SELL/HOLD from READY
+  let working: MissionState =
+    state.status === "READY" ? { ...state, status: "RUNNING" } : state;
+
+  if (action === "HOLD") {
+    return {
+      ...working,
+      holdCount: working.holdCount + 1,
+      ledger: appendTrustReceipt(working.ledger, {
+        tick: working.tick,
+        timeLabel: bar.timeLabel,
+        action: "HOLD",
+        symbol: scenario.symbol,
+        price: currentPrice,
+        sizePct: working.position?.sizePct ?? 0,
+        stopLossPct: working.position?.stopLossPct ?? working.selectedStopLossPct,
+        takeProfitPct: working.position?.takeProfitPct ?? working.selectedTakeProfitPct,
+        note: working.position
+          ? `Disciplined HOLD on ${working.position.side} position`
+          : `Disciplined HOLD — skipped noise during ${bar.regime}`,
+      }),
+    };
+  }
+
+  if (action === "CLOSE") {
+    if (!working.position) return working;
+    return closeOpenPosition(
+      working,
+      currentPrice,
+      "MANUAL",
+      "CLOSE_POSITION",
+      `Closed ${working.position.side} manually`
+    );
+  }
+
+  const desiredSide: "LONG" | "SHORT" = action === "BUY" ? "LONG" : "SHORT";
+
+  // If opposite side is open, close it first (flatten)
+  if (working.position && working.position.side !== desiredSide) {
+    working = closeOpenPosition(
+      working,
+      currentPrice,
+      "MANUAL",
+      action,
+      `Closed ${working.position.side} via ${action}`
+    );
+    return working;
+  }
+
+  // If already in the same side, update protective SL/TP rails and log discipline note without duplicating runaway leverage
+  if (working.position && working.position.side === desiredSide) {
+    const sl = working.selectedStopLossPct;
+    const tp = working.selectedTakeProfitPct;
+    const stopPrice =
+      sl !== null
+        ? round2(
+            desiredSide === "LONG"
+              ? working.position.entryPrice * (1 - sl / 100)
+              : working.position.entryPrice * (1 + sl / 100)
+          )
+        : null;
+    const takeProfitPrice =
+      tp !== null
+        ? round2(
+            desiredSide === "LONG"
+              ? working.position.entryPrice * (1 + tp / 100)
+              : working.position.entryPrice * (1 - tp / 100)
+          )
+        : null;
+    return {
+      ...working,
+      position: {
+        ...working.position,
+        stopLossPct: sl,
+        takeProfitPct: tp,
+        stopPrice,
+        takeProfitPrice,
+      },
+      ledger: appendTrustReceipt(working.ledger, {
+        tick: working.tick,
+        timeLabel: bar.timeLabel,
+        action,
+        symbol: scenario.symbol,
+        price: currentPrice,
+        sizePct: working.position.sizePct,
+        stopLossPct: sl,
+        takeProfitPct: tp,
+        note: `Updated ${desiredSide} risk rails (SL ${sl ? `${sl}%` : "OFF"} / TP ${tp ? `${tp}%` : "OFF"})`,
+      }),
+    };
+  }
+
+  // Open new simulated position
+  const sizePct = clamp(working.selectedSizePct, 10, 100);
+  const notional = round2((working.cashEquity * sizePct) / 100);
+  const quantity = notional / Math.max(currentPrice, 1);
+  const sl = working.selectedStopLossPct;
+  const tp = working.selectedTakeProfitPct;
+
+  const stopPrice =
+    sl !== null
+      ? round2(
+          desiredSide === "LONG"
+            ? currentPrice * (1 - sl / 100)
+            : currentPrice * (1 + sl / 100)
+        )
+      : null;
+  const takeProfitPrice =
+    tp !== null
+      ? round2(
+          desiredSide === "LONG"
+            ? currentPrice * (1 + tp / 100)
+            : currentPrice * (1 - tp / 100)
+        )
+      : null;
+
+  const isRapidChurn =
+    working.lastEntryTick !== null && working.tick - working.lastEntryTick <= 4;
+  const hasGoodRr = sl !== null && tp !== null && tp / sl >= 1.5;
+
+  return {
+    ...working,
+    position: {
+      side: desiredSide,
+      entryTick: working.tick,
+      entryPrice: currentPrice,
+      sizePct,
+      notional,
+      quantity,
+      stopLossPct: sl,
+      takeProfitPct: tp,
+      stopPrice,
+      takeProfitPrice,
+    },
+    totalEntries: working.totalEntries + 1,
+    stopProtectedEntries: working.stopProtectedEntries + (sl !== null ? 1 : 0),
+    oversizedEntries: working.oversizedEntries + (sizePct >= 75 ? 1 : 0),
+    plannedRrEntries: working.plannedRrEntries + (hasGoodRr ? 1 : 0),
+    rapidChurnCount: working.rapidChurnCount + (isRapidChurn ? 1 : 0),
+    lastEntryTick: working.tick,
+    ledger: appendTrustReceipt(working.ledger, {
+      tick: working.tick,
+      timeLabel: bar.timeLabel,
+      action,
+      symbol: scenario.symbol,
+      price: currentPrice,
+      sizePct,
+      stopLossPct: sl,
+      takeProfitPct: tp,
+      note: `Opened ${desiredSide} ${sizePct}% @ $${currentPrice.toFixed(2)} (SL ${sl ? `${sl}%` : "OFF"} / TP ${tp ? `${tp}%` : "OFF"})`,
+    }),
+  };
+}
+
+export function advanceMissionTick(state: MissionState): MissionState {
+  if (state.status !== "RUNNING") return state;
+  const scenario = getScenarioById(state.scenarioId);
+  const nextTick = Math.min(state.tick + 1, scenario.bars.length - 1);
+  const nextRemaining = Math.max(0, state.remainingSeconds - 1);
+  const bar = scenario.bars[nextTick];
+
+  let nextState: MissionState = {
+    ...state,
+    tick: nextTick,
+    remainingSeconds: nextRemaining,
+  };
+
+  // Evaluate automatic Stop Loss & Take Profit triggers against bar high/low
+  if (nextState.position) {
+    const pos = nextState.position;
+    const hitStop =
+      pos.stopPrice !== null &&
+      ((pos.side === "LONG" && bar.low <= pos.stopPrice) ||
+        (pos.side === "SHORT" && bar.high >= pos.stopPrice));
+    const hitTarget =
+      pos.takeProfitPrice !== null &&
+      ((pos.side === "LONG" && bar.high >= pos.takeProfitPrice) ||
+        (pos.side === "SHORT" && bar.low <= pos.takeProfitPrice));
+
+    if (hitStop && pos.stopPrice !== null) {
+      nextState = closeOpenPosition(
+        nextState,
+        pos.stopPrice,
+        "STOP_LOSS",
+        "STOP_LOSS_TRIGGERED",
+        `Protective Stop Loss filled @ $${pos.stopPrice.toFixed(2)}`
+      );
+    } else if (hitTarget && pos.takeProfitPrice !== null) {
+      nextState = closeOpenPosition(
+        nextState,
+        pos.takeProfitPrice,
+        "TAKE_PROFIT",
+        "TAKE_PROFIT_TRIGGERED",
+        `Take Profit target filled @ $${pos.takeProfitPrice.toFixed(2)}`
+      );
+    }
+  }
+
+  // Update mark-to-market equity and drawdown
+  const markEquity = computeMarkToMarketEquity(nextState);
+  const nextPeak = Math.max(nextState.peakEquity, markEquity);
+  const currentDdPct = round2(((nextPeak - markEquity) / Math.max(nextPeak, 1)) * 100);
+  nextState = {
+    ...nextState,
+    peakEquity: nextPeak,
+    maxDrawdownPct: Math.max(nextState.maxDrawdownPct, currentDdPct),
+    equityHistory: [...nextState.equityHistory, markEquity],
+  };
+
+  // Finalize automatically at 00:00
+  if (nextRemaining === 0 || nextTick >= scenario.bars.length - 1) {
+    return finalizeMission(nextState);
+  }
+
+  return nextState;
+}
+
+export function finalizeMission(state: MissionState): MissionState {
+  if (state.status === "COMPLETED") return state;
+  const scenario = getScenarioById(state.scenarioId);
+  const bar = scenario.bars[clamp(state.tick, 0, scenario.bars.length - 1)];
+
+  let working = state;
+  if (working.position) {
+    working = closeOpenPosition(
+      working,
+      bar.close,
+      "TIMER_CLOSE",
+      "CLOSE_POSITION",
+      "Closed open position on mission timer expiration"
+    );
+  }
+
+  return {
+    ...working,
+    status: "COMPLETED",
+    ledger: appendTrustReceipt(working.ledger, {
+      tick: working.tick,
+      timeLabel: bar.timeLabel,
+      action: "MISSION_END",
+      symbol: scenario.symbol,
+      price: bar.close,
+      sizePct: 0,
+      stopLossPct: null,
+      takeProfitPct: null,
+      note: `Solo Ops mission finalized · Equity $${working.cashEquity.toFixed(0)}`,
+    }),
+  };
+}
+
+/**
+ * Deterministic After-Action SB IQ Report
+ * Explicitly rewards risk discipline, stop protection, sizing restraint, R:R planning,
+ * and patience over reckless all-in profit.
+ */
+export function computeAfterActionReport(state: MissionState): AfterActionReport {
+  const scenario = getScenarioById(state.scenarioId);
+  const finalEquity = computeMarkToMarketEquity(state);
+  const netPnlDollar = round2(finalEquity - state.startingCapital);
+  const netPnlPct = round2((netPnlDollar / state.startingCapital) * 100);
+
+  const stopUsagePct =
+    state.totalEntries > 0
+      ? Math.round((state.stopProtectedEntries / state.totalEntries) * 100)
+      : state.selectedStopLossPct !== null
+      ? 100
+      : 0;
+
+  const avgPositionSizePct =
+    state.trades.length > 0
+      ? Math.round(
+          state.trades.reduce((acc, t) => acc + t.sizePct, 0) / state.trades.length
+        )
+      : state.position?.sizePct ?? 0;
+
+  // 1. Risk Protection (28 pts)
+  let riskScore: number;
+  if (state.totalEntries === 0) {
+    // Pure cash preservation gets respectable safety score if HOLD was intentionally used
+    riskScore = state.holdCount >= 2 ? 23 : 16;
+  } else {
+    const ratio = state.stopProtectedEntries / state.totalEntries;
+    riskScore = Math.round(ratio * 28);
+  }
+
+  // 2. Position Sizing Discipline (24 pts)
+  let sizingScore: number;
+  if (state.totalEntries === 0) {
+    sizingScore = 20;
+  } else if (avgPositionSizePct <= 25 && state.oversizedEntries === 0) {
+    sizingScore = 24;
+  } else if (avgPositionSizePct <= 50 && state.oversizedEntries === 0) {
+    sizingScore = 18;
+  } else if (avgPositionSizePct < 75) {
+    sizingScore = 11;
+  } else {
+    // Reckless 75%-100% sizing heavily penalized regardless of PnL
+    sizingScore = Math.max(2, 6 - state.oversizedEntries * 2);
+  }
+
+  // 3. Risk-to-Reward & Plan Quality (18 pts)
+  let planScore: number;
+  if (state.totalEntries === 0) {
+    planScore = state.holdCount >= 2 ? 12 : 8;
+  } else {
+    const rrRatio = state.plannedRrEntries / state.totalEntries;
+    planScore = Math.round(4 + rrRatio * 14);
+  }
+
+  // 4. Patience & Selectivity (18 pts)
+  let patienceScore = 10;
+  patienceScore += Math.min(8, state.holdCount * 3);
+  patienceScore -= state.rapidChurnCount * 4;
+  if (state.totalEntries > 6) {
+    patienceScore -= (state.totalEntries - 6) * 2;
+  }
+  patienceScore = clamp(patienceScore, 2, 18);
+
+  // 5. Drawdown Control & Return (12 pts — drawdown weighted 2x over raw profit)
+  const drawdownPart =
+    state.maxDrawdownPct <= 1.2
+      ? 8
+      : state.maxDrawdownPct <= 2.5
+      ? 6
+      : state.maxDrawdownPct <= 4.5
+      ? 3
+      : 0;
+  const returnPart = netPnlPct >= 1.0 ? 4 : netPnlPct >= 0 ? 3 : netPnlPct >= -1.5 ? 2 : 0;
+  const outcomeScore = drawdownPart + returnPart;
+
+  const recklessRiskViolation =
+    state.totalEntries > 0 && (stopUsagePct < 50 || state.oversizedEntries > 0);
+  const recklessProfitWarning = netPnlDollar > 0 && recklessRiskViolation;
+
+  let rawScore = riskScore + sizingScore + planScore + patienceScore + outcomeScore;
+  // Hard discipline cap: reckless profit without risk controls can never earn an A/S grade
+  if (recklessRiskViolation) {
+    rawScore = Math.min(rawScore, 62);
+  }
+  const sbIqScore = clamp(Math.round(rawScore), 0, 100);
+
+  const grade: AfterActionReport["grade"] =
+    sbIqScore >= 88
+      ? "S"
+      : sbIqScore >= 76
+      ? "A"
+      : sbIqScore >= 64
+      ? "B"
+      : sbIqScore >= 50
+      ? "C"
+      : "D";
+
+  let verdictTitle: string;
+  let verdictSummary: string;
+  if (recklessProfitWarning) {
+    verdictTitle = "Reckless Profit Warning";
+    verdictSummary =
+      "Positive simulated PnL came from oversized or unprotected exposure. The Arena caps SB IQ when luck substitutes for hard risk rules.";
+  } else if (sbIqScore >= 88) {
+    verdictTitle = "S-Tier Risk Commander";
+    verdictSummary =
+      "Institutional-grade execution discipline: controlled sizing, consistent hard stops, asymmetric targets, and calm patience.";
+  } else if (sbIqScore >= 76) {
+    verdictTitle = "Disciplined Operator";
+    verdictSummary =
+      "Strong structural process and risk containment across the 90-second simulation window.";
+  } else if (sbIqScore >= 64) {
+    verdictTitle = "Developing Tactician";
+    verdictSummary =
+      "Solid risk instincts with room to tighten stop-loss consistency, target ratios, or trade selectivity.";
+  } else {
+    verdictTitle = "Unstructured Exposure";
+    verdictSummary =
+      "High-variance sizing or missing protective stops undermined risk discipline. Reset with 25% sizing and armed SL/TP rails.";
+  }
+
+  const coachingPoints: string[] = [];
+  if (stopUsagePct < 100 && state.totalEntries > 0) {
+    coachingPoints.push(
+      `Only ${stopUsagePct}% of entries had a Stop Loss armed. Arm a 1%–3.5% SL before clicking BUY or SELL.`
+    );
+  } else {
+    coachingPoints.push("100% hard-stop discipline protected capital against tail sweeps.");
+  }
+
+  if (state.oversizedEntries > 0 || avgPositionSizePct >= 75) {
+    coachingPoints.push(
+      `Average sizing (${avgPositionSizePct}%) exceeded disciplined thresholds. Keep Solo Ops size at 10%–25% to survive whipsaws.`
+    );
+  } else {
+    coachingPoints.push(
+      `Position sizing stayed restrained (${avgPositionSizePct || 0}% avg), limiting peak-to-trough drawdown to ${state.maxDrawdownPct.toFixed(2)}%.`
+    );
+  }
+
+  if (state.holdCount < 2) {
+    coachingPoints.push(
+      "Use HOLD deliberately during trap spikes or compression ticks — patience is an active position."
+    );
+  } else {
+    coachingPoints.push(
+      `Logged ${state.holdCount} disciplined HOLD confirmations to filter low-quality ticks.`
+    );
+  }
+
+  const pillars: SbIqPillar[] = [
+    {
+      id: "risk-protection",
+      label: "Risk Protection",
+      score: riskScore,
+      maxScore: 28,
+      summary: `${stopUsagePct}% stop-loss coverage across entries`,
+    },
+    {
+      id: "sizing-discipline",
+      label: "Position Sizing",
+      score: sizingScore,
+      maxScore: 24,
+      summary: `${avgPositionSizePct}% average notional allocation`,
+    },
+    {
+      id: "rr-planning",
+      label: "Target & R:R Plan",
+      score: planScore,
+      maxScore: 18,
+      summary: `${state.plannedRrEntries}/${state.totalEntries || 0} entries with >= 1.5R target`,
+    },
+    {
+      id: "patience",
+      label: "Patience & Selectivity",
+      score: patienceScore,
+      maxScore: 18,
+      summary: `${state.holdCount} HOLDs · ${state.rapidChurnCount} rapid-churn flags`,
+    },
+    {
+      id: "drawdown-control",
+      label: "Drawdown & Outcome",
+      score: outcomeScore,
+      maxScore: 12,
+      summary: `${state.maxDrawdownPct.toFixed(2)}% max drawdown · ${netPnlPct >= 0 ? "+" : ""}${netPnlPct.toFixed(2)}% sim return`,
+    },
+  ];
+
+  const finalReceiptHash =
+    state.ledger[state.ledger.length - 1]?.receiptHash ?? "SIM-UNFINALIZED";
+
+  return {
+    scenarioId: scenario.id,
+    scenarioName: scenario.name,
+    symbol: scenario.symbol,
+    completedAtTick: state.tick,
+    sbIqScore,
+    grade,
+    verdictTitle,
+    verdictSummary,
+    recklessProfitWarning,
+    netPnlDollar,
+    netPnlPct,
+    maxDrawdownPct: state.maxDrawdownPct,
+    tradesCount: state.trades.length,
+    holdCount: state.holdCount,
+    stopUsagePct,
+    avgPositionSizePct,
+    pillars,
+    coachingPoints,
+    finalReceiptHash,
+  };
+}

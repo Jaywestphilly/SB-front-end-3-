@@ -217,6 +217,7 @@ export type ViewTab =
   | "labs_backtest"
   | "labs_research"
   | "labs_arena"
+  | "the_arena"
   | "benchmark"
   | "terms"
   | "privacy"

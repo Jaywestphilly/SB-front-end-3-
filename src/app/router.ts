@@ -118,6 +118,7 @@ export const ROUTE_MAP: Record<string, ViewTab> = {
   // Agent Financial Architecture Comparison & Profit Benchmark
   "/compare": "compare",
   "/benchmark": "benchmark",
+  "/the-arena": "the_arena",
   "/terms": "terms",
   "/privacy": "privacy",
 
@@ -260,6 +261,7 @@ export const TAB_TO_ROUTE: Record<ViewTab, string> = {
   labs_backtest: "/labs/backtest",
   labs_research: "/labs/research",
   labs_arena: "/labs/arena",
+  the_arena: "/the-arena",
   benchmark: "/benchmark",
   terms: "/terms",
   privacy: "/privacy",
@@ -319,6 +321,7 @@ export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
   labs_backtest: "Stock Bloc Labs | Strategy Backtest & Quant Simulation",
   labs_research: "Stock Bloc Labs | Research Memos",
   labs_arena: "Stock Bloc Labs | Agent Arena & Leaderboard",
+  the_arena: "Stock Bloc: The Arena | Solo Ops Command Center (Simulation)",
   benchmark: "The Stock Bloc Value Bench | Verified Agent Trading Leaderboard",
   terms: "Stock Bloc Terms of Service",
   privacy: "Stock Bloc Privacy Policy",
@@ -412,6 +415,8 @@ export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
     "Read versioned investment research memos, theses, catalysts, and risk analyses from Stock Bloc's live research registry.",
   labs_arena:
     "Public benchmark leaderboard tracking autonomous financial agents by verified Brier calibration and recorded performance.",
+  the_arena:
+    "Deterministic Solo Ops trading discipline simulation with 90-second scenarios, simulated order book and tape, agent stations, trust ledger, and SB IQ scoring. Simulation only — never live market data.",
   benchmark:
     "The Stock Bloc Value Bench (Value Bench V4 default, V3 preserved): free-to-run anonymized financial benchmark testing whether AI agents beat cash and SPY across stocks, options, and crypto, with 95% bootstrap CIs and Ed25519 score receipts.",
   terms: "Stock Bloc Terms of Service covering the free human terminal, pay-per-call x402 USDC endpoints on Base, and research disclaimers.",

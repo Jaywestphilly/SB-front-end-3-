@@ -1292,6 +1292,26 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     inSitemap: true,
     indexable: true,
   },
+  {
+    path: "/the-arena",
+    title: "Stock Bloc: The Arena | Solo Ops Command Center (Simulation)",
+    description:
+      "Deterministic Solo Ops trading discipline simulation with 90-second scenarios, simulated order book and tape, agent network stations, trust ledger, and After-Action SB IQ reports. Simulation only — never live market data.",
+    heading: "Stock Bloc: The Arena — Phase 1 Simulation Command Center",
+    summary:
+      "Interactive deterministic simulation featuring market telemetry, simulated battlefield charts, agent network stations, human operators, trust ledger hash chains, and a 90-second Solo Ops cockpit rewarding discipline over reckless profit. Simulation only; no real-money trading, custody, wallets, subscriptions, or registration.",
+    highlights: [
+      "100% deterministic simulation — never live market data",
+      "Solo Ops cockpit with BUY, SELL, HOLD, position sizing, Stop Loss, Take Profit, and 90-second timer across 3 scenarios",
+      "After-Action SB IQ report rewarding risk discipline over reckless profit",
+    ],
+    badge: "THE ARENA · SIMULATION",
+    category: "Simulation",
+    changefreq: "monthly",
+    priority: "0.4",
+    inSitemap: false,
+    indexable: false,
+  },
 ];
 
 // Build fast lookup maps for canonical paths and aliases

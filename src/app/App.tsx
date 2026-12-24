@@ -147,6 +147,7 @@ const MarketIntelligenceHub = safeLazy(
   "MarketIntelligenceHub"
 );
 const VacancyEmpireGame = safeLazy(() => import("../features/portfolio/VacancyEmpireGame"), "VacancyEmpireGame");
+const TheArenaHub = safeLazy(() => import("../features/arena/TheArenaHub"), "TheArenaHub");
 const RealEstateHub = safeLazy(
   () => import("../features/portfolio/RealEstateHub"),
   "RealEstateHub"
@@ -1815,6 +1816,8 @@ export function App() {
             <LabsArenaView />
           </LabsChrome>
         )}
+
+        {activeTab === "the_arena" && <TheArenaHub />}
 
         {activeTab === "vacancy_empire" && (
           <div className="p-2 sm:p-4 w-full">
