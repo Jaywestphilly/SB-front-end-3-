@@ -49,7 +49,7 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
       value: 390,
     });
 
-    render(<BottomNav activeTab="what_changed" onSelectTab={vi.fn()} />);
+    render(<BottomNav activeTab="the_arena" onSelectTab={vi.fn()} />);
 
     const nav = screen.getByTestId("floating-glass-pill-nav");
     expect(nav.className).toContain("fixed");
@@ -83,17 +83,18 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
       expect(el.className).toContain("text-white");
     });
 
-    // Exact 5 routes, labels, and per-action colors
-    const changed = screen.getByRole("link", { name: /^changed$/i });
+    // Exact 5 routes, labels, and per-action colors (ARENA replaces CHANGED)
+    const arena = screen.getByRole("link", { name: /^arena$/i });
     const markets = screen.getByRole("button", { name: /^markets$/i });
     const shop = screen.getByRole("link", { name: /^shop$/i });
     const devs = screen.getByRole("button", { name: /^devs$/i });
     const more = screen.getByRole("button", { name: /^more$/i });
 
-    expect(changed).toHaveAttribute("href", "/");
-    expect(changed).toHaveAttribute("data-tile-glow", "teal");
-    expect(changed.className).toContain("sb-hologlass-btn--teal");
-    expect(changed.className).toContain("sb-glass-tile--active");
+    expect(arena).toHaveAttribute("href", "/the-arena");
+    expect(arena).toHaveAttribute("aria-current", "page");
+    expect(arena).toHaveAttribute("data-tile-glow", "teal");
+    expect(arena.className).toContain("sb-hologlass-btn--teal");
+    expect(arena.className).toContain("sb-glass-tile--active");
 
     expect(markets).toHaveAttribute("data-tile-glow", "green");
     expect(markets.className).toContain("sb-hologlass-btn--green");

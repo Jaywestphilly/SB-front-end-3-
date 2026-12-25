@@ -96,7 +96,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     onSelectTab(tab);
   };
 
-  const isHomeActive = !isTerminalOpen && activeTab === "what_changed";
+  const isArenaActive = !isTerminalOpen && activeTab === "the_arena";
   const isMarketsActive =
     !isTerminalOpen &&
     ["watchlist", "intelligence", "hedge_funds", "macro", "news"].includes(
@@ -134,7 +134,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       "war_gov_ufo",
       "bloc",
       "my_bloc",
-      "the_arena",
       ...LABS_TABS,
     ].includes(activeTab);
 
@@ -150,13 +149,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     onClick?: () => void;
   }> = [
     {
-      id: "what_changed",
-      label: "CHANGED",
+      id: "the_arena",
+      label: "ARENA",
       glow: "teal",
-      icon: Activity,
-      isActive: isHomeActive,
-      href: "/",
-      tab: "what_changed",
+      icon: Target,
+      isActive: isArenaActive,
+      href: TAB_TO_ROUTE.the_arena,
+      tab: "the_arena",
     },
     {
       id: "markets",
@@ -255,14 +254,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     more: {
       id: "more",
       title: "MORE",
-      subtitle: "About Stock Bloc & additional modules",
+      subtitle: "What Changed, About Stock Bloc & additional modules",
       accent: "cyan",
       items: [
         {
-          tab: "the_arena",
-          icon: Target,
-          title: "The Arena",
-          desc: "90-second simulation game. Beat FOMO & test your SB IQ.",
+          tab: "what_changed",
+          icon: Activity,
+          title: "What Changed",
+          desc: "Live SEC filing shifts, daily triggers & Stock Bloc home brief.",
         },
         {
           tab: "brand",
