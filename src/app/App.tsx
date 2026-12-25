@@ -1305,6 +1305,7 @@ export function App() {
         onOpenMissionHub={() => setIsMissionHubOpen(true)}
         compact={isAgentRoute || isPricingRoute}
         minimalMobile={isArenaRoute && isArenaLiveMission}
+        hideDataStatus={isArenaRoute}
       />
 
       {/* Desktop Top Navigation Bar */}

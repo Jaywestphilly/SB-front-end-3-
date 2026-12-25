@@ -1699,10 +1699,59 @@ a:hover .font-alien,
 
 .day-mode {
   filter: invert(1) hue-rotate(180deg);
-  
 }
 .day-mode img, .day-mode video, .day-mode iframe {
   filter: invert(1) hue-rotate(180deg);
+}
+
+/* Preserve clear dark HoloGlass crystal with crisp white labels in Day Mode (zero cloudy white/mint slabs, zero white-on-white) */
+html.day-mode .liquid-glass-header,
+html.day-mode .sb-fold-top-nav {
+  filter: invert(1) hue-rotate(180deg);
+  background-color: #030914;
+}
+
+html.day-mode [data-testid="the-arena-root"] {
+  filter: invert(1) hue-rotate(180deg);
+  background-color: #02060d;
+  min-height: 100vh;
+}
+
+html.day-mode [data-testid="how-to-play-modal"] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html.day-mode [data-testid="how-to-play-modal"] .sb-liquid-glass-modal {
+  background-color: #061120;
+}
+
+html.day-mode > body > [data-testid="arena-execution-deck"] {
+  filter: invert(1) hue-rotate(180deg);
+  background-color: #040c18;
+}
+
+/* Standalone dark crystal CTAs & floating BottomNav tiles sitting on light Day Mode surfaces need an opaque dark obsidian crystal base so light backgrounds never leak through */
+html.day-mode [data-testid="home-hero-arena-cta"],
+html.day-mode [data-testid="home-arena-tile-cta"],
+html.day-mode [data-testid="floating-glass-pill-nav"] .sb-hologlass-btn {
+  filter: invert(1) hue-rotate(180deg);
+  --sb-hg-crystal-fill: linear-gradient(
+    180deg,
+    rgba(6, 16, 32, 0.94) 0%,
+    rgba(4, 11, 22, 0.96) 55%,
+    rgba(2, 7, 15, 0.99) 100%
+  );
+  color: #ffffff;
+}
+
+/* Prevent triple-inversion of media nested inside already-preserved dark crystal zones */
+html.day-mode .liquid-glass-header img,
+html.day-mode .liquid-glass-header video,
+html.day-mode [data-testid="the-arena-root"] img,
+html.day-mode [data-testid="the-arena-root"] video,
+html.day-mode [data-testid="the-arena-root"] iframe,
+html.day-mode [data-testid="how-to-play-modal"] img {
+  filter: none;
 }
 
 /* Print Media Styles for Downloadable PDF Summaries */

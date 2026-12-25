@@ -74,16 +74,16 @@
   );
   --sb-lg-fill-header: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(20, 38, 62, 0.78) 38%,
-    rgba(10, 21, 38, 0.86) 100%
+    rgba(6, 15, 28, 0.94) 0%,
+    rgba(4, 10, 21, 0.96) 44%,
+    rgba(2, 6, 14, 0.98) 100%
   );
   --sb-lg-fill-modal: linear-gradient(
     165deg,
-    rgba(255, 255, 255, 0.13) 0%,
-    rgba(22, 40, 66, 0.78) 28%,
-    rgba(10, 20, 37, 0.88) 70%,
-    rgba(7, 14, 27, 0.92) 100%
+    rgba(10, 22, 40, 0.94) 0%,
+    rgba(6, 14, 28, 0.96) 36%,
+    rgba(4, 10, 20, 0.98) 76%,
+    rgba(2, 7, 15, 0.99) 100%
   );
   --sb-lg-fill-solid: #0b1524;
   --sb-lg-blur: blur(10px) saturate(195%);
@@ -1019,6 +1019,36 @@
       rgba(var(--sb-tile-rgb), 0.95) 0%,
       rgba(var(--sb-tile-rgb), 0.44) 40%,
       transparent 70%
+    );
+  opacity: 1;
+}
+
+/* Vivid Arena Primary Action Crystal (BUY green, SELL red, HOLD blue): clear dark crystal top + vivid bottom bloom */
+.sb-arena-action-btn {
+  border-color: rgba(var(--sb-tile-rgb), 0.64);
+  box-shadow:
+    var(--hg-shadow-x) var(--hg-shadow-y) 54px -10px rgba(0, 0, 0, 0.9),
+    0 10px 28px -8px rgba(var(--sb-tile-rgb), 0.46),
+    -1px 0 0 var(--sb-hg-rgb-cyan),
+    1px 0 0 var(--sb-hg-rgb-magenta),
+    var(--sb-hg-edge-ring),
+    inset 0 1px 0 0 var(--sb-lg-specular-bright),
+    inset 0 -14px 24px -10px rgba(var(--sb-tile-rgb), 0.9);
+}
+
+.sb-arena-action-btn::after {
+  background:
+    radial-gradient(
+      66% 32% at calc(50% + var(--hg-caustic-x)) 98%,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(var(--sb-tile-rgb), 0.92) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      98% 58% at calc(50% + var(--hg-bloom-x)) calc(106% + var(--hg-bloom-y)),
+      rgba(var(--sb-tile-rgb), 0.98) 0%,
+      rgba(var(--sb-tile-rgb), 0.46) 44%,
+      transparent 72%
     );
   opacity: 1;
 }
