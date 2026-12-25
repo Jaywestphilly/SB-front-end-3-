@@ -2152,6 +2152,7 @@ export function App() {
         onOpenTerminal={handleOpenBloombergTerminal}
         isTerminalOpen={isBloombergTerminalOpen}
         demoted={isReducedChromeRoute}
+        hideOnDesktop={isArenaRoute}
         magmaMode={magmaMode}
       />
     </div>

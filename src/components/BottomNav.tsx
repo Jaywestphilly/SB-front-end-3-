@@ -41,6 +41,7 @@ interface BottomNavProps {
   onOpenTerminal?: () => void;
   isTerminalOpen?: boolean;
   demoted?: boolean;
+  hideOnDesktop?: boolean;
   magmaMode?: "standard" | "surge" | "slow" | "off";
 }
 
@@ -65,6 +66,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onSelectTab,
   isTerminalOpen = false,
   demoted = false,
+  hideOnDesktop = false,
 }) => {
   const [activeSheet, setActiveSheet] = useState<
     "markets" | "developers" | "more" | null
@@ -323,7 +325,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         data-testid="floating-glass-pill-nav"
         className={`sb-fold-bottom-nav fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-6 md:bottom-[max(1.25rem,env(safe-area-inset-bottom,1.25rem))] z-[60] w-[calc(100%-24px)] max-w-[440px] md:w-auto md:max-w-none font-mono select-none ${
           demoted ? "opacity-95" : ""
-        }`}
+        } ${hideOnDesktop ? "lg:hidden" : ""}`}
       >
         <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">
           {dockItems.map((item) => {

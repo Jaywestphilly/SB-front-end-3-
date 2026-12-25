@@ -376,5 +376,24 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(reducedMotionSection).toContain(".arena-heartbeat-frame");
     expect(reducedMotionSection).toContain(".arena-feed-pop");
     expect(reducedMotionSection).toContain(".arena-rank-slam-up");
+
+    // Global Header, Home Arena CTAs, and TheArenaHub all use pure clear dark HoloGlass crystal (zero sb-crystal-ink mint slabs)
+    for (const relPath of [
+      "src/components/Header.tsx",
+      "src/components/StockBlocHome.tsx",
+      "src/features/arena/TheArenaHub.tsx",
+    ]) {
+      const src = fs.readFileSync(path.join(process.cwd(), relPath), "utf8");
+      expect(src).not.toContain("sb-crystal-ink");
+    }
+
+    // Desktop / Tesla landscape Arena hides floating BottomNav dock so command hub stays unobstructed
+    const appSrc = fs.readFileSync(path.join(process.cwd(), "src/app/App.tsx"), "utf8");
+    expect(appSrc).toContain("hideOnDesktop={isArenaRoute}");
+    const bottomNavSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/components/BottomNav.tsx"),
+      "utf8"
+    );
+    expect(bottomNavSrc).toContain('hideOnDesktop ? "lg:hidden" : ""');
   });
 });
