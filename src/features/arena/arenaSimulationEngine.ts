@@ -1382,9 +1382,16 @@ export function buildArenaActionFeed(
         tone = "rose";
         lesson = `Stop loss filled @ $${r.price.toFixed(2)} — your safety net capped the damage.`;
       } else if (r.action === "TAKE_PROFIT_TRIGGERED") {
-        badge = "TAKE PROFIT";
-        tone = "emerald";
-        lesson = `Target hit @ $${r.price.toFixed(2)} — discipline paid off on plan.`;
+        const isRecklessTp = r.stopLossPct === null || r.sizePct >= 75;
+        if (isRecklessTp) {
+          badge = "LUCKY TP";
+          tone = "amber";
+          lesson = `Lucky TP hit @ $${r.price.toFixed(2)} without a stop or with oversized bet — Discipline Cap active.`;
+        } else {
+          badge = "TAKE PROFIT";
+          tone = "emerald";
+          lesson = `Target hit @ $${r.price.toFixed(2)} — discipline paid off on plan.`;
+        }
       } else if (r.action === "BUY" || r.action === "SELL") {
         badge = r.action;
         tone = r.stopLossPct !== null ? "emerald" : "amber";
@@ -1397,9 +1404,11 @@ export function buildArenaActionFeed(
         tone = "sky";
         lesson = r.note;
       } else if (r.action === "MISSION_END") {
-        badge = "FINISH";
+        badge = r.note.startsWith("Ended mission early") ? "ENDED" : "FINISH";
         tone = "cyan";
-        lesson = `90s run finished · ${r.note}`;
+        lesson = r.note.startsWith("Ended mission early")
+          ? r.note
+          : `90s run finished · ${r.note}`;
       }
 
       return {
@@ -1834,12 +1843,15 @@ export function advanceMissionTick(state: MissionState): MissionState {
         `Protective Stop Loss filled @ $${pos.stopPrice.toFixed(2)}`
       );
     } else if (hitTarget && pos.takeProfitPrice !== null) {
+      const isRecklessTp = pos.stopLossPct === null || pos.sizePct >= 75;
       nextState = closeOpenPosition(
         nextState,
         pos.takeProfitPrice,
         "TAKE_PROFIT",
         "TAKE_PROFIT_TRIGGERED",
-        `Take Profit target filled @ $${pos.takeProfitPrice.toFixed(2)}`
+        isRecklessTp
+          ? `Lucky TP filled @ $${pos.takeProfitPrice.toFixed(2)} without safe stop/size — Discipline Cap active`
+          : `Take Profit target filled @ $${pos.takeProfitPrice.toFixed(2)}`
       );
     }
   }
@@ -1857,25 +1869,32 @@ export function advanceMissionTick(state: MissionState): MissionState {
 
   // Finalize automatically at 00:00
   if (nextRemaining === 0 || nextTick >= scenario.bars.length - 1) {
-    return finalizeMission(nextState);
+    return finalizeMission(nextState, "TIMER");
   }
 
   return nextState;
 }
 
-export function finalizeMission(state: MissionState): MissionState {
+export function finalizeMission(
+  state: MissionState,
+  endReason?: "TIMER" | "MANUAL"
+): MissionState {
   if (state.status === "COMPLETED") return state;
   const scenario = getScenarioById(state.scenarioId);
   const bar = scenario.bars[clamp(state.tick, 0, scenario.bars.length - 1)];
+  const isManualEarly =
+    endReason === "MANUAL" || (endReason === undefined && state.remainingSeconds > 0);
 
   let working = state;
   if (working.position) {
     working = closeOpenPosition(
       working,
       bar.close,
-      "TIMER_CLOSE",
+      isManualEarly ? "MANUAL" : "TIMER_CLOSE",
       "CLOSE_POSITION",
-      "Closed open position on mission timer expiration"
+      isManualEarly
+        ? "Ended mission early — closed open position"
+        : "Closed open position on mission timer expiration"
     );
   }
 
@@ -1891,7 +1910,9 @@ export function finalizeMission(state: MissionState): MissionState {
       sizePct: 0,
       stopLossPct: null,
       takeProfitPct: null,
-      note: `Solo Ops mission finalized · Equity $${working.cashEquity.toFixed(0)}`,
+      note: isManualEarly
+        ? `Ended mission early · Equity $${working.cashEquity.toFixed(0)}`
+        : `Solo Ops mission finalized · Equity $${working.cashEquity.toFixed(0)}`,
     }),
   };
 }
@@ -2122,7 +2143,9 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
   }
 
   // Plain-English explanation of the user's single best decision during this run
-  const tpTrade = state.trades.find((t) => t.exitReason === "TAKE_PROFIT");
+  const tpTrade = state.trades.find(
+    (t) => t.exitReason === "TAKE_PROFIT" && t.stopLossPct !== null && t.sizePct < 75
+  );
   const slTrade = state.trades.find((t) => t.exitReason === "STOP_LOSS");
   const bestWinningTrade = [...state.trades]
     .filter((t) => t.pnlDollar > 0 && t.stopLossPct !== null)
@@ -2255,8 +2278,13 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
         ? `You stayed 100% in cash, logged ${state.holdCount} HOLD${state.holdCount === 1 ? "" : "s"}, dodged the trap with 0.0% drawdown, and finished at $${finalEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}.`
         : `You watched the ${scenario.conceptName} without entering a trade and kept all $${finalEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })} fake cash intact.`;
   } else {
+    const recklessTpTrade = state.trades.find(
+      (t) => t.exitReason === "TAKE_PROFIT" && (t.stopLossPct === null || t.sizePct >= 75)
+    );
     const exitSummary = tpTrade
       ? "hit Take Profit on plan"
+      : recklessTpTrade
+      ? "hit a lucky Take Profit without disciplined risk rails"
       : slTrade
       ? "let your Stop Loss cap the loss"
       : "exited manually or at the bell";

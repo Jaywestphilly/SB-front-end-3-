@@ -50,6 +50,7 @@ interface HeaderProps {
   onOpenMissionHub?: () => void;
   compact?: boolean;
   minimalMobile?: boolean;
+  hideDataStatus?: boolean;
 }
 
 export interface CoreSourceStatus {
@@ -332,6 +333,7 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleDayMode,
   compact = false,
   minimalMobile = false,
+  hideDataStatus = false,
 }) => {
   const [timeStr, setTimeStr] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -439,8 +441,8 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </a>
 
-        {/* Live Data Status Button — hidden on compact/minimalMobile routes so live Arena missions never lose vertical space to the Senate/SEC pill */}
-        {!compact && !minimalMobile && (
+        {/* Live Data Status Button — hidden on compact/minimalMobile/hideDataStatus routes so Arena never loses vertical space to the Senate/SEC pill */}
+        {!compact && !minimalMobile && !hideDataStatus && (
           <div className="order-3 sm:order-2 w-full sm:w-auto sm:mr-auto md:mr-0 flex items-center pt-1.5 sm:pt-0 border-t border-[#00f5d4]/15 sm:border-t-0 sm:pl-3 sm:border-l sm:border-[#00f5d4]/25 min-w-0">
             <button
               type="button"

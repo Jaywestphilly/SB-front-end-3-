@@ -334,11 +334,21 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
       expect(states[states.length - 1]).toBe(false);
       expect(screen.queryByTestId("mobile-top3-leaderboard")).toBeNull();
 
+      // Pre-game mobile Start CTA renders right under scenario picker with clear dark crystal styling
+      const mobileStartBtn = screen.getByTestId("mobile-pregame-start-btn");
+      expect(mobileStartBtn.textContent).toContain("Start 90s Mission");
+      expect(mobileStartBtn.className).toContain("sb-hologlass-btn--teal");
+      expect(mobileStartBtn.className).toContain("text-white");
+
       // Start live mission
       fireEvent.click(screen.getByRole("button", { name: /Start Mission/i }));
       expect(states[states.length - 1]).toBe(true);
       expect(screen.getByTestId("the-arena-root").getAttribute("data-live-mission")).toBe("true");
-      expect(screen.getByTestId("mobile-live-hud").textContent).toContain("Fake Equity");
+      const mobileHudText = screen.getByTestId("mobile-live-hud").textContent ?? "";
+      expect(mobileHudText).toContain("Equity");
+      expect(mobileHudText).not.toContain("Fake Equity");
+      expect(mobileHudText).toContain("SYN-CYBER");
+      expect(mobileHudText).not.toContain("SIM · SYN-CYBER");
       expect(screen.getByTestId("mobile-top3-leaderboard").textContent).toContain("Top 3 Live");
 
       // Execution deck portals to document.body as fixed sticky bar cleanly above BottomNav on mobile
@@ -357,13 +367,77 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     }
   });
 
-  it("defines dark crystal selected laser ring & 60fps Arena hyper-viz animations with full prefers-reduced-motion overrides in CSS", () => {
+  it("warns on reckless Take Profit (SL Off or >=75% size) instead of cheering discipline, and logs Ended mission early on manual End", () => {
+    // 1. Engine check: 100% size + Stop Loss OFF + 2% TP on Scenario 01 hits TP on early spike -> must warn, never cheer discipline
+    let recklessTp = createInitialMissionState("breakout-trap");
+    recklessTp = {
+      ...recklessTp,
+      status: "RUNNING",
+      selectedSizePct: 100,
+      selectedStopLossPct: null,
+      selectedTakeProfitPct: 2,
+    };
+    recklessTp = executeMissionOrder(recklessTp, "BUY");
+    for (let i = 0; i < 15; i++) {
+      recklessTp = advanceMissionTick(recklessTp);
+    }
+    const tpReceipt = recklessTp.ledger.find((r) => r.action === "TAKE_PROFIT_TRIGGERED");
+    expect(tpReceipt).toBeDefined();
+    expect(tpReceipt?.note).toContain("Lucky TP");
+    expect(tpReceipt?.note).toContain("Discipline Cap active");
+    expect(tpReceipt?.note.toLowerCase()).not.toContain("discipline paid off");
+
+    const feed = buildArenaActionFeed(recklessTp, getScenarioById("breakout-trap"));
+    const tpFeedItem = feed.find((ev) => ev.badge === "LUCKY TP");
+    expect(tpFeedItem).toBeDefined();
+    expect(tpFeedItem?.tone).toBe("amber");
+    expect(tpFeedItem?.lesson).toContain("Discipline Cap active");
+    expect(tpFeedItem?.lesson.toLowerCase()).not.toContain("discipline paid off");
+
+    // 2. Manual early end check: logs "Ended mission early", NEVER "timer expiration", and Best Decision never cheers reckless TP
+    const endedEarly = finalizeMission(recklessTp, "MANUAL");
+    const endReceipt = endedEarly.ledger[endedEarly.ledger.length - 1];
+    expect(endReceipt.action).toBe("MISSION_END");
+    expect(endReceipt.note).toContain("Ended mission early");
+    expect(endReceipt.note.toLowerCase()).not.toContain("timer expiration");
+    const recklessTpReport = computeAfterActionReport(endedEarly);
+    expect(recklessTpReport.recklessProfitWarning).toBe(true);
+    expect(recklessTpReport.bestDecision.title).not.toContain("Let your Take Profit hit");
+
+    // 3. UI check: reckless TP shows amber warning callout/banner, and manual End logs "Ended mission early"
+    render(<TheArenaHub />);
+    fireEvent.click(screen.getByRole("button", { name: "100%" }));
+    const offButtons = screen.getAllByRole("button", { name: "Off" });
+    fireEvent.click(offButtons[0]); // Stop Loss Off
+    const twoPctButtons = screen.getAllByRole("button", { name: "2%" });
+    fireEvent.click(twoPctButtons[twoPctButtons.length - 1]); // Take Profit 2%
+    fireEvent.click(screen.getByRole("button", { name: /^BUY$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s Step/i }));
+
+    const bannerText = screen.getByTestId("arena-event-banner").textContent ?? "";
+    expect(bannerText).toContain("LUCKY TP");
+    expect(bannerText).toContain("DISCIPLINE CAP ACTIVE");
+    expect(bannerText.toLowerCase()).not.toContain("disciplined execution rewarded");
+
+    const calloutText = screen.getByTestId("chart-lesson-callout").textContent ?? "";
+    expect(calloutText).toContain("LUCKY TP");
+    expect(calloutText).toContain("Discipline Cap active");
+
+    fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+    const ledgerText = screen.getByTestId("arena-trust-ledger").textContent ?? "";
+    expect(ledgerText).toContain("Ended mission early");
+    expect(ledgerText.toLowerCase()).not.toContain("timer expiration");
+  });
+
+  it("defines dark crystal selected laser ring, vivid action buttons, Day Mode dark crystal preservation, and 60fps Arena hyper-viz animations with full prefers-reduced-motion overrides in CSS", () => {
     const css = fs.readFileSync(
       path.join(process.cwd(), "src", "styles", "design-tokens.css"),
       "utf8"
     );
     expect(css).toContain(".sb-hologlass-btn--red");
     expect(css).toContain(".sb-hologlass-btn--selected");
+    expect(css).toContain(".sb-arena-action-btn");
+    expect(css).toContain("rgba(6, 15, 28, 0.94)");
     expect(css).toContain(".arena-explosion-ring-outer");
     expect(css).toContain(".arena-explosion-shard");
     expect(css).toContain(".arena-tp-ring");
@@ -377,6 +451,15 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(reducedMotionSection).toContain(".arena-feed-pop");
     expect(reducedMotionSection).toContain(".arena-rank-slam-up");
 
+    // Day Mode preserves clear dark crystal with crisp white labels across Header, Arena, How To Play, Execution Deck, and Home PLAY THE ARENA CTAs
+    const indexCss = fs.readFileSync(path.join(process.cwd(), "src", "index.css"), "utf8");
+    expect(indexCss).toContain("html.day-mode .liquid-glass-header");
+    expect(indexCss).toContain('html.day-mode [data-testid="the-arena-root"]');
+    expect(indexCss).toContain('html.day-mode [data-testid="how-to-play-modal"]');
+    expect(indexCss).toContain('html.day-mode > body > [data-testid="arena-execution-deck"]');
+    expect(indexCss).toContain('html.day-mode [data-testid="home-hero-arena-cta"]');
+    expect(indexCss).toContain('html.day-mode [data-testid="home-arena-tile-cta"]');
+
     // Global Header, Home Arena CTAs, and TheArenaHub all use pure clear dark HoloGlass crystal (zero sb-crystal-ink mint slabs)
     for (const relPath of [
       "src/components/Header.tsx",
@@ -387,9 +470,15 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
       expect(src).not.toContain("sb-crystal-ink");
     }
 
-    // Desktop / Tesla landscape Arena hides floating BottomNav dock so command hub stays unobstructed
+    // Desktop / Tesla landscape Arena hides floating BottomNav dock & Header hides Senate/data status pill on /the-arena
     const appSrc = fs.readFileSync(path.join(process.cwd(), "src/app/App.tsx"), "utf8");
     expect(appSrc).toContain("hideOnDesktop={isArenaRoute}");
+    expect(appSrc).toContain("hideDataStatus={isArenaRoute}");
+    const headerSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/components/Header.tsx"),
+      "utf8"
+    );
+    expect(headerSrc).toContain("!compact && !minimalMobile && !hideDataStatus");
     const bottomNavSrc = fs.readFileSync(
       path.join(process.cwd(), "src/components/BottomNav.tsx"),
       "utf8"

@@ -19,7 +19,7 @@ interface SoloOpsChartProps {
   characterEvents: CharacterSimEvent[];
   conceptEvents?: ConceptSimEvent[];
   humanEquity?: number;
-  flashEvent?: "LIQUIDATION" | "STOP_LOSS" | "TAKE_PROFIT" | null;
+  flashEvent?: "LIQUIDATION" | "STOP_LOSS" | "TAKE_PROFIT" | "TAKE_PROFIT_RECKLESS" | null;
   isRunning?: boolean;
   isFinalTenSeconds?: boolean;
   compactMobile?: boolean;
@@ -394,6 +394,8 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       ? "arena-flash-sl"
       : flashEvent === "TAKE_PROFIT"
       ? "arena-flash-tp"
+      : flashEvent === "TAKE_PROFIT_RECKLESS"
+      ? "border-amber-400/90 shadow-[0_0_24px_-6px_rgba(245,158,11,0.65)]"
       : isFinalTenSeconds
       ? "arena-heartbeat-frame"
       : "";
@@ -406,12 +408,12 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     "intro";
 
   return (
-    <div className="space-y-1.5 lg:space-y-2">
+    <div className="space-y-1.5">
       {/* Header Row: Hidden on mobile during live mission (shown in unified mobile Equity+Price bar), always shown on lg+ & READY */}
       <div
         className={`${
-          compactMobile ? "hidden lg:flex" : "flex"
-        } flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 border-b border-cyan-400/15 pb-2`}
+          compactMobile ? "hidden lg:flex lg:pb-1.5" : "flex pb-2"
+        } flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-cyan-400/15`}
       >
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#00f5d4]">
@@ -419,7 +421,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           </span>
           <span
             key={`price-${safeTick}`}
-            className={`text-2xl sm:text-3xl font-mono font-bold tabular-nums text-white tracking-tight inline-block ${
+            className={`${
+              compactMobile ? "text-xl xl:text-2xl" : "text-2xl sm:text-3xl"
+            } font-mono font-bold tabular-nums text-white tracking-tight inline-block ${
               isRunning ? "arena-tick-pulse" : ""
             }`}
           >
@@ -452,13 +456,17 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       {/* Live Concept & Character Lesson Callout Bar (Pops on real simulation events, names concept in plain English) */}
       <div
         key={`callout-${calloutKey}`}
-        className={`arena-feed-pop rounded-lg border px-2.5 py-1.5 lg:px-3 lg:py-2 flex items-center justify-between gap-2 text-[11.5px] sm:text-sm transition-colors duration-300 ${
+        className={`arena-feed-pop rounded-lg border px-2.5 py-1.5 lg:px-3 ${
+          compactMobile ? "lg:py-1.5" : "lg:py-2"
+        } flex items-center justify-between gap-2 text-[11.5px] sm:text-sm transition-colors duration-300 ${
           flashEvent === "LIQUIDATION" ||
           flashEvent === "STOP_LOSS" ||
           (!showConceptCallout && latestCharEvent?.type === "LIQUIDATED")
             ? "border-rose-500/80 bg-[#2a0912] text-rose-100"
             : flashEvent === "TAKE_PROFIT"
             ? "border-emerald-400/85 bg-[#042c24] text-emerald-50"
+            : flashEvent === "TAKE_PROFIT_RECKLESS"
+            ? "border-amber-400/85 bg-[#291906] text-amber-50"
             : showConceptCallout && latestConceptEvent?.tone === "rose"
             ? "border-rose-500/75 bg-[#290913] text-rose-100"
             : showConceptCallout && latestConceptEvent?.tone === "emerald"
@@ -490,6 +498,15 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             </span>
             <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
               Target filled on plan — green burst locked your gain!
+            </span>
+          </div>
+        ) : flashEvent === "TAKE_PROFIT_RECKLESS" ? (
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-amber-500/30 text-amber-200 border border-amber-400/75">
+              LUCKY TP · CAP ACTIVE
+            </span>
+            <span className="font-semibold text-amber-50 leading-snug truncate sm:whitespace-normal">
+              Lucky TP hit without a stop or oversized bet — Discipline Cap active.
             </span>
           </div>
         ) : showConceptCallout && latestConceptEvent ? (
@@ -548,8 +565,8 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className={`block w-full ${
             compactMobile
-              ? "h-[164px] sm:h-[220px] lg:h-[245px] xl:h-[260px]"
-              : "h-[215px] sm:h-[245px] lg:h-[245px] xl:h-[260px]"
+              ? "h-[164px] sm:h-[200px] lg:h-[158px] xl:h-[164px]"
+              : "h-[215px] sm:h-[235px] lg:h-[230px] xl:h-[245px]"
           }`}
           role="img"
           aria-label={`Simulated Solo Ops price chart for ${scenario.symbol} with live character markers`}
@@ -919,6 +936,19 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                     className="arena-tp-ring"
                   />
                 )}
+                {isLatest &&
+                  flashEvent === "TAKE_PROFIT_RECKLESS" &&
+                  tr.exitReason === "TAKE_PROFIT" && (
+                    <circle
+                      cx={exitX}
+                      cy={exitY}
+                      r="12"
+                      fill="none"
+                      stroke="#f59e0b"
+                      strokeWidth="2.8"
+                      className="arena-tp-ring"
+                    />
+                  )}
                 {isLatest && flashEvent === "STOP_LOSS" && tr.exitReason === "STOP_LOSS" && (
                   <circle
                     cx={exitX}
