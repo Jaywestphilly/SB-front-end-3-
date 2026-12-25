@@ -2,6 +2,7 @@ import React from "react";
 import type {
   ArenaScenario,
   CharacterSimEvent,
+  ConceptSimEvent,
   MissionTradeRecord,
   OpenPosition,
   SimulatedAgentStation,
@@ -16,9 +17,28 @@ interface SoloOpsChartProps {
   previewTakeProfitPct: number | null;
   characters: SimulatedAgentStation[];
   characterEvents: CharacterSimEvent[];
+  conceptEvents?: ConceptSimEvent[];
+  humanEquity?: number;
   flashEvent?: "LIQUIDATION" | "STOP_LOSS" | "TAKE_PROFIT" | null;
   isRunning?: boolean;
+  isFinalTenSeconds?: boolean;
   compactMobile?: boolean;
+}
+
+const EXPLOSION_SHARDS: ReadonlyArray<{ sx: string; sy: string; color: string }> = [
+  { sx: "28px", sy: "0px", color: "#fb7185" },
+  { sx: "20px", sy: "-20px", color: "#fda4af" },
+  { sx: "0px", sy: "-28px", color: "#f43f5e" },
+  { sx: "-20px", sy: "-20px", color: "#fbbf24" },
+  { sx: "-28px", sy: "0px", color: "#fb7185" },
+  { sx: "-20px", sy: "20px", color: "#fda4af" },
+  { sx: "0px", sy: "28px", color: "#f43f5e" },
+  { sx: "20px", sy: "20px", color: "#fbbf24" },
+];
+
+function formatCompactEquity(equity: number): string {
+  const k = equity / 1000;
+  return k >= 100 ? `$${Math.round(k)}k` : `$${k.toFixed(0)}k`;
 }
 
 function getRegimeVisuals(regime: ArenaScenario["bars"][number]["regime"]) {
@@ -76,8 +96,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   previewTakeProfitPct,
   characters,
   characterEvents,
+  conceptEvents = [],
+  humanEquity,
   flashEvent = null,
   isRunning = false,
+  isFinalTenSeconds = false,
   compactMobile = false,
 }) => {
   const safeTick = Math.max(0, Math.min(tick, scenario.bars.length - 1));
@@ -171,16 +194,34 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   });
 
   const triggeredEvents = characterEvents.filter((ev) => ev.tick <= safeTick);
-  const latestEvent =
+  const triggeredConceptEvents = conceptEvents.filter((ev) => ev.tick <= safeTick);
+  const latestCharEvent =
     triggeredEvents.length > 0
       ? triggeredEvents[triggeredEvents.length - 1]
       : null;
+  const latestConceptEvent =
+    triggeredConceptEvents.length > 0
+      ? triggeredConceptEvents[triggeredConceptEvents.length - 1]
+      : null;
+
+  // Prefer whichever lesson event happened most recently (concept tie-breaks ahead of non-liq character event)
+  const showConceptCallout =
+    latestConceptEvent !== null &&
+    (latestCharEvent === null ||
+      latestConceptEvent.tick > latestCharEvent.tick ||
+      (latestConceptEvent.tick === latestCharEvent.tick &&
+        latestCharEvent.type !== "LIQUIDATED"));
 
   const fomoLiqEvent = triggeredEvents.find((ev) => ev.type === "LIQUIDATED");
   const isFreshLiqBurst =
-    fomoLiqEvent && safeTick >= fomoLiqEvent.tick && safeTick <= fomoLiqEvent.tick + 5;
+    Boolean(fomoLiqEvent) &&
+    safeTick >= (fomoLiqEvent?.tick ?? 999) &&
+    safeTick <= (fomoLiqEvent?.tick ?? -10) + 5;
 
-  // Deterministic collision-free label placement with leader lines for BOTH event pins and racing markers
+  const latestTrade = trades.length > 0 ? trades[trades.length - 1] : null;
+  const characterById = new Map(characters.map((c) => [c.id, c]));
+
+  // Deterministic collision-free label placement with leader lines for BOTH event pins and racing markers (name + equity)
   type ChartCallout = {
     id: string;
     kind: "event" | "racing";
@@ -210,10 +251,14 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     const ex = toX(ev.tick);
     const ey = toY(ev.price);
     const isLiq = ev.type === "LIQUIDATED";
-    const label = `${ev.shortLabel} ${isLiq ? "LIQ!" : ev.badge}`;
-    const boxW = Math.max(96, Math.min(128, label.length * 8.6 + 16));
-    const boxH = 25;
-    const desiredY = isLiq ? ey - 42 : ey + 18;
+    const station = characterById.get(ev.characterId);
+    const eqTag = station ? ` ${formatCompactEquity(station.simulatedEquity)}` : "";
+    const label = isLiq
+      ? `${ev.shortLabel}${eqTag} LIQ!`
+      : `${ev.shortLabel}${eqTag} ${ev.badge}`;
+    const boxW = Math.max(112, Math.min(196, Math.ceil(label.length * 8.9 + 20)));
+    const boxH = 24;
+    const desiredY = isLiq ? ey - 44 : ey + 18;
     chartCallouts.push({
       id: ev.id,
       kind: "event",
@@ -232,10 +277,10 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   }
 
   const racingOffsets: Record<string, { dx: number; dy: number }> = {
-    "char-aegis": { dx: 18, dy: -38 },
+    "char-aegis": { dx: 18, dy: -42 },
     "char-diamond": { dx: 18, dy: 16 },
-    "char-paper": { dx: -94, dy: 18 },
-    "char-fomo": { dx: -94, dy: -38 },
+    "char-paper": { dx: -140, dy: 18 },
+    "char-fomo": { dx: -140, dy: -42 },
   };
 
   for (const ch of characters) {
@@ -249,8 +294,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     const cx = toX(ch.markerTick);
     const cy = toY(ch.markerPrice);
     const off = racingOffsets[ch.id] ?? { dx: 16, dy: -28 };
-    const boxW = 74;
-    const boxH = 25;
+    const label = `${ch.shortLabel} ${formatCompactEquity(ch.simulatedEquity)}`;
+    const boxW = Math.max(108, Math.min(156, Math.ceil(label.length * 8.8 + 18)));
+    const boxH = 24;
     const boxX = Math.min(
       Math.max(marginLeft + 4, cx + off.dx),
       width - marginRight - boxW - 4
@@ -268,10 +314,42 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       boxY,
       boxW,
       boxH,
-      label: ch.shortLabel,
+      label,
       accentColor: ch.accentColor,
       bgFill: "rgba(4, 10, 20, 0.94)",
       textFill: ch.accentColor,
+      isLiq: false,
+    });
+  }
+
+  // Player racing beacon tag with live equity
+  if (typeof humanEquity === "number" && safeTick > 0) {
+    const ux = toX(currentBar.tick);
+    const uy = toY(currentBar.close);
+    const label = `YOU ${formatCompactEquity(humanEquity)}`;
+    const boxW = Math.max(102, Math.ceil(label.length * 8.8 + 18));
+    const boxH = 24;
+    const boxX = Math.min(
+      Math.max(marginLeft + 4, ux + 14),
+      width - marginRight - boxW - 4
+    );
+    const boxY = Math.min(
+      Math.max(marginTop + 4, uy - 12),
+      marginTop + plotH - boxH - 4
+    );
+    chartCallouts.push({
+      id: "race-human-you",
+      kind: "racing",
+      anchorX: ux,
+      anchorY: uy,
+      boxX,
+      boxY,
+      boxW,
+      boxH,
+      label,
+      accentColor: "#ffffff",
+      bgFill: "rgba(6, 28, 38, 0.96)",
+      textFill: "#ffffff",
       isLiq: false,
     });
   }
@@ -281,7 +359,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const maxY = marginTop + plotH - 26;
   const minX = marginLeft + 4;
   const maxRightX = width - marginRight - 4;
-  for (let pass = 0; pass < 4; pass++) {
+  for (let pass = 0; pass < 5; pass++) {
     for (let i = 0; i < chartCallouts.length; i++) {
       for (let j = i + 1; j < chartCallouts.length; j++) {
         const a = chartCallouts[i];
@@ -292,7 +370,6 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           a.boxY < b.boxY + b.boxH + 5 && a.boxY + a.boxH + 5 > b.boxY;
         if (!overlapX || !overlapY) continue;
 
-        // Push b vertically away from a first
         const pushDownY = a.boxY + a.boxH + 6;
         const pushUpY = a.boxY - b.boxH - 6;
         if (pushDownY <= maxY) {
@@ -300,7 +377,6 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         } else if (pushUpY >= minY) {
           b.boxY = pushUpY;
         } else {
-          // If vertically tight, nudge horizontally left or right
           const shiftRight = a.boxX + a.boxW + 8;
           const shiftLeft = a.boxX - b.boxW - 8;
           if (shiftRight + b.boxW <= maxRightX) {
@@ -318,7 +394,16 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       ? "arena-flash-sl"
       : flashEvent === "TAKE_PROFIT"
       ? "arena-flash-tp"
+      : isFinalTenSeconds
+      ? "arena-heartbeat-frame"
       : "";
+
+  const calloutKey =
+    flashEvent ??
+    (showConceptCallout
+      ? latestConceptEvent?.id
+      : latestCharEvent?.id) ??
+    "intro";
 
   return (
     <div className="space-y-1.5 lg:space-y-2">
@@ -355,22 +440,35 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-slate-300">
+          <span className="px-2 py-0.5 rounded border border-cyan-400/35 bg-[#061826] text-[10.5px] font-bold uppercase tracking-wider text-[#00f5d4]">
+            {scenario.conceptName}
+          </span>
           <span className={`font-bold ${regimeVis.labelClass}`}>{regimeVis.tag}</span>
           <span className="text-slate-600">·</span>
           <span className="tabular-nums">{currentBar.timeLabel} / T+01:30</span>
         </div>
       </div>
 
-      {/* Live Character Lesson Callout Bar (Plain English, tied directly to real simulation events) */}
+      {/* Live Concept & Character Lesson Callout Bar (Pops on real simulation events, names concept in plain English) */}
       <div
-        className={`rounded-lg border px-2.5 py-1.5 lg:px-3 lg:py-2 flex items-center justify-between gap-2 text-[11.5px] sm:text-sm transition-colors duration-300 ${
-          flashEvent === "LIQUIDATION" || flashEvent === "STOP_LOSS" || latestEvent?.type === "LIQUIDATED"
-            ? "border-rose-500/75 bg-[#2a0912] text-rose-100"
+        key={`callout-${calloutKey}`}
+        className={`arena-feed-pop rounded-lg border px-2.5 py-1.5 lg:px-3 lg:py-2 flex items-center justify-between gap-2 text-[11.5px] sm:text-sm transition-colors duration-300 ${
+          flashEvent === "LIQUIDATION" ||
+          flashEvent === "STOP_LOSS" ||
+          (!showConceptCallout && latestCharEvent?.type === "LIQUIDATED")
+            ? "border-rose-500/80 bg-[#2a0912] text-rose-100"
             : flashEvent === "TAKE_PROFIT"
-            ? "border-[#00f5d4]/75 bg-[#042c28] text-cyan-50"
-            : latestEvent?.type === "PANIC_SELL"
+            ? "border-emerald-400/85 bg-[#042c24] text-emerald-50"
+            : showConceptCallout && latestConceptEvent?.tone === "rose"
+            ? "border-rose-500/75 bg-[#290913] text-rose-100"
+            : showConceptCallout && latestConceptEvent?.tone === "emerald"
+            ? "border-emerald-400/65 bg-[#052620] text-emerald-50"
+            : showConceptCallout && latestConceptEvent?.tone === "amber"
+            ? "border-amber-400/65 bg-[#241707] text-amber-100"
+            : !showConceptCallout && latestCharEvent?.type === "PANIC_SELL"
             ? "border-amber-400/60 bg-[#241707] text-amber-100"
-            : latestEvent?.type === "TAKE_PROFIT" || latestEvent?.type === "HOLD"
+            : !showConceptCallout &&
+              (latestCharEvent?.type === "TAKE_PROFIT" || latestCharEvent?.type === "HOLD")
             ? "border-[#00f5d4]/50 bg-[#052026] text-cyan-50"
             : "border-sky-400/35 bg-[#061224] text-slate-100"
         }`}
@@ -378,8 +476,8 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       >
         {flashEvent === "STOP_LOSS" ? (
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-rose-500/25 text-rose-300 border border-rose-500/60">
-              STOP LOSS
+            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-rose-500/30 text-rose-200 border border-rose-500/70">
+              STOP HIT
             </span>
             <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
               Protective stop triggered — account saved from deeper loss.
@@ -387,41 +485,55 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           </div>
         ) : flashEvent === "TAKE_PROFIT" ? (
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-cyan-500/25 text-[#00f5d4] border border-[#00f5d4]/60">
+            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-emerald-500/30 text-emerald-200 border border-emerald-400/70">
               TAKE PROFIT
             </span>
             <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
-              Target filled on plan — disciplined execution rewarded.
+              Target filled on plan — green burst locked your gain!
             </span>
           </div>
-        ) : latestEvent ? (
+        ) : showConceptCallout && latestConceptEvent ? (
+          <>
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-cyan-500/20 text-[#00f5d4] border border-[#00f5d4]/55">
+                {latestConceptEvent.conceptName}
+              </span>
+              <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
+                {latestConceptEvent.lesson}
+              </span>
+            </div>
+            <span className="font-mono text-[10.5px] tabular-nums text-slate-300 shrink-0 hidden sm:inline">
+              {latestConceptEvent.timeLabel} · ${latestConceptEvent.price.toFixed(2)}
+            </span>
+          </>
+        ) : latestCharEvent ? (
           <>
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span
                 className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0"
                 style={{
-                  backgroundColor: `${latestEvent.accentColor}26`,
-                  color: latestEvent.accentColor,
-                  border: `1px solid ${latestEvent.accentColor}66`,
+                  backgroundColor: `${latestCharEvent.accentColor}26`,
+                  color: latestCharEvent.accentColor,
+                  border: `1px solid ${latestCharEvent.accentColor}66`,
                 }}
               >
-                {latestEvent.characterName}
+                {latestCharEvent.characterName}
               </span>
               <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
-                {latestEvent.lesson}
+                {latestCharEvent.lesson}
               </span>
             </div>
             <span className="font-mono text-[10.5px] tabular-nums text-slate-300 shrink-0 hidden sm:inline">
-              {latestEvent.timeLabel} · ${latestEvent.price.toFixed(2)}
+              {latestCharEvent.timeLabel} · ${latestCharEvent.price.toFixed(2)}
             </span>
           </>
         ) : (
           <div className="flex items-center gap-2 text-slate-200 min-w-0">
             <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#00f5d4] shrink-0">
-              LIVE LESSON
+              {scenario.conceptName}
             </span>
             <span className="truncate sm:whitespace-normal">
-              Watch FOMO, Paper Hands, Diamond Hands, and Aegis race the chart.
+              {scenario.conceptPlainSummary}
             </span>
           </div>
         )}
@@ -430,13 +542,14 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       {/* Crystal SVG Chart Surface with Volatility Atmosphere & Event Flashes */}
       <div
         className={`relative w-full overflow-hidden rounded-lg border bg-[#030711]/95 transition-colors duration-300 ${regimeVis.frameClass} ${flashClass}`}
+        data-testid="arena-chart-surface"
       >
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className={`block w-full ${
             compactMobile
-              ? "h-[184px] sm:h-[225px] lg:h-[225px]"
-              : "h-[230px] sm:h-[250px] lg:h-[225px]"
+              ? "h-[164px] sm:h-[220px] lg:h-[245px] xl:h-[260px]"
+              : "h-[215px] sm:h-[245px] lg:h-[245px] xl:h-[260px]"
           }`}
           role="img"
           aria-label={`Simulated Solo Ops price chart for ${scenario.symbol} with live character markers`}
@@ -682,22 +795,48 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 {c.isLiq ? (
                   <>
                     {isFreshLiqBurst && (
-                      <circle
-                        key={`burst-${safeTick}`}
-                        cx={c.anchorX}
-                        cy={c.anchorY}
-                        r="13"
-                        fill="none"
-                        stroke="#f43f5e"
-                        strokeWidth="2.6"
-                        className="arena-explosion-ring"
-                      />
+                      <g key={`burst-${safeTick}`} data-testid="chart-liquidation-explosion">
+                        <circle
+                          cx={c.anchorX}
+                          cy={c.anchorY}
+                          r="13"
+                          fill="none"
+                          stroke="#f43f5e"
+                          strokeWidth="2.8"
+                          className="arena-explosion-ring"
+                        />
+                        <circle
+                          cx={c.anchorX}
+                          cy={c.anchorY}
+                          r="13"
+                          fill="none"
+                          stroke="#fb7185"
+                          strokeWidth="1.8"
+                          className="arena-explosion-ring-outer"
+                        />
+                        {EXPLOSION_SHARDS.map((sh, sIdx) => (
+                          <circle
+                            key={sIdx}
+                            cx={c.anchorX}
+                            cy={c.anchorY}
+                            r="2.6"
+                            fill={sh.color}
+                            className="arena-explosion-shard"
+                            style={
+                              {
+                                "--arena-sx": sh.sx,
+                                "--arena-sy": sh.sy,
+                              } as React.CSSProperties
+                            }
+                          />
+                        ))}
+                      </g>
                     )}
                     <circle
                       cx={c.anchorX}
                       cy={c.anchorY}
                       r="10"
-                      fill="rgba(244, 63, 94, 0.32)"
+                      fill="rgba(244, 63, 94, 0.36)"
                     />
                     <line
                       x1={c.anchorX - 6.5}
@@ -724,10 +863,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                     fill={c.accentColor}
                     stroke="#030711"
                     strokeWidth="1.5"
+                    className="arena-racer-node"
                   />
                 )}
 
-                {/* Larger High-Contrast Pill Label (readable at 390px phone & 1440px Tesla) */}
+                {/* Crisp High-Contrast Name + Equity Pill Label (readable at 390px phone & 1440px Tesla) */}
                 <rect
                   x={c.boxX}
                   y={c.boxY}
@@ -740,10 +880,10 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 />
                 <text
                   x={boxCenterX}
-                  y={c.boxY + 17}
+                  y={c.boxY + 16}
                   textAnchor="middle"
                   fill={c.textFill}
-                  fontSize="14"
+                  fontSize="12.5"
                   fontFamily="monospace"
                   fontWeight="bold"
                 >
@@ -753,27 +893,54 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             );
           })}
 
-          {/* Closed Human Trade Markers */}
-          {trades.map((tr) => (
-            <g key={tr.id}>
-              <circle
-                cx={toX(tr.entryTick)}
-                cy={toY(tr.entryPrice)}
-                r="4"
-                fill={tr.side === "LONG" ? "#00f5d4" : "#f43f5e"}
-                stroke="#030711"
-                strokeWidth="1.2"
-              />
-              <circle
-                cx={toX(tr.exitTick)}
-                cy={toY(tr.exitPrice)}
-                r="4.2"
-                fill="#ffffff"
-                stroke={tr.pnlDollar >= 0 ? "#00f5d4" : "#f43f5e"}
-                strokeWidth="1.8"
-              />
-            </g>
-          ))}
+          {/* Closed Human Trade Markers + Event-Driven SL / TP Chart Shock Rings */}
+          {trades.map((tr) => {
+            const isLatest = latestTrade?.id === tr.id;
+            const exitX = toX(tr.exitTick);
+            const exitY = toY(tr.exitPrice);
+            return (
+              <g key={tr.id}>
+                <circle
+                  cx={toX(tr.entryTick)}
+                  cy={toY(tr.entryPrice)}
+                  r="4"
+                  fill={tr.side === "LONG" ? "#00f5d4" : "#f43f5e"}
+                  stroke="#030711"
+                  strokeWidth="1.2"
+                />
+                {isLatest && flashEvent === "TAKE_PROFIT" && tr.exitReason === "TAKE_PROFIT" && (
+                  <circle
+                    cx={exitX}
+                    cy={exitY}
+                    r="12"
+                    fill="none"
+                    stroke="#10b981"
+                    strokeWidth="2.8"
+                    className="arena-tp-ring"
+                  />
+                )}
+                {isLatest && flashEvent === "STOP_LOSS" && tr.exitReason === "STOP_LOSS" && (
+                  <circle
+                    cx={exitX}
+                    cy={exitY}
+                    r="12"
+                    fill="none"
+                    stroke="#f43f5e"
+                    strokeWidth="2.6"
+                    className="arena-explosion-ring"
+                  />
+                )}
+                <circle
+                  cx={exitX}
+                  cy={exitY}
+                  r="4.2"
+                  fill="#ffffff"
+                  stroke={tr.pnlDollar >= 0 ? "#00f5d4" : "#f43f5e"}
+                  strokeWidth="1.8"
+                />
+              </g>
+            );
+          })}
 
           {/* Live Current Tick Beacon */}
           <circle
