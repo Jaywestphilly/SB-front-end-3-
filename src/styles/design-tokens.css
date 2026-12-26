@@ -1496,6 +1496,145 @@
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Stock Bloc Arena Crystal Core — Dark Clear HoloGlass + Alien Glitch Chromatic Rim */
+.sb-arena-core-shell {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.04) 3px,
+      transparent 9px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(
+      95% 70% at 22% 50%,
+      rgba(var(--core-rgb, 0, 245, 212), 0.18) 0%,
+      rgba(4, 12, 24, 0.88) 65%,
+      rgba(2, 7, 16, 0.94) 100%
+    );
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  border: 1px solid rgba(var(--core-rgb, 0, 245, 212), 0.56);
+  box-shadow:
+    0 12px 32px -12px rgba(0, 0, 0, 0.92),
+    -1px 0 0 rgba(0, 245, 212, 0.44),
+    1px 0 0 rgba(244, 63, 94, 0.3),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset 0 -10px 22px -10px rgba(var(--core-rgb, 0, 245, 212), 0.45);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+@keyframes sb-arena-core-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sb-arena-core-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes sb-arena-core-prism-breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.94;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes sb-arena-core-shockwave-anim {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.96;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes sb-arena-core-lock-anim {
+  0%,
+  100% {
+    transform: scale(0.97);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes sb-arena-core-trap-shake-anim {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-2.5px, 1px, 0);
+  }
+  45% {
+    transform: translate3d(2.5px, -1px, 0);
+  }
+  70% {
+    transform: translate3d(-1.5px, 0.5px, 0);
+  }
+}
+
+.sb-arena-core-ring-outer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sb-arena-core-spin-cw calc(var(--core-pulse-dur, 2s) * 4.5) linear infinite;
+}
+
+.sb-arena-core-ring-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sb-arena-core-spin-ccw calc(var(--core-pulse-dur, 2s) * 3.1) linear infinite;
+}
+
+.sb-arena-core-prism {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sb-arena-core-prism-breathe var(--core-pulse-dur, 1.8s) ease-in-out infinite;
+}
+
+.sb-arena-core-shockwave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sb-arena-core-shockwave-anim 920ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.sb-arena-core-lock-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sb-arena-core-lock-anim 1200ms ease-in-out infinite;
+}
+
+.sb-arena-core-trap-shake {
+  animation: sb-arena-core-trap-shake-anim 440ms ease-in-out 2;
+}
+
 /* Volatility regime battlefield edge atmospheres (clean perimeter shift, never cloudy) */
 .arena-regime-compression {
   border-color: rgba(56, 189, 248, 0.34);
@@ -2230,7 +2369,13 @@
   .arena-feed-pop,
   .arena-rank-slam-up,
   .arena-rank-slam-down,
-  .arena-racer-node {
+  .arena-racer-node,
+  .sb-arena-core-ring-outer,
+  .sb-arena-core-ring-inner,
+  .sb-arena-core-prism,
+  .sb-arena-core-shockwave,
+  .sb-arena-core-lock-pulse,
+  .sb-arena-core-trap-shake {
     animation: none !important;
     transition: none !important;
     transform: none !important;

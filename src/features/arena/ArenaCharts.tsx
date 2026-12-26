@@ -487,7 +487,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-rose-500/30 text-rose-200 border border-rose-500/70">
               STOP HIT
             </span>
-            <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
+            <span
+              className={`font-semibold text-white leading-snug ${
+                compactMobile ? "truncate" : "truncate sm:whitespace-normal"
+              }`}
+            >
               Protective stop triggered — account saved from deeper loss.
             </span>
           </div>
@@ -496,7 +500,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-emerald-500/30 text-emerald-200 border border-emerald-400/70">
               TAKE PROFIT
             </span>
-            <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
+            <span
+              className={`font-semibold text-white leading-snug ${
+                compactMobile ? "truncate" : "truncate sm:whitespace-normal"
+              }`}
+            >
               Target filled on plan — green burst locked your gain!
             </span>
           </div>
@@ -505,7 +513,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-amber-500/30 text-amber-200 border border-amber-400/75">
               LUCKY TP · CAP ACTIVE
             </span>
-            <span className="font-semibold text-amber-50 leading-snug truncate sm:whitespace-normal">
+            <span
+              className={`font-semibold text-amber-50 leading-snug ${
+                compactMobile ? "truncate" : "truncate sm:whitespace-normal"
+              }`}
+            >
               Lucky TP hit without a stop or oversized bet — Discipline Cap active.
             </span>
           </div>
@@ -515,7 +527,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-cyan-500/20 text-[#00f5d4] border border-[#00f5d4]/55">
                 {latestConceptEvent.conceptName}
               </span>
-              <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
+              <span
+                className={`font-semibold text-white leading-snug ${
+                  compactMobile ? "truncate" : "truncate sm:whitespace-normal"
+                }`}
+              >
                 {latestConceptEvent.lesson}
               </span>
             </div>
@@ -536,7 +552,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               >
                 {latestCharEvent.characterName}
               </span>
-              <span className="font-semibold text-white leading-snug truncate sm:whitespace-normal">
+              <span
+                className={`font-semibold text-white leading-snug ${
+                  compactMobile ? "truncate" : "truncate sm:whitespace-normal"
+                }`}
+              >
                 {latestCharEvent.lesson}
               </span>
             </div>
@@ -549,7 +569,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#00f5d4] shrink-0">
               {scenario.conceptName}
             </span>
-            <span className="truncate sm:whitespace-normal">
+            <span className={compactMobile ? "truncate" : "truncate sm:whitespace-normal"}>
               {scenario.conceptPlainSummary}
             </span>
           </div>
@@ -565,7 +585,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className={`block w-full ${
             compactMobile
-              ? "h-[164px] sm:h-[200px] lg:h-[158px] xl:h-[164px]"
+              ? "h-[148px] sm:h-[195px] lg:h-[158px] xl:h-[164px]"
               : "h-[215px] sm:h-[235px] lg:h-[230px] xl:h-[245px]"
           }`}
           role="img"
