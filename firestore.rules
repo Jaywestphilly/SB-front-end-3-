@@ -204,6 +204,36 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Stock Bloc: The Arena — Phase 2 Persistent Human vs. AI Agent Leaderboard
+    // Server-verified replay only: zero client fake scores, fake ranks, or handle hijacking
+    match /arena_runs/{runId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /arena_leaderboard/{entryId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /arena_handles/{handleKey} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /arena_rate_limits/{limitKey} {
+      allow read, write: if false;
+    }
+
+    match /arena_profiles/{profileId} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if isSignedIn() &&
+        resource.data.participantType == 'human' &&
+        resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isPublic', 'bio']);
+    }
+
     // Default deny catch-all
     match /{document=**} {
       allow read, write: if false;
