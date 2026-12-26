@@ -53,6 +53,8 @@ import {
   type MissionState,
 } from "./arenaSimulationEngine";
 import { BattlefieldChart, SoloOpsChart } from "./ArenaCharts";
+import { computeArenaCoreState } from "./arenaCoreState";
+import { ArenaCrystalCore, ArenaTendrilCanvas } from "./ArenaCoreTendrilViz";
 
 const SIZE_OPTIONS = [10, 25, 50, 75, 100] as const;
 const STOP_LOSS_OPTIONS: ReadonlyArray<number | null> = [null, 1, 2, 3.5, 5];
@@ -310,6 +312,71 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     if (mission.status !== "COMPLETED") return null;
     return computeAfterActionReport(mission);
   }, [mission]);
+
+  // DOM anchor refs for Stock Bloc Arena Crystal Core & Laser Tendril canvas
+  const cockpitSectionRef = useRef<HTMLElement | null>(null);
+  const coreDesktopAnchorRef = useRef<HTMLDivElement | null>(null);
+  const coreMobileAnchorRef = useRef<HTMLDivElement | null>(null);
+  const chartAnchorRef = useRef<HTMLDivElement | null>(null);
+  const feedAnchorRef = useRef<HTMLDivElement | null>(null);
+  const leaderboardAnchorRef = useRef<HTMLDivElement | null>(null);
+  const mobileLeaderboardAnchorRef = useRef<HTMLDivElement | null>(null);
+  const deckAnchorRef = useRef<HTMLDivElement | null>(null);
+
+  const humanSbIq = useMemo(
+    () =>
+      afterActionReport?.sbIqScore ??
+      liveLeaderboard.find((entry) => entry.isHuman)?.sbIq ??
+      66,
+    [afterActionReport, liveLeaderboard]
+  );
+
+  const lastHumanOrder = useMemo(() => {
+    for (let i = mission.ledger.length - 1; i >= 0; i--) {
+      const entry = mission.ledger[i];
+      if (
+        entry.action === "BUY" ||
+        entry.action === "SELL" ||
+        entry.action === "HOLD"
+      ) {
+        return {
+          action: entry.action as "BUY" | "SELL" | "HOLD",
+          tick: entry.tick,
+        };
+      }
+      if (entry.action === "CLOSE_POSITION") {
+        return { action: "CLOSE" as const, tick: entry.tick };
+      }
+    }
+    return null;
+  }, [mission.ledger]);
+
+  const coreVisualState = useMemo(
+    () =>
+      computeArenaCoreState({
+        mission,
+        scenario,
+        agentStations,
+        telemetry,
+        conceptEvents,
+        characterEvents,
+        activeFlash,
+        lastHumanAction: lastHumanOrder?.action ?? null,
+        lastHumanActionTick: lastHumanOrder?.tick ?? null,
+        afterActionReport,
+      }),
+    [
+      mission,
+      scenario,
+      agentStations,
+      telemetry,
+      conceptEvents,
+      characterEvents,
+      activeFlash,
+      lastHumanOrder,
+      afterActionReport,
+    ]
+  );
 
   // Event-driven cinematic triggers: FOMO liquidation shake, Stop Loss red flash, Take Profit (disciplined green vs reckless amber warning)
   useEffect(() => {
@@ -1294,8 +1361,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           Tesla Landscape (lg+): [Left 3: 4 Agent Stations] | [Center 6: Central Hyper Chart + HUD + Dark Crystal Deck] | [Right 3: Slamming Live Leaderboard + Book/Tape] | [Bottom 12: Popping Concept & Lesson Feed]
           Phone 390px Live Mission: ONE-SCREEN (Minimal Header -> Clock+Controls -> Equity+Price -> Concept Callout -> Chart -> Top-3 Leaderboard -> Sticky BUY/SELL/HOLD cleanly above BottomNav) */}
       <section
-        key={shakeKey > 0 ? `cockpit-shake-${shakeKey}` : "cockpit-steady"}
-        className={`sb-terminal-frame sb-arena-frame sb-accent-blue ${
+        ref={cockpitSectionRef}
+        className={`relative overflow-hidden sb-terminal-frame sb-arena-frame sb-accent-blue ${
           isLiveMission ? "p-2 sm:p-3 lg:p-2.5" : "p-3 sm:p-4"
         } mb-4 scroll-mt-24 ${
           activeFlash === "LIQUIDATION" ? "arena-shake" : ""
@@ -1303,9 +1370,38 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         aria-label="Solo Ops Cockpit"
         data-testid="solo-ops-cockpit"
       >
+        {/* Throttled Offscreen-Pausing Laser Tendrils radiating from Crystal Core to Chart, Feed, Leaderboard, and Deck */}
+        <ArenaTendrilCanvas
+          containerRef={cockpitSectionRef}
+          coreDesktopRef={coreDesktopAnchorRef}
+          coreMobileRef={coreMobileAnchorRef}
+          chartRef={chartAnchorRef}
+          feedRef={feedAnchorRef}
+          leaderboardRef={leaderboardAnchorRef}
+          mobileLeaderboardRef={mobileLeaderboardAnchorRef}
+          deckRef={deckAnchorRef}
+          coreState={coreVisualState}
+          reducedMotion={Boolean(prefersReducedMotion)}
+          layoutKey={`${mission.status}-${Boolean(mission.position)}-${isMobileRiskOpen}-${Boolean(activeFlash)}-${shakeKey}`}
+        />
+
+        {/* Mobile Compact Crystal Core Top Bar (<1024px — sits cleanly above HUD/chart with subtle tendrils behind panels) */}
+        <div className="lg:hidden mb-1.5 relative z-[2]">
+          <ArenaCrystalCore
+            coreState={coreVisualState}
+            sbIq={humanSbIq}
+            equity={markEquity}
+            pnlPct={sessionPnlPct}
+            remainingSeconds={mission.remainingSeconds}
+            variant="mobile"
+            coreAnchorRef={coreMobileAnchorRef}
+            reducedMotion={Boolean(prefersReducedMotion)}
+          />
+        </div>
+
         {/* Cockpit Top Control Strip: Objective + 90s Clock (heartbeat final 10s) + Clear Dark Crystal Controls */}
         <div
-          className={`flex flex-col xl:flex-row xl:items-center justify-between ${
+          className={`relative z-[2] flex flex-col xl:flex-row xl:items-center justify-between ${
             isLiveMission ? "gap-1.5 pb-1.5 mb-1.5 lg:gap-2 lg:pb-2 lg:mb-2" : "gap-2.5 pb-3 mb-3"
           } border-b border-sky-400/20`}
         >
@@ -1324,7 +1420,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             </div>
 
             <div
-              className={`rounded-lg border border-cyan-400/25 bg-[#081224] ${
+              className={`rounded-lg border border-cyan-400/25 bg-[#081224]/88 ${
                 isLiveMission ? "px-2.5 py-1" : "px-3 py-1.5"
               }`}
             >
@@ -1356,7 +1452,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               } text-center transition-colors shrink-0 ${
                 isFinalTenSeconds
                   ? "border-rose-500 bg-[#2b0913] arena-heartbeat"
-                  : "border-cyan-400/35 bg-[#030916]"
+                  : "border-cyan-400/35 bg-[#030916]/90"
               }`}
               data-testid="mission-timer"
             >
@@ -1482,10 +1578,10 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         {/* Mobile Live Mission Compact Telemetry Bar (Shortened SYN-CYBER + EQUITY + Position, zero truncation at 390px) */}
         {isLiveMission && (
           <div
-            className="lg:hidden grid grid-cols-3 gap-1.5 mb-1.5 font-mono"
+            className="relative z-[2] lg:hidden grid grid-cols-3 gap-1.5 mb-1.5 font-mono"
             data-testid="mobile-live-hud"
           >
-            <div className="rounded-md border border-cyan-400/25 bg-[#050c18] px-2 py-1 min-w-0">
+            <div className="rounded-md border border-cyan-400/25 bg-[#050c18]/90 px-2 py-1 min-w-0">
               <div className="text-[9px] uppercase tracking-wider text-[#00f5d4] whitespace-nowrap">
                 {scenario.symbol}
               </div>
@@ -1493,7 +1589,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 ${currentBar.close.toFixed(2)}
               </div>
             </div>
-            <div className="rounded-md border border-white/15 bg-[#050c18] px-2 py-1 min-w-0">
+            <div className="rounded-md border border-white/15 bg-[#050c18]/90 px-2 py-1 min-w-0">
               <div className="flex items-center justify-between gap-1 text-[9px] uppercase tracking-wider leading-none">
                 <span className="text-slate-400 whitespace-nowrap">Equity</span>
                 <span
@@ -1509,7 +1605,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 ${markEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}
               </div>
             </div>
-            <div className="rounded-md border border-white/15 bg-[#050c18] px-2 py-1 min-w-0">
+            <div className="rounded-md border border-white/15 bg-[#050c18]/90 px-2 py-1 min-w-0">
               <div className="text-[9px] uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Position
               </div>
@@ -1535,16 +1631,16 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           <div
             role="alert"
             data-testid="arena-event-banner"
-            className={`${
+            className={`relative z-[2] ${
               isLiveMission ? "hidden lg:flex mb-1 py-1 text-xs" : "flex mb-2.5 py-2 text-xs sm:text-sm"
             } arena-feed-pop rounded-lg border px-3 font-mono font-bold items-center justify-between gap-2 ${
               activeFlash === "LIQUIDATION"
-                ? "border-rose-500 bg-[#3a0715] text-rose-100"
+                ? "border-rose-500 bg-[#3a0715]/95 text-rose-100"
                 : activeFlash === "STOP_LOSS"
-                ? "border-rose-500 bg-[#340a16] text-rose-100"
+                ? "border-rose-500 bg-[#340a16]/95 text-rose-100"
                 : activeFlash === "TAKE_PROFIT_RECKLESS"
-                ? "border-amber-400 bg-[#2b1a06] text-amber-100"
-                : "border-emerald-400 bg-[#042c24] text-emerald-50"
+                ? "border-amber-400 bg-[#2b1a06]/95 text-amber-100"
+                : "border-emerald-400 bg-[#042c24]/95 text-emerald-50"
             }`}
           >
             <span className="inline-flex items-center gap-2">
@@ -1574,20 +1670,34 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         )}
 
         {/* BIG SCREEN 12-COL CENTRAL COMMAND HUB:
-            Tesla Landscape (lg+): [Left 3: 4 Agent Stations] | [Center 6: Hyper Chart + HUD + Dark Crystal Execution Deck] | [Right 3: Slamming Live Leaderboard + Book/Tape]
+            Tesla Landscape (lg+): [Left 3: Center-Left Crystal Core + 4 Agent Stations] | [Center 6: Hyper Chart + HUD + Dark Crystal Execution Deck] | [Right 3: Slamming Live Leaderboard + Book/Tape]
             Bottom Full-Width (lg+): Live Popping Concept & Action Feed */}
         <div
-          className={`grid grid-cols-1 lg:grid-cols-12 ${
+          className={`relative z-[2] grid grid-cols-1 lg:grid-cols-12 ${
             isLiveMission ? "gap-2.5" : "gap-3 lg:gap-3.5"
           } items-start`}
         >
-          {/* LEFT WING (order-4 on mobile, lg:order-1 lg:col-span-3): 4 AGENT COMMAND STATIONS */}
+          {/* LEFT WING (order-4 on mobile, lg:order-1 lg:col-span-3): CENTER-LEFT CRYSTAL CORE + 4 AGENT COMMAND STATIONS */}
           <div
             className={`order-4 lg:order-1 lg:col-span-3 ${
               isLiveMission ? "space-y-1.5" : "space-y-2"
             } min-w-0`}
             data-testid="character-stations"
           >
+            {/* Desktop / Tesla Landscape Center-Left Crystal Core */}
+            <div className="hidden lg:block">
+              <ArenaCrystalCore
+                coreState={coreVisualState}
+                sbIq={humanSbIq}
+                equity={markEquity}
+                pnlPct={sessionPnlPct}
+                remainingSeconds={mission.remainingSeconds}
+                variant="desktop"
+                coreAnchorRef={coreDesktopAnchorRef}
+                reducedMotion={Boolean(prefersReducedMotion)}
+              />
+            </div>
+
             <div className="flex items-center justify-between border-b border-white/10 pb-1">
               <span className="text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#00f5d4]">
                 Agent Stations
@@ -1595,7 +1705,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <span className="text-[10px] font-mono text-slate-400">4 RIVALS</span>
             </div>
 
-            <div className={`grid grid-cols-2 lg:grid-cols-1 ${isLiveMission ? "gap-1.5" : "gap-2"}`}>
+            <div
+              className={`grid grid-cols-2 ${
+                isLiveMission ? "lg:grid-cols-2 gap-1.5" : "lg:grid-cols-1 gap-2"
+              }`}
+            >
               {agentStations.map((st) => {
                 const isSelected = st.id === selectedStation.id;
                 const equityPctBar = Math.max(8, Math.min(100, Math.round((st.simulatedEquity / 115_000) * 100)));
@@ -1607,30 +1721,34 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     aria-pressed={isSelected}
                     data-testid={`character-card-${st.id}`}
                     className={`w-full min-w-0 overflow-hidden text-left rounded-lg border ${
-                      isLiveMission ? "p-2" : "p-2.5"
+                      isLiveMission ? "p-1.5" : "p-2.5"
                     } transition-all cursor-pointer ${
                       st.isLiquidated
-                        ? "border-rose-500/80 bg-[#250711] shadow-[0_0_20px_-6px_rgba(244,63,94,0.55)]"
+                        ? "border-rose-500/80 bg-[#250711]/92 shadow-[0_0_20px_-6px_rgba(244,63,94,0.55)]"
                         : isSelected
-                        ? "border-[#00f5d4]/85 bg-[#081c2c] ring-1 ring-[#00f5d4]/50"
-                        : "border-white/12 bg-[#050c18] hover:border-sky-400/45"
+                        ? "border-[#00f5d4]/85 bg-[#081c2c]/90 ring-1 ring-[#00f5d4]/50"
+                        : "border-white/12 bg-[#050c18]/86 hover:border-sky-400/45"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1.5 min-w-0">
-                      <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="flex items-center justify-between gap-1 min-w-0">
+                      <div className="flex items-center gap-1 min-w-0">
                         <span
-                          className="h-2.5 w-2.5 rounded-full shrink-0"
+                          className="h-2 w-2 rounded-full shrink-0"
                           style={{
                             backgroundColor: st.accentColor,
                             boxShadow: `0 0 8px ${st.accentColor}`,
                           }}
                         />
-                        <span className="text-xs sm:text-sm font-bold text-white truncate">
+                        <span
+                          className={`${
+                            isLiveMission ? "text-[11px]" : "text-xs sm:text-sm"
+                          } font-bold text-white truncate`}
+                        >
                           {st.name}
                         </span>
                       </div>
                       <span
-                        className={`text-[9px] sm:text-[10px] font-mono font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 ${
+                        className={`text-[8.5px] sm:text-[9.5px] font-mono font-extrabold uppercase px-1 py-0.5 rounded shrink-0 ${
                           st.isLiquidated
                             ? "bg-rose-500/25 text-rose-300 border border-rose-500/60"
                             : st.status === "PANIC_OUT"
@@ -1655,7 +1773,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     <p
                       className={`${
                         isLiveMission
-                          ? "mt-0.5 text-[10.5px] lg:line-clamp-2"
+                          ? "mt-0.5 text-[10px] lg:line-clamp-2"
                           : "mt-1 text-[11px]"
                       } font-semibold text-slate-100 leading-snug break-words`}
                     >
@@ -1675,8 +1793,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
                     <div
                       className={`${
-                        isLiveMission ? "mt-1 pt-1" : "mt-1.5 pt-1"
-                      } border-t border-white/10 flex flex-wrap items-center justify-between gap-1 text-[10.5px] font-mono tabular-nums`}
+                        isLiveMission ? "mt-1 pt-1 text-[9.5px]" : "mt-1.5 pt-1 text-[10.5px]"
+                      } border-t border-white/10 flex flex-wrap items-center justify-between gap-1 font-mono tabular-nums`}
                     >
                       <span
                         className={
@@ -1702,27 +1820,30 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               isLiveMission ? "space-y-1.5" : "space-y-2 lg:space-y-2.5"
             } min-w-0`}
           >
-            <SoloOpsChart
-              scenario={scenario}
-              tick={mission.tick}
-              position={mission.position}
-              trades={mission.trades}
-              previewStopLossPct={mission.selectedStopLossPct}
-              previewTakeProfitPct={mission.selectedTakeProfitPct}
-              characters={agentStations}
-              characterEvents={characterEvents}
-              conceptEvents={conceptEvents}
-              humanEquity={markEquity}
-              flashEvent={activeFlash}
-              isRunning={mission.status === "RUNNING"}
-              isFinalTenSeconds={isFinalTenSeconds}
-              compactMobile={isLiveMission}
-            />
+            <div ref={chartAnchorRef}>
+              <SoloOpsChart
+                scenario={scenario}
+                tick={mission.tick}
+                position={mission.position}
+                trades={mission.trades}
+                previewStopLossPct={mission.selectedStopLossPct}
+                previewTakeProfitPct={mission.selectedTakeProfitPct}
+                characters={agentStations}
+                characterEvents={characterEvents}
+                conceptEvents={conceptEvents}
+                humanEquity={markEquity}
+                flashEvent={activeFlash}
+                isRunning={mission.status === "RUNNING"}
+                isFinalTenSeconds={isFinalTenSeconds}
+                compactMobile={isLiveMission}
+              />
+            </div>
 
             {/* Mobile One-Screen Live Top-3 Leaderboard (visible without scrolling during live mission on 390px) */}
             {isLiveMission && (
               <div
-                className="lg:hidden rounded-lg border border-cyan-400/30 bg-[#050c18] p-1.5 space-y-1"
+                ref={mobileLeaderboardAnchorRef}
+                className="lg:hidden rounded-lg border border-cyan-400/30 bg-[#050c18]/88 p-1.5 space-y-1"
                 data-testid="mobile-top3-leaderboard"
               >
                 <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.1em] px-1 whitespace-nowrap">
@@ -1897,9 +2018,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             {/* TOUCH-FIRST DARK CRYSTAL EXECUTION DECK
                 Portaled directly to document.body during mobile live mission (pinned cleanly above BottomNav),
                 rendered inline in the center column on Tesla landscape / READY / COMPLETED */}
-            {isPortaledMobileDeck
-              ? createPortal(executionDeckNode, document.body)
-              : executionDeckNode}
+            {isPortaledMobileDeck ? (
+              createPortal(executionDeckNode, document.body)
+            ) : (
+              <div ref={deckAnchorRef}>{executionDeckNode}</div>
+            )}
           </div>
 
           {/* RIGHT WING (order-2 on mobile, lg:order-3 lg:col-span-3): SLAMMING LIVE LEADERBOARD + ORDER BOOK / TAPE */}
@@ -1910,7 +2033,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           >
             {/* Live Ranking Leaderboard (You vs 4 Characters — rows slam on rank change with delta badges) */}
             <div
-              className={`rounded-lg border border-cyan-400/25 bg-[#050c18] ${
+              ref={leaderboardAnchorRef}
+              className={`rounded-lg border border-cyan-400/25 bg-[#050c18]/86 ${
                 isLiveMission ? "p-2 space-y-1.5" : "p-2.5 space-y-2"
               }`}
               data-testid="live-leaderboard"
@@ -2136,7 +2260,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
           {/* BOTTOM FULL-WIDTH (order-3 on mobile, lg:order-4 lg:col-span-12): POPPING LIVE ACTION & CONCEPT LESSON FEED */}
           <div
-            className={`order-3 lg:order-4 lg:col-span-12 rounded-lg border border-cyan-400/20 bg-[#040a15] ${
+            ref={feedAnchorRef}
+            className={`order-3 lg:order-4 lg:col-span-12 rounded-lg border border-cyan-400/20 bg-[#040a15]/86 ${
               isLiveMission ? "p-2" : "p-3"
             }`}
             data-testid="arena-action-feed"
