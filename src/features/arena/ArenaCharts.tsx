@@ -562,38 +562,38 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       >
         {flashEvent === "STOP_LOSS" ? (
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-rose-500/30 text-rose-200 border border-rose-500/70">
+            <span className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-rose-500/30 text-rose-200 border border-rose-500/70">
               STOP HIT
             </span>
-            <span className="font-semibold text-white leading-snug truncate">
+            <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
               Safety net closed your trade early — account saved from deeper loss.
             </span>
           </div>
         ) : flashEvent === "TAKE_PROFIT" ? (
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-emerald-500/30 text-emerald-200 border border-emerald-400/70">
+            <span className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-emerald-500/30 text-emerald-200 border border-emerald-400/70">
               GOAL HIT
             </span>
-            <span className="font-semibold text-white leading-snug truncate">
+            <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
               Take Profit filled on plan — green burst locked your gain!
             </span>
           </div>
         ) : flashEvent === "TAKE_PROFIT_RECKLESS" ? (
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-amber-500/30 text-amber-200 border border-amber-400/75">
+            <span className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-amber-500/30 text-amber-200 border border-amber-400/75">
               LUCKY TP · CAP ACTIVE
             </span>
-            <span className="font-semibold text-amber-50 leading-snug truncate">
+            <span className="font-semibold text-amber-50 leading-tight line-clamp-2 sm:truncate">
               Lucky TP hit without a safety net or oversized bet — Discipline Cap active.
             </span>
           </div>
         ) : showConceptCallout && latestConceptEvent ? (
           <>
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-cyan-500/20 text-[#00f5d4] border border-[#00f5d4]/55">
+              <span className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-cyan-500/20 text-[#00f5d4] border border-[#00f5d4]/55">
                 {latestConceptEvent.conceptName}
               </span>
-              <span className="font-semibold text-white leading-snug truncate">
+              <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
                 {latestConceptEvent.lesson}
               </span>
             </div>
@@ -605,7 +605,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           <>
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span
-                className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0"
+                className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0"
                 style={{
                   backgroundColor: `${latestCharEvent.accentColor}26`,
                   color: latestCharEvent.accentColor,
@@ -614,7 +614,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               >
                 {latestCharEvent.characterName}
               </span>
-              <span className="font-semibold text-white leading-snug truncate">
+              <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
                 {latestCharEvent.lesson}
               </span>
             </div>
@@ -623,16 +623,16 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             </span>
           </>
         ) : (
-          <div className="flex items-center gap-2 text-slate-200 min-w-0">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#00f5d4] shrink-0">
+          <div className="flex items-center gap-1.5 text-slate-200 min-w-0">
+            <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#00f5d4] shrink-0">
               {scenario.conceptName}
             </span>
-            <span className="truncate">{scenario.conceptPlainSummary}</span>
+            <span className="leading-tight line-clamp-2 sm:truncate">{scenario.conceptPlainSummary}</span>
           </div>
         )}
       </div>
 
-      {/* HERO Crystal SVG Chart Surface (268-292px phone, 352-376px desktop, live 28s follow camera + bold TP/SL bands) */}
+      {/* HERO Crystal SVG Chart Surface (282-296px phone, 344-348px desktop, live 28s follow camera + bold TP/SL bands) */}
       <div
         className={`relative w-full overflow-hidden rounded-lg border bg-[#030711]/95 transition-colors duration-300 ${regimeVis.frameClass} ${flashClass}`}
         data-testid="arena-chart-surface"
@@ -657,7 +657,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
 
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="block w-full h-[296px] sm:h-[300px] lg:h-[344px] xl:h-[348px]"
+          className="block w-full h-[282px] sm:h-[296px] lg:h-[344px] xl:h-[344px]"
           role="img"
           aria-label={`Simulated Solo Ops price chart for ${scenario.symbol} with live character markers`}
         >

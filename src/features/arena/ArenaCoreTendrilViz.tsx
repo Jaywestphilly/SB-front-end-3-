@@ -687,11 +687,11 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           y: isCompact ? 46 : 165,
         };
 
-      // Deep interior anchors inside open dark pockets of each panel (never stopping at panel borders, zero text obstruction)
+      // Deep interior anchors inside open dark pockets of each panel (zero text obstruction)
       const chartTarget =
-        toLocal(chartRef.current, isCompact ? 0.72 : 0.14, isCompact ? 0.32 : 0.66) ?? {
-          x: isCompact ? width * 0.72 : width * 0.36,
-          y: isCompact ? height * 0.28 : height * 0.42,
+        toLocal(chartRef.current, isCompact ? 0.8 : 0.14, isCompact ? 0.24 : 0.66) ?? {
+          x: isCompact ? width * 0.8 : width * 0.36,
+          y: isCompact ? height * 0.26 : height * 0.42,
         };
 
       const activeBoardEl =
@@ -699,8 +699,8 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           ? mobileLeaderboardRef.current
           : leaderboardRef.current;
       const leaderboardTarget =
-        toLocal(activeBoardEl, isCompact ? 0.6 : 0.54, isCompact ? 0.44 : 0.22) ?? {
-          x: isCompact ? width * 0.68 : width * 0.84,
+        toLocal(activeBoardEl, isCompact ? 0.94 : 0.54, isCompact ? 0.5 : 0.22) ?? {
+          x: isCompact ? width * 0.9 : width * 0.84,
           y: isCompact ? height * 0.54 : height * 0.24,
         };
 
@@ -778,14 +778,14 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       ctx.clearRect(0, 0, layout.width, layout.height);
 
       const currentState = stateRef.current;
-      const baseOpacity = layout.isCompact ? 0.86 : 0.96;
+      const baseOpacity = layout.isCompact ? 0.64 : 0.78;
       const origin = layout.origin;
 
-      // Source-over for ambient aura & laser beams prevents additive whiteout where tendrils converge over Core/HUD text
+      // Source-over for ambient aura & laser beams prevents additive whiteout where tendrils pass over Core/HUD text
       ctx.globalCompositeOperation = "source-over";
 
       // 1. Luminous Ambient Core Halo centered on the Crystal Core Orb
-      const auraRadius = layout.isCompact ? 92 : 156;
+      const auraRadius = layout.isCompact ? 76 : 136;
       const auraGrad = ctx.createRadialGradient(
         origin.x,
         origin.y,
@@ -794,8 +794,8 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
         origin.y,
         auraRadius
       );
-      auraGrad.addColorStop(0, hexToRgba(currentState.colorHex, 0.48 * baseOpacity));
-      auraGrad.addColorStop(0.4, hexToRgba(currentState.secondaryHex, 0.2 * baseOpacity));
+      auraGrad.addColorStop(0, hexToRgba(currentState.colorHex, 0.36 * baseOpacity));
+      auraGrad.addColorStop(0.4, hexToRgba(currentState.secondaryHex, 0.14 * baseOpacity));
       auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = auraGrad;
       ctx.beginPath();
@@ -825,19 +825,19 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
         let cp2: TendrilPoint;
 
         if (layout.isCompact) {
-          // Wide, distinct horizontal fan-out across 390px phone so all 4 tendrils read cleanly even in pre-game standby
+          // Wide, distinct horizontal fan-out across 390px phone so tendrils stay legible without crossing center labels
           if (targetKey === "leaderboard") {
             cp1 = {
-              x: Math.min(layout.width - 22, origin.x + layout.width * 0.64) + drift * 0.45,
-              y: origin.y + Math.min(Math.max(dy * 0.16, 22), 66),
+              x: Math.min(layout.width - 16, origin.x + layout.width * 0.72) + drift * 0.35,
+              y: origin.y + Math.min(Math.max(dy * 0.14, 18), 54),
             };
             cp2 = {
-              x: Math.min(layout.width - 18, dest.x + layout.width * 0.16) - drift * 0.35,
-              y: origin.y + dy * 0.66,
+              x: Math.min(layout.width - 12, dest.x + 8) - drift * 0.25,
+              y: origin.y + dy * 0.68,
             };
           } else if (targetKey === "feed") {
             cp1 = {
-              x: Math.min(layout.width - 28, origin.x + layout.width * 0.44) + drift * 0.4,
+              x: Math.min(layout.width - 24, origin.x + layout.width * 0.44) + drift * 0.4,
               y: origin.y + Math.min(Math.max(dy * 0.22, 46), 104),
             };
             cp2 = {
@@ -846,22 +846,22 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
             };
           } else if (targetKey === "chart") {
             cp1 = {
-              x: origin.x + layout.width * 0.22 + drift * 0.35,
-              y: origin.y + Math.min(Math.max(dy * 0.28, 36), 84),
+              x: origin.x + layout.width * 0.34 + drift * 0.3,
+              y: origin.y + Math.min(Math.max(dy * 0.24, 28), 68),
             };
             cp2 = {
-              x: dest.x - layout.width * 0.08 - drift * 0.25,
-              y: origin.y + dy * 0.72,
+              x: dest.x - layout.width * 0.06 - drift * 0.2,
+              y: origin.y + dy * 0.7,
             };
           } else {
             // deck
             cp1 = {
-              x: Math.max(16, origin.x - 16) + drift * 0.3,
+              x: Math.max(12, origin.x - 18) + drift * 0.25,
               y: origin.y + Math.min(Math.max(dy * 0.3, 56), 120),
             };
             cp2 = {
-              x: dest.x - layout.width * 0.12 - drift * 0.35,
-              y: origin.y + dy * 0.7,
+              x: Math.max(18, dest.x - layout.width * 0.22) - drift * 0.25,
+              y: origin.y + dy * 0.72,
             };
           }
         } else {
@@ -877,9 +877,9 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
         }
 
         const strokeGrad = ctx.createLinearGradient(origin.x, origin.y, dest.x, dest.y);
-        strokeGrad.addColorStop(0, hexToRgba(metric.colorHex, 0.88 * baseOpacity));
-        strokeGrad.addColorStop(0.5, hexToRgba(metric.secondaryHex, 0.78 * baseOpacity));
-        strokeGrad.addColorStop(1, hexToRgba(metric.colorHex, 0.88 * baseOpacity));
+        strokeGrad.addColorStop(0, hexToRgba(metric.colorHex, 0.72 * baseOpacity));
+        strokeGrad.addColorStop(0.5, hexToRgba(metric.secondaryHex, 0.62 * baseOpacity));
+        strokeGrad.addColorStop(1, hexToRgba(metric.colorHex, 0.74 * baseOpacity));
 
         ctx.globalCompositeOperation = "source-over";
         ctx.lineCap = "round";
@@ -890,9 +890,9 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
         ctx.bezierCurveTo(cp1.x, cp1.y, cp2.x, cp2.y, dest.x, dest.y);
         ctx.strokeStyle = hexToRgba(
           metric.colorHex,
-          (0.17 + metric.intensity * 0.13) * baseOpacity
+          (0.12 + metric.intensity * 0.09) * baseOpacity
         );
-        ctx.lineWidth = metric.thickness * 2.55;
+        ctx.lineWidth = metric.thickness * 2.15;
         ctx.stroke();
 
         // Pass 2: Saturated primary laser tendril
@@ -900,19 +900,19 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
         ctx.moveTo(origin.x, origin.y);
         ctx.bezierCurveTo(cp1.x, cp1.y, cp2.x, cp2.y, dest.x, dest.y);
         ctx.strokeStyle = strokeGrad;
-        ctx.lineWidth = metric.thickness * 0.94;
+        ctx.lineWidth = metric.thickness * 0.84;
         ctx.stroke();
 
-        // Pass 3: Refined bright inner filament (sharp luminous neon core without whiteout over text)
+        // Pass 3: Subtle crisp inner filament (readable neon highlight without whiteout over text)
         ctx.beginPath();
         ctx.moveTo(origin.x, origin.y);
         ctx.bezierCurveTo(cp1.x, cp1.y, cp2.x, cp2.y, dest.x, dest.y);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.32 + metric.intensity * 0.16) * baseOpacity})`;
-        ctx.lineWidth = Math.max(0.85, Math.min(1.25, metric.thickness * 0.26));
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.16 + metric.intensity * 0.1) * baseOpacity})`;
+        ctx.lineWidth = Math.max(0.65, Math.min(1.0, metric.thickness * 0.22));
         ctx.stroke();
 
         // Pass 4: Secondary delicate harmonic filament (organic alien-tech feel)
-        const fShift = (layout.isCompact ? 6 : 11) * -bendSign;
+        const fShift = (layout.isCompact ? 5 : 10) * -bendSign;
         ctx.beginPath();
         ctx.moveTo(origin.x, origin.y);
         ctx.bezierCurveTo(
@@ -923,42 +923,42 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           dest.x,
           dest.y
         );
-        ctx.strokeStyle = hexToRgba(metric.secondaryHex, 0.34 * baseOpacity);
-        ctx.lineWidth = Math.max(0.75, metric.thickness * 0.34);
+        ctx.strokeStyle = hexToRgba(metric.secondaryHex, 0.24 * baseOpacity);
+        ctx.lineWidth = Math.max(0.65, metric.thickness * 0.28);
         ctx.stroke();
 
-        // Additive glow reserved strictly for traveling plasma packets & interior endpoint socket sparks
+        // Additive glow reserved strictly for traveling plasma packets & refined endpoint socket sparks
         ctx.globalCompositeOperation = "lighter";
 
         // Traveling plasma energy packets with luminous comet tails (or static parked beads under reduced motion)
-        const packetRadius = Math.max(3.2, metric.thickness * 1.24);
+        const packetRadius = Math.max(2.4, metric.thickness * 0.96);
         if (!staticOnly) {
           for (let p = 0; p < metric.packetCount; p++) {
             const rawT =
               (phaseSeconds * (metric.pulseSpeed * 0.46) + idx * 0.21 + p / metric.packetCount) %
               1;
             const pos = cubicPoint(origin, cp1, cp2, dest, rawT);
-            const tailT = Math.max(0.01, rawT - 0.05);
+            const tailT = Math.max(0.01, rawT - 0.045);
             const tailPos = cubicPoint(origin, cp1, cp2, dest, tailT);
 
-            // Bright plasma comet trail
+            // Refined plasma comet trail
             const tailGrad = ctx.createLinearGradient(tailPos.x, tailPos.y, pos.x, pos.y);
             tailGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
-            tailGrad.addColorStop(0.55, hexToRgba(metric.colorHex, 0.64 * baseOpacity));
-            tailGrad.addColorStop(1, `rgba(255, 255, 255, ${0.86 * baseOpacity})`);
+            tailGrad.addColorStop(0.55, hexToRgba(metric.colorHex, 0.48 * baseOpacity));
+            tailGrad.addColorStop(1, `rgba(255, 255, 255, ${0.58 * baseOpacity})`);
             ctx.beginPath();
             ctx.moveTo(tailPos.x, tailPos.y);
             ctx.lineTo(pos.x, pos.y);
             ctx.strokeStyle = tailGrad;
-            ctx.lineWidth = Math.max(2.2, packetRadius * 0.8);
+            ctx.lineWidth = Math.max(1.6, packetRadius * 0.68);
             ctx.stroke();
 
-            // Luminous radial plasma packet orb
-            const haloR = packetRadius * 2.65;
+            // Luminous radial plasma packet orb (controlled halo prevents text washout)
+            const haloR = packetRadius * 1.95;
             const beadGrad = ctx.createRadialGradient(pos.x, pos.y, 0.4, pos.x, pos.y, haloR);
-            beadGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * baseOpacity})`);
-            beadGrad.addColorStop(0.28, hexToRgba(metric.colorHex, 0.86 * baseOpacity));
-            beadGrad.addColorStop(0.62, hexToRgba(metric.secondaryHex, 0.32 * baseOpacity));
+            beadGrad.addColorStop(0, `rgba(255, 255, 255, ${0.72 * baseOpacity})`);
+            beadGrad.addColorStop(0.32, hexToRgba(metric.colorHex, 0.72 * baseOpacity));
+            beadGrad.addColorStop(0.68, hexToRgba(metric.secondaryHex, 0.22 * baseOpacity));
             beadGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
 
             ctx.fillStyle = beadGrad;
@@ -971,10 +971,10 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           const staticStops = [0.34, 0.72];
           for (const stT of staticStops) {
             const pos = cubicPoint(origin, cp1, cp2, dest, stT);
-            const haloR = packetRadius * 2.25;
+            const haloR = packetRadius * 1.85;
             const beadGrad = ctx.createRadialGradient(pos.x, pos.y, 0.4, pos.x, pos.y, haloR);
-            beadGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * baseOpacity})`);
-            beadGrad.addColorStop(0.32, hexToRgba(metric.colorHex, 0.78 * baseOpacity));
+            beadGrad.addColorStop(0, `rgba(255, 255, 255, ${0.68 * baseOpacity})`);
+            beadGrad.addColorStop(0.35, hexToRgba(metric.colorHex, 0.66 * baseOpacity));
             beadGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
             ctx.fillStyle = beadGrad;
             ctx.beginPath();
@@ -983,8 +983,8 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           }
         }
 
-        // Luminous Multi-Ring Interior Endpoint Socket Node inside the target panel
-        const socketOuterR = (layout.isCompact ? 14 : 18) + metric.intensity * 4;
+        // Refined Interior Endpoint Socket Node inside the target panel (zero whiteout over text)
+        const socketOuterR = (layout.isCompact ? 9.5 : 13) + metric.intensity * 2.5;
         const socketGrad = ctx.createRadialGradient(
           dest.x,
           dest.y,
@@ -993,9 +993,9 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           dest.y,
           socketOuterR
         );
-        socketGrad.addColorStop(0, `rgba(255, 255, 255, ${0.92 * baseOpacity})`);
-        socketGrad.addColorStop(0.26, hexToRgba(metric.colorHex, 0.82 * baseOpacity));
-        socketGrad.addColorStop(0.58, hexToRgba(metric.secondaryHex, 0.3 * baseOpacity));
+        socketGrad.addColorStop(0, `rgba(255, 255, 255, ${0.72 * baseOpacity})`);
+        socketGrad.addColorStop(0.3, hexToRgba(metric.colorHex, 0.68 * baseOpacity));
+        socketGrad.addColorStop(0.65, hexToRgba(metric.secondaryHex, 0.22 * baseOpacity));
         socketGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = socketGrad;
         ctx.beginPath();
@@ -1004,15 +1004,15 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
 
         // Crisp exterior socket ring
         ctx.beginPath();
-        ctx.arc(dest.x, dest.y, (layout.isCompact ? 6.5 : 8.2) + metric.intensity * 1.4, 0, Math.PI * 2);
-        ctx.strokeStyle = hexToRgba(metric.colorHex, 0.92 * baseOpacity);
-        ctx.lineWidth = 1.5;
+        ctx.arc(dest.x, dest.y, (layout.isCompact ? 5 : 6.5) + metric.intensity * 1.1, 0, Math.PI * 2);
+        ctx.strokeStyle = hexToRgba(metric.colorHex, 0.8 * baseOpacity);
+        ctx.lineWidth = 1.25;
         ctx.stroke();
 
-        // Pure white pinpoint socket core
+        // Pinpoint socket core
         ctx.beginPath();
-        ctx.arc(dest.x, dest.y, 2.4, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.96 * baseOpacity})`;
+        ctx.arc(dest.x, dest.y, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.8 * baseOpacity})`;
         ctx.fill();
       };
 
@@ -1232,7 +1232,7 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       data-core-mode={coreState.mode}
       data-reduced-motion={reducedMotion ? "true" : "false"}
       data-tendril-layer="interior-screen"
-      className="pointer-events-none absolute inset-0 w-full h-full z-[3] mix-blend-screen"
+      className="pointer-events-none absolute inset-0 w-full h-full z-[3] mix-blend-screen opacity-[0.58] lg:opacity-[0.74]"
     />
   );
 };

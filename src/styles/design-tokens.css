@@ -556,83 +556,87 @@
     --hg-shadow-x: 0px;
     --hg-shadow-y: 22px;
     --hg-spot-opacity: 0.06;
-    --hg-glaze-alpha: 0.68;
-    --hg-facet-a: 0.11;
-    --hg-facet-b: 0.09;
-    --hg-facet-c: 0.07;
-    --hg-spark-1: 0.42;
-    --hg-spark-2: 0.32;
+    --hg-glaze-alpha: 0.56;
+    --hg-facet-a: 0.1;
+    --hg-facet-b: 0.08;
+    --hg-facet-c: 0.06;
+    --hg-spark-1: 0.36;
+    --hg-spark-2: 0.28;
+    -webkit-appearance: none;
+    appearance: none;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     border-radius: 14px;
     color: #ffffff;
-    background:
-      /* Two tiny bright edge sparkle points (blue/green dominant, never glitter noise) */
+    /* Dedicated dark obsidian base prevents white-on-white fallback across iOS Safari, Android WebViews, and Day Mode */
+    background-color: #051120;
+    background-image:
+      /* Two tiny bright edge sparkle points (no calc() inside rgba() for full iOS WebKit compatibility) */
       radial-gradient(
         3px 3px at 14% 1.5px,
-        rgba(255, 255, 255, var(--hg-spark-1)) 0%,
-        rgba(0, 245, 212, calc(var(--hg-spark-1) * 0.55)) 38%,
+        rgba(255, 255, 255, 0.38) 0%,
+        rgba(0, 245, 212, 0.22) 38%,
         transparent 72%
       ),
       radial-gradient(
         3px 3px at 88% calc(100% - 1.5px),
-        rgba(255, 255, 255, var(--hg-spark-2)) 0%,
-        rgba(56, 189, 248, calc(var(--hg-spark-2) * 0.55)) 38%,
+        rgba(255, 255, 255, 0.3) 0%,
+        rgba(56, 189, 248, 0.18) 38%,
         transparent 72%
       ),
-      /* Narrow sharp specular glaze band at the very top edge only (no cloudy wash) */
+      /* Narrow sharp specular glaze band at the very top edge only (zero milky wash) */
       linear-gradient(
         180deg,
-        rgba(255, 255, 255, var(--hg-glaze-alpha)) 0px,
-        rgba(255, 255, 255, calc(var(--hg-glaze-alpha) * 0.48)) 2px,
+        rgba(255, 255, 255, 0.52) 0px,
+        rgba(255, 255, 255, 0.22) 2px,
         rgba(255, 255, 255, 0.04) 5px,
         transparent 8px
       ),
       /* Tight restrained pointer glint (no fog over label) */
       radial-gradient(
         96px circle at var(--hg-px) var(--hg-py),
-        rgba(255, 255, 255, var(--hg-spot-opacity)) 0%,
+        rgba(255, 255, 255, 0.07) 0%,
         transparent 62%
       ),
       /* Faint alien scanlines preserved underneath clear crystal */
       var(--sb-hg-scanlines),
-      /* Three crisp thin diagonal diamond facet light lines (sharp edges, blue/green dominant) */
+      /* Three crisp thin diagonal diamond facet light lines */
       linear-gradient(
         118deg,
         transparent calc(26% - 1px),
-        rgba(255, 255, 255, var(--hg-facet-a)) 26%,
-        rgba(255, 255, 255, var(--hg-facet-a)) calc(26% + 1px),
+        rgba(255, 255, 255, 0.09) 26%,
+        rgba(255, 255, 255, 0.09) calc(26% + 1px),
         transparent calc(26% + 2px)
       ),
       linear-gradient(
         56deg,
         transparent calc(58% - 1px),
-        rgba(215, 248, 255, var(--hg-facet-b)) 58%,
-        rgba(56, 189, 248, calc(var(--hg-facet-b) * 0.78)) calc(58% + 1px),
+        rgba(215, 248, 255, 0.08) 58%,
+        rgba(56, 189, 248, 0.06) calc(58% + 1px),
         transparent calc(58% + 2px)
       ),
       linear-gradient(
         146deg,
         transparent calc(74% - 1px),
-        rgba(255, 255, 255, var(--hg-facet-c)) 74%,
-        rgba(16, 185, 129, calc(var(--hg-facet-c) * 0.68)) calc(74% + 1px),
+        rgba(255, 255, 255, 0.06) 74%,
+        rgba(16, 185, 129, 0.05) calc(74% + 1px),
         transparent calc(74% + 2px)
       ),
-      /* Dark transparent crystal tint, mostly clear, zero white fog */
+      /* Deep dark crystal tint, zero white fog */
       var(--sb-hg-crystal-fill);
     backdrop-filter: var(--sb-hg-crystal-blur);
     -webkit-backdrop-filter: var(--sb-hg-crystal-blur);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow:
-      var(--hg-shadow-x) var(--hg-shadow-y) 54px -10px rgba(0, 0, 0, 0.86),
-      0 10px 28px -10px rgba(0, 0, 0, 0.56),
+      var(--hg-shadow-x) var(--hg-shadow-y) 54px -10px rgba(0, 0, 0, 0.88),
+      0 10px 28px -10px rgba(0, 0, 0, 0.62),
       -1px 0 0 var(--sb-hg-rgb-cyan),
       1px 0 0 var(--sb-hg-rgb-magenta),
       var(--sb-hg-edge-ring),
       inset 0 1px 0 0 var(--sb-lg-specular-top),
-      inset 0 -10px 20px -10px rgba(var(--sb-tile-rgb), 0.62),
-      0 8px 26px -8px rgba(var(--sb-tile-rgb), 0.3);
+      inset 0 -10px 20px -10px rgba(var(--sb-tile-rgb), 0.66),
+      0 8px 26px -8px rgba(var(--sb-tile-rgb), 0.34);
     transform-style: preserve-3d;
     transform: perspective(640px)
       translateY(var(--hg-lift))
@@ -653,18 +657,19 @@
     min-width: var(--sb-touch-min);
   }
 
-  /* Higher-floating pure white icon & label layer above clear glass (no haze, never glitched) */
+  /* Higher-floating pure white icon & label layer above clear dark glass (crisp contrast, never washed out) */
   .sb-hologlass-btn > *,
   .sb-glass-tile > *,
   .xeno-cmd-btn > * {
     position: relative;
     z-index: 2;
+    color: inherit;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
     transform: translateZ(var(--hg-content-z)) scale(var(--hg-content-scale));
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Bright thin iridescent laser edge ring: blue & emerald/teal dominant with restrained purple/amber whisper */
+  /* Bright thin iridescent laser edge ring (properly ordered -webkit-mask before mask-composite: exclude, zero calc() in rgba()) */
   .sb-hologlass-btn::before,
   .sb-glass-tile::before,
   .xeno-cmd-btn::before {
@@ -675,23 +680,24 @@
     padding: var(--hg-edge-pad);
     pointer-events: none;
     z-index: 1;
-    background: linear-gradient(
+    background-image: linear-gradient(
       var(--hg-edge-angle),
-      rgba(0, 245, 212, var(--hg-edge-alpha)) 0%,
-      rgba(16, 185, 129, calc(var(--hg-edge-alpha) * 0.92)) 34%,
-      rgba(56, 189, 248, var(--hg-edge-alpha)) 70%,
-      rgba(168, 85, 247, calc(var(--hg-edge-alpha) * 0.32)) 89%,
-      rgba(245, 158, 11, calc(var(--hg-edge-alpha) * 0.24)) 100%
+      rgba(0, 245, 212, 0.92) 0%,
+      rgba(16, 185, 129, 0.84) 34%,
+      rgba(56, 189, 248, 0.92) 70%,
+      rgba(168, 85, 247, 0.3) 89%,
+      rgba(245, 158, 11, 0.24) 100%
     );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
       linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    transition: opacity 200ms ease;
+    opacity: var(--hg-edge-alpha);
+    transition: opacity 200ms ease, border-color 200ms ease;
   }
 
-  /* Saturated caustic light & color bloom restricted to the bottom inside the tile, fading clear at top */
+  /* Saturated caustic light & color bloom restricted to the bottom inside the tile, fading dark & clear at top */
   .sb-hologlass-btn::after,
   .sb-glass-tile::after,
   .xeno-cmd-btn::after {
@@ -700,16 +706,16 @@
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    background:
+    background-image:
       radial-gradient(
         56% 24% at calc(50% + var(--hg-caustic-x)) 98%,
-        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.24) 0%,
         rgba(var(--sb-tile-rgb), 0.72) 34%,
         transparent 68%
       ),
       radial-gradient(
         92% 48% at calc(50% + var(--hg-bloom-x)) calc(106% + var(--hg-bloom-y)),
-        rgba(var(--sb-tile-rgb), 0.78) 0%,
+        rgba(var(--sb-tile-rgb), 0.8) 0%,
         rgba(var(--sb-tile-rgb), 0.34) 38%,
         transparent 68%
       );
@@ -718,30 +724,68 @@
   }
 }
 
-/* Per-action internal color bloom & laser edge accents */
+/* Per-action internal color bloom, laser edge accents & guaranteed dark obsidian base fill */
 .sb-hologlass-btn--teal,
 .sb-glass-tile--teal {
   --sb-tile-rgb: 0, 245, 212;
+  background-color: #041c24;
+  color: #ffffff;
 }
 
 .sb-hologlass-btn--green,
 .sb-glass-tile--green {
   --sb-tile-rgb: 16, 185, 129;
+  background-color: #042118;
+  color: #ffffff;
 }
 
 .sb-hologlass-btn--purple,
 .sb-glass-tile--purple {
   --sb-tile-rgb: 168, 85, 247;
+  background-color: #190c2a;
+  color: #ffffff;
 }
 
 .sb-hologlass-btn--blue,
 .sb-glass-tile--blue {
   --sb-tile-rgb: 56, 189, 248;
+  background-color: #05162d;
+  color: #ffffff;
 }
 
 .sb-hologlass-btn--amber,
 .sb-glass-tile--amber {
   --sb-tile-rgb: 245, 158, 11;
+  background-color: #241605;
+  color: #ffffff;
+}
+
+/* Touch devices (iOS Safari / Android Chrome): avoid preserve-3d + mask-composite compositing glitches on mobile buttons */
+@media (hover: none), (pointer: coarse) {
+  .sb-hologlass-btn,
+  .sb-glass-tile,
+  .xeno-cmd-btn {
+    transform-style: flat;
+    transform: translateY(var(--hg-lift)) scale(var(--hg-scale));
+  }
+
+  .sb-hologlass-btn > *,
+  .sb-glass-tile > *,
+  .xeno-cmd-btn > * {
+    transform: scale(var(--hg-content-scale));
+  }
+
+  .sb-hologlass-btn::before,
+  .sb-glass-tile::before,
+  .xeno-cmd-btn::before {
+    background: transparent;
+    background-image: none;
+    padding: 0;
+    border: var(--hg-edge-pad) solid rgba(var(--sb-tile-rgb), 0.72);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    -webkit-mask: none;
+    mask: none;
+  }
 }
 
 /* Desktop hover: tilts toward pointer (driven by --hg-rx / --hg-ry up to 8deg), sharpens thin laser edge & bottom bloom */
@@ -825,10 +869,10 @@
 
 .sb-glass-tile--active::after,
 .sb-hologlass-btn--active::after {
-  background:
+  background-image:
     radial-gradient(
       64% 30% at calc(50% + var(--hg-caustic-x)) 98%,
-      rgba(255, 255, 255, 0.44) 0%,
+      rgba(255, 255, 255, 0.26) 0%,
       rgba(var(--sb-tile-rgb), 0.88) 36%,
       transparent 70%
     ),
@@ -984,8 +1028,9 @@
 .sb-hologlass-btn--red,
 .xeno-cmd-btn-rose {
   --sb-tile-rgb: 244, 63, 94;
+  background-color: #260711;
   color: #ffffff;
-  border-color: rgba(244, 63, 94, 0.72);
+  border-color: rgba(244, 63, 94, 0.78);
 }
 
 /* Selected Dark Crystal Laser Ring (clear dark interior + bright thin laser ring + saturated bottom bloom, crisp white labels) */
@@ -1007,10 +1052,10 @@
 }
 
 .sb-hologlass-btn--selected::after {
-  background:
+  background-image:
     radial-gradient(
       64% 30% at calc(50% + var(--hg-caustic-x)) 98%,
-      rgba(255, 255, 255, 0.44) 0%,
+      rgba(255, 255, 255, 0.28) 0%,
       rgba(var(--sb-tile-rgb), 0.88) 36%,
       transparent 70%
     ),
@@ -1025,22 +1070,22 @@
 
 /* Vivid Arena Primary Action Crystal (BUY green, SELL red, HOLD blue): clear dark crystal top + vivid bottom bloom */
 .sb-arena-action-btn {
-  border-color: rgba(var(--sb-tile-rgb), 0.64);
+  border-color: rgba(var(--sb-tile-rgb), 0.72);
   box-shadow:
     var(--hg-shadow-x) var(--hg-shadow-y) 54px -10px rgba(0, 0, 0, 0.9),
-    0 10px 28px -8px rgba(var(--sb-tile-rgb), 0.46),
+    0 10px 28px -8px rgba(var(--sb-tile-rgb), 0.48),
     -1px 0 0 var(--sb-hg-rgb-cyan),
     1px 0 0 var(--sb-hg-rgb-magenta),
     var(--sb-hg-edge-ring),
     inset 0 1px 0 0 var(--sb-lg-specular-bright),
-    inset 0 -14px 24px -10px rgba(var(--sb-tile-rgb), 0.9);
+    inset 0 -14px 24px -10px rgba(var(--sb-tile-rgb), 0.92);
 }
 
 .sb-arena-action-btn::after {
-  background:
+  background-image:
     radial-gradient(
       66% 32% at calc(50% + var(--hg-caustic-x)) 98%,
-      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.26) 0%,
       rgba(var(--sb-tile-rgb), 0.92) 38%,
       transparent 72%
     ),
@@ -1055,18 +1100,21 @@
 
 .xeno-cmd-btn-emerald {
   --sb-tile-rgb: 16, 185, 129;
+  background-color: #042118;
   color: #ffffff;
   border-color: rgba(16, 185, 129, 0.78);
 }
 
 .xeno-cmd-btn-purple {
   --sb-tile-rgb: 168, 85, 247;
+  background-color: #190c2a;
   color: #ffffff;
   border-color: rgba(168, 85, 247, 0.76);
 }
 
 .xeno-cmd-btn-amber {
   --sb-tile-rgb: 245, 158, 11;
+  background-color: #241605;
   color: #ffffff;
   border-color: rgba(245, 158, 11, 0.78);
 }

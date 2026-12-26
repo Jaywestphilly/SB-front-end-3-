@@ -746,13 +746,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       {/* Always-Visible Risk Presets right above BUY / HOLD / SELL + Tune pill for custom Size / SL / TP */}
       <div className="space-y-1">
         <div
-          className="grid grid-cols-12 gap-1.5"
+          className="grid grid-cols-[minmax(0,0.96fr)_minmax(0,1.2fr)_minmax(0,1.12fr)_minmax(58px,auto)] gap-1.5"
           data-testid="risk-presets-bar"
         >
           {RISK_PRESETS.map((preset) => {
             const isSelected = activePresetId === preset.id;
             const isYolo = preset.id === "YOLO";
-            const colSpan = preset.id === "BALANCED" ? "col-span-4" : "col-span-3";
             return (
               <button
                 key={preset.id}
@@ -761,7 +760,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 disabled={mission.status === "COMPLETED"}
                 aria-pressed={isSelected}
                 data-testid={`preset-${preset.id.toLowerCase()}`}
-                className={`${colSpan} sb-hologlass-btn ${
+                className={`min-w-0 sb-hologlass-btn ${
                   isYolo
                     ? isSelected
                       ? "sb-hologlass-btn--amber sb-hologlass-btn--selected"
@@ -769,15 +768,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     : isSelected
                     ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                     : "sb-hologlass-btn--blue"
-                } min-h-[44px] lg:min-h-[38px] px-1.5 py-1 rounded-lg text-white flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer`}
+                } min-h-[44px] lg:min-h-[38px] px-1 sm:px-1.5 py-1 rounded-lg text-white flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer`}
               >
-                <span className="text-[11px] sm:text-xs font-mono font-extrabold tracking-wide inline-flex items-center gap-1 whitespace-nowrap">
+                <span className="text-[10.5px] sm:text-xs font-mono font-extrabold tracking-wide inline-flex items-center gap-0.5 sm:gap-1 whitespace-nowrap">
                   {isYolo && (
                     <AlertTriangle className="h-3 w-3 text-amber-300 shrink-0" aria-hidden="true" />
                   )}
                   <span>{preset.label}</span>
                 </span>
-                <span className="text-[9px] sm:text-[10px] font-mono text-slate-200/90 tabular-nums whitespace-nowrap">
+                <span className="text-[8.5px] sm:text-[10px] font-mono text-slate-100 tabular-nums whitespace-nowrap">
                   {preset.compactSub}
                 </span>
               </button>
@@ -789,14 +788,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             onClick={() => setIsTuneOpen((v) => !v)}
             aria-expanded={showCustomRiskGrid}
             data-testid="risk-tune-btn"
-            className={`col-span-2 sb-hologlass-btn ${
+            className={`min-w-[58px] sb-hologlass-btn ${
               isTuneOpen || activePresetId === "CUSTOM"
                 ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                 : "sb-hologlass-btn--blue"
-            } min-h-[44px] lg:min-h-[38px] px-1 py-1 rounded-lg text-white flex flex-col items-center justify-center leading-tight cursor-pointer`}
+            } min-h-[44px] lg:min-h-[38px] px-1.5 py-1 rounded-lg text-white flex flex-col items-center justify-center leading-tight cursor-pointer`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-white shrink-0" aria-hidden="true" />
-            <span className="text-[9.5px] font-mono font-extrabold uppercase tracking-wider mt-0.5">
+            <span className="text-[9.5px] font-mono font-extrabold uppercase tracking-wider mt-0.5 whitespace-nowrap">
               Tune
             </span>
           </button>
@@ -1684,9 +1683,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 }`}
               >
                 <p
-                  className={`text-xs ${
-                    isLiveMission ? "lg:line-clamp-1" : "sm:text-sm"
-                  } font-semibold text-white leading-snug`}
+                  className={`${
+                    isLiveMission ? "text-[11px] xl:text-xs leading-tight" : "text-xs sm:text-sm leading-snug"
+                  } font-semibold text-white`}
                   data-testid="mission-objective"
                 >
                   <span className="text-[#00f5d4] font-mono uppercase tracking-wider mr-1.5">

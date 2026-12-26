@@ -525,14 +525,29 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(reducedMotionSection).toContain(".arena-feed-pop");
     expect(reducedMotionSection).toContain(".arena-rank-slam-up");
 
-    // Day Mode preserves clear dark crystal with crisp white labels across Header, Arena, How To Play, Execution Deck, and Home PLAY THE ARENA CTAs
+    // Day Mode preserves clear dark crystal with crisp white labels across Header, Arena, How To Play, Execution Deck, BottomNav, and Home PLAY THE ARENA CTAs
     const indexCss = fs.readFileSync(path.join(process.cwd(), "src", "index.css"), "utf8");
+    expect(indexCss).toContain("color-scheme: dark;");
     expect(indexCss).toContain("html.day-mode .liquid-glass-header");
     expect(indexCss).toContain('html.day-mode [data-testid="the-arena-root"]');
     expect(indexCss).toContain('html.day-mode [data-testid="how-to-play-modal"]');
+    expect(indexCss).toContain('html.day-mode [data-testid="bottom-nav-sheet-dialog"]');
     expect(indexCss).toContain('html.day-mode > body > [data-testid="arena-execution-deck"]');
     expect(indexCss).toContain('html.day-mode [data-testid="home-hero-arena-cta"]');
     expect(indexCss).toContain('html.day-mode [data-testid="home-arena-tile-cta"]');
+
+    // Mobile Safari / WebView white-on-white guard: dedicated dark obsidian background-color, appearance:none, transparent ::before border ring (zero mask-composite fill hazard), and zero calc() inside rgba()
+    expect(css).toContain("background-color: #051120;");
+    expect(css).toContain("background-color: #042118;");
+    expect(css).toContain("background-color: #260711;");
+    expect(css).toContain("background-color: #05162d;");
+    expect(css).toContain("background-color: #241605;");
+    expect(css).toContain("-webkit-appearance: none;");
+    expect(css).toContain("background: transparent;");
+    expect(css).not.toMatch(/rgba\([^)]*calc\(/);
+
+    const indexHtml = fs.readFileSync(path.join(process.cwd(), "index.html"), "utf8");
+    expect(indexHtml).toContain('<meta name="color-scheme" content="dark" />');
 
     // Global Header, Home Arena CTAs, and TheArenaHub all use pure clear dark HoloGlass crystal (zero sb-crystal-ink mint slabs)
     for (const relPath of [

@@ -2,6 +2,7 @@
 @import "./styles/design-tokens.css";
 
 :root {
+  color-scheme: dark;
   /* Stock Bloc Alien Financial Intelligence Design Tokens */
   --sb-bg: #030508;
   --sb-bg-subtle: #070b12;
@@ -1717,11 +1718,22 @@ html.day-mode [data-testid="the-arena-root"] {
   min-height: 100vh;
 }
 
-html.day-mode [data-testid="how-to-play-modal"] {
+html.day-mode.arena-mobile-live [data-testid="the-arena-root"] {
+  min-height: 0;
+}
+
+html.day-mode.arena-mobile-live,
+html.day-mode.arena-mobile-live body {
+  background-color: #fdf9f5 !important;
+}
+
+html.day-mode [data-testid="how-to-play-modal"],
+html.day-mode [data-testid="bottom-nav-sheet-dialog"] {
   filter: invert(1) hue-rotate(180deg);
 }
 
-html.day-mode [data-testid="how-to-play-modal"] .sb-liquid-glass-modal {
+html.day-mode [data-testid="how-to-play-modal"] .sb-liquid-glass-modal,
+html.day-mode [data-testid="bottom-nav-sheet-dialog"] .sb-liquid-glass-modal {
   background-color: #061120;
 }
 
@@ -1730,7 +1742,7 @@ html.day-mode > body > [data-testid="arena-execution-deck"] {
   background-color: #040c18;
 }
 
-/* Standalone dark crystal CTAs & floating BottomNav tiles sitting on light Day Mode surfaces need an opaque dark obsidian crystal base so light backgrounds never leak through */
+/* Standalone dark crystal CTAs & floating BottomNav tiles sitting on light Day Mode surfaces keep opaque dark obsidian crystal base so light backgrounds never leak through */
 html.day-mode [data-testid="home-hero-arena-cta"],
 html.day-mode [data-testid="home-arena-tile-cta"],
 html.day-mode [data-testid="floating-glass-pill-nav"] .sb-hologlass-btn {
@@ -1744,13 +1756,29 @@ html.day-mode [data-testid="floating-glass-pill-nav"] .sb-hologlass-btn {
   color: #ffffff;
 }
 
+/* Guarantee every HoloGlass button inside dark-preserved Day Mode zones keeps rich dark crystal fill and crisp white text/icons */
+html.day-mode [data-testid="the-arena-root"] .sb-hologlass-btn,
+html.day-mode > body > [data-testid="arena-execution-deck"] .sb-hologlass-btn,
+html.day-mode .liquid-glass-header .sb-hologlass-btn,
+html.day-mode [data-testid="how-to-play-modal"] .sb-hologlass-btn,
+html.day-mode [data-testid="bottom-nav-sheet-dialog"] .sb-hologlass-btn {
+  --sb-hg-crystal-fill: linear-gradient(
+    180deg,
+    rgba(7, 18, 34, 0.92) 0%,
+    rgba(4, 12, 24, 0.95) 55%,
+    rgba(2, 7, 15, 0.98) 100%
+  );
+  color: #ffffff;
+}
+
 /* Prevent triple-inversion of media nested inside already-preserved dark crystal zones */
 html.day-mode .liquid-glass-header img,
 html.day-mode .liquid-glass-header video,
 html.day-mode [data-testid="the-arena-root"] img,
 html.day-mode [data-testid="the-arena-root"] video,
 html.day-mode [data-testid="the-arena-root"] iframe,
-html.day-mode [data-testid="how-to-play-modal"] img {
+html.day-mode [data-testid="how-to-play-modal"] img,
+html.day-mode [data-testid="bottom-nav-sheet-dialog"] img {
   filter: none;
 }
 

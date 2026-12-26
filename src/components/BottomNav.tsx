@@ -398,6 +398,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={currentSheet.title}
+          data-testid="bottom-nav-sheet-dialog"
           className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#01040a]/84 backdrop-blur-lg p-3 sm:p-4 font-mono"
           onClick={() => setActiveSheet(null)}
         >
