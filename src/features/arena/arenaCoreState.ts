@@ -307,24 +307,27 @@ export function computeArenaCoreState(input: ArenaCoreStateInput): ArenaCoreVisu
 
   const palette = MODE_PALETTE[mode];
 
-  // Mode energy boost for intense simulation events
+  // Mode energy boost for active trading actions & simulation events
   const eventSurge =
     mode === "LIQUIDATION"
-      ? 0.35
+      ? 0.36
       : mode === "TAKE_PROFIT" || mode === "TRAP_WARNING" || mode === "DISCIPLINE_CAP"
-      ? 0.24
+      ? 0.26
       : mode === "BUY" || mode === "SELL"
+      ? 0.2
+      : mode === "HOLD"
       ? 0.14
-      : 0;
+      : 0.08;
 
   const makeTendril = (
     target: ArenaTendrilTarget,
     rawDrive: number
   ): ArenaTendrilMetric => {
-    const intensity = round2(clamp01(rawDrive + eventSurge));
-    const thickness = round2(1.35 + intensity * 2.85);
-    const pulseSpeed = round2(0.55 + intensity * 2.15);
-    const packetCount = intensity >= 0.72 ? 3 : intensity >= 0.35 ? 2 : 1;
+    // Baseline floor guarantees clear pre-mission IDLE visibility while remaining strictly monotonic in rawDrive
+    const intensity = round2(clamp01(0.32 + rawDrive * 0.68 + eventSurge));
+    const thickness = round2(2.05 + intensity * 2.55);
+    const pulseSpeed = round2(0.68 + intensity * 2.12);
+    const packetCount = intensity >= 0.68 ? 3 : 2;
     return {
       target,
       intensity,

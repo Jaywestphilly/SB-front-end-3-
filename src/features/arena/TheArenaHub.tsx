@@ -322,6 +322,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   const leaderboardAnchorRef = useRef<HTMLDivElement | null>(null);
   const mobileLeaderboardAnchorRef = useRef<HTMLDivElement | null>(null);
   const deckAnchorRef = useRef<HTMLDivElement | null>(null);
+  const orderBookAnchorRef = useRef<HTMLDivElement | null>(null);
 
   const humanSbIq = useMemo(
     () =>
@@ -590,6 +591,68 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           : "rounded-lg border border-cyan-400/25 bg-[#050c18]/95 p-2.5 lg:p-3 gap-2 lg:gap-2.5"
       }`}
     >
+      {/* Portaled mobile deck interior tendril docking socket (bridges z-55 portal boundary cleanly inside open header pocket) */}
+      {isPortaledMobileDeck && (
+        <div
+          aria-hidden="true"
+          data-testid="mobile-deck-tendril-node"
+          className="pointer-events-none absolute top-0 left-[65%] -translate-x-1/2 z-[1]"
+          style={{ width: 34, height: 30 }}
+        >
+          <svg viewBox="0 0 34 30" className="w-full h-full overflow-visible">
+            <defs>
+              <radialGradient id="sbMobileDeckNodeGlow" cx="50%" cy="58%" r="50%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
+                <stop offset="30%" stopColor={coreVisualState.tendrils.deck.colorHex} stopOpacity="0.9" />
+                <stop offset="65%" stopColor={coreVisualState.tendrils.deck.secondaryHex} stopOpacity="0.34" />
+                <stop offset="100%" stopColor={coreVisualState.tendrils.deck.colorHex} stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <line
+              x1="17"
+              y1="0"
+              x2="17"
+              y2="17"
+              stroke={coreVisualState.tendrils.deck.colorHex}
+              strokeOpacity="0.52"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <line
+              x1="17"
+              y1="0"
+              x2="17"
+              y2="17"
+              stroke={coreVisualState.tendrils.deck.colorHex}
+              strokeOpacity="0.96"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            <line
+              x1="17"
+              y1="0"
+              x2="17"
+              y2="17"
+              stroke="#ffffff"
+              strokeOpacity="0.82"
+              strokeWidth="1"
+              strokeLinecap="round"
+            />
+            <circle cx="17" cy="17" r="14" fill="url(#sbMobileDeckNodeGlow)" />
+            <circle
+              cx="17"
+              cy="17"
+              r="6.2"
+              fill="none"
+              stroke={coreVisualState.tendrils.deck.colorHex}
+              strokeOpacity="0.95"
+              strokeWidth="1.4"
+            />
+            <circle cx="17" cy="17" r="2.3" fill="#ffffff" />
+          </svg>
+        </div>
+      )}
+
       {/* Header / Mobile Live Risk Rail Toggle */}
       <div className="order-1 flex items-center justify-between gap-2">
         <span className="text-[11px] lg:text-xs font-mono font-bold uppercase tracking-[0.12em] text-white truncate">
@@ -1362,7 +1425,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           Phone 390px Live Mission: ONE-SCREEN (Minimal Header -> Clock+Controls -> Equity+Price -> Concept Callout -> Chart -> Top-3 Leaderboard -> Sticky BUY/SELL/HOLD cleanly above BottomNav) */}
       <section
         ref={cockpitSectionRef}
-        className={`relative overflow-hidden sb-terminal-frame sb-arena-frame sb-accent-blue ${
+        className={`relative isolate overflow-hidden sb-terminal-frame sb-arena-frame sb-accent-blue ${
           isLiveMission ? "p-2 sm:p-3 lg:p-2.5" : "p-3 sm:p-4"
         } mb-4 scroll-mt-24 ${
           activeFlash === "LIQUIDATION" ? "arena-shake" : ""
@@ -1370,7 +1433,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         aria-label="Solo Ops Cockpit"
         data-testid="solo-ops-cockpit"
       >
-        {/* Throttled Offscreen-Pausing Laser Tendrils radiating from Crystal Core to Chart, Feed, Leaderboard, and Deck */}
+        {/* Throttled Offscreen-Pausing Laser Tendrils radiating from Crystal Core into Chart, Feed, Order Book, Leaderboard, and Deck interiors */}
         <ArenaTendrilCanvas
           containerRef={cockpitSectionRef}
           coreDesktopRef={coreDesktopAnchorRef}
@@ -1380,6 +1443,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           leaderboardRef={leaderboardAnchorRef}
           mobileLeaderboardRef={mobileLeaderboardAnchorRef}
           deckRef={deckAnchorRef}
+          orderBookRef={orderBookAnchorRef}
           coreState={coreVisualState}
           reducedMotion={Boolean(prefersReducedMotion)}
           layoutKey={`${mission.status}-${Boolean(mission.position)}-${isMobileRiskOpen}-${Boolean(activeFlash)}-${shakeKey}`}
@@ -2137,6 +2201,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
             {/* Compact Order Book / Tape Switcher — Clear Dark Crystal Tabs */}
             <div
+              ref={orderBookAnchorRef}
+              data-testid="arena-order-book-panel"
               className={`rounded-lg border border-sky-400/20 bg-[#050c18] ${
                 isLiveMission ? "p-2 space-y-1.5" : "p-2.5 space-y-2"
               }`}

@@ -70,24 +70,24 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
       >
         <defs>
           <radialGradient id={`sbCoreAura-${variant}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={coreState.colorHex} stopOpacity="0.62" />
-            <stop offset="52%" stopColor={coreState.secondaryHex} stopOpacity="0.18" />
+            <stop offset="0%" stopColor={coreState.colorHex} stopOpacity="0.88" />
+            <stop offset="48%" stopColor={coreState.secondaryHex} stopOpacity="0.38" />
             <stop offset="100%" stopColor={coreState.colorHex} stopOpacity="0" />
           </radialGradient>
           <linearGradient id={`sbCoreFacetA-${variant}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.58" />
-            <stop offset="45%" stopColor={coreState.colorHex} stopOpacity="0.46" />
-            <stop offset="100%" stopColor="#040c18" stopOpacity="0.92" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.78" />
+            <stop offset="42%" stopColor={coreState.colorHex} stopOpacity="0.64" />
+            <stop offset="100%" stopColor="#040c18" stopOpacity="0.88" />
           </linearGradient>
           <linearGradient id={`sbCoreFacetB-${variant}`} x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor={coreState.secondaryHex} stopOpacity="0.52" />
-            <stop offset="60%" stopColor="#07162a" stopOpacity="0.88" />
-            <stop offset="100%" stopColor={coreState.colorHex} stopOpacity="0.42" />
+            <stop offset="0%" stopColor={coreState.secondaryHex} stopOpacity="0.72" />
+            <stop offset="56%" stopColor="#07162a" stopOpacity="0.84" />
+            <stop offset="100%" stopColor={coreState.colorHex} stopOpacity="0.58" />
           </linearGradient>
         </defs>
 
         {/* Ambient Plasma Aura */}
-        <circle cx="50" cy="50" r="46" fill={`url(#sbCoreAura-${variant})`} />
+        <circle cx="50" cy="50" r="48" fill={`url(#sbCoreAura-${variant})`} />
 
         {/* Outer Pulsing Telemetry Ring */}
         <circle
@@ -96,8 +96,8 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
           r="43"
           fill="none"
           stroke={coreState.colorHex}
-          strokeOpacity="0.48"
-          strokeWidth="1.4"
+          strokeOpacity="0.82"
+          strokeWidth="1.75"
           strokeDasharray="10 6 3 6"
           className={reducedMotion ? "" : "sb-arena-core-ring-outer"}
         />
@@ -109,8 +109,8 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
           r="34"
           fill="none"
           stroke={coreState.secondaryHex}
-          strokeOpacity="0.72"
-          strokeWidth="1.2"
+          strokeOpacity="0.94"
+          strokeWidth="1.5"
           strokeDasharray="18 8"
           className={reducedMotion ? "" : "sb-arena-core-ring-inner"}
         />
@@ -143,9 +143,9 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
         {coreState.shockwaveKind === "DISCIPLINE_CAP_LOCK" && (
           <polygon
             points="50,9 85,29 85,71 50,91 15,71 15,29"
-            fill="rgba(245, 158, 11, 0.12)"
+            fill="rgba(245, 158, 11, 0.16)"
             stroke="#f59e0b"
-            strokeWidth="2.2"
+            strokeWidth="2.4"
             strokeDasharray="6 3"
             className={reducedMotion ? "" : "sb-arena-core-lock-pulse"}
             data-testid={`core-discipline-lock-${variant}`}
@@ -156,14 +156,14 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
         <polygon
           points="48.5,18 74.5,50 48.5,82 22.5,50"
           fill="none"
-          stroke="rgba(0, 245, 212, 0.55)"
-          strokeWidth="1"
+          stroke="rgba(0, 245, 212, 0.72)"
+          strokeWidth="1.15"
         />
         <polygon
           points="51.5,18 77.5,50 51.5,82 25.5,50"
           fill="none"
-          stroke="rgba(244, 63, 94, 0.42)"
-          strokeWidth="1"
+          stroke="rgba(244, 63, 94, 0.56)"
+          strokeWidth="1.15"
         />
 
         {/* Faceted Dark Crystal Octahedron Core */}
@@ -171,26 +171,26 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
           <polygon
             points="50,18 76,50 50,50"
             fill={`url(#sbCoreFacetA-${variant})`}
-            stroke="rgba(255,255,255,0.65)"
-            strokeWidth="0.9"
+            stroke="rgba(255,255,255,0.8)"
+            strokeWidth="1"
           />
           <polygon
             points="50,18 24,50 50,50"
             fill={`url(#sbCoreFacetB-${variant})`}
-            stroke="rgba(255,255,255,0.45)"
-            strokeWidth="0.9"
+            stroke="rgba(255,255,255,0.58)"
+            strokeWidth="1"
           />
           <polygon
             points="50,82 76,50 50,50"
             fill={`url(#sbCoreFacetB-${variant})`}
             stroke={coreState.colorHex}
-            strokeWidth="1.1"
+            strokeWidth="1.25"
           />
           <polygon
             points="50,82 24,50 50,50"
             fill={`url(#sbCoreFacetA-${variant})`}
             stroke={coreState.secondaryHex}
-            strokeWidth="1.1"
+            strokeWidth="1.25"
           />
           {/* Razor diamond specular ridge */}
           <line
@@ -198,8 +198,8 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
             y1="18"
             x2="50"
             y2="82"
-            stroke="rgba(255,255,255,0.68)"
-            strokeWidth="0.9"
+            stroke="rgba(255,255,255,0.84)"
+            strokeWidth="1.05"
           />
           <line
             x1="24"
@@ -207,12 +207,13 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
             x2="76"
             y2="50"
             stroke={coreState.colorHex}
-            strokeOpacity="0.85"
-            strokeWidth="0.9"
+            strokeOpacity="0.95"
+            strokeWidth="1.05"
           />
           {/* Central Luminous Singularity */}
-          <circle cx="50" cy="50" r="6.2" fill="#ffffff" />
-          <circle cx="50" cy="50" r="10.5" fill={coreState.colorHex} fillOpacity="0.45" />
+          <circle cx="50" cy="50" r="20" fill={coreState.colorHex} fillOpacity="0.26" />
+          <circle cx="50" cy="50" r="12.5" fill={coreState.colorHex} fillOpacity="0.68" />
+          <circle cx="50" cy="50" r="6.8" fill="#ffffff" />
         </g>
       </svg>
     </div>
@@ -413,6 +414,7 @@ interface TendrilLayout {
   isCompact: boolean;
   origin: TendrilPoint;
   targets: Record<ArenaTendrilTarget, TendrilPoint>;
+  orderBookTarget: TendrilPoint | null;
 }
 
 function cubicPoint(
@@ -449,6 +451,7 @@ export interface ArenaTendrilCanvasProps {
   leaderboardRef: React.RefObject<HTMLDivElement | null>;
   mobileLeaderboardRef: React.RefObject<HTMLDivElement | null>;
   deckRef: React.RefObject<HTMLDivElement | null>;
+  orderBookRef?: React.RefObject<HTMLDivElement | null>;
   coreState: ArenaCoreVisualState;
   reducedMotion?: boolean;
   layoutKey?: string;
@@ -456,8 +459,9 @@ export interface ArenaTendrilCanvasProps {
 
 /**
  * Throttled HTML5 Canvas Laser Tendril Visualizer:
- * Connects the Stock Bloc Arena Core to the Chart, Order Book / Lesson Feed,
- * Rival Leaderboard, and Execution Deck.
+ * Connects the Stock Bloc Arena Core directly into the interiors of the Chart,
+ * Order Book / Lesson Feed, Rival Leaderboard, and Execution Deck with luminous
+ * endpoint socket nodes and screen-blended laser optics (zero text washout).
  * Pauses automatically when offscreen, when document is hidden, or under prefers-reduced-motion.
  */
 export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
@@ -469,6 +473,7 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
   leaderboardRef,
   mobileLeaderboardRef,
   deckRef,
+  orderBookRef,
   coreState,
   reducedMotion = false,
   layoutKey = "",
@@ -478,6 +483,7 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
   const reducedMotionRef = useRef<boolean>(reducedMotion);
   const layoutRef = useRef<TendrilLayout | null>(null);
   const measureLayoutRef = useRef<(() => void) | null>(null);
+  const redrawStaticRef = useRef<(() => void) | null>(null);
   const shockStartRef = useRef<number>(0);
   const prevShockKindRef = useRef<string>("NONE");
 
@@ -549,14 +555,15 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       const origin: TendrilPoint =
         desktopOrigin ??
         mobileOrigin ?? {
-          x: isCompact ? width * 0.14 : width * 0.14,
-          y: isCompact ? 72 : 165,
+          x: isCompact ? Math.min(60, width * 0.16) : width * 0.14,
+          y: isCompact ? 46 : 165,
         };
 
+      // Deep interior anchors inside open dark pockets of each panel (never stopping at panel borders, zero text obstruction)
       const chartTarget =
-        toLocal(chartRef.current, isCompact ? 0.5 : 0.04, isCompact ? 0.08 : 0.42) ?? {
-          x: isCompact ? width * 0.5 : width * 0.36,
-          y: isCompact ? height * 0.28 : height * 0.3,
+        toLocal(chartRef.current, isCompact ? 0.72 : 0.14, isCompact ? 0.32 : 0.66) ?? {
+          x: isCompact ? width * 0.72 : width * 0.36,
+          y: isCompact ? height * 0.28 : height * 0.42,
         };
 
       const activeBoardEl =
@@ -564,25 +571,51 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           ? mobileLeaderboardRef.current
           : leaderboardRef.current;
       const leaderboardTarget =
-        toLocal(activeBoardEl, isCompact ? 0.84 : 0.04, isCompact ? 0.18 : 0.25) ?? {
-          x: isCompact ? width * 0.8 : width * 0.76,
-          y: isCompact ? height * 0.62 : height * 0.24,
+        toLocal(activeBoardEl, isCompact ? 0.6 : 0.54, isCompact ? 0.44 : 0.22) ?? {
+          x: isCompact ? width * 0.68 : width * 0.84,
+          y: isCompact ? height * 0.54 : height * 0.24,
         };
 
       const feedTarget =
-        toLocal(feedRef.current, isCompact ? 0.24 : 0.34, 0.08) ?? {
-          x: width * 0.32,
-          y: height * 0.9,
+        toLocal(feedRef.current, isCompact ? 0.66 : 0.62, isCompact ? 0.54 : 0.62) ?? {
+          x: isCompact ? width * 0.66 : width * 0.62,
+          y: height * 0.92,
         };
 
-      const deckLocal = toLocal(deckRef.current, isCompact ? 0.5 : 0.05, 0.32);
-      const deckTarget: TendrilPoint =
-        deckLocal && deckLocal.y <= height + 40
-          ? deckLocal
-          : {
-              x: isCompact ? width * 0.5 : width * 0.38,
-              y: isCompact ? height * 0.96 : height * 0.72,
+      const inlineDeckLocal = toLocal(
+        deckRef.current,
+        isCompact ? 0.48 : 0.42,
+        0.09
+      );
+      let deckTarget: TendrilPoint | null =
+        inlineDeckLocal && inlineDeckLocal.y <= height + 40 ? inlineDeckLocal : null;
+
+      // Mobile live mission portals the Execution Deck to document.body; map its visible screen rect cleanly into canvas coords
+      if (!deckTarget && isCompact && typeof document !== "undefined") {
+        const portaledDeck = document.querySelector(
+          '[data-testid="arena-execution-deck"]'
+        ) as HTMLElement | null;
+        if (portaledDeck) {
+          const pr = portaledDeck.getBoundingClientRect();
+          if (pr.width > 0 && pr.height > 0) {
+            deckTarget = {
+              x: Math.max(24, Math.min(width - 24, pr.left - box.left + pr.width * 0.65)),
+              y: Math.max(origin.y + 84, Math.min(height - 10, pr.top - box.top + 14)),
             };
+          }
+        }
+      }
+
+      if (!deckTarget) {
+        deckTarget = {
+          x: isCompact ? width * 0.56 : width * 0.48,
+          y: isCompact ? height * 0.88 : height * 0.72,
+        };
+      }
+
+      const orderBookTarget = !isCompact
+        ? toLocal(orderBookRef?.current ?? null, 0.5, 0.54)
+        : null;
 
       layoutRef.current = {
         width,
@@ -595,6 +628,7 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           feed: feedTarget,
           deck: deckTarget,
         },
+        orderBookTarget,
       };
     };
 
@@ -609,41 +643,37 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       ctx.clearRect(0, 0, layout.width, layout.height);
 
       const currentState = stateRef.current;
-      const baseOpacity = layout.isCompact ? 0.46 : 0.9;
+      const baseOpacity = layout.isCompact ? 0.86 : 0.96;
       const origin = layout.origin;
 
-      // 1. Subtle Ambient Core Halo behind Core anchor
-      const auraRadius = layout.isCompact ? 62 : 118;
+      // Source-over for ambient aura & laser beams prevents additive whiteout where tendrils converge over Core/HUD text
+      ctx.globalCompositeOperation = "source-over";
+
+      // 1. Luminous Ambient Core Halo centered on the Crystal Core Orb
+      const auraRadius = layout.isCompact ? 92 : 156;
       const auraGrad = ctx.createRadialGradient(
         origin.x,
         origin.y,
-        4,
+        3,
         origin.x,
         origin.y,
         auraRadius
       );
-      auraGrad.addColorStop(0, hexToRgba(currentState.colorHex, 0.28 * baseOpacity));
-      auraGrad.addColorStop(0.55, hexToRgba(currentState.secondaryHex, 0.09 * baseOpacity));
+      auraGrad.addColorStop(0, hexToRgba(currentState.colorHex, 0.48 * baseOpacity));
+      auraGrad.addColorStop(0.4, hexToRgba(currentState.secondaryHex, 0.2 * baseOpacity));
       auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = auraGrad;
       ctx.beginPath();
       ctx.arc(origin.x, origin.y, auraRadius, 0, Math.PI * 2);
       ctx.fill();
 
-      // 2. Render 4 Organic Laser Tendrils from Core -> [Chart, Leaderboard, Feed, Deck]
-      const orderedTargets: ArenaTendrilTarget[] = ["chart", "leaderboard", "feed", "deck"];
-      const bendSigns: Record<ArenaTendrilTarget, number> = {
-        chart: -1,
-        leaderboard: -0.75,
-        feed: 1,
-        deck: 0.85,
-      };
-
-      ctx.globalCompositeOperation = "lighter";
-
-      orderedTargets.forEach((targetKey, idx) => {
-        const metric: ArenaTendrilMetric = currentState.tendrils[targetKey];
-        const dest = layout.targets[targetKey];
+      const drawSingleTendril = (
+        dest: TendrilPoint,
+        metric: ArenaTendrilMetric,
+        idx: number,
+        bendSign: number,
+        targetKey: ArenaTendrilTarget | "orderBook"
+      ) => {
         const dx = dest.x - origin.x;
         const dy = dest.y - origin.y;
         const dist = Math.hypot(dx, dy);
@@ -653,43 +683,101 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
         const ny = dx / dist;
         const drift = staticOnly
           ? 0
-          : Math.sin(phaseSeconds * metric.pulseSpeed * 1.6 + idx * 1.5) *
-            (layout.isCompact ? 8 : 16);
-        const arcBow = Math.min(dist * 0.16, layout.isCompact ? 26 : 54) * bendSigns[targetKey];
+          : Math.sin(phaseSeconds * metric.pulseSpeed * 1.65 + idx * 1.45) *
+            (layout.isCompact ? 8 : 14);
 
-        const cp1: TendrilPoint = {
-          x: origin.x + dx * 0.34 + nx * (arcBow + drift),
-          y: origin.y + dy * 0.34 + ny * (arcBow + drift),
-        };
-        const cp2: TendrilPoint = {
-          x: origin.x + dx * 0.68 + nx * (arcBow * 0.55 - drift * 0.7),
-          y: origin.y + dy * 0.68 + ny * (arcBow * 0.55 - drift * 0.7),
-        };
+        let cp1: TendrilPoint;
+        let cp2: TendrilPoint;
+
+        if (layout.isCompact) {
+          // Wide, distinct horizontal fan-out across 390px phone so all 4 tendrils read cleanly even in pre-game standby
+          if (targetKey === "leaderboard") {
+            cp1 = {
+              x: Math.min(layout.width - 22, origin.x + layout.width * 0.64) + drift * 0.45,
+              y: origin.y + Math.min(Math.max(dy * 0.16, 22), 66),
+            };
+            cp2 = {
+              x: Math.min(layout.width - 18, dest.x + layout.width * 0.16) - drift * 0.35,
+              y: origin.y + dy * 0.66,
+            };
+          } else if (targetKey === "feed") {
+            cp1 = {
+              x: Math.min(layout.width - 28, origin.x + layout.width * 0.44) + drift * 0.4,
+              y: origin.y + Math.min(Math.max(dy * 0.22, 46), 104),
+            };
+            cp2 = {
+              x: dest.x + layout.width * 0.08 - drift * 0.3,
+              y: origin.y + dy * 0.68,
+            };
+          } else if (targetKey === "chart") {
+            cp1 = {
+              x: origin.x + layout.width * 0.22 + drift * 0.35,
+              y: origin.y + Math.min(Math.max(dy * 0.28, 36), 84),
+            };
+            cp2 = {
+              x: dest.x - layout.width * 0.08 - drift * 0.25,
+              y: origin.y + dy * 0.72,
+            };
+          } else {
+            // deck
+            cp1 = {
+              x: Math.max(16, origin.x - 16) + drift * 0.3,
+              y: origin.y + Math.min(Math.max(dy * 0.3, 56), 120),
+            };
+            cp2 = {
+              x: dest.x - layout.width * 0.12 - drift * 0.35,
+              y: origin.y + dy * 0.7,
+            };
+          }
+        } else {
+          const arcBow = Math.min(dist * 0.18, 60) * bendSign;
+          cp1 = {
+            x: origin.x + dx * 0.34 + nx * (arcBow + drift),
+            y: origin.y + dy * 0.34 + ny * (arcBow + drift),
+          };
+          cp2 = {
+            x: origin.x + dx * 0.68 + nx * (arcBow * 0.55 - drift * 0.7),
+            y: origin.y + dy * 0.68 + ny * (arcBow * 0.55 - drift * 0.7),
+          };
+        }
 
         const strokeGrad = ctx.createLinearGradient(origin.x, origin.y, dest.x, dest.y);
-        strokeGrad.addColorStop(0, hexToRgba(metric.colorHex, 0.92 * baseOpacity));
-        strokeGrad.addColorStop(0.55, hexToRgba(metric.secondaryHex, 0.72 * baseOpacity));
-        strokeGrad.addColorStop(1, hexToRgba(metric.colorHex, 0.85 * baseOpacity));
+        strokeGrad.addColorStop(0, hexToRgba(metric.colorHex, 0.88 * baseOpacity));
+        strokeGrad.addColorStop(0.5, hexToRgba(metric.secondaryHex, 0.78 * baseOpacity));
+        strokeGrad.addColorStop(1, hexToRgba(metric.colorHex, 0.88 * baseOpacity));
 
-        // Outer soft plasma glow
+        ctx.globalCompositeOperation = "source-over";
+        ctx.lineCap = "round";
+
+        // Pass 1: Clean outer plasma halo (richly colored, controlled spread for zero text glare)
         ctx.beginPath();
         ctx.moveTo(origin.x, origin.y);
         ctx.bezierCurveTo(cp1.x, cp1.y, cp2.x, cp2.y, dest.x, dest.y);
-        ctx.strokeStyle = hexToRgba(metric.colorHex, (0.2 + metric.intensity * 0.24) * baseOpacity);
-        ctx.lineWidth = metric.thickness * 3.1;
-        ctx.lineCap = "round";
+        ctx.strokeStyle = hexToRgba(
+          metric.colorHex,
+          (0.17 + metric.intensity * 0.13) * baseOpacity
+        );
+        ctx.lineWidth = metric.thickness * 2.55;
         ctx.stroke();
 
-        // Main sharp laser tendril
+        // Pass 2: Saturated primary laser tendril
         ctx.beginPath();
         ctx.moveTo(origin.x, origin.y);
         ctx.bezierCurveTo(cp1.x, cp1.y, cp2.x, cp2.y, dest.x, dest.y);
         ctx.strokeStyle = strokeGrad;
-        ctx.lineWidth = metric.thickness;
+        ctx.lineWidth = metric.thickness * 0.94;
         ctx.stroke();
 
-        // Secondary delicate harmonic filament (organic alien-tech feel)
-        const fShift = (layout.isCompact ? 5 : 10) * -bendSigns[targetKey];
+        // Pass 3: Refined bright inner filament (sharp luminous neon core without whiteout over text)
+        ctx.beginPath();
+        ctx.moveTo(origin.x, origin.y);
+        ctx.bezierCurveTo(cp1.x, cp1.y, cp2.x, cp2.y, dest.x, dest.y);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.32 + metric.intensity * 0.16) * baseOpacity})`;
+        ctx.lineWidth = Math.max(0.85, Math.min(1.25, metric.thickness * 0.26));
+        ctx.stroke();
+
+        // Pass 4: Secondary delicate harmonic filament (organic alien-tech feel)
+        const fShift = (layout.isCompact ? 6 : 11) * -bendSign;
         ctx.beginPath();
         ctx.moveTo(origin.x, origin.y);
         ctx.bezierCurveTo(
@@ -701,43 +789,135 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           dest.y
         );
         ctx.strokeStyle = hexToRgba(metric.secondaryHex, 0.34 * baseOpacity);
-        ctx.lineWidth = Math.max(0.75, metric.thickness * 0.42);
+        ctx.lineWidth = Math.max(0.75, metric.thickness * 0.34);
         ctx.stroke();
 
-        // Traveling plasma energy packets along the tendril
+        // Additive glow reserved strictly for traveling plasma packets & interior endpoint socket sparks
+        ctx.globalCompositeOperation = "lighter";
+
+        // Traveling plasma energy packets with luminous comet tails (or static parked beads under reduced motion)
+        const packetRadius = Math.max(3.2, metric.thickness * 1.24);
         if (!staticOnly) {
           for (let p = 0; p < metric.packetCount; p++) {
             const rawT =
-              (phaseSeconds * (metric.pulseSpeed * 0.48) + idx * 0.23 + p / metric.packetCount) % 1;
+              (phaseSeconds * (metric.pulseSpeed * 0.46) + idx * 0.21 + p / metric.packetCount) %
+              1;
             const pos = cubicPoint(origin, cp1, cp2, dest, rawT);
-            const r = Math.max(2.2, metric.thickness * 1.15);
+            const tailT = Math.max(0.01, rawT - 0.05);
+            const tailPos = cubicPoint(origin, cp1, cp2, dest, tailT);
 
-            const beadGrad = ctx.createRadialGradient(pos.x, pos.y, 0.4, pos.x, pos.y, r * 2.8);
+            // Bright plasma comet trail
+            const tailGrad = ctx.createLinearGradient(tailPos.x, tailPos.y, pos.x, pos.y);
+            tailGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+            tailGrad.addColorStop(0.55, hexToRgba(metric.colorHex, 0.64 * baseOpacity));
+            tailGrad.addColorStop(1, `rgba(255, 255, 255, ${0.86 * baseOpacity})`);
+            ctx.beginPath();
+            ctx.moveTo(tailPos.x, tailPos.y);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.strokeStyle = tailGrad;
+            ctx.lineWidth = Math.max(2.2, packetRadius * 0.8);
+            ctx.stroke();
+
+            // Luminous radial plasma packet orb
+            const haloR = packetRadius * 2.65;
+            const beadGrad = ctx.createRadialGradient(pos.x, pos.y, 0.4, pos.x, pos.y, haloR);
             beadGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * baseOpacity})`);
-            beadGrad.addColorStop(0.35, hexToRgba(metric.colorHex, 0.85 * baseOpacity));
+            beadGrad.addColorStop(0.28, hexToRgba(metric.colorHex, 0.86 * baseOpacity));
+            beadGrad.addColorStop(0.62, hexToRgba(metric.secondaryHex, 0.32 * baseOpacity));
             beadGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
 
             ctx.fillStyle = beadGrad;
             ctx.beginPath();
-            ctx.arc(pos.x, pos.y, r * 2.8, 0, Math.PI * 2);
+            ctx.arc(pos.x, pos.y, haloR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Static luminous packets parked along each tendril so reduced-motion mode stays vivid and clear
+          const staticStops = [0.34, 0.72];
+          for (const stT of staticStops) {
+            const pos = cubicPoint(origin, cp1, cp2, dest, stT);
+            const haloR = packetRadius * 2.25;
+            const beadGrad = ctx.createRadialGradient(pos.x, pos.y, 0.4, pos.x, pos.y, haloR);
+            beadGrad.addColorStop(0, `rgba(255, 255, 255, ${0.9 * baseOpacity})`);
+            beadGrad.addColorStop(0.32, hexToRgba(metric.colorHex, 0.78 * baseOpacity));
+            beadGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.fillStyle = beadGrad;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, haloR, 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // Target panel node port reticle
+        // Luminous Multi-Ring Interior Endpoint Socket Node inside the target panel
+        const socketOuterR = (layout.isCompact ? 14 : 18) + metric.intensity * 4;
+        const socketGrad = ctx.createRadialGradient(
+          dest.x,
+          dest.y,
+          1,
+          dest.x,
+          dest.y,
+          socketOuterR
+        );
+        socketGrad.addColorStop(0, `rgba(255, 255, 255, ${0.92 * baseOpacity})`);
+        socketGrad.addColorStop(0.26, hexToRgba(metric.colorHex, 0.82 * baseOpacity));
+        socketGrad.addColorStop(0.58, hexToRgba(metric.secondaryHex, 0.3 * baseOpacity));
+        socketGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = socketGrad;
         ctx.beginPath();
-        ctx.arc(dest.x, dest.y, 3.2 + metric.intensity * 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = hexToRgba(metric.colorHex, 0.85 * baseOpacity);
+        ctx.arc(dest.x, dest.y, socketOuterR, 0, Math.PI * 2);
         ctx.fill();
+
+        // Crisp exterior socket ring
+        ctx.beginPath();
+        ctx.arc(dest.x, dest.y, (layout.isCompact ? 6.5 : 8.2) + metric.intensity * 1.4, 0, Math.PI * 2);
+        ctx.strokeStyle = hexToRgba(metric.colorHex, 0.92 * baseOpacity);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Pure white pinpoint socket core
+        ctx.beginPath();
+        ctx.arc(dest.x, dest.y, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.96 * baseOpacity})`;
+        ctx.fill();
+      };
+
+      // 2. Render 4 Primary Organic Laser Tendrils from Core -> [Chart, Leaderboard, Feed, Deck]
+      const orderedTargets: ArenaTendrilTarget[] = ["chart", "leaderboard", "feed", "deck"];
+      const desktopBendSigns: Record<ArenaTendrilTarget, number> = {
+        chart: -0.85,
+        leaderboard: -0.95,
+        feed: 1.05,
+        deck: 0.85,
+      };
+
+      orderedTargets.forEach((targetKey, idx) => {
+        drawSingleTendril(
+          layout.targets[targetKey],
+          currentState.tendrils[targetKey],
+          idx,
+          desktopBendSigns[targetKey],
+          targetKey
+        );
       });
+
+      // Optional Desktop Order Book interior branch tendril
+      if (layout.orderBookTarget) {
+        drawSingleTendril(
+          layout.orderBookTarget,
+          currentState.tendrils.feed,
+          4,
+          0.62,
+          "orderBook"
+        );
+      }
 
       // 3. Radial Event Shockwave / Burst / Discipline Lock Ring
       if (currentState.shockwaveKind !== "NONE") {
         const elapsedMs = Math.max(0, nowMs - shockStartRef.current);
         const progress = staticOnly ? 0.55 : (elapsedMs % 1100) / 1100;
-        const maxR = layout.isCompact ? 115 : 220;
+        const maxR = layout.isCompact ? 128 : 235;
         const waveR = 26 + progress * maxR;
-        const waveAlpha = (1 - progress) * 0.72 * baseOpacity;
+        const waveAlpha = (1 - progress) * 0.84 * baseOpacity;
 
         ctx.beginPath();
         ctx.arc(origin.x, origin.y, waveR, 0, Math.PI * 2);
@@ -747,7 +927,7 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
             : currentState.shockwaveKind === "TAKE_PROFIT_GREEN"
             ? `rgba(16, 185, 129, ${waveAlpha})`
             : `rgba(245, 158, 11, ${waveAlpha})`;
-        ctx.lineWidth = currentState.shockwaveKind === "DISCIPLINE_CAP_LOCK" ? 2.2 : 3.2;
+        ctx.lineWidth = currentState.shockwaveKind === "DISCIPLINE_CAP_LOCK" ? 2.6 : 3.6;
         if (currentState.shockwaveKind === "DISCIPLINE_CAP_LOCK") {
           ctx.setLineDash([8, 6]);
         } else {
@@ -833,6 +1013,12 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       intersectionObserver.observe(container);
     }
 
+    const redrawStatic = () => {
+      measureLayout();
+      const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+      drawFrame(nowMs, true);
+    };
+
     measureLayoutRef.current = () => {
       measureLayout();
       if (reducedMotionRef.current) {
@@ -840,18 +1026,38 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
         drawFrame(nowMs, true);
       }
     };
+    redrawStaticRef.current = redrawStatic;
 
-    const onWindowResize = () => measureLayout();
+    const onWindowResize = () => {
+      measureLayout();
+      if (reducedMotionRef.current) {
+        const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+        drawFrame(nowMs, true);
+      }
+    };
+    const onWindowScroll = () => {
+      // Keep portaled mobile Execution Deck tendril anchored while scrolling
+      if (!deckRef.current) {
+        measureLayout();
+        if (reducedMotionRef.current) {
+          const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+          drawFrame(nowMs, true);
+        }
+      }
+    };
     window.addEventListener("resize", onWindowResize, { passive: true });
+    window.addEventListener("scroll", onWindowScroll, { passive: true });
 
     syncLoop();
 
     return () => {
       isDisposed = true;
       measureLayoutRef.current = null;
+      redrawStaticRef.current = null;
       stopLoop();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", onWindowResize);
+      window.removeEventListener("scroll", onWindowScroll);
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       canvas.width = 0;
@@ -866,6 +1072,7 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
     leaderboardRef,
     mobileLeaderboardRef,
     deckRef,
+    orderBookRef,
     reducedMotion,
   ]);
 
@@ -874,39 +1081,11 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
     measureLayoutRef.current?.();
   }, [layoutKey]);
 
-  // Re-draw crisp static frame when coreState changes under reduced motion
+  // Re-draw full vivid curved static frame when coreState changes under reduced motion
   useEffect(() => {
     if (!reducedMotion) return;
-    const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) return;
-    // Trigger ResizeObserver / layout refresh passively by clearing & redrawing if layout cached
-    const layout = layoutRef.current;
-    if (!layout) return;
-    let ctx: CanvasRenderingContext2D | null = null;
-    try {
-      ctx = canvas.getContext("2d");
-    } catch {
-      return;
-    }
-    if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, layout.width, layout.height);
-    const orderedTargets: ArenaTendrilTarget[] = ["chart", "leaderboard", "feed", "deck"];
-    orderedTargets.forEach((key) => {
-      const m = coreState.tendrils[key];
-      const dest = layout.targets[key];
-      ctx!.beginPath();
-      ctx!.moveTo(layout.origin.x, layout.origin.y);
-      ctx!.lineTo(dest.x, dest.y);
-      ctx!.strokeStyle = hexToRgba(m.colorHex, layout.isCompact ? 0.35 : 0.68);
-      ctx!.lineWidth = m.thickness;
-      ctx!.stroke();
-    });
-    ctx.restore();
-  }, [coreState, reducedMotion, containerRef]);
+    redrawStaticRef.current?.();
+  }, [coreState, reducedMotion]);
 
   return (
     <canvas
@@ -915,7 +1094,8 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       data-testid="arena-tendril-canvas"
       data-core-mode={coreState.mode}
       data-reduced-motion={reducedMotion ? "true" : "false"}
-      className="pointer-events-none absolute inset-0 w-full h-full z-[1]"
+      data-tendril-layer="interior-screen"
+      className="pointer-events-none absolute inset-0 w-full h-full z-[3] mix-blend-screen"
     />
   );
 };

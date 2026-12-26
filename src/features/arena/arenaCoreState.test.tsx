@@ -418,4 +418,115 @@ describe("Stock Bloc Arena Crystal Core & Laser Tendril State Mapping", () => {
     expect(screen.getByTestId("arena-crystal-core-mobile").textContent).toContain("84");
     expect(screen.getByTestId("arena-crystal-core-mobile").textContent).toContain("01:15");
   });
+
+  it("maintains elevated IDLE visibility floor, interior screen-blended canvas layer, and full curved Bezier reduced-motion rendering", () => {
+    // 1. Pre-mission IDLE visibility floor: every tendril has strong thickness & >=2 bright plasma packets
+    const idle = computeArenaCoreState(buildInput());
+    for (const key of ["chart", "leaderboard", "feed", "deck"] as const) {
+      expect(idle.tendrils[key].thickness).toBeGreaterThanOrEqual(2.8);
+      expect(idle.tendrils[key].packetCount).toBeGreaterThanOrEqual(2);
+    }
+
+    // 2. Interior screen-blended overlay inside isolated solo-ops-cockpit (zero text washout in Dark & Day Mode)
+    const { unmount: unmountHub } = render(<TheArenaHub />);
+    const cockpit = screen.getByTestId("solo-ops-cockpit");
+    const hubCanvas = screen.getByTestId("arena-tendril-canvas");
+    expect(cockpit.className).toContain("isolate");
+    expect(hubCanvas.className).toContain("z-[3]");
+    expect(hubCanvas.className).toContain("mix-blend-screen");
+    expect(hubCanvas.getAttribute("data-tendril-layer")).toBe("interior-screen");
+    expect(screen.getByTestId("arena-order-book-panel")).toBeInTheDocument();
+    unmountHub();
+
+    // 3. Reduced motion draws full curved Bezier tendrils + interior socket glows (never bare straight lines) with 0 rAF calls
+    const rafSpy = vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 77);
+    const mockCtx = {
+      save: vi.fn(),
+      restore: vi.fn(),
+      setTransform: vi.fn(),
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      bezierCurveTo: vi.fn(),
+      setLineDash: vi.fn(),
+      createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+      createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+      globalCompositeOperation: "source-over",
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 1,
+      lineCap: "butt",
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      mockCtx as unknown as CanvasRenderingContext2D
+    );
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement
+    ) {
+      const id = this.getAttribute("data-box");
+      if (id === "container") return { left: 0, top: 0, right: 1200, bottom: 720, width: 1200, height: 720, x: 0, y: 0, toJSON: () => ({}) };
+      if (id === "core") return { left: 40, top: 100, right: 116, bottom: 176, width: 76, height: 76, x: 40, y: 100, toJSON: () => ({}) };
+      if (id === "chart") return { left: 320, top: 80, right: 860, bottom: 420, width: 540, height: 340, x: 320, y: 80, toJSON: () => ({}) };
+      if (id === "board") return { left: 880, top: 80, right: 1180, bottom: 380, width: 300, height: 300, x: 880, y: 80, toJSON: () => ({}) };
+      if (id === "book") return { left: 880, top: 400, right: 1180, bottom: 600, width: 300, height: 200, x: 880, y: 400, toJSON: () => ({}) };
+      if (id === "deck") return { left: 320, top: 440, right: 860, bottom: 600, width: 540, height: 160, x: 320, y: 440, toJSON: () => ({}) };
+      if (id === "feed") return { left: 20, top: 610, right: 1180, bottom: 710, width: 1160, height: 100, x: 20, y: 610, toJSON: () => ({}) };
+      return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) };
+    });
+
+    const buyMission = executeMissionOrder(createInitialMissionState("breakout-trap"), "BUY");
+    const buyState = computeArenaCoreState(
+      buildInput({ mission: buyMission, lastHumanAction: "BUY", lastHumanActionTick: buyMission.tick })
+    );
+
+    const ReducedHarness: React.FC<{ state: ReturnType<typeof computeArenaCoreState> }> = ({ state }) => {
+      const containerRef = useRef<HTMLDivElement | null>(null);
+      const coreRef = useRef<HTMLDivElement | null>(null);
+      const mobileCoreRef = useRef<HTMLDivElement | null>(null);
+      const chartRef = useRef<HTMLDivElement | null>(null);
+      const boardRef = useRef<HTMLDivElement | null>(null);
+      const bookRef = useRef<HTMLDivElement | null>(null);
+      const deckRef = useRef<HTMLDivElement | null>(null);
+      const feedRef = useRef<HTMLDivElement | null>(null);
+      return (
+        <div ref={containerRef} data-box="container">
+          <div ref={coreRef} data-box="core" />
+          <div ref={chartRef} data-box="chart" />
+          <div ref={boardRef} data-box="board" />
+          <div ref={bookRef} data-box="book" />
+          <div ref={deckRef} data-box="deck" />
+          <div ref={feedRef} data-box="feed" />
+          <ArenaTendrilCanvas
+            containerRef={containerRef}
+            coreDesktopRef={coreRef}
+            coreMobileRef={mobileCoreRef}
+            chartRef={chartRef}
+            feedRef={feedRef}
+            leaderboardRef={boardRef}
+            mobileLeaderboardRef={mobileCoreRef}
+            deckRef={deckRef}
+            orderBookRef={bookRef}
+            coreState={state}
+            reducedMotion={true}
+          />
+        </div>
+      );
+    };
+
+    const { rerender, unmount } = render(<ReducedHarness state={idle} />);
+    expect(rafSpy).not.toHaveBeenCalled();
+    // 5 desktop tendrils (chart, leaderboard, feed, deck, orderBook) x 4 curved passes = 20 bezierCurveTo calls
+    expect(mockCtx.bezierCurveTo.mock.calls.length).toBeGreaterThanOrEqual(20);
+    expect(mockCtx.arc.mock.calls.length).toBeGreaterThanOrEqual(15);
+
+    const callsBeforeUpdate = mockCtx.bezierCurveTo.mock.calls.length;
+    rerender(<ReducedHarness state={buyState} />);
+    expect(rafSpy).not.toHaveBeenCalled();
+    expect(mockCtx.bezierCurveTo.mock.calls.length).toBeGreaterThan(callsBeforeUpdate);
+    unmount();
+  });
 });
