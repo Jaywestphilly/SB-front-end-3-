@@ -1,15 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import { onAuthStateChanged } from "firebase/auth";
 import {
   Activity,
   AlertTriangle,
   Award,
   BookOpen,
+  CheckCircle2,
+  ExternalLink,
   FastForward,
   FileCheck2,
   Flame,
   HelpCircle,
+  LogIn,
   Pause,
   Play,
   Radio,
@@ -26,7 +30,9 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { auth as firebaseAuth } from "../../lib/firebase";
 import {
+  ARENA_MISSION_DURATION_SECONDS,
   ARENA_SCENARIOS,
   ARENA_STORAGE_KEY,
   advanceMissionTick,
@@ -49,9 +55,25 @@ import {
   type AfterActionReport,
   type ArenaCharacterId,
   type ArenaScenarioId,
-  type LocalOperatorRecord,
   type MissionState,
 } from "./arenaSimulationEngine";
+import {
+  ARENA_ACTION_TAPE_VERSION,
+  type ArenaActionTape,
+  type ArenaActionTapeEvent,
+  type StoredLocalArenaRecord,
+} from "./arenaActionTape";
+import {
+  claimGuestArenaRunsApi,
+  fetchArenaLeaderboard,
+  fetchMyArenaProfile,
+  submitVerifiedHumanRun,
+  updateMyArenaHandle,
+  type ArenaBoardType,
+  type ArenaLeaderboardRow,
+  type ArenaProfileSummary,
+} from "./arenaLeaderboardApi";
+import { ArenaPersistentLeaderboard } from "./ArenaPersistentLeaderboard";
 import { BattlefieldChart, SoloOpsChart } from "./ArenaCharts";
 import { computeArenaCoreState } from "./arenaCoreState";
 import { ArenaCrystalCore, ArenaTendrilCanvas } from "./ArenaCoreTendrilViz";
@@ -105,7 +127,7 @@ function formatCountdown(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-function loadLocalHistory(): LocalOperatorRecord[] {
+function loadLocalHistory(): StoredLocalArenaRecord[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(ARENA_STORAGE_KEY);
@@ -118,7 +140,7 @@ function loadLocalHistory(): LocalOperatorRecord[] {
   }
 }
 
-function saveLocalHistory(records: LocalOperatorRecord[]) {
+function saveLocalHistory(records: StoredLocalArenaRecord[]) {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(ARENA_STORAGE_KEY, JSON.stringify(records.slice(0, 12)));
@@ -163,12 +185,24 @@ function getGradeAccent(grade: AfterActionReport["grade"]) {
   }
 }
 
+export interface ArenaAuthUserLike {
+  uid: string;
+  displayName?: string | null;
+  email?: string | null;
+  getIdToken: () => Promise<string>;
+}
+
 export interface TheArenaHubProps {
   onMissionActiveChange?: (isLive: boolean) => void;
+  onOpenAuth?: () => void;
+  /** Optional auth hook override used strictly by automated tests */
+  authUserOverride?: ArenaAuthUserLike | null;
 }
 
 export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   onMissionActiveChange,
+  onOpenAuth,
+  authUserOverride,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const [mission, setMission] = useState<MissionState>(() =>
@@ -188,12 +222,147 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     }
     return window.matchMedia("(max-width: 1023px)").matches;
   });
-  const [localHistory, setLocalHistory] = useState<LocalOperatorRecord[]>(() =>
+  const [localHistory, setLocalHistory] = useState<StoredLocalArenaRecord[]>(() =>
     loadLocalHistory()
   );
 
+  // Phase 2: Optional Firebase Auth + Persistent Human vs. AI Agent Leaderboard State
+  const [firebaseUser, setFirebaseUser] = useState<ArenaAuthUserLike | null>(
+    authUserOverride ?? null
+  );
+  const [activeBoard, setActiveBoard] = useState<ArenaBoardType>("human");
+  const [boardScenarioFilter, setBoardScenarioFilter] = useState<
+    ArenaScenarioId | "all"
+  >("all");
+  const [leaderboardEntries, setLeaderboardEntries] = useState<
+    ArenaLeaderboardRow[]
+  >([]);
+  const [leaderboardTotal, setLeaderboardTotal] = useState<number>(0);
+  const [leaderboardLoading, setLeaderboardLoading] = useState<boolean>(false);
+  const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
+  const [agentDailyFreeLimit, setAgentDailyFreeLimit] = useState<number>(5);
+  const [myProfile, setMyProfile] = useState<ArenaProfileSummary | null>(null);
+  const [myRank, setMyRank] = useState<number | null>(null);
+  const [claimingGuestRuns, setClaimingGuestRuns] = useState<boolean>(false);
+  const [claimFeedback, setClaimFeedback] = useState<{
+    tone: "success" | "warn" | "error";
+    text: string;
+  } | null>(null);
+  const [lastRunSyncState, setLastRunSyncState] = useState<{
+    status: "idle" | "submitting" | "verified" | "error";
+    runId?: string;
+    rank?: number | null;
+    handle?: string;
+    receiptId?: string;
+    verifyReceiptUrl?: string;
+    error?: string;
+  }>({ status: "idle" });
+
+  // Action tape recorder refs (never mutate inside React setState updaters to remain StrictMode-safe)
+  const missionRef = useRef<MissionState>(mission);
+  missionRef.current = mission;
+  const actionTapeEventsRef = useRef<ArenaActionTapeEvent[]>([]);
+  const endReasonRef = useRef<"TIMER" | "MANUAL">("TIMER");
+
+  const effectiveAuthUser =
+    authUserOverride !== undefined ? authUserOverride : firebaseUser;
+
   const isLiveMission =
     mission.status === "RUNNING" || mission.status === "PAUSED";
+
+  // Subscribe to real Firebase Auth state (guest play stays 100% open with zero login wall)
+  useEffect(() => {
+    if (authUserOverride !== undefined) {
+      setFirebaseUser(authUserOverride);
+      return;
+    }
+    try {
+      const unsub = onAuthStateChanged(firebaseAuth, (user) => {
+        if (user) {
+          setFirebaseUser({
+            uid: user.uid,
+            displayName: user.displayName,
+            email: user.email,
+            getIdToken: () => user.getIdToken(),
+          });
+        } else {
+          setFirebaseUser(null);
+        }
+      });
+      return () => unsub();
+    } catch {
+      setFirebaseUser(null);
+    }
+  }, [authUserOverride]);
+
+  const isMountedRef = useRef<boolean>(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const refreshPersistentLeaderboard = useCallback(
+    async (
+      board: ArenaBoardType = activeBoard,
+      scenarioId: ArenaScenarioId | "all" = boardScenarioFilter
+    ) => {
+      setLeaderboardLoading(true);
+      const res = await fetchArenaLeaderboard(board, scenarioId, 50);
+      if (!isMountedRef.current) return;
+      setLeaderboardLoading(false);
+      if ("data" in res) {
+        setLeaderboardEntries(res.data.entries);
+        setLeaderboardTotal(res.data.totalParticipants);
+        setAgentDailyFreeLimit(res.data.agentPolicy?.dailyFreeRunsPerAgent ?? 5);
+        setLeaderboardError(null);
+      } else if (res.status !== 0) {
+        setLeaderboardError(res.error);
+      }
+    },
+    [activeBoard, boardScenarioFilter]
+  );
+
+  useEffect(() => {
+    void refreshPersistentLeaderboard(activeBoard, boardScenarioFilter);
+  }, [activeBoard, boardScenarioFilter, refreshPersistentLeaderboard]);
+
+  const refreshMyArenaProfile = useCallback(
+    async (user: ArenaAuthUserLike | null) => {
+      if (!user) {
+        setMyProfile(null);
+        setMyRank(null);
+        return;
+      }
+      try {
+        const token = await user.getIdToken();
+        const res = await fetchMyArenaProfile(token);
+        if (!isMountedRef.current) return;
+        if ("data" in res) {
+          setMyProfile(res.data.profile);
+          setMyRank(res.data.rank);
+        }
+      } catch {
+        // Ignore silent token refresh failures when offline
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    void refreshMyArenaProfile(effectiveAuthUser);
+  }, [effectiveAuthUser, refreshMyArenaProfile]);
+
+  const handleOpenAuthModal = useCallback(() => {
+    if (onOpenAuth) {
+      onOpenAuth();
+      return;
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("open-auth-modal"));
+    }
+  }, [onOpenAuth]);
 
   // Close How To Play overlay on Escape key
   useEffect(() => {
@@ -482,7 +651,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     return () => window.clearTimeout(timeoutId);
   }, [mission.tick, mission.ledger, characterEvents]);
 
-  // Persist each completed run once with its exact Trust Ledger final receipt hash
+  // Persist each completed run once with its exact Trust Ledger hash + deterministic Action Tape
+  // If signed into Firebase Auth, automatically replay-verify on the server and save to the Human leaderboard.
   useEffect(() => {
     if (!afterActionReport) return;
     const activeRunId = missionRunIdRef.current;
@@ -492,9 +662,28 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     const latestLedgerHash =
       mission.ledger[mission.ledger.length - 1]?.receiptHash ??
       afterActionReport.finalReceiptHash;
+    const endingEquity = computeMarkToMarketEquity(mission);
+    const resolvedEndReason: "TIMER" | "MANUAL" =
+      endReasonRef.current === "MANUAL"
+        ? "MANUAL"
+        : mission.tick === ARENA_MISSION_DURATION_SECONDS &&
+          mission.remainingSeconds === 0
+        ? "TIMER"
+        : "MANUAL";
 
-    const record: LocalOperatorRecord = {
+    const actionTape: ArenaActionTape = {
+      version: ARENA_ACTION_TAPE_VERSION,
+      scenarioId: afterActionReport.scenarioId,
+      endTick: mission.tick,
+      endReason: resolvedEndReason,
+      events: [...actionTapeEventsRef.current],
+    };
+
+    const clientRunId = `run-${activeRunId}-${afterActionReport.scenarioId}-${latestLedgerHash}-${Date.now()}`;
+
+    const record: StoredLocalArenaRecord = {
       id: `run-${activeRunId}-${afterActionReport.scenarioId}-${latestLedgerHash}`,
+      clientRunId,
       scenarioId: afterActionReport.scenarioId,
       scenarioName: afterActionReport.scenarioName,
       sbIqScore: afterActionReport.sbIqScore,
@@ -503,6 +692,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       maxDrawdownPct: afterActionReport.maxDrawdownPct,
       stopUsagePct: afterActionReport.stopUsagePct,
       finalReceiptHash: latestLedgerHash,
+      endingEquity,
+      actionTape,
+      recordedAt: new Date().toISOString(),
     };
 
     setLocalHistory((prev) => {
@@ -510,7 +702,79 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       saveLocalHistory(next);
       return next;
     });
-  }, [afterActionReport, mission.ledger]);
+
+    if (!effectiveAuthUser) {
+      setLastRunSyncState({ status: "idle" });
+      return;
+    }
+
+    let cancelled = false;
+    setLastRunSyncState({ status: "submitting" });
+    void (async () => {
+      try {
+        const token = await effectiveAuthUser.getIdToken();
+        const res = await submitVerifiedHumanRun(token, {
+          actionTape,
+          claimedSummary: {
+            sbIqScore: afterActionReport.sbIqScore,
+            grade: afterActionReport.grade,
+            endingEquity,
+            finalReceiptHash: latestLedgerHash,
+          },
+          clientRunId,
+        });
+        if (cancelled) return;
+        if ("data" in res) {
+          setMyProfile(res.data.profile);
+          setMyRank(res.data.rank);
+          setLastRunSyncState({
+            status: "verified",
+            runId: res.data.run.runId,
+            rank: res.data.rank,
+            handle: res.data.run.handle,
+            receiptId: res.data.receipt.receiptId,
+            verifyReceiptUrl: res.data.verifyReceiptUrl,
+          });
+          setLocalHistory((prev) => {
+            const next = prev.map((item) =>
+              item.clientRunId === clientRunId
+                ? {
+                    ...item,
+                    claimedServerRunId: res.data.run.runId,
+                    verifiedReceiptId: res.data.receipt.receiptId,
+                  }
+                : item
+            );
+            saveLocalHistory(next);
+            return next;
+          });
+          void refreshPersistentLeaderboard("human", boardScenarioFilter);
+        } else {
+          setLastRunSyncState({
+            status: "error",
+            error: res.error,
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setLastRunSyncState({
+            status: "error",
+            error: "Could not verify run with server right now.",
+          });
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    afterActionReport,
+    mission,
+    effectiveAuthUser,
+    refreshPersistentLeaderboard,
+    boardScenarioFilter,
+  ]);
 
   // 90-second deterministic simulation timer loop — volatility regimes subtly accelerate tape pace
   useEffect(() => {
@@ -531,6 +795,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       prevTickRef.current = 0;
       prevLedgerLenRef.current = 1;
       prevRanksRef.current = {};
+      actionTapeEventsRef.current = [];
+      endReasonRef.current = "TIMER";
+      setLastRunSyncState({ status: "idle" });
       setRankDeltaMap({});
       setActiveFlash(null);
       setPlaybackSpeed(1);
@@ -548,23 +815,18 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   );
 
   const handleToggleRun = useCallback(() => {
+    const current = missionRef.current;
+    if (current.status === "COMPLETED") {
+      startFreshScenario(current.scenarioId, true);
+      return;
+    }
     setMission((prev) => {
-      if (prev.status === "COMPLETED") {
-        missionRunIdRef.current += 1;
-        prevTickRef.current = 0;
-        prevLedgerLenRef.current = 1;
-        prevRanksRef.current = {};
-        setRankDeltaMap({});
-        setActiveFlash(null);
-        setPlaybackSpeed(1);
-        return { ...createInitialMissionState(prev.scenarioId), status: "RUNNING" };
-      }
       if (prev.status === "RUNNING") {
         return { ...prev, status: "PAUSED" };
       }
       return { ...prev, status: "RUNNING" };
     });
-  }, []);
+  }, [startFreshScenario]);
 
   const handleFastForward = useCallback(() => {
     setMission((prev) => {
@@ -582,10 +844,21 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   }, []);
 
   const handleFinishEarly = useCallback(() => {
+    if (missionRef.current.status !== "COMPLETED") {
+      endReasonRef.current = "MANUAL";
+    }
     setMission((prev) => finalizeMission(prev, "MANUAL"));
   }, []);
 
   const handleOrder = useCallback((action: "BUY" | "SELL" | "HOLD" | "CLOSE") => {
+    const current = missionRef.current;
+    if (current.status !== "COMPLETED") {
+      actionTapeEventsRef.current.push({
+        tick: current.tick,
+        kind: "ORDER",
+        action,
+      });
+    }
     setMission((prev) => executeMissionOrder(prev, action));
   }, []);
 
@@ -602,7 +875,140 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   const handleClearLocalHistory = useCallback(() => {
     setLocalHistory([]);
     saveLocalHistory([]);
+    setClaimFeedback(null);
   }, []);
+
+  const handleSaveArenaHandle = useCallback(
+    async (handle: string): Promise<{ ok: boolean; error?: string }> => {
+      if (!effectiveAuthUser) {
+        return { ok: false, error: "Sign in first to reserve your @handle." };
+      }
+      try {
+        const token = await effectiveAuthUser.getIdToken();
+        const res = await updateMyArenaHandle(token, handle);
+        if ("data" in res) {
+          setMyProfile(res.data.profile);
+          setMyRank(res.data.rank);
+          void refreshPersistentLeaderboard("human", boardScenarioFilter);
+          return { ok: true };
+        }
+        return { ok: false, error: res.error };
+      } catch {
+        return { ok: false, error: "Could not save handle right now." };
+      }
+    },
+    [effectiveAuthUser, refreshPersistentLeaderboard, boardScenarioFilter]
+  );
+
+  const unclaimedGuestRuns = useMemo(
+    () =>
+      localHistory.filter(
+        (rec) => Boolean(rec.actionTape) && !rec.claimedServerRunId
+      ),
+    [localHistory]
+  );
+
+  const handleClaimGuestRuns = useCallback(async () => {
+    if (!effectiveAuthUser || unclaimedGuestRuns.length === 0) return;
+    setClaimingGuestRuns(true);
+    setClaimFeedback(null);
+    try {
+      const token = await effectiveAuthUser.getIdToken();
+      const payloadRuns = unclaimedGuestRuns.map((rec, idx) => ({
+        clientRunId: rec.clientRunId || rec.id || `local_${idx}`,
+        actionTape: rec.actionTape!,
+        claimedSummary: {
+          sbIqScore: rec.sbIqScore,
+          grade: rec.grade,
+          ...(typeof rec.endingEquity === "number"
+            ? { endingEquity: rec.endingEquity }
+            : {}),
+          finalReceiptHash: rec.finalReceiptHash,
+        },
+      }));
+
+      const res = await claimGuestArenaRunsApi(token, { runs: payloadRuns });
+      if ("error" in res) {
+        setClaimFeedback({ tone: "error", text: res.error });
+        setClaimingGuestRuns(false);
+        return;
+      }
+
+      if (res.data.profile) setMyProfile(res.data.profile);
+      setMyRank(res.data.rank);
+
+      const claimedMap = new Map(
+        res.data.claimed
+          .filter((c) => c.clientRunId)
+          .map((c) => [c.clientRunId as string, c])
+      );
+      const dedupedSet = new Set(res.data.skippedDuplicates);
+
+      setLocalHistory((prev) => {
+        const next = prev.map((rec) => {
+          const key = rec.clientRunId || rec.id;
+          const match = key ? claimedMap.get(key) : undefined;
+          if (match) {
+            return {
+              ...rec,
+              claimedServerRunId: match.runId,
+              verifiedReceiptId: match.receiptId,
+            };
+          }
+          if (key && dedupedSet.has(key)) {
+            return { ...rec, claimedServerRunId: "claimed_existing" };
+          }
+          return rec;
+        });
+        saveLocalHistory(next);
+        return next;
+      });
+
+      const claimedCount = res.data.claimed.length;
+      const rejectedCount = res.data.rejected.length;
+      if (claimedCount > 0 && rejectedCount === 0) {
+        setClaimFeedback({
+          tone: "success",
+          text: `Verified & claimed ${claimedCount} guest run${
+            claimedCount === 1 ? "" : "s"
+          } with Ed25519 receipt${claimedCount === 1 ? "" : "s"}${
+            res.data.rank ? ` · Human Rank #${res.data.rank}` : ""
+          }.`,
+        });
+      } else if (claimedCount > 0 && rejectedCount > 0) {
+        setClaimFeedback({
+          tone: "warn",
+          text: `Claimed ${claimedCount} valid run(s); rejected ${rejectedCount} tampered/invalid run(s).`,
+        });
+      } else if (res.data.skippedDuplicates.length > 0) {
+        setClaimFeedback({
+          tone: "success",
+          text: "All local guest runs were already verified on your profile.",
+        });
+      } else {
+        setClaimFeedback({
+          tone: "error",
+          text:
+            res.data.rejected[0]?.error ||
+            "No valid guest runs could be verified.",
+        });
+      }
+
+      void refreshPersistentLeaderboard("human", boardScenarioFilter);
+    } catch {
+      setClaimFeedback({
+        tone: "error",
+        text: "Failed to migrate guest runs right now.",
+      });
+    } finally {
+      setClaimingGuestRuns(false);
+    }
+  }, [
+    effectiveAuthUser,
+    unclaimedGuestRuns,
+    refreshPersistentLeaderboard,
+    boardScenarioFilter,
+  ]);
 
   const plannedRrRatio =
     mission.selectedStopLossPct && mission.selectedTakeProfitPct
@@ -632,12 +1038,64 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   ]);
 
   const handleApplyPreset = useCallback((preset: RiskPreset) => {
+    const current = missionRef.current;
+    if (current.status !== "COMPLETED") {
+      actionTapeEventsRef.current.push({
+        tick: current.tick,
+        kind: "CONFIG",
+        sizePct: preset.sizePct,
+        stopLossPct: preset.stopLossPct,
+        takeProfitPct: preset.takeProfitPct,
+      });
+    }
     setMission((prev) => ({
       ...prev,
       selectedSizePct: preset.sizePct,
       selectedStopLossPct: preset.stopLossPct,
       selectedTakeProfitPct: preset.takeProfitPct,
     }));
+  }, []);
+
+  const handleSelectSize = useCallback((sz: number) => {
+    const current = missionRef.current;
+    if (current.status !== "COMPLETED") {
+      actionTapeEventsRef.current.push({
+        tick: current.tick,
+        kind: "CONFIG",
+        sizePct: sz,
+        stopLossPct: current.selectedStopLossPct,
+        takeProfitPct: current.selectedTakeProfitPct,
+      });
+    }
+    setMission((prev) => ({ ...prev, selectedSizePct: sz }));
+  }, []);
+
+  const handleSelectStopLoss = useCallback((sl: number | null) => {
+    const current = missionRef.current;
+    if (current.status !== "COMPLETED") {
+      actionTapeEventsRef.current.push({
+        tick: current.tick,
+        kind: "CONFIG",
+        sizePct: current.selectedSizePct,
+        stopLossPct: sl,
+        takeProfitPct: current.selectedTakeProfitPct,
+      });
+    }
+    setMission((prev) => ({ ...prev, selectedStopLossPct: sl }));
+  }, []);
+
+  const handleSelectTakeProfit = useCallback((tp: number | null) => {
+    const current = missionRef.current;
+    if (current.status !== "COMPLETED") {
+      actionTapeEventsRef.current.push({
+        tick: current.tick,
+        kind: "CONFIG",
+        sizePct: current.selectedSizePct,
+        stopLossPct: current.selectedStopLossPct,
+        takeProfitPct: tp,
+      });
+    }
+    setMission((prev) => ({ ...prev, selectedTakeProfitPct: tp }));
   }, []);
 
   const showCustomRiskGrid = isTuneOpen || (isProDesk && !isMobileViewport);
@@ -848,9 +1306,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   <button
                     key={sz}
                     type="button"
-                    onClick={() =>
-                      setMission((prev) => ({ ...prev, selectedSizePct: sz }))
-                    }
+                    onClick={() => handleSelectSize(sz)}
                     aria-pressed={active}
                     className={`sb-hologlass-btn ${
                       active
@@ -888,9 +1344,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   <button
                     key={String(sl)}
                     type="button"
-                    onClick={() =>
-                      setMission((prev) => ({ ...prev, selectedStopLossPct: sl }))
-                    }
+                    onClick={() => handleSelectStopLoss(sl)}
                     aria-pressed={active}
                     className={`sb-hologlass-btn ${
                       active
@@ -924,9 +1378,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   <button
                     key={String(tp)}
                     type="button"
-                    onClick={() =>
-                      setMission((prev) => ({ ...prev, selectedTakeProfitPct: tp }))
-                    }
+                    onClick={() => handleSelectTakeProfit(tp)}
                     aria-pressed={active}
                     className={`sb-hologlass-btn ${
                       active
@@ -1437,6 +1889,90 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 </button>
               </div>
             </div>
+          </div>
+
+          {/* Phase 2: Optional Sign-In CTA for Guests OR Live Server-Replay Verification & Ed25519 Receipt Status */}
+          <div className="pt-3">
+            {!effectiveAuthUser ? (
+              <div
+                data-testid="debrief-guest-save-cta"
+                className="rounded-xl border border-cyan-400/35 bg-[#04111f]/95 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              >
+                <div className="space-y-0.5 min-w-0">
+                  <div className="text-[11px] font-mono font-extrabold uppercase tracking-[0.12em] text-[#00f5d4]">
+                    Guest Run Saved Locally · Optional Global Rank
+                  </div>
+                  <p className="text-xs text-slate-200 leading-snug">
+                    Sign in with Google, Apple, or Email to replay-verify this run on our
+                    server, mint an Ed25519 receipt, and claim your permanent Human rank
+                    (ranked by SB IQ, not equity).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOpenAuthModal}
+                  data-testid="debrief-signin-btn"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <LogIn className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
+                  <span>Sign In to Save Rank</span>
+                </button>
+              </div>
+            ) : (
+              <div
+                data-testid="debrief-verified-status"
+                className={`rounded-xl border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                  lastRunSyncState.status === "verified"
+                    ? "border-emerald-400/50 bg-[#051d1a]"
+                    : lastRunSyncState.status === "error"
+                    ? "border-rose-500/50 bg-[#230911]"
+                    : "border-cyan-400/40 bg-[#041222]"
+                }`}
+              >
+                <div className="flex items-center gap-2 text-xs font-mono min-w-0">
+                  <CheckCircle2
+                    className={`h-4 w-4 shrink-0 ${
+                      lastRunSyncState.status === "verified"
+                        ? "text-emerald-300"
+                        : lastRunSyncState.status === "error"
+                        ? "text-rose-400"
+                        : "text-[#00f5d4]"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="text-slate-100 truncate">
+                    {lastRunSyncState.status === "submitting" &&
+                      "Replaying Action Tape on server & signing Ed25519 receipt..."}
+                    {lastRunSyncState.status === "verified" &&
+                      `Verified on Human Board · ${
+                        lastRunSyncState.rank ? `Rank #${lastRunSyncState.rank}` : "Ranked"
+                      } · @${lastRunSyncState.handle || myProfile?.handle || "pilot"}`}
+                    {lastRunSyncState.status === "error" &&
+                      `Verification rejected: ${lastRunSyncState.error || "Unknown error"}`}
+                    {lastRunSyncState.status === "idle" &&
+                      "Signed in — ready to save verified runs."}
+                  </span>
+                </div>
+                {lastRunSyncState.status === "verified" &&
+                  lastRunSyncState.receiptId && (
+                    <a
+                      href={
+                        lastRunSyncState.verifyReceiptUrl ||
+                        `/api/v1/receipts/verify?receiptId=${encodeURIComponent(
+                          lastRunSyncState.receiptId
+                        )}`
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                      data-testid="debrief-ed25519-receipt-link"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/45 bg-[#031311] text-[11px] font-mono font-bold text-emerald-200 hover:border-emerald-300 shrink-0"
+                    >
+                      <span>Ed25519 {lastRunSyncState.receiptId.slice(0, 14)}…</span>
+                      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    </a>
+                  )}
+              </div>
+            )}
           </div>
 
           {/* Final Standings + 5-Pillar Breakdown */}
@@ -2702,9 +3238,36 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </section>
       )}
 
-      {/* SIMULATED BATTLEFIELD + OPERATORS + TRUST LEDGER (hidden during zero-scroll mobile live round) */}
+      {/* GLOBAL VERIFIED LEADERBOARD + BATTLEFIELD + OPERATORS + TRUST LEDGER (hidden during zero-scroll mobile live round) */}
       {!isPortaledMobileDeck && (
         <>
+        <ArenaPersistentLeaderboard
+          activeBoard={activeBoard}
+          onSelectBoard={(b) => setActiveBoard(b)}
+          scenarioFilter={boardScenarioFilter}
+          onSelectScenarioFilter={(sc) => setBoardScenarioFilter(sc)}
+          entries={leaderboardEntries}
+          totalParticipants={leaderboardTotal}
+          loading={leaderboardLoading}
+          error={leaderboardError}
+          onRefresh={() => void refreshPersistentLeaderboard(activeBoard, boardScenarioFilter)}
+          agentDailyFreeLimit={agentDailyFreeLimit}
+          isSignedIn={Boolean(effectiveAuthUser)}
+          authDisplayLabel={
+            effectiveAuthUser?.displayName ||
+            effectiveAuthUser?.email?.split("@")[0] ||
+            null
+          }
+          myProfile={myProfile}
+          myRank={myRank}
+          onOpenAuth={handleOpenAuthModal}
+          onSaveHandle={handleSaveArenaHandle}
+          unclaimedGuestRunsCount={unclaimedGuestRuns.length}
+          claimingGuestRuns={claimingGuestRuns}
+          claimFeedback={claimFeedback}
+          onClaimGuestRuns={() => void handleClaimGuestRuns()}
+        />
+
         <section className="sb-terminal-card sb-arena-frame sb-accent-cyan p-4 sm:p-5 mb-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
           <div>

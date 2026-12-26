@@ -1827,7 +1827,10 @@ export function App() {
         )}
 
         {activeTab === "the_arena" && (
-          <TheArenaHub onMissionActiveChange={setIsArenaLiveMission} />
+          <TheArenaHub
+            onMissionActiveChange={setIsArenaLiveMission}
+            onOpenAuth={() => setIsAuthOpen(true)}
+          />
         )}
 
         {activeTab === "vacancy_empire" && (

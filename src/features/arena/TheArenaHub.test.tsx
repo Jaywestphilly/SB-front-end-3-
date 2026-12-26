@@ -2,8 +2,8 @@
 import React from "react";
 import fs from "fs";
 import path from "path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   ARENA_SCENARIOS,
   ARENA_STORAGE_KEY,
@@ -18,6 +18,7 @@ import {
   getConceptTimelineEvents,
   getScenarioById,
 } from "./arenaSimulationEngine";
+import { replayArenaActionTape } from "./arenaActionTape";
 import { TheArenaHub } from "./TheArenaHub";
 import { ROUTE_MAP, TAB_TO_ROUTE } from "../../app/router";
 import { renderPublicPageHtml } from "../../../server/seoRoutes";
@@ -573,5 +574,350 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
       "utf8"
     );
     expect(bottomNavSrc).toContain('hideOnDesktop ? "lg:hidden" : ""');
+    expect(appSrc).toContain("onOpenAuth={() => setIsAuthOpen(true)}");
+  });
+
+  it("keeps guest play 100% open, records a replay-valid Action Tape locally, shows separate Human vs AI Agent honest empty boards, and hands off optional login to AuthModal", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      const isAgent = url.includes("board=agent");
+      return new Response(
+        JSON.stringify({
+          status: "ok",
+          simulationOnly: true,
+          board: isAgent ? "agent" : "human",
+          scenarioId: "all",
+          totalParticipants: 0,
+          entries: [],
+          rankingPolicy: {
+            primaryMetric: "verified_sb_iq",
+            rankedByEquity: false,
+            disciplineCapMaxSbIq: 62,
+            summary: "Ranked by verified SB IQ, not equity.",
+          },
+          agentPolicy: {
+            dailyFreeRunsPerAgent: 5,
+            dailyFreeRunsPerIp: 10,
+            requiresX402Payment: false,
+            submitEndpoint: "/api/v1/arena/agent/runs",
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    try {
+      const onOpenAuth = vi.fn();
+      render(<TheArenaHub onOpenAuth={onOpenAuth} authUserOverride={null} />);
+
+      // Explicit SB IQ vs equity ranking policy banner & honest empty state
+      expect(screen.getByTestId("sbiq-ranking-explainer").textContent).toContain(
+        "Ranked by Verified SB IQ (0–100) — NOT raw fake equity."
+      );
+      await waitFor(() => {
+        expect(screen.getByTestId("leaderboard-empty-state").textContent).toContain(
+          "No verified human runs recorded yet."
+        );
+      });
+
+      // Switch to AI Agents tab -> separate honest empty board & free daily agent API info
+      fireEvent.click(screen.getByTestId("leaderboard-tab-agent"));
+      await waitFor(() => {
+        expect(screen.getByTestId("leaderboard-empty-state").textContent).toContain(
+          "No verified AI agent runs recorded yet."
+        );
+      });
+      fireEvent.click(screen.getByTestId("agent-api-guide-toggle"));
+      expect(screen.getByTestId("agent-api-guide-panel").textContent).toContain(
+        "POST /api/v1/arena/agent/runs"
+      );
+
+      // Guest completes a real mission with preset change + HOLD + BUY + +10s Step + End
+      fireEvent.click(screen.getByTestId("preset-balanced"));
+      fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+      fireEvent.click(screen.getByRole("button", { name: /^BUY$/i }));
+      fireEvent.click(screen.getByRole("button", { name: /\+10s Step/i }));
+      fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+
+      // Recorded local guest run includes an exact Action Tape that replays identically!
+      const storedRaw = window.localStorage.getItem(ARENA_STORAGE_KEY);
+      expect(storedRaw).toBeTruthy();
+      const stored = JSON.parse(storedRaw || "[]");
+      expect(stored).toHaveLength(1);
+      expect(stored[0].actionTape).toBeDefined();
+
+      const replayed = replayArenaActionTape(stored[0].actionTape, {
+        sbIqScore: stored[0].sbIqScore,
+        grade: stored[0].grade,
+        endingEquity: stored[0].endingEquity,
+        finalReceiptHash: stored[0].finalReceiptHash,
+      });
+      expect(replayed.ok).toBe(true);
+
+      // Debrief & Identity bar show optional Sign In CTA that calls onOpenAuth (existing AuthModal)
+      expect(screen.getByTestId("debrief-guest-save-cta").textContent).toContain(
+        "Guest Run Saved Locally"
+      );
+      fireEvent.click(screen.getByTestId("debrief-signin-btn"));
+      expect(onOpenAuth).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId("arena-signin-cta").textContent).toContain(
+        "Sign In & Claim (1)"
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("supports signed-in @handle editing, guest local run migration/claim, and verified Ed25519 debrief badges", async () => {
+    // Seed 1 valid local guest run before signing in
+    const validTape = {
+      version: 1 as const,
+      scenarioId: "breakout-trap" as const,
+      endTick: 10,
+      endReason: "MANUAL" as const,
+      events: [{ tick: 0, kind: "ORDER" as const, action: "HOLD" as const }],
+    };
+    const replayed = replayArenaActionTape(validTape);
+    expect(replayed.ok).toBe(true);
+    if (!replayed.ok) return;
+
+    window.localStorage.setItem(
+      ARENA_STORAGE_KEY,
+      JSON.stringify([
+        {
+          id: "local-guest-1",
+          clientRunId: "guest-claim-001",
+          scenarioId: "breakout-trap",
+          scenarioName: replayed.report.scenarioName,
+          sbIqScore: replayed.report.sbIqScore,
+          grade: replayed.report.grade,
+          netPnlPct: replayed.report.netPnlPct,
+          maxDrawdownPct: replayed.report.maxDrawdownPct,
+          stopUsagePct: replayed.report.stopUsagePct,
+          finalReceiptHash: replayed.report.finalReceiptHash,
+          endingEquity: replayed.endingEquity,
+          actionTape: validTape,
+        },
+      ])
+    );
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = (init?.method || "GET").toUpperCase();
+
+      if (url.includes("/api/v1/arena/profile/me")) {
+        return new Response(
+          JSON.stringify({
+            status: "ok",
+            profile: null,
+            rank: null,
+            recentRuns: [],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      if (url.includes("/api/v1/arena/profile/handle") && method === "PUT") {
+        const body = JSON.parse(String(init?.body || "{}"));
+        return new Response(
+          JSON.stringify({
+            status: "ok",
+            rank: 1,
+            profile: {
+              participantId: "human__uid_signed",
+              participantType: "human",
+              handle: body.handle,
+              bestSbIq: replayed.report.sbIqScore,
+              avgSbIq: replayed.report.sbIqScore,
+              bestGrade: replayed.report.grade,
+              avgStopUsagePct: 100,
+              bestDrawdownPct: 0,
+              verifiedRunsCount: 1,
+              scenariosCleared: ["breakout-trap"],
+              bestRunId: "arun_claimed_1",
+              latestReceiptId: "rcpt_ed25519_claimed_1",
+              claimedClientRunIds: ["guest-claim-001"],
+              updatedAt: new Date().toISOString(),
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      if (url.includes("/api/v1/arena/runs/claim") && method === "POST") {
+        return new Response(
+          JSON.stringify({
+            status: "ok",
+            board: "human",
+            rank: 1,
+            claimed: [
+              {
+                clientRunId: "guest-claim-001",
+                runId: "arun_claimed_1",
+                scenarioId: "breakout-trap",
+                sbIqScore: replayed.report.sbIqScore,
+                grade: replayed.report.grade,
+                receiptId: "rcpt_ed25519_claimed_1",
+              },
+            ],
+            skippedDuplicates: [],
+            rejected: [],
+            profile: {
+              participantId: "human__uid_signed",
+              participantType: "human",
+              handle: "JayRiskPro",
+              bestSbIq: replayed.report.sbIqScore,
+              avgSbIq: replayed.report.sbIqScore,
+              bestGrade: replayed.report.grade,
+              avgStopUsagePct: 100,
+              bestDrawdownPct: 0,
+              verifiedRunsCount: 1,
+              scenariosCleared: ["breakout-trap"],
+              bestRunId: "arun_claimed_1",
+              latestReceiptId: "rcpt_ed25519_claimed_1",
+              claimedClientRunIds: ["guest-claim-001"],
+              updatedAt: new Date().toISOString(),
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      if (url.includes("/api/v1/arena/runs") && method === "POST") {
+        return new Response(
+          JSON.stringify({
+            status: "ok",
+            board: "human",
+            rank: 1,
+            run: {
+              runId: "arun_live_2",
+              handle: "JayRiskPro",
+              scenarioId: "breakout-trap",
+              sbIqScore: replayed.report.sbIqScore,
+              grade: replayed.report.grade,
+              endingEquity: replayed.endingEquity,
+              receiptId: "rcpt_ed25519_live_2",
+            },
+            profile: {
+              participantId: "human__uid_signed",
+              participantType: "human",
+              handle: "JayRiskPro",
+              bestSbIq: replayed.report.sbIqScore,
+              avgSbIq: replayed.report.sbIqScore,
+              bestGrade: replayed.report.grade,
+              avgStopUsagePct: 100,
+              bestDrawdownPct: 0,
+              verifiedRunsCount: 2,
+              scenariosCleared: ["breakout-trap"],
+              bestRunId: "arun_live_2",
+              latestReceiptId: "rcpt_ed25519_live_2",
+              claimedClientRunIds: ["guest-claim-001"],
+              updatedAt: new Date().toISOString(),
+            },
+            receipt: {
+              receiptId: "rcpt_ed25519_live_2",
+              signature: "sig_mock",
+              payloadHash: "hash_mock",
+              deliveredAt: new Date().toISOString(),
+            },
+            verifyReceiptUrl: "/api/v1/receipts/verify?receiptId=rcpt_ed25519_live_2",
+          }),
+          { status: 201, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      return new Response(
+        JSON.stringify({
+          status: "ok",
+          simulationOnly: true,
+          board: "human",
+          scenarioId: "all",
+          totalParticipants: 1,
+          entries: [
+            {
+              rank: 1,
+              participantId: "human__uid_signed",
+              participantType: "human",
+              handle: "JayRiskPro",
+              modelLabel: null,
+              verifiedSbIq: replayed.report.sbIqScore,
+              avgSbIq: replayed.report.sbIqScore,
+              grade: replayed.report.grade,
+              stopUsagePct: 100,
+              maxDrawdownPct: 0,
+              endingEquity: replayed.endingEquity,
+              netPnlPct: 0,
+              verifiedRunsCount: 1,
+              scenariosClearedCount: 1,
+              bestRunId: "arun_claimed_1",
+              receiptId: "rcpt_ed25519_claimed_1",
+              achievedAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            },
+          ],
+          rankingPolicy: {
+            primaryMetric: "verified_sb_iq",
+            rankedByEquity: false,
+            disciplineCapMaxSbIq: 62,
+            summary: "Ranked by verified SB IQ, not equity.",
+          },
+          agentPolicy: {
+            dailyFreeRunsPerAgent: 5,
+            dailyFreeRunsPerIp: 10,
+            requiresX402Payment: false,
+            submitEndpoint: "/api/v1/arena/agent/runs",
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    try {
+      render(
+        <TheArenaHub
+          authUserOverride={{
+            uid: "uid_signed",
+            displayName: "Jay",
+            email: "jay@example.com",
+            getIdToken: async () => "mock-firebase-token",
+          }}
+        />
+      );
+
+      // 1-tap Guest Run Claim banner appears for signed-in user with unclaimed local guest run
+      expect(screen.getByTestId("arena-guest-claim-banner")).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("arena-claim-guest-runs-btn"));
+      await waitFor(() => {
+        expect(screen.getByTestId("arena-claim-feedback").textContent).toContain(
+          "Verified & claimed 1 guest run"
+        );
+      });
+
+      // Reserve public @handle
+      fireEvent.change(screen.getByTestId("arena-handle-input"), {
+        target: { value: "JayRiskPro" },
+      });
+      fireEvent.click(screen.getByTestId("arena-handle-save-btn"));
+      await waitFor(() => {
+        expect(screen.getByTestId("arena-handle-status").textContent).toContain(
+          "Reserved @JayRiskPro"
+        );
+      });
+
+      // Complete a run while signed in -> auto-submits and displays verified Human rank + Ed25519 receipt link
+      fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+      fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+      await waitFor(() => {
+        expect(screen.getByTestId("debrief-verified-status").textContent).toContain(
+          "Verified on Human Board · Rank #1 · @JayRiskPro"
+        );
+        expect(screen.getByTestId("debrief-ed25519-receipt-link")).toBeInTheDocument();
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
+
