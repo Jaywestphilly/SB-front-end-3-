@@ -20,10 +20,19 @@ export interface ArenaCrystalCoreProps {
   sbIq: number;
   equity: number;
   pnlPct: number;
+  pnlDollar?: number;
   remainingSeconds: number;
   variant: "desktop" | "mobile";
   coreAnchorRef?: React.RefObject<HTMLDivElement | null>;
   reducedMotion?: boolean;
+  showTelemetryBars?: boolean;
+  mobileLiveMeta?: {
+    symbol: string;
+    price: number;
+    positionText: string;
+    isFinalTenSeconds: boolean;
+    actions: React.ReactNode;
+  };
 }
 
 /**
@@ -36,17 +45,20 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
   sbIq,
   equity,
   pnlPct,
+  pnlDollar = 0,
   remainingSeconds,
   variant,
   coreAnchorRef,
   reducedMotion = false,
+  showTelemetryBars = false,
+  mobileLiveMeta,
 }) => {
   const pulseDurationSec = Math.max(0.75, Math.min(3.2, 2.4 / coreState.corePulseSpeed));
   const shakeClass =
     !reducedMotion && coreState.shouldShake ? "sb-arena-core-trap-shake" : "";
   const isCompactMobile = variant === "mobile";
 
-  const orbSize = isCompactMobile ? 42 : 76;
+  const orbSize = isCompactMobile ? (mobileLiveMeta ? 36 : 42) : 72;
 
   const coreStyle = {
     "--core-rgb": coreState.rgbTuple,
@@ -220,6 +232,117 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
   );
 
   if (isCompactMobile) {
+    // Unified Zero-Duplicate Mobile Live Top Strip: Mini Core + Timer + Fake Cash/PnL + SB IQ + Pause/End
+    if (mobileLiveMeta) {
+      const signedDollar = `${pnlDollar >= 0 ? "+" : "-"}$${Math.abs(Math.round(pnlDollar)).toLocaleString("en-US")}`;
+      const mobileShortLabel: Record<string, string> = {
+        IDLE: "STANDBY",
+        BUY: "BUYING",
+        SELL: "SHORT",
+        HOLD: "HOLD",
+        TRAP_WARNING: "TRAP!",
+        DISCIPLINE_CAP: "CAP 62",
+        TAKE_PROFIT: "GOAL HIT",
+        STOP_LOSS: "STOP HIT",
+        LIQUIDATION: "WIPED",
+        FINAL_TEN: "FINAL 10S",
+        DEBRIEF: "DONE",
+      };
+      const badgeText = mobileShortLabel[coreState.mode] ?? coreState.label;
+      return (
+        <div
+          style={coreStyle}
+          data-testid="arena-crystal-core-mobile"
+          data-core-mode={coreState.mode}
+          data-core-color={coreState.colorHex}
+          className={`sb-arena-core-shell ${shakeClass} rounded-xl px-2 py-1.5 space-y-1 text-white`}
+        >
+          {/* Row 1: Mini Core + Big Timer + Pause / End Controls */}
+          <div className="flex items-center justify-between gap-1">
+            <div className="flex items-center gap-1.5 min-w-0">
+              {crystalOrbSvg}
+              <div
+                className={`rounded-md border px-1.5 py-0.5 text-center shrink-0 ${
+                  mobileLiveMeta.isFinalTenSeconds
+                    ? "border-rose-500 bg-[#2b0913] arena-heartbeat"
+                    : "border-cyan-400/35 bg-[#030916]/90"
+                }`}
+              >
+                <div
+                  className={`text-sm sm:text-base font-mono font-extrabold tabular-nums leading-tight ${
+                    mobileLiveMeta.isFinalTenSeconds ? "text-rose-400" : "text-[#00f5d4]"
+                  }`}
+                >
+                  {formatCoreTimer(remainingSeconds)}
+                </div>
+              </div>
+              <div className="min-w-0 leading-tight font-mono">
+                <span
+                  className="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border whitespace-nowrap inline-flex items-center gap-0.5"
+                  style={{
+                    borderColor: `${coreState.colorHex}99`,
+                    backgroundColor: `rgba(${coreState.rgbTuple}, 0.2)`,
+                    color: "#ffffff",
+                  }}
+                >
+                  {coreState.isLocked && <Lock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />}
+                  <span>{badgeText}</span>
+                </span>
+                <div className="text-[8.5px] text-slate-300 uppercase tracking-wider mt-0.5 whitespace-nowrap">
+                  PAPER SIM
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">{mobileLiveMeta.actions}</div>
+          </div>
+
+          {/* Row 2: Single Unified HUD Strip (Symbol/Price · Equity/PnL · SB IQ · Position — ZERO duplicates) */}
+          <div
+            data-testid="mobile-live-hud"
+            className="grid grid-cols-12 gap-1 border-t border-white/10 pt-1 font-mono items-center"
+          >
+            <div className="col-span-4 min-w-0">
+              <div className="text-[8.5px] uppercase tracking-wider text-[#00f5d4] leading-none truncate">
+                {mobileLiveMeta.symbol}
+              </div>
+              <div className="text-xs font-extrabold tabular-nums text-white leading-tight mt-0.5">
+                ${mobileLiveMeta.price.toFixed(2)}
+              </div>
+            </div>
+
+            <div className="col-span-5 border-l border-white/12 pl-1.5 min-w-0">
+              <div className="flex items-center justify-between gap-1 text-[8.5px] uppercase tracking-wider leading-none">
+                <span className="text-slate-400">Equity</span>
+                <span
+                  className={`font-bold tabular-nums shrink-0 ${
+                    pnlDollar >= 0 ? "text-[#00f5d4]" : "text-rose-400"
+                  }`}
+                >
+                  {signedDollar}
+                </span>
+              </div>
+              <div className="text-xs font-extrabold tabular-nums text-white leading-tight mt-0.5 truncate">
+                ${equity.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+              </div>
+            </div>
+
+            <div className="col-span-3 border-l border-white/12 pl-1.5 text-right min-w-0">
+              <div className="text-[8.5px] uppercase tracking-wider text-slate-400 leading-none">
+                SB IQ
+              </div>
+              <div
+                className="text-xs font-extrabold tabular-nums leading-tight mt-0.5"
+                style={{ color: coreState.colorHex }}
+              >
+                {sbIq}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div
         style={coreStyle}
@@ -318,7 +441,7 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
         </span>
       </div>
 
-      {/* Central Faceted Crystal Orb + Live SB IQ / Equity / Timer */}
+      {/* Central Faceted Crystal Orb + Live SB IQ / Paper Cash / Timer */}
       <div className="flex items-center gap-2.5">
         {crystalOrbSvg}
 
@@ -364,36 +487,41 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
         </div>
       </div>
 
-      {/* Tendril Telemetry Micro-Bars (Signal / Velocity / Rivals / Lessons) */}
-      <div className="grid grid-cols-4 gap-1.5 pt-0.5 font-mono text-[8.5px] uppercase text-slate-300">
-        {(
-          [
-            ["SIG", coreState.drivers.signalStrength],
-            ["VEL", coreState.drivers.priceVelocity],
-            ["RIV", coreState.drivers.rivalEquityDelta],
-            ["LES", coreState.drivers.lessonActivity],
-          ] as const
-        ).map(([tag, val]) => (
-          <div
-            key={tag}
-            className="rounded border border-white/10 bg-[#030916]/85 px-1.5 py-1 space-y-1 min-w-0"
-          >
-            <div className="flex items-center justify-between gap-0.5 leading-none">
-              <span className="text-slate-400">{tag}</span>
-              <span className="tabular-nums font-bold text-white">{Math.round(val * 100)}</span>
+      {/* Pro Desk Only: Tendril Telemetry Micro-Bars (Signal / Velocity / Rivals / Lessons) */}
+      {showTelemetryBars && (
+        <div
+          data-testid="core-telemetry-bars"
+          className="grid grid-cols-4 gap-1.5 pt-0.5 font-mono text-[8.5px] uppercase text-slate-300"
+        >
+          {(
+            [
+              ["SIG", coreState.drivers.signalStrength],
+              ["VEL", coreState.drivers.priceVelocity],
+              ["RIV", coreState.drivers.rivalEquityDelta],
+              ["LES", coreState.drivers.lessonActivity],
+            ] as const
+          ).map(([tag, val]) => (
+            <div
+              key={tag}
+              className="rounded border border-white/10 bg-[#030916]/85 px-1.5 py-1 space-y-1 min-w-0"
+            >
+              <div className="flex items-center justify-between gap-0.5 leading-none">
+                <span className="text-slate-400">{tag}</span>
+                <span className="tabular-nums font-bold text-white">{Math.round(val * 100)}</span>
+              </div>
+              <div className="h-1 w-full rounded-full bg-slate-900 overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{
+                    width: `${Math.max(10, Math.round(val * 100))}%`,
+                    backgroundColor: coreState.colorHex,
+                  }}
+                />
+              </div>
             </div>
-            <div className="h-1 w-full rounded-full bg-slate-900 overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-300"
-                style={{
-                  width: `${Math.max(10, Math.round(val * 100))}%`,
-                  backgroundColor: coreState.colorHex,
-                }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-1 text-[9.5px] font-mono text-slate-300 pt-0.5 border-t border-white/10">
         <span className="truncate">{coreState.sublabel}</span>
@@ -413,7 +541,7 @@ interface TendrilLayout {
   height: number;
   isCompact: boolean;
   origin: TendrilPoint;
-  targets: Record<ArenaTendrilTarget, TendrilPoint>;
+  targets: Record<ArenaTendrilTarget, TendrilPoint | null>;
   orderBookTarget: TendrilPoint | null;
 }
 
@@ -576,21 +704,28 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           y: isCompact ? height * 0.54 : height * 0.24,
         };
 
-      const feedTarget =
-        toLocal(feedRef.current, isCompact ? 0.66 : 0.62, isCompact ? 0.54 : 0.62) ?? {
-          x: isCompact ? width * 0.66 : width * 0.62,
-          y: height * 0.92,
-        };
+      const feedLocal = toLocal(
+        feedRef.current,
+        isCompact ? 0.66 : 0.62,
+        isCompact ? 0.54 : 0.62
+      );
+      const isCompactLiveHiddenFeed = isCompact && Boolean(mobileLeaderboardRef.current) && !feedLocal;
+      const feedTarget: TendrilPoint | null = isCompactLiveHiddenFeed
+        ? null
+        : feedLocal ?? {
+            x: isCompact ? width * 0.66 : width * 0.62,
+            y: height * 0.92,
+          };
 
       const inlineDeckLocal = toLocal(
         deckRef.current,
-        isCompact ? 0.48 : 0.42,
+        isCompact ? 0.5 : 0.42,
         0.09
       );
       let deckTarget: TendrilPoint | null =
         inlineDeckLocal && inlineDeckLocal.y <= height + 40 ? inlineDeckLocal : null;
 
-      // Mobile live mission portals the Execution Deck to document.body; map its visible screen rect cleanly into canvas coords
+      // Mobile live mission portals the Execution Deck to document.body; map its centered top socket cleanly into canvas coords
       if (!deckTarget && isCompact && typeof document !== "undefined") {
         const portaledDeck = document.querySelector(
           '[data-testid="arena-execution-deck"]'
@@ -599,8 +734,8 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           const pr = portaledDeck.getBoundingClientRect();
           if (pr.width > 0 && pr.height > 0) {
             deckTarget = {
-              x: Math.max(24, Math.min(width - 24, pr.left - box.left + pr.width * 0.65)),
-              y: Math.max(origin.y + 84, Math.min(height - 10, pr.top - box.top + 14)),
+              x: Math.max(24, Math.min(width - 24, pr.left - box.left + pr.width * 0.5)),
+              y: Math.max(origin.y + 84, Math.min(height - 6, pr.top - box.top + 8)),
             };
           }
         }
@@ -891,8 +1026,10 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       };
 
       orderedTargets.forEach((targetKey, idx) => {
+        const dest = layout.targets[targetKey];
+        if (!dest) return;
         drawSingleTendril(
-          layout.targets[targetKey],
+          dest,
           currentState.tendrils[targetKey],
           idx,
           desktopBendSigns[targetKey],

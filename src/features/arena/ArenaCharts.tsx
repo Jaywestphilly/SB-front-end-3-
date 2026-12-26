@@ -23,6 +23,10 @@ interface SoloOpsChartProps {
   isRunning?: boolean;
   isFinalTenSeconds?: boolean;
   compactMobile?: boolean;
+  zoomMode?: "FOLLOW" | "FULL";
+  onToggleZoomMode?: () => void;
+  simpleMode?: boolean;
+  isMobileViewport?: boolean;
 }
 
 const EXPLOSION_SHARDS: ReadonlyArray<{ sx: string; sy: string; color: string }> = [
@@ -35,6 +39,8 @@ const EXPLOSION_SHARDS: ReadonlyArray<{ sx: string; sy: string; color: string }>
   { sx: "0px", sy: "28px", color: "#f43f5e" },
   { sx: "20px", sy: "20px", color: "#fbbf24" },
 ];
+
+const ROLLING_WINDOW_SECONDS = 28;
 
 function formatCompactEquity(equity: number): string {
   const k = equity / 1000;
@@ -102,10 +108,30 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   isRunning = false,
   isFinalTenSeconds = false,
   compactMobile = false,
+  zoomMode = "FOLLOW",
+  onToggleZoomMode,
+  simpleMode = true,
+  isMobileViewport = false,
 }) => {
   const safeTick = Math.max(0, Math.min(tick, scenario.bars.length - 1));
-  const visibleCount = Math.max(18, Math.min(safeTick + 1, scenario.bars.length));
-  const visibleBars = scenario.bars.slice(0, visibleCount);
+  const totalSlots = Math.max(scenario.bars.length - 1, 1);
+
+  // Rolling 28s live follow window (default) vs Full 90s overview
+  const isFollowZoom = zoomMode === "FOLLOW";
+  const windowEnd = isFollowZoom
+    ? Math.max(ROLLING_WINDOW_SECONDS - 2, Math.min(totalSlots, safeTick + 4))
+    : totalSlots;
+  const windowStart = isFollowZoom
+    ? Math.max(0, windowEnd - ROLLING_WINDOW_SECONDS)
+    : 0;
+  const windowSpan = Math.max(1, windowEnd - windowStart);
+
+  // Compute tight Y-axis price bounds around active window bars + SL/TP goal/safety rails
+  const yScaleEnd = Math.min(
+    scenario.bars.length,
+    Math.max(windowStart + 12, safeTick + 1)
+  );
+  const visibleBars = scenario.bars.slice(windowStart, yScaleEnd);
   const currentBar = scenario.bars[safeTick];
   const prevBar = scenario.bars[Math.max(0, safeTick - 1)];
   const sessionDeltaPct =
@@ -115,7 +141,6 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
 
   const regimeVis = getRegimeVisuals(currentBar.regime);
 
-  // Compute chart price bounds including any active SL/TP rails
   let minPrice = Infinity;
   let maxPrice = -Infinity;
   for (const b of visibleBars) {
@@ -123,16 +148,24 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     if (b.high > maxPrice) maxPrice = b.high;
   }
 
+  const isShortPosition = position?.side === "SHORT";
   const activeStopPrice =
-    position?.stopPrice ??
-    (previewStopLossPct !== null
+    position !== null
+      ? position.stopPrice
+      : previewStopLossPct !== null
       ? Number((currentBar.close * (1 - previewStopLossPct / 100)).toFixed(2))
-      : null);
+      : null;
   const activeTargetPrice =
-    position?.takeProfitPrice ??
-    (previewTakeProfitPct !== null
+    position !== null
+      ? position.takeProfitPrice
+      : previewTakeProfitPct !== null
       ? Number((currentBar.close * (1 + previewTakeProfitPct / 100)).toFixed(2))
-      : null);
+      : null;
+
+  const activeStopPctLabel =
+    position !== null ? position.stopLossPct : previewStopLossPct;
+  const activeTargetPctLabel =
+    position !== null ? position.takeProfitPct : previewTakeProfitPct;
 
   if (position) {
     minPrice = Math.min(minPrice, position.entryPrice);
@@ -150,26 +183,29 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     if (activeTargetPrice !== null) maxPrice = Math.max(maxPrice, activeTargetPrice);
   }
 
-  const rawRange = Math.max(maxPrice - minPrice, currentBar.close * 0.016);
-  const padY = rawRange * 0.16;
+  const rawRange = Math.max(maxPrice - minPrice, currentBar.close * 0.015);
+  const padY = rawRange * 0.14;
   const yMin = minPrice - padY;
   const yMax = maxPrice + padY;
 
-  const width = 760;
-  const height = 310;
-  const marginLeft = 14;
-  const marginRight = 76;
-  const marginTop = 26;
-  const marginBottom = 26;
+  // Edge-to-edge viewBox matched to mobile (1.35:1) and desktop hero (1.95:1) so candles never letterbox
+  const width = isMobileViewport ? 430 : 760;
+  const height = isMobileViewport ? 316 : 388;
+  const marginLeft = isMobileViewport ? 10 : 14;
+  const marginRight = isMobileViewport ? 62 : 76;
+  const marginTop = 22;
+  const marginBottom = 24;
   const plotW = width - marginLeft - marginRight;
   const plotH = height - marginTop - marginBottom;
 
-  const totalSlots = Math.max(scenario.bars.length - 1, 1);
-  const toX = (t: number) => marginLeft + (t / totalSlots) * plotW;
+  const toX = (t: number) =>
+    marginLeft + ((t - windowStart) / windowSpan) * plotW;
+  const toClampedX = (t: number) =>
+    Math.max(marginLeft + 6, Math.min(width - marginRight - 6, toX(t)));
   const toY = (price: number) =>
     marginTop + ((yMax - price) / Math.max(yMax - yMin, 0.01)) * plotH;
 
-  const activeBars = scenario.bars.slice(0, safeTick + 1);
+  const activeBars = scenario.bars.slice(windowStart, safeTick + 1);
   const priceLinePoints = activeBars
     .map((b) => `${toX(b.tick).toFixed(1)},${toY(b.close).toFixed(1)}`)
     .join(" ");
@@ -188,10 +224,23 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         ).toFixed(1)} Z`
       : "";
 
+  const candleWidth = isFollowZoom
+    ? Math.max(6.2, Math.min(isMobileViewport ? 10.5 : 14.5, (plotW / windowSpan) * 0.56))
+    : Math.max(3.6, Math.min(6.4, (plotW / windowSpan) * 0.65));
+
   const gridLevels = [0, 0.25, 0.5, 0.75, 1].map((ratio) => {
     const price = yMax - ratio * (yMax - yMin);
     return { y: marginTop + ratio * plotH, price };
   });
+
+  const timeTicks = isFollowZoom
+    ? [
+        windowStart,
+        Math.round(windowStart + windowSpan / 3),
+        Math.round(windowStart + (windowSpan * 2) / 3),
+        windowEnd,
+      ]
+    : [0, 30, 60, 90];
 
   const triggeredEvents = characterEvents.filter((ev) => ev.tick <= safeTick);
   const triggeredConceptEvents = conceptEvents.filter((ev) => ev.tick <= safeTick);
@@ -238,6 +287,10 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     isLiq: boolean;
   };
 
+  const charScale = isMobileViewport ? 7.3 : 8.7;
+  const pillH = isMobileViewport ? 21 : 24;
+  const pillFontSize = isMobileViewport ? 10.5 : 12.2;
+
   const chartCallouts: ChartCallout[] = [];
   const pinEvents = triggeredEvents.filter(
     (ev) =>
@@ -248,26 +301,28 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   );
 
   for (const ev of pinEvents) {
-    const ex = toX(ev.tick);
-    const ey = toY(ev.price);
+    const ex = toClampedX(ev.tick);
+    const ey = Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, toY(ev.price)));
     const isLiq = ev.type === "LIQUIDATED";
     const station = characterById.get(ev.characterId);
     const eqTag = station ? ` ${formatCompactEquity(station.simulatedEquity)}` : "";
     const label = isLiq
       ? `${ev.shortLabel}${eqTag} LIQ!`
       : `${ev.shortLabel}${eqTag} ${ev.badge}`;
-    const boxW = Math.max(112, Math.min(196, Math.ceil(label.length * 8.9 + 20)));
-    const boxH = 24;
-    const desiredY = isLiq ? ey - 44 : ey + 18;
+    const boxW = Math.max(
+      isMobileViewport ? 96 : 112,
+      Math.min(isMobileViewport ? 156 : 196, Math.ceil(label.length * charScale + 16))
+    );
+    const desiredY = isLiq ? ey - 40 : ey + 16;
     chartCallouts.push({
       id: ev.id,
       kind: "event",
       anchorX: ex,
       anchorY: ey,
       boxX: Math.min(Math.max(marginLeft + 4, ex - boxW / 2), width - marginRight - boxW - 4),
-      boxY: Math.min(Math.max(marginTop + 4, desiredY), marginTop + plotH - boxH - 4),
+      boxY: Math.min(Math.max(marginTop + 4, desiredY), marginTop + plotH - pillH - 4),
       boxW,
-      boxH,
+      boxH: pillH,
       label,
       accentColor: ev.accentColor,
       bgFill: isLiq ? "#4c0519" : "#071426",
@@ -277,10 +332,10 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   }
 
   const racingOffsets: Record<string, { dx: number; dy: number }> = {
-    "char-aegis": { dx: 18, dy: -42 },
-    "char-diamond": { dx: 18, dy: 16 },
-    "char-paper": { dx: -140, dy: 18 },
-    "char-fomo": { dx: -140, dy: -42 },
+    "char-aegis": { dx: 14, dy: -40 },
+    "char-diamond": { dx: 14, dy: 16 },
+    "char-paper": { dx: isMobileViewport ? -104 : -136, dy: 18 },
+    "char-fomo": { dx: isMobileViewport ? -104 : -136, dy: -40 },
   };
 
   for (const ch of characters) {
@@ -291,19 +346,21 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     ) {
       continue;
     }
-    const cx = toX(ch.markerTick);
-    const cy = toY(ch.markerPrice);
-    const off = racingOffsets[ch.id] ?? { dx: 16, dy: -28 };
+    const cx = toClampedX(ch.markerTick);
+    const cy = Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, toY(ch.markerPrice)));
+    const off = racingOffsets[ch.id] ?? { dx: 14, dy: -28 };
     const label = `${ch.shortLabel} ${formatCompactEquity(ch.simulatedEquity)}`;
-    const boxW = Math.max(108, Math.min(156, Math.ceil(label.length * 8.8 + 18)));
-    const boxH = 24;
+    const boxW = Math.max(
+      isMobileViewport ? 88 : 106,
+      Math.min(isMobileViewport ? 128 : 154, Math.ceil(label.length * charScale + 15))
+    );
     const boxX = Math.min(
       Math.max(marginLeft + 4, cx + off.dx),
       width - marginRight - boxW - 4
     );
     const boxY = Math.min(
       Math.max(marginTop + 4, cy + off.dy),
-      marginTop + plotH - boxH - 4
+      marginTop + plotH - pillH - 4
     );
     chartCallouts.push({
       id: `race-${ch.id}`,
@@ -313,7 +370,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       boxX,
       boxY,
       boxW,
-      boxH,
+      boxH: pillH,
       label,
       accentColor: ch.accentColor,
       bgFill: "rgba(4, 10, 20, 0.94)",
@@ -324,18 +381,17 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
 
   // Player racing beacon tag with live equity
   if (typeof humanEquity === "number" && safeTick > 0) {
-    const ux = toX(currentBar.tick);
-    const uy = toY(currentBar.close);
+    const ux = toClampedX(currentBar.tick);
+    const uy = Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, toY(currentBar.close)));
     const label = `YOU ${formatCompactEquity(humanEquity)}`;
-    const boxW = Math.max(102, Math.ceil(label.length * 8.8 + 18));
-    const boxH = 24;
+    const boxW = Math.max(isMobileViewport ? 84 : 102, Math.ceil(label.length * charScale + 16));
     const boxX = Math.min(
-      Math.max(marginLeft + 4, ux + 14),
+      Math.max(marginLeft + 4, ux + 12),
       width - marginRight - boxW - 4
     );
     const boxY = Math.min(
       Math.max(marginTop + 4, uy - 12),
-      marginTop + plotH - boxH - 4
+      marginTop + plotH - pillH - 4
     );
     chartCallouts.push({
       id: "race-human-you",
@@ -345,7 +401,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       boxX,
       boxY,
       boxW,
-      boxH,
+      boxH: pillH,
       label,
       accentColor: "#ffffff",
       bgFill: "rgba(6, 28, 38, 0.96)",
@@ -356,7 +412,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
 
   // Deterministic collision resolution pass (keeps pills crisp & non-overlapping with leader lines)
   const minY = marginTop + 4;
-  const maxY = marginTop + plotH - 26;
+  const maxY = marginTop + plotH - pillH - 2;
   const minX = marginLeft + 4;
   const maxRightX = width - marginRight - 4;
   for (let pass = 0; pass < 5; pass++) {
@@ -365,20 +421,20 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         const a = chartCallouts[i];
         const b = chartCallouts[j];
         const overlapX =
-          a.boxX < b.boxX + b.boxW + 6 && a.boxX + a.boxW + 6 > b.boxX;
+          a.boxX < b.boxX + b.boxW + 5 && a.boxX + a.boxW + 5 > b.boxX;
         const overlapY =
-          a.boxY < b.boxY + b.boxH + 5 && a.boxY + a.boxH + 5 > b.boxY;
+          a.boxY < b.boxY + b.boxH + 4 && a.boxY + a.boxH + 4 > b.boxY;
         if (!overlapX || !overlapY) continue;
 
-        const pushDownY = a.boxY + a.boxH + 6;
-        const pushUpY = a.boxY - b.boxH - 6;
+        const pushDownY = a.boxY + a.boxH + 5;
+        const pushUpY = a.boxY - b.boxH - 5;
         if (pushDownY <= maxY) {
           b.boxY = pushDownY;
         } else if (pushUpY >= minY) {
           b.boxY = pushUpY;
         } else {
-          const shiftRight = a.boxX + a.boxW + 8;
-          const shiftLeft = a.boxX - b.boxW - 8;
+          const shiftRight = a.boxX + a.boxW + 6;
+          const shiftLeft = a.boxX - b.boxW - 6;
           if (shiftRight + b.boxW <= maxRightX) {
             b.boxX = shiftRight;
           } else if (shiftLeft >= minX) {
@@ -407,58 +463,80 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       : latestCharEvent?.id) ??
     "intro";
 
+  const tpBandY = activeTargetPrice !== null ? toY(activeTargetPrice) : null;
+  const slBandY = activeStopPrice !== null ? toY(activeStopPrice) : null;
+
   return (
     <div className="space-y-1.5">
-      {/* Header Row: Hidden on mobile during live mission (shown in unified mobile Equity+Price bar), always shown on lg+ & READY */}
+      {/* Header Row: Hidden on mobile during live mission (unified top strip shows symbol + price), single crisp bar on lg+ */}
       <div
         className={`${
-          compactMobile ? "hidden lg:flex lg:pb-1.5" : "flex pb-2"
-        } flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-cyan-400/15`}
+          compactMobile ? "hidden lg:flex lg:pb-1" : "flex pb-1.5"
+        } flex-wrap lg:flex-nowrap items-center justify-between gap-x-2 gap-y-1 border-b border-cyan-400/15`}
       >
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#00f5d4]">
-            SIMULATION · {scenario.symbol}
+        <div className="flex items-baseline gap-x-2 min-w-0">
+          <span className="text-[10.5px] font-mono font-bold uppercase tracking-[0.12em] text-[#00f5d4] shrink-0">
+            SIM · {scenario.symbol}
           </span>
           <span
             key={`price-${safeTick}`}
-            className={`${
-              compactMobile ? "text-xl xl:text-2xl" : "text-2xl sm:text-3xl"
-            } font-mono font-bold tabular-nums text-white tracking-tight inline-block ${
-              isRunning ? "arena-tick-pulse" : ""
-            }`}
+            className="text-lg xl:text-xl font-mono font-extrabold tabular-nums text-white tracking-tight inline-block shrink-0"
           >
             ${currentBar.close.toFixed(2)}
           </span>
           <span
-            className={`text-sm font-mono font-semibold tabular-nums ${
+            className={`text-xs sm:text-sm font-mono font-bold tabular-nums shrink-0 ${
               sessionDeltaPct >= 0 ? "text-[#00f5d4]" : "text-rose-400"
             }`}
           >
             {sessionDeltaPct >= 0 ? "+" : ""}
             {sessionDeltaPct.toFixed(2)}%
           </span>
-          <span className="text-xs font-mono tabular-nums text-slate-400">
-            Tick {barDeltaPct >= 0 ? "+" : ""}
-            {barDeltaPct.toFixed(2)}%
-          </span>
+          {!simpleMode && (
+            <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0 hidden xl:inline">
+              Tick {barDeltaPct >= 0 ? "+" : ""}
+              {barDeltaPct.toFixed(2)}%
+            </span>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-slate-300">
-          <span className="px-2 py-0.5 rounded border border-cyan-400/35 bg-[#061826] text-[10.5px] font-bold uppercase tracking-wider text-[#00f5d4]">
+        <div className="flex items-center gap-x-1.5 text-[11px] font-mono text-slate-300 shrink-0">
+          <span className="px-1.5 py-0.5 rounded border border-cyan-400/35 bg-[#061826] text-[10px] font-bold uppercase tracking-wider text-[#00f5d4] whitespace-nowrap">
             {scenario.conceptName}
           </span>
-          <span className={`font-bold ${regimeVis.labelClass}`}>{regimeVis.tag}</span>
-          <span className="text-slate-600">·</span>
-          <span className="tabular-nums">{currentBar.timeLabel} / T+01:30</span>
+          {!simpleMode && (
+            <>
+              <span className={`font-bold whitespace-nowrap ${regimeVis.labelClass}`}>
+                {regimeVis.tag}
+              </span>
+              <span className="text-slate-600">·</span>
+            </>
+          )}
+          <span className="tabular-nums text-slate-300 whitespace-nowrap">
+            {currentBar.timeLabel} / 01:30
+          </span>
+          {onToggleZoomMode && (
+            <button
+              type="button"
+              onClick={onToggleZoomMode}
+              data-testid="chart-zoom-toggle"
+              aria-pressed={!isFollowZoom}
+              className={`sb-hologlass-btn ${
+                isFollowZoom
+                  ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                  : "sb-hologlass-btn--blue"
+              } min-h-[28px] px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold uppercase tracking-wider text-white whitespace-nowrap cursor-pointer`}
+            >
+              {isFollowZoom ? "28s Zoom" : "Full 90s"}
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Live Concept & Character Lesson Callout Bar (Pops on real simulation events, names concept in plain English) */}
+      {/* Live Plain-English Concept & Character Lesson Callout Bar */}
       <div
         key={`callout-${calloutKey}`}
-        className={`arena-feed-pop rounded-lg border px-2.5 py-1.5 lg:px-3 ${
-          compactMobile ? "lg:py-1.5" : "lg:py-2"
-        } flex items-center justify-between gap-2 text-[11.5px] sm:text-sm transition-colors duration-300 ${
+        className={`arena-feed-pop rounded-lg border px-2.5 py-1 lg:px-3 lg:py-1.5 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs transition-colors duration-300 ${
           flashEvent === "LIQUIDATION" ||
           flashEvent === "STOP_LOSS" ||
           (!showConceptCallout && latestCharEvent?.type === "LIQUIDATED")
@@ -487,25 +565,17 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-rose-500/30 text-rose-200 border border-rose-500/70">
               STOP HIT
             </span>
-            <span
-              className={`font-semibold text-white leading-snug ${
-                compactMobile ? "truncate" : "truncate sm:whitespace-normal"
-              }`}
-            >
-              Protective stop triggered — account saved from deeper loss.
+            <span className="font-semibold text-white leading-snug truncate">
+              Safety net closed your trade early — account saved from deeper loss.
             </span>
           </div>
         ) : flashEvent === "TAKE_PROFIT" ? (
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-emerald-500/30 text-emerald-200 border border-emerald-400/70">
-              TAKE PROFIT
+              GOAL HIT
             </span>
-            <span
-              className={`font-semibold text-white leading-snug ${
-                compactMobile ? "truncate" : "truncate sm:whitespace-normal"
-              }`}
-            >
-              Target filled on plan — green burst locked your gain!
+            <span className="font-semibold text-white leading-snug truncate">
+              Take Profit filled on plan — green burst locked your gain!
             </span>
           </div>
         ) : flashEvent === "TAKE_PROFIT_RECKLESS" ? (
@@ -513,12 +583,8 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-amber-500/30 text-amber-200 border border-amber-400/75">
               LUCKY TP · CAP ACTIVE
             </span>
-            <span
-              className={`font-semibold text-amber-50 leading-snug ${
-                compactMobile ? "truncate" : "truncate sm:whitespace-normal"
-              }`}
-            >
-              Lucky TP hit without a stop or oversized bet — Discipline Cap active.
+            <span className="font-semibold text-amber-50 leading-snug truncate">
+              Lucky TP hit without a safety net or oversized bet — Discipline Cap active.
             </span>
           </div>
         ) : showConceptCallout && latestConceptEvent ? (
@@ -527,11 +593,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-cyan-500/20 text-[#00f5d4] border border-[#00f5d4]/55">
                 {latestConceptEvent.conceptName}
               </span>
-              <span
-                className={`font-semibold text-white leading-snug ${
-                  compactMobile ? "truncate" : "truncate sm:whitespace-normal"
-                }`}
-              >
+              <span className="font-semibold text-white leading-snug truncate">
                 {latestConceptEvent.lesson}
               </span>
             </div>
@@ -552,11 +614,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               >
                 {latestCharEvent.characterName}
               </span>
-              <span
-                className={`font-semibold text-white leading-snug ${
-                  compactMobile ? "truncate" : "truncate sm:whitespace-normal"
-                }`}
-              >
+              <span className="font-semibold text-white leading-snug truncate">
                 {latestCharEvent.lesson}
               </span>
             </div>
@@ -569,33 +627,69 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#00f5d4] shrink-0">
               {scenario.conceptName}
             </span>
-            <span className={compactMobile ? "truncate" : "truncate sm:whitespace-normal"}>
-              {scenario.conceptPlainSummary}
-            </span>
+            <span className="truncate">{scenario.conceptPlainSummary}</span>
           </div>
         )}
       </div>
 
-      {/* Crystal SVG Chart Surface with Volatility Atmosphere & Event Flashes */}
+      {/* HERO Crystal SVG Chart Surface (268-292px phone, 352-376px desktop, live 28s follow camera + bold TP/SL bands) */}
       <div
         className={`relative w-full overflow-hidden rounded-lg border bg-[#030711]/95 transition-colors duration-300 ${regimeVis.frameClass} ${flashClass}`}
         data-testid="arena-chart-surface"
+        data-zoom-mode={zoomMode}
       >
+        {/* Mobile Live Compact Zoom Toggle Overlay (1 tap between Live 28s Zoom and Full 90s without costing vertical height) */}
+        {compactMobile && onToggleZoomMode && (
+          <button
+            type="button"
+            onClick={onToggleZoomMode}
+            data-testid="mobile-chart-zoom-toggle"
+            aria-pressed={!isFollowZoom}
+            className={`lg:hidden absolute top-1.5 left-1.5 z-[4] sb-hologlass-btn ${
+              isFollowZoom
+                ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                : "sb-hologlass-btn--blue"
+            } min-h-[30px] px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold uppercase tracking-wider text-white cursor-pointer`}
+          >
+            {isFollowZoom ? "28s Zoom · Full 90s" : "Full 90s · 28s Zoom"}
+          </button>
+        )}
+
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className={`block w-full ${
-            compactMobile
-              ? "h-[148px] sm:h-[195px] lg:h-[158px] xl:h-[164px]"
-              : "h-[215px] sm:h-[235px] lg:h-[230px] xl:h-[245px]"
-          }`}
+          className="block w-full h-[296px] sm:h-[300px] lg:h-[344px] xl:h-[348px]"
           role="img"
           aria-label={`Simulated Solo Ops price chart for ${scenario.symbol} with live character markers`}
         >
           <defs>
             <linearGradient id="sbArenaPriceFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={regimeVis.fillTop} stopOpacity="0.24" />
+              <stop offset="0%" stopColor={regimeVis.fillTop} stopOpacity="0.28" />
               <stop offset="68%" stopColor="#2563eb" stopOpacity="0.06" />
               <stop offset="100%" stopColor="#030711" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="sbArenaTpBandGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="0%"
+                stopColor="#10b981"
+                stopOpacity={isShortPosition ? (position ? "0.32" : "0.18") : position ? "0.14" : "0.08"}
+              />
+              <stop
+                offset="100%"
+                stopColor="#10b981"
+                stopOpacity={isShortPosition ? (position ? "0.12" : "0.06") : position ? "0.32" : "0.18"}
+              />
+            </linearGradient>
+            <linearGradient id="sbArenaSlBandGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="0%"
+                stopColor="#f43f5e"
+                stopOpacity={isShortPosition ? (position ? "0.14" : "0.08") : position ? "0.32" : "0.19"}
+              />
+              <stop
+                offset="100%"
+                stopColor="#f43f5e"
+                stopOpacity={isShortPosition ? (position ? "0.32" : "0.19") : position ? "0.12" : "0.07"}
+              />
             </linearGradient>
           </defs>
 
@@ -607,14 +701,14 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 x2={width - marginRight}
                 y1={lvl.y}
                 y2={lvl.y}
-                stroke="rgba(148, 163, 184, 0.12)"
+                stroke="rgba(148, 163, 184, 0.13)"
                 strokeWidth="1"
               />
               <text
-                x={width - marginRight + 8}
+                x={width - marginRight + 6}
                 y={lvl.y + 4}
                 fill="#9ec0d6"
-                fontSize="12"
+                fontSize={isMobileViewport ? "11" : "12"}
                 fontFamily="monospace"
               >
                 {lvl.price.toFixed(2)}
@@ -623,22 +717,22 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           ))}
 
           {/* Time axis markers */}
-          {[0, 30, 60, 90].map((t) => (
-            <g key={t}>
+          {timeTicks.map((t, idx) => (
+            <g key={`${t}-${idx}`}>
               <line
                 x1={toX(t)}
                 x2={toX(t)}
                 y1={marginTop}
                 y2={marginTop + plotH}
-                stroke="rgba(148, 163, 184, 0.08)"
+                stroke="rgba(148, 163, 184, 0.09)"
                 strokeDasharray="2 4"
               />
               <text
                 x={toX(t)}
-                y={height - 7}
-                textAnchor={t === 0 ? "start" : t === 90 ? "end" : "middle"}
+                y={height - 6}
+                textAnchor={idx === 0 ? "start" : idx === timeTicks.length - 1 ? "end" : "middle"}
                 fill="#89a8c0"
-                fontSize="11.5"
+                fontSize={isMobileViewport ? "10.5" : "11.5"}
                 fontFamily="monospace"
               >
                 {t === 0 ? "00s" : `${t}s`}
@@ -646,10 +740,175 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             </g>
           ))}
 
+          {/* Bold Green Take Profit Goal Band */}
+          {activeTargetPrice !== null && tpBandY !== null && (
+            <g data-testid="chart-tp-band">
+              <rect
+                x={marginLeft}
+                y={isShortPosition ? tpBandY : marginTop}
+                width={plotW}
+                height={Math.max(
+                  6,
+                  isShortPosition ? marginTop + plotH - tpBandY : tpBandY - marginTop
+                )}
+                fill="url(#sbArenaTpBandGrad)"
+              />
+              <line
+                x1={marginLeft}
+                x2={width - marginRight}
+                y1={tpBandY}
+                y2={tpBandY}
+                stroke="#10b981"
+                strokeWidth={position ? "2.6" : "2"}
+                strokeDasharray={position ? "7 4" : "5 4"}
+                strokeOpacity={position ? "1" : "0.85"}
+              />
+              <rect
+                x={marginLeft + (compactMobile ? 142 : 8)}
+                y={Math.max(marginTop + 2, isShortPosition ? tpBandY + 4 : tpBandY - 19)}
+                width={isMobileViewport ? 98 : 178}
+                height={17}
+                rx={4}
+                fill="rgba(4, 38, 30, 0.96)"
+                stroke="#10b981"
+                strokeWidth="1.15"
+              />
+              <text
+                x={marginLeft + (compactMobile ? 148 : 14)}
+                y={Math.max(marginTop + 14, isShortPosition ? tpBandY + 16 : tpBandY - 7)}
+                fill="#d1fae5"
+                fontSize={isMobileViewport ? "9.5" : "10"}
+                fontFamily="monospace"
+                fontWeight="800"
+              >
+                {isMobileViewport
+                  ? `GOAL +${activeTargetPctLabel ?? ""}%`
+                  : `GOAL · TAKE PROFIT ${activeTargetPctLabel ? `+${activeTargetPctLabel}%` : ""}`}
+              </text>
+              <rect
+                x={width - marginRight + 2}
+                y={tpBandY - 9.5}
+                width={marginRight - 4}
+                height={19}
+                rx={3}
+                fill="#042c24"
+                stroke="#10b981"
+                strokeWidth="1.1"
+              />
+              <text
+                x={width - marginRight + 5}
+                y={tpBandY + 3.5}
+                fill="#a7f3d0"
+                fontSize={isMobileViewport ? "9" : "9.5"}
+                fontFamily="monospace"
+                fontWeight="bold"
+              >
+                TP {activeTargetPrice.toFixed(1)}
+              </text>
+            </g>
+          )}
+
+          {/* Bold Red Stop Loss Safety Net Band */}
+          {activeStopPrice !== null && slBandY !== null ? (
+            <g data-testid="chart-sl-band">
+              <rect
+                x={marginLeft}
+                y={isShortPosition ? marginTop : slBandY}
+                width={plotW}
+                height={Math.max(
+                  6,
+                  isShortPosition ? slBandY - marginTop : marginTop + plotH - slBandY
+                )}
+                fill="url(#sbArenaSlBandGrad)"
+              />
+              <line
+                x1={marginLeft}
+                x2={width - marginRight}
+                y1={slBandY}
+                y2={slBandY}
+                stroke="#f43f5e"
+                strokeWidth={position ? "2.6" : "2"}
+                strokeDasharray={position ? "7 4" : "5 4"}
+                strokeOpacity={position ? "1" : "0.85"}
+              />
+              <rect
+                x={marginLeft + 8}
+                y={Math.min(
+                  marginTop + plotH - 19,
+                  isShortPosition ? slBandY - 19 : slBandY + 4
+                )}
+                width={isMobileViewport ? 132 : 196}
+                height={17}
+                rx={4}
+                fill="rgba(45, 7, 18, 0.96)"
+                stroke="#f43f5e"
+                strokeWidth="1.15"
+              />
+              <text
+                x={marginLeft + 14}
+                y={Math.min(
+                  marginTop + plotH - 7,
+                  isShortPosition ? slBandY - 7 : slBandY + 16
+                )}
+                fill="#ffe4e6"
+                fontSize={isMobileViewport ? "9.5" : "10"}
+                fontFamily="monospace"
+                fontWeight="800"
+              >
+                {isMobileViewport
+                  ? `SAFETY NET -${activeStopPctLabel ?? ""}%`
+                  : `SAFETY NET · STOP LOSS ${activeStopPctLabel ? `-${activeStopPctLabel}%` : ""}`}
+              </text>
+              <rect
+                x={width - marginRight + 2}
+                y={slBandY - 9.5}
+                width={marginRight - 4}
+                height={19}
+                rx={3}
+                fill="#2b0a14"
+                stroke="#f43f5e"
+                strokeWidth="1.1"
+              />
+              <text
+                x={width - marginRight + 5}
+                y={slBandY + 3.5}
+                fill="#fda4af"
+                fontSize={isMobileViewport ? "9" : "9.5"}
+                fontFamily="monospace"
+                fontWeight="bold"
+              >
+                SL {activeStopPrice.toFixed(1)}
+              </text>
+            </g>
+          ) : (
+            <g data-testid="chart-no-safety-net">
+              <rect
+                x={marginLeft + 8}
+                y={marginTop + plotH - 22}
+                width={isMobileViewport ? 186 : 232}
+                height={18}
+                rx={4}
+                fill="rgba(45, 24, 5, 0.94)"
+                stroke="#f59e0b"
+                strokeWidth="1.1"
+              />
+              <text
+                x={marginLeft + 15}
+                y={marginTop + plotH - 10}
+                fill="#fcd34d"
+                fontSize={isMobileViewport ? "9" : "10"}
+                fontFamily="monospace"
+                fontWeight="bold"
+              >
+                ⚠ NO SAFETY NET · STOP LOSS OFF
+              </text>
+            </g>
+          )}
+
           {/* Shaded crystal area under elapsed price */}
           {areaPath && <path d={areaPath} fill="url(#sbArenaPriceFill)" />}
 
-          {/* Candlesticks for elapsed bars */}
+          {/* Bold Chunky Candlesticks for active window */}
           {activeBars.map((b) => {
             const cx = toX(b.tick);
             const isUp = b.close >= b.open;
@@ -658,25 +917,25 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             const yOpen = toY(b.open);
             const yClose = toY(b.close);
             const bodyTop = Math.min(yOpen, yClose);
-            const bodyH = Math.max(1.8, Math.abs(yClose - yOpen));
+            const bodyH = Math.max(2.6, Math.abs(yClose - yOpen));
             const color = isUp ? "#00f5d4" : "#f43f5e";
             return (
-              <g key={b.tick} opacity={b.tick === safeTick ? 1 : 0.72}>
+              <g key={b.tick} opacity={b.tick === safeTick ? 1 : 0.85}>
                 <line
                   x1={cx}
                   x2={cx}
                   y1={yHigh}
                   y2={yLow}
                   stroke={color}
-                  strokeWidth="1.2"
+                  strokeWidth={isFollowZoom ? "1.9" : "1.3"}
                 />
                 <rect
-                  x={cx - 2.3}
+                  x={cx - candleWidth / 2}
                   y={bodyTop}
-                  width={4.6}
+                  width={candleWidth}
                   height={bodyH}
                   fill={color}
-                  rx="0.6"
+                  rx="1.2"
                 />
               </g>
             );
@@ -687,8 +946,8 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             <polyline
               fill="none"
               stroke="#38bdf8"
-              strokeWidth="1.5"
-              strokeOpacity="0.78"
+              strokeWidth="1.6"
+              strokeOpacity="0.72"
               points={emaLinePoints}
             />
           )}
@@ -698,81 +957,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             <polyline
               fill="none"
               stroke={regimeVis.lineColor}
-              strokeWidth="2.2"
+              strokeWidth={isFollowZoom ? "2.8" : "2.2"}
               points={priceLinePoints}
             />
-          )}
-
-          {/* Armed / Active Take Profit Rail */}
-          {activeTargetPrice !== null && (
-            <g>
-              <line
-                x1={marginLeft}
-                x2={width - marginRight}
-                y1={toY(activeTargetPrice)}
-                y2={toY(activeTargetPrice)}
-                stroke="#00f5d4"
-                strokeWidth={position ? "1.6" : "1.1"}
-                strokeDasharray={position ? "6 4" : "3 5"}
-                strokeOpacity={position ? "0.95" : "0.5"}
-              />
-              <rect
-                x={width - marginRight + 3}
-                y={toY(activeTargetPrice) - 9}
-                width={70}
-                height={18}
-                rx={3}
-                fill="#042622"
-                stroke="#00f5d4"
-                strokeWidth="0.8"
-              />
-              <text
-                x={width - marginRight + 7}
-                y={toY(activeTargetPrice) + 3.5}
-                fill="#00f5d4"
-                fontSize="9.5"
-                fontFamily="monospace"
-                fontWeight="bold"
-              >
-                TP {activeTargetPrice.toFixed(1)}
-              </text>
-            </g>
-          )}
-
-          {/* Armed / Active Stop Loss Rail */}
-          {activeStopPrice !== null && (
-            <g>
-              <line
-                x1={marginLeft}
-                x2={width - marginRight}
-                y1={toY(activeStopPrice)}
-                y2={toY(activeStopPrice)}
-                stroke="#f43f5e"
-                strokeWidth={position ? "1.6" : "1.1"}
-                strokeDasharray={position ? "6 4" : "3 5"}
-                strokeOpacity={position ? "0.95" : "0.55"}
-              />
-              <rect
-                x={width - marginRight + 3}
-                y={toY(activeStopPrice) - 9}
-                width={70}
-                height={18}
-                rx={3}
-                fill="#2b0a14"
-                stroke="#f43f5e"
-                strokeWidth="0.8"
-              />
-              <text
-                x={width - marginRight + 7}
-                y={toY(activeStopPrice) + 3.5}
-                fill="#fda4af"
-                fontSize="9.5"
-                fontFamily="monospace"
-                fontWeight="bold"
-              >
-                SL {activeStopPrice.toFixed(1)}
-              </text>
-            </g>
           )}
 
           {/* Open Position Entry Rail */}
@@ -784,22 +971,22 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 y1={toY(position.entryPrice)}
                 y2={toY(position.entryPrice)}
                 stroke="#ffffff"
-                strokeWidth="1.4"
+                strokeWidth="1.5"
                 strokeDasharray="4 3"
               />
               <rect
                 x={marginLeft + 6}
                 y={toY(position.entryPrice) - 18}
                 width={132}
-                height={16}
-                rx={2}
-                fill="rgba(7, 14, 27, 0.92)"
-                stroke="rgba(255,255,255,0.5)"
-                strokeWidth="0.8"
+                height={17}
+                rx={3}
+                fill="rgba(7, 14, 27, 0.94)"
+                stroke="rgba(255,255,255,0.6)"
+                strokeWidth="0.9"
               />
               <text
                 x={marginLeft + 11}
-                y={toY(position.entryPrice) - 7}
+                y={toY(position.entryPrice) - 6.5}
                 fill="#ffffff"
                 fontSize="9.5"
                 fontFamily="monospace"
@@ -816,7 +1003,6 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             const boxEdgeY = c.boxY > c.anchorY ? c.boxY : c.boxY + c.boxH;
             return (
               <g key={c.id}>
-                {/* Leader line from exact chart coordinate to collision-free pill */}
                 <line
                   x1={c.anchorX}
                   y1={c.anchorY}
@@ -828,7 +1014,6 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                   strokeDasharray={c.kind === "racing" ? "3 2" : undefined}
                 />
 
-                {/* Anchor Marker on Price Line */}
                 {c.isLiq ? (
                   <>
                     {isFreshLiqBurst && (
@@ -896,7 +1081,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                   <circle
                     cx={c.anchorX}
                     cy={c.anchorY}
-                    r="4.8"
+                    r="5"
                     fill={c.accentColor}
                     stroke="#030711"
                     strokeWidth="1.5"
@@ -904,7 +1089,6 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                   />
                 )}
 
-                {/* Crisp High-Contrast Name + Equity Pill Label (readable at 390px phone & 1440px Tesla) */}
                 <rect
                   x={c.boxX}
                   y={c.boxY}
@@ -917,10 +1101,10 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 />
                 <text
                   x={boxCenterX}
-                  y={c.boxY + 16}
+                  y={c.boxY + (isMobileViewport ? 14 : 16)}
                   textAnchor="middle"
                   fill={c.textFill}
-                  fontSize="12.5"
+                  fontSize={pillFontSize}
                   fontFamily="monospace"
                   fontWeight="bold"
                 >
@@ -931,88 +1115,92 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           })}
 
           {/* Closed Human Trade Markers + Event-Driven SL / TP Chart Shock Rings */}
-          {trades.map((tr) => {
-            const isLatest = latestTrade?.id === tr.id;
-            const exitX = toX(tr.exitTick);
-            const exitY = toY(tr.exitPrice);
-            return (
-              <g key={tr.id}>
-                <circle
-                  cx={toX(tr.entryTick)}
-                  cy={toY(tr.entryPrice)}
-                  r="4"
-                  fill={tr.side === "LONG" ? "#00f5d4" : "#f43f5e"}
-                  stroke="#030711"
-                  strokeWidth="1.2"
-                />
-                {isLatest && flashEvent === "TAKE_PROFIT" && tr.exitReason === "TAKE_PROFIT" && (
-                  <circle
-                    cx={exitX}
-                    cy={exitY}
-                    r="12"
-                    fill="none"
-                    stroke="#10b981"
-                    strokeWidth="2.8"
-                    className="arena-tp-ring"
-                  />
-                )}
-                {isLatest &&
-                  flashEvent === "TAKE_PROFIT_RECKLESS" &&
-                  tr.exitReason === "TAKE_PROFIT" && (
+          {trades
+            .filter((tr) => tr.exitTick >= windowStart)
+            .map((tr) => {
+              const isLatest = latestTrade?.id === tr.id;
+              const exitX = toClampedX(tr.exitTick);
+              const exitY = toY(tr.exitPrice);
+              return (
+                <g key={tr.id}>
+                  {tr.entryTick >= windowStart && (
+                    <circle
+                      cx={toX(tr.entryTick)}
+                      cy={toY(tr.entryPrice)}
+                      r="4.2"
+                      fill={tr.side === "LONG" ? "#00f5d4" : "#f43f5e"}
+                      stroke="#030711"
+                      strokeWidth="1.2"
+                    />
+                  )}
+                  {isLatest && flashEvent === "TAKE_PROFIT" && tr.exitReason === "TAKE_PROFIT" && (
                     <circle
                       cx={exitX}
                       cy={exitY}
-                      r="12"
+                      r="13"
                       fill="none"
-                      stroke="#f59e0b"
+                      stroke="#10b981"
                       strokeWidth="2.8"
                       className="arena-tp-ring"
                     />
                   )}
-                {isLatest && flashEvent === "STOP_LOSS" && tr.exitReason === "STOP_LOSS" && (
+                  {isLatest &&
+                    flashEvent === "TAKE_PROFIT_RECKLESS" &&
+                    tr.exitReason === "TAKE_PROFIT" && (
+                      <circle
+                        cx={exitX}
+                        cy={exitY}
+                        r="13"
+                        fill="none"
+                        stroke="#f59e0b"
+                        strokeWidth="2.8"
+                        className="arena-tp-ring"
+                      />
+                    )}
+                  {isLatest && flashEvent === "STOP_LOSS" && tr.exitReason === "STOP_LOSS" && (
+                    <circle
+                      cx={exitX}
+                      cy={exitY}
+                      r="13"
+                      fill="none"
+                      stroke="#f43f5e"
+                      strokeWidth="2.6"
+                      className="arena-explosion-ring"
+                    />
+                  )}
                   <circle
                     cx={exitX}
                     cy={exitY}
-                    r="12"
-                    fill="none"
-                    stroke="#f43f5e"
-                    strokeWidth="2.6"
-                    className="arena-explosion-ring"
+                    r="4.5"
+                    fill="#ffffff"
+                    stroke={tr.pnlDollar >= 0 ? "#00f5d4" : "#f43f5e"}
+                    strokeWidth="1.8"
                   />
-                )}
-                <circle
-                  cx={exitX}
-                  cy={exitY}
-                  r="4.2"
-                  fill="#ffffff"
-                  stroke={tr.pnlDollar >= 0 ? "#00f5d4" : "#f43f5e"}
-                  strokeWidth="1.8"
-                />
-              </g>
-            );
-          })}
+                </g>
+              );
+            })}
 
           {/* Live Current Tick Beacon */}
           <circle
             key={`beacon-${safeTick}`}
             cx={toX(currentBar.tick)}
             cy={toY(currentBar.close)}
-            r="7.5"
-            fill={`${regimeVis.lineColor}38`}
+            r="9.5"
+            fill={`${regimeVis.lineColor}44`}
             className={isRunning ? "arena-tick-pulse" : ""}
           />
           <circle
             cx={toX(currentBar.tick)}
             cy={toY(currentBar.close)}
-            r="3.8"
+            r="4.6"
             fill="#ffffff"
             stroke={regimeVis.lineColor}
-            strokeWidth="2"
+            strokeWidth="2.2"
           />
         </svg>
       </div>
 
-      {/* Clean Legend Footer (hidden on mobile during live mission so Top-3 + Sticky Deck fit one 390px screen) */}
+      {/* Clean Legend Footer (hidden on mobile during live mission so Top Strip + Hero Chart + Slim Rival Bar + Thumb Deck fit 390x844 with zero scroll) */}
       <div
         className={`${
           compactMobile ? "hidden lg:flex" : "flex"
@@ -1036,8 +1224,8 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             FOMO
           </span>
         </div>
-        <span className="text-slate-500">
-          SIMULATION · Synthetic Series · Not Live Data
+        <span className="text-[10.5px] text-slate-400">
+          SIMULATION · Paper Money Only · Not Live Data
         </span>
       </div>
     </div>

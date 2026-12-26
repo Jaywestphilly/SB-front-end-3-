@@ -201,10 +201,15 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
       expect(btn.className).not.toContain("text-slate-950");
     }
 
-    // Selected state clearly visible with laser ring on default 25% size button
+    // Default SAFE preset (25% / -2% / +4%) is armed with laser ring; Tune reveals custom 25% button
+    const safePresetBtn = screen.getByTestId("preset-safe");
+    expect(safePresetBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(safePresetBtn.className).toContain("sb-hologlass-btn--selected");
+    fireEvent.click(screen.getByTestId("risk-tune-btn"));
     const size25Btn = screen.getByRole("button", { name: "25%" });
     expect(size25Btn.getAttribute("aria-pressed")).toBe("true");
     expect(size25Btn.className).toContain("sb-hologlass-btn--selected");
+    fireEvent.click(screen.getByTestId("risk-tune-btn"));
 
     // Toggle speed to 2x, execute BUY + HOLD, end run
     fireEvent.click(speedBtn);
@@ -212,6 +217,7 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
 
     fireEvent.click(buyBtn);
     expect(screen.getByTestId("active-position-side").textContent).toContain("LONG 25%");
+    expect(screen.getByTestId("cash-out-btn").textContent).toContain("CASH OUT");
     fireEvent.click(holdBtn);
     fireEvent.click(stepBtn);
     fireEvent.click(endBtn);
@@ -406,6 +412,7 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
 
     // 3. UI check: reckless TP shows amber warning callout/banner, and manual End logs "Ended mission early"
     render(<TheArenaHub />);
+    fireEvent.click(screen.getByTestId("risk-tune-btn"));
     fireEvent.click(screen.getByRole("button", { name: "100%" }));
     const offButtons = screen.getAllByRole("button", { name: "Off" });
     fireEvent.click(offButtons[0]); // Stop Loss Off
@@ -427,6 +434,73 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     const ledgerText = screen.getByTestId("arena-trust-ledger").textContent ?? "";
     expect(ledgerText).toContain("Ended mission early");
     expect(ledgerText.toLowerCase()).not.toContain("timer expiration");
+  });
+
+  it("delivers Simple Arcade beginner default (28s rolling chart, TP/SL bands, SAFE/BALANCED/YOLO presets, CASH OUT, zero jargon wall) and reveals quant tools via Pro Desk", () => {
+    render(<TheArenaHub />);
+
+    // 1. Hero chart defaults to 28s rolling follow zoom, renders green TP goal band + red SL safety net band, toggles cleanly to Full 90s
+    const chartSurface = screen.getByTestId("arena-chart-surface");
+    expect(chartSurface.getAttribute("data-zoom-mode")).toBe("FOLLOW");
+    expect(screen.getByTestId("chart-tp-band")).toBeInTheDocument();
+    expect(screen.getByTestId("chart-sl-band")).toBeInTheDocument();
+
+    const zoomBtn = screen.getByTestId("chart-zoom-toggle");
+    expect(zoomBtn.textContent).toContain("28s Zoom");
+    fireEvent.click(zoomBtn);
+    expect(chartSurface.getAttribute("data-zoom-mode")).toBe("FULL");
+    expect(zoomBtn.textContent).toContain("Full 90s");
+    fireEvent.click(zoomBtn);
+    expect(chartSurface.getAttribute("data-zoom-mode")).toBe("FOLLOW");
+
+    // 2. Beginner default has zero quant jargon wall (no bps, R:R, Max Drawdown, SIG/VEL/RIV/LES, Order Book, or Sim Tape)
+    const cockpitText = screen.getByTestId("solo-ops-cockpit").textContent ?? "";
+    expect(cockpitText).not.toMatch(/\bbps\b/i);
+    expect(cockpitText).not.toContain("R:R");
+    expect(cockpitText).not.toContain("Max Drawdown");
+    expect(screen.queryByTestId("core-telemetry-bars")).toBeNull();
+    expect(screen.queryByTestId("arena-order-book-panel")).toBeNull();
+    expect(screen.queryByTestId("pro-market-telemetry")).toBeNull();
+    expect(screen.queryByTestId("custom-risk-grid")).toBeNull();
+
+    // 3. Presets switch cleanly: SAFE (default) -> BALANCED -> YOLO (shows warning & removes safety net band)
+    expect(screen.getByTestId("preset-safe").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByTestId("preset-balanced"));
+    expect(screen.getByTestId("preset-balanced").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByTestId("arcade-shield-card").textContent).toContain("50%");
+
+    fireEvent.click(screen.getByTestId("preset-yolo"));
+    expect(screen.getByTestId("preset-yolo").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByTestId("yolo-discipline-warning").textContent).toContain("Discipline Cap");
+    expect(screen.queryByTestId("chart-sl-band")).toBeNull();
+    expect(screen.getByTestId("chart-no-safety-net")).toBeInTheDocument();
+
+    // Back to SAFE -> open BUY -> CASH OUT closes trade cleanly with live PnL label
+    fireEvent.click(screen.getByTestId("preset-safe"));
+    expect(screen.getByTestId("chart-sl-band")).toBeInTheDocument();
+    const buyBtn = screen.getByRole("button", { name: /^BUY$/i });
+    const sellBtn = screen.getByRole("button", { name: /^SELL$/i });
+    const holdBtn = screen.getByRole("button", { name: /^HOLD/i });
+    expect(buyBtn.textContent).toContain("Up");
+    expect(holdBtn.textContent).toContain("Wait");
+    expect(sellBtn.textContent).toContain("Down");
+
+    fireEvent.click(buyBtn);
+    const cashOutBtn = screen.getByTestId("cash-out-btn");
+    expect(cashOutBtn.textContent).toContain("CASH OUT");
+    expect(cashOutBtn.textContent).toContain("LONG 25%");
+    fireEvent.click(cashOutBtn);
+    expect(screen.queryByTestId("cash-out-btn")).toBeNull();
+    expect(screen.getByTestId("active-position-side").textContent).toContain("FLAT (CASH)");
+
+    // 4. Pro Desk toggle reveals Order Book / Sim Tape, 4-Stat Telemetry, Core SIG/VEL/RIV/LES, R:R header, and Custom Risk Grid
+    fireEvent.click(screen.getByTestId("pro-desk-toggle"));
+    expect(screen.getByTestId("arena-order-book-panel")).toBeInTheDocument();
+    expect(screen.getByTestId("pro-deck-metrics-header").textContent).toContain("R:R");
+    expect(screen.getByTestId("pro-account-telemetry-hud").textContent).toContain("Max Drawdown");
+    expect(screen.getByTestId("core-telemetry-bars")).toBeInTheDocument();
+    expect(screen.getByTestId("pro-market-telemetry").textContent).toContain("bps");
+    expect(screen.getByTestId("custom-risk-grid")).toBeInTheDocument();
   });
 
   it("defines dark crystal selected laser ring, vivid action buttons, Day Mode dark crystal preservation, and 60fps Arena hyper-viz animations with full prefers-reduced-motion overrides in CSS", () => {

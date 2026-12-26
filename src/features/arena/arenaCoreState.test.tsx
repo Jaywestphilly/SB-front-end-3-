@@ -366,11 +366,10 @@ describe("Stock Bloc Arena Crystal Core & Laser Tendril State Mapping", () => {
     expect(desktopCore.getAttribute("data-core-mode")).toBe("SELL");
     expect(desktopCore.getAttribute("data-core-color")).toBe("#f43f5e");
 
-    // Reckless 100% + SL Off BUY -> DISCIPLINE_CAP amber lock (#f59e0b)
+    // Reckless YOLO (100% + SL Off) BUY -> DISCIPLINE_CAP amber lock (#f59e0b) + warning
     fireEvent.click(screen.getByRole("button", { name: /^BUY$/i })); // closes SHORT
-    fireEvent.click(screen.getByRole("button", { name: "100%" }));
-    const offButtons = screen.getAllByRole("button", { name: "Off" });
-    fireEvent.click(offButtons[0]); // Stop Loss Off
+    fireEvent.click(screen.getByTestId("preset-yolo"));
+    expect(screen.getByTestId("yolo-discipline-warning")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^BUY$/i }));
     expect(desktopCore.getAttribute("data-core-mode")).toBe("DISCIPLINE_CAP");
     expect(desktopCore.getAttribute("data-core-color")).toBe("#f59e0b");
@@ -427,7 +426,7 @@ describe("Stock Bloc Arena Crystal Core & Laser Tendril State Mapping", () => {
       expect(idle.tendrils[key].packetCount).toBeGreaterThanOrEqual(2);
     }
 
-    // 2. Interior screen-blended overlay inside isolated solo-ops-cockpit (zero text washout in Dark & Day Mode)
+    // 2. Interior screen-blended overlay inside isolated solo-ops-cockpit; Pro Desk reveals Order Book & telemetry bars
     const { unmount: unmountHub } = render(<TheArenaHub />);
     const cockpit = screen.getByTestId("solo-ops-cockpit");
     const hubCanvas = screen.getByTestId("arena-tendril-canvas");
@@ -435,7 +434,13 @@ describe("Stock Bloc Arena Crystal Core & Laser Tendril State Mapping", () => {
     expect(hubCanvas.className).toContain("z-[3]");
     expect(hubCanvas.className).toContain("mix-blend-screen");
     expect(hubCanvas.getAttribute("data-tendril-layer")).toBe("interior-screen");
+    expect(screen.getByTestId("arcade-shield-card")).toBeInTheDocument();
+    expect(screen.queryByTestId("arena-order-book-panel")).toBeNull();
+    expect(screen.queryByTestId("core-telemetry-bars")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("pro-desk-toggle"));
     expect(screen.getByTestId("arena-order-book-panel")).toBeInTheDocument();
+    expect(screen.getByTestId("core-telemetry-bars")).toBeInTheDocument();
     unmountHub();
 
     // 3. Reduced motion draws full curved Bezier tendrils + interior socket glows (never bare straight lines) with 0 rAF calls
