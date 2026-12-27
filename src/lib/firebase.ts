@@ -67,7 +67,8 @@ export const AUTH_RETURN_PATH_KEY = "stockbloc_auth_return_path";
 export function saveAuthReturnPath(path?: string): void {
   if (typeof window === "undefined") return;
   try {
-    const target = path || `${window.location.pathname}${window.location.search}`;
+    const target =
+      path || `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (target && target.startsWith("/")) {
       sessionStorage.setItem(AUTH_RETURN_PATH_KEY, target);
     }

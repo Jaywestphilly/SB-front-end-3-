@@ -22,36 +22,7 @@ export const UsernamePromptModal = () => {
     }
 
     setUid(user.uid);
-
-    // Do not interrupt /the-arena sign-in flow; The Arena has its own inline @handle bar
-    if (typeof window !== "undefined" && window.location.pathname.toLowerCase().startsWith("/the-arena")) {
-      setIsOpen(false);
-      return;
-    }
-
-    let active = true;
-    void (async () => {
-      const docRef = doc(db, "users", user.uid);
-      try {
-        const snap = await getDoc(docRef);
-        if (!active) return;
-        if (snap.exists() && snap.data().username) {
-          setIsOpen(false);
-        } else {
-          const defaultName = user.displayName
-            ? user.displayName.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase()
-            : "";
-          setUsername(defaultName);
-          setIsOpen(true);
-        }
-      } catch (e) {
-        console.error("Error fetching user profile for username check:", e);
-      }
-    })();
-
-    return () => {
-      active = false;
-    };
+    setIsOpen(false);
   }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {

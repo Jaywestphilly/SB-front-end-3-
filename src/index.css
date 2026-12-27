@@ -1729,13 +1729,17 @@ html.day-mode.arena-mobile-live body {
 
 html.day-mode [data-testid="how-to-play-modal"],
 html.day-mode [data-testid="bottom-nav-sheet-dialog"],
-html.day-mode [data-testid="auth-modal-dialog"] {
+html.day-mode [data-testid="auth-modal-dialog"],
+html.day-mode [data-testid="account-menu-popover"],
+html.day-mode [data-testid="logout-confirm-dialog"] {
   filter: invert(1) hue-rotate(180deg);
 }
 
 html.day-mode [data-testid="how-to-play-modal"] .sb-liquid-glass-modal,
 html.day-mode [data-testid="bottom-nav-sheet-dialog"] .sb-liquid-glass-modal,
-html.day-mode [data-testid="auth-modal-dialog"] .sb-liquid-glass-modal {
+html.day-mode [data-testid="auth-modal-dialog"] .sb-liquid-glass-modal,
+html.day-mode [data-testid="account-menu-popover"].sb-liquid-glass-modal,
+html.day-mode [data-testid="logout-confirm-dialog"] .sb-liquid-glass-modal {
   background-color: #061120;
   color: #ffffff;
 }
@@ -1765,7 +1769,9 @@ html.day-mode > body > [data-testid="arena-execution-deck"] .sb-hologlass-btn,
 html.day-mode .liquid-glass-header .sb-hologlass-btn,
 html.day-mode [data-testid="how-to-play-modal"] .sb-hologlass-btn,
 html.day-mode [data-testid="bottom-nav-sheet-dialog"] .sb-hologlass-btn,
-html.day-mode [data-testid="auth-modal-dialog"] .sb-hologlass-btn {
+html.day-mode [data-testid="auth-modal-dialog"] .sb-hologlass-btn,
+html.day-mode [data-testid="account-menu-popover"] .sb-hologlass-btn,
+html.day-mode [data-testid="logout-confirm-dialog"] .sb-hologlass-btn {
   --sb-hg-crystal-fill: linear-gradient(
     180deg,
     rgba(7, 18, 34, 0.92) 0%,
@@ -1783,7 +1789,9 @@ html.day-mode [data-testid="the-arena-root"] video,
 html.day-mode [data-testid="the-arena-root"] iframe,
 html.day-mode [data-testid="how-to-play-modal"] img,
 html.day-mode [data-testid="bottom-nav-sheet-dialog"] img,
-html.day-mode [data-testid="auth-modal-dialog"] img {
+html.day-mode [data-testid="auth-modal-dialog"] img,
+html.day-mode [data-testid="account-menu-popover"] img,
+html.day-mode [data-testid="logout-confirm-dialog"] img {
   filter: none;
 }
 

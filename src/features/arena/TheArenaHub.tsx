@@ -32,6 +32,10 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import {
+  AccountMenuChip,
+  resolveAccountDisplayIdentity,
+} from "../../components/AccountMenuChip";
+import {
   ARENA_MISSION_DURATION_SECONDS,
   ARENA_SCENARIOS,
   ARENA_STORAGE_KEY,
@@ -245,7 +249,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   );
 
   // Phase 2: Unified Firebase Auth (shared single AuthContext across site & Arena) + Persistent Leaderboard State
-  const { user: authContextUser } = useAuth();
+  const {
+    user: authContextUser,
+    arenaProfile: contextArenaProfile,
+    arenaRank: contextArenaRank,
+    arenaLevelProgress: contextArenaLevelProgress,
+    syncArenaProfileSnapshot,
+    signOutUser,
+  } = useAuth();
   const arenaUserFromContext = useMemo<ArenaAuthUserLike | null>(() => {
     if (!authContextUser) return null;
     return {
@@ -328,12 +339,44 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     void refreshPersistentLeaderboard(activeBoard, boardScenarioFilter);
   }, [activeBoard, boardScenarioFilter, refreshPersistentLeaderboard]);
 
+  // Keep Arena local state synced immediately with AuthContext snapshot (avoids flicker across reloads & route switches)
+  useEffect(() => {
+    if (authUserOverride !== undefined) return;
+    if (!authContextUser) {
+      setMyProfile(null);
+      setMyRank(null);
+      setLastRunSyncState({ status: "idle" });
+      setClaimFeedback(null);
+      setLevelProgress(loadGuestArenaLevelProgress());
+      setLocalHistory(loadLocalHistory());
+      return;
+    }
+    if (contextArenaProfile) {
+      setMyProfile(contextArenaProfile);
+    }
+    if (contextArenaRank !== null) {
+      setMyRank(contextArenaRank);
+    }
+    if (contextArenaLevelProgress) {
+      setLevelProgress(sanitizeArenaLevelProgress(contextArenaLevelProgress));
+    }
+  }, [
+    authUserOverride,
+    authContextUser,
+    contextArenaProfile,
+    contextArenaRank,
+    contextArenaLevelProgress,
+  ]);
+
   const refreshMyArenaProfile = useCallback(
     async (user: ArenaAuthUserLike | null) => {
       if (!user) {
         setMyProfile(null);
         setMyRank(null);
+        setLastRunSyncState({ status: "idle" });
+        setClaimFeedback(null);
         setLevelProgress(loadGuestArenaLevelProgress());
+        setLocalHistory(loadLocalHistory());
         return;
       }
       try {
@@ -354,12 +397,19 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           } else {
             setLevelProgress(createDefaultArenaLevelProgress());
           }
+          if (authUserOverride === undefined) {
+            syncArenaProfileSnapshot(
+              res.data.profile,
+              res.data.rank,
+              serverProg ?? null
+            );
+          }
         }
       } catch {
         // Ignore silent token refresh failures when offline
       }
     },
-    []
+    [authUserOverride, syncArenaProfileSnapshot]
   );
 
   useEffect(() => {
@@ -843,6 +893,13 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           if (serverProg) {
             setLevelProgress(sanitizeArenaLevelProgress(serverProg));
           }
+          if (authUserOverride === undefined) {
+            syncArenaProfileSnapshot(
+              res.data.profile,
+              res.data.rank,
+              serverProg ?? null
+            );
+          }
           setLastRunSyncState({
             status: "verified",
             runId: res.data.run.runId,
@@ -1037,6 +1094,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         if ("data" in res) {
           setMyProfile(res.data.profile);
           setMyRank(res.data.rank);
+          if (authUserOverride === undefined) {
+            syncArenaProfileSnapshot(res.data.profile, res.data.rank);
+          }
           void refreshPersistentLeaderboard("human", boardScenarioFilter);
           return { ok: true };
         }
@@ -1045,7 +1105,13 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         return { ok: false, error: "Could not save handle right now." };
       }
     },
-    [effectiveAuthUser, refreshPersistentLeaderboard, boardScenarioFilter]
+    [
+      effectiveAuthUser,
+      authUserOverride,
+      syncArenaProfileSnapshot,
+      refreshPersistentLeaderboard,
+      boardScenarioFilter,
+    ]
   );
 
   const unclaimedGuestRuns = useMemo(
@@ -1094,6 +1160,13 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         res.data.levelProgress ?? res.data.profile?.levelProgress;
       if (serverProg) {
         setLevelProgress(sanitizeArenaLevelProgress(serverProg));
+      }
+      if (authUserOverride === undefined && res.data.profile) {
+        syncArenaProfileSnapshot(
+          res.data.profile,
+          res.data.rank,
+          serverProg ?? null
+        );
       }
 
       const claimedMap = new Map(
@@ -1811,15 +1884,110 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 </h1>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setIsHowToPlayOpen(true)}
-                data-testid="how-to-play-btn"
-                className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-3 sm:px-3.5 py-2 rounded-lg text-xs font-mono font-extrabold uppercase tracking-wider text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-              >
-                <HelpCircle className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
-                <span>HOW TO PLAY</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <AccountMenuChip
+                  onOpenAuth={handleOpenAuthModal}
+                  variant="arena"
+                  testIdPrefix="arena-account"
+                  overrideSignedIn={Boolean(effectiveAuthUser)}
+                  overrideHandle={myProfile?.handle ?? null}
+                  overrideEmail={effectiveAuthUser?.email ?? null}
+                  overrideDisplayName={effectiveAuthUser?.displayName ?? null}
+                  overrideSbIq={
+                    myProfile && myProfile.verifiedRunsCount > 0
+                      ? myProfile.bestSbIq
+                      : null
+                  }
+                  overrideRank={myRank}
+                  overrideOnSignOut={
+                    authUserOverride !== undefined
+                      ? () => {
+                          setMyProfile(null);
+                          setMyRank(null);
+                          setLevelProgress(loadGuestArenaLevelProgress());
+                        }
+                      : signOutUser
+                  }
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setIsHowToPlayOpen(true)}
+                  data-testid="how-to-play-btn"
+                  className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-3 sm:px-3.5 py-2 rounded-lg text-xs font-mono font-extrabold uppercase tracking-wider text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <HelpCircle className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
+                  <span>HOW TO PLAY</span>
+                </button>
+              </div>
+            </div>
+
+            {/* First-Screen Auth Visibility Strip: Playing as @handle when signed in; Sign In to Save Rank ONLY when signed out */}
+            <div
+              data-testid="arena-first-screen-auth-bar"
+              className={`rounded-xl border px-3 py-2 flex flex-wrap items-center justify-between gap-2 ${
+                effectiveAuthUser
+                  ? "border-emerald-400/40 bg-emerald-950/25"
+                  : "border-cyan-400/30 bg-[#050e1c]/90"
+              }`}
+            >
+              {effectiveAuthUser ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"
+                    />
+                    <span
+                      data-testid="arena-playing-as-label"
+                      className="text-xs sm:text-[13px] font-mono font-extrabold text-emerald-200 truncate"
+                    >
+                      {
+                        resolveAccountDisplayIdentity({
+                          arenaHandle: myProfile?.handle ?? null,
+                          email: effectiveAuthUser.email ?? null,
+                          displayName: effectiveAuthUser.displayName ?? null,
+                        }).playingAsLabel
+                      }
+                    </span>
+                    <span className="text-slate-600">·</span>
+                    <span className="text-[11px] font-mono text-slate-200 tabular-nums">
+                      SB IQ{" "}
+                      <strong className="text-[#00f5d4]">
+                        {myProfile && myProfile.verifiedRunsCount > 0
+                          ? myProfile.bestSbIq
+                          : "—"}
+                      </strong>
+                      {myRank ? (
+                        <>
+                          {" "}
+                          · Rank <strong className="text-amber-300">#{myRank}</strong>
+                        </>
+                      ) : null}
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-mono font-bold text-emerald-300 shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                    <span>Sync On</span>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <div className="text-xs text-slate-200 min-w-0">
+                    <strong className="text-white font-bold">Guest Play Open:</strong>{" "}
+                    Progress saves on this device automatically.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleOpenAuthModal}
+                    data-testid="arena-first-screen-signin-save-rank"
+                    className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  >
+                    <LogIn className="h-3.5 w-3.5 text-[#00f5d4] shrink-0" aria-hidden="true" />
+                    <span>Sign In to Save Rank</span>
+                  </button>
+                </>
+              )}
             </div>
 
             {/* Plain 3-Step Strip (Understood in 5 Seconds) */}

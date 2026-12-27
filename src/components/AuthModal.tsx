@@ -39,11 +39,6 @@ interface AuthModalProps {
   onClose: () => void;
 }
 
-function isOnArenaRoute(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.location.pathname.toLowerCase().startsWith("/the-arena");
-}
-
 function isTopLevelWindow(): boolean {
   if (typeof window === "undefined") return false;
   try {
@@ -125,6 +120,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const [passwordInput, setPasswordInput] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [isProfilePublic, setIsProfilePublic] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   // Real Firebase Auth is the single source of truth — never fall back to synthetic local profiles
   const currentUser: UserProfile | null =
@@ -197,9 +193,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       photoURL: signedUser.photoURL,
     };
     saveUserDataLocally("profile", prof);
-    consumeAuthReturnPath();
-
-    const onArena = isOnArenaRoute();
+    const savedReturnPath = consumeAuthReturnPath();
+    if (typeof window !== "undefined" && savedReturnPath && savedReturnPath.startsWith("/")) {
+      const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (currentPath !== savedReturnPath) {
+        window.history.replaceState({}, "", savedReturnPath);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      }
+    }
 
     if (isNewUser) {
       try {
@@ -211,7 +212,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             email: signedUser.email,
             displayName: prof.displayName,
             isNewAccount: true,
-            hasCompletedOnboarding: onArena ? true : false,
+            hasCompletedOnboarding: true,
             createdAt: new Date().toISOString(),
           },
           { merge: true }
@@ -219,19 +220,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       } catch {
         // Non-fatal: Auth state is still active and Arena server verifies via Firebase ID token
       }
-
-      if (!onArena) {
-        sessionStorage.setItem(`stockbloc_just_signed_up_${signedUser.uid}`, "true");
-        window.dispatchEvent(
-          new CustomEvent("stockbloc_trigger_onboarding", {
-            detail: { uid: signedUser.uid, isNewAccount: true },
-          })
-        );
-      }
     }
 
     // Always close the modal after real Firebase sign-in so the user returns directly
-    // to /the-arena (or their current page) in the exact same authenticated session.
+    // to the exact page they signed in from in the same authenticated session.
     onClose();
   };
 
@@ -340,8 +332,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   };
 
   const handleSignOut = async () => {
-    triggerHaptic("light");
+    triggerHaptic("medium");
     await signOutUser();
+    setConfirmSignOut(false);
+    onClose();
   };
 
   const providerBadge =
@@ -463,14 +457,47 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="sb-hologlass-btn sb-hologlass-btn--rose min-h-[44px] w-full py-3 rounded-2xl text-white font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <LogOut className="w-4 h-4 text-rose-300" />
-              <span>Sign Out Account</span>
-            </button>
+            {confirmSignOut ? (
+              <div
+                data-testid="auth-modal-logout-confirm"
+                className="rounded-2xl border border-rose-400/45 bg-rose-950/35 p-3.5 space-y-2.5"
+              >
+                <p className="text-xs text-slate-100 leading-snug">
+                  Sign out across the site and The Arena? Local guest Arena progress stays preserved on this device.
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmSignOut(false)}
+                    className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] py-2 rounded-xl text-white font-extrabold text-xs cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleSignOut()}
+                    data-testid="auth-modal-confirm-signout-btn"
+                    className="sb-hologlass-btn sb-hologlass-btn--rose min-h-[44px] py-2 rounded-xl text-white font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4 text-rose-200" />
+                    <span>Confirm Sign Out</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("light");
+                  setConfirmSignOut(true);
+                }}
+                data-testid="auth-modal-signout-btn"
+                className="sb-hologlass-btn sb-hologlass-btn--rose min-h-[44px] w-full py-3 rounded-2xl text-white font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <LogOut className="w-4 h-4 text-rose-300" />
+                <span>Sign Out Account</span>
+              </button>
+            )}
           </div>
         ) : (
           <div className="space-y-4">

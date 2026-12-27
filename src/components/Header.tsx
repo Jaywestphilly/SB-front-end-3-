@@ -26,6 +26,7 @@ import {
 import { triggerHaptic } from "../utils/haptics";
 import { ViewTab } from "../types";
 import { TAB_TO_ROUTE } from "../app/router";
+import { AccountMenuChip } from "./AccountMenuChip";
 
 const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
   !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
@@ -326,6 +327,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenAiAssistant,
   onOpenLinktree,
   onOpenShare,
+  onOpenAuth,
   onOpenBloombergTerminal,
   onOpenDataStatus,
   onSelectTab,
@@ -499,65 +501,48 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        {/* Mobile Quick Actions & Hamburger (< 640px) */}
-        <div className="order-2 flex sm:hidden items-center gap-2 shrink-0 ml-auto">
+        {/* Right: Persistent Account Chip + Mobile Quick Actions + Desktop Workstation Actions */}
+        <div className="order-2 sm:order-4 flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto sm:ml-0">
+          {/* Mobile Search (< 640px) */}
           <button
             type="button"
             onClick={() => {
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label="Search tickers"
           >
             <Search className="w-4 h-4 text-white" />
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic("selection");
-              setIsMobileMenuOpen((prev) => !prev);
-            }}
-            className="sb-hologlass-btn sb-hologlass-btn--blue min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
-            aria-label={isMobileMenuOpen ? "Close menu" : "Open navigation menu"}
-          >
-            {isMobileMenuOpen ? (
-              <X className="w-5 h-5 text-white" />
-            ) : (
-              <Menu className="w-5 h-5 text-white" />
-            )}
-          </button>
-        </div>
 
-        {/* Right: Workstation Actions (>= 640px) */}
-        <div className="hidden sm:flex sm:order-4 items-center gap-2 shrink-0">
+          {/* Tablet Search (640px - 767px) */}
           <button
             type="button"
             onClick={() => {
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="md:hidden sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer"
+            className="hidden sm:flex md:hidden sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer"
             title="Search tickers (⌘K)"
           >
             <Search className="w-4 h-4 text-white" />
           </button>
 
-          {/* AI Market Copilot */}
+          {/* Desktop Workstation Actions (>= 640px) */}
           <button
             type="button"
             onClick={() => {
               triggerHaptic("selection");
               if (onOpenAiAssistant) onOpenAiAssistant();
             }}
-            className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="Launch AI Market Copilot Chat"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#00f5d4]" />
             <span>COPILOT</span>
           </button>
 
-          {/* My Bloc Portfolio Shortcut */}
           <a
             href={TAB_TO_ROUTE.my_bloc}
             onClick={(e) => {
@@ -566,14 +551,13 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("my_bloc");
             }}
-            className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="My Bloc Saved Portfolio"
           >
             <UserCheck className="w-3.5 h-3.5 text-amber-300" />
             <span>MY BLOC</span>
           </a>
 
-          {/* SB Terminal Workstation */}
           {onOpenBloombergTerminal && (
             <button
               type="button"
@@ -581,7 +565,7 @@ export const Header: React.FC<HeaderProps> = ({
                 triggerHaptic("selection");
                 onOpenBloombergTerminal();
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] px-3 py-1.5 text-white text-[11px] font-alien-hud font-black tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] px-3 py-1.5 text-white text-[11px] font-alien-hud font-black tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
               title="Open SB Terminal Workstation"
             >
               <Terminal className="w-3.5 h-3.5 text-amber-300" />
@@ -589,7 +573,6 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Day / Dark Theme Mode Toggle */}
           {onToggleDayMode && (
             <button
               type="button"
@@ -597,7 +580,7 @@ export const Header: React.FC<HeaderProps> = ({
                 triggerHaptic("medium");
                 onToggleDayMode();
               }}
-              className={`sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 text-[10px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer shrink-0 text-white ${
+              className={`hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 text-[10px] font-mono font-bold items-center justify-center gap-1 cursor-pointer shrink-0 text-white ${
                 isDayMode ? "sb-hologlass-btn--active" : "xeno-cmd-btn"
               }`}
               title="Toggle Day Mode / Dark Mode"
@@ -606,17 +589,40 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Share */}
           <button
             type="button"
             onClick={() => {
               triggerHaptic("light");
               onOpenShare();
             }}
-            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer shrink-0"
             title="Share Stock Bloc"
           >
             <Share2 className="w-4 h-4" />
+          </button>
+
+          {/* Persistent Account Chip — visible on EVERY page on mobile & desktop */}
+          <AccountMenuChip
+            onOpenAuth={onOpenAuth}
+            variant="header"
+            testIdPrefix="header-account"
+          />
+
+          {/* Mobile Hamburger Menu (< 640px) */}
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic("selection");
+              setIsMobileMenuOpen((prev) => !prev);
+            }}
+            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--blue min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open navigation menu"}
+          >
+            {isMobileMenuOpen ? (
+              <X className="w-5 h-5 text-white" />
+            ) : (
+              <Menu className="w-5 h-5 text-white" />
+            )}
           </button>
         </div>
       </div>

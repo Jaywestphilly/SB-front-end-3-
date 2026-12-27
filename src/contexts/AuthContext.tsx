@@ -3,6 +3,11 @@ import { auth, db, getUserDataLocally, saveUserDataLocally } from "../lib/fireba
 import * as firebaseAuth from "firebase/auth";
 import type { User } from "firebase/auth";
 import * as firebaseFirestore from "firebase/firestore";
+import {
+  fetchMyArenaProfile,
+  type ArenaProfileSummary,
+} from "../features/arena/arenaLeaderboardApi";
+import type { ArenaLevelProgressState } from "../features/arena/arenaLevels";
 
 const AUTH_RETURN_PATH_KEY = "stockbloc_auth_return_path";
 
@@ -30,7 +35,7 @@ function restoreSavedAuthReturnPath(): void {
     const saved = sessionStorage.getItem(AUTH_RETURN_PATH_KEY);
     if (!saved || !saved.startsWith("/")) return;
     sessionStorage.removeItem(AUTH_RETURN_PATH_KEY);
-    const current = `${window.location.pathname}${window.location.search}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (current !== saved) {
       window.history.replaceState({}, "", saved);
       window.dispatchEvent(new PopStateEvent("popstate"));
@@ -75,6 +80,16 @@ export interface AuthContextType {
   username: string | null;
   loading: boolean;
   isAuthenticated: boolean;
+  arenaProfile: ArenaProfileSummary | null;
+  arenaRank: number | null;
+  arenaLevelProgress: ArenaLevelProgressState | null;
+  arenaProfileLoading: boolean;
+  refreshArenaProfile: () => Promise<void>;
+  syncArenaProfileSnapshot: (
+    profile: ArenaProfileSummary | null,
+    rank: number | null,
+    levelProgress?: ArenaLevelProgressState | null
+  ) => void;
   authRedirectError: string | null;
   clearAuthRedirectError: () => void;
   signOutUser: () => Promise<void>;
@@ -86,6 +101,12 @@ const AuthContext = createContext<AuthContextType>({
   username: null,
   loading: true,
   isAuthenticated: false,
+  arenaProfile: null,
+  arenaRank: null,
+  arenaLevelProgress: null,
+  arenaProfileLoading: false,
+  refreshArenaProfile: async () => {},
+  syncArenaProfileSnapshot: () => {},
   authRedirectError: null,
   clearAuthRedirectError: () => {},
   signOutUser: async () => {},
@@ -97,11 +118,66 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => auth?.currentUser?.displayName ?? null
   );
   const [loading, setLoading] = useState(true);
+  const [arenaProfile, setArenaProfile] = useState<ArenaProfileSummary | null>(null);
+  const [arenaRank, setArenaRank] = useState<number | null>(null);
+  const [arenaLevelProgress, setArenaLevelProgress] =
+    useState<ArenaLevelProgressState | null>(null);
+  const [arenaProfileLoading, setArenaProfileLoading] = useState(false);
   const [authRedirectError, setAuthRedirectError] = useState<string | null>(null);
 
   const clearAuthRedirectError = useCallback(() => {
     setAuthRedirectError(null);
   }, []);
+
+  const syncArenaProfileSnapshot = useCallback(
+    (
+      profile: ArenaProfileSummary | null,
+      rank: number | null,
+      levelProgress?: ArenaLevelProgressState | null
+    ) => {
+      setArenaProfile(profile);
+      setArenaRank(rank);
+      if (levelProgress !== undefined) {
+        setArenaLevelProgress(levelProgress);
+      }
+    },
+    []
+  );
+
+  const loadArenaProfileForUser = useCallback(async (targetUser: User | null) => {
+    if (!targetUser || typeof targetUser.getIdToken !== "function") {
+      setArenaProfile(null);
+      setArenaRank(null);
+      setArenaLevelProgress(null);
+      setArenaProfileLoading(false);
+      return;
+    }
+
+    setArenaProfileLoading(true);
+    try {
+      let token = await targetUser.getIdToken();
+      let res = await fetchMyArenaProfile(token);
+      if (!("data" in res) && res.status === 401) {
+        token = await targetUser.getIdToken(true);
+        res = await fetchMyArenaProfile(token);
+      }
+      if ("data" in res) {
+        setArenaProfile(res.data.profile ?? null);
+        setArenaRank(res.data.rank ?? null);
+        const serverProg =
+          res.data.levelProgress ?? res.data.profile?.levelProgress ?? null;
+        setArenaLevelProgress(serverProg);
+      }
+    } catch {
+      // Non-fatal when offline or in isolated unit tests without API fetch stub
+    } finally {
+      setArenaProfileLoading(false);
+    }
+  }, []);
+
+  const refreshArenaProfile = useCallback(async () => {
+    await loadArenaProfileForUser(user);
+  }, [loadArenaProfileForUser, user]);
 
   const signOutUser = useCallback(async () => {
     try {
@@ -115,8 +191,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore signOut errors
     }
+    // Clear unified site + Arena Firebase session ONLY; local Arena guest progress keys
+    // (sb_arena_solo_ops_history_v1 & sb_arena_level_progress_v1) remain untouched.
     setUser(null);
     setUsername(null);
+    setArenaProfile(null);
+    setArenaRank(null);
+    setArenaLevelProgress(null);
+    setArenaProfileLoading(false);
     if (typeof saveUserDataLocally === "function") {
       saveUserDataLocally("profile", null);
     }
@@ -160,6 +242,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(currentUser);
 
       if (currentUser) {
+        // Hydrate live Arena handle, SB IQ, and rank so the header account menu and Arena match everywhere
+        void loadArenaProfileForUser(currentUser);
+
         let currentUsername = currentUser.displayName || null;
         try {
           const docFn = hasModuleFn<typeof firebaseFirestore.doc>(
@@ -198,10 +283,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
         }
 
-        // If returning from an OAuth redirect, return the user straight back to /the-arena (or saved route)
+        // If returning from an OAuth redirect, return the user straight back to their exact saved route
         restoreSavedAuthReturnPath();
       } else {
         purgeSyntheticLocalProfile();
+        setArenaProfile(null);
+        setArenaRank(null);
+        setArenaLevelProgress(null);
+        setArenaProfileLoading(false);
+
         const fallbackProf =
           typeof getUserDataLocally === "function"
             ? getUserDataLocally<AuthUserSession>("profile", null)
@@ -224,7 +314,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       unsubscribe();
     };
-  }, []);
+  }, [loadArenaProfileForUser]);
 
   const effectiveSession: AuthUserSession | null = useMemo(() => {
     if (user) {
@@ -236,12 +326,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         uid: user.uid,
         displayName:
           user.displayName ||
+          arenaProfile?.handle ||
           username ||
           user.email?.split("@")[0] ||
           "Stock Bloc Member",
         email: user.email,
         photoURL: user.photoURL,
         username:
+          arenaProfile?.handle ||
           username ||
           user.displayName ||
           user.email?.split("@")[0] ||
@@ -250,7 +342,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
     }
     return null;
-  }, [user, username]);
+  }, [user, username, arenaProfile?.handle]);
 
   const isAuthenticated = Boolean(user);
 
@@ -259,12 +351,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       currentUser: effectiveSession,
       username:
+        arenaProfile?.handle ||
         username ||
         effectiveSession?.username ||
         effectiveSession?.displayName ||
         null,
       loading,
       isAuthenticated,
+      arenaProfile,
+      arenaRank,
+      arenaLevelProgress,
+      arenaProfileLoading,
+      refreshArenaProfile,
+      syncArenaProfileSnapshot,
       authRedirectError,
       clearAuthRedirectError,
       signOutUser,
@@ -275,6 +374,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       username,
       loading,
       isAuthenticated,
+      arenaProfile,
+      arenaRank,
+      arenaLevelProgress,
+      arenaProfileLoading,
+      refreshArenaProfile,
+      syncArenaProfileSnapshot,
       authRedirectError,
       clearAuthRedirectError,
       signOutUser,
@@ -289,4 +394,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export const useAuth = () => useContext(AuthContext);
-
