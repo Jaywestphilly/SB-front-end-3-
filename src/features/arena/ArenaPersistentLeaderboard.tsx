@@ -347,9 +347,11 @@ export const ArenaPersistentLeaderboard: React.FC<
                   type="submit"
                   disabled={savingHandle}
                   data-testid="arena-handle-save-btn"
-                  className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-3 py-2 rounded-lg text-xs font-mono font-extrabold text-white disabled:opacity-50 cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-3 py-2 rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-50 cursor-pointer"
                 >
-                  {savingHandle ? "Saving..." : "Save @Handle"}
+                  <span className="relative z-[2] text-white">
+                    {savingHandle ? "Saving..." : "Save @Handle"}
+                  </span>
                 </button>
               </form>
             </div>
@@ -393,13 +395,15 @@ export const ArenaPersistentLeaderboard: React.FC<
                   onClick={onClaimGuestRuns}
                   disabled={claimingGuestRuns}
                   data-testid="arena-claim-guest-runs-btn"
-                  className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-mono font-extrabold text-white disabled:opacity-50 shrink-0 cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-50 shrink-0 cursor-pointer"
                 >
-                  {claimingGuestRuns
-                    ? "Verifying Tapes..."
-                    : `Claim ${unclaimedGuestRunsCount} Guest Run${
-                        unclaimedGuestRunsCount === 1 ? "" : "s"
-                      }`}
+                  <span className="relative z-[2] text-white">
+                    {claimingGuestRuns
+                      ? "Verifying Tapes..."
+                      : `Claim ${unclaimedGuestRunsCount} Guest Run${
+                          unclaimedGuestRunsCount === 1 ? "" : "s"
+                        }`}
+                  </span>
                 </button>
               </div>
             )}
@@ -435,9 +439,9 @@ export const ArenaPersistentLeaderboard: React.FC<
               scenarioFilter === "all"
                 ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                 : "sb-hologlass-btn--blue"
-            } min-h-[38px] px-2.5 py-1 rounded-md text-[11px] font-mono font-bold text-white cursor-pointer`}
+            } min-h-[38px] px-2.5 py-1 rounded-md text-[11px] font-mono font-bold text-white inline-flex items-center justify-center cursor-pointer`}
           >
-            All Traps
+            <span className="relative z-[2] text-white">All Traps</span>
           </button>
           {ARENA_SCENARIOS.map((sc) => (
             <button
@@ -450,9 +454,11 @@ export const ArenaPersistentLeaderboard: React.FC<
                 scenarioFilter === sc.id
                   ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                   : "sb-hologlass-btn--blue"
-              } min-h-[38px] px-2.5 py-1 rounded-md text-[11px] font-mono font-bold text-white cursor-pointer`}
+              } min-h-[38px] px-2.5 py-1 rounded-md text-[11px] font-mono font-bold text-white inline-flex items-center justify-center cursor-pointer`}
             >
-              {SCENARIO_SHORT_LABELS[sc.id]}
+              <span className="relative z-[2] text-white">
+                {SCENARIO_SHORT_LABELS[sc.id]}
+              </span>
             </button>
           ))}
         </div>

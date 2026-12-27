@@ -285,29 +285,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200 font-sans">
-      <div className="sb-liquid-glass-modal w-full max-w-md rounded-3xl p-6 relative text-white space-y-5">
-        <button
-          onClick={onClose}
-          aria-label="Close sign in"
-          className="sb-hologlass-btn sb-hologlass-btn--teal absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-white cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        {/* Header */}
-        <div className="flex items-center gap-2.5">
-          <div className="p-2.5 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-500/40">
-            <Database className="w-5 h-5 text-amber-400" />
+    <div
+      data-testid="auth-modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200 font-sans"
+    >
+      <div className="sb-liquid-glass-modal w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl p-5 sm:p-6 relative text-white space-y-5">
+        {/* Header with non-overlapping Close button */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="p-2.5 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">
+              <Database className="w-5 h-5 text-amber-400" />
+            </div>
+            <div className="min-w-0">
+              <span className="block text-[10px] font-black uppercase tracking-wider text-amber-400 font-mono leading-snug">
+                Firebase Auth &amp; Cloud Firestore
+              </span>
+              <h3
+                id="auth-modal-title"
+                className="text-base sm:text-lg font-black text-white leading-tight mt-0.5 break-words"
+              >
+                Stock Bloc User Account
+              </h3>
+            </div>
           </div>
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 font-mono">
-              Firebase Auth & Cloud Firestore
-            </span>
-            <h3 className="text-lg font-black text-white leading-none mt-0.5">
-              Stock Bloc User Account
-            </h3>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close sign in"
+            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-white shrink-0 cursor-pointer"
+          >
+            <X className="w-5 h-5 text-white" aria-hidden="true" />
+          </button>
         </div>
 
         {currentUser ? (
@@ -423,20 +434,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={() => setAuthMode("signin")}
-                className={`sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] flex-1 py-1.5 rounded-lg cursor-pointer text-white ${
+                aria-pressed={authMode === "signin"}
+                className={`sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] flex-1 py-1.5 rounded-lg inline-flex items-center justify-center cursor-pointer text-white ${
                   authMode === "signin" ? "sb-hologlass-btn--active font-extrabold" : ""
                 }`}
               >
-                Sign In
+                <span className="relative z-[2] text-white">Sign In</span>
               </button>
               <button
                 type="button"
                 onClick={() => setAuthMode("signup")}
-                className={`sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] flex-1 py-1.5 rounded-lg cursor-pointer text-white ${
+                aria-pressed={authMode === "signup"}
+                className={`sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] flex-1 py-1.5 rounded-lg inline-flex items-center justify-center cursor-pointer text-white ${
                   authMode === "signup" ? "sb-hologlass-btn--active font-extrabold" : ""
                 }`}
               >
-                Register
+                <span className="relative z-[2] text-white">Register</span>
               </button>
             </div>
 
@@ -471,13 +484,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="sb-hologlass-btn sb-hologlass-btn--amber sb-hologlass-btn--active min-h-[44px] w-full py-3 rounded-2xl text-white font-black text-xs cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--amber sb-hologlass-btn--active min-h-[44px] w-full py-3 rounded-2xl inline-flex items-center justify-center text-white font-black text-xs cursor-pointer"
               >
-                {loading
-                  ? "Processing..."
-                  : authMode === "signin"
-                    ? "Sign In with Email"
-                    : "Create Quant Account"}
+                <span className="relative z-[2] text-white">
+                  {loading
+                    ? "Processing..."
+                    : authMode === "signin"
+                      ? "Sign In with Email"
+                      : "Create Quant Account"}
+                </span>
               </button>
             </form>
           </div>

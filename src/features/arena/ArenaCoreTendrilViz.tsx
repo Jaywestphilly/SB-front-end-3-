@@ -687,11 +687,11 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           y: isCompact ? 46 : 165,
         };
 
-      // Deep interior anchors inside open dark pockets of each panel (zero text obstruction)
+      // Quiet frame-edge socket anchors so laser tendrils frame each panel without crossing or sitting over text labels
       const chartTarget =
-        toLocal(chartRef.current, isCompact ? 0.8 : 0.14, isCompact ? 0.24 : 0.66) ?? {
-          x: isCompact ? width * 0.8 : width * 0.36,
-          y: isCompact ? height * 0.26 : height * 0.42,
+        toLocal(chartRef.current, isCompact ? 0.96 : 0.025, isCompact ? 0.14 : 0.14) ?? {
+          x: isCompact ? width * 0.95 : width * 0.3,
+          y: isCompact ? height * 0.22 : height * 0.2,
         };
 
       const activeBoardEl =
@@ -699,33 +699,33 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           ? mobileLeaderboardRef.current
           : leaderboardRef.current;
       const leaderboardTarget =
-        toLocal(activeBoardEl, isCompact ? 0.94 : 0.54, isCompact ? 0.5 : 0.22) ?? {
-          x: isCompact ? width * 0.9 : width * 0.84,
-          y: isCompact ? height * 0.54 : height * 0.24,
+        toLocal(activeBoardEl, isCompact ? 0.985 : 0.025, isCompact ? 0.5 : 0.07) ?? {
+          x: isCompact ? width * 0.96 : width * 0.76,
+          y: isCompact ? height * 0.54 : height * 0.18,
         };
 
       const feedLocal = toLocal(
         feedRef.current,
-        isCompact ? 0.66 : 0.62,
-        isCompact ? 0.54 : 0.62
+        isCompact ? 0.96 : 0.5,
+        0.04
       );
       const isCompactLiveHiddenFeed = isCompact && Boolean(mobileLeaderboardRef.current) && !feedLocal;
       const feedTarget: TendrilPoint | null = isCompactLiveHiddenFeed
         ? null
         : feedLocal ?? {
-            x: isCompact ? width * 0.66 : width * 0.62,
-            y: height * 0.92,
+            x: isCompact ? width * 0.94 : width * 0.5,
+            y: height * 0.88,
           };
 
       const inlineDeckLocal = toLocal(
         deckRef.current,
-        isCompact ? 0.5 : 0.42,
-        0.09
+        0.5,
+        0.02
       );
       let deckTarget: TendrilPoint | null =
         inlineDeckLocal && inlineDeckLocal.y <= height + 40 ? inlineDeckLocal : null;
 
-      // Mobile live mission portals the Execution Deck to document.body; map its centered top socket cleanly into canvas coords
+      // Mobile live mission portals the Execution Deck to document.body; map its centered top border socket cleanly into canvas coords
       if (!deckTarget && isCompact && typeof document !== "undefined") {
         const portaledDeck = document.querySelector(
           '[data-testid="arena-execution-deck"]'
@@ -735,7 +735,7 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           if (pr.width > 0 && pr.height > 0) {
             deckTarget = {
               x: Math.max(24, Math.min(width - 24, pr.left - box.left + pr.width * 0.5)),
-              y: Math.max(origin.y + 84, Math.min(height - 6, pr.top - box.top + 8)),
+              y: Math.max(origin.y + 84, Math.min(height - 4, pr.top - box.top + 4)),
             };
           }
         }
@@ -743,13 +743,13 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
 
       if (!deckTarget) {
         deckTarget = {
-          x: isCompact ? width * 0.56 : width * 0.48,
+          x: isCompact ? width * 0.5 : width * 0.48,
           y: isCompact ? height * 0.88 : height * 0.72,
         };
       }
 
       const orderBookTarget = !isCompact
-        ? toLocal(orderBookRef?.current ?? null, 0.5, 0.54)
+        ? toLocal(orderBookRef?.current ?? null, 0.025, 0.08)
         : null;
 
       layoutRef.current = {
@@ -778,7 +778,7 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       ctx.clearRect(0, 0, layout.width, layout.height);
 
       const currentState = stateRef.current;
-      const baseOpacity = layout.isCompact ? 0.64 : 0.78;
+      const baseOpacity = layout.isCompact ? 0.46 : 0.58;
       const origin = layout.origin;
 
       // Source-over for ambient aura & laser beams prevents additive whiteout where tendrils pass over Core/HUD text
@@ -825,43 +825,43 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
         let cp2: TendrilPoint;
 
         if (layout.isCompact) {
-          // Wide, distinct horizontal fan-out across 390px phone so tendrils stay legible without crossing center labels
+          // Hug outer left/right frame gutters on 390px phone so laser tendrils frame content without slicing across center labels
           if (targetKey === "leaderboard") {
             cp1 = {
-              x: Math.min(layout.width - 16, origin.x + layout.width * 0.72) + drift * 0.35,
-              y: origin.y + Math.min(Math.max(dy * 0.14, 18), 54),
+              x: Math.min(layout.width - 8, layout.width * 0.94) + drift * 0.25,
+              y: origin.y + Math.min(Math.max(dy * 0.14, 16), 44),
             };
             cp2 = {
-              x: Math.min(layout.width - 12, dest.x + 8) - drift * 0.25,
-              y: origin.y + dy * 0.68,
+              x: Math.min(layout.width - 6, dest.x + 2) - drift * 0.2,
+              y: origin.y + dy * 0.72,
             };
           } else if (targetKey === "feed") {
             cp1 = {
-              x: Math.min(layout.width - 24, origin.x + layout.width * 0.44) + drift * 0.4,
-              y: origin.y + Math.min(Math.max(dy * 0.22, 46), 104),
+              x: Math.min(layout.width - 10, layout.width * 0.92) + drift * 0.25,
+              y: origin.y + Math.min(Math.max(dy * 0.22, 42), 92),
             };
             cp2 = {
-              x: dest.x + layout.width * 0.08 - drift * 0.3,
-              y: origin.y + dy * 0.68,
+              x: Math.min(layout.width - 8, dest.x + 4) - drift * 0.2,
+              y: origin.y + dy * 0.72,
             };
           } else if (targetKey === "chart") {
             cp1 = {
-              x: origin.x + layout.width * 0.34 + drift * 0.3,
-              y: origin.y + Math.min(Math.max(dy * 0.24, 28), 68),
+              x: Math.min(layout.width - 12, origin.x + layout.width * 0.58) + drift * 0.2,
+              y: origin.y + Math.min(Math.max(dy * 0.12, 12), 34),
             };
             cp2 = {
-              x: dest.x - layout.width * 0.06 - drift * 0.2,
-              y: origin.y + dy * 0.7,
+              x: Math.min(layout.width - 8, dest.x) - drift * 0.15,
+              y: origin.y + dy * 0.62,
             };
           } else {
-            // deck
+            // deck — glide softly down the far-left edge margin to the centered top border of Execution Deck
             cp1 = {
-              x: Math.max(12, origin.x - 18) + drift * 0.25,
-              y: origin.y + Math.min(Math.max(dy * 0.3, 56), 120),
+              x: Math.max(8, origin.x - 22) + drift * 0.2,
+              y: origin.y + Math.min(Math.max(dy * 0.34, 56), 130),
             };
             cp2 = {
-              x: Math.max(18, dest.x - layout.width * 0.22) - drift * 0.25,
-              y: origin.y + dy * 0.72,
+              x: Math.max(10, layout.width * 0.06) - drift * 0.2,
+              y: origin.y + dy * 0.84,
             };
           }
         } else {
@@ -983,8 +983,8 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           }
         }
 
-        // Refined Interior Endpoint Socket Node inside the target panel (zero whiteout over text)
-        const socketOuterR = (layout.isCompact ? 9.5 : 13) + metric.intensity * 2.5;
+        // Crisp pinpoint frame socket node (refined radius so adjacent labels stay 100% unobstructed)
+        const socketOuterR = (layout.isCompact ? 6.5 : 8.5) + metric.intensity * 1.6;
         const socketGrad = ctx.createRadialGradient(
           dest.x,
           dest.y,
@@ -993,9 +993,9 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
           dest.y,
           socketOuterR
         );
-        socketGrad.addColorStop(0, `rgba(255, 255, 255, ${0.72 * baseOpacity})`);
-        socketGrad.addColorStop(0.3, hexToRgba(metric.colorHex, 0.68 * baseOpacity));
-        socketGrad.addColorStop(0.65, hexToRgba(metric.secondaryHex, 0.22 * baseOpacity));
+        socketGrad.addColorStop(0, `rgba(255, 255, 255, ${0.65 * baseOpacity})`);
+        socketGrad.addColorStop(0.32, hexToRgba(metric.colorHex, 0.58 * baseOpacity));
+        socketGrad.addColorStop(0.68, hexToRgba(metric.secondaryHex, 0.16 * baseOpacity));
         socketGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = socketGrad;
         ctx.beginPath();
@@ -1004,15 +1004,15 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
 
         // Crisp exterior socket ring
         ctx.beginPath();
-        ctx.arc(dest.x, dest.y, (layout.isCompact ? 5 : 6.5) + metric.intensity * 1.1, 0, Math.PI * 2);
-        ctx.strokeStyle = hexToRgba(metric.colorHex, 0.8 * baseOpacity);
-        ctx.lineWidth = 1.25;
+        ctx.arc(dest.x, dest.y, (layout.isCompact ? 3.8 : 4.8) + metric.intensity * 0.8, 0, Math.PI * 2);
+        ctx.strokeStyle = hexToRgba(metric.colorHex, 0.72 * baseOpacity);
+        ctx.lineWidth = 1.1;
         ctx.stroke();
 
         // Pinpoint socket core
         ctx.beginPath();
-        ctx.arc(dest.x, dest.y, 1.8, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.8 * baseOpacity})`;
+        ctx.arc(dest.x, dest.y, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.78 * baseOpacity})`;
         ctx.fill();
       };
 
@@ -1232,7 +1232,7 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       data-core-mode={coreState.mode}
       data-reduced-motion={reducedMotion ? "true" : "false"}
       data-tendril-layer="interior-screen"
-      className="pointer-events-none absolute inset-0 w-full h-full z-[3] mix-blend-screen opacity-[0.58] lg:opacity-[0.74]"
+      className="pointer-events-none absolute inset-0 w-full h-full z-[3] mix-blend-screen opacity-[0.34] lg:opacity-[0.46]"
     />
   );
 };

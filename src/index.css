@@ -1728,13 +1728,16 @@ html.day-mode.arena-mobile-live body {
 }
 
 html.day-mode [data-testid="how-to-play-modal"],
-html.day-mode [data-testid="bottom-nav-sheet-dialog"] {
+html.day-mode [data-testid="bottom-nav-sheet-dialog"],
+html.day-mode [data-testid="auth-modal-dialog"] {
   filter: invert(1) hue-rotate(180deg);
 }
 
 html.day-mode [data-testid="how-to-play-modal"] .sb-liquid-glass-modal,
-html.day-mode [data-testid="bottom-nav-sheet-dialog"] .sb-liquid-glass-modal {
+html.day-mode [data-testid="bottom-nav-sheet-dialog"] .sb-liquid-glass-modal,
+html.day-mode [data-testid="auth-modal-dialog"] .sb-liquid-glass-modal {
   background-color: #061120;
+  color: #ffffff;
 }
 
 html.day-mode > body > [data-testid="arena-execution-deck"] {
@@ -1753,7 +1756,7 @@ html.day-mode [data-testid="floating-glass-pill-nav"] .sb-hologlass-btn {
     rgba(4, 11, 22, 0.96) 55%,
     rgba(2, 7, 15, 0.99) 100%
   );
-  color: #ffffff;
+  color: #ffffff !important;
 }
 
 /* Guarantee every HoloGlass button inside dark-preserved Day Mode zones keeps rich dark crystal fill and crisp white text/icons */
@@ -1761,14 +1764,15 @@ html.day-mode [data-testid="the-arena-root"] .sb-hologlass-btn,
 html.day-mode > body > [data-testid="arena-execution-deck"] .sb-hologlass-btn,
 html.day-mode .liquid-glass-header .sb-hologlass-btn,
 html.day-mode [data-testid="how-to-play-modal"] .sb-hologlass-btn,
-html.day-mode [data-testid="bottom-nav-sheet-dialog"] .sb-hologlass-btn {
+html.day-mode [data-testid="bottom-nav-sheet-dialog"] .sb-hologlass-btn,
+html.day-mode [data-testid="auth-modal-dialog"] .sb-hologlass-btn {
   --sb-hg-crystal-fill: linear-gradient(
     180deg,
     rgba(7, 18, 34, 0.92) 0%,
     rgba(4, 12, 24, 0.95) 55%,
     rgba(2, 7, 15, 0.98) 100%
   );
-  color: #ffffff;
+  color: #ffffff !important;
 }
 
 /* Prevent triple-inversion of media nested inside already-preserved dark crystal zones */
@@ -1778,8 +1782,15 @@ html.day-mode [data-testid="the-arena-root"] img,
 html.day-mode [data-testid="the-arena-root"] video,
 html.day-mode [data-testid="the-arena-root"] iframe,
 html.day-mode [data-testid="how-to-play-modal"] img,
-html.day-mode [data-testid="bottom-nav-sheet-dialog"] img {
+html.day-mode [data-testid="bottom-nav-sheet-dialog"] img,
+html.day-mode [data-testid="auth-modal-dialog"] img {
   filter: none;
+}
+
+@media (max-width: 639px) {
+  .sb-arena-frame {
+    --sb-cut: 10px;
+  }
 }
 
 /* Print Media Styles for Downloadable PDF Summaries */

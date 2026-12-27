@@ -1314,9 +1314,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                           ? "sb-hologlass-btn--amber sb-hologlass-btn--selected"
                           : "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                         : "sb-hologlass-btn--blue"
-                    } min-h-[30px] lg:min-h-[32px] px-0.5 rounded-md text-[10.5px] font-mono font-extrabold text-white cursor-pointer`}
+                    } min-h-[30px] lg:min-h-[32px] px-0.5 rounded-md text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
                   >
-                    {sz}%
+                    <span className="relative z-[2] text-white">{sz}%</span>
                   </button>
                 );
               })}
@@ -1352,9 +1352,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                           ? "sb-hologlass-btn--red sb-hologlass-btn--selected"
                           : "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                         : "sb-hologlass-btn--blue"
-                    } min-h-[30px] lg:min-h-[32px] px-0.5 rounded-md text-[10.5px] font-mono font-extrabold text-white cursor-pointer`}
+                    } min-h-[30px] lg:min-h-[32px] px-0.5 rounded-md text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
                   >
-                    {sl === null ? "Off" : `${sl}%`}
+                    <span className="relative z-[2] text-white">
+                      {sl === null ? "Off" : `${sl}%`}
+                    </span>
                   </button>
                 );
               })}
@@ -1384,9 +1386,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       active
                         ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                         : "sb-hologlass-btn--blue"
-                    } min-h-[30px] lg:min-h-[32px] px-0.5 rounded-md text-[10.5px] font-mono font-extrabold text-white cursor-pointer`}
+                    } min-h-[30px] lg:min-h-[32px] px-0.5 rounded-md text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
                   >
-                    {tp === null ? "Off" : `${tp}%`}
+                    <span className="relative z-[2] text-white">
+                      {tp === null ? "Off" : `${tp}%`}
+                    </span>
                   </button>
                 );
               })}
@@ -1583,9 +1587,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsHowToPlayOpen(false)}
-                  className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-white cursor-pointer shrink-0"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center cursor-pointer shrink-0"
                 >
-                  Got It — Play
+                  <span className="relative z-[2] text-white">Got It — Play</span>
                 </button>
               </div>
             </div>
@@ -1624,8 +1628,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             ? "hidden"
             : Boolean(afterActionReport)
             ? "hidden lg:block"
-            : "block"
-        } sb-terminal-frame sb-arena-frame sb-accent-cyan p-2.5 sm:p-3.5 mb-2.5 lg:mb-3 scroll-mt-32`}
+            : "flex flex-col justify-between min-h-[calc(100dvh-156px)] lg:min-h-0 lg:block"
+        } sb-terminal-frame sb-arena-frame sb-accent-cyan px-3.5 py-3 sm:p-4 mb-6 lg:mb-3 scroll-mt-32`}
         data-testid="arena-instructions-first"
       >
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3">
@@ -1759,7 +1763,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       {/* AFTER-ACTION SB IQ REPORT (Animated Grade Reveal + Replay above fold on 390px + 3-Part Debrief + Final Standings) */}
       {afterActionReport && gradeAccent && (
         <section
-          className="sb-terminal-frame sb-arena-frame sb-accent-cyan p-3 sm:p-5 mb-4 scroll-mt-32"
+          className="sb-terminal-frame sb-arena-frame sb-accent-cyan px-3.5 py-3.5 sm:p-5 mb-4 scroll-mt-32"
           aria-label="After-Action SB IQ Report"
           data-testid="after-action-report"
         >
@@ -2171,18 +2175,18 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                           onClick={handleFastForward}
                           disabled={mission.status === "COMPLETED"}
                           aria-label="+10s Step"
-                          className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[38px] px-1.5 py-1 rounded-md text-[10.5px] font-mono font-extrabold text-white disabled:opacity-45 cursor-pointer"
+                          className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[38px] px-2 py-1 rounded-md text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 cursor-pointer"
                         >
-                          +10s
+                          <span className="relative z-[2] text-white">+10s</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleFinishEarly}
                           disabled={mission.status === "COMPLETED"}
                           aria-label="End & Score"
-                          className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[38px] px-2 py-1 rounded-md text-[11px] font-mono font-extrabold text-white disabled:opacity-45 cursor-pointer"
+                          className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[38px] px-2 py-1 rounded-md text-[11px] font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 cursor-pointer"
                         >
-                          End
+                          <span className="relative z-[2] text-white">End</span>
                         </button>
                       </>
                     ),
@@ -2329,9 +2333,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   isLiveMission
                     ? "min-h-[40px] px-2.5 py-1"
                     : "min-h-[48px] px-3.5 py-2"
-                } rounded-lg text-xs font-mono font-extrabold text-white disabled:opacity-45 shrink-0 cursor-pointer`}
+                } rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer`}
               >
-                <span>
+                <span className="relative z-[2] text-white">
                   +10s{" "}
                   <span className={isLiveMission ? "sr-only sm:not-sr-only" : ""}>Step</span>
                 </span>
@@ -2346,9 +2350,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   isLiveMission
                     ? "min-h-[40px] px-2.5 py-1"
                     : "min-h-[48px] px-3.5 py-2"
-                } rounded-lg text-xs font-mono font-extrabold text-white disabled:opacity-45 shrink-0 cursor-pointer`}
+                } rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer`}
               >
-                <span>
+                <span className="relative z-[2] text-white">
                   End{" "}
                   <span className={isLiveMission ? "sr-only sm:not-sr-only" : ""}>&amp; Score</span>
                 </span>
@@ -2597,6 +2601,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 isRunning={mission.status === "RUNNING"}
                 isFinalTenSeconds={isFinalTenSeconds}
                 compactMobile={isLiveMission}
+                compactTuneOpen={isPortaledMobileDeck && isTuneOpen}
                 zoomMode={chartZoomMode}
                 onToggleZoomMode={() =>
                   setChartZoomMode((m) => (m === "FOLLOW" ? "FULL" : "FOLLOW"))
@@ -2943,9 +2948,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         : "sb-hologlass-btn--blue"
                     } ${
                       isLiveMission ? "min-h-[44px] lg:min-h-[34px]" : "min-h-[44px]"
-                    } px-2 rounded-md text-xs font-mono font-extrabold text-white cursor-pointer`}
+                    } px-2 rounded-md text-xs font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
                   >
-                    Order Book
+                    <span className="relative z-[2] text-white">Order Book</span>
                   </button>
                   <button
                     type="button"
@@ -2957,9 +2962,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         : "sb-hologlass-btn--blue"
                     } ${
                       isLiveMission ? "min-h-[44px] lg:min-h-[34px]" : "min-h-[44px]"
-                    } px-2 rounded-md text-xs font-mono font-extrabold text-white cursor-pointer`}
+                    } px-2 rounded-md text-xs font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
                   >
-                    Sim Tape
+                    <span className="relative z-[2] text-white">Sim Tape</span>
                   </button>
                 </div>
 
@@ -3313,9 +3318,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <button
                 type="button"
                 onClick={handleClearLocalHistory}
-                className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-3 py-1 rounded text-xs font-mono font-bold text-white cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-3 py-1 rounded text-xs font-mono font-bold text-white inline-flex items-center justify-center cursor-pointer"
               >
-                Clear Local Runs
+                <span className="relative z-[2] text-white">Clear Local Runs</span>
               </button>
             )}
           </div>

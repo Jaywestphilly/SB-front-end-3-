@@ -23,6 +23,7 @@ interface SoloOpsChartProps {
   isRunning?: boolean;
   isFinalTenSeconds?: boolean;
   compactMobile?: boolean;
+  compactTuneOpen?: boolean;
   zoomMode?: "FOLLOW" | "FULL";
   onToggleZoomMode?: () => void;
   simpleMode?: boolean;
@@ -108,6 +109,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   isRunning = false,
   isFinalTenSeconds = false,
   compactMobile = false,
+  compactTuneOpen = false,
   zoomMode = "FOLLOW",
   onToggleZoomMode,
   simpleMode = true,
@@ -525,9 +527,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 isFollowZoom
                   ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                   : "sb-hologlass-btn--blue"
-              } min-h-[28px] px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold uppercase tracking-wider text-white whitespace-nowrap cursor-pointer`}
+              } min-h-[28px] px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold uppercase tracking-wider text-white inline-flex items-center justify-center whitespace-nowrap cursor-pointer`}
             >
-              {isFollowZoom ? "28s Zoom" : "Full 90s"}
+              <span className="relative z-[2] text-white">
+                {isFollowZoom ? "28s Zoom" : "Full 90s"}
+              </span>
             </button>
           )}
         </div>
@@ -649,15 +653,19 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               isFollowZoom
                 ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                 : "sb-hologlass-btn--blue"
-            } min-h-[30px] px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold uppercase tracking-wider text-white cursor-pointer`}
+            } min-h-[30px] px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold uppercase tracking-wider text-white inline-flex items-center justify-center cursor-pointer`}
           >
-            {isFollowZoom ? "28s Zoom · Full 90s" : "Full 90s · 28s Zoom"}
+            <span className="relative z-[2] text-white">
+              {isFollowZoom ? "28s Zoom · Full 90s" : "Full 90s · 28s Zoom"}
+            </span>
           </button>
         )}
 
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="block w-full h-[282px] sm:h-[296px] lg:h-[344px] xl:h-[344px]"
+          className={`block w-full ${
+            compactTuneOpen ? "h-[168px]" : "h-[282px]"
+          } sm:h-[296px] lg:h-[344px] xl:h-[344px]`}
           role="img"
           aria-label={`Simulated Solo Ops price chart for ${scenario.symbol} with live character markers`}
         >
@@ -764,7 +772,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 strokeOpacity={position ? "1" : "0.85"}
               />
               <rect
-                x={marginLeft + (compactMobile ? 142 : 8)}
+                x={compactMobile ? Math.max(marginLeft + 166, width - marginRight - 106) : marginLeft + 8}
                 y={Math.max(marginTop + 2, isShortPosition ? tpBandY + 4 : tpBandY - 19)}
                 width={isMobileViewport ? 98 : 178}
                 height={17}
@@ -774,7 +782,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 strokeWidth="1.15"
               />
               <text
-                x={marginLeft + (compactMobile ? 148 : 14)}
+                x={compactMobile ? Math.max(marginLeft + 172, width - marginRight - 100) : marginLeft + 14}
                 y={Math.max(marginTop + 14, isShortPosition ? tpBandY + 16 : tpBandY - 7)}
                 fill="#d1fae5"
                 fontSize={isMobileViewport ? "9.5" : "10"}
@@ -832,7 +840,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 strokeOpacity={position ? "1" : "0.85"}
               />
               <rect
-                x={marginLeft + 8}
+                x={Math.max(marginLeft + 8, width - marginRight - (isMobileViewport ? 140 : 204))}
                 y={Math.min(
                   marginTop + plotH - 19,
                   isShortPosition ? slBandY - 19 : slBandY + 4
@@ -845,7 +853,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 strokeWidth="1.15"
               />
               <text
-                x={marginLeft + 14}
+                x={Math.max(marginLeft + 14, width - marginRight - (isMobileViewport ? 134 : 198))}
                 y={Math.min(
                   marginTop + plotH - 7,
                   isShortPosition ? slBandY - 7 : slBandY + 16
@@ -883,7 +891,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           ) : (
             <g data-testid="chart-no-safety-net">
               <rect
-                x={marginLeft + 8}
+                x={Math.max(marginLeft + 8, width - marginRight - (isMobileViewport ? 194 : 240))}
                 y={marginTop + plotH - 22}
                 width={isMobileViewport ? 186 : 232}
                 height={18}
@@ -893,7 +901,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 strokeWidth="1.1"
               />
               <text
-                x={marginLeft + 15}
+                x={Math.max(marginLeft + 15, width - marginRight - (isMobileViewport ? 187 : 233))}
                 y={marginTop + plotH - 10}
                 fill="#fcd34d"
                 fontSize={isMobileViewport ? "9" : "10"}

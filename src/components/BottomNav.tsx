@@ -413,8 +413,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               reticles={true}
               className="p-4 sm:p-5"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-3 mb-4">
-                <div>
+              <div className="flex items-start justify-between gap-3 border-b border-white/15 pb-3 mb-4">
+                <div className="min-w-0 flex-1">
                   <h3 className="font-display text-sm font-black uppercase tracking-[0.14em] text-white">
                     {currentSheet.title}
                   </h3>
@@ -426,9 +426,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   type="button"
                   onClick={() => setActiveSheet(null)}
                   aria-label={`Close ${currentSheet.title}`}
-                  className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4 text-white" aria-hidden="true" />
                 </button>
               </div>
 
