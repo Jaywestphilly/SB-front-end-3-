@@ -579,8 +579,33 @@ describe('Stock Bloc: The Arena — Phase 2 Persistent Leaderboard, Replay Anti-
     expect(holdExploitRes.body.starEvaluation.passed).toBe(false);
     expect(holdExploitRes.body.starEvaluation.failedGate).toBe('NO_ENTRIES');
     expect(holdExploitRes.body.levelProgress.highestUnlockedLevel).toBe(1);
+    expect(holdExploitRes.body.profile.scenariosCleared).not.toContain('level-1');
 
-    // 3b. Clearing Level 1 with legit BUY/SL/TP/HOLD strategy past >= 30s unlocks Level 2 and signs Ed25519 receipt
+    // 3b. Early-End (<30s) even with a BUY entry does NOT pass, unlock, or count as cleared
+    const earlyEndRes = await request(app)
+      .post('/api/v1/arena/runs')
+      .set('Authorization', 'Bearer valid-human-lvl-player')
+      .send({
+        handle: 'LevelPilot1',
+        actionTape: {
+          version: ARENA_ACTION_TAPE_VERSION,
+          scenarioId: 'level-1',
+          levelSeed: computeLevelSeed(1),
+          endTick: 15,
+          endReason: 'MANUAL',
+          events: [
+            { tick: 0, kind: 'CONFIG', sizePct: 25, stopLossPct: 2, takeProfitPct: 4 },
+            { tick: 4, kind: 'ORDER', action: 'BUY' },
+          ],
+        },
+      });
+    expect(earlyEndRes.status).toBe(201);
+    expect(earlyEndRes.body.starEvaluation.passed).toBe(false);
+    expect(earlyEndRes.body.starEvaluation.failedGate).toBe('ENDED_TOO_EARLY');
+    expect(earlyEndRes.body.levelProgress.highestUnlockedLevel).toBe(1);
+    expect(earlyEndRes.body.profile.scenariosCleared).not.toContain('level-1');
+
+    // 3c. Clearing Level 1 with legit BUY/SL/TP/HOLD strategy past >= 30s unlocks Level 2, marks cleared, and signs Ed25519 receipt
     const lvl1Tape: ArenaActionTape = {
       version: ARENA_ACTION_TAPE_VERSION,
       scenarioId: 'level-1',
@@ -603,6 +628,7 @@ describe('Stock Bloc: The Arena — Phase 2 Persistent Leaderboard, Replay Anti-
     expect(lvl1Res.body.starEvaluation.stars).toBeGreaterThanOrEqual(2);
     expect(lvl1Res.body.levelProgress.highestUnlockedLevel).toBe(2);
     expect(lvl1Res.body.levelProgress.completedLevels['1'].verified).toBe(true);
+    expect(lvl1Res.body.profile.scenariosCleared).toContain('level-1');
     const verifyLvl1Receipt = await verifyDeliveryReceipt({
       receipt: lvl1Res.body.receipt,
     });

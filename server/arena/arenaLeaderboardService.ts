@@ -512,7 +512,9 @@ function applyVerifiedRunToProfile(
   }
 
   const clearedSet = new Set<ArenaScenarioId>(profile.scenariosCleared || []);
-  clearedSet.add(run.scenarioId);
+  if (run.passedLevel === true) {
+    clearedSet.add(run.scenarioId);
+  }
   const scenariosCleared = Array.from(clearedSet);
 
   const claimedSet = new Set<string>(profile.claimedClientRunIds || []);
@@ -1545,6 +1547,12 @@ export async function submitAgentArenaRun(params: {
       report: replayed.report,
       endingEquity: replayed.endingEquity,
       verifiedAt: nowIso,
+      runMode: replayed.scenarioMeta.mode,
+      levelNumber: replayed.scenarioMeta.levelNumber,
+      tierId: replayed.scenarioMeta.tierId,
+      dailyDateUtc: replayed.scenarioMeta.dailyDateUtc,
+      levelSeed: replayed.scenarioMeta.expectedSeed ?? undefined,
+      starsEarned: replayed.starEvaluation.stars,
     });
 
     const runRecord: ArenaVerifiedRunRecord = {
@@ -1559,6 +1567,15 @@ export async function submitAgentArenaRun(params: {
       scenarioId: replayed.tape.scenarioId,
       scenarioName: replayed.report.scenarioName,
       symbol: replayed.report.symbol,
+      runMode: replayed.scenarioMeta.mode,
+      levelNumber: replayed.scenarioMeta.levelNumber,
+      tierId: replayed.scenarioMeta.tierId,
+      dailyDateUtc: replayed.scenarioMeta.dailyDateUtc,
+      levelSeed: replayed.scenarioMeta.expectedSeed ?? undefined,
+      starsEarned: replayed.starEvaluation.stars,
+      passedLevel: replayed.starEvaluation.passed,
+      unlockedNextLevel: replayed.starEvaluation.unlockedNextLevel,
+      placedTier: replayed.starEvaluation.placedTier,
       sbIqScore: replayed.report.sbIqScore,
       grade: replayed.report.grade,
       endingEquity: replayed.endingEquity,

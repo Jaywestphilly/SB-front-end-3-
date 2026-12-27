@@ -2741,7 +2741,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             data-testid="character-stations"
           >
             {/* Desktop / Tesla Landscape Center-Left Crystal Core */}
-            <div className="hidden lg:block">
+            <div className="hidden lg:block relative z-[4]">
               <ArenaCrystalCore
                 coreState={coreVisualState}
                 sbIq={humanSbIq}
@@ -2756,11 +2756,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               />
             </div>
 
-            <div className="flex items-center justify-between border-b border-white/10 pb-1">
+            <div className="relative z-[4] flex items-center justify-between border-b border-white/10 pb-1">
               <span className="text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#00f5d4]">
                 Rivals
               </span>
-              <span className="text-[10px] font-mono text-slate-400">4 AGENTS</span>
+              <span className="text-[10px] font-mono text-slate-400">4 BOTS</span>
             </div>
 
             <div
@@ -3229,7 +3229,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   isLiveMission ? "p-2 space-y-1.5" : "p-2.5 space-y-2"
                 }`}
               >
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="relative z-[4] grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
                     onClick={() => setMicroBookTab("book")}
@@ -3261,7 +3261,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 </div>
 
                 {microBookTab === "book" ? (
-                  <div>
+                  <div className="relative z-[4]">
                     <div className="grid grid-cols-3 text-[10px] font-mono uppercase text-slate-400 pb-0.5">
                       <span>Price</span>
                       <span className="text-right">Size</span>
@@ -3315,7 +3315,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-1 font-mono text-xs tabular-nums max-h-[168px] overflow-y-auto pr-0.5">
+                  <div className="relative z-[4] space-y-1 font-mono text-xs tabular-nums max-h-[168px] overflow-y-auto pr-0.5">
                     <div className="grid grid-cols-4 text-[10px] uppercase text-slate-400 pb-1">
                       <span>Time</span>
                       <span className="text-right">Price</span>
