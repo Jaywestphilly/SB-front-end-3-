@@ -1,0 +1,63 @@
+# Docker / Container build context ignore rules
+# Keeps build context minimal and well under the 250 MB Cloud Run limit.
+
+# Dependencies & caches (installed cleanly inside container build)
+node_modules/
+.vite/
+.cache/
+.npm/
+bun.lock
+
+# AI Studio local artifacts & verification screenshots
+.aistudio/
+
+# Build & test outputs (rebuilt cleanly inside container build)
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local VCS, CI, docs & one-off maintenance scripts
+.git/
+.github/
+scripts/
+tests/
+README.md
+STOCK_BLOC_PRODUCTION_REVIEW.md
+firebase-blueprint.json
+
+# Test files & test-only setup (not needed for production build)
+**/*.test.ts
+**/*.test.tsx
+server/testSetup/
+src/setupTests.ts
+vitest.config.ts
+vitest.setup.ts
+playwright.config.ts
+
+# Runtime-generated local caches & playbooks
+server/data/
+public/playbooks/
+
+# Large binaries, raw dumps, archives, media & source maps
+*.raw
+*.map
+*.pdf
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.mp4
+*.mov
+*.webm
+*.wav
+*.log
+.DS_Store
+
+# Secrets & local environment files
+.env*
+!.env.example
+.agent_secret.key
+*.key
+*.pem
+*.secret

@@ -1,8 +1,13 @@
 node_modules/
 dist/
 coverage/
+.aistudio/
+.vite/
+.cache/
 .DS_Store
 *.log
+*.raw
+*.map
 .env*
 !.env.example
 .agent_secret.key
@@ -11,6 +16,7 @@ coverage/
 *.secret
 public/playbooks/
 server/data/
+scripts/data/
 playwright-report/
 test-results/
 *.pdf
