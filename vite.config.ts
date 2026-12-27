@@ -10,8 +10,10 @@ export default defineConfig(() => {
       alias: {
         '@': path.resolve(__dirname, '.'),
         'src': path.resolve(__dirname, 'src'),
+        'three/webgpu': path.resolve(__dirname, 'src/utils/threeWebgpuShim.ts'),
+        'three/tsl': path.resolve(__dirname, 'src/utils/threeTslShim.ts'),
       },
-      dedupe: ['react', 'react-dom']
+      dedupe: ['react', 'react-dom', 'three']
     },
     optimizeDeps: {
       include: [
@@ -23,7 +25,6 @@ export default defineConfig(() => {
         'motion/react',
         'lucide-react',
         'zustand',
-        'idb-keyval',
         'recharts',
         'firebase/app',
         'firebase/auth',
