@@ -472,7 +472,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     <div className="space-y-1.5">
       {/* Header Row: Hidden on mobile during live mission (unified top strip shows symbol + price), single crisp bar on lg+ */}
       <div
-        className={`${
+        className={`relative z-[4] ${
           compactMobile ? "hidden lg:flex lg:pb-1" : "flex pb-1.5"
         } flex-wrap lg:flex-nowrap items-center justify-between gap-x-2 gap-y-1 border-b border-cyan-400/15`}
       >

@@ -2130,7 +2130,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         />
 
         {/* Mobile Compact Crystal Core Top Bar (<1024px — unified zero-duplicate live top strip during live round) */}
-        <div className="lg:hidden mb-1.5 relative z-[2]">
+        <div className="lg:hidden mb-1.5 relative">
           <ArenaCrystalCore
             coreState={coreVisualState}
             sbIq={humanSbIq}
@@ -2199,7 +2199,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         {/* Desktop & Pre-Game Top Control Strip (omitted during mobile live round so Timer / Pause / End are never duplicated) */}
         {!isPortaledMobileDeck && (
           <div
-            className={`relative z-[2] flex flex-col xl:flex-row xl:items-center justify-between ${
+            className={`relative z-[4] flex flex-col xl:flex-row xl:items-center justify-between ${
               isLiveMission ? "gap-1.5 pb-1 mb-1.5 lg:gap-2 lg:pb-1 lg:mb-1.5" : "gap-2.5 pb-3 mb-3"
             } border-b border-sky-400/20`}
           >
@@ -2397,7 +2397,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           <div
             role="alert"
             data-testid="arena-event-banner"
-            className={`relative z-[2] ${
+            className={`relative z-[4] ${
               isLiveMission ? "hidden lg:flex mb-1 py-1 text-xs" : "flex mb-2.5 py-2 text-xs sm:text-sm"
             } arena-feed-pop rounded-lg border px-3 font-mono font-bold items-center justify-between gap-2 ${
               activeFlash === "LIQUIDATION"
@@ -2437,7 +2437,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
         {/* BIG SCREEN 12-COL CENTRAL COMMAND HUB */}
         <div
-          className={`relative z-[2] grid grid-cols-1 lg:grid-cols-12 ${
+          className={`relative grid grid-cols-1 lg:grid-cols-12 ${
             isLiveMission ? "gap-1.5 lg:gap-2.5" : "gap-3 lg:gap-3.5"
           } items-start`}
         >
@@ -2496,7 +2496,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         : "border-white/12 bg-[#050c18]/86 hover:border-sky-400/45"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1 min-w-0">
+                    <div className="relative z-[4] flex items-center justify-between gap-1 min-w-0">
                       <div className="flex items-center gap-1 min-w-0">
                         <span
                           className="h-2 w-2 rounded-full shrink-0"
@@ -2537,7 +2537,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     </div>
 
                     <p
-                      className={`${
+                      className={`relative z-[4] ${
                         isLiveMission
                           ? "mt-0.5 text-[10px] lg:line-clamp-2"
                           : "mt-1 text-[11px]"
@@ -2546,7 +2546,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       {st.currentLesson}
                     </p>
 
-                    <div className={`${isLiveMission ? "mt-1" : "mt-1.5"} h-1 w-full rounded-full bg-slate-900 overflow-hidden`}>
+                    <div className={`relative z-[4] ${isLiveMission ? "mt-1" : "mt-1.5"} h-1 w-full rounded-full bg-slate-900 overflow-hidden`}>
                       <div
                         className="h-full rounded-full transition-all duration-300"
                         style={{
@@ -2557,7 +2557,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     </div>
 
                     <div
-                      className={`${
+                      className={`relative z-[4] ${
                         isLiveMission ? "mt-1 pt-1 text-[9.5px]" : "mt-1.5 pt-1 text-[10.5px]"
                       } border-t border-white/10 flex flex-wrap items-center justify-between gap-1 font-mono tabular-nums`}
                     >
@@ -2618,7 +2618,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 className="lg:hidden rounded-lg border border-cyan-400/30 bg-[#050c18]/90 px-1.5 py-1 flex items-center gap-1 overflow-x-auto no-scrollbar"
                 data-testid="mobile-top3-leaderboard"
               >
-                <span className="inline-flex items-center gap-1 text-[9px] font-mono font-extrabold uppercase tracking-wider text-[#00f5d4] shrink-0">
+                <span className="relative z-[4] inline-flex items-center gap-1 text-[9px] font-mono font-extrabold uppercase tracking-wider text-[#00f5d4] shrink-0">
                   <Trophy className="h-3 w-3 shrink-0" aria-hidden="true" />
                   <span>
                     Top 3<span className="sr-only"> Live</span>
@@ -2643,18 +2643,18 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                             : "border-white/12 bg-[#030812] text-slate-200"
                         }`}
                       >
-                        <span className="text-slate-400 font-bold">#{entry.rank}</span>
+                        <span className="relative z-[4] text-slate-300 font-bold">#{entry.rank}</span>
                         <span
-                          className="h-1.5 w-1.5 rounded-full shrink-0"
+                          className="relative z-[4] h-1.5 w-1.5 rounded-full shrink-0"
                           style={{ backgroundColor: entry.accentColor }}
                         />
-                        <span className="font-bold text-white">{shortName}</span>
-                        <span className="text-[#00f5d4] font-extrabold">{entry.sbIq}</span>
+                        <span className="relative z-[4] font-bold text-white">{shortName}</span>
+                        <span className="relative z-[4] text-[#00f5d4] font-extrabold">{entry.sbIq}</span>
                       </div>
                     );
                   })}
                   {fomoStation.isLiquidated && (
-                    <span className="rounded border border-rose-500/70 bg-[#2b0812] px-1 py-0.5 text-[9px] font-mono font-extrabold text-rose-300 shrink-0">
+                    <span className="relative z-[4] rounded border border-rose-500/70 bg-[#2b0812] px-1 py-0.5 text-[9px] font-mono font-extrabold text-rose-300 shrink-0">
                       LIQ
                     </span>
                   )}
@@ -2767,7 +2767,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               }`}
               data-testid="live-leaderboard"
             >
-              <div className="flex items-center justify-between border-b border-white/10 pb-1">
+              <div className="relative z-[4] flex items-center justify-between border-b border-white/10 pb-1">
                 <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-[0.14em] text-white">
                   <Trophy className="h-3.5 w-3.5 text-[#00f5d4]" aria-hidden="true" />
                   Live Leaderboard
@@ -2800,7 +2800,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                           : "border-white/10 bg-[#030812]"
                       }`}
                     >
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="relative z-[4] flex items-center gap-2 min-w-0">
                         <span
                           className={`font-mono text-xs font-extrabold w-5 text-center shrink-0 ${
                             entry.rank === 1
@@ -2845,7 +2845,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         </div>
                       </div>
 
-                      <div className="text-right shrink-0">
+                      <div className="relative z-[4] text-right shrink-0">
                         <div className="text-sm font-mono font-extrabold tabular-nums text-white leading-none">
                           {entry.sbIq}
                         </div>
@@ -2870,7 +2870,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 data-testid="arcade-shield-card"
                 className="rounded-lg border border-sky-400/25 bg-[#050c18]/90 p-2.5 space-y-2"
               >
-                <div className="flex items-center justify-between border-b border-white/10 pb-1">
+                <div className="relative z-[4] flex items-center justify-between border-b border-white/10 pb-1">
                   <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#00f5d4]">
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Your Game Plan</span>
@@ -2882,10 +2882,10 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
                 <div className="space-y-1.5 text-xs font-mono">
                   <div className="flex items-center justify-between gap-2 rounded-md border border-white/10 bg-[#030812] px-2.5 py-1.5">
-                    <span className="text-slate-400">Position</span>
+                    <span className="relative z-[4] text-slate-300">Position</span>
                     <span
                       data-testid="active-position-side"
-                      className={`font-extrabold ${
+                      className={`relative z-[4] font-extrabold ${
                         mission.position?.side === "LONG"
                           ? "text-[#00f5d4]"
                           : mission.position?.side === "SHORT"
@@ -2900,15 +2900,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between gap-2 rounded-md border border-white/10 bg-[#030812] px-2.5 py-1.5">
-                    <span className="text-slate-400">Bet Size</span>
-                    <span className="font-bold text-white tabular-nums">
+                    <span className="relative z-[4] text-slate-300">Bet Size</span>
+                    <span className="relative z-[4] font-bold text-white tabular-nums">
                       ${Math.round((mission.cashEquity * mission.selectedSizePct) / 100).toLocaleString()} ({mission.selectedSizePct}%)
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 rounded-md border border-rose-500/30 bg-[#1a070e]/90 px-2.5 py-1.5">
-                    <span className="text-rose-200">Safety Net</span>
-                    <span className="font-bold text-rose-300 tabular-nums">
+                    <span className="relative z-[4] text-rose-200">Safety Net</span>
+                    <span className="relative z-[4] font-bold text-rose-300 tabular-nums">
                       {mission.selectedStopLossPct !== null
                         ? `-${mission.selectedStopLossPct}% (~-$${(maxRiskDollar ?? 0).toLocaleString()})`
                         : "OFF · Cap 62"}
@@ -2916,8 +2916,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-400/30 bg-[#051d17]/90 px-2.5 py-1.5">
-                    <span className="text-emerald-200">Win Goal</span>
-                    <span className="font-bold text-emerald-300 tabular-nums">
+                    <span className="relative z-[4] text-emerald-200">Win Goal</span>
+                    <span className="relative z-[4] font-bold text-emerald-300 tabular-nums">
                       {mission.selectedTakeProfitPct !== null
                         ? `+${mission.selectedTakeProfitPct}% (~+$${Math.round(
                             ((mission.cashEquity * mission.selectedSizePct) / 100) *
@@ -3064,7 +3064,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             data-testid="arena-action-feed"
           >
             <div
-              className={`flex flex-wrap items-center justify-between gap-2 ${
+              className={`relative z-[4] flex flex-wrap items-center justify-between gap-2 ${
                 isLiveMission ? "pb-0.5 mb-0.5" : "pb-1.5 mb-2"
               } border-b border-white/10`}
             >
@@ -3081,7 +3081,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             </div>
 
             {actionFeed.length === 0 ? (
-              <div className="text-xs sm:text-sm text-slate-300 py-1">
+              <div className="relative z-[4] text-xs sm:text-sm text-slate-300 py-1">
                 Press <strong className="text-white">Start Mission</strong>,{" "}
                 <strong className="text-white">HOLD</strong>, or{" "}
                 <strong className="text-white">+10s Step</strong> to watch{" "}
@@ -3114,7 +3114,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         : "border-white/10 bg-[#06101f]"
                     }`}
                   >
-                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <div className="relative z-[4] flex flex-wrap items-center gap-2 min-w-0">
                       <span className="font-mono text-[10.5px] text-slate-400 tabular-nums shrink-0">
                         {ev.timeLabel}
                       </span>
@@ -3137,7 +3137,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         {ev.lesson}
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
+                    <span className="relative z-[4] font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
                       ${ev.price.toFixed(2)}
                     </span>
                   </div>

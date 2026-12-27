@@ -1787,6 +1787,11 @@ html.day-mode [data-testid="auth-modal-dialog"] img {
   filter: none;
 }
 
+/* Keep interactive HoloGlass buttons crisply above the z-[3] Arena crystal tendril canvas */
+[data-testid="solo-ops-cockpit"] .sb-hologlass-btn {
+  z-index: 4;
+}
+
 @media (max-width: 639px) {
   .sb-arena-frame {
     --sb-cut: 10px;

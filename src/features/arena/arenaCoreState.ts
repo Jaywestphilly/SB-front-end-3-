@@ -104,7 +104,7 @@ const MODE_PALETTE: Record<
   },
   BUY: {
     colorHex: "#10b981",
-    secondaryHex: "#00f5d4",
+    secondaryHex: "#34d399",
     rgbTuple: "16, 185, 129",
     label: "BUY SURGE",
     sublabel: "Simulated LONG signal active",
