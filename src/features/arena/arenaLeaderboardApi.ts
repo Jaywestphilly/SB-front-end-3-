@@ -14,6 +14,11 @@ import type {
   AfterActionReport,
   ArenaScenarioId,
 } from "./arenaSimulationEngine";
+import type {
+  ArenaLevelMetadata,
+  ArenaLevelProgressState,
+  ArenaStarEvaluation,
+} from "./arenaLevels";
 
 export type ArenaBoardType = "human" | "agent";
 
@@ -73,12 +78,14 @@ export interface ArenaProfileSummary {
   bestRunId: string | null;
   latestReceiptId: string | null;
   claimedClientRunIds: string[];
+  levelProgress?: ArenaLevelProgressState;
   updatedAt: string;
 }
 
 export interface ArenaMyProfileResponse {
   status: "ok";
   profile: ArenaProfileSummary | null;
+  levelProgress?: ArenaLevelProgressState;
   rank: number | null;
   recentRuns: Array<{
     runId: string;
@@ -95,6 +102,14 @@ export interface ArenaMyProfileResponse {
   }>;
 }
 
+export interface ArenaDailyChallengeResponse {
+  status: "ok";
+  simulationOnly: true;
+  dateUtc: string;
+  resetAtUtc: string;
+  challenge: ArenaLevelMetadata;
+}
+
 export interface ArenaSubmitRunResponse {
   status: "ok";
   duplicate?: boolean;
@@ -108,8 +123,12 @@ export interface ArenaSubmitRunResponse {
     grade: AfterActionReport["grade"];
     endingEquity: number;
     receiptId: string;
+    starsEarned?: 0 | 1 | 2 | 3;
+    passedLevel?: boolean;
   };
   profile: ArenaProfileSummary;
+  levelProgress?: ArenaLevelProgressState;
+  starEvaluation?: ArenaStarEvaluation;
   receipt: {
     receiptId: string;
     signature: string;
@@ -128,6 +147,7 @@ export interface ArenaClaimGuestRunsResponse {
     scenarioId: ArenaScenarioId;
     sbIqScore: number;
     grade: AfterActionReport["grade"];
+    starsEarned?: 0 | 1 | 2 | 3;
     receiptId: string;
   }>;
   skippedDuplicates: string[];
@@ -138,6 +158,7 @@ export interface ArenaClaimGuestRunsResponse {
     error: string;
   }>;
   profile: ArenaProfileSummary | null;
+  levelProgress?: ArenaLevelProgressState;
   rank: number | null;
 }
 
@@ -303,6 +324,25 @@ export async function claimGuestArenaRunsApi(
       status: 0,
       code: "NETWORK_ERROR",
       error: "Could not migrate guest runs right now.",
+    };
+  }
+}
+
+export async function fetchDailyArenaChallenge(): Promise<
+  ArenaApiResult<ArenaDailyChallengeResponse>
+> {
+  try {
+    const res = await fetch("/api/v1/arena/daily", {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    });
+    return await parseJsonResponse<ArenaDailyChallengeResponse>(res);
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      code: "NETWORK_ERROR",
+      error: "Could not reach the Daily Challenge endpoint.",
     };
   }
 }

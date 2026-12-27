@@ -46,7 +46,7 @@ export interface ArenaPersistentLeaderboardProps {
   onClaimGuestRuns: () => void;
 }
 
-const SCENARIO_SHORT_LABELS: Record<ArenaScenarioId, string> = {
+const SCENARIO_SHORT_LABELS: Partial<Record<ArenaScenarioId, string>> = {
   "breakout-trap": "01 Breakout",
   "liquidity-sweep": "02 Sweep",
   "volatility-squeeze": "03 Squeeze",

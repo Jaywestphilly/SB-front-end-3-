@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Star,
   Target,
   TrendingDown,
   TrendingUp,
@@ -74,6 +75,20 @@ import {
   type ArenaProfileSummary,
 } from "./arenaLeaderboardApi";
 import { ArenaPersistentLeaderboard } from "./ArenaPersistentLeaderboard";
+import { ArenaLevelMap } from "./ArenaLevelMap";
+import {
+  ARENA_TOTAL_LEVELS,
+  applyRunResultToLevelProgress,
+  createDefaultArenaLevelProgress,
+  evaluateArenaRunStars,
+  getArenaLevelMetadata,
+  getLevelScenarioId,
+  loadGuestArenaLevelProgress,
+  parseArenaScenarioId,
+  sanitizeArenaLevelProgress,
+  saveGuestArenaLevelProgress,
+  type ArenaLevelProgressState,
+} from "./arenaLevels";
 import { BattlefieldChart, SoloOpsChart } from "./ArenaCharts";
 import { computeArenaCoreState } from "./arenaCoreState";
 import { ArenaCrystalCore, ArenaTendrilCanvas } from "./ArenaCoreTendrilViz";
@@ -134,7 +149,7 @@ function loadLocalHistory(): StoredLocalArenaRecord[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.slice(0, 12);
+    return parsed.slice(0, 25);
   } catch {
     return [];
   }
@@ -143,7 +158,7 @@ function loadLocalHistory(): StoredLocalArenaRecord[] {
 function saveLocalHistory(records: StoredLocalArenaRecord[]) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(ARENA_STORAGE_KEY, JSON.stringify(records.slice(0, 12)));
+    window.localStorage.setItem(ARENA_STORAGE_KEY, JSON.stringify(records.slice(0, 25)));
   } catch {
     // Ignore storage quota / private mode errors
   }
@@ -224,6 +239,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   });
   const [localHistory, setLocalHistory] = useState<StoredLocalArenaRecord[]>(() =>
     loadLocalHistory()
+  );
+  const [levelProgress, setLevelProgress] = useState<ArenaLevelProgressState>(() =>
+    loadGuestArenaLevelProgress()
   );
 
   // Phase 2: Optional Firebase Auth + Persistent Human vs. AI Agent Leaderboard State
@@ -333,6 +351,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       if (!user) {
         setMyProfile(null);
         setMyRank(null);
+        setLevelProgress(loadGuestArenaLevelProgress());
         return;
       }
       try {
@@ -342,6 +361,13 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         if ("data" in res) {
           setMyProfile(res.data.profile);
           setMyRank(res.data.rank);
+          const serverProg =
+            res.data.levelProgress ?? res.data.profile?.levelProgress;
+          if (serverProg) {
+            setLevelProgress(sanitizeArenaLevelProgress(serverProg));
+          } else {
+            setLevelProgress(createDefaultArenaLevelProgress());
+          }
         }
       } catch {
         // Ignore silent token refresh failures when offline
@@ -536,6 +562,22 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     return computeAfterActionReport(mission);
   }, [mission]);
 
+  const activeLevelMeta = useMemo(
+    () => getArenaLevelMetadata(mission.scenarioId),
+    [mission.scenarioId]
+  );
+
+  const afterActionStarEval = useMemo(() => {
+    if (!afterActionReport) return null;
+    const parsed = parseArenaScenarioId(afterActionReport.scenarioId);
+    if (!parsed || parsed.mode === "classic") return null;
+    return evaluateArenaRunStars({
+      scenarioId: afterActionReport.scenarioId,
+      sbIqScore: afterActionReport.sbIqScore,
+      recklessProfitWarning: afterActionReport.recklessProfitWarning,
+    });
+  }, [afterActionReport]);
+
   // DOM anchor refs for Stock Bloc Arena Crystal Core & Laser Tendril canvas
   const cockpitSectionRef = useRef<HTMLElement | null>(null);
   const coreDesktopAnchorRef = useRef<HTMLDivElement | null>(null);
@@ -671,9 +713,19 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         ? "TIMER"
         : "MANUAL";
 
+    const parsedScenario = parseArenaScenarioId(afterActionReport.scenarioId);
+    const starEval = evaluateArenaRunStars({
+      scenarioId: afterActionReport.scenarioId,
+      sbIqScore: afterActionReport.sbIqScore,
+      recklessProfitWarning: afterActionReport.recklessProfitWarning,
+    });
+
     const actionTape: ArenaActionTape = {
       version: ARENA_ACTION_TAPE_VERSION,
       scenarioId: afterActionReport.scenarioId,
+      ...(parsedScenario?.mode !== "classic" && parsedScenario?.expectedSeed
+        ? { levelSeed: parsedScenario.expectedSeed }
+        : {}),
       endTick: mission.tick,
       endReason: resolvedEndReason,
       events: [...actionTapeEventsRef.current],
@@ -694,16 +746,33 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       finalReceiptHash: latestLedgerHash,
       endingEquity,
       actionTape,
+      stars: starEval.stars,
+      levelNumber: parsedScenario?.levelNumber ?? null,
+      levelSeed: parsedScenario?.expectedSeed ?? undefined,
+      dailyDateUtc: parsedScenario?.dailyDateUtc ?? null,
       recordedAt: new Date().toISOString(),
     };
 
     setLocalHistory((prev) => {
-      const next = [record, ...prev].slice(0, 12);
+      const next = [record, ...prev].slice(0, 25);
       saveLocalHistory(next);
       return next;
     });
 
     if (!effectiveAuthUser) {
+      if (parsedScenario && parsedScenario.mode !== "classic") {
+        setLevelProgress((prev) => {
+          const { progress: nextProg } = applyRunResultToLevelProgress(prev, {
+            scenarioId: afterActionReport.scenarioId,
+            sbIqScore: afterActionReport.sbIqScore,
+            grade: afterActionReport.grade,
+            recklessProfitWarning: afterActionReport.recklessProfitWarning,
+            verified: false,
+          });
+          saveGuestArenaLevelProgress(nextProg);
+          return nextProg;
+        });
+      }
       setLastRunSyncState({ status: "idle" });
       return;
     }
@@ -720,6 +789,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             grade: afterActionReport.grade,
             endingEquity,
             finalReceiptHash: latestLedgerHash,
+            ...(parsedScenario?.mode !== "classic" && parsedScenario?.expectedSeed
+              ? { levelSeed: parsedScenario.expectedSeed, stars: starEval.stars }
+              : {}),
           },
           clientRunId,
         });
@@ -727,6 +799,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         if ("data" in res) {
           setMyProfile(res.data.profile);
           setMyRank(res.data.rank);
+          const serverProg =
+            res.data.levelProgress ?? res.data.profile?.levelProgress;
+          if (serverProg) {
+            setLevelProgress(sanitizeArenaLevelProgress(serverProg));
+          }
           setLastRunSyncState({
             status: "verified",
             runId: res.data.run.runId,
@@ -866,11 +943,39 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     startFreshScenario(mission.scenarioId, false);
   }, [mission.scenarioId, startFreshScenario]);
 
+  const handleSelectLevelMapScenario = useCallback(
+    (scenarioId: ArenaScenarioId, autoStart = false) => {
+      startFreshScenario(scenarioId, autoStart);
+      if (
+        typeof window !== "undefined" &&
+        cockpitSectionRef.current &&
+        typeof cockpitSectionRef.current.scrollIntoView === "function"
+      ) {
+        cockpitSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    },
+    [startFreshScenario]
+  );
+
   const handleNextScenario = useCallback(() => {
+    const parsed = parseArenaScenarioId(mission.scenarioId);
+    if (parsed?.mode === "level" && parsed.levelNumber !== null) {
+      const nextLvl = Math.min(ARENA_TOTAL_LEVELS, parsed.levelNumber + 1);
+      if (nextLvl <= levelProgress.highestUnlockedLevel) {
+        startFreshScenario(getLevelScenarioId(nextLvl), false);
+        return;
+      }
+      startFreshScenario(getLevelScenarioId(levelProgress.highestUnlockedLevel), false);
+      return;
+    }
+    if (parsed?.mode === "placement" || parsed?.mode === "daily") {
+      startFreshScenario(getLevelScenarioId(levelProgress.highestUnlockedLevel), false);
+      return;
+    }
     const idx = ARENA_SCENARIOS.findIndex((s) => s.id === mission.scenarioId);
     const nextScenario = ARENA_SCENARIOS[(idx + 1) % ARENA_SCENARIOS.length];
     startFreshScenario(nextScenario.id, false);
-  }, [mission.scenarioId, startFreshScenario]);
+  }, [mission.scenarioId, levelProgress.highestUnlockedLevel, startFreshScenario]);
 
   const handleClearLocalHistory = useCallback(() => {
     setLocalHistory([]);
@@ -924,6 +1029,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             ? { endingEquity: rec.endingEquity }
             : {}),
           finalReceiptHash: rec.finalReceiptHash,
+          ...(typeof rec.levelSeed === "number" ? { levelSeed: rec.levelSeed } : {}),
+          ...(typeof rec.stars === "number" ? { stars: rec.stars } : {}),
         },
       }));
 
@@ -936,6 +1043,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
       if (res.data.profile) setMyProfile(res.data.profile);
       setMyRank(res.data.rank);
+      const serverProg =
+        res.data.levelProgress ?? res.data.profile?.levelProgress;
+      if (serverProg) {
+        setLevelProgress(sanitizeArenaLevelProgress(serverProg));
+      }
 
       const claimedMap = new Map(
         res.data.claimed
@@ -1760,6 +1872,21 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </div>
       </section>
 
+      {/* PHASE 1: 400-LEVEL CAMPAIGN MAP, 1-ROUND PLACEMENT TRIAL & DAILY CHALLENGE
+          Hidden during live mission so mobile 390px zero-scroll cockpit & desktop command center stay clean */}
+      {!isLiveMission && !(Boolean(afterActionReport) && isMobileViewport) && (
+        <ArenaLevelMap
+          activeScenarioId={mission.scenarioId}
+          progress={levelProgress}
+          isSignedIn={Boolean(effectiveAuthUser)}
+          unclaimedGuestRunsCount={unclaimedGuestRuns.length}
+          claimingGuestRuns={claimingGuestRuns}
+          onSelectScenario={handleSelectLevelMapScenario}
+          onOpenAuth={handleOpenAuthModal}
+          onClaimGuestRuns={() => void handleClaimGuestRuns()}
+        />
+      )}
+
       {/* AFTER-ACTION SB IQ REPORT (Animated Grade Reveal + Replay above fold on 390px + 3-Part Debrief + Final Standings) */}
       {afterActionReport && gradeAccent && (
         <section
@@ -1838,6 +1965,51 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 </p>
               </div>
 
+              {afterActionStarEval && (
+                <div
+                  data-testid="after-action-level-outcome"
+                  className={`rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                    afterActionStarEval.passed
+                      ? "border-[#00f5d4]/60 bg-[#05212a]"
+                      : "border-amber-400/50 bg-[#221506]"
+                  }`}
+                >
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-[0.12em] text-[#00f5d4]">
+                      <span>
+                        {afterActionStarEval.mode === "placement"
+                          ? "Placement Trial Result"
+                          : afterActionStarEval.mode === "daily"
+                          ? "Daily Challenge Result"
+                          : "3-Star Mastery Result"}
+                      </span>
+                      {activeLevelMeta && (
+                        <span className="text-slate-400">· Seed #{activeLevelMeta.seed}</span>
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm font-semibold text-white leading-snug">
+                      {afterActionStarEval.summary}
+                    </p>
+                  </div>
+                  <div
+                    className="flex items-center gap-1 shrink-0"
+                    aria-label={`${afterActionStarEval.stars} of 3 stars earned`}
+                    data-testid="after-action-stars"
+                  >
+                    {[1, 2, 3].map((sIdx) => (
+                      <Star
+                        key={sIdx}
+                        className={`h-5 w-5 ${
+                          afterActionStarEval.stars >= sIdx
+                            ? "text-amber-300 fill-amber-300"
+                            : "text-slate-600"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {afterActionReport.recklessProfitWarning && (
                 <div className="rounded-lg border border-[#c8925a]/60 bg-[#24140a]/85 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-start gap-2.5">
                   <ShieldAlert
@@ -1889,7 +2061,16 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[46px] lg:min-h-[48px] px-3.5 lg:px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <FastForward className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
-                  <span>Next Scenario</span>
+                  <span>
+                    {afterActionStarEval?.mode === "level" &&
+                    afterActionStarEval.unlockedNextLevel
+                      ? `Next Level (Lv ${afterActionStarEval.unlockedNextLevel})`
+                      : afterActionStarEval?.mode === "placement"
+                      ? `Start Lv ${levelProgress.highestUnlockedLevel}`
+                      : afterActionStarEval?.mode === "daily"
+                      ? `Continue Lv ${levelProgress.highestUnlockedLevel}`
+                      : "Next Scenario"}
+                  </span>
                 </button>
               </div>
             </div>
@@ -2213,6 +2394,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 <span>Command Center</span>
                 <span className="text-slate-600">·</span>
                 <span className="text-white">{scenario.name}</span>
+                {activeLevelMeta && (
+                  <>
+                    <span className="text-slate-600">·</span>
+                    <span className="text-sky-300">
+                      {activeLevelMeta.tierLabel} · Seed #{activeLevelMeta.seed}
+                    </span>
+                  </>
+                )}
                 <span className="text-slate-600">·</span>
                 <span className="text-[#d49a6a]">SIMULATION</span>
               </div>

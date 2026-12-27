@@ -23,6 +23,8 @@ import { TheArenaHub } from "./TheArenaHub";
 import { ROUTE_MAP, TAB_TO_ROUTE } from "../../app/router";
 import { renderPublicPageHtml } from "../../../server/seoRoutes";
 
+vi.setConfig({ testTimeout: 15000 });
+
 describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Concept Teaching", () => {
   beforeEach(() => {
     window.localStorage.removeItem(ARENA_STORAGE_KEY);
@@ -919,5 +921,159 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
       vi.unstubAllGlobals();
     }
   });
+
+  it("renders 400-level campaign map with 4 tiers, plain tier instructions, locked vs unlocked tiles, Placement Trial, Daily Challenge, and guest sequential unlock", () => {
+    window.localStorage.clear();
+    render(<TheArenaHub />);
+
+    expect(screen.getByTestId("arena-level-map")).toBeInTheDocument();
+    expect(screen.getByTestId("highest-unlocked-level").textContent).toBe("Lv 1");
+    expect(screen.getByTestId("tier-tab-beginner")).toBeInTheDocument();
+    expect(screen.getByTestId("tier-tab-easy")).toBeInTheDocument();
+    expect(screen.getByTestId("tier-tab-intermediate")).toBeInTheDocument();
+    expect(screen.getByTestId("tier-tab-hard")).toBeInTheDocument();
+
+    // Plain instructions switch cleanly for each tier
+    expect(screen.getByTestId("tier-instructions-beginner").textContent).toMatch(/Stop Loss/i);
+    fireEvent.click(screen.getByTestId("tier-tab-easy"));
+    expect(screen.getByTestId("tier-instructions-easy").textContent).toMatch(/stop-runs/i);
+    fireEvent.click(screen.getByTestId("tier-tab-intermediate"));
+    expect(screen.getByTestId("tier-instructions-intermediate").textContent).toMatch(/two-way squeezes/i);
+    fireEvent.click(screen.getByTestId("tier-tab-hard"));
+    expect(screen.getByTestId("tier-instructions-hard").textContent).toMatch(/multi-trap/i);
+
+    // Return to Beginner tier: Level 1 unlocked, Level 2 locked
+    fireEvent.click(screen.getByTestId("tier-tab-beginner"));
+    expect(screen.getByTestId("level-tile-1")).not.toBeDisabled();
+    expect(screen.getByTestId("level-tile-2")).toBeDisabled();
+
+    // Play Level 1 with disciplined HOLDs -> unlocks Level 2 and awards stars locally
+    fireEvent.click(screen.getByTestId("level-tile-1"));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+
+    expect(screen.getByTestId("after-action-level-outcome")).toBeInTheDocument();
+    expect(screen.getByTestId("highest-unlocked-level").textContent).toBe("Lv 2");
+    expect(screen.getByTestId("level-tile-2")).not.toBeDisabled();
+    expect(Number(screen.getByTestId("total-stars-earned").textContent)).toBeGreaterThanOrEqual(2);
+
+    // 1-Round Placement Trial skips tiers cleanly
+    fireEvent.click(screen.getByTestId("start-placement-trial-btn"));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+    expect(screen.getByTestId("placement-status-text").textContent).toMatch(/Placed:/i);
+    expect(screen.getByTestId("highest-unlocked-level").textContent).toMatch(/Lv (101|201|301)/);
+
+    // Daily Challenge launches and records completion cleanly
+    fireEvent.click(screen.getByTestId("play-daily-challenge-btn"));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+    expect(screen.getByTestId("daily-status-text").textContent).toMatch(/Cleared Today:/i);
+  }, 15000);
+
+  it("syncs signed-in cross-device levelProgress from /api/v1/arena/profile/me without affecting Simple Arcade default", async () => {
+    window.localStorage.clear();
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.includes("/api/v1/arena/profile/me")) {
+        return new Response(
+          JSON.stringify({
+            status: "ok",
+            rank: 2,
+            recentRuns: [],
+            profile: {
+              participantId: "human__uid_cross",
+              participantType: "human",
+              handle: "CrossSyncAce",
+              bestSbIq: 91,
+              avgSbIq: 88,
+              bestGrade: "S",
+              avgStopUsagePct: 100,
+              bestDrawdownPct: 0.4,
+              verifiedRunsCount: 3,
+              scenariosCleared: ["placement-trial", "level-201"],
+              bestRunId: "arun_cross_1",
+              latestReceiptId: "rcpt_cross_1",
+              claimedClientRunIds: [],
+              updatedAt: new Date().toISOString(),
+            },
+            levelProgress: {
+              highestUnlockedLevel: 205,
+              completedLevels: {
+                "201": {
+                  stars: 3,
+                  bestSbIq: 91,
+                  bestGrade: "S",
+                  verified: true,
+                  updatedAt: new Date().toISOString(),
+                },
+              },
+              placement: {
+                completed: true,
+                placedTier: "intermediate",
+                unlockedLevel: 201,
+                sbIqScore: 84,
+                verified: true,
+              },
+              dailyCompletions: {},
+              updatedAt: new Date().toISOString(),
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          status: "ok",
+          simulationOnly: true,
+          board: "human",
+          scenarioId: "all",
+          totalParticipants: 0,
+          entries: [],
+          rankingPolicy: {
+            primaryMetric: "verified_sb_iq",
+            rankedByEquity: false,
+            disciplineCapMaxSbIq: 62,
+            summary: "Ranked by verified SB IQ, not equity.",
+          },
+          agentPolicy: {
+            dailyFreeRunsPerAgent: 5,
+            dailyFreeRunsPerIp: 10,
+            requiresX402Payment: false,
+            submitEndpoint: "/api/v1/arena/agent/runs",
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    try {
+      render(
+        <TheArenaHub
+          authUserOverride={{
+            uid: "uid_cross",
+            displayName: "CrossSyncAce",
+            email: "cross@example.com",
+            getIdToken: async () => "mock-token-cross",
+          }}
+        />
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId("highest-unlocked-level").textContent).toBe("Lv 205");
+        expect(screen.getByTestId("total-stars-earned").textContent).toBe("3");
+        expect(screen.getByTestId("level-sync-bar").textContent).toMatch(/Cloud Save Active/i);
+      });
+      // Simple Arcade remains default
+      expect(screen.getByTestId("the-arena-root")).toHaveAttribute("data-arcade-mode", "simple");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
+
 

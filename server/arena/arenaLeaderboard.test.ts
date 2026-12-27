@@ -14,6 +14,14 @@ import {
   replayArenaActionTape,
   type ArenaActionTape,
 } from '../../src/features/arena/arenaActionTape.js';
+import {
+  PLACEMENT_TRIAL_SCENARIO_ID,
+  PLACEMENT_TRIAL_SEED,
+  computeDailyChallengeSeed,
+  computeLevelSeed,
+  getDailyScenarioId,
+  getTodayUtcDateString,
+} from '../../src/features/arena/arenaLevels.js';
 
 function buildDisciplinedBreakoutTape(): ArenaActionTape {
   return {
@@ -502,5 +510,156 @@ describe('Stock Bloc: The Arena — Phase 2 Persistent Leaderboard, Replay Anti-
     expect(rules).toMatch(
       /match\s+\/arena_profiles\/\{profileId\}[\s\S]*?allow\s+create,\s*delete:\s*if\s+false;[\s\S]*?resource\.data\.participantType\s*==\s*'human'[\s\S]*?resource\.data\.ownerUid\s*==\s*request\.auth\.uid[\s\S]*?affectedKeys\(\)\.hasOnly\(\['isPublic',\s*'bio'\]\)/
     );
+  });
+
+  it('verifies deterministic level seeds, sequential unlocks, 3-star mastery, and rejects tampered seeds (422) and locked level skips (403)', async () => {
+    const app = createTestApp();
+
+    // 1. Tampered levelSeed rejected with 422 TAMPERED_LEVEL_SEED
+    const badSeedRes = await request(app)
+      .post('/api/v1/arena/runs')
+      .set('Authorization', 'Bearer valid-human-lvl-player')
+      .send({
+        handle: 'LevelPilot1',
+        actionTape: {
+          version: ARENA_ACTION_TAPE_VERSION,
+          scenarioId: 'level-1',
+          levelSeed: 9999999,
+          endTick: 40,
+          endReason: 'MANUAL',
+          events: [
+            { tick: 4, kind: 'ORDER', action: 'HOLD' },
+            { tick: 15, kind: 'ORDER', action: 'HOLD' },
+          ],
+        },
+      });
+    expect(badSeedRes.status).toBe(422);
+    expect(badSeedRes.body.code).toBe('TAMPERED_LEVEL_SEED');
+
+    // 2. Trying to submit locked Level 5 while only Level 1 is unlocked -> 403 LEVEL_LOCKED
+    const lockedRes = await request(app)
+      .post('/api/v1/arena/runs')
+      .set('Authorization', 'Bearer valid-human-lvl-player')
+      .send({
+        handle: 'LevelPilot1',
+        actionTape: {
+          version: ARENA_ACTION_TAPE_VERSION,
+          scenarioId: 'level-5',
+          levelSeed: computeLevelSeed(5),
+          endTick: 40,
+          endReason: 'MANUAL',
+          events: [
+            { tick: 4, kind: 'ORDER', action: 'HOLD' },
+            { tick: 15, kind: 'ORDER', action: 'HOLD' },
+          ],
+        },
+      });
+    expect(lockedRes.status).toBe(403);
+    expect(lockedRes.body.code).toBe('LEVEL_LOCKED');
+
+    // 3. Clearing Level 1 with valid seed unlocks Level 2, awards stars, and signs Ed25519 receipt
+    const lvl1Tape: ArenaActionTape = {
+      version: ARENA_ACTION_TAPE_VERSION,
+      scenarioId: 'level-1',
+      levelSeed: computeLevelSeed(1),
+      endTick: 45,
+      endReason: 'MANUAL',
+      events: [
+        { tick: 4, kind: 'ORDER', action: 'HOLD' },
+        { tick: 16, kind: 'ORDER', action: 'HOLD' },
+      ],
+    };
+    const lvl1Res = await request(app)
+      .post('/api/v1/arena/runs')
+      .set('Authorization', 'Bearer valid-human-lvl-player')
+      .send({ handle: 'LevelPilot1', actionTape: lvl1Tape });
+    expect(lvl1Res.status).toBe(201);
+    expect(lvl1Res.body.starEvaluation.passed).toBe(true);
+    expect(lvl1Res.body.starEvaluation.stars).toBeGreaterThanOrEqual(2);
+    expect(lvl1Res.body.levelProgress.highestUnlockedLevel).toBe(2);
+    expect(lvl1Res.body.levelProgress.completedLevels['1'].verified).toBe(true);
+    const verifyLvl1Receipt = await verifyDeliveryReceipt({
+      receipt: lvl1Res.body.receipt,
+    });
+    expect(verifyLvl1Receipt.verified).toBe(true);
+    expect(verifyLvl1Receipt.signatureValid).toBe(true);
+
+    // 4. Cross-device profile/me returns authoritative levelProgress
+    const profileRes = await request(app)
+      .get('/api/v1/arena/profile/me')
+      .set('Authorization', 'Bearer valid-human-lvl-player');
+    expect(profileRes.status).toBe(200);
+    expect(profileRes.body.levelProgress.highestUnlockedLevel).toBe(2);
+    expect(profileRes.body.levelProgress.completedLevels['1'].stars).toBeGreaterThanOrEqual(2);
+  });
+
+  it('verifies 1-round Placement Trial tier skip, UTC Daily Challenge endpoint, and ordered guest level claim migration', async () => {
+    const app = createTestApp();
+
+    // GET /api/v1/arena/daily returns today's deterministic UTC challenge
+    const dailyInfoRes = await request(app).get('/api/v1/arena/daily');
+    expect(dailyInfoRes.status).toBe(200);
+    expect(dailyInfoRes.body.dateUtc).toBe(getTodayUtcDateString());
+    expect(dailyInfoRes.body.challenge.seed).toBe(
+      computeDailyChallengeSeed(getTodayUtcDateString())
+    );
+
+    // Guest played Placement Trial + Level 201 + Today's Daily locally -> claims on login in one batch
+    const placementTape: ArenaActionTape = {
+      version: ARENA_ACTION_TAPE_VERSION,
+      scenarioId: PLACEMENT_TRIAL_SCENARIO_ID,
+      levelSeed: PLACEMENT_TRIAL_SEED,
+      endTick: 45,
+      endReason: 'MANUAL',
+      events: [
+        { tick: 4, kind: 'ORDER', action: 'HOLD' },
+        { tick: 15, kind: 'ORDER', action: 'HOLD' },
+      ],
+    };
+    const dailyId = getDailyScenarioId(getTodayUtcDateString());
+    const dailyTape: ArenaActionTape = {
+      version: ARENA_ACTION_TAPE_VERSION,
+      scenarioId: dailyId,
+      levelSeed: computeDailyChallengeSeed(getTodayUtcDateString()),
+      endTick: 45,
+      endReason: 'MANUAL',
+      events: [
+        { tick: 4, kind: 'ORDER', action: 'HOLD' },
+        { tick: 18, kind: 'ORDER', action: 'HOLD' },
+      ],
+    };
+    const lvl201Tape: ArenaActionTape = {
+      version: ARENA_ACTION_TAPE_VERSION,
+      scenarioId: 'level-201',
+      levelSeed: computeLevelSeed(201),
+      endTick: 45,
+      endReason: 'MANUAL',
+      events: [
+        { tick: 4, kind: 'ORDER', action: 'HOLD' },
+        { tick: 18, kind: 'ORDER', action: 'HOLD' },
+      ],
+    };
+
+    // Intentionally send level-201 BEFORE placement-trial to verify server sorts placement first!
+    const claimRes = await request(app)
+      .post('/api/v1/arena/runs/claim')
+      .set('Authorization', 'Bearer valid-human-placement-guest')
+      .send({
+        handle: 'PlacedAce',
+        runs: [
+          { clientRunId: 'guest-lvl-201', actionTape: lvl201Tape },
+          { clientRunId: 'guest-daily-today', actionTape: dailyTape },
+          { clientRunId: 'guest-placement-1', actionTape: placementTape },
+        ],
+      });
+
+    expect(claimRes.status).toBe(200);
+    expect(claimRes.body.claimed).toHaveLength(3);
+    expect(claimRes.body.rejected).toHaveLength(0);
+    expect(claimRes.body.levelProgress.placement.completed).toBe(true);
+    expect(claimRes.body.levelProgress.highestUnlockedLevel).toBeGreaterThanOrEqual(202);
+    expect(
+      claimRes.body.levelProgress.dailyCompletions[getTodayUtcDateString()]?.stars
+    ).toBeGreaterThanOrEqual(2);
   });
 });

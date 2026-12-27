@@ -24,6 +24,7 @@ import {
   getAgentIpDailyLimit,
   getArenaLeaderboard,
   getArenaVerifiedRunById,
+  getDailyArenaChallengeInfo,
   getHumanArenaProfile,
   setHumanArenaHandle,
   submitAgentArenaRun,
@@ -51,11 +52,15 @@ function extractClaimedSummary(body: any): ArenaClaimedSummary | null {
   const gradeRaw = src?.grade ?? body.grade;
   const equityRaw = src?.endingEquity ?? body.endingEquity;
   const hashRaw = src?.finalReceiptHash ?? body.finalReceiptHash;
+  const levelSeedRaw = src?.levelSeed ?? body.levelSeed;
+  const starsRaw = src?.stars ?? body.stars;
 
   if (sbIqRaw !== undefined) summary.sbIqScore = Number(sbIqRaw);
   if (gradeRaw !== undefined) summary.grade = String(gradeRaw) as ArenaClaimedSummary['grade'];
   if (equityRaw !== undefined) summary.endingEquity = Number(equityRaw);
   if (hashRaw !== undefined) summary.finalReceiptHash = String(hashRaw);
+  if (levelSeedRaw !== undefined) summary.levelSeed = Number(levelSeedRaw);
+  if (starsRaw !== undefined) summary.stars = Number(starsRaw);
 
   return Object.keys(summary).length > 0 ? summary : null;
 }
@@ -151,6 +156,19 @@ export function createArenaLeaderboardRouter(options: ArenaRouterOptions = {}) {
         error: 'Failed to load Arena leaderboard.',
       });
     }
+  });
+
+  // --------------------------------------------------------------------------
+  // GET /api/v1/arena/daily — Today's deterministic UTC Daily Challenge metadata
+  // --------------------------------------------------------------------------
+  router.get('/daily', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const daily = getDailyArenaChallengeInfo();
+    return res.status(200).json({
+      status: 'ok',
+      simulationOnly: true,
+      ...daily,
+    });
   });
 
   // --------------------------------------------------------------------------
@@ -268,6 +286,8 @@ export function createArenaLeaderboardRouter(options: ArenaRouterOptions = {}) {
         rank: result.rank,
         run: publicRun,
         profile: result.profile,
+        levelProgress: result.levelProgress,
+        starEvaluation: result.starEvaluation,
         receipt: result.receipt,
         rankingPolicy: ARENA_RANKING_POLICY,
         verifyReceiptUrl: `/api/v1/receipts/verify?receiptId=${encodeURIComponent(result.receipt.receiptId)}`,
@@ -315,8 +335,12 @@ export function createArenaLeaderboardRouter(options: ArenaRouterOptions = {}) {
         result.skippedDuplicates.length === 0 &&
         result.rejected.length > 0;
       const statusCode = allRejected
-        ? result.rejected.some((r) => r.code === 'TAMPERED_SCORE')
+        ? result.rejected.some(
+            (r) => r.code === 'TAMPERED_SCORE' || r.code === 'TAMPERED_LEVEL_SEED'
+          )
           ? 422
+          : result.rejected.some((r) => r.code === 'LEVEL_LOCKED')
+          ? 403
           : 400
         : 200;
 
@@ -328,6 +352,7 @@ export function createArenaLeaderboardRouter(options: ArenaRouterOptions = {}) {
         skippedDuplicates: result.skippedDuplicates,
         rejected: result.rejected,
         profile: result.profile,
+        levelProgress: result.levelProgress,
         rank: result.rank,
       });
     } catch (err: any) {

@@ -31,6 +31,21 @@ import {
   type AfterActionReport,
   type ArenaScenarioId,
 } from '../../src/features/arena/arenaSimulationEngine.js';
+import {
+  applyRunResultToLevelProgress,
+  createDefaultArenaLevelProgress,
+  getArenaLevelMetadata,
+  getDailyScenarioId,
+  getTodayUtcDateString,
+  getYesterdayUtcDateString,
+  parseArenaScenarioId,
+  sanitizeArenaLevelProgress,
+  type ArenaLevelMetadata,
+  type ArenaLevelProgressState,
+  type ArenaRunMode,
+  type ArenaStarEvaluation,
+  type ArenaTierId,
+} from '../../src/features/arena/arenaLevels.js';
 
 export type ArenaParticipantType = 'human' | 'agent';
 
@@ -130,6 +145,7 @@ export interface ArenaProfileRecord {
   bestRunId: string | null;
   latestReceiptId: string | null;
   claimedClientRunIds: string[];
+  levelProgress: ArenaLevelProgressState;
   createdAt: string;
   updatedAt: string;
 }
@@ -146,6 +162,15 @@ export interface ArenaVerifiedRunRecord {
   scenarioId: ArenaScenarioId;
   scenarioName: string;
   symbol: string;
+  runMode?: ArenaRunMode;
+  levelNumber?: number | null;
+  tierId?: ArenaTierId | null;
+  dailyDateUtc?: string | null;
+  levelSeed?: number;
+  starsEarned?: 0 | 1 | 2 | 3;
+  passedLevel?: boolean;
+  unlockedNextLevel?: number | null;
+  placedTier?: ArenaTierId | null;
   sbIqScore: number;
   grade: AfterActionReport['grade'];
   endingEquity: number;
@@ -359,6 +384,7 @@ function createEmptyProfile(params: {
     bestRunId: null,
     latestReceiptId: null,
     claimedClientRunIds: [],
+    levelProgress: createDefaultArenaLevelProgress(params.nowIso),
     createdAt: params.nowIso,
     updatedAt: params.nowIso,
   };
@@ -376,6 +402,12 @@ function issueArenaRunReceipt(params: {
   report: AfterActionReport;
   endingEquity: number;
   verifiedAt: string;
+  runMode?: ArenaRunMode;
+  levelNumber?: number | null;
+  tierId?: ArenaTierId | null;
+  dailyDateUtc?: string | null;
+  levelSeed?: number;
+  starsEarned?: 0 | 1 | 2 | 3;
 }): VerifiedDeliveryReceipt {
   const canonicalPayload = {
     schemaVersion: 'arena_verified_run_v1',
@@ -389,6 +421,16 @@ function issueArenaRunReceipt(params: {
     scenarioId: params.tape.scenarioId,
     scenarioName: params.report.scenarioName,
     symbol: params.report.symbol,
+    ...(params.runMode && params.runMode !== 'classic'
+      ? {
+          runMode: params.runMode,
+          ...(params.levelNumber != null ? { levelNumber: params.levelNumber } : {}),
+          ...(params.tierId ? { tierId: params.tierId } : {}),
+          ...(params.dailyDateUtc ? { dailyDateUtc: params.dailyDateUtc } : {}),
+          ...(params.levelSeed != null ? { levelSeed: params.levelSeed } : {}),
+          ...(params.starsEarned != null ? { starsEarned: params.starsEarned } : {}),
+        }
+      : {}),
     endTick: params.tape.endTick,
     endReason: params.tape.endReason,
     actionTapeHash: params.actionTapeHash,
@@ -497,6 +539,7 @@ function applyVerifiedRunToProfile(
     bestRunId,
     latestReceiptId: run.receiptId,
     claimedClientRunIds,
+    levelProgress: sanitizeArenaLevelProgress(profile.levelProgress),
     updatedAt: run.createdAt,
   };
 
@@ -694,15 +737,33 @@ export async function getParticipantRank(
 // HUMAN PROFILE, HANDLE RESERVATION, RUN SUBMISSION & GUEST MIGRATION
 // ============================================================================
 
+export function getDailyArenaChallengeInfo(now: Date = new Date()): {
+  dateUtc: string;
+  resetAtUtc: string;
+  challenge: ArenaLevelMetadata;
+} {
+  const { dayUtc, resetAtUtc } = getUtcDayWindow(now);
+  const scenarioId = getDailyScenarioId(dayUtc);
+  const challenge = getArenaLevelMetadata(scenarioId)!;
+  return {
+    dateUtc: dayUtc,
+    resetAtUtc,
+    challenge,
+  };
+}
+
 export async function getHumanArenaProfile(uid: string): Promise<{
   profile: ArenaProfileRecord | null;
+  levelProgress: ArenaLevelProgressState;
   rank: number | null;
   recentRuns: Array<Omit<ArenaVerifiedRunRecord, 'actionTape'>>;
   rankingPolicy: typeof ARENA_RANKING_POLICY;
 }> {
   const participantId = humanParticipantId(uid);
   const profSnap = await db.collection(ARENA_COLLECTIONS.profiles).doc(participantId).get();
-  const profile = profSnap?.exists ? (profSnap.data() as ArenaProfileRecord) : null;
+  const rawProfile = profSnap?.exists ? (profSnap.data() as ArenaProfileRecord) : null;
+  const levelProgress = sanitizeArenaLevelProgress(rawProfile?.levelProgress);
+  const profile = rawProfile ? { ...rawProfile, levelProgress } : null;
 
   const runsSnap = await db
     .collection(ARENA_COLLECTIONS.runs)
@@ -728,6 +789,7 @@ export async function getHumanArenaProfile(uid: string): Promise<{
 
   return {
     profile,
+    levelProgress,
     rank,
     recentRuns: recentRuns.slice(0, 20),
     rankingPolicy: ARENA_RANKING_POLICY,
@@ -835,19 +897,30 @@ export async function submitHumanArenaRun(params: {
       duplicate?: boolean;
       run: ArenaVerifiedRunRecord;
       profile: ArenaProfileRecord;
+      levelProgress: ArenaLevelProgressState;
+      starEvaluation: ArenaStarEvaluation;
       rank: number | null;
       receipt: VerifiedDeliveryReceipt;
     }
   | {
       ok: false;
-      status: 400 | 409 | 422;
-      code: 'TAMPERED_ACTION_TAPE' | 'TAMPERED_SCORE' | 'INVALID_HANDLE' | 'HANDLE_TAKEN';
+      status: 400 | 403 | 409 | 422;
+      code:
+        | 'TAMPERED_ACTION_TAPE'
+        | 'TAMPERED_SCORE'
+        | 'TAMPERED_LEVEL_SEED'
+        | 'LEVEL_LOCKED'
+        | 'INVALID_DAILY_DATE'
+        | 'INVALID_HANDLE'
+        | 'HANDLE_TAKEN';
       error: string;
       expected?: {
         sbIqScore: number;
         grade: AfterActionReport['grade'];
         endingEquity: number;
         finalReceiptHash: string;
+        levelSeed?: number;
+        stars?: number;
       };
       claimed?: ArenaClaimedSummary;
     }
@@ -862,10 +935,27 @@ export async function submitHumanArenaRun(params: {
     requestedHandle = validatedHandle.handle;
   }
 
-  // 2. Deterministic server-side replay anti-cheat (hard-rejects tampered scores 422 & invalid tapes 400)
+  // 2. Deterministic server-side replay anti-cheat (hard-rejects tampered seeds/scores 422 & invalid tapes 400)
   const replayed = replayArenaActionTape(params.actionTape, params.claimedSummary);
   if ('error' in replayed) {
     return replayed;
+  }
+
+  // 2b. Daily Challenge UTC date window check (allow today or yesterday UTC grace window)
+  if (replayed.scenarioMeta.mode === 'daily' && replayed.scenarioMeta.dailyDateUtc) {
+    const todayUtc = getTodayUtcDateString();
+    const yesterdayUtc = getYesterdayUtcDateString();
+    if (
+      replayed.scenarioMeta.dailyDateUtc !== todayUtc &&
+      replayed.scenarioMeta.dailyDateUtc !== yesterdayUtc
+    ) {
+      return {
+        ok: false,
+        status: 422,
+        code: 'INVALID_DAILY_DATE',
+        error: `Daily Challenge date ${replayed.scenarioMeta.dailyDateUtc} is outside the active UTC window (${yesterdayUtc}–${todayUtc}).`,
+      };
+    }
   }
 
   const participantId = humanParticipantId(params.uid);
@@ -878,7 +968,7 @@ export async function submitHumanArenaRun(params: {
   const runId = `arun_${crypto.randomBytes(10).toString('hex')}`;
   const endpoint = params.endpoint || '/api/v1/arena/runs';
 
-  // 3. Atomic Firestore transaction: handle check + dedupe + receipt issuance + profile & Human leaderboard update
+  // 3. Atomic Firestore transaction: unlock check + handle check + dedupe + receipt issuance + profile/progress & Human leaderboard update
   const txResult = await db.runTransaction(async (tx: any) => {
     const profileRef = db.collection(ARENA_COLLECTIONS.profiles).doc(participantId);
     const lbRef = db
@@ -886,7 +976,7 @@ export async function submitHumanArenaRun(params: {
       .doc(leaderboardDocId('human', participantId));
 
     const profSnap = await tx.get(profileRef);
-    const existing: ArenaProfileRecord = profSnap?.exists
+    const existingRaw: ArenaProfileRecord = profSnap?.exists
       ? (profSnap.data() as ArenaProfileRecord)
       : createEmptyProfile({
           participantId,
@@ -897,6 +987,11 @@ export async function submitHumanArenaRun(params: {
           modelLabel: null,
           nowIso,
         });
+    const currentLevelProgress = sanitizeArenaLevelProgress(existingRaw.levelProgress);
+    const existing: ArenaProfileRecord = {
+      ...existingRaw,
+      levelProgress: currentLevelProgress,
+    };
 
     // Idempotent dedupe for migrated guest runs
     if (
@@ -904,7 +999,25 @@ export async function submitHumanArenaRun(params: {
       Array.isArray(existing.claimedClientRunIds) &&
       existing.claimedClientRunIds.includes(normalizedClientRunId)
     ) {
-      return { ok: true as const, duplicate: true as const, profile: existing };
+      return {
+        ok: true as const,
+        duplicate: true as const,
+        profile: existing,
+        levelProgress: currentLevelProgress,
+      };
+    }
+
+    // Sequential unlock anti-cheat for campaign levels 1..400
+    if (
+      replayed.scenarioMeta.mode === 'level' &&
+      replayed.scenarioMeta.levelNumber !== null &&
+      replayed.scenarioMeta.levelNumber > currentLevelProgress.highestUnlockedLevel
+    ) {
+      return {
+        ok: false as const,
+        code: 'LEVEL_LOCKED' as const,
+        error: `Level ${replayed.scenarioMeta.levelNumber} is locked. Highest unlocked level is ${currentLevelProgress.highestUnlockedLevel}. Clear prior levels or pass the Placement Trial first.`,
+      };
     }
 
     const effectiveHandle =
@@ -937,7 +1050,26 @@ export async function submitHumanArenaRun(params: {
       report: replayed.report,
       endingEquity: replayed.endingEquity,
       verifiedAt: nowIso,
+      runMode: replayed.scenarioMeta.mode,
+      levelNumber: replayed.scenarioMeta.levelNumber,
+      tierId: replayed.scenarioMeta.tierId,
+      dailyDateUtc: replayed.scenarioMeta.dailyDateUtc,
+      levelSeed: replayed.scenarioMeta.expectedSeed ?? undefined,
+      starsEarned: replayed.starEvaluation.stars,
     });
+
+    const { progress: nextLevelProgress } = applyRunResultToLevelProgress(
+      currentLevelProgress,
+      {
+        scenarioId: replayed.tape.scenarioId,
+        sbIqScore: replayed.report.sbIqScore,
+        grade: replayed.report.grade,
+        recklessProfitWarning: replayed.report.recklessProfitWarning,
+        receiptId: receipt.receiptId,
+        verified: true,
+        nowIso,
+      }
+    );
 
     const runRecord: ArenaVerifiedRunRecord = {
       runId,
@@ -951,6 +1083,15 @@ export async function submitHumanArenaRun(params: {
       scenarioId: replayed.tape.scenarioId,
       scenarioName: replayed.report.scenarioName,
       symbol: replayed.report.symbol,
+      runMode: replayed.scenarioMeta.mode,
+      levelNumber: replayed.scenarioMeta.levelNumber,
+      tierId: replayed.scenarioMeta.tierId,
+      dailyDateUtc: replayed.scenarioMeta.dailyDateUtc,
+      levelSeed: replayed.scenarioMeta.expectedSeed ?? undefined,
+      starsEarned: replayed.starEvaluation.stars,
+      passedLevel: replayed.starEvaluation.passed,
+      unlockedNextLevel: replayed.starEvaluation.unlockedNextLevel,
+      placedTier: replayed.starEvaluation.placedTier,
       sbIqScore: replayed.report.sbIqScore,
       grade: replayed.report.grade,
       endingEquity: replayed.endingEquity,
@@ -979,11 +1120,15 @@ export async function submitHumanArenaRun(params: {
       createdAt: nowIso,
     };
 
-    const { updatedProfile, leaderboardDoc } = applyVerifiedRunToProfile(
+    const { updatedProfile: baseUpdatedProfile, leaderboardDoc } = applyVerifiedRunToProfile(
       existing,
       runRecord,
       normalizedClientRunId
     );
+    const updatedProfile: ArenaProfileRecord = {
+      ...baseUpdatedProfile,
+      levelProgress: nextLevelProgress,
+    };
 
     tx.set(db.collection(ARENA_COLLECTIONS.runs).doc(runId), runRecord);
     tx.set(profileRef, updatedProfile);
@@ -994,11 +1139,20 @@ export async function submitHumanArenaRun(params: {
       duplicate: false as const,
       run: runRecord,
       profile: updatedProfile,
+      levelProgress: nextLevelProgress,
       receipt,
     };
   });
 
   if (!txResult.ok) {
+    if (txResult.code === 'LEVEL_LOCKED') {
+      return {
+        ok: false,
+        status: 403,
+        code: 'LEVEL_LOCKED',
+        error: txResult.error,
+      };
+    }
     return {
       ok: false,
       status: 409,
@@ -1026,6 +1180,8 @@ export async function submitHumanArenaRun(params: {
         duplicate: true,
         run: matchedRun,
         profile: txResult.profile,
+        levelProgress: txResult.levelProgress,
+        starEvaluation: replayed.starEvaluation,
         rank,
         receipt: matchedRun.receipt,
       };
@@ -1037,6 +1193,8 @@ export async function submitHumanArenaRun(params: {
     duplicate: false,
     run: (txResult as any).run,
     profile: txResult.profile,
+    levelProgress: txResult.levelProgress,
+    starEvaluation: replayed.starEvaluation,
     rank,
     receipt: (txResult as any).receipt,
   };
@@ -1059,6 +1217,7 @@ export async function claimGuestArenaRuns(params: {
         scenarioId: ArenaScenarioId;
         sbIqScore: number;
         grade: AfterActionReport['grade'];
+        starsEarned: 0 | 1 | 2 | 3;
         receiptId: string;
       }>;
       skippedDuplicates: string[];
@@ -1069,6 +1228,7 @@ export async function claimGuestArenaRuns(params: {
         error: string;
       }>;
       profile: ArenaProfileRecord | null;
+      levelProgress: ArenaLevelProgressState;
       rank: number | null;
     }
   | { ok: false; status: 400 | 409; code: string; error: string }
@@ -1082,12 +1242,12 @@ export async function claimGuestArenaRuns(params: {
     };
   }
 
-  if (params.runs.length > 12) {
+  if (params.runs.length > 25) {
     return {
       ok: false,
       status: 400,
       code: 'CLAIM_BATCH_TOO_LARGE',
-      error: 'At most 12 guest runs may be claimed per request.',
+      error: 'At most 25 guest runs may be claimed per request.',
     };
   }
 
@@ -1099,12 +1259,33 @@ export async function claimGuestArenaRuns(params: {
     }
   }
 
+  // Sort indexed guest runs so Placement Trial claims first, then levels in ascending order,
+  // ensuring valid sequential local unlocks claim smoothly without false LEVEL_LOCKED errors.
+  const indexedRuns = params.runs.map((item, originalIndex) => {
+    const scenarioId =
+      item?.actionTape &&
+      typeof item.actionTape === 'object' &&
+      typeof (item.actionTape as any).scenarioId === 'string'
+        ? (item.actionTape as any).scenarioId
+        : '';
+    const parsed = parseArenaScenarioId(scenarioId);
+    const sortWeight =
+      parsed?.mode === 'placement'
+        ? 0
+        : parsed?.mode === 'level'
+        ? 10 + (parsed.levelNumber ?? 999)
+        : 1000 + originalIndex;
+    return { item, originalIndex, sortWeight };
+  });
+  indexedRuns.sort((a, b) => a.sortWeight - b.sortWeight);
+
   const claimed: Array<{
     clientRunId: string | null;
     runId: string;
     scenarioId: ArenaScenarioId;
     sbIqScore: number;
     grade: AfterActionReport['grade'];
+    starsEarned: 0 | 1 | 2 | 3;
     receiptId: string;
   }> = [];
   const skippedDuplicates: string[] = [];
@@ -1116,14 +1297,14 @@ export async function claimGuestArenaRuns(params: {
   }> = [];
 
   let latestProfile: ArenaProfileRecord | null = null;
+  let latestLevelProgress: ArenaLevelProgressState = createDefaultArenaLevelProgress();
   let latestRank: number | null = null;
 
-  for (let i = 0; i < params.runs.length; i++) {
-    const item = params.runs[i];
+  for (const { item, originalIndex } of indexedRuns) {
     const clientRunId =
       typeof item?.clientRunId === 'string' && item.clientRunId.trim().length > 0
         ? item.clientRunId.trim().slice(0, 96)
-        : `guest_claim_${i}_${Date.now()}`;
+        : `guest_claim_${originalIndex}_${Date.now()}`;
 
     const res = await submitHumanArenaRun({
       uid: params.uid,
@@ -1135,7 +1316,7 @@ export async function claimGuestArenaRuns(params: {
 
     if ('error' in res) {
       rejected.push({
-        index: i,
+        index: originalIndex,
         clientRunId,
         code: res.code,
         error: res.error,
@@ -1144,6 +1325,7 @@ export async function claimGuestArenaRuns(params: {
     }
 
     latestProfile = res.profile;
+    latestLevelProgress = res.levelProgress;
     latestRank = res.rank;
 
     if (res.duplicate) {
@@ -1155,6 +1337,7 @@ export async function claimGuestArenaRuns(params: {
         scenarioId: res.run.scenarioId,
         sbIqScore: res.run.sbIqScore,
         grade: res.run.grade,
+        starsEarned: res.starEvaluation.stars,
         receiptId: res.receipt.receiptId,
       });
     }
@@ -1163,6 +1346,7 @@ export async function claimGuestArenaRuns(params: {
   if (!latestProfile) {
     const fetched = await getHumanArenaProfile(params.uid);
     latestProfile = fetched.profile;
+    latestLevelProgress = fetched.levelProgress;
     latestRank = fetched.rank;
   }
 
@@ -1172,6 +1356,7 @@ export async function claimGuestArenaRuns(params: {
     skippedDuplicates,
     rejected,
     profile: latestProfile,
+    levelProgress: latestLevelProgress,
     rank: latestRank,
   };
 }
@@ -1205,6 +1390,7 @@ export async function submitAgentArenaRun(params: {
         | 'HANDLE_TAKEN'
         | 'TAMPERED_ACTION_TAPE'
         | 'TAMPERED_SCORE'
+        | 'TAMPERED_LEVEL_SEED'
         | 'RATE_LIMIT_EXCEEDED';
       error: string;
       rateLimit?: AgentRateLimitStatus;
@@ -1213,6 +1399,8 @@ export async function submitAgentArenaRun(params: {
         grade: AfterActionReport['grade'];
         endingEquity: number;
         finalReceiptHash: string;
+        levelSeed?: number;
+        stars?: number;
       };
       claimed?: ArenaClaimedSummary;
     }

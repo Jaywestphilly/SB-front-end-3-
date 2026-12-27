@@ -7,10 +7,18 @@
  * is deterministically derived from scenario seeds and tick indices.
  */
 
-export type ArenaScenarioId =
+import { resolveGeneratedArenaScenario } from "./arenaLevels.js";
+
+export type ClassicArenaScenarioId =
   | "breakout-trap"
   | "liquidity-sweep"
   | "volatility-squeeze";
+
+export type ArenaScenarioId =
+  | ClassicArenaScenarioId
+  | `level-${number}`
+  | "placement-trial"
+  | `daily-${string}`;
 
 export type PositionSide = "FLAT" | "LONG" | "SHORT";
 
@@ -585,7 +593,13 @@ export const ARENA_SCENARIOS: readonly ArenaScenario[] = [
 ];
 
 export function getScenarioById(id: ArenaScenarioId): ArenaScenario {
-  return ARENA_SCENARIOS.find((s) => s.id === id) ?? ARENA_SCENARIOS[0];
+  const classic = ARENA_SCENARIOS.find((s) => s.id === id);
+  if (classic) return classic;
+  const generated = resolveGeneratedArenaScenario(id);
+  if (generated) {
+    return generated as ArenaScenario;
+  }
+  return ARENA_SCENARIOS[0];
 }
 
 export function generateSimulatedOrderBook(
@@ -722,8 +736,19 @@ interface CharacterScenarioScript {
   aegisSide: "LONG" | "SHORT";
 }
 
-function getCharacterScript(scenarioId: ArenaScenarioId): CharacterScenarioScript {
-  switch (scenarioId) {
+function getCharacterScript(scenario: ArenaScenario): CharacterScenarioScript {
+  const key =
+    scenario.id === "breakout-trap" ||
+    scenario.id === "liquidity-sweep" ||
+    scenario.id === "volatility-squeeze"
+      ? scenario.id
+      : scenario.conceptName === "Liquidity Sweep"
+      ? "liquidity-sweep"
+      : scenario.conceptName === "Volatility Squeeze"
+      ? "volatility-squeeze"
+      : "breakout-trap";
+
+  switch (key) {
     case "liquidity-sweep":
       return {
         fomoEntryTick: 3,
@@ -770,7 +795,7 @@ function getCharacterScript(scenarioId: ArenaScenarioId): CharacterScenarioScrip
 export function getCharacterTimelineEvents(
   scenario: ArenaScenario
 ): CharacterSimEvent[] {
-  const s = getCharacterScript(scenario.id);
+  const s = getCharacterScript(scenario);
   const barAt = (t: number) =>
     scenario.bars[clamp(t, 0, scenario.bars.length - 1)];
 
@@ -903,7 +928,7 @@ export function getSimulatedAgentStations(
 ): SimulatedAgentStation[] {
   const safeTick = clamp(tick, 0, scenario.bars.length - 1);
   const bars = scenario.bars.slice(0, safeTick + 1);
-  const s = getCharacterScript(scenario.id);
+  const s = getCharacterScript(scenario);
   const currentBar = bars[safeTick];
 
   // Build deterministic equity curves (base 100) for all 4 teaching characters
@@ -1177,7 +1202,10 @@ export function getConceptTimelineEvents(
   const barAt = (t: number) =>
     scenario.bars[clamp(t, 0, scenario.bars.length - 1)];
 
-  if (scenario.id === "liquidity-sweep") {
+  if (
+    scenario.id === "liquidity-sweep" ||
+    scenario.conceptName === "Liquidity Sweep"
+  ) {
     return [
       {
         id: `${scenario.id}-concept-stop-run`,
@@ -1226,7 +1254,10 @@ export function getConceptTimelineEvents(
     ];
   }
 
-  if (scenario.id === "volatility-squeeze") {
+  if (
+    scenario.id === "volatility-squeeze" ||
+    scenario.conceptName === "Volatility Squeeze"
+  ) {
     return [
       {
         id: `${scenario.id}-concept-coil`,

@@ -10,7 +10,6 @@
 
 import {
   ARENA_MISSION_DURATION_SECONDS,
-  ARENA_SCENARIOS,
   advanceMissionTick,
   computeAfterActionReport,
   computeMarkToMarketEquity,
@@ -22,6 +21,12 @@ import {
   type LocalOperatorRecord,
   type MissionState,
 } from "./arenaSimulationEngine.js";
+import {
+  evaluateArenaRunStars,
+  parseArenaScenarioId,
+  type ArenaStarEvaluation,
+  type ParsedArenaScenarioMeta,
+} from "./arenaLevels.js";
 
 export const ARENA_ACTION_TAPE_VERSION = 1 as const;
 export const ARENA_MAX_TAPE_EVENTS = 250;
@@ -64,6 +69,7 @@ export type ArenaActionTapeEvent = ArenaTapeConfigEvent | ArenaTapeOrderEvent;
 export interface ArenaActionTape {
   version: typeof ARENA_ACTION_TAPE_VERSION;
   scenarioId: ArenaScenarioId;
+  levelSeed?: number;
   endTick: number;
   endReason: ArenaEndReason;
   events: ArenaActionTapeEvent[];
@@ -74,6 +80,8 @@ export interface ArenaClaimedSummary {
   grade?: AfterActionReport["grade"];
   endingEquity?: number;
   finalReceiptHash?: string;
+  levelSeed?: number;
+  stars?: number;
 }
 
 export interface StoredLocalArenaRecord extends LocalOperatorRecord {
@@ -83,6 +91,10 @@ export interface StoredLocalArenaRecord extends LocalOperatorRecord {
   claimedServerRunId?: string;
   verifiedReceiptId?: string;
   recordedAt?: string;
+  stars?: 0 | 1 | 2 | 3;
+  levelNumber?: number | null;
+  levelSeed?: number;
+  dailyDateUtc?: string | null;
 }
 
 export const ARENA_RANKING_POLICY = {
@@ -101,7 +113,6 @@ export const ARENA_RANKING_POLICY = {
     "Ranked by server-verified SB IQ (stop-loss discipline, position sizing, target planning, and patience) — NOT raw fake equity. Unprotected or 75%+ YOLO bets remain capped at 62 SB IQ even if lucky.",
 } as const;
 
-const VALID_SCENARIO_IDS = new Set<string>(ARENA_SCENARIOS.map((s) => s.id));
 const ALLOWED_SIZE_SET = new Set<number>(ARENA_ALLOWED_SIZES);
 const ALLOWED_SL_SET = new Set<number | null>(ARENA_ALLOWED_STOP_LOSSES);
 const ALLOWED_TP_SET = new Set<number | null>(ARENA_ALLOWED_TAKE_PROFITS);
@@ -114,23 +125,27 @@ export type ReplayArenaTapeResult =
       mission: MissionState;
       report: AfterActionReport;
       endingEquity: number;
+      scenarioMeta: ParsedArenaScenarioMeta;
+      starEvaluation: ArenaStarEvaluation;
     }
   | {
       ok: false;
       status: 400 | 422;
-      code: "TAMPERED_ACTION_TAPE" | "TAMPERED_SCORE";
+      code: "TAMPERED_ACTION_TAPE" | "TAMPERED_SCORE" | "TAMPERED_LEVEL_SEED";
       error: string;
       expected?: {
         sbIqScore: number;
         grade: AfterActionReport["grade"];
         endingEquity: number;
         finalReceiptHash: string;
+        levelSeed?: number;
+        stars?: number;
       };
       claimed?: ArenaClaimedSummary;
     };
 
 export function isValidArenaScenarioId(value: unknown): value is ArenaScenarioId {
-  return typeof value === "string" && VALID_SCENARIO_IDS.has(value);
+  return typeof value === "string" && parseArenaScenarioId(value) !== null;
 }
 
 /**
@@ -153,6 +168,19 @@ export function validateArenaActionTape(
 
   if (!isValidArenaScenarioId(candidate.scenarioId)) {
     return { ok: false, error: "Unknown or invalid actionTape.scenarioId." };
+  }
+
+  if (candidate.levelSeed !== undefined) {
+    if (
+      typeof candidate.levelSeed !== "number" ||
+      !Number.isInteger(candidate.levelSeed) ||
+      candidate.levelSeed <= 0
+    ) {
+      return {
+        ok: false,
+        error: "actionTape.levelSeed must be a positive integer when provided.",
+      };
+    }
   }
 
   if (
@@ -289,6 +317,9 @@ export function validateArenaActionTape(
     tape: {
       version: ARENA_ACTION_TAPE_VERSION,
       scenarioId: candidate.scenarioId,
+      ...(typeof candidate.levelSeed === "number"
+        ? { levelSeed: candidate.levelSeed }
+        : {}),
       endTick: candidate.endTick,
       endReason: candidate.endReason,
       events: normalizedEvents,
@@ -298,7 +329,7 @@ export function validateArenaActionTape(
 
 /**
  * Deterministically replays a validated action tape using the exact Arena engine
- * and optionally rejects tampered client-claimed scores (`422 TAMPERED_SCORE`).
+ * and strictly verifies level seed + claimed score/stars anti-cheat (`422`).
  */
 export function replayArenaActionTape(
   rawTape: unknown,
@@ -315,6 +346,47 @@ export function replayArenaActionTape(
   }
 
   const tape = validated.tape;
+  const scenarioMeta = parseArenaScenarioId(tape.scenarioId);
+  if (!scenarioMeta || scenarioMeta.expectedSeed === null) {
+    return {
+      ok: false,
+      status: 400,
+      code: "TAMPERED_ACTION_TAPE",
+      error: "Unable to resolve canonical seed for scenarioId.",
+    };
+  }
+
+  // Strict server seed verification:
+  // - For level / placement / daily runs, levelSeed MUST be present and match server seed.
+  // - If levelSeed is supplied on any tape or claimedSummary, it MUST match server seed.
+  const suppliedSeed = tape.levelSeed ?? claimedSummary?.levelSeed;
+  if (
+    scenarioMeta.mode !== "classic" &&
+    suppliedSeed !== scenarioMeta.expectedSeed
+  ) {
+    return {
+      ok: false,
+      status: 422,
+      code: "TAMPERED_LEVEL_SEED",
+      error: `Level seed verification failed for ${tape.scenarioId}: supplied ${String(
+        suppliedSeed ?? "missing"
+      )} != canonical ${scenarioMeta.expectedSeed}.`,
+      claimed: claimedSummary ?? undefined,
+    };
+  }
+  if (
+    suppliedSeed !== undefined &&
+    suppliedSeed !== scenarioMeta.expectedSeed
+  ) {
+    return {
+      ok: false,
+      status: 422,
+      code: "TAMPERED_LEVEL_SEED",
+      error: `Seed mismatch for ${tape.scenarioId}: supplied ${suppliedSeed} != canonical ${scenarioMeta.expectedSeed}.`,
+      claimed: claimedSummary ?? undefined,
+    };
+  }
+
   let state: MissionState = {
     ...createInitialMissionState(tape.scenarioId),
     status: "RUNNING",
@@ -353,6 +425,11 @@ export function replayArenaActionTape(
 
   const report = computeAfterActionReport(state);
   const endingEquity = computeMarkToMarketEquity(state);
+  const starEvaluation = evaluateArenaRunStars({
+    scenarioId: tape.scenarioId,
+    sbIqScore: report.sbIqScore,
+    recklessProfitWarning: report.recklessProfitWarning,
+  });
 
   if (claimedSummary && typeof claimedSummary === "object") {
     const mismatches: string[] = [];
@@ -394,6 +471,15 @@ export function replayArenaActionTape(
       );
     }
 
+    if (
+      claimedSummary.stars !== undefined &&
+      claimedSummary.stars !== starEvaluation.stars
+    ) {
+      mismatches.push(
+        `stars claimed ${claimedSummary.stars} != replayed ${starEvaluation.stars}`
+      );
+    }
+
     if (mismatches.length > 0) {
       return {
         ok: false,
@@ -405,6 +491,8 @@ export function replayArenaActionTape(
           grade: report.grade,
           endingEquity,
           finalReceiptHash: report.finalReceiptHash,
+          levelSeed: scenarioMeta.expectedSeed,
+          stars: starEvaluation.stars,
         },
         claimed: claimedSummary,
       };
@@ -417,5 +505,7 @@ export function replayArenaActionTape(
     mission: state,
     report,
     endingEquity,
+    scenarioMeta,
+    starEvaluation,
   };
 }
