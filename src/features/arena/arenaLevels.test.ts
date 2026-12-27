@@ -78,6 +78,39 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
     }
     expect(seeds.size).toBe(400);
 
+    // Every one of the 400 levels has a strictly unique mission title (without needing the level number)
+    const uniqueMissionTitles = new Set<string>();
+    for (let lvl = 1; lvl <= 400; lvl++) {
+      const meta = getArenaLevelMetadata(getLevelScenarioId(lvl));
+      expect(meta).not.toBeNull();
+      uniqueMissionTitles.add(meta!.missionTitle);
+    }
+    expect(uniqueMissionTitles.size).toBe(400);
+
+    // Tier difficulty parameters strictly escalate Beginner < Easy < Intermediate < Hard
+    for (let i = 1; i < ARENA_TIERS.length; i++) {
+      const prev = ARENA_TIERS[i - 1].difficultyParams;
+      const curr = ARENA_TIERS[i].difficultyParams;
+      expect(curr.volatilityScale).toBeGreaterThan(prev.volatilityScale);
+      expect(curr.wickHuntRatio).toBeGreaterThan(prev.wickHuntRatio);
+      expect(curr.whipsawStrength).toBeGreaterThan(prev.whipsawStrength);
+      expect(curr.noiseAmplitude).toBeGreaterThan(prev.noiseAmplitude);
+    }
+
+    // Realized bar intrabar range escalates across tiers (not recycled dynamics)
+    const avgBarRangePct = (lvl: number) => {
+      const sc = resolveGeneratedArenaScenario(getLevelScenarioId(lvl))!;
+      const total = sc.bars.reduce((acc, b) => acc + (b.high - b.low) / b.open, 0);
+      return total / sc.bars.length;
+    };
+    const begRange = (avgBarRangePct(1) + avgBarRangePct(10) + avgBarRangePct(25)) / 3;
+    const easyRange = (avgBarRangePct(101) + avgBarRangePct(110) + avgBarRangePct(125)) / 3;
+    const intRange = (avgBarRangePct(201) + avgBarRangePct(210) + avgBarRangePct(225)) / 3;
+    const hardRange = (avgBarRangePct(301) + avgBarRangePct(310) + avgBarRangePct(325)) / 3;
+    expect(easyRange).toBeGreaterThan(begRange);
+    expect(intRange).toBeGreaterThan(easyRange);
+    expect(hardRange).toBeGreaterThan(intRange);
+
     // Spot-check deterministic bar generation across every tier boundary
     for (const lvl of [1, 50, 100, 101, 200, 201, 300, 301, 400]) {
       const id = getLevelScenarioId(lvl);
@@ -96,11 +129,110 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
     expect(parseArenaScenarioId("level-999")).toBeNull();
   });
 
-  it("evaluates 3-star mastery cleanly and blocks reckless discipline-capped runs from passing or unlocking", () => {
+  it("blocks HOLD-only 0-entry and early-End exploits on levels, Placement Trial, and Daily Challenge while honoring explicit Patient-Wait levels", () => {
+    // 1. HOLD-only (0 entries) CANNOT pass Level 1, Placement Trial, or Daily Challenge
+    const holdOnlyLevel1 = evaluateArenaRunStars({
+      scenarioId: "level-1",
+      sbIqScore: 90,
+      recklessProfitWarning: false,
+      totalEntries: 0,
+      holdCount: 4,
+      completedAtTick: 60,
+    });
+    expect(holdOnlyLevel1.passed).toBe(false);
+    expect(holdOnlyLevel1.stars).toBe(0);
+    expect(holdOnlyLevel1.failedGate).toBe("NO_ENTRIES");
+    expect(holdOnlyLevel1.unlockedNextLevel).toBeNull();
+
+    const holdOnlyPlacement = evaluateArenaRunStars({
+      scenarioId: PLACEMENT_TRIAL_SCENARIO_ID,
+      sbIqScore: 90,
+      recklessProfitWarning: false,
+      totalEntries: 0,
+      holdCount: 4,
+      completedAtTick: 60,
+    });
+    expect(holdOnlyPlacement.passed).toBe(false);
+    expect(holdOnlyPlacement.stars).toBe(0);
+    expect(holdOnlyPlacement.failedGate).toBe("NO_ENTRIES");
+    expect(holdOnlyPlacement.placedTier).toBeNull();
+    expect(holdOnlyPlacement.placementUnlockedLevel).toBeNull();
+
+    const dailyId = getDailyScenarioId("2026-12-26");
+    const holdOnlyDaily = evaluateArenaRunStars({
+      scenarioId: dailyId,
+      sbIqScore: 90,
+      recklessProfitWarning: false,
+      totalEntries: 0,
+      holdCount: 4,
+      completedAtTick: 60,
+    });
+    expect(holdOnlyDaily.passed).toBe(false);
+    expect(holdOnlyDaily.stars).toBe(0);
+    expect(holdOnlyDaily.failedGate).toBe("NO_ENTRIES");
+    expect(holdOnlyDaily.summary).toContain("Daily Challenge");
+    expect(holdOnlyDaily.summary).not.toMatch(/Level cleared/i);
+
+    // 2. Early End (< 30s) CANNOT pass even with an entry
+    const earlyEndLevel1 = evaluateArenaRunStars({
+      scenarioId: "level-1",
+      sbIqScore: 88,
+      recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 2,
+      completedAtTick: 12,
+    });
+    expect(earlyEndLevel1.passed).toBe(false);
+    expect(earlyEndLevel1.stars).toBe(0);
+    expect(earlyEndLevel1.failedGate).toBe("ENDED_TOO_EARLY");
+    expect(earlyEndLevel1.unlockedNextLevel).toBeNull();
+
+    // 3. Explicit Patient-Wait level (level-15) PASSES when flat >= 45s with >= 2 HOLDs,
+    //    and FAILS if ended early (< 45s) or if chased with an entry
+    const pwPass = evaluateArenaRunStars({
+      scenarioId: "level-15",
+      sbIqScore: 90,
+      recklessProfitWarning: false,
+      totalEntries: 0,
+      holdCount: 3,
+      completedAtTick: 50,
+    });
+    expect(pwPass.objectiveMode).toBe("patient-wait");
+    expect(pwPass.passed).toBe(true);
+    expect(pwPass.stars).toBe(3);
+    expect(pwPass.unlockedNextLevel).toBe(16);
+
+    const pwEarlyFail = evaluateArenaRunStars({
+      scenarioId: "level-15",
+      sbIqScore: 90,
+      recklessProfitWarning: false,
+      totalEntries: 0,
+      holdCount: 3,
+      completedAtTick: 25,
+    });
+    expect(pwEarlyFail.passed).toBe(false);
+    expect(pwEarlyFail.failedGate).toBe("ENDED_TOO_EARLY");
+
+    const pwChasedFail = evaluateArenaRunStars({
+      scenarioId: "level-15",
+      sbIqScore: 90,
+      recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 2,
+      completedAtTick: 55,
+    });
+    expect(pwChasedFail.passed).toBe(false);
+    expect(pwChasedFail.failedGate).toBe("PATIENT_WAIT_INCOMPLETE");
+  });
+
+  it("evaluates 3-star mastery cleanly for qualified runs and blocks reckless discipline-capped runs", () => {
     const reckless = evaluateArenaRunStars({
       scenarioId: "level-1",
       sbIqScore: 62,
       recklessProfitWarning: true,
+      totalEntries: 1,
+      holdCount: 1,
+      completedAtTick: 45,
     });
     expect(reckless.passed).toBe(false);
     expect(reckless.stars).toBe(0);
@@ -110,15 +242,22 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
       scenarioId: "level-1",
       sbIqScore: 66,
       recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 2,
+      completedAtTick: 45,
     });
     expect(oneStar.passed).toBe(true);
     expect(oneStar.stars).toBe(1);
     expect(oneStar.unlockedNextLevel).toBe(2);
+    expect(oneStar.starThresholdsText).toContain("1★ ≥ 64");
 
     const twoStar = evaluateArenaRunStars({
       scenarioId: "level-101",
       sbIqScore: 80,
       recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 2,
+      completedAtTick: 45,
     });
     expect(twoStar.stars).toBe(2);
     expect(twoStar.unlockedNextLevel).toBe(102);
@@ -127,21 +266,41 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
       scenarioId: "level-400",
       sbIqScore: 94,
       recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 2,
+      completedAtTick: 60,
     });
     expect(threeStarFinal.passed).toBe(true);
     expect(threeStarFinal.stars).toBe(3);
     expect(threeStarFinal.unlockedNextLevel).toBeNull();
   });
 
-  it("evaluates 1-round Placement Trial tier skip thresholds cleanly and never downgrades existing unlocks", () => {
+  it("evaluates 1-round Placement Trial tier skip thresholds cleanly, blocks HOLD-only skips, and never downgrades unlocks", () => {
     let prog = createDefaultArenaLevelProgress("2026-12-26T00:00:00.000Z");
     expect(prog.highestUnlockedLevel).toBe(1);
+
+    // HOLD-only placement does NOT mark placement completed or unlock anything
+    const holdFail = applyRunResultToLevelProgress(prog, {
+      scenarioId: PLACEMENT_TRIAL_SCENARIO_ID,
+      sbIqScore: 52,
+      grade: "C",
+      recklessProfitWarning: false,
+      totalEntries: 0,
+      holdCount: 3,
+      completedAtTick: 45,
+    });
+    expect(holdFail.evaluation.passed).toBe(false);
+    expect(holdFail.progress.placement.completed).toBe(false);
+    expect(holdFail.progress.highestUnlockedLevel).toBe(1);
 
     const easyRes = applyRunResultToLevelProgress(prog, {
       scenarioId: PLACEMENT_TRIAL_SCENARIO_ID,
       sbIqScore: 68,
       grade: "B",
       recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 2,
+      completedAtTick: 45,
     });
     expect(easyRes.evaluation.placedTier).toBe("easy");
     expect(easyRes.progress.highestUnlockedLevel).toBe(101);
@@ -151,6 +310,9 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
       sbIqScore: 90,
       grade: "S",
       recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 2,
+      completedAtTick: 50,
     });
     expect(hardRes.evaluation.placedTier).toBe("hard");
     expect(hardRes.progress.highestUnlockedLevel).toBe(301);
@@ -161,6 +323,9 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
       sbIqScore: 52,
       grade: "C",
       recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 0,
+      completedAtTick: 45,
     });
     expect(lowRetake.progress.highestUnlockedLevel).toBe(301);
   });
@@ -188,12 +353,18 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
       sbIqScore: 90,
       grade: "S",
       recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 2,
+      completedAtTick: 50,
     }).progress;
     guest = applyRunResultToLevelProgress(guest, {
       scenarioId: getDailyScenarioId("2026-12-26"),
       sbIqScore: 84,
       grade: "A",
       recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 2,
+      completedAtTick: 50,
     }).progress;
 
     let cloud = createDefaultArenaLevelProgress("2026-12-26T09:00:00.000Z");
@@ -202,6 +373,9 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
       sbIqScore: 72,
       grade: "B",
       recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 1,
+      completedAtTick: 45,
       verified: true,
     }).progress;
     cloud = applyRunResultToLevelProgress(cloud, {
@@ -209,6 +383,9 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
       sbIqScore: 80,
       grade: "A",
       recklessProfitWarning: false,
+      totalEntries: 1,
+      holdCount: 2,
+      completedAtTick: 45,
       verified: true,
     }).progress;
 
@@ -229,8 +406,9 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
     expect(Object.keys(sanitized.completedLevels)).toHaveLength(0);
   });
 
-  it("enforces levelSeed and star anti-cheat inside replayArenaActionTape", () => {
-    const validTape: ArenaActionTape = {
+  it("enforces HOLD-only exploit rejection, truthful 0-entry debrief, levelSeed, and legit BUY/SELL/HOLD clear inside replayArenaActionTape", () => {
+    // 1. HOLD-only exploit tape on Level 1 FAILS to pass and reports 0% stop coverage (no 100% contradiction!)
+    const holdExploitTape: ArenaActionTape = {
       version: ARENA_ACTION_TAPE_VERSION,
       scenarioId: "level-1",
       levelSeed: computeLevelSeed(1),
@@ -241,12 +419,42 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
         { tick: 15, kind: "ORDER", action: "HOLD" },
       ],
     };
+    const holdReplay = replayArenaActionTape(holdExploitTape);
+    expect(holdReplay.ok).toBe(true);
+    if (holdReplay.ok) {
+      expect(holdReplay.report.stopUsagePct).toBe(0);
+      expect(holdReplay.report.sbIqScore).toBeLessThanOrEqual(52);
+      expect(holdReplay.report.pillars[0].summary).toContain("0 entries");
+      expect(holdReplay.report.pillars[0].summary).not.toContain("100%");
+      expect(holdReplay.report.coachingPoints.join(" ")).not.toContain("100% hard-stop");
+      expect(holdReplay.starEvaluation.passed).toBe(false);
+      expect(holdReplay.starEvaluation.stars).toBe(0);
+      expect(holdReplay.starEvaluation.failedGate).toBe("NO_ENTRIES");
+      expect(holdReplay.starEvaluation.unlockedNextLevel).toBeNull();
+    }
+
+    // 2. Legitimate disciplined BUY + SL/TP + HOLD strategy past >= 30s PASSES & unlocks Level 2!
+    const validTape: ArenaActionTape = {
+      version: ARENA_ACTION_TAPE_VERSION,
+      scenarioId: "level-1",
+      levelSeed: computeLevelSeed(1),
+      endTick: 50,
+      endReason: "MANUAL",
+      events: [
+        { tick: 0, kind: "CONFIG", sizePct: 25, stopLossPct: 2, takeProfitPct: 4 },
+        { tick: 4, kind: "ORDER", action: "HOLD" },
+        { tick: 15, kind: "ORDER", action: "HOLD" },
+        { tick: 36, kind: "ORDER", action: "BUY" },
+      ],
+    };
 
     const okReplay = replayArenaActionTape(validTape);
     expect(okReplay.ok).toBe(true);
     if (okReplay.ok) {
       expect(okReplay.scenarioMeta.levelNumber).toBe(1);
+      expect(okReplay.report.stopUsagePct).toBe(100);
       expect(okReplay.starEvaluation.passed).toBe(true);
+      expect(okReplay.starEvaluation.stars).toBeGreaterThanOrEqual(2);
       expect(okReplay.starEvaluation.unlockedNextLevel).toBe(2);
     }
 
@@ -261,10 +469,10 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
       expect(badSeed.code).toBe("TAMPERED_LEVEL_SEED");
     }
 
-    // Spoofed stars rejected with 422 TAMPERED_SCORE
-    const spoofedStars = replayArenaActionTape(validTape, {
+    // Spoofed stars on HOLD-only tape rejected with 422 TAMPERED_SCORE
+    const spoofedStars = replayArenaActionTape(holdExploitTape, {
       stars: 3,
-      sbIqScore: 99,
+      sbIqScore: 90,
     });
     expect(spoofedStars.ok).toBe(false);
     if (spoofedStars.ok === false) {
@@ -272,19 +480,25 @@ describe("Phase 1 Arena 400-Level Deterministic Engine, Placement Trial & Daily 
       expect(spoofedStars.code).toBe("TAMPERED_SCORE");
     }
 
-    // Placement trial seed verified cleanly
+    // Placement trial with legit BUY/SL/TP/HOLD strategy passes and skips tiers
     const placementTape: ArenaActionTape = {
       version: ARENA_ACTION_TAPE_VERSION,
       scenarioId: PLACEMENT_TRIAL_SCENARIO_ID,
       levelSeed: PLACEMENT_TRIAL_SEED,
-      endTick: 45,
+      endTick: 52,
       endReason: "MANUAL",
       events: [
+        { tick: 0, kind: "CONFIG", sizePct: 25, stopLossPct: 2, takeProfitPct: 4 },
         { tick: 3, kind: "ORDER", action: "HOLD" },
         { tick: 14, kind: "ORDER", action: "HOLD" },
+        { tick: 36, kind: "ORDER", action: "BUY" },
       ],
     };
     const placementReplay = replayArenaActionTape(placementTape);
     expect(placementReplay.ok).toBe(true);
+    if (placementReplay.ok) {
+      expect(placementReplay.starEvaluation.passed).toBe(true);
+      expect(placementReplay.starEvaluation.placedTier).not.toBeNull();
+    }
   });
 });

@@ -429,6 +429,9 @@ export function replayArenaActionTape(
     scenarioId: tape.scenarioId,
     sbIqScore: report.sbIqScore,
     recklessProfitWarning: report.recklessProfitWarning,
+    totalEntries: state.totalEntries,
+    holdCount: state.holdCount,
+    completedAtTick: state.tick,
   });
 
   if (claimedSummary && typeof claimedSummary === "object") {

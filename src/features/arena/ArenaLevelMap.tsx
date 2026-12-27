@@ -26,6 +26,8 @@ import {
   getTierById,
   getTierForLevel,
   getTodayUtcDateString,
+  getUniqueMissionTitleForLevel,
+  isExplicitPatientWaitLevel,
   parseArenaScenarioId,
   type ArenaLevelProgressState,
   type ArenaTierId,
@@ -231,10 +233,10 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
               </span>
             </div>
             <p className="text-xs text-slate-200 leading-relaxed">
-              Already know stop losses and sizing? Play one 90-second skill check to jump ahead:{" "}
-              <strong className="text-sky-300">64+ → Easy (Lv 101)</strong>,{" "}
-              <strong className="text-amber-300">76+ → Intermediate (Lv 201)</strong>, or{" "}
-              <strong className="text-rose-300">88+ → Hard (Lv 301)</strong>.
+              One 90-second skill check to skip tiers (requires ≥1 sized BUY/SELL with Stop Loss &amp; ≥30s — HOLD-only 0 entries cannot skip):{" "}
+              <strong className="text-sky-300">1★ 64+ → Easy (Lv 101)</strong>,{" "}
+              <strong className="text-amber-300">2★ 76+ → Int (Lv 201)</strong>, or{" "}
+              <strong className="text-rose-300">3★ 88+ → Hard (Lv 301)</strong>.
             </p>
           </div>
 
@@ -302,8 +304,10 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
                 <>
                   Today&apos;s global trap:{" "}
                   <strong className="text-white">{dailyMeta.conceptName}</strong> (
-                  <strong className="text-sky-300">{dailyMeta.tierLabel}</strong>). Same exact
-                  90-second seed for every operator — open to guests &amp; signed-in players.
+                  <strong className="text-sky-300">{dailyMeta.tierLabel}</strong>). Requires ≥1 protected BUY/SELL &amp; ≥30s:{" "}
+                  <strong className="text-white">1★ {dailyMeta.passSbIq}+</strong> ·{" "}
+                  <strong className="text-sky-300">2★ {dailyMeta.twoStarSbIq}+</strong> ·{" "}
+                  <strong className="text-[#00f5d4]">3★ {dailyMeta.threeStarSbIq}+</strong> SB IQ.
                 </>
               ) : (
                 "Same deterministic 90-second simulation for everyone today."
@@ -419,14 +423,20 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
             {selectedTier.plainInstructions}
           </p>
         </div>
-        <div className="rounded-lg border border-white/15 bg-[#040a16]/90 px-2.5 py-1.5 text-[11px] font-mono text-slate-200 shrink-0 tabular-nums">
+        <div className="rounded-lg border border-white/15 bg-[#040a16]/90 px-2.5 py-1.5 text-[11px] font-mono text-slate-200 shrink-0 tabular-nums space-y-0.5">
           <div>
             1★ Pass: <strong className="text-white">{selectedTier.passSbIq}+</strong> · 2★:{" "}
             <strong className="text-sky-300">{selectedTier.twoStarSbIq}+</strong> · 3★:{" "}
             <strong className="text-[#00f5d4]">{selectedTier.threeStarSbIq}+</strong> SB IQ
           </div>
+          <div className="text-[10px] text-slate-300">
+            Vol {selectedTier.difficultyParams.volatilityScale.toFixed(2)}x ·{" "}
+            {selectedTier.difficultyParams.fakeoutWaves} trap wave
+            {selectedTier.difficultyParams.fakeoutWaves === 1 ? "" : "s"} · Wick{" "}
+            {Math.round(selectedTier.difficultyParams.wickHuntRatio * 100)}%
+          </div>
           <div className="text-[10px] text-slate-400">
-            Reckless no-stop / 75%+ bets cap at 62 and cannot unlock next level
+            Requires ≥1 protected BUY/SELL &amp; ≥30s (or ≥45s flat on WAIT levels). HOLD-only 0 entries cannot unlock.
           </div>
         </div>
       </div>
@@ -478,17 +488,20 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
           const isCurrentFrontier = lvl === progress.highestUnlockedLevel;
           const isArmed = activeParsed?.mode === "level" && activeParsed.levelNumber === lvl;
           const stars = record?.stars ?? 0;
+          const missionTitle = getUniqueMissionTitleForLevel(lvl);
+          const isWaitLevel = isExplicitPatientWaitLevel(lvl);
 
           return (
             <button
               key={lvl}
               type="button"
               disabled={!isUnlocked}
+              title={`Level ${lvl} · ${missionTitle}${isWaitLevel ? " (Patient-Wait Trap ≥45s)" : ""}`}
               onClick={() => onSelectScenario(getLevelScenarioId(lvl), true)}
               aria-pressed={isArmed}
               aria-label={
                 isUnlocked
-                  ? `Level ${lvl}, ${selectedTier.label}, ${stars} of 3 stars${
+                  ? `Level ${lvl}, ${missionTitle}, ${selectedTier.label}, ${stars} of 3 stars${
                       record ? `, best SB IQ ${record.bestSbIq}` : ""
                     }`
                   : `Level ${lvl} locked`
@@ -516,6 +529,8 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
                   <Lock className="h-3 w-3 text-slate-500 shrink-0" aria-hidden="true" />
                 ) : isArmed ? (
                   <span className="text-[8.5px] font-extrabold text-[#00f5d4]">ON</span>
+                ) : isWaitLevel ? (
+                  <span className="text-[8px] font-extrabold text-sky-300">WAIT</span>
                 ) : isCurrentFrontier ? (
                   <span className="h-1.5 w-1.5 rounded-full bg-[#00f5d4]" />
                 ) : null}

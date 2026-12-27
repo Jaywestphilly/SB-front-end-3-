@@ -83,6 +83,7 @@ import {
   evaluateArenaRunStars,
   getArenaLevelMetadata,
   getLevelScenarioId,
+  getScenarioObjectiveSpec,
   loadGuestArenaLevelProgress,
   parseArenaScenarioId,
   sanitizeArenaLevelProgress,
@@ -567,16 +568,58 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     [mission.scenarioId]
   );
 
+  const activeObjectiveSpec = useMemo(
+    () => getScenarioObjectiveSpec(mission.scenarioId),
+    [mission.scenarioId]
+  );
+
+  const activeParsedScenario = useMemo(
+    () => parseArenaScenarioId(mission.scenarioId),
+    [mission.scenarioId]
+  );
+
+  const activeModeBadge = useMemo(() => {
+    if (!activeParsedScenario || activeParsedScenario.mode === "classic") {
+      return {
+        mode: "classic" as const,
+        label: "CLASSIC PRACTICE",
+        accentClass: "border-slate-400/50 bg-[#071525] text-slate-100",
+      };
+    }
+    if (activeParsedScenario.mode === "placement") {
+      return {
+        mode: "placement" as const,
+        label: "PLACEMENT TRIAL · TIER SKIP",
+        accentClass: "border-amber-400/75 bg-[#241606] text-amber-200",
+      };
+    }
+    if (activeParsedScenario.mode === "daily") {
+      return {
+        mode: "daily" as const,
+        label: `DAILY CHALLENGE · ${activeParsedScenario.dailyDateUtc ?? "UTC"}`,
+        accentClass: "border-sky-400/75 bg-[#061b30] text-sky-200",
+      };
+    }
+    return {
+      mode: "level" as const,
+      label: `LEVEL · LV ${activeParsedScenario.levelNumber ?? 1} (${
+        activeLevelMeta?.tierLabel ?? "Beginner"
+      })`,
+      accentClass: "border-[#00f5d4]/75 bg-[#05212a] text-[#00f5d4]",
+    };
+  }, [activeParsedScenario, activeLevelMeta]);
+
   const afterActionStarEval = useMemo(() => {
     if (!afterActionReport) return null;
-    const parsed = parseArenaScenarioId(afterActionReport.scenarioId);
-    if (!parsed || parsed.mode === "classic") return null;
     return evaluateArenaRunStars({
       scenarioId: afterActionReport.scenarioId,
       sbIqScore: afterActionReport.sbIqScore,
       recklessProfitWarning: afterActionReport.recklessProfitWarning,
+      totalEntries: mission.totalEntries,
+      holdCount: mission.holdCount,
+      completedAtTick: mission.tick,
     });
-  }, [afterActionReport]);
+  }, [afterActionReport, mission.totalEntries, mission.holdCount, mission.tick]);
 
   // DOM anchor refs for Stock Bloc Arena Crystal Core & Laser Tendril canvas
   const cockpitSectionRef = useRef<HTMLElement | null>(null);
@@ -718,6 +761,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       scenarioId: afterActionReport.scenarioId,
       sbIqScore: afterActionReport.sbIqScore,
       recklessProfitWarning: afterActionReport.recklessProfitWarning,
+      totalEntries: mission.totalEntries,
+      holdCount: mission.holdCount,
+      completedAtTick: mission.tick,
     });
 
     const actionTape: ArenaActionTape = {
@@ -767,6 +813,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             sbIqScore: afterActionReport.sbIqScore,
             grade: afterActionReport.grade,
             recklessProfitWarning: afterActionReport.recklessProfitWarning,
+            totalEntries: mission.totalEntries,
+            holdCount: mission.holdCount,
+            completedAtTick: mission.tick,
             verified: false,
           });
           saveGuestArenaLevelProgress(nextProg);
@@ -1243,8 +1292,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         isPortaledMobileDeck
           ? "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] inset-x-2 z-[55] rounded-xl border border-cyan-400/50 bg-[#040c18]/94 backdrop-blur-xl shadow-[0_-12px_32px_rgba(0,0,0,0.88)] p-2 gap-1.5"
           : isLiveMission
-          ? "rounded-lg border border-cyan-400/25 bg-[#050c18]/95 p-2 gap-1.5"
-          : "rounded-lg border border-cyan-400/25 bg-[#050c18]/95 p-2.5 lg:p-3 gap-2"
+          ? "relative z-[4] rounded-lg border border-cyan-400/25 bg-[#050c18]/92 p-2 gap-1.5"
+          : "relative z-[4] rounded-lg border border-cyan-400/25 bg-[#050c18]/92 p-2.5 lg:p-3 gap-2"
       }`}
     >
       {/* Portaled mobile deck centered top interior tendril docking socket */}
@@ -1896,8 +1945,16 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         >
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5 lg:gap-5 pb-4 border-b border-white/10">
             <div className="order-2 lg:order-1 space-y-2.5 sm:space-y-3 flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs font-mono uppercase tracking-[0.16em] text-[#d49a6a]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em] text-[#d49a6a]">
                 <Award className="h-4 w-4 text-[#00f5d4]" aria-hidden="true" />
+                <span
+                  data-testid="debrief-mode-badge"
+                  data-arena-mode={activeModeBadge.mode}
+                  className={`px-2 py-0.5 rounded border text-[10px] font-extrabold tracking-wider ${activeModeBadge.accentClass}`}
+                >
+                  {activeModeBadge.label}
+                </span>
+                <span className="text-slate-600">·</span>
                 <span>After-Action SB IQ Report</span>
                 <span className="text-slate-600">·</span>
                 <span>{afterActionReport.debrief.conceptName}</span>
@@ -1968,20 +2025,37 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               {afterActionStarEval && (
                 <div
                   data-testid="after-action-level-outcome"
+                  data-passed={afterActionStarEval.passed ? "true" : "false"}
+                  data-failed-gate={afterActionStarEval.failedGate}
                   className={`rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                     afterActionStarEval.passed
                       ? "border-[#00f5d4]/60 bg-[#05212a]"
-                      : "border-amber-400/50 bg-[#221506]"
+                      : "border-amber-400/55 bg-[#221506]"
                   }`}
                 >
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="flex items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-[0.12em] text-[#00f5d4]">
-                      <span>
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-[0.12em]">
+                      <span
+                        className={
+                          afterActionStarEval.passed ? "text-[#00f5d4]" : "text-amber-300"
+                        }
+                      >
                         {afterActionStarEval.mode === "placement"
                           ? "Placement Trial Result"
                           : afterActionStarEval.mode === "daily"
                           ? "Daily Challenge Result"
-                          : "3-Star Mastery Result"}
+                          : afterActionStarEval.mode === "level"
+                          ? "Campaign Level Result"
+                          : "Classic Practice Result"}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[9.5px] border ${
+                          afterActionStarEval.passed
+                            ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
+                            : "border-rose-400/60 bg-rose-500/20 text-rose-200"
+                        }`}
+                      >
+                        {afterActionStarEval.passed ? "CLEARED" : "NOT QUALIFIED"}
                       </span>
                       {activeLevelMeta && (
                         <span className="text-slate-400">· Seed #{activeLevelMeta.seed}</span>
@@ -1989,6 +2063,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     </div>
                     <p className="text-xs sm:text-sm font-semibold text-white leading-snug">
                       {afterActionStarEval.summary}
+                    </p>
+                    <p
+                      data-testid="after-action-star-thresholds"
+                      className="text-[11px] font-mono text-slate-300 leading-snug"
+                    >
+                      {afterActionStarEval.starThresholdsText}
                     </p>
                   </div>
                   <div
@@ -2162,11 +2242,16 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
           {/* Final Standings + 5-Pillar Breakdown */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4">
-            {/* Final Standings (You vs Agents) */}
+            {/* Final Standings (You vs 4 Local Simulated Rivals — Separate from Global Verified Leaderboard) */}
             <div className="lg:col-span-5 space-y-2.5" data-testid="final-standings">
-              <div className="flex items-center justify-between text-xs font-mono uppercase tracking-[0.16em] text-[#00f5d4]">
-                <span>Final Standings</span>
-                <span className="text-slate-400">SIMULATION</span>
+              <div className="space-y-0.5">
+                <div className="flex items-center justify-between text-xs font-mono uppercase tracking-[0.14em] text-[#00f5d4]">
+                  <span>Mission Rivals · Simulated Bots</span>
+                  <span className="text-slate-400">LOCAL RUN · NOT GLOBAL</span>
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  Your 90s run vs 4 scripted AI personas — separate from the Global Verified Leaderboard below.
+                </p>
               </div>
               <div className="space-y-1.5">
                 {afterActionReport.finalStandings.map((row) => (
@@ -2310,8 +2395,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           layoutKey={`${mission.status}-${Boolean(mission.position)}-${isTuneOpen}-${isProDesk}-${chartZoomMode}-${Boolean(activeFlash)}-${shakeKey}`}
         />
 
-        {/* Mobile Compact Crystal Core Top Bar (<1024px — unified zero-duplicate live top strip during live round) */}
-        <div className="lg:hidden mb-1.5 relative">
+        {/* Mobile Compact Crystal Core Top Bar (<1024px — unified zero-duplicate live top strip during live round, lifted above z-[3] tendrils) */}
+        <div className="lg:hidden mb-1.5 relative z-[4]">
           <ArenaCrystalCore
             coreState={coreVisualState}
             sbIq={humanSbIq}
@@ -2389,17 +2474,21 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 isLiveMission ? "hidden lg:block" : "block"
               } space-y-1 min-w-0 flex-1`}
             >
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-mono uppercase tracking-[0.14em] text-[#00f5d4]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono uppercase tracking-[0.12em] text-[#00f5d4]">
                 <Target className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Command Center</span>
+                <span
+                  data-testid="cockpit-mode-badge"
+                  data-arena-mode={activeModeBadge.mode}
+                  className={`px-1.5 py-0.5 rounded border text-[10px] font-extrabold tracking-wider ${activeModeBadge.accentClass}`}
+                >
+                  {activeModeBadge.label}
+                </span>
                 <span className="text-slate-600">·</span>
                 <span className="text-white">{scenario.name}</span>
                 {activeLevelMeta && (
                   <>
                     <span className="text-slate-600">·</span>
-                    <span className="text-sky-300">
-                      {activeLevelMeta.tierLabel} · Seed #{activeLevelMeta.seed}
-                    </span>
+                    <span className="text-sky-300">Seed #{activeLevelMeta.seed}</span>
                   </>
                 )}
                 <span className="text-slate-600">·</span>
@@ -2407,9 +2496,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               </div>
 
               <div
-                className={`rounded-lg border border-cyan-400/25 bg-[#081224]/88 ${
+                className={`rounded-lg border border-cyan-400/25 bg-[#081224]/92 ${
                   isLiveMission ? "px-2.5 py-1" : "px-3 py-1.5"
-                }`}
+                } space-y-0.5`}
               >
                 <p
                   className={`${
@@ -2418,10 +2507,24 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   data-testid="mission-objective"
                 >
                   <span className="text-[#00f5d4] font-mono uppercase tracking-wider mr-1.5">
-                    Objective:
+                    {activeObjectiveSpec.objectiveMode === "patient-wait"
+                      ? "Patient-Wait:"
+                      : "Objective:"}
                   </span>
                   {scenario.disciplineObjective}
                 </p>
+                {!isLiveMission && (
+                  <p className="text-[10.5px] font-mono text-slate-300">
+                    <span className="text-sky-300 font-bold">{activeObjectiveSpec.badgeLabel}</span>
+                    {activeLevelMeta && (
+                      <span>
+                        {" "}
+                        · 1★ ≥ {activeLevelMeta.passSbIq} · 2★ ≥ {activeLevelMeta.twoStarSbIq} · 3★ ≥{" "}
+                        {activeLevelMeta.threeStarSbIq} SB IQ
+                      </span>
+                    )}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -2855,7 +2958,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             {isProDesk && !isMobileViewport && (
               <div
                 data-testid="pro-account-telemetry-hud"
-                className="grid grid-cols-4 gap-1.5 font-mono"
+                className="relative z-[4] grid grid-cols-4 gap-1.5 font-mono"
               >
                 <div className="rounded-lg border border-white/10 bg-[#050c18] px-2 py-1">
                   <div className="text-[10px] uppercase tracking-wider text-slate-400">
@@ -2957,11 +3060,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               data-testid="live-leaderboard"
             >
               <div className="relative z-[4] flex items-center justify-between border-b border-white/10 pb-1">
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-[0.14em] text-white">
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-[0.12em] text-white">
                   <Trophy className="h-3.5 w-3.5 text-[#00f5d4]" aria-hidden="true" />
-                  Live Leaderboard
+                  Simulated Rivals
                 </span>
-                <span className="text-[10px] font-mono text-[#00f5d4]">SB IQ · SIM</span>
+                <span className="text-[10px] font-mono text-[#00f5d4]">4 BOTS · LOCAL</span>
               </div>
 
               <div className={isLiveMission ? "space-y-1" : "space-y-1.5"}>

@@ -155,10 +155,12 @@ export const ArenaPersistentLeaderboard: React.FC<
             <span>Global Verified Leaderboard</span>
             <span className="text-slate-600">·</span>
             <span className="text-sky-300">Server Replay + Ed25519 Signed</span>
+            <span className="text-slate-600">·</span>
+            <span className="text-amber-300">Real Players (Separate from Simulated Rivals)</span>
           </div>
           <h2 className="text-base sm:text-xl font-bold text-white leading-tight">
             {activeBoard === "human"
-              ? "Humans Board — Verified SB IQ"
+              ? "Humans Board — Verified Global SB IQ"
               : "AI Agents Board — Autonomous Benchmarks"}
           </h2>
         </div>

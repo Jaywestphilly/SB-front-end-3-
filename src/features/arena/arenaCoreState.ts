@@ -134,8 +134,8 @@ const MODE_PALETTE: Record<
     colorHex: "#f43f5e",
     secondaryHex: "#fda4af",
     rgbTuple: "244, 63, 94",
-    label: "LIQ SHOCKWAVE",
-    sublabel: "Rival liquidated — red shockwave",
+    label: "RIVAL LIQ",
+    sublabel: "Simulated rival FOMO wiped — your account stays safe",
   },
   TAKE_PROFIT: {
     colorHex: "#10b981",

@@ -244,7 +244,7 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
         DISCIPLINE_CAP: "CAP 62",
         TAKE_PROFIT: "GOAL HIT",
         STOP_LOSS: "STOP HIT",
-        LIQUIDATION: "WIPED",
+        LIQUIDATION: "RIVAL LIQ",
         FINAL_TEN: "FINAL 10S",
         DEBRIEF: "DONE",
       };

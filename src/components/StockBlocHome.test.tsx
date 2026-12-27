@@ -254,7 +254,7 @@ describe("StockBlocHome — YouTube (@stockbloc only), Shopify Bloc Picks (16 li
     );
   });
 
-  it("renders all 16 live Shopify Bloc Picks products with exact prices, dark-wall images, handles, and removes stale merch", async () => {
+  it("renders all 16 live Shopify Bloc Picks products in exact order with verified prices, dark-wall images, handles, and removes excluded items from Home Picks", async () => {
     expect(BLOC_PICKS_PRODUCTS).toHaveLength(16);
 
     render(
@@ -277,32 +277,40 @@ describe("StockBlocHome — YouTube (@stockbloc only), Shopify Bloc Picks (16 li
       collectionLinks.some((a) => a.getAttribute("href") === SHOPIFY_COLLECTION_URL)
     ).toBe(true);
 
-    // Carousel contains products 1-8 with exact live prices & handles
+    // Carousel contains products 1-8 in exact order
     const carousel = screen.getByTestId("bloc-picks-carousel");
-    expect(within(carousel).getByText("Ring The Bell Jacquard Crewneck")).toBeTruthy();
+    const carouselHeadings = Array.from(carousel.querySelectorAll("h3")).map((el) =>
+      el.textContent?.trim()
+    );
+    expect(carouselHeadings).toEqual([
+      "Paid In Full",
+      "One Billion Dollars",
+      "The Pursuit of Happiness",
+      "Warren's Buffet",
+      "Ring The Bell Jacquard Crewneck",
+      "Market Close Jacquard Cardigan",
+      "Philly Woodcut Hoodie",
+      "Old English Bell Hoodie",
+    ]);
+    expect(within(carousel).getAllByText("$39.99")).toHaveLength(4);
     expect(within(carousel).getByText("$124.99")).toBeTruthy();
-    expect(within(carousel).getByText("Market Close Jacquard Cardigan")).toBeTruthy();
-    expect(within(carousel).getByText("Philly Woodcut Hoodie")).toBeTruthy();
-    expect(within(carousel).getByText("Old English Bell Hoodie")).toBeTruthy();
-    expect(within(carousel).getByText("Bell Camo Crewneck")).toBeTruthy();
-    expect(within(carousel).getByText("Capital Carry Duffle")).toBeTruthy();
-    expect(within(carousel).getByText("$129.99")).toBeTruthy();
-    expect(within(carousel).getByText("Executive Crest Polo")).toBeTruthy();
-    expect(within(carousel).getByText("Graffiti Bell Tee")).toBeTruthy();
 
-    // Featured pieces grid contains products 9-16 with exact live prices & handles
+    // Featured pieces grid contains products 9-16 in exact order
     const featured = screen.getByTestId("featured-pieces-grid");
-    expect(within(featured).getByText("Stock Bloc Denim Bucket Hat")).toBeTruthy();
-    expect(within(featured).getByText("$39.99")).toBeTruthy();
-    expect(within(featured).getByText("Stock Bloc Rising Chart Letterman Jacket")).toBeTruthy();
-    expect(within(featured).getByText("$91.99")).toBeTruthy();
-    expect(within(featured).getByText("Stock Bloc SB Bell Sherpa Jacket")).toBeTruthy();
-    expect(within(featured).getByText("$104.99")).toBeTruthy();
-    expect(within(featured).getByText("Gothic Bell Front-Hit Tee")).toBeTruthy();
-    expect(within(featured).getByText("City of Alpha Vintage Art Tee")).toBeTruthy();
-    expect(within(featured).getByText("Diagonal Blueprint Front-Hit Tee")).toBeTruthy();
-    expect(within(featured).getByText("City of Alpha Sweatsuit Hoodie")).toBeTruthy();
-    expect(within(featured).getByText("City of Alpha Sweatsuit Sweatpants")).toBeTruthy();
+    const featuredHeadings = Array.from(featured.querySelectorAll("h4")).map((el) =>
+      el.textContent?.trim()
+    );
+    expect(featuredHeadings).toEqual([
+      "Bell Camo Crewneck",
+      "Capital Carry Duffle",
+      "Executive Crest Polo",
+      "Graffiti Bell Tee",
+      "Gothic Bell Front-Hit Tee",
+      "City of Alpha Vintage Art Tee",
+      "City of Alpha Sweatsuit Hoodie",
+      "City of Alpha Sweatsuit Sweatpants",
+    ]);
+    expect(within(featured).getByText("$129.99")).toBeTruthy();
     expect(within(featured).getByText("$69.99")).toBeTruthy();
     expect(featured.querySelectorAll(".sb-terminal-card")).toHaveLength(8);
     expect(carousel.querySelectorAll(".sb-terminal-card")).toHaveLength(8);
@@ -315,13 +323,16 @@ describe("StockBlocHome — YouTube (@stockbloc only), Shopify Bloc Picks (16 li
     });
 
     // Every product links to its exact Shopify handle URL and renders its dark-wall Shopify CDN image
-    const ringBellImg = screen.getByAltText(
-      "Ring The Bell Jacquard Crewneck"
-    ) as HTMLImageElement;
-    expect(ringBellImg.src).toContain(
-      "cdn.shopify.com/s/files/1/0761/4251/0216/files/ring-the-bell-jacquard-crewneck_0.jpg"
+    const paidInFullImg = screen.getByAltText("Paid In Full") as HTMLImageElement;
+    expect(paidInFullImg.src).toContain(
+      "cdn.shopify.com/s/files/1/0761/4251/0216/files/paid-in-full-darkwall-gallery-exact-mockup.jpg"
     );
-    expect(ringBellImg.getAttribute("referrerpolicy")).toBe("no-referrer");
+    expect(paidInFullImg.getAttribute("referrerpolicy")).toBe("no-referrer");
+
+    const warrenImg = screen.getByAltText("Warren's Buffet") as HTMLImageElement;
+    expect(warrenImg.src).toContain(
+      "cdn.shopify.com/s/files/1/0761/4251/0216/files/warrens-buffet-darkwall-gallery-exact-mockup.jpg"
+    );
 
     const allLinks = screen.getAllByRole("link");
     for (const product of BLOC_PICKS_PRODUCTS) {
@@ -335,7 +346,11 @@ describe("StockBlocHome — YouTube (@stockbloc only), Shopify Bloc Picks (16 li
       ).toBe(true);
     }
 
-    // Stale legacy merch MUST NOT appear on home screen
+    // Removed Home Picks items and stale legacy merch MUST NOT appear on Home Bloc Picks
+    expect(screen.queryByText(/Bucket Hat/i)).toBeNull();
+    expect(screen.queryByText(/Letterman/i)).toBeNull();
+    expect(screen.queryByText(/Sherpa/i)).toBeNull();
+    expect(screen.queryByText(/Diagonal Blueprint/i)).toBeNull();
     expect(screen.queryByText(/Neon Logo Tee/i)).toBeNull();
     expect(screen.queryByText(/Quiet Snow/i)).toBeNull();
     expect(screen.queryByText(/Rising Chart Bomber Jacket/i)).toBeNull();

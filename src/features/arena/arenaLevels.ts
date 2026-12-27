@@ -16,6 +16,25 @@ export type ArenaConceptName =
   | "Liquidity Sweep"
   | "Volatility Squeeze";
 
+export type ArenaObjectiveMode = "execute-setup" | "patient-wait";
+
+export type ArenaFailedGate =
+  | "NONE"
+  | "ENDED_TOO_EARLY"
+  | "NO_ENTRIES"
+  | "PATIENT_WAIT_INCOMPLETE"
+  | "DISCIPLINE_CAP"
+  | "SCORE_BELOW_PASS";
+
+export interface ArenaTierDifficultyParams {
+  volatilityScale: number;
+  driftScale: number;
+  wickHuntRatio: number;
+  fakeoutWaves: 1 | 2 | 3;
+  whipsawStrength: number;
+  noiseAmplitude: number;
+}
+
 export interface ArenaTierDefinition {
   id: ArenaTierId;
   label: string;
@@ -30,12 +49,22 @@ export interface ArenaTierDefinition {
   passSbIq: number;
   twoStarSbIq: number;
   threeStarSbIq: number;
+  difficultyParams: ArenaTierDifficultyParams;
 }
 
 export const ARENA_TOTAL_LEVELS = 400;
 export const ARENA_LEVEL_PROGRESS_STORAGE_KEY = "sb_arena_level_progress_v1";
 export const PLACEMENT_TRIAL_SCENARIO_ID = "placement-trial" as const;
 export const PLACEMENT_TRIAL_SEED = 84020261;
+
+/** Minimum mission elapsed seconds required to qualify for clear/unlock/Daily/Placement */
+export const ARENA_MIN_DECISION_SECONDS = 30;
+/** Minimum mission elapsed seconds required on explicit Patient-Wait trap levels */
+export const ARENA_MIN_PATIENT_WAIT_SECONDS = 45;
+/** Minimum BUY/SELL entries required on standard Execute-Setup missions */
+export const ARENA_MIN_ENTRIES_EXECUTE = 1;
+/** Minimum HOLD presses required on explicit Patient-Wait missions */
+export const ARENA_MIN_HOLDS_PATIENT_WAIT = 2;
 
 export const ARENA_TIERS: readonly ArenaTierDefinition[] = [
   {
@@ -46,13 +75,22 @@ export const ARENA_TIERS: readonly ArenaTierDefinition[] = [
     endLevel: 100,
     accentHex: "#00f5d4",
     difficultyLabel: "Standard",
-    plainHeadline: "Learn patience and stop-loss safety first.",
+    plainHeadline: "Learn patience, stop-loss safety, and clean first entries.",
     plainInstructions:
-      "Do not chase the first green spike. Keep position size at 25%, arm a 2% Stop Loss before buying, and tap HOLD while early traps snap shut.",
-    coachingRule: "Clear with 64+ SB IQ (1★), 76+ (2★), or 88+ (3★). Reckless bets without stops cannot pass.",
+      "Do not chase the first green spike. Arm a 2% Stop Loss, keep size at 10%–25%, wait out the fakeout with HOLD, then take at least 1 planned BUY/SELL entry and stay past 30s (except explicit Patient-Wait levels).",
+    coachingRule:
+      "1★ ≥ 64 · 2★ ≥ 76 · 3★ ≥ 88 SB IQ · Requires ≥1 BUY/SELL & ≥30s (or ≥45s flat on Patient-Wait traps). HOLD-only 0 entries cannot clear standard levels.",
     passSbIq: 64,
     twoStarSbIq: 76,
     threeStarSbIq: 88,
+    difficultyParams: {
+      volatilityScale: 0.92,
+      driftScale: 0.94,
+      wickHuntRatio: 0.28,
+      fakeoutWaves: 1,
+      whipsawStrength: 0.08,
+      noiseAmplitude: 0.16,
+    },
   },
   {
     id: "easy",
@@ -62,13 +100,22 @@ export const ARENA_TIERS: readonly ArenaTierDefinition[] = [
     endLevel: 200,
     accentHex: "#38bdf8",
     difficultyLabel: "Standard",
-    plainHeadline: "Survive stop-runs and bottom sweeps.",
+    plainHeadline: "Survive deeper stop-runs and bottom sweeps.",
     plainInstructions:
-      "Price dips below obvious floors to scare nervous traders into panic selling. Stay calm with HOLD, wait for the snapback, and let a 2:1 Take Profit fill.",
-    coachingRule: "Clear with 68+ SB IQ (1★), 78+ (2★), or 89+ (3★). Discipline always beats lucky guesses.",
+      "Deeper wicks flush crowded floors before the snapback. Stay calm with HOLD through the sweep, then execute a sized BUY/SELL with Stop Loss and hold past 30s.",
+    coachingRule:
+      "1★ ≥ 68 · 2★ ≥ 78 · 3★ ≥ 89 SB IQ · Requires ≥1 BUY/SELL & ≥30s (or ≥45s flat on Patient-Wait traps). Deeper stop-hunt wicks test stop placement.",
     passSbIq: 68,
     twoStarSbIq: 78,
     threeStarSbIq: 89,
+    difficultyParams: {
+      volatilityScale: 1.18,
+      driftScale: 1.12,
+      wickHuntRatio: 0.52,
+      fakeoutWaves: 1,
+      whipsawStrength: 0.24,
+      noiseAmplitude: 0.26,
+    },
   },
   {
     id: "intermediate",
@@ -78,13 +125,22 @@ export const ARENA_TIERS: readonly ArenaTierDefinition[] = [
     endLevel: 300,
     accentHex: "#f59e0b",
     difficultyLabel: "Elevated",
-    plainHeadline: "Master two-way squeezes and short setups.",
+    plainHeadline: "Master dual-wave fakeouts, whipsaws, and short setups.",
     plainInstructions:
-      "Tight coils erupt both ways before breaking for real. Size small (10%–25%), never flip rapidly back and forth, and use SELL when breakdown confirms.",
-    coachingRule: "Clear with 72+ SB IQ (1★), 82+ (2★), or 90+ (3★). Over-trading and 75%+ sizing cap your score.",
+      "Two-way whipsaw coils erupt both directions before the real break. Size small (10%–25%), never over-trade, execute a protected BUY or SELL after confirmation, and stay past 30s.",
+    coachingRule:
+      "1★ ≥ 72 · 2★ ≥ 82 · 3★ ≥ 90 SB IQ · Requires ≥1 BUY/SELL & ≥30s. Dual-wave fakeouts + sharper whipsaws punish early chases.",
     passSbIq: 72,
     twoStarSbIq: 82,
     threeStarSbIq: 90,
+    difficultyParams: {
+      volatilityScale: 1.48,
+      driftScale: 1.32,
+      wickHuntRatio: 0.78,
+      fakeoutWaves: 2,
+      whipsawStrength: 0.48,
+      noiseAmplitude: 0.38,
+    },
   },
   {
     id: "hard",
@@ -94,13 +150,22 @@ export const ARENA_TIERS: readonly ArenaTierDefinition[] = [
     endLevel: 400,
     accentHex: "#f43f5e",
     difficultyLabel: "High Volatility",
-    plainHeadline: "High-speed multi-trap volatility gauntlet.",
+    plainHeadline: "High-speed tri-wave trap cascade & volatility gauntlet.",
     plainInstructions:
-      "Layered fakeouts and sharp reversals hunt oversized accounts. Protect every single entry with a hard Stop Loss, stay patient in cash, and aim for clean 2:1 targets.",
-    coachingRule: "Clear with 75+ SB IQ (1★), 85+ (2★), or 92+ (3★). Institutional discipline required for 3-star mastery.",
+      "Three layered trap waves and aggressive stop-hunting wicks shred oversized bets. Protect every entry with a hard Stop Loss, stay small, execute a real setup, and survive past 30s.",
+    coachingRule:
+      "1★ ≥ 75 · 2★ ≥ 85 · 3★ ≥ 92 SB IQ · Requires ≥1 BUY/SELL & ≥30s. Maximum volatility, tri-wave fakeouts, and institutional discipline required.",
     passSbIq: 75,
     twoStarSbIq: 85,
     threeStarSbIq: 92,
+    difficultyParams: {
+      volatilityScale: 1.84,
+      driftScale: 1.54,
+      wickHuntRatio: 1.08,
+      fakeoutWaves: 3,
+      whipsawStrength: 0.74,
+      noiseAmplitude: 0.52,
+    },
   },
 ] as const;
 
@@ -129,6 +194,16 @@ export interface ParsedArenaScenarioMeta {
   expectedSeed: number | null;
 }
 
+export interface ArenaScenarioObjectiveSpec {
+  mode: ArenaRunMode;
+  objectiveMode: ArenaObjectiveMode;
+  minMissionSeconds: number;
+  minEntries: number;
+  minHolds: number;
+  badgeLabel: string;
+  plainRule: string;
+}
+
 export interface ArenaLevelMetadata {
   mode: "level" | "placement" | "daily";
   scenarioId: string;
@@ -138,12 +213,17 @@ export interface ArenaLevelMetadata {
   dailyDateUtc: string | null;
   seed: number;
   title: string;
+  missionTitle: string;
   symbol: string;
   conceptName: ArenaConceptName;
+  objectiveMode: ArenaObjectiveMode;
+  minMissionSeconds: number;
+  minEntries: number;
   plainInstructions: string;
   passSbIq: number;
   twoStarSbIq: number;
   threeStarSbIq: number;
+  difficultyParams: ArenaTierDifficultyParams;
 }
 
 export interface ArenaLevelCompletionRecord {
@@ -185,11 +265,16 @@ export interface ArenaLevelProgressState {
 
 export interface ArenaStarEvaluation {
   mode: ArenaRunMode;
+  objectiveMode: ArenaObjectiveMode;
   passed: boolean;
   stars: 0 | 1 | 2 | 3;
+  failedGate: ArenaFailedGate;
   passSbIq: number;
   twoStarSbIq: number;
   threeStarSbIq: number;
+  minMissionSeconds: number;
+  minEntries: number;
+  starThresholdsText: string;
   unlockedNextLevel: number | null;
   placedTier: ArenaTierId | null;
   placementUnlockedLevel: number | null;
@@ -416,22 +501,233 @@ const SECTOR_PREFIXES = [
   "KRN",
 ] as const;
 
-const SUB_TITLE_WORDS = [
-  "Opening Spike",
-  "Range Flush",
-  "Fakeout Coil",
-  "Stop Hunt",
-  "Mid-Session Reclaim",
-  "Whipsaw Ridge",
-  "Liquidity Pocket",
-  "Spring Break",
-  "Trend Trap",
-  "Late Reversal",
-] as const;
+/**
+ * 4 Tier-Specific Unique Title Banks (20 distinct adjectives × 5 distinct structures = 100
+ * unique mission names per tier → 400 strictly unique level names across Lv 1–400).
+ */
+const TIER_TITLE_BANKS: Record<
+  ArenaTierId,
+  { prefixes: readonly string[]; suffixes: readonly string[] }
+> = {
+  beginner: {
+    prefixes: [
+      "Opening Bell",
+      "First Green",
+      "Retail Chase",
+      "Morning Gap",
+      "Rookie Spike",
+      "Early Wick",
+      "Shallow Floor",
+      "Breakout Bait",
+      "Quiet Base",
+      "Candle Tease",
+      "Mid-Morning",
+      "Hype Impulse",
+      "Impulse Peak",
+      "Range Edge",
+      "Support Step",
+      "Pullback Test",
+      "Clean Shelf",
+      "Reclaim Line",
+      "Patience Drill",
+      "Entry Gate",
+    ],
+    suffixes: [
+      "Trap",
+      "Fakeout",
+      "Snapback",
+      "Reclaim",
+      "Snare",
+    ],
+  },
+  easy: {
+    prefixes: [
+      "Double-Tap",
+      "Floor Sweep",
+      "Stop-Run",
+      "Midday Wash",
+      "False Support",
+      "Deep Wick",
+      "Panic Flush",
+      "Liquidity Dip",
+      "Undercut",
+      "Shadow Drop",
+      "Pocket Drain",
+      "Bear Bait",
+      "Demand Probe",
+      "Shakeout Low",
+      "Shelf Sweep",
+      "Spring Load",
+      "Range Flush",
+      "Vault Bounce",
+      "Bid Absorb",
+      "Rebound Pivot",
+    ],
+    suffixes: [
+      "Sweep",
+      "Flush",
+      "Washout",
+      "Spring",
+      "Rotation",
+    ],
+  },
+  intermediate: {
+    prefixes: [
+      "Two-Way Coil",
+      "Gamma Pinch",
+      "Inverted Ridge",
+      "Whipsaw Knot",
+      "Dual Fakeout",
+      "Squeeze Vise",
+      "Crossfire Tape",
+      "Delta Twist",
+      "Compression Arc",
+      "False Breakout",
+      "Mid-Session Flip",
+      "Mean-Revert Hook",
+      "Trend Inversion",
+      "Volatility Hinge",
+      "Twin Spike",
+      "Trap Corridor",
+      "Split Impulse",
+      "Knife-Edge Coil",
+      "Reversal Shelf",
+      "Range Fracture",
+    ],
+    suffixes: [
+      "Whipsaw",
+      "Gauntlet",
+      "Squeeze",
+      "Inversion",
+      "Break",
+    ],
+  },
+  hard: {
+    prefixes: [
+      "Apex Tri-Wave",
+      "Flash Cascade",
+      "Margin Shredder",
+      "Blackout Wick",
+      "Venom Sweep",
+      "Hyper-Slip",
+      "Iron Condor",
+      "Razor Liquidity",
+      "Phantom Bid",
+      "Stop-Cluster",
+      "Vortex Reversal",
+      "Shockwave Tape",
+      "Zero-Mercy",
+      "Crimson Flush",
+      "Overload Coil",
+      "Triple Ambush",
+      "Obsidian Spike",
+      "Fracture Zone",
+      "Omega Squeeze",
+      "Final Crucible",
+    ],
+    suffixes: [
+      "Cascade",
+      "Ambush",
+      "Tempest",
+      "Gauntlet",
+      "Crucible",
+    ],
+  },
+};
+
+export function getUniqueMissionTitleForLevel(levelNumber: number): string {
+  const clamped = Math.min(ARENA_TOTAL_LEVELS, Math.max(1, Math.round(levelNumber)));
+  const tier = getTierForLevel(clamped);
+  const bank = TIER_TITLE_BANKS[tier.id];
+  const localIdx = clamped - tier.startLevel; // 0..99
+  const prefixIdx = Math.floor(localIdx / bank.suffixes.length) % bank.prefixes.length;
+  const suffixIdx = localIdx % bank.suffixes.length;
+  return `${bank.prefixes[prefixIdx]} ${bank.suffixes[suffixIdx]}`;
+}
+
+/**
+ * Only a small, explicitly-labeled set of Beginner/Easy pure-trap levels (10 of 400:
+ * Lv 15, 30, 45, 60, 75, 90, 105, 120, 135, 150) use the explicit "patient-wait" objective.
+ * Level 1, Placement Trial, Daily Challenge, and all other 390 levels require active
+ * BUY/SELL execution (>= 1 entry) + >= 30s elapsed.
+ */
+export function isExplicitPatientWaitLevel(levelNumber: number | null): boolean {
+  return (
+    levelNumber !== null &&
+    levelNumber >= 15 &&
+    levelNumber <= 150 &&
+    levelNumber % 15 === 0
+  );
+}
+
+export function getScenarioObjectiveSpec(scenarioId: string): ArenaScenarioObjectiveSpec {
+  const parsed = parseArenaScenarioId(scenarioId);
+  if (!parsed || parsed.mode === "classic") {
+    return {
+      mode: "classic",
+      objectiveMode: "execute-setup",
+      minMissionSeconds: ARENA_MIN_DECISION_SECONDS,
+      minEntries: ARENA_MIN_ENTRIES_EXECUTE,
+      minHolds: 0,
+      badgeLabel: "ACTIVE SETUP · ≥1 ENTRY & ≥30s",
+      plainRule:
+        "Wait out the fakeout, then execute at least 1 sized BUY or SELL with a Stop Loss and stay past 30s.",
+    };
+  }
+
+  if (parsed.mode === "level" && isExplicitPatientWaitLevel(parsed.levelNumber)) {
+    return {
+      mode: "level",
+      objectiveMode: "patient-wait",
+      minMissionSeconds: ARENA_MIN_PATIENT_WAIT_SECONDS,
+      minEntries: 0,
+      minHolds: ARENA_MIN_HOLDS_PATIENT_WAIT,
+      badgeLabel: "PATIENT-WAIT TRAP · HOLD ≥45s",
+      plainRule:
+        "Explicit Patient-Wait Objective: Stay flat (no chasing) using ≥2 HOLD presses through at least 45s to clear this pure trap.",
+    };
+  }
+
+  if (parsed.mode === "placement") {
+    return {
+      mode: "placement",
+      objectiveMode: "execute-setup",
+      minMissionSeconds: ARENA_MIN_DECISION_SECONDS,
+      minEntries: ARENA_MIN_ENTRIES_EXECUTE,
+      minHolds: 0,
+      badgeLabel: "PLACEMENT CHECK · ≥1 ENTRY & ≥30s",
+      plainRule:
+        "Placement Trial requires ≥1 sized BUY or SELL with a Stop Loss and ≥30s elapsed. HOLD-only (0 entries) cannot skip tiers.",
+    };
+  }
+
+  if (parsed.mode === "daily") {
+    return {
+      mode: "daily",
+      objectiveMode: "execute-setup",
+      minMissionSeconds: ARENA_MIN_DECISION_SECONDS,
+      minEntries: ARENA_MIN_ENTRIES_EXECUTE,
+      minHolds: 0,
+      badgeLabel: "DAILY CHALLENGE · ≥1 ENTRY & ≥30s",
+      plainRule:
+        "Daily Challenge requires ≥1 sized BUY or SELL with a Stop Loss and ≥30s elapsed. HOLD-only (0 entries) cannot clear today's challenge.",
+    };
+  }
+
+  return {
+    mode: "level",
+    objectiveMode: "execute-setup",
+    minMissionSeconds: ARENA_MIN_DECISION_SECONDS,
+    minEntries: ARENA_MIN_ENTRIES_EXECUTE,
+    minHolds: 0,
+    badgeLabel: "ACTIVE SETUP · ≥1 ENTRY & ≥30s",
+    plainRule:
+      "Wait through the trap, then execute ≥1 sized BUY or SELL with a Stop Loss and stay past 30s. HOLD-only (0 entries) cannot unlock the next level.",
+  };
+}
 
 function pickConceptForLevel(levelNumber: number, seed: number): ArenaConceptName {
   if (levelNumber <= 100) {
-    // Beginner introduces Breakout Trap & Liquidity Sweep heavily, then gently layers Squeeze
     const slot = (levelNumber - 1) % 5;
     if (slot === 0 || slot === 2) return "Breakout Trap";
     if (slot === 1 || slot === 3) return "Liquidity Sweep";
@@ -455,8 +751,10 @@ export function getArenaLevelMetadata(scenarioId: string): ArenaLevelMetadata | 
   }
 
   const seed = parsed.expectedSeed;
+  const objSpec = getScenarioObjectiveSpec(scenarioId);
 
   if (parsed.mode === "placement") {
+    const intTier = getTierById("intermediate");
     return {
       mode: "placement",
       scenarioId: PLACEMENT_TRIAL_SCENARIO_ID,
@@ -466,13 +764,18 @@ export function getArenaLevelMetadata(scenarioId: string): ArenaLevelMetadata | 
       dailyDateUtc: null,
       seed,
       title: "1-Round Placement Trial",
+      missionTitle: "Placement Skill Check",
       symbol: "SYN-TRIAL",
       conceptName: "Breakout Trap",
+      objectiveMode: objSpec.objectiveMode,
+      minMissionSeconds: objSpec.minMissionSeconds,
+      minEntries: objSpec.minEntries,
       plainInstructions:
-        "One 90-second skill check to skip tiers: dodge the opening spike, arm a 2% Stop Loss, keep size at 10%–25%, and enter after confirmation. Score 64+ for Easy (Lv 101), 76+ for Intermediate (Lv 201), or 88+ for Hard (Lv 301).",
+        "One 90-second skill check to skip tiers: dodge the opening spike, arm a 2% Stop Loss, execute at least 1 sized BUY/SELL (10%–25%), and stay past 30s. Score 64+ for Easy (Lv 101), 76+ for Intermediate (Lv 201), or 88+ for Hard (Lv 301). HOLD-only 0 entries cannot skip tiers.",
       passSbIq: PLACEMENT_SKIP_THRESHOLDS.easySbIq,
       twoStarSbIq: PLACEMENT_SKIP_THRESHOLDS.intermediateSbIq,
       threeStarSbIq: PLACEMENT_SKIP_THRESHOLDS.hardSbIq,
+      difficultyParams: intTier.difficultyParams,
     };
   }
 
@@ -489,12 +792,17 @@ export function getArenaLevelMetadata(scenarioId: string): ArenaLevelMetadata | 
       dailyDateUtc: parsed.dailyDateUtc,
       seed,
       title: `Daily Challenge · ${parsed.dailyDateUtc}`,
+      missionTitle: `Daily ${concept} (${parsed.dailyDateUtc})`,
       symbol: `SYN-D${code}`,
       conceptName: concept,
-      plainInstructions: `Today's global UTC simulation (${concept} · ${tier.label} pace). Same exact seed for every operator worldwide — earn up to 3 stars with server-verified discipline.`,
+      objectiveMode: objSpec.objectiveMode,
+      minMissionSeconds: objSpec.minMissionSeconds,
+      minEntries: objSpec.minEntries,
+      plainInstructions: `Today's global UTC simulation (${concept} · ${tier.label} pace). Execute ≥1 sized BUY/SELL with a Stop Loss and stay past 30s — 1★ ≥ ${DAILY_CHALLENGE_STAR_THRESHOLDS.passSbIq} · 2★ ≥ ${DAILY_CHALLENGE_STAR_THRESHOLDS.twoStarSbIq} · 3★ ≥ ${DAILY_CHALLENGE_STAR_THRESHOLDS.threeStarSbIq} SB IQ.`,
       passSbIq: DAILY_CHALLENGE_STAR_THRESHOLDS.passSbIq,
       twoStarSbIq: DAILY_CHALLENGE_STAR_THRESHOLDS.twoStarSbIq,
       threeStarSbIq: DAILY_CHALLENGE_STAR_THRESHOLDS.threeStarSbIq,
+      difficultyParams: tier.difficultyParams,
     };
   }
 
@@ -503,7 +811,7 @@ export function getArenaLevelMetadata(scenarioId: string): ArenaLevelMetadata | 
     const tier = getTierForLevel(levelNumber);
     const concept = pickConceptForLevel(levelNumber, seed);
     const prefix = SECTOR_PREFIXES[seed % SECTOR_PREFIXES.length];
-    const subTitle = SUB_TITLE_WORDS[(levelNumber + (seed >>> 4)) % SUB_TITLE_WORDS.length];
+    const missionTitle = getUniqueMissionTitleForLevel(levelNumber);
     const padded = String(levelNumber).padStart(3, "0");
     return {
       mode: "level",
@@ -513,13 +821,21 @@ export function getArenaLevelMetadata(scenarioId: string): ArenaLevelMetadata | 
       tierLabel: tier.label,
       dailyDateUtc: null,
       seed,
-      title: `Level ${levelNumber} · ${subTitle}`,
+      title: `Level ${levelNumber} · ${missionTitle}`,
+      missionTitle,
       symbol: `SYN-${prefix}${padded}`,
       conceptName: concept,
-      plainInstructions: tier.plainInstructions,
+      objectiveMode: objSpec.objectiveMode,
+      minMissionSeconds: objSpec.minMissionSeconds,
+      minEntries: objSpec.minEntries,
+      plainInstructions:
+        objSpec.objectiveMode === "patient-wait"
+          ? `PATIENT-WAIT TRAP LEVEL: Do not chase any spike. Tap HOLD at least twice and stay disciplined past 45s to clear this pure trap (${tier.passSbIq}+ SB IQ for 1★).`
+          : tier.plainInstructions,
       passSbIq: tier.passSbIq,
       twoStarSbIq: tier.twoStarSbIq,
       threeStarSbIq: tier.threeStarSbIq,
+      difficultyParams: tier.difficultyParams,
     };
   }
 
@@ -534,18 +850,24 @@ function buildGeneratedBars(
   levelProgressRatio: number // 0..1 within tier
 ): GeneratedArenaBar[] {
   const rng = createMulberry32(seed);
+  const tierDef = ARENA_TIERS[Math.min(ARENA_TIERS.length - 1, Math.max(0, tierIndex))];
+  const dp = tierDef.difficultyParams;
   const bars: GeneratedArenaBar[] = [];
   let prevClose = basePrice;
   let ema = basePrice;
 
-  // Deterministic per-seed phase boundaries (keep all 4 phases cleanly inside 0..90)
-  const volScale = 0.86 + tierIndex * 0.24 + levelProgressRatio * 0.14;
-  const driftScale = 0.92 + tierIndex * 0.16 + levelProgressRatio * 0.08;
+  // Real escalating difficulty parameters per tier + subtle progression inside each 100-level band
+  const volScale = dp.volatilityScale * (1 + levelProgressRatio * 0.14);
+  const driftScale = dp.driftScale * (1 + levelProgressRatio * 0.08);
+  const wickScale = 0.85 + dp.wickHuntRatio * (1 + levelProgressRatio * 0.12);
+  const whipsawAmp = dp.whipsawStrength;
+  const fakeoutWaves = dp.fakeoutWaves;
+
   const p1End = 12 + Math.floor(rng() * 7); // 12..18
   const p2End = p1End + 13 + Math.floor(rng() * 7); // ~26..37
   const p3End = p2End + 10 + Math.floor(rng() * 7); // ~38..52
   const p4End = Math.min(82, p3End + 22 + Math.floor(rng() * 8)); // ~64..82
-  const invertBias = tierIndex >= 2 && rng() > 0.55;
+  const invertBias = tierIndex >= 2 && rng() > 0.52;
 
   for (let tick = 0; tick <= 90; tick++) {
     let driftPct = 0;
@@ -565,15 +887,29 @@ function buildGeneratedBars(
         regime = "Sweep";
         if (tick === p1End + 5) catalyst = "Simulated Bull Trap Flush";
       } else if (tick <= p3End) {
-        driftPct = 0.0005 * driftScale;
-        volPct = 0.0018 * volScale;
-        regime = "Compression";
-        if (tick === Math.round((p2End + p3End) / 2)) catalyst = "Simulated Bid Absorption";
+        // Intermediate/Hard inject a second fakeout head-fake inside the base
+        const isSecondFakeout = fakeoutWaves >= 2 && tick >= p2End + 3 && tick <= p2End + 6;
+        driftPct = isSecondFakeout
+          ? (tick % 2 === 0 ? 0.0036 : -0.0041) * driftScale
+          : 0.0005 * driftScale;
+        volPct = (isSecondFakeout ? 0.0034 : 0.0018) * volScale;
+        regime = isSecondFakeout ? "Sweep" : "Compression";
+        if (tick === Math.round((p2End + p3End) / 2)) {
+          catalyst =
+            fakeoutWaves >= 2
+              ? "Simulated Secondary Fakeout Sweep"
+              : "Simulated Bid Absorption";
+        }
       } else if (tick <= p4End) {
-        driftPct = (invertBias ? -0.0033 : 0.0034) * driftScale;
-        volPct = 0.0021 * volScale;
-        regime = "Trend";
+        // Hard tier injects a mid-trend stop-hunt shakeout wave (3rd wave)
+        const isThirdWave = fakeoutWaves >= 3 && tick >= p3End + 11 && tick <= p3End + 14;
+        driftPct = isThirdWave
+          ? (invertBias ? 0.0045 : -0.0048) * driftScale
+          : (invertBias ? -0.0033 : 0.0034) * driftScale;
+        volPct = (isThirdWave ? 0.004 : 0.0021) * volScale;
+        regime = isThirdWave ? "Sweep" : "Trend";
         if (tick === p3End + 6) catalyst = "Simulated Confirmed Reclaim";
+        if (isThirdWave && tick === p3End + 12) catalyst = "Simulated Hard-Tier Stop Hunt";
       } else {
         driftPct = (invertBias ? 0.001 : -0.0009) * driftScale;
         volPct = 0.002 * volScale;
@@ -587,14 +923,17 @@ function buildGeneratedBars(
         regime = "Sweep";
         if (tick === Math.round(p1End * 0.7)) catalyst = "Simulated Support Stop-Run";
       } else if (tick <= p2End + 1) {
-        driftPct = 0.0013 * driftScale;
-        volPct = 0.0024 * volScale;
-        regime = "Mean Revert";
+        const isDoubleSweep = fakeoutWaves >= 2 && tick >= p1End + 8 && tick <= p1End + 11;
+        driftPct = isDoubleSweep ? -0.0042 * driftScale : 0.0013 * driftScale;
+        volPct = (isDoubleSweep ? 0.0036 : 0.0024) * volScale;
+        regime = isDoubleSweep ? "Sweep" : "Mean Revert";
         if (tick === p1End + 7) catalyst = "Simulated Demand Stabilization";
+        if (isDoubleSweep && tick === p1End + 9) catalyst = "Simulated Secondary Liquidity Flush";
       } else if (tick <= p4End - 4) {
-        driftPct = 0.0035 * driftScale;
-        volPct = 0.0021 * volScale;
-        regime = "Trend";
+        const isThirdShake = fakeoutWaves >= 3 && tick >= p2End + 15 && tick <= p2End + 18;
+        driftPct = isThirdShake ? -0.0046 * driftScale : 0.0035 * driftScale;
+        volPct = (isThirdShake ? 0.0039 : 0.0021) * volScale;
+        regime = isThirdShake ? "Sweep" : "Trend";
         if (tick === p2End + 10) catalyst = "Simulated Range Re-Entry";
       } else {
         driftPct = -0.0018 * driftScale;
@@ -610,14 +949,20 @@ function buildGeneratedBars(
         regime = "Compression";
         if (tick === Math.round(p1End * 0.8)) catalyst = "Simulated Coil Tightening";
       } else if (tick <= p3End - 2) {
-        driftPct = (tick % 6 < 3 ? 1 : -1) * 0.0046 * driftScale;
+        const flipCadence = fakeoutWaves >= 3 ? 4 : fakeoutWaves === 2 ? 5 : 6;
+        driftPct =
+          (tick % flipCadence < Math.ceil(flipCadence / 2) ? 1 : -1) *
+          0.0046 *
+          driftScale *
+          (1 + whipsawAmp * 0.35);
         volPct = 0.0042 * volScale;
         regime = "Expansion";
         if (tick === p1End + 10) catalyst = "Simulated Two-Way Whipsaw";
       } else if (tick <= p4End) {
-        driftPct = -0.0037 * driftScale;
-        volPct = 0.0025 * volScale;
-        regime = "Trend";
+        const isCounterSnap = fakeoutWaves >= 3 && tick >= p3End + 9 && tick <= p3End + 12;
+        driftPct = isCounterSnap ? 0.0048 * driftScale : -0.0037 * driftScale;
+        volPct = (isCounterSnap ? 0.0041 : 0.0025) * volScale;
+        regime = isCounterSnap ? "Sweep" : "Trend";
         if (tick === p3End + 4) catalyst = "Simulated Breakdown Cascade";
       } else {
         driftPct = 0.0015 * driftScale;
@@ -627,16 +972,26 @@ function buildGeneratedBars(
       }
     }
 
-    const noise = (rng() - 0.5) * 2 * volPct;
+    // Tier-specific whipsaw micro-shock & deeper stop-hunt wicks on Sweep/Expansion bars
+    const whipsawJitter =
+      whipsawAmp > 0 && tick > 4 && tick % (6 - Math.min(3, tierIndex)) === 0
+        ? (rng() > 0.5 ? 1 : -1) * whipsawAmp * 0.0026
+        : 0;
+    const noise = (rng() - 0.5) * 2 * volPct * (0.85 + dp.noiseAmplitude * 0.65);
     const open = round2(prevClose);
-    const close = round2(Math.max(12, open * (1 + driftPct + noise)));
-    const wickUp = Math.abs(rng() * volPct * 1.15);
-    const wickDown = Math.abs(rng() * volPct * 1.15);
+    const close = round2(Math.max(12, open * (1 + driftPct + noise + whipsawJitter)));
+    const sweepWickBoost = regime === "Sweep" || regime === "Expansion" ? 1.38 : 1.0;
+    const wickUp = Math.abs((0.25 + rng()) * volPct * wickScale * sweepWickBoost);
+    const wickDown = Math.abs((0.25 + rng()) * volPct * wickScale * sweepWickBoost);
     const high = round2(Math.max(open, close) * (1 + wickUp));
     const low = round2(Math.max(6, Math.min(open, close) * (1 - wickDown)));
     ema = tick === 0 ? close : round2(ema * 0.82 + close * 0.18);
     const volume =
-      1400 + Math.round(Math.abs(driftPct + noise) * 420_000 + rng() * 1900);
+      1400 +
+      Math.round(
+        Math.abs(driftPct + noise + whipsawJitter) * (420_000 + tierIndex * 85_000) +
+          rng() * 1900
+      );
 
     bars.push({
       tick,
@@ -735,6 +1090,11 @@ export function resolveGeneratedArenaScenario(
       ? `Synthetic Daily Challenge (${meta.dailyDateUtc} UTC)`
       : `Synthetic ${tier.label} Tier · Level ${meta.levelNumber} of ${ARENA_TOTAL_LEVELS}`;
 
+  const disciplineObjective =
+    meta.objectiveMode === "patient-wait"
+      ? `PATIENT-WAIT OBJECTIVE: Stay flat (avoid chasing this trap) with ≥${ARENA_MIN_HOLDS_PATIENT_WAIT} HOLD presses through at least ${ARENA_MIN_PATIENT_WAIT_SECONDS}s.`
+      : `${copy.objective} (Requires ≥1 sized BUY/SELL with Stop Loss and ≥${ARENA_MIN_DECISION_SECONDS}s elapsed.)`;
+
   const scenario: GeneratedArenaScenario = {
     id: meta.scenarioId,
     name: meta.title,
@@ -749,7 +1109,7 @@ export function resolveGeneratedArenaScenario(
     conceptPlainSummary: copy.summary,
     conceptWhatHappened: copy.whatHappened,
     brief: meta.plainInstructions,
-    disciplineObjective: copy.objective,
+    disciplineObjective,
     bars,
   };
 
@@ -765,102 +1125,291 @@ export function evaluateArenaRunStars(params: {
   scenarioId: string;
   sbIqScore: number;
   recklessProfitWarning: boolean;
+  totalEntries?: number;
+  holdCount?: number;
+  completedAtTick?: number;
 }): ArenaStarEvaluation {
   const parsed = parseArenaScenarioId(params.scenarioId);
-  if (!parsed || parsed.mode === "classic") {
-    return {
-      mode: "classic",
-      passed: params.sbIqScore >= 64 && !params.recklessProfitWarning,
-      stars:
-        params.recklessProfitWarning || params.sbIqScore <= 62
-          ? 0
-          : params.sbIqScore >= 88
-          ? 3
-          : params.sbIqScore >= 76
-          ? 2
-          : params.sbIqScore >= 64
-          ? 1
-          : 0,
-      passSbIq: 64,
-      twoStarSbIq: 76,
-      threeStarSbIq: 88,
-      unlockedNextLevel: null,
-      placedTier: null,
-      placementUnlockedLevel: null,
-      summary: "Classic practice mission completed.",
-    };
-  }
+  const objSpec = getScenarioObjectiveSpec(params.scenarioId);
+  const totalEntries = params.totalEntries ?? 0;
+  const holdCount = params.holdCount ?? 0;
+  const completedAtTick = params.completedAtTick ?? 0;
 
-  // Reckless discipline-capped runs (<= 62 SB IQ) can NEVER earn stars or skip tiers
+  const isTooEarly = completedAtTick < objSpec.minMissionSeconds;
+  const isMissingRequiredEntries =
+    objSpec.objectiveMode === "execute-setup" && totalEntries < objSpec.minEntries;
+  const isPatientWaitIncomplete =
+    objSpec.objectiveMode === "patient-wait" &&
+    (holdCount < objSpec.minHolds || totalEntries > 0);
   const disciplineCapped =
     params.recklessProfitWarning || params.sbIqScore <= 62;
 
-  if (parsed.mode === "placement") {
-    if (disciplineCapped || params.sbIqScore < PLACEMENT_SKIP_THRESHOLDS.easySbIq) {
+  const formatThresholdText = (p1: number, p2: number, p3: number) =>
+    objSpec.objectiveMode === "patient-wait"
+      ? `1★ ≥ ${p1} · 2★ ≥ ${p2} · 3★ ≥ ${p3} SB IQ · Patient-Wait: stay flat ≥${objSpec.minMissionSeconds}s & ≥${objSpec.minHolds} HOLDs`
+      : `1★ ≥ ${p1} · 2★ ≥ ${p2} · 3★ ≥ ${p3} SB IQ · Requires ≥${objSpec.minEntries} BUY/SELL with Stop Loss & ≥${objSpec.minMissionSeconds}s`;
+
+  const mode = parsed?.mode ?? "classic";
+
+  if (mode === "classic") {
+    const passSbIq = 64;
+    const twoStarSbIq = 76;
+    const threeStarSbIq = 88;
+    const starThresholdsText = formatThresholdText(passSbIq, twoStarSbIq, threeStarSbIq);
+
+    if (isTooEarly) {
       return {
-        mode: "placement",
+        mode: "classic",
+        objectiveMode: objSpec.objectiveMode,
         passed: false,
         stars: 0,
-        passSbIq: PLACEMENT_SKIP_THRESHOLDS.easySbIq,
-        twoStarSbIq: PLACEMENT_SKIP_THRESHOLDS.intermediateSbIq,
-        threeStarSbIq: PLACEMENT_SKIP_THRESHOLDS.hardSbIq,
+        failedGate: "ENDED_TOO_EARLY",
+        passSbIq,
+        twoStarSbIq,
+        threeStarSbIq,
+        minMissionSeconds: objSpec.minMissionSeconds,
+        minEntries: objSpec.minEntries,
+        starThresholdsText,
         unlockedNextLevel: null,
-        placedTier: "beginner",
-        placementUnlockedLevel: PLACEMENT_SKIP_THRESHOLDS.beginnerUnlockLevel,
+        placedTier: null,
+        placementUnlockedLevel: null,
+        summary: `Classic practice ended too early (${completedAtTick}s / ${objSpec.minMissionSeconds}s minimum) — stay past ${objSpec.minMissionSeconds}s and execute ≥1 protected entry.`,
+      };
+    }
+    if (isMissingRequiredEntries) {
+      return {
+        mode: "classic",
+        objectiveMode: objSpec.objectiveMode,
+        passed: false,
+        stars: 0,
+        failedGate: "NO_ENTRIES",
+        passSbIq,
+        twoStarSbIq,
+        threeStarSbIq,
+        minMissionSeconds: objSpec.minMissionSeconds,
+        minEntries: objSpec.minEntries,
+        starThresholdsText,
+        unlockedNextLevel: null,
+        placedTier: null,
+        placementUnlockedLevel: null,
         summary:
-          "Placed in Beginner (Level 1). Build clean stop-loss habits before jumping tiers.",
+          "HOLD-only (0 entries) cannot clear a classic practice mission — wait out the trap, then execute ≥1 sized BUY or SELL with a Stop Loss.",
       };
     }
 
-    if (params.sbIqScore >= PLACEMENT_SKIP_THRESHOLDS.hardSbIq) {
+    const stars: 0 | 1 | 2 | 3 = disciplineCapped
+      ? 0
+      : params.sbIqScore >= threeStarSbIq
+      ? 3
+      : params.sbIqScore >= twoStarSbIq
+      ? 2
+      : params.sbIqScore >= passSbIq
+      ? 1
+      : 0;
+    const passed = stars > 0;
+    return {
+      mode: "classic",
+      objectiveMode: objSpec.objectiveMode,
+      passed,
+      stars,
+      failedGate: passed
+        ? "NONE"
+        : disciplineCapped
+        ? "DISCIPLINE_CAP"
+        : "SCORE_BELOW_PASS",
+      passSbIq,
+      twoStarSbIq,
+      threeStarSbIq,
+      minMissionSeconds: objSpec.minMissionSeconds,
+      minEntries: objSpec.minEntries,
+      starThresholdsText,
+      unlockedNextLevel: null,
+      placedTier: null,
+      placementUnlockedLevel: null,
+      summary: passed
+        ? `Classic practice cleared with ${stars}★ (${params.sbIqScore} SB IQ).`
+        : disciplineCapped
+        ? "Classic practice capped — arm a Stop Loss and keep size under 75% to clear."
+        : `Classic practice needs ${passSbIq}+ SB IQ with ≥1 protected entry to pass.`,
+    };
+  }
+
+  if (mode === "placement") {
+    const passSbIq = PLACEMENT_SKIP_THRESHOLDS.easySbIq;
+    const twoStarSbIq = PLACEMENT_SKIP_THRESHOLDS.intermediateSbIq;
+    const threeStarSbIq = PLACEMENT_SKIP_THRESHOLDS.hardSbIq;
+    const starThresholdsText = `Easy (Lv 101): 1★ ≥ ${passSbIq} · Int (Lv 201): 2★ ≥ ${twoStarSbIq} · Hard (Lv 301): 3★ ≥ ${threeStarSbIq} · Requires ≥1 BUY/SELL & ≥${objSpec.minMissionSeconds}s`;
+
+    if (isTooEarly) {
       return {
         mode: "placement",
+        objectiveMode: objSpec.objectiveMode,
+        passed: false,
+        stars: 0,
+        failedGate: "ENDED_TOO_EARLY",
+        passSbIq,
+        twoStarSbIq,
+        threeStarSbIq,
+        minMissionSeconds: objSpec.minMissionSeconds,
+        minEntries: objSpec.minEntries,
+        starThresholdsText,
+        unlockedNextLevel: null,
+        placedTier: null,
+        placementUnlockedLevel: null,
+        summary: `Placement Trial not qualified — ended too early at ${completedAtTick}s (minimum ${objSpec.minMissionSeconds}s required). No tier skip granted.`,
+      };
+    }
+
+    if (isMissingRequiredEntries) {
+      return {
+        mode: "placement",
+        objectiveMode: objSpec.objectiveMode,
+        passed: false,
+        stars: 0,
+        failedGate: "NO_ENTRIES",
+        passSbIq,
+        twoStarSbIq,
+        threeStarSbIq,
+        minMissionSeconds: objSpec.minMissionSeconds,
+        minEntries: objSpec.minEntries,
+        starThresholdsText,
+        unlockedNextLevel: null,
+        placedTier: null,
+        placementUnlockedLevel: null,
+        summary:
+          "Placement Trial not qualified — HOLD-only (0 entries) cannot skip tiers. Execute ≥1 sized BUY or SELL with a Stop Loss and stay past 30s.",
+      };
+    }
+
+    if (disciplineCapped || params.sbIqScore < passSbIq) {
+      return {
+        mode: "placement",
+        objectiveMode: objSpec.objectiveMode,
+        passed: false,
+        stars: 0,
+        failedGate: disciplineCapped ? "DISCIPLINE_CAP" : "SCORE_BELOW_PASS",
+        passSbIq,
+        twoStarSbIq,
+        threeStarSbIq,
+        minMissionSeconds: objSpec.minMissionSeconds,
+        minEntries: objSpec.minEntries,
+        starThresholdsText,
+        unlockedNextLevel: null,
+        placedTier: null,
+        placementUnlockedLevel: null,
+        summary: disciplineCapped
+          ? "Placement Trial not qualified — Discipline Cap active (missing stop or 75%+ sizing). No tier skip granted."
+          : `Placement Trial not qualified (${params.sbIqScore}/${passSbIq} SB IQ needed for Easy tier skip). Stay in Beginner (Lv 1) or retake.`,
+      };
+    }
+
+    if (params.sbIqScore >= threeStarSbIq) {
+      return {
+        mode: "placement",
+        objectiveMode: objSpec.objectiveMode,
         passed: true,
         stars: 3,
-        passSbIq: PLACEMENT_SKIP_THRESHOLDS.easySbIq,
-        twoStarSbIq: PLACEMENT_SKIP_THRESHOLDS.intermediateSbIq,
-        threeStarSbIq: PLACEMENT_SKIP_THRESHOLDS.hardSbIq,
+        failedGate: "NONE",
+        passSbIq,
+        twoStarSbIq,
+        threeStarSbIq,
+        minMissionSeconds: objSpec.minMissionSeconds,
+        minEntries: objSpec.minEntries,
+        starThresholdsText,
         unlockedNextLevel: PLACEMENT_SKIP_THRESHOLDS.hardUnlockLevel,
         placedTier: "hard",
         placementUnlockedLevel: PLACEMENT_SKIP_THRESHOLDS.hardUnlockLevel,
         summary:
-          "3★ Placement Mastery! Skipped straight to Hard Tier (Levels 1–301 unlocked).",
+          "Placement Trial Complete (3★) — Skipped straight to Hard Tier (Levels 1–301 unlocked).",
       };
     }
 
-    if (params.sbIqScore >= PLACEMENT_SKIP_THRESHOLDS.intermediateSbIq) {
+    if (params.sbIqScore >= twoStarSbIq) {
       return {
         mode: "placement",
+        objectiveMode: objSpec.objectiveMode,
         passed: true,
         stars: 2,
-        passSbIq: PLACEMENT_SKIP_THRESHOLDS.easySbIq,
-        twoStarSbIq: PLACEMENT_SKIP_THRESHOLDS.intermediateSbIq,
-        threeStarSbIq: PLACEMENT_SKIP_THRESHOLDS.hardSbIq,
+        failedGate: "NONE",
+        passSbIq,
+        twoStarSbIq,
+        threeStarSbIq,
+        minMissionSeconds: objSpec.minMissionSeconds,
+        minEntries: objSpec.minEntries,
+        starThresholdsText,
         unlockedNextLevel: PLACEMENT_SKIP_THRESHOLDS.intermediateUnlockLevel,
         placedTier: "intermediate",
         placementUnlockedLevel: PLACEMENT_SKIP_THRESHOLDS.intermediateUnlockLevel,
         summary:
-          "2★ Placement Clear! Skipped to Intermediate Tier (Levels 1–201 unlocked).",
+          "Placement Trial Complete (2★) — Skipped to Intermediate Tier (Levels 1–201 unlocked).",
       };
     }
 
     return {
       mode: "placement",
+      objectiveMode: objSpec.objectiveMode,
       passed: true,
       stars: 1,
-      passSbIq: PLACEMENT_SKIP_THRESHOLDS.easySbIq,
-      twoStarSbIq: PLACEMENT_SKIP_THRESHOLDS.intermediateSbIq,
-      threeStarSbIq: PLACEMENT_SKIP_THRESHOLDS.hardSbIq,
+      failedGate: "NONE",
+      passSbIq,
+      twoStarSbIq,
+      threeStarSbIq,
+      minMissionSeconds: objSpec.minMissionSeconds,
+      minEntries: objSpec.minEntries,
+      starThresholdsText,
       unlockedNextLevel: PLACEMENT_SKIP_THRESHOLDS.easyUnlockLevel,
       placedTier: "easy",
       placementUnlockedLevel: PLACEMENT_SKIP_THRESHOLDS.easyUnlockLevel,
       summary:
-        "1★ Placement Clear! Skipped to Easy Tier (Levels 1–101 unlocked).",
+        "Placement Trial Complete (1★) — Skipped to Easy Tier (Levels 1–101 unlocked).",
     };
   }
 
-  if (parsed.mode === "daily") {
+  if (mode === "daily") {
     const { passSbIq, twoStarSbIq, threeStarSbIq } = DAILY_CHALLENGE_STAR_THRESHOLDS;
+    const dateLabel = parsed?.dailyDateUtc ?? getTodayUtcDateString();
+    const starThresholdsText = formatThresholdText(passSbIq, twoStarSbIq, threeStarSbIq);
+
+    if (isTooEarly) {
+      return {
+        mode: "daily",
+        objectiveMode: objSpec.objectiveMode,
+        passed: false,
+        stars: 0,
+        failedGate: "ENDED_TOO_EARLY",
+        passSbIq,
+        twoStarSbIq,
+        threeStarSbIq,
+        minMissionSeconds: objSpec.minMissionSeconds,
+        minEntries: objSpec.minEntries,
+        starThresholdsText,
+        unlockedNextLevel: null,
+        placedTier: null,
+        placementUnlockedLevel: null,
+        summary: `Daily Challenge (${dateLabel} UTC) not cleared — ended too early at ${completedAtTick}s (minimum ${objSpec.minMissionSeconds}s required).`,
+      };
+    }
+
+    if (isMissingRequiredEntries) {
+      return {
+        mode: "daily",
+        objectiveMode: objSpec.objectiveMode,
+        passed: false,
+        stars: 0,
+        failedGate: "NO_ENTRIES",
+        passSbIq,
+        twoStarSbIq,
+        threeStarSbIq,
+        minMissionSeconds: objSpec.minMissionSeconds,
+        minEntries: objSpec.minEntries,
+        starThresholdsText,
+        unlockedNextLevel: null,
+        placedTier: null,
+        placementUnlockedLevel: null,
+        summary: `Daily Challenge (${dateLabel} UTC) not cleared — HOLD-only (0 entries) cannot clear today's challenge. Execute ≥1 sized BUY/SELL with Stop Loss.`,
+      };
+    }
+
     const stars: 0 | 1 | 2 | 3 = disciplineCapped
       ? 0
       : params.sbIqScore >= threeStarSbIq
@@ -873,23 +1422,106 @@ export function evaluateArenaRunStars(params: {
     const passed = stars > 0;
     return {
       mode: "daily",
+      objectiveMode: objSpec.objectiveMode,
       passed,
       stars,
+      failedGate: passed
+        ? "NONE"
+        : disciplineCapped
+        ? "DISCIPLINE_CAP"
+        : "SCORE_BELOW_PASS",
       passSbIq,
       twoStarSbIq,
       threeStarSbIq,
+      minMissionSeconds: objSpec.minMissionSeconds,
+      minEntries: objSpec.minEntries,
+      starThresholdsText,
       unlockedNextLevel: null,
       placedTier: null,
       placementUnlockedLevel: null,
       summary: passed
-        ? `Daily Challenge cleared with ${stars}★ (${params.sbIqScore} SB IQ)!`
-        : `Daily Challenge needs ${passSbIq}+ SB IQ with armed stops to earn a star.`,
+        ? `Daily Challenge (${dateLabel} UTC) cleared with ${stars}★ (${params.sbIqScore} SB IQ)!`
+        : disciplineCapped
+        ? `Daily Challenge (${dateLabel} UTC) not cleared — Discipline Cap active (arm Stop Loss & keep size < 75%).`
+        : `Daily Challenge (${dateLabel} UTC) not cleared — needs ${passSbIq}+ SB IQ with ≥1 protected entry.`,
     };
   }
 
   // Campaign Level 1..400
-  const levelNumber = parsed.levelNumber ?? 1;
+  const levelNumber = parsed?.levelNumber ?? 1;
   const tier = getTierForLevel(levelNumber);
+  const starThresholdsText = formatThresholdText(
+    tier.passSbIq,
+    tier.twoStarSbIq,
+    tier.threeStarSbIq
+  );
+
+  if (isTooEarly) {
+    return {
+      mode: "level",
+      objectiveMode: objSpec.objectiveMode,
+      passed: false,
+      stars: 0,
+      failedGate: "ENDED_TOO_EARLY",
+      passSbIq: tier.passSbIq,
+      twoStarSbIq: tier.twoStarSbIq,
+      threeStarSbIq: tier.threeStarSbIq,
+      minMissionSeconds: objSpec.minMissionSeconds,
+      minEntries: objSpec.minEntries,
+      starThresholdsText,
+      unlockedNextLevel: null,
+      placedTier: null,
+      placementUnlockedLevel: null,
+      summary: `Level ${levelNumber} not cleared — ended too early at ${completedAtTick}s (stay past ${objSpec.minMissionSeconds}s to qualify).`,
+    };
+  }
+
+  if (isMissingRequiredEntries) {
+    return {
+      mode: "level",
+      objectiveMode: objSpec.objectiveMode,
+      passed: false,
+      stars: 0,
+      failedGate: "NO_ENTRIES",
+      passSbIq: tier.passSbIq,
+      twoStarSbIq: tier.twoStarSbIq,
+      threeStarSbIq: tier.threeStarSbIq,
+      minMissionSeconds: objSpec.minMissionSeconds,
+      minEntries: objSpec.minEntries,
+      starThresholdsText,
+      unlockedNextLevel: null,
+      placedTier: null,
+      placementUnlockedLevel: null,
+      summary: `Level ${levelNumber} not cleared — HOLD-only (0 entries) cannot unlock Level ${Math.min(
+        ARENA_TOTAL_LEVELS,
+        levelNumber + 1
+      )}. Wait out the trap, then take ≥1 sized BUY or SELL with a Stop Loss.`,
+    };
+  }
+
+  if (isPatientWaitIncomplete) {
+    return {
+      mode: "level",
+      objectiveMode: objSpec.objectiveMode,
+      passed: false,
+      stars: 0,
+      failedGate: "PATIENT_WAIT_INCOMPLETE",
+      passSbIq: tier.passSbIq,
+      twoStarSbIq: tier.twoStarSbIq,
+      threeStarSbIq: tier.threeStarSbIq,
+      minMissionSeconds: objSpec.minMissionSeconds,
+      minEntries: objSpec.minEntries,
+      starThresholdsText,
+      unlockedNextLevel: null,
+      placedTier: null,
+      placementUnlockedLevel: null,
+      summary:
+        totalEntries > 0
+          ? `Level ${levelNumber} (Patient-Wait Trap) not cleared — you chased with ${totalEntries} entry(s). Stay flat with ≥${objSpec.minHolds} HOLDs through ${objSpec.minMissionSeconds}s.`
+          : `Level ${levelNumber} (Patient-Wait Trap) not cleared — press HOLD at least ${objSpec.minHolds} times while staying flat past ${objSpec.minMissionSeconds}s.`,
+    };
+  }
+
   const stars: 0 | 1 | 2 | 3 = disciplineCapped
     ? 0
     : params.sbIqScore >= tier.threeStarSbIq
@@ -905,11 +1537,20 @@ export function evaluateArenaRunStars(params: {
 
   return {
     mode: "level",
+    objectiveMode: objSpec.objectiveMode,
     passed,
     stars,
+    failedGate: passed
+      ? "NONE"
+      : disciplineCapped
+      ? "DISCIPLINE_CAP"
+      : "SCORE_BELOW_PASS",
     passSbIq: tier.passSbIq,
     twoStarSbIq: tier.twoStarSbIq,
     threeStarSbIq: tier.threeStarSbIq,
+    minMissionSeconds: objSpec.minMissionSeconds,
+    minEntries: objSpec.minEntries,
+    starThresholdsText,
     unlockedNextLevel,
     placedTier: null,
     placementUnlockedLevel: null,
@@ -917,7 +1558,9 @@ export function evaluateArenaRunStars(params: {
       ? unlockedNextLevel
         ? `Level ${levelNumber} cleared with ${stars}★! Level ${unlockedNextLevel} unlocked.`
         : `Level ${levelNumber} mastered with ${stars}★ — all 400 levels conquered!`
-      : `Level ${levelNumber} requires ${tier.passSbIq}+ SB IQ without reckless stops/sizing to unlock Level ${Math.min(
+      : disciplineCapped
+      ? `Level ${levelNumber} not cleared — Discipline Cap active (missing stop or ≥75% sizing).`
+      : `Level ${levelNumber} not cleared — needs ${tier.passSbIq}+ SB IQ to unlock Level ${Math.min(
           ARENA_TOTAL_LEVELS,
           levelNumber + 1
         )}.`,
@@ -1098,6 +1741,9 @@ export function applyRunResultToLevelProgress(
     sbIqScore: number;
     grade: "S" | "A" | "B" | "C" | "D";
     recklessProfitWarning: boolean;
+    totalEntries?: number;
+    holdCount?: number;
+    completedAtTick?: number;
     receiptId?: string;
     verified?: boolean;
     nowIso?: string;
@@ -1112,6 +1758,9 @@ export function applyRunResultToLevelProgress(
     scenarioId: params.scenarioId,
     sbIqScore: params.sbIqScore,
     recklessProfitWarning: params.recklessProfitWarning,
+    totalEntries: params.totalEntries,
+    holdCount: params.holdCount,
+    completedAtTick: params.completedAtTick,
   });
 
   if (!parsed || parsed.mode === "classic") {
@@ -1127,7 +1776,11 @@ export function applyRunResultToLevelProgress(
   };
 
   if (parsed.mode === "placement") {
-    const newUnlocked = evaluation.placementUnlockedLevel ?? 1;
+    // Disqualified runs (HOLD-only 0 entries, ended too early, or reckless cap) NEVER skip tiers
+    if (!evaluation.passed || !evaluation.placedTier || !evaluation.placementUnlockedLevel) {
+      return { progress: current, evaluation };
+    }
+    const newUnlocked = evaluation.placementUnlockedLevel;
     const prevSbIq = next.placement.sbIqScore ?? -1;
     const shouldUpgradePlacement =
       !next.placement.completed ||
@@ -1137,7 +1790,7 @@ export function applyRunResultToLevelProgress(
     if (shouldUpgradePlacement) {
       next.placement = {
         completed: true,
-        placedTier: evaluation.placedTier ?? "beginner",
+        placedTier: evaluation.placedTier,
         unlockedLevel: Math.max(next.placement.unlockedLevel, newUnlocked),
         sbIqScore: Math.max(prevSbIq, params.sbIqScore),
         receiptId: params.receiptId ?? next.placement.receiptId,

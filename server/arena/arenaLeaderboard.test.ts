@@ -557,16 +557,41 @@ describe('Stock Bloc: The Arena — Phase 2 Persistent Leaderboard, Replay Anti-
     expect(lockedRes.status).toBe(403);
     expect(lockedRes.body.code).toBe('LEVEL_LOCKED');
 
-    // 3. Clearing Level 1 with valid seed unlocks Level 2, awards stars, and signs Ed25519 receipt
+    // 3a. HOLD-only (0 entries) on Level 1 does NOT pass or unlock Level 2 on the server
+    const holdExploitRes = await request(app)
+      .post('/api/v1/arena/runs')
+      .set('Authorization', 'Bearer valid-human-lvl-player')
+      .send({
+        handle: 'LevelPilot1',
+        actionTape: {
+          version: ARENA_ACTION_TAPE_VERSION,
+          scenarioId: 'level-1',
+          levelSeed: computeLevelSeed(1),
+          endTick: 45,
+          endReason: 'MANUAL',
+          events: [
+            { tick: 4, kind: 'ORDER', action: 'HOLD' },
+            { tick: 16, kind: 'ORDER', action: 'HOLD' },
+          ],
+        },
+      });
+    expect(holdExploitRes.status).toBe(201);
+    expect(holdExploitRes.body.starEvaluation.passed).toBe(false);
+    expect(holdExploitRes.body.starEvaluation.failedGate).toBe('NO_ENTRIES');
+    expect(holdExploitRes.body.levelProgress.highestUnlockedLevel).toBe(1);
+
+    // 3b. Clearing Level 1 with legit BUY/SL/TP/HOLD strategy past >= 30s unlocks Level 2 and signs Ed25519 receipt
     const lvl1Tape: ArenaActionTape = {
       version: ARENA_ACTION_TAPE_VERSION,
       scenarioId: 'level-1',
       levelSeed: computeLevelSeed(1),
-      endTick: 45,
+      endTick: 52,
       endReason: 'MANUAL',
       events: [
+        { tick: 0, kind: 'CONFIG', sizePct: 25, stopLossPct: 2, takeProfitPct: 4 },
         { tick: 4, kind: 'ORDER', action: 'HOLD' },
         { tick: 16, kind: 'ORDER', action: 'HOLD' },
+        { tick: 36, kind: 'ORDER', action: 'BUY' },
       ],
     };
     const lvl1Res = await request(app)
@@ -604,16 +629,18 @@ describe('Stock Bloc: The Arena — Phase 2 Persistent Leaderboard, Replay Anti-
       computeDailyChallengeSeed(getTodayUtcDateString())
     );
 
-    // Guest played Placement Trial + Level 201 + Today's Daily locally -> claims on login in one batch
+    // Guest played Placement Trial + Level 201 + Today's Daily locally with legit BUY/SL/TP/HOLD -> claims on login in one batch
     const placementTape: ArenaActionTape = {
       version: ARENA_ACTION_TAPE_VERSION,
       scenarioId: PLACEMENT_TRIAL_SCENARIO_ID,
       levelSeed: PLACEMENT_TRIAL_SEED,
-      endTick: 45,
+      endTick: 52,
       endReason: 'MANUAL',
       events: [
+        { tick: 0, kind: 'CONFIG', sizePct: 25, stopLossPct: 2, takeProfitPct: 4 },
         { tick: 4, kind: 'ORDER', action: 'HOLD' },
         { tick: 15, kind: 'ORDER', action: 'HOLD' },
+        { tick: 36, kind: 'ORDER', action: 'BUY' },
       ],
     };
     const dailyId = getDailyScenarioId(getTodayUtcDateString());
@@ -621,22 +648,26 @@ describe('Stock Bloc: The Arena — Phase 2 Persistent Leaderboard, Replay Anti-
       version: ARENA_ACTION_TAPE_VERSION,
       scenarioId: dailyId,
       levelSeed: computeDailyChallengeSeed(getTodayUtcDateString()),
-      endTick: 45,
+      endTick: 52,
       endReason: 'MANUAL',
       events: [
+        { tick: 0, kind: 'CONFIG', sizePct: 25, stopLossPct: 2, takeProfitPct: 4 },
         { tick: 4, kind: 'ORDER', action: 'HOLD' },
         { tick: 18, kind: 'ORDER', action: 'HOLD' },
+        { tick: 36, kind: 'ORDER', action: 'BUY' },
       ],
     };
     const lvl201Tape: ArenaActionTape = {
       version: ARENA_ACTION_TAPE_VERSION,
       scenarioId: 'level-201',
       levelSeed: computeLevelSeed(201),
-      endTick: 45,
+      endTick: 52,
       endReason: 'MANUAL',
       events: [
+        { tick: 0, kind: 'CONFIG', sizePct: 25, stopLossPct: 2, takeProfitPct: 4 },
         { tick: 4, kind: 'ORDER', action: 'HOLD' },
         { tick: 18, kind: 'ORDER', action: 'HOLD' },
+        { tick: 36, kind: 'ORDER', action: 'BUY' },
       ],
     };
 
@@ -660,6 +691,6 @@ describe('Stock Bloc: The Arena — Phase 2 Persistent Leaderboard, Replay Anti-
     expect(claimRes.body.levelProgress.highestUnlockedLevel).toBeGreaterThanOrEqual(202);
     expect(
       claimRes.body.levelProgress.dailyCompletions[getTodayUtcDateString()]?.stars
-    ).toBeGreaterThanOrEqual(2);
+    ).toBeGreaterThanOrEqual(1);
   });
 });

@@ -938,41 +938,83 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     fireEvent.click(screen.getByTestId("tier-tab-easy"));
     expect(screen.getByTestId("tier-instructions-easy").textContent).toMatch(/stop-runs/i);
     fireEvent.click(screen.getByTestId("tier-tab-intermediate"));
-    expect(screen.getByTestId("tier-instructions-intermediate").textContent).toMatch(/two-way squeezes/i);
+    expect(screen.getByTestId("tier-instructions-intermediate").textContent).toMatch(/dual-wave fakeouts/i);
     fireEvent.click(screen.getByTestId("tier-tab-hard"));
-    expect(screen.getByTestId("tier-instructions-hard").textContent).toMatch(/multi-trap/i);
+    expect(screen.getByTestId("tier-instructions-hard").textContent).toMatch(/tri-wave/i);
 
     // Return to Beginner tier: Level 1 unlocked, Level 2 locked
     fireEvent.click(screen.getByTestId("tier-tab-beginner"));
     expect(screen.getByTestId("level-tile-1")).not.toBeDisabled();
     expect(screen.getByTestId("level-tile-2")).toBeDisabled();
 
-    // Play Level 1 with disciplined HOLDs -> unlocks Level 2 and awards stars locally
+    // EXPLOIT CHECK: HOLD-only (0 entries) on Level 1 CANNOT pass or unlock Level 2!
     fireEvent.click(screen.getByTestId("level-tile-1"));
+    expect(screen.getByTestId("cockpit-mode-badge").textContent).toMatch(/LEVEL · LV 1/i);
     fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
     fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    for (let i = 0; i < 4; i++) {
+      fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+    }
     fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
 
-    expect(screen.getByTestId("after-action-level-outcome")).toBeInTheDocument();
+    expect(screen.getByTestId("after-action-level-outcome")).toHaveAttribute("data-passed", "false");
+    expect(screen.getByTestId("after-action-level-outcome")).toHaveAttribute("data-failed-gate", "NO_ENTRIES");
+    expect(screen.getByTestId("after-action-star-thresholds").textContent).toContain("1★ ≥ 64");
+    expect(screen.getByTestId("after-action-report").textContent).not.toContain("100% stop-loss coverage");
+    expect(screen.getByTestId("final-standings").textContent).toMatch(/Simulated Bots/i);
+    expect(screen.getByTestId("highest-unlocked-level").textContent).toBe("Lv 1");
+    expect(screen.getByTestId("level-tile-2")).toBeDisabled();
+
+    // LEGIT PLAY: Replay Level 1 with HOLD + >=30s + protected BUY entry -> unlocks Level 2!
+    fireEvent.click(screen.getByRole("button", { name: /Replay Scenario/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: /^BUY/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+    fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+
+    expect(screen.getByTestId("after-action-level-outcome")).toHaveAttribute("data-passed", "true");
     expect(screen.getByTestId("highest-unlocked-level").textContent).toBe("Lv 2");
     expect(screen.getByTestId("level-tile-2")).not.toBeDisabled();
     expect(Number(screen.getByTestId("total-stars-earned").textContent)).toBeGreaterThanOrEqual(2);
 
-    // 1-Round Placement Trial skips tiers cleanly
+    // 1-Round Placement Trial with legit BUY/HOLD >=30s skips tiers cleanly & shows PLACEMENT mode badge
     fireEvent.click(screen.getByTestId("start-placement-trial-btn"));
+    expect(screen.getByTestId("cockpit-mode-badge").textContent).toMatch(/PLACEMENT TRIAL/i);
     fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
     fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: /^BUY/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
     fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+    expect(screen.getByTestId("debrief-mode-badge").textContent).toMatch(/PLACEMENT TRIAL/i);
     expect(screen.getByTestId("placement-status-text").textContent).toMatch(/Placed:/i);
     expect(screen.getByTestId("highest-unlocked-level").textContent).toMatch(/Lv (101|201|301)/);
 
-    // Daily Challenge launches and records completion cleanly
+    // Daily Challenge with legit BUY/HOLD >=30s clears today & debrief NEVER says "Level cleared"
     fireEvent.click(screen.getByTestId("play-daily-challenge-btn"));
+    expect(screen.getByTestId("cockpit-mode-badge").textContent).toMatch(/DAILY CHALLENGE/i);
     fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
     fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: /^BUY/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
     fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+    expect(screen.getByTestId("debrief-mode-badge").textContent).toMatch(/DAILY CHALLENGE/i);
+    expect(screen.getByTestId("after-action-level-outcome").textContent).toMatch(/Daily Challenge/i);
+    expect(screen.getByTestId("after-action-level-outcome").textContent).not.toMatch(/Level cleared/i);
     expect(screen.getByTestId("daily-status-text").textContent).toMatch(/Cleared Today:/i);
-  }, 15000);
+  }, 20000);
 
   it("syncs signed-in cross-device levelProgress from /api/v1/arena/profile/me without affecting Simple Arcade default", async () => {
     window.localStorage.clear();

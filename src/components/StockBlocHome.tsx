@@ -33,12 +33,92 @@ export interface BlocPickProduct {
   imageUrl: string;
 }
 
+export const HOME_BLOC_PICKS_EXCLUDED_HANDLES: ReadonlySet<string> = new Set([
+  "sb-bell-denim-bucket-hat",
+  "rising-chart-letterman-jacket",
+  "sb-bell-sherpa-jacket",
+  "diagonal-blueprint-front-hit-tee",
+]);
+
+export const HOME_BLOC_PICKS_CANONICAL_ORDER: readonly string[] = [
+  "paid-in-full",
+  "one-billion-dollars",
+  "pursuit-of-happiness",
+  "warrens-buffet",
+  "ring-the-bell-jacquard-crewneck",
+  "market-close-jacquard-cardigan",
+  "philly-woodcut-hoodie",
+  "old-english-bell-hoodie",
+  "bell-camo-crewneck",
+  "capital-carry-duffle",
+  "executive-crest-polo",
+  "graffiti-bell-tee-1",
+  "gothic-bell-front-hit-tee",
+  "city-of-alpha-vintage-art-tee",
+  "city-of-alpha-sweatsuit-hoodie",
+  "city-of-alpha-sweatsuit-sweatpants",
+];
+
+const HOME_BLOC_PICKS_ORDER_INDEX: ReadonlyMap<string, number> = new Map(
+  HOME_BLOC_PICKS_CANONICAL_ORDER.map((handle, index) => [handle, index])
+);
+
+export function curateHomeBlocPicks(
+  products: readonly BlocPickProduct[]
+): BlocPickProduct[] {
+  return products
+    .filter((item) => !HOME_BLOC_PICKS_EXCLUDED_HANDLES.has(item.handle))
+    .map((item, originalIndex) => ({
+      item,
+      originalIndex,
+      rank: HOME_BLOC_PICKS_ORDER_INDEX.get(item.handle) ?? Number.MAX_SAFE_INTEGER,
+    }))
+    .sort((a, b) => a.rank - b.rank || a.originalIndex - b.originalIndex)
+    .map((entry) => entry.item);
+}
+
 /**
- * Exact 16 products from the live Shopify Bloc Picks collection
+ * Exact 16 Home Bloc Picks products from the live Shopify Bloc Picks collection
  * (https://thestockbloc.myshopify.com/collections/bloc-picks/products.json)
  * with verified handles, live prices, and dark-wall Shopify CDN imagery.
  */
 export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
+  {
+    id: "paid-in-full",
+    name: "Paid In Full",
+    price: "$39.99",
+    handle: "paid-in-full",
+    url: "https://thestockbloc.myshopify.com/products/paid-in-full",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/paid-in-full-darkwall-gallery-exact-mockup.jpg?v=1798349046",
+  },
+  {
+    id: "one-billion-dollars",
+    name: "One Billion Dollars",
+    price: "$39.99",
+    handle: "one-billion-dollars",
+    url: "https://thestockbloc.myshopify.com/products/one-billion-dollars",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/one-billion-dollars-darkwall-gallery-exact-mockup.jpg?v=1798349064",
+  },
+  {
+    id: "pursuit-of-happiness",
+    name: "The Pursuit of Happiness",
+    price: "$39.99",
+    handle: "pursuit-of-happiness",
+    url: "https://thestockbloc.myshopify.com/products/pursuit-of-happiness",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/pursuit-of-happiness-darkwall-gallery-exact-mockup.jpg?v=1798351486",
+  },
+  {
+    id: "warrens-buffet",
+    name: "Warren's Buffet",
+    price: "$39.99",
+    handle: "warrens-buffet",
+    url: "https://thestockbloc.myshopify.com/products/warrens-buffet",
+    imageUrl:
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/warrens-buffet-darkwall-gallery-exact-mockup.jpg?v=1798351507",
+  },
   {
     id: "ring-the-bell-jacquard-crewneck",
     name: "Ring The Bell Jacquard Crewneck",
@@ -46,7 +126,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "ring-the-bell-jacquard-crewneck",
     url: "https://thestockbloc.myshopify.com/products/ring-the-bell-jacquard-crewneck",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/ring-the-bell-jacquard-crewneck_0.jpg?v=1797536888",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/ring-the-bell-jacquard-crewneck_0_5d7cfa48-68c8-4b5c-b1de-aeb627947e06.jpg?v=1797544442",
   },
   {
     id: "market-close-jacquard-cardigan",
@@ -55,7 +135,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "market-close-jacquard-cardigan",
     url: "https://thestockbloc.myshopify.com/products/market-close-jacquard-cardigan",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/market-close-jacquard-cardigan_0.jpg?v=1797536904",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/market-close-jacquard-cardigan_0_79202350-1a1f-48d3-b94d-f9e26331ca7e.jpg?v=1797544458",
   },
   {
     id: "philly-woodcut-hoodie",
@@ -64,7 +144,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "philly-woodcut-hoodie",
     url: "https://thestockbloc.myshopify.com/products/philly-woodcut-hoodie",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/philly-woodcut-hoodie_0_4cc42904-7bf2-48b9-b8b0-fdd37098ac7b.jpg?v=1797538801",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/philly-woodcut-hoodie-jay-front.jpg?v=1797654215",
   },
   {
     id: "old-english-bell-hoodie",
@@ -73,7 +153,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "old-english-bell-hoodie",
     url: "https://thestockbloc.myshopify.com/products/old-english-bell-hoodie",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/old-english-bell-hoodie_0.jpg?v=1797536857",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/old-english-bell-hoodie-jay-front.jpg?v=1797653919",
   },
   {
     id: "bell-camo-crewneck",
@@ -82,7 +162,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "bell-camo-crewneck",
     url: "https://thestockbloc.myshopify.com/products/bell-camo-crewneck",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/bell-camo-crewneck_0.jpg?v=1797536873",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/bell-camo-crewneck-material-front-2026-12-18.jpg?v=1797655037",
   },
   {
     id: "capital-carry-duffle",
@@ -91,7 +171,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "capital-carry-duffle",
     url: "https://thestockbloc.myshopify.com/products/capital-carry-duffle",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/capital-carry-duffle_0_72f6451d-445b-4bad-9583-809c079b3cee.jpg?v=1797538762",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/capital-carry-duffle-jay-clean-front.jpg?v=1797656666",
   },
   {
     id: "executive-crest-polo",
@@ -100,7 +180,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "executive-crest-polo",
     url: "https://thestockbloc.myshopify.com/products/executive-crest-polo",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/executive-crest-polo_0.jpg?v=1797536997",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/executive-crest-polo-jay-front.jpg?v=1797655643",
   },
   {
     id: "graffiti-bell-tee-1",
@@ -109,34 +189,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "graffiti-bell-tee-1",
     url: "https://thestockbloc.myshopify.com/products/graffiti-bell-tee-1",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/graffiti-bell-tee-1_0_788345a8-d495-4f01-9197-19ac32569180.jpg?v=1797541809",
-  },
-  {
-    id: "sb-bell-denim-bucket-hat",
-    name: "Stock Bloc Denim Bucket Hat",
-    price: "$39.99",
-    handle: "sb-bell-denim-bucket-hat",
-    url: "https://thestockbloc.myshopify.com/products/sb-bell-denim-bucket-hat",
-    imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/mockup-jay-studio-teal.jpg?v=1794317487",
-  },
-  {
-    id: "rising-chart-letterman-jacket",
-    name: "Stock Bloc Rising Chart Letterman Jacket",
-    price: "$91.99",
-    handle: "rising-chart-letterman-jacket",
-    url: "https://thestockbloc.myshopify.com/products/rising-chart-letterman-jacket",
-    imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/mockup-jay-studio_48b40e69-8efe-40a4-9090-949032a29117.jpg?v=1794277875",
-  },
-  {
-    id: "sb-bell-sherpa-jacket",
-    name: "Stock Bloc SB Bell Sherpa Jacket",
-    price: "$104.99",
-    handle: "sb-bell-sherpa-jacket",
-    url: "https://thestockbloc.myshopify.com/products/sb-bell-sherpa-jacket",
-    imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/mockup-jay-olive.jpg?v=1794280836",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/graffiti-bell-tee-jay-upload.jpg?v=1797656400",
   },
   {
     id: "gothic-bell-front-hit-tee",
@@ -145,7 +198,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "gothic-bell-front-hit-tee",
     url: "https://thestockbloc.myshopify.com/products/gothic-bell-front-hit-tee",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/gothic-bell-front-hit-tee_0.jpg?v=1797537011",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/gothic-bell-front-hit-tee-jay-upload_289ce7f8-1c25-4f57-8cf0-b6e6a5770810.jpg?v=1797652680",
   },
   {
     id: "city-of-alpha-vintage-art-tee",
@@ -154,16 +207,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "city-of-alpha-vintage-art-tee",
     url: "https://thestockbloc.myshopify.com/products/city-of-alpha-vintage-art-tee",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/city-of-alpha-vintage-art-tee_0.jpg?v=1797537028",
-  },
-  {
-    id: "diagonal-blueprint-front-hit-tee",
-    name: "Diagonal Blueprint Front-Hit Tee",
-    price: "$54.99",
-    handle: "diagonal-blueprint-front-hit-tee",
-    url: "https://thestockbloc.myshopify.com/products/diagonal-blueprint-front-hit-tee",
-    imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/diagonal-blueprint-front-hit-tee_0.jpg?v=1797537045",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/city-of-alpha-vintage-art-tee-jay-upload.jpg?v=1797652988",
   },
   {
     id: "city-of-alpha-sweatsuit-hoodie",
@@ -172,7 +216,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "city-of-alpha-sweatsuit-hoodie",
     url: "https://thestockbloc.myshopify.com/products/city-of-alpha-sweatsuit-hoodie",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/city-of-alpha-sweatsuit-hoodie_0_05b25d2b-55b7-4976-ae4c-f77c7a195e65.jpg?v=1797538820",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/city-of-alpha-sweatsuit-hoodie-jay-upload.jpg?v=1797653305",
   },
   {
     id: "city-of-alpha-sweatsuit-sweatpants",
@@ -181,7 +225,7 @@ export const BLOC_PICKS_PRODUCTS: readonly BlocPickProduct[] = [
     handle: "city-of-alpha-sweatsuit-sweatpants",
     url: "https://thestockbloc.myshopify.com/products/city-of-alpha-sweatsuit-sweatpants",
     imageUrl:
-      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/city-of-alpha-sweatsuit-sweatpants_0.jpg?v=1797537075",
+      "https://cdn.shopify.com/s/files/1/0761/4251/0216/files/city-of-alpha-sweatsuit-sweatpants-jay-upload.jpg?v=1797653514",
   },
 ];
 
@@ -447,8 +491,9 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
             imageUrl,
           });
         }
-        if (active && mapped.length > 0) {
-          setBlocPicks(mapped);
+        const curated = curateHomeBlocPicks(mapped);
+        if (active && curated.length > 0) {
+          setBlocPicks(curated);
         }
       } catch {
         clearTimeout(timeoutId);

@@ -540,7 +540,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       {/* Live Plain-English Concept & Character Lesson Callout Bar */}
       <div
         key={`callout-${calloutKey}`}
-        className={`arena-feed-pop rounded-lg border px-2.5 py-1 lg:px-3 lg:py-1.5 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs transition-colors duration-300 ${
+        className={`relative z-[4] arena-feed-pop rounded-lg border px-2.5 py-1 lg:px-3 lg:py-1.5 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs transition-colors duration-300 ${
           flashEvent === "LIQUIDATION" ||
           flashEvent === "STOP_LOSS" ||
           (!showConceptCallout && latestCharEvent?.type === "LIQUIDATED")
