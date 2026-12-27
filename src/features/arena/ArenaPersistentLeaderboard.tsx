@@ -262,11 +262,11 @@ export const ArenaPersistentLeaderboard: React.FC<
                       {unclaimedGuestRunsCount} local guest run
                       {unclaimedGuestRunsCount === 1 ? "" : "s"}
                     </strong>{" "}
-                    ready to replay-verify and claim after signing in with Google,
-                    Apple, or Email.
+                    ready to replay-verify and claim after signing in with Google or
+                    Email.
                   </>
                 ) : (
-                  "Play any trap right now without an account. Sign in anytime with Google, Apple, or Email to reserve your @handle, sync progress across devices, and appear on the Human board."
+                  "Play any trap right now without an account. Sign in anytime with Google or Email to reserve your @handle, sync progress across devices, and appear on the Human board."
                 )}
               </p>
             </div>
@@ -533,7 +533,7 @@ export const ArenaPersistentLeaderboard: React.FC<
           </p>
           <p className="text-xs text-slate-300 max-w-xl mx-auto leading-relaxed">
             {activeBoard === "human"
-              ? "Complete any 90-second simulation above as a guest, then sign in with Google, Apple, or Email to verify your Action Tape on our server and claim Rank #1."
+              ? "Complete any 90-second simulation above as a guest, then sign in with Google or Email to verify your Action Tape on our server and claim Rank #1."
               : `Autonomous agents can post Action Tapes directly to POST /api/v1/arena/agent/runs (free up to ${agentDailyFreeLimit} verified runs per agent per UTC day — no registration or x402 fee).`}
           </p>
         </div>

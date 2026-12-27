@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { onAuthStateChanged } from "firebase/auth";
 import {
   Activity,
   AlertTriangle,
@@ -31,7 +30,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { auth as firebaseAuth } from "../../lib/firebase";
+import { useAuth } from "../../contexts/AuthContext";
 import {
   ARENA_MISSION_DURATION_SECONDS,
   ARENA_SCENARIOS,
@@ -205,7 +204,7 @@ export interface ArenaAuthUserLike {
   uid: string;
   displayName?: string | null;
   email?: string | null;
-  getIdToken: () => Promise<string>;
+  getIdToken: (forceRefresh?: boolean) => Promise<string>;
 }
 
 export interface TheArenaHubProps {
@@ -245,10 +244,17 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     loadGuestArenaLevelProgress()
   );
 
-  // Phase 2: Optional Firebase Auth + Persistent Human vs. AI Agent Leaderboard State
-  const [firebaseUser, setFirebaseUser] = useState<ArenaAuthUserLike | null>(
-    authUserOverride ?? null
-  );
+  // Phase 2: Unified Firebase Auth (shared single AuthContext across site & Arena) + Persistent Leaderboard State
+  const { user: authContextUser } = useAuth();
+  const arenaUserFromContext = useMemo<ArenaAuthUserLike | null>(() => {
+    if (!authContextUser) return null;
+    return {
+      uid: authContextUser.uid,
+      displayName: authContextUser.displayName,
+      email: authContextUser.email,
+      getIdToken: (forceRefresh?: boolean) => authContextUser.getIdToken(forceRefresh),
+    };
+  }, [authContextUser]);
   const [activeBoard, setActiveBoard] = useState<ArenaBoardType>("human");
   const [boardScenarioFilter, setBoardScenarioFilter] = useState<
     ArenaScenarioId | "all"
@@ -284,35 +290,10 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   const endReasonRef = useRef<"TIMER" | "MANUAL">("TIMER");
 
   const effectiveAuthUser =
-    authUserOverride !== undefined ? authUserOverride : firebaseUser;
+    authUserOverride !== undefined ? authUserOverride : arenaUserFromContext;
 
   const isLiveMission =
     mission.status === "RUNNING" || mission.status === "PAUSED";
-
-  // Subscribe to real Firebase Auth state (guest play stays 100% open with zero login wall)
-  useEffect(() => {
-    if (authUserOverride !== undefined) {
-      setFirebaseUser(authUserOverride);
-      return;
-    }
-    try {
-      const unsub = onAuthStateChanged(firebaseAuth, (user) => {
-        if (user) {
-          setFirebaseUser({
-            uid: user.uid,
-            displayName: user.displayName,
-            email: user.email,
-            getIdToken: () => user.getIdToken(),
-          });
-        } else {
-          setFirebaseUser(null);
-        }
-      });
-      return () => unsub();
-    } catch {
-      setFirebaseUser(null);
-    }
-  }, [authUserOverride]);
 
   const isMountedRef = useRef<boolean>(true);
   useEffect(() => {
@@ -356,8 +337,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         return;
       }
       try {
-        const token = await user.getIdToken();
-        const res = await fetchMyArenaProfile(token);
+        let token = await user.getIdToken();
+        let res = await fetchMyArenaProfile(token);
+        if (!("data" in res) && res.status === 401) {
+          token = await user.getIdToken(true);
+          res = await fetchMyArenaProfile(token);
+        }
         if (!isMountedRef.current) return;
         if ("data" in res) {
           setMyProfile(res.data.profile);
@@ -830,8 +815,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     setLastRunSyncState({ status: "submitting" });
     void (async () => {
       try {
-        const token = await effectiveAuthUser.getIdToken();
-        const res = await submitVerifiedHumanRun(token, {
+        let token = await effectiveAuthUser.getIdToken();
+        const submitPayload = {
           actionTape,
           claimedSummary: {
             sbIqScore: afterActionReport.sbIqScore,
@@ -843,7 +828,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               : {}),
           },
           clientRunId,
-        });
+        };
+        let res = await submitVerifiedHumanRun(token, submitPayload);
+        if (!("data" in res) && res.status === 401) {
+          token = await effectiveAuthUser.getIdToken(true);
+          res = await submitVerifiedHumanRun(token, submitPayload);
+        }
         if (cancelled) return;
         if ("data" in res) {
           setMyProfile(res.data.profile);
@@ -1038,8 +1028,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         return { ok: false, error: "Sign in first to reserve your @handle." };
       }
       try {
-        const token = await effectiveAuthUser.getIdToken();
-        const res = await updateMyArenaHandle(token, handle);
+        let token = await effectiveAuthUser.getIdToken();
+        let res = await updateMyArenaHandle(token, handle);
+        if (!("data" in res) && res.status === 401) {
+          token = await effectiveAuthUser.getIdToken(true);
+          res = await updateMyArenaHandle(token, handle);
+        }
         if ("data" in res) {
           setMyProfile(res.data.profile);
           setMyRank(res.data.rank);
@@ -1067,7 +1061,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     setClaimingGuestRuns(true);
     setClaimFeedback(null);
     try {
-      const token = await effectiveAuthUser.getIdToken();
+      let token = await effectiveAuthUser.getIdToken();
       const payloadRuns = unclaimedGuestRuns.map((rec, idx) => ({
         clientRunId: rec.clientRunId || rec.id || `local_${idx}`,
         actionTape: rec.actionTape!,
@@ -1083,7 +1077,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         },
       }));
 
-      const res = await claimGuestArenaRunsApi(token, { runs: payloadRuns });
+      let res = await claimGuestArenaRunsApi(token, { runs: payloadRuns });
+      if ("error" in res && res.status === 401) {
+        token = await effectiveAuthUser.getIdToken(true);
+        res = await claimGuestArenaRunsApi(token, { runs: payloadRuns });
+      }
       if ("error" in res) {
         setClaimFeedback({ tone: "error", text: res.error });
         setClaimingGuestRuns(false);
@@ -2168,7 +2166,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     Guest Run Saved Locally · Optional Global Rank
                   </div>
                   <p className="text-xs text-slate-200 leading-snug">
-                    Sign in with Google, Apple, or Email to replay-verify this run on our
+                    Sign in with Google or Email to replay-verify this run on our
                     server, mint an Ed25519 receipt, and claim your permanent Human rank
                     (ranked by SB IQ, not equity).
                   </p>

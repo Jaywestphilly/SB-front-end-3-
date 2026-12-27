@@ -29,11 +29,11 @@ import {
   Check
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
-import { auth, db } from "../lib/firebase";
+import { db } from "../lib/firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { onAuthStateChanged } from "firebase/auth";
 import { ViewTab } from "../types";
 import { useModalStore } from "../stores/modalStore";
+import { useAuth } from "../contexts/AuthContext";
 
 interface NewUserOnboardingModalProps {
   isOpen?: boolean;
@@ -46,6 +46,7 @@ export const NewUserOnboardingModal: React.FC<NewUserOnboardingModalProps> = ({
   onClose: controlledOnClose,
   onNavigateTab
 }) => {
+  const { user } = useAuth();
   const { isOnboardingOpen, setIsOnboardingOpen } = useModalStore();
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -75,9 +76,11 @@ export const NewUserOnboardingModal: React.FC<NewUserOnboardingModalProps> = ({
   };
 
   useEffect(() => {
-    // Listen for custom trigger event when a user registers/signs up
-    const handleTrigger = (e: any) => {
-      const detail = e?.detail;
+    const handleTrigger = (e: Event) => {
+      if (typeof window !== "undefined" && window.location.pathname.toLowerCase().startsWith("/the-arena")) {
+        return;
+      }
+      const detail = (e as CustomEvent<{ uid?: string }>)?.detail;
       if (detail?.uid) {
         setCurrentUid(detail.uid);
       }
@@ -86,49 +89,55 @@ export const NewUserOnboardingModal: React.FC<NewUserOnboardingModalProps> = ({
     };
 
     window.addEventListener("stockbloc_trigger_onboarding", handleTrigger);
-
-    // Also check on auth state change if the user is signed in and has never completed onboarding
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        setCurrentUid(user.uid);
-        setUserDisplayName(user.displayName || user.email?.split("@")[0] || "Member");
-
-        const localFlag = localStorage.getItem(`stockbloc_onboarding_completed_${user.uid}`);
-        const justSignedUp = sessionStorage.getItem(`stockbloc_just_signed_up_${user.uid}`);
-
-        if (justSignedUp === "true") {
-          sessionStorage.removeItem(`stockbloc_just_signed_up_${user.uid}`);
-          setCurrentStep(0);
-          setInternalIsOpen(true);
-          return;
-        }
-
-        if (!localFlag) {
-          try {
-            const userRef = doc(db, "users", user.uid);
-            const snap = await getDoc(userRef);
-            if (snap.exists()) {
-              const data = snap.data();
-              if (!data.hasCompletedOnboarding && data.isNewAccount) {
-                setInternalIsOpen(true);
-              } else if (data.hasCompletedOnboarding) {
-                localStorage.setItem(`stockbloc_onboarding_completed_${user.uid}`, "true");
-              }
-            }
-          } catch (e) {
-            console.warn("Error checking onboarding status:", e);
-          }
-        }
-      } else {
-        // Guest/Unauthenticated: do not auto-open unless triggered
-      }
-    });
-
     return () => {
       window.removeEventListener("stockbloc_trigger_onboarding", handleTrigger);
-      unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    setCurrentUid(user.uid);
+    setUserDisplayName(user.displayName || user.email?.split("@")[0] || "Member");
+
+    // Never interrupt /the-arena or redirect the user away from an active Arena session
+    if (typeof window !== "undefined" && window.location.pathname.toLowerCase().startsWith("/the-arena")) {
+      return;
+    }
+
+    const localFlag = localStorage.getItem(`stockbloc_onboarding_completed_${user.uid}`);
+    const justSignedUp = sessionStorage.getItem(`stockbloc_just_signed_up_${user.uid}`);
+
+    if (justSignedUp === "true") {
+      sessionStorage.removeItem(`stockbloc_just_signed_up_${user.uid}`);
+      setCurrentStep(0);
+      setInternalIsOpen(true);
+      return;
+    }
+
+    if (!localFlag) {
+      let active = true;
+      void (async () => {
+        try {
+          const userRef = doc(db, "users", user.uid);
+          const snap = await getDoc(userRef);
+          if (!active) return;
+          if (snap.exists()) {
+            const data = snap.data();
+            if (!data.hasCompletedOnboarding && data.isNewAccount) {
+              setInternalIsOpen(true);
+            } else if (data.hasCompletedOnboarding) {
+              localStorage.setItem(`stockbloc_onboarding_completed_${user.uid}`, "true");
+            }
+          }
+        } catch (e) {
+          console.warn("Error checking onboarding status:", e);
+        }
+      })();
+      return () => {
+        active = false;
+      };
+    }
+  }, [user]);
 
   const handleStepJump = (targetTab: ViewTab) => {
     triggerHaptic("selection");

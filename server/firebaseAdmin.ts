@@ -903,25 +903,36 @@ function hasFirebaseAdminCredentials(): boolean {
 
 try {
   const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-  if (fs.existsSync(configPath) && hasFirebaseAdminCredentials()) {
+  if (fs.existsSync(configPath)) {
     const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-    
-    if (getApps().length === 0) {
-      initializeApp({
-        projectId: config.projectId,
-      });
+    const validProjectId =
+      typeof config?.projectId === 'string' &&
+      config.projectId.trim().length > 0 &&
+      config.projectId !== 'remixed-project-id';
+
+    if (validProjectId) {
+      const adminApp =
+        getApps().length === 0
+          ? initializeApp({
+              projectId: config.projectId,
+            })
+          : getApp();
+
+      // Verifying Firebase ID tokens with verifyIdToken(token) uses Google's public certs
+      // and needs zero IAM/ADC credentials, so it works consistently in dev, preview, and Cloud Run.
+      rawAdminAuth = getAuth(adminApp);
+
+      if (hasFirebaseAdminCredentials()) {
+        if (config.firestoreDatabaseId && config.firestoreDatabaseId !== '(default)') {
+          rawAdminDb = getFirestore(adminApp, config.firestoreDatabaseId);
+        } else {
+          rawAdminDb = getFirestore(adminApp);
+        }
+        console.log('Firebase Admin initialized successfully');
+      } else {
+        console.log('Note: Firebase Admin Auth token verification active; Firestore gRPC skipped (no runtime ADC/emulator), using Resilient Hybrid Store.');
+      }
     }
-    
-    if (config.firestoreDatabaseId && config.firestoreDatabaseId !== '(default)') {
-      rawAdminDb = getFirestore(getApp(), config.firestoreDatabaseId);
-    } else {
-      rawAdminDb = getFirestore();
-    }
-    
-    rawAdminAuth = getAuth();
-    console.log('Firebase Admin initialized successfully');
-  } else {
-    console.log('Note: Firebase Admin gRPC initialization skipped (no runtime ADC/emulator); using Resilient Hybrid Store.');
   }
 } catch (error) {
   console.log('Note: Firebase Admin gRPC initialization skipped or restricted; using Resilient Hybrid Store.');

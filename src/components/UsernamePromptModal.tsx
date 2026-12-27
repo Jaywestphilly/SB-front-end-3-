@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { auth, db } from "../lib/firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { onAuthStateChanged, updateProfile } from "firebase/auth";
+import { updateProfile } from "firebase/auth";
 import { Check, AlertCircle } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
+import { useAuth } from "../contexts/AuthContext";
 
 export const UsernamePromptModal = () => {
+  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -13,32 +15,44 @@ export const UsernamePromptModal = () => {
   const [uid, setUid] = useState<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        setUid(user.uid);
-        // Check if user document exists and has a username
-        const docRef = doc(db, "users", user.uid);
-        try {
-          const snap = await getDoc(docRef);
-          if (snap.exists() && snap.data().username) {
-            setIsOpen(false);
-          } else {
-            // Check if display name is available and usable as default
-            const defaultName = user.displayName ? user.displayName.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase() : "";
-            setUsername(defaultName);
-            setIsOpen(true);
-          }
-        } catch (e) {
-          console.error("Error fetching user profile for username check:", e);
-        }
-      } else {
-        setIsOpen(false);
-        setUid(null);
-      }
-    });
+    if (!user) {
+      setIsOpen(false);
+      setUid(null);
+      return;
+    }
 
-    return () => unsubscribe();
-  }, []);
+    setUid(user.uid);
+
+    // Do not interrupt /the-arena sign-in flow; The Arena has its own inline @handle bar
+    if (typeof window !== "undefined" && window.location.pathname.toLowerCase().startsWith("/the-arena")) {
+      setIsOpen(false);
+      return;
+    }
+
+    let active = true;
+    void (async () => {
+      const docRef = doc(db, "users", user.uid);
+      try {
+        const snap = await getDoc(docRef);
+        if (!active) return;
+        if (snap.exists() && snap.data().username) {
+          setIsOpen(false);
+        } else {
+          const defaultName = user.displayName
+            ? user.displayName.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase()
+            : "";
+          setUsername(defaultName);
+          setIsOpen(true);
+        }
+      } catch (e) {
+        console.error("Error fetching user profile for username check:", e);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

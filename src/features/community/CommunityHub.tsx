@@ -164,10 +164,22 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
     }
   }, []);
 
-  // Read local profile & sessions if available
-  const localProfile = getUserDataLocally<{ uid?: string; displayName?: string; email?: string; username?: string }>("profile", null);
+  // Read local profile & sessions if available, ignoring legacy synthetic fallback IDs (guest_*/user_*)
+  const rawLocalProfile = getUserDataLocally<{ uid?: string; displayName?: string; email?: string; username?: string }>("profile", null);
+  const isSyntheticUid = (uid: unknown) => typeof uid === "string" && /^(guest|user)_\d{8,}$/.test(uid.trim());
+  const localProfile = rawLocalProfile && !isSyntheticUid(rawLocalProfile.uid) ? rawLocalProfile : null;
   const customProfile = getUserDataLocally<CustomProfileData>("custom_profile", null);
-  const rawUserSession = typeof window !== 'undefined' ? (localStorage.getItem('user_session') || localStorage.getItem('stockbloc_user_profile') || localStorage.getItem('stock_bloc_profile')) : null;
+  const rawUserSessionCandidate = typeof window !== 'undefined' ? (localStorage.getItem('user_session') || localStorage.getItem('stockbloc_user_profile') || localStorage.getItem('stock_bloc_profile')) : null;
+  const rawUserSession = (() => {
+    if (!rawUserSessionCandidate) return null;
+    try {
+      const parsed = JSON.parse(rawUserSessionCandidate) as { uid?: unknown };
+      if (isSyntheticUid(parsed?.uid)) return null;
+    } catch {
+      // non-JSON session token string
+    }
+    return rawUserSessionCandidate;
+  })();
 
   const isAuthenticated = Boolean(
     contextAuth ||
