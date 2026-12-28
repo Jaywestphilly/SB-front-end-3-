@@ -6,6 +6,11 @@ import path from 'path';
 import { app } from '../server.impl.js';
 import { clearDailyTriggersCache } from './dailyTriggersService.js';
 import { MCP_TOOLS } from './mcpService.js';
+import {
+  setFacilitatorVerifyHandler,
+  setFacilitatorSettleHandler,
+  resetFacilitatorMock,
+} from './testSetup/facilitatorMock.js';
 
 describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
   const originalFetch = globalThis.fetch;
@@ -17,13 +22,39 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
   afterEach(() => {
     globalThis.fetch = originalFetch;
     clearDailyTriggersCache();
+    resetFacilitatorMock();
     vi.restoreAllMocks();
   });
 
+  const makeValidPaidSig = (nonce: string) =>
+    Buffer.from(
+      JSON.stringify({
+        x402Version: 2,
+        payload: {
+          signature: '0xvalid_sig',
+          authorization: { from: '0xDailyTriggersBuyer', nonce },
+        },
+      })
+    ).toString('base64');
+
   describe('1. POST /api/v1/sec/job 8-K Rejection', () => {
-    it('returns free 400 before payment check when filingType is 8-K', async () => {
+    it('returns 402 unpaid before param validation and clear 400 after valid payment when filingType is 8-K', async () => {
+      const unpaid = await request(app)
+        .post('/api/v1/sec/job')
+        .send({
+          ticker: 'AAPL',
+          filingType: '8-K'
+        });
+      expect(unpaid.status).toBe(402);
+      expect(unpaid.headers['payment-required']).toBeDefined();
+
+      const settleSpy = vi.fn().mockResolvedValue({ success: true, txHash: '0xnever' });
+      setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xDailyTriggersBuyer' }));
+      setFacilitatorSettleHandler(settleSpy);
+
       const res = await request(app)
         .post('/api/v1/sec/job')
+        .set('PAYMENT-SIGNATURE', makeValidPaidSig('0x8k_job'))
         .send({
           ticker: 'AAPL',
           filingType: '8-K'
@@ -36,11 +67,26 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
         supportedFilingTypes: ['10-K', '10-Q'],
         charged: false
       });
+      expect(settleSpy).not.toHaveBeenCalled();
     });
 
-    it('returns free 400 on canonical /api/v1/sec/analyst when filingType is 8-K', async () => {
+    it('returns 402 unpaid and clear 400 after valid payment on canonical /api/v1/sec/analyst when filingType is 8-K', async () => {
+      const unpaid = await request(app)
+        .post('/api/v1/sec/analyst')
+        .send({
+          ticker: 'MSFT',
+          filingType: '8-K'
+        });
+      expect(unpaid.status).toBe(402);
+      expect(unpaid.headers['payment-required']).toBeDefined();
+
+      const settleSpy = vi.fn().mockResolvedValue({ success: true, txHash: '0xnever' });
+      setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xDailyTriggersBuyer' }));
+      setFacilitatorSettleHandler(settleSpy);
+
       const res = await request(app)
         .post('/api/v1/sec/analyst')
+        .set('PAYMENT-SIGNATURE', makeValidPaidSig('0x8k_analyst'))
         .send({
           ticker: 'MSFT',
           filingType: '8-K'
@@ -53,6 +99,7 @@ describe('Daily Triggers & 8-K SEC Job Guard Suite', () => {
         supportedFilingTypes: ['10-K', '10-Q'],
         charged: false
       });
+      expect(settleSpy).not.toHaveBeenCalled();
     });
 
     it('lists only 10-K and 10-Q in openapi.json for canonical sec/analyst (and omits duplicate sec/job)', () => {

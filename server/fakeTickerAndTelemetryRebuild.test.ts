@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import request from 'supertest';
 import express from 'express';
 import { requireX402Payment, PRICED_ENDPOINTS } from './x402PaymentService.js';
@@ -10,8 +10,13 @@ import {
   isSelfWallet
 } from './agentTelemetry.js';
 import { db } from './firebaseAdmin.js';
+import {
+  setFacilitatorVerifyHandler,
+  setFacilitatorSettleHandler,
+  resetFacilitatorMock,
+} from './testSetup/facilitatorMock.js';
 
-describe('Fix 1: Fake ticker on market quote validation before 402', () => {
+describe('Fix 1: Fake ticker on market quote returns 402 unpaid and 404 unknown_ticker after valid payment', () => {
   const app = express();
   app.use(express.json());
   app.get('/api/v1/market/quote', requireX402Payment(PRICED_ENDPOINTS.market_data), (_req, res) => {
@@ -21,18 +26,55 @@ describe('Fix 1: Fake ticker on market quote validation before 402', () => {
     res.json({ symbol: 'AAPL', price: 150 });
   });
 
-  it('1. GET /api/v1/market/quote?symbol=ZZZQX returns 404 with error unknown_ticker and no PAYMENT-REQUIRED header', async () => {
-    const res = await request(app).get('/api/v1/market/quote?symbol=ZZZQX');
-    expect(res.status).toBe(404);
-    expect(res.body).toEqual({ error: 'unknown_ticker' });
-    expect(res.headers['payment-required']).toBeUndefined();
+  afterEach(() => {
+    resetFacilitatorMock();
   });
 
-  it('2. GET /api/live-quote/ZZZQX returns 404 with error unknown_ticker and no PAYMENT-REQUIRED header', async () => {
-    const res = await request(app).get('/api/live-quote/ZZZQX');
+  const makeValidPaidSig = (nonce: string) =>
+    Buffer.from(
+      JSON.stringify({
+        x402Version: 2,
+        payload: {
+          signature: '0xvalid_sig',
+          authorization: { from: '0xFakeTickerBuyer', nonce },
+        },
+      })
+    ).toString('base64');
+
+  it('1. GET /api/v1/market/quote?symbol=ZZZQX returns 402 unpaid and 404 unknown_ticker after valid payment without settling', async () => {
+    const unpaid = await request(app).get('/api/v1/market/quote?symbol=ZZZQX');
+    expect(unpaid.status).toBe(402);
+    expect(unpaid.headers['payment-required']).toBeDefined();
+
+    const settleSpy = vi.fn().mockResolvedValue({ success: true, txHash: '0xnever' });
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xFakeTickerBuyer' }));
+    setFacilitatorSettleHandler(settleSpy);
+
+    const res = await request(app)
+      .get('/api/v1/market/quote?symbol=ZZZQX')
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xfake_quote_1'));
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: 'unknown_ticker' });
     expect(res.headers['payment-required']).toBeUndefined();
+    expect(settleSpy).not.toHaveBeenCalled();
+  });
+
+  it('2. GET /api/live-quote/ZZZQX returns 402 unpaid and 404 unknown_ticker after valid payment without settling', async () => {
+    const unpaid = await request(app).get('/api/live-quote/ZZZQX');
+    expect(unpaid.status).toBe(402);
+    expect(unpaid.headers['payment-required']).toBeDefined();
+
+    const settleSpy = vi.fn().mockResolvedValue({ success: true, txHash: '0xnever' });
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xFakeTickerBuyer' }));
+    setFacilitatorSettleHandler(settleSpy);
+
+    const res = await request(app)
+      .get('/api/live-quote/ZZZQX')
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xfake_quote_2'));
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'unknown_ticker' });
+    expect(res.headers['payment-required']).toBeUndefined();
+    expect(settleSpy).not.toHaveBeenCalled();
   });
 
   it('3. GET /api/v1/market/quote?symbol=AAPL returns 402 with PAYMENT-REQUIRED header', async () => {

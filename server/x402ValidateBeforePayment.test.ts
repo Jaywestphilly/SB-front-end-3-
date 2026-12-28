@@ -18,7 +18,8 @@ import {
   requireScope
 } from './agentPlatform.js';
 import {
-  resetFacilitatorMock
+  resetFacilitatorMock,
+  setFacilitatorVerifyHandler
 } from './testSetup/facilitatorMock.js';
 
 describe('x402 Input Validation Before Payment Suite', () => {
@@ -61,26 +62,33 @@ describe('x402 Input Validation Before Payment Suite', () => {
     vi.restoreAllMocks();
   });
 
-  it('1. Unpaid empty-body probe with missing ticker returns free HTTP 400 before 402 payment challenge', async () => {
+  it('1. Unpaid empty-body probe returns HTTP 402 payment challenge before parameter validation', async () => {
     const res = await request(app)
       .post('/api/v1/sec/analyst')
       .send({});
 
-    expect(res.status).toBe(400);
-    expect(res.body.field).toBe('ticker');
-    expect(res.body.charged).toBe(false);
-    expect(res.headers['payment-required']).toBeUndefined();
+    expect(res.status).toBe(402);
+    expect(res.headers['payment-required']).toBeDefined();
   });
 
-  it('2. Malformed request with PAYMENT-SIGNATURE header attached still returns 400/405 without payment challenge', async () => {
-    const fakeSignature = Buffer.from(JSON.stringify({
-      sig: 'fake_sig',
+  it('2. Malformed request with valid verified PAYMENT-SIGNATURE returns clear 400 without settling; forged header returns 402', async () => {
+    const paidSig = Buffer.from(JSON.stringify({
+      sig: 'test_sig',
       payload: { payer: '0x1234567890123456789012345678901234567890' }
     })).toString('base64');
 
+    // Forged/unverified header must be rejected with 402
+    const forgedRes = await request(app)
+      .post('/api/v1/sec/job')
+      .set('PAYMENT-SIGNATURE', paidSig)
+      .send({});
+    expect(forgedRes.status).toBe(402);
+
+    // Valid verified payment with missing params returns clear 400 (charged: false)
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0x1234567890123456789012345678901234567890' }));
     const res = await request(app)
       .post('/api/v1/sec/job')
-      .set('PAYMENT-SIGNATURE', fakeSignature)
+      .set('PAYMENT-SIGNATURE', paidSig)
       .send({});
 
     expect(res.status).toBe(400);
@@ -106,20 +114,19 @@ describe('x402 Input Validation Before Payment Suite', () => {
     expect(res.headers['payment-required']).toBeUndefined();
   });
 
-  it('5. POST /api/v1/sec/job with {} returns free 400 field: ticker with charged: false both unpaid and with PAYMENT-SIGNATURE', async () => {
+  it('5. POST /api/v1/sec/job with {} returns 402 unpaid and clear 400 field: ticker after verified PAYMENT-SIGNATURE', async () => {
     const probe = await request(app)
       .post('/api/v1/sec/job')
       .send({});
 
-    expect(probe.status).toBe(400);
-    expect(probe.body.field).toBe('ticker');
-    expect(probe.body.charged).toBe(false);
-    expect(probe.headers['payment-required']).toBeUndefined();
+    expect(probe.status).toBe(402);
+    expect(probe.headers['payment-required']).toBeDefined();
 
-    const fakeSig = Buffer.from(JSON.stringify({ x402Version: 2, payload: { signature: '0xtest' } })).toString('base64');
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xTestBuyer' }));
+    const validSig = Buffer.from(JSON.stringify({ x402Version: 2, payload: { signature: '0xtest' } })).toString('base64');
     const res = await request(app)
       .post('/api/v1/sec/job')
-      .set('PAYMENT-SIGNATURE', fakeSig)
+      .set('PAYMENT-SIGNATURE', validSig)
       .send({});
 
     expect(res.status).toBe(400);
@@ -161,13 +168,23 @@ describe('x402 Input Validation Before Payment Suite', () => {
     expect(res.body.success).not.toBe(true);
   });
 
-  it('8. POST /api/v1/sec/job with invalid filingType returns HTTP 400 before payment check, while valid 10-Q returns 402 when unpaid', async () => {
-    const resInvalid = await request(app)
+  it('8. POST /api/v1/sec/job with invalid filingType returns 402 unpaid and clear HTTP 400 after valid payment', async () => {
+    const resInvalidUnpaid = await request(app)
       .post('/api/v1/sec/job')
       .send({ ticker: 'AAPL', filingType: '20-F' });
 
-    expect(resInvalid.status).toBe(400);
-    expect(resInvalid.headers['payment-required']).toBeUndefined();
+    expect(resInvalidUnpaid.status).toBe(402);
+    expect(resInvalidUnpaid.headers['payment-required']).toBeDefined();
+
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xTestBuyer' }));
+    const validSig = Buffer.from(JSON.stringify({ x402Version: 2, payload: { signature: '0xtest_20f' } })).toString('base64');
+    const resInvalidPaid = await request(app)
+      .post('/api/v1/sec/job')
+      .set('PAYMENT-SIGNATURE', validSig)
+      .send({ ticker: 'AAPL', filingType: '20-F' });
+
+    expect(resInvalidPaid.status).toBe(400);
+    expect(resInvalidPaid.headers['payment-required']).toBeUndefined();
 
     const res10Q = await request(app)
       .post('/api/v1/sec/job')

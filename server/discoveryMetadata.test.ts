@@ -1,10 +1,11 @@
 // @vitest-environment node
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import request from 'supertest';
 import fs from 'fs';
 import path from 'path';
 import { app } from '../server.impl.js';
 import { PRICED_ENDPOINTS } from './x402PaymentService.js';
+import { setFacilitatorVerifyHandler, resetFacilitatorMock } from './testSetup/facilitatorMock.js';
 
 describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
   const publicOpenapi = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'openapi.json'), 'utf8'));
@@ -111,19 +112,23 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
   });
 
   // =========================================================================
-  // REQUIREMENT 3: Missing-ticker probes return free 400 INVALID_INPUT (charged: false) before 402
+  // REQUIREMENT 3: Bare unpaid probes return x402 402 before param validation;
+  // valid paid missing-ticker requests return clear 400 INVALID_INPUT with example
   // =========================================================================
-  describe('3. Missing-ticker requests return free 400 INVALID_INPUT with example and charged: false before 402', () => {
-    const fakeSig = Buffer.from(JSON.stringify({ x402Version: 2, payload: { signature: '0xtest' } })).toString('base64');
+  describe('3. Bare unpaid probes return 402; valid paid missing-ticker requests return 400 INVALID_INPUT with example', () => {
+    const validPaidSig = Buffer.from(JSON.stringify({ x402Version: 2, payload: { signature: '0xtest' } })).toString('base64');
 
-    it('GET /api/v1/market/quote returns free 400 INVALID_INPUT unpaid and paid when ticker is missing', async () => {
+    afterEach(() => {
+      resetFacilitatorMock();
+    });
+
+    it('GET /api/v1/market/quote returns 402 unpaid and clear 400 INVALID_INPUT after valid payment when ticker is missing', async () => {
       const probe = await request(app).get('/api/v1/market/quote');
-      expect(probe.status).toBe(400);
-      expect(probe.body.code).toBe('INVALID_INPUT');
-      expect(probe.body.charged).toBe(false);
-      expect(probe.headers['payment-required']).toBeUndefined();
+      expect(probe.status).toBe(402);
+      expect(probe.headers['payment-required']).toBeDefined();
 
-      const res = await request(app).get('/api/v1/market/quote').set('PAYMENT-SIGNATURE', fakeSig);
+      setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xDiscoveryBuyer' }));
+      const res = await request(app).get('/api/v1/market/quote').set('PAYMENT-SIGNATURE', validPaidSig);
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('INVALID_INPUT');
       expect(res.body.charged).toBe(false);
@@ -134,14 +139,13 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
       });
     });
 
-    it('GET /api/v1/intelligence/earnings-pack returns free 400 INVALID_INPUT unpaid and paid when ticker is missing', async () => {
+    it('GET /api/v1/intelligence/earnings-pack returns 402 unpaid and clear 400 INVALID_INPUT after valid payment when ticker is missing', async () => {
       const probe = await request(app).get('/api/v1/intelligence/earnings-pack');
-      expect(probe.status).toBe(400);
-      expect(probe.body.code).toBe('INVALID_INPUT');
-      expect(probe.body.charged).toBe(false);
-      expect(probe.headers['payment-required']).toBeUndefined();
+      expect(probe.status).toBe(402);
+      expect(probe.headers['payment-required']).toBeDefined();
 
-      const res = await request(app).get('/api/v1/intelligence/earnings-pack').set('PAYMENT-SIGNATURE', fakeSig);
+      setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xDiscoveryBuyer' }));
+      const res = await request(app).get('/api/v1/intelligence/earnings-pack').set('PAYMENT-SIGNATURE', validPaidSig);
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('INVALID_INPUT');
       expect(res.body.charged).toBe(false);
@@ -152,14 +156,13 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
       });
     });
 
-    it('POST /api/v1/sec/job returns free 400 INVALID_INPUT unpaid and paid when ticker is missing', async () => {
+    it('POST /api/v1/sec/job returns 402 unpaid and clear 400 INVALID_INPUT after valid payment when ticker is missing', async () => {
       const probe = await request(app).post('/api/v1/sec/job').send({});
-      expect(probe.status).toBe(400);
-      expect(probe.body.code).toBe('INVALID_INPUT');
-      expect(probe.body.charged).toBe(false);
-      expect(probe.headers['payment-required']).toBeUndefined();
+      expect(probe.status).toBe(402);
+      expect(probe.headers['payment-required']).toBeDefined();
 
-      const res = await request(app).post('/api/v1/sec/job').set('PAYMENT-SIGNATURE', fakeSig).send({});
+      setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xDiscoveryBuyer' }));
+      const res = await request(app).post('/api/v1/sec/job').set('PAYMENT-SIGNATURE', validPaidSig).send({});
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('INVALID_INPUT');
       expect(res.body.charged).toBe(false);
@@ -174,14 +177,13 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
       });
     });
 
-    it('POST /api/v1/sec/analyst returns free 400 INVALID_INPUT unpaid and paid when ticker is missing', async () => {
+    it('POST /api/v1/sec/analyst returns 402 unpaid and clear 400 INVALID_INPUT after valid payment when ticker is missing', async () => {
       const probe = await request(app).post('/api/v1/sec/analyst').send({});
-      expect(probe.status).toBe(400);
-      expect(probe.body.code).toBe('INVALID_INPUT');
-      expect(probe.body.charged).toBe(false);
-      expect(probe.headers['payment-required']).toBeUndefined();
+      expect(probe.status).toBe(402);
+      expect(probe.headers['payment-required']).toBeDefined();
 
-      const res = await request(app).post('/api/v1/sec/analyst').set('PAYMENT-SIGNATURE', fakeSig).send({});
+      setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xDiscoveryBuyer' }));
+      const res = await request(app).post('/api/v1/sec/analyst').set('PAYMENT-SIGNATURE', validPaidSig).send({});
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('INVALID_INPUT');
       expect(res.body.charged).toBe(false);

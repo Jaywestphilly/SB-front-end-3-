@@ -219,7 +219,7 @@ describe('Insider & Congressional Trade Feeds (/api/v1/data/insider & /api/v1/da
     }
   });
 
-  it('3. Pre-payment 400 and 404 checks return charged:false without HTTP 402 challenge', async () => {
+  it('3. Bare unpaid probes return 402; valid paid bad/unknown params return clear 400/404 (charged:false) without settlement', async () => {
     vi.spyOn(global, 'fetch').mockImplementation(async (input: any) => {
       const url = String(input);
       if (url.includes('company_tickers.json')) {
@@ -233,24 +233,27 @@ describe('Insider & Congressional Trade Feeds (/api/v1/data/insider & /api/v1/da
 
     const paidHeader = makePaidHeader('0xnonce_invalid_insider_congress');
 
-    // Missing required ticker/person fails free with 400 (charged: false) before HTTP 402
+    // Bare unpaid probes return x402 402 before parameter validation
     const probeInsider = await request(app).get('/api/v1/data/insider');
-    expect(probeInsider.status).toBe(400);
-    expect(probeInsider.body.charged).toBe(false);
-    expect(probeInsider.headers['payment-required']).toBeUndefined();
+    expect(probeInsider.status).toBe(402);
+    expect(probeInsider.headers['payment-required']).toBeDefined();
 
     const probeCongress = await request(app).get('/api/v1/data/congress');
-    expect(probeCongress.status).toBe(400);
-    expect(probeCongress.body.charged).toBe(false);
-    expect(probeCongress.headers['payment-required']).toBeUndefined();
+    expect(probeCongress.status).toBe(402);
+    expect(probeCongress.headers['payment-required']).toBeDefined();
 
-    // Unknown ticker still returns free 404 even when unpaid
-    const unknownTickerRes = await request(app).get('/api/v1/data/insider?ticker=ZZZZZZ999');
+    // Valid verified payment with unknown/missing/invalid params returns clear 404/400 (charged: false, no settlement)
+    const settleSpy = vi.fn().mockResolvedValue({ success: true, txHash: '0xnever' });
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xInsiderBuyer' }));
+    setFacilitatorSettleHandler(settleSpy);
+
+    const unknownTickerRes = await request(app)
+      .get('/api/v1/data/insider?ticker=ZZZZZZ999')
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(unknownTickerRes.status).toBe(404);
     expect(unknownTickerRes.body.charged).toBe(false);
     expect(unknownTickerRes.headers['payment-required']).toBeUndefined();
 
-    // Paid requests with missing/invalid params fail free with 400 (charged: false) before settlement
     const badInsiderNoTicker = await request(app)
       .get('/api/v1/data/insider')
       .set('PAYMENT-SIGNATURE', paidHeader);
@@ -288,6 +291,7 @@ describe('Insider & Congressional Trade Feeds (/api/v1/data/insider & /api/v1/da
       .set('PAYMENT-SIGNATURE', paidHeader);
     expect(badCongressSince.status).toBe(400);
     expect(badCongressSince.body.charged).toBe(false);
+    expect(settleSpy).not.toHaveBeenCalled();
   });
 
   it('4. Form 4 XML parser handles open-market P buys and S sells while ignoring non-open-market grants (A/M/G)', () => {

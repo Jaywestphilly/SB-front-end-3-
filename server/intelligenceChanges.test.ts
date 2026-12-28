@@ -146,7 +146,7 @@ describe('Per-Ticker Change-Detection Endpoint (GET /api/v1/intelligence/changes
     expect(decoded.accepts[0].payTo.toLowerCase()).toBe(EXPECTED_PAY_TO.toLowerCase());
   });
 
-  it('3. Missing/invalid since or missing ticker returns free HTTP 400 (charged: false), unknown ticker returns free HTTP 404', async () => {
+  it('3. Bare unpaid probe returns 402; valid paid missing/invalid params return clear 400 (charged: false), unknown ticker returns 404', async () => {
     const originalFetch = global.fetch;
     vi.spyOn(global, 'fetch').mockImplementation(async (input: any, init?: any) => {
       const url = typeof input === 'string' ? input : input?.url || '';
@@ -160,11 +160,13 @@ describe('Per-Ticker Change-Detection Endpoint (GET /api/v1/intelligence/changes
     });
 
     const probe = await request(app).get('/api/v1/intelligence/changes');
-    expect(probe.status).toBe(400);
-    expect(probe.body.charged).toBe(false);
-    expect(probe.headers['payment-required']).toBeUndefined();
+    expect(probe.status).toBe(402);
+    expect(probe.headers['payment-required']).toBeDefined();
 
     const paidHeader = makePaidHeader('0xnonce_changes_bad');
+    const settleSpy = vi.fn().mockResolvedValue({ success: true, txHash: '0xnever' });
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xChangesBuyer' }));
+    setFacilitatorSettleHandler(settleSpy);
 
     const missingTicker = await request(app)
       .get('/api/v1/intelligence/changes?since=2026-11-17T00:00:00Z')
@@ -188,11 +190,14 @@ describe('Per-Ticker Change-Detection Endpoint (GET /api/v1/intelligence/changes
     expect(badSince.headers['payment-required']).toBeUndefined();
     expect(badSince.body.charged).toBe(false);
 
-    const unknownTicker = await request(app).get('/api/v1/intelligence/changes?ticker=ZZZZZZ999&since=2026-11-17T00:00:00Z');
+    const unknownTicker = await request(app)
+      .get('/api/v1/intelligence/changes?ticker=ZZZZZZ999&since=2026-11-17T00:00:00Z')
+      .set('PAYMENT-SIGNATURE', paidHeader);
     expect(unknownTicker.status).toBe(404);
     expect(unknownTicker.headers['payment-required']).toBeUndefined();
     expect(unknownTicker.body.charged).toBe(false);
     expect(unknownTicker.body.error).toBe('unknown_ticker');
+    expect(settleSpy).not.toHaveBeenCalled();
   });
 
   it('4. Paid call detects filing, sb_score (>=2 total or >=3 factor), and 13f changes and records funnel telemetry', async () => {

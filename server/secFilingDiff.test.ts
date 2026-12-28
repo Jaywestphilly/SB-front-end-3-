@@ -440,20 +440,46 @@ describe('SEC Filing Diff Mode Suite — Financial & Item 1A Risk Factor Compari
     expect(diff.financialChanges.length).toBeGreaterThan(0);
   });
 
-  it('4. 8-K + diff returns 400 before 402; mode "foo" returns 402 unpaid and 400 with charged: false before settlement; unpaid diff with valid input returns 402 with amount 50000', async () => {
-    // A. 8-K with mode diff returns free 400 before any 402
-    const res8K = await request(app)
+  it('4. Unpaid 8-K + diff and mode "foo" return 402; valid paid invalid filingType/mode return clear 400 (charged: false) without settling; unpaid diff returns 402 with amount 50000', async () => {
+    // A. Unpaid 8-K with mode diff returns x402 402 before parameter validation; valid paid returns clear 400 without settling
+    const res8KUnpaid = await request(app)
       .post('/api/v1/sec/job')
       .send({
         ticker: 'AAPL',
         filingType: '8-K',
         mode: 'diff'
       });
-    expect(res8K.status).toBe(400);
-    expect(res8K.headers['payment-required']).toBeUndefined();
-    expect(res8K.body.error).toBe('8-K analysis is not available yet. Use filingType 10-K or 10-Q.');
+    expect(res8KUnpaid.status).toBe(402);
+    expect(res8KUnpaid.headers['payment-required']).toBeDefined();
 
-    // B. Unpaid request with mode "foo" returns clean HTTP 402; with PAYMENT-SIGNATURE it returns 400 without settling
+    let settleCalledFor8K = false;
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0x8KPayer' }));
+    setFacilitatorSettleHandler(async () => {
+      settleCalledFor8K = true;
+      return { success: true, payer: '0x8KPayer', txHash: '0x_should_not_settle' };
+    });
+
+    const header8K = Buffer.from(
+      JSON.stringify({
+        x402Version: 2,
+        authorization: { from: '0x8KPayer', to: '0x6A6f526d8686D0c9edEfc65252e720bFa5eA5708', value: '50000', nonce: '0x8k_nonce' }
+      })
+    ).toString('base64');
+
+    const res8KPaid = await request(app)
+      .post('/api/v1/sec/job')
+      .set('PAYMENT-SIGNATURE', header8K)
+      .send({
+        ticker: 'AAPL',
+        filingType: '8-K',
+        mode: 'diff'
+      });
+    expect(res8KPaid.status).toBe(400);
+    expect(res8KPaid.headers['payment-required']).toBeUndefined();
+    expect(res8KPaid.body.error).toBe('8-K analysis is not available yet. Use filingType 10-K or 10-Q.');
+    expect(settleCalledFor8K).toBe(false);
+
+    // B. Unpaid request with mode "foo" returns clean HTTP 402; with valid PAYMENT-SIGNATURE it returns 400 without settling
     const resFooUnpaid = await request(app)
       .post('/api/v1/sec/job')
       .send({

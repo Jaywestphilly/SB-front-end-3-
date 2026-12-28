@@ -48,21 +48,127 @@ export function isValidSymbolFormat(symbol: string): boolean {
 
 export interface ValidatePricedOptions {
   /**
-   * When true (unpaid probe without a payment header), enforce HTTP method (405),
-   * explicit unknown-ticker checks (free 404), and explicit invalid filingType checks
-   * on SEC Analyst (400, charged: false), while allowing missing-body / missing-param
-   * probes to proceed to a clean HTTP 402 payment challenge.
-   * When false (paid request with a payment header), run full strict validation
-   * before verify/settle so malformed paid requests fail free (charged: false).
+   * When true, skips strict parameter checks for legacy callers expecting probe behavior.
+   * For HTTP paid routes, requireX402Payment now runs validatePricedRequestPrePayment
+   * before 402 (HTTP method 405 and known-unavailable upstream 503 only) and runs full
+   * validatePricedRequestInput (pre402Probe: false) after x402 payment verification.
    */
   pre402Probe?: boolean;
 }
 
+const ENDPOINT_ALLOWED_METHODS: Record<string, string[]> = {
+  market_data: ['GET'],
+  sb_score: ['GET'],
+  earnings_pack: ['GET'],
+  sec_job: ['POST'],
+  sec_13f_intel: ['GET'],
+  research: ['POST', 'PUT'],
+  forecast: ['POST'],
+  strategy_eval: ['POST'],
+  sec_8k_events: ['GET'],
+  intelligence_changes: ['GET'],
+  space_telemetry: ['GET'],
+  signals_8k: ['GET'],
+  data_insider: ['GET'],
+  data_congress: ['GET'],
+  verdict: ['GET'],
+  filing_ping: ['GET'],
+  quote_fresh: ['GET'],
+  watch: ['POST'],
+  receipts_attest: ['POST'],
+};
+
 /**
- * Validates request format and constraints before processing payment or issuing a 402 challenge.
- * Ensures malformed paid requests fail free (charged: false) without touching facilitators,
- * while unpaid probes receive a clean HTTP 402 challenge (except unknown ticker 404,
- * invalid SEC Analyst filingType 400, and wrong HTTP method 405).
+ * Protocol-level pre-payment gate run before issuing HTTP 402 on paid routes.
+ * Enforces ONLY HTTP method (405) and known-unavailable upstream availability (503)
+ * for queried insider/congress feeds. Never runs parameter validation before 402 so
+ * bare unpaid probes on all paid routes receive a clean x402 HTTP 402 challenge.
+ */
+export function validatePricedRequestPrePayment(
+  endpointId: string,
+  method: string,
+  query: any = {}
+): PricedValidationResult {
+  const normMethod = (method || 'GET').toUpperCase();
+  const allowed = ENDPOINT_ALLOWED_METHODS[endpointId];
+  if (allowed && !allowed.includes(normMethod)) {
+    const allowHeader = allowed.join(', ');
+    return {
+      valid: false,
+      status: 405,
+      code: 'METHOD_NOT_ALLOWED',
+      error: `Method Not Allowed. ${endpointId} requires ${allowHeader}.`,
+      message: `Method Not Allowed. ${endpointId} requires ${allowHeader}.`,
+      allowHeader,
+      charged: false
+    };
+  }
+
+  // Known-unavailable upstream 503 gate when a real query target is provided
+  // (Bare unpaid probes without ticker/person still receive HTTP 402.)
+  if (endpointId === 'data_insider') {
+    const rawTicker = query?.ticker || query?.symbol;
+    const tickerStr = rawTicker !== undefined ? String(rawTicker).trim() : '';
+    if (tickerStr && isTrackedSourceKnownUnavailable('form4_insider')) {
+      return {
+        valid: false,
+        status: 503,
+        code: 'UPSTREAM_UNAVAILABLE',
+        error: 'sec_edgar_unavailable',
+        message: getTrackedSourceError('form4_insider') || 'SEC EDGAR Form 4 insider trading feed is temporarily unavailable.',
+        customJson: {
+          status: 'error',
+          code: 'UPSTREAM_UNAVAILABLE',
+          error: 'sec_edgar_unavailable',
+          message: getTrackedSourceError('form4_insider') || 'SEC EDGAR Form 4 insider trading feed is temporarily unavailable.',
+          retryable: true,
+          charged: false
+        },
+        charged: false
+      };
+    }
+  }
+
+  if (endpointId === 'data_congress') {
+    const rawTicker = query?.ticker || query?.symbol;
+    const tickerStr = rawTicker !== undefined ? String(rawTicker).trim() : '';
+    const personStr = query?.person !== undefined ? String(query.person).trim() : '';
+    if (
+      (tickerStr || personStr) &&
+      isTrackedSourceKnownUnavailable('house_disclosures') &&
+      isTrackedSourceKnownUnavailable('senate_disclosures')
+    ) {
+      return {
+        valid: false,
+        status: 503,
+        code: 'UPSTREAM_UNAVAILABLE',
+        error: 'congress_feeds_unavailable',
+        message: 'Both U.S. House Clerk and Senate eFD disclosure feeds are temporarily unavailable.',
+        customJson: {
+          status: 'error',
+          code: 'UPSTREAM_UNAVAILABLE',
+          error: 'congress_feeds_unavailable',
+          message: 'Both U.S. House Clerk and Senate eFD disclosure feeds are temporarily unavailable.',
+          chamberStatus: {
+            house: 'unavailable',
+            senate: 'unavailable'
+          },
+          retryable: true,
+          charged: false
+        },
+        charged: false
+      };
+    }
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Validates request parameters and constraints (run AFTER x402 payment verification
+ * on HTTP paid routes, or before charging on MCP tool calls).
+ * Ensures malformed or missing-parameter paid requests return a clear HTTP 400
+ * (charged: false) without settling on-chain or executing downstream handlers.
  */
 export async function validatePricedRequestInput(
   endpointId: string,

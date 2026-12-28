@@ -242,27 +242,43 @@ describe('8-K Event Monitor (GET /api/v1/signals/8k) Suite', () => {
     expect(res.headers['payment-required']).toBeUndefined();
   });
 
-  it('4. Returns free 404 (charged: false, no 402) for unknown ticker or all-unknown watchlist', async () => {
+  it('4. Returns 402 unpaid; valid paid unknown ticker or all-unknown watchlist returns 404 (charged: false, no settlement)', async () => {
     mockSecEdgarFor8k();
 
-    const singleUnknown = await request(app).get('/api/v1/signals/8k?ticker=ZZZZZZ999');
+    const unpaidUnknown = await request(app).get('/api/v1/signals/8k?ticker=ZZZZZZ999');
+    expect(unpaidUnknown.status).toBe(402);
+    expect(unpaidUnknown.headers['payment-required']).toBeDefined();
+
+    const settleSpy = vi.fn().mockResolvedValue({ success: true, txHash: '0xnever' });
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xSignalsBuyer' }));
+    setFacilitatorSettleHandler(settleSpy);
+
+    const singleUnknown = await request(app)
+      .get('/api/v1/signals/8k?ticker=ZZZZZZ999')
+      .set('PAYMENT-SIGNATURE', makePaidHeader('0xnonce_unknown_single'));
     expect(singleUnknown.status).toBe(404);
     expect(singleUnknown.headers['payment-required']).toBeUndefined();
     expect(singleUnknown.body.charged).toBe(false);
     expect(singleUnknown.body.error).toBe('unknown_ticker');
 
-    const watchlistUnknown = await request(app).get('/api/v1/signals/8k?watchlist=ZZZZZZ999,YYYYYY888');
+    const watchlistUnknown = await request(app)
+      .get('/api/v1/signals/8k?watchlist=ZZZZZZ999,YYYYYY888')
+      .set('PAYMENT-SIGNATURE', makePaidHeader('0xnonce_unknown_wl'));
     expect(watchlistUnknown.status).toBe(404);
     expect(watchlistUnknown.headers['payment-required']).toBeUndefined();
     expect(watchlistUnknown.body.charged).toBe(false);
+    expect(settleSpy).not.toHaveBeenCalled();
   });
 
-  it('5. Unpaid probe returns 402; paid malformed since/limit/>20 watchlist returns free 400 (charged: false, no settlement)', async () => {
+  it('5. Unpaid probe returns 402; valid paid malformed since/limit/>20 watchlist returns clear 400 (charged: false, no settlement)', async () => {
     const probe = await request(app).get('/api/v1/signals/8k');
     expect(probe.status).toBe(402);
     expect(probe.headers['payment-required']).toBeDefined();
 
     const paidHeader = makePaidHeader('0xnonce_invalid_inputs');
+    const settleSpy = vi.fn().mockResolvedValue({ success: true, txHash: '0xnever' });
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xSignalsBuyer' }));
+    setFacilitatorSettleHandler(settleSpy);
 
     const badSince = await request(app)
       .get('/api/v1/signals/8k?ticker=NVDA&since=not-a-date')
@@ -286,6 +302,7 @@ describe('8-K Event Monitor (GET /api/v1/signals/8k) Suite', () => {
     expect(badWatchlist.status).toBe(400);
     expect(badWatchlist.headers['payment-required']).toBeUndefined();
     expect(badWatchlist.body.charged).toBe(false);
+    expect(settleSpy).not.toHaveBeenCalled();
   });
 
   it('6. Paid x402 request returns newest-first 8-K filings with itemLabels, SEC links, filing-text summaries, and records funnel telemetry', async () => {

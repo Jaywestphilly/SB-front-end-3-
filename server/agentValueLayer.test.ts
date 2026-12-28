@@ -15,7 +15,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 import { validateDiscoveryExtension } from '@x402/extensions/bazaar';
 import { app } from '../server.impl.js';
@@ -24,6 +24,11 @@ import {
   BAZAAR_DISCOVERY_EXTENSIONS,
   BASE_USDC_CONTRACT,
 } from './x402PaymentService.js';
+import {
+  setFacilitatorVerifyHandler,
+  setFacilitatorSettleHandler,
+  resetFacilitatorMock,
+} from './testSetup/facilitatorMock.js';
 import {
   computeDeterministicVerdict,
   scoreToGrade,
@@ -215,45 +220,91 @@ describe('PART 1, 2, 3, 4, 6 — x402 Unpaid 402 Challenges, Free Input Validati
     expect(wrappedHeader.accepts[0].amount).toBe('20000');
   });
 
-  it('GET /api/v1/intelligence/verdict rejects invalid/unsupported inputs for free (charged: false)', async () => {
-    // Paid request missing required ticker/asset fails free BEFORE settlement
+  const makeValidPaidSig = (nonce: string) =>
+    Buffer.from(
+      JSON.stringify({
+        x402Version: 2,
+        payload: {
+          signature: '0xvalid_test_sig',
+          authorization: { from: '0xTestBuyerAgentValue', nonce },
+        },
+      })
+    ).toString('base64');
+
+  it('GET /api/v1/intelligence/verdict returns 402 bare unpaid, and clear 400/404 after valid payment', async () => {
+    // Bare unpaid & invalid-param unpaid both return HTTP 402 before parameter validation
+    const bareUnpaid = await request(app).get('/api/v1/intelligence/verdict');
+    expect(bareUnpaid.status).toBe(402);
+    expect(decodePaymentRequiredHeader(bareUnpaid.headers['payment-required']).accepts[0].amount).toBe('20000');
+
+    const badFormatUnpaid = await request(app).get('/api/v1/intelligence/verdict?ticker=$$BAD!!');
+    expect(badFormatUnpaid.status).toBe(402);
+
+    // Valid verified payment with missing/invalid/unsupported params returns clear 400/404 (charged: false, no settlement)
+    let settleCalled = false;
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xTestBuyerAgentValue' }));
+    setFacilitatorSettleHandler(async () => {
+      settleCalled = true;
+      return { success: true, txHash: '0xshould_not_settle' };
+    });
+
     const missingPaid = await request(app)
       .get('/api/v1/intelligence/verdict')
-      .set('PAYMENT-SIGNATURE', 'dummy-unsettled-header');
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xverdict_missing'));
     expect(missingPaid.status).toBe(400);
     expect(missingPaid.body.charged).toBe(false);
+    expect(missingPaid.body.field).toBe('ticker');
 
-    // Explicit invalid ticker format fails free even on unpaid probe
-    const badFormat = await request(app).get('/api/v1/intelligence/verdict?ticker=$$BAD!!');
+    const badFormat = await request(app)
+      .get('/api/v1/intelligence/verdict?ticker=$$BAD!!')
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xverdict_badfmt'));
     expect(badFormat.status).toBe(400);
     expect(badFormat.body.charged).toBe(false);
 
-    const unsupportedAsset = await request(app).get('/api/v1/intelligence/verdict?asset=NOTAREALCOIN999');
+    const unsupportedAsset = await request(app)
+      .get('/api/v1/intelligence/verdict?asset=NOTAREALCOIN999')
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xverdict_unsup'));
     expect(unsupportedAsset.status).toBe(404);
     expect(unsupportedAsset.body.charged).toBe(false);
     expect(Array.isArray(unsupportedAsset.body.supportedCryptoAssets)).toBe(true);
     expect(unsupportedAsset.body.supportedCryptoAssets).toContain('BTC');
+    expect(settleCalled).toBe(false);
+    resetFacilitatorMock();
   });
 
-  it('GET /api/v1/intelligence/filing-ping returns 402 at exact $0.005 (5000 atomic USDC) and free 400 on bad input', async () => {
+  it('GET /api/v1/intelligence/filing-ping returns 402 bare unpaid ($0.005) and clear 400 after valid payment on bad input', async () => {
+    const bareRes = await request(app).get('/api/v1/intelligence/filing-ping');
+    expect(bareRes.status).toBe(402);
+    expect(decodePaymentRequiredHeader(bareRes.headers['payment-required']).accepts[0].amount).toBe('5000');
+
     const res = await request(app).get('/api/v1/intelligence/filing-ping?ticker=NVDA');
     expect(res.status).toBe(402);
     const reqHeader = decodePaymentRequiredHeader(res.headers['payment-required']);
     expect(reqHeader.accepts[0].amount).toBe('5000');
     expect(validateDiscoveryExtension(res.body.extensions.bazaar).valid).toBe(true);
 
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xTestBuyerAgentValue' }));
+
     const missingTickerPaid = await request(app)
       .get('/api/v1/intelligence/filing-ping')
-      .set('PAYMENT-SIGNATURE', 'dummy-unsettled-header');
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xfping_missing'));
     expect(missingTickerPaid.status).toBe(400);
     expect(missingTickerPaid.body.charged).toBe(false);
+    expect(missingTickerPaid.body.field).toBe('ticker');
 
-    const badSince = await request(app).get('/api/v1/intelligence/filing-ping?ticker=NVDA&since=not-a-date');
+    const badSince = await request(app)
+      .get('/api/v1/intelligence/filing-ping?ticker=NVDA&since=not-a-date')
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xfping_badsince'));
     expect(badSince.status).toBe(400);
     expect(badSince.body.charged).toBe(false);
+    resetFacilitatorMock();
   });
 
-  it('GET /api/v1/market/quote-fresh returns 402 at exact $0.005 (5000 atomic USDC) without colliding with $0.01 /market/quote', async () => {
+  it('GET /api/v1/market/quote-fresh returns 402 bare unpaid ($0.005) without colliding with $0.01 /market/quote and 400 after valid payment', async () => {
+    const bareFresh = await request(app).get('/api/v1/market/quote-fresh');
+    expect(bareFresh.status).toBe(402);
+    expect(decodePaymentRequiredHeader(bareFresh.headers['payment-required']).accepts[0].amount).toBe('5000');
+
     const freshRes = await request(app).get('/api/v1/market/quote-fresh?ticker=NVDA');
     expect(freshRes.status).toBe(402);
     const freshHeader = decodePaymentRequiredHeader(freshRes.headers['payment-required']);
@@ -266,14 +317,22 @@ describe('PART 1, 2, 3, 4, 6 — x402 Unpaid 402 Challenges, Free Input Validati
     const legacyHeader = decodePaymentRequiredHeader(legacyQuoteRes.headers['payment-required']);
     expect(legacyHeader.accepts[0].amount).toBe('10000');
 
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xTestBuyerAgentValue' }));
+
     const missingTickerPaid = await request(app)
       .get('/api/v1/market/quote-fresh')
-      .set('PAYMENT-SIGNATURE', 'dummy-unsettled-header');
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xqf_missing'));
     expect(missingTickerPaid.status).toBe(400);
     expect(missingTickerPaid.body.charged).toBe(false);
+    expect(missingTickerPaid.body.field).toBe('ticker');
+    resetFacilitatorMock();
   });
 
-  it('POST /api/v1/intelligence/watch returns 402 at exact $0.05 (50000 atomic USDC) and free 400 on invalid tickers/events/SSRF webhook', async () => {
+  it('POST /api/v1/intelligence/watch returns 402 bare unpaid ($0.05) and clear 400 after valid payment on invalid tickers/events/SSRF webhook', async () => {
+    const bareWatch = await request(app).post('/api/v1/intelligence/watch').send({});
+    expect(bareWatch.status).toBe(402);
+    expect(decodePaymentRequiredHeader(bareWatch.headers['payment-required']).accepts[0].amount).toBe('50000');
+
     const res = await request(app)
       .post('/api/v1/intelligence/watch')
       .send({ tickers: ['NVDA', 'AAPL'], events: ['8k', 'form4'] });
@@ -282,9 +341,12 @@ describe('PART 1, 2, 3, 4, 6 — x402 Unpaid 402 Challenges, Free Input Validati
     expect(reqHeader.accepts[0].amount).toBe('50000');
     expect(validateDiscoveryExtension(res.body.extensions.bazaar).valid).toBe(true);
 
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xTestBuyerAgentValue' }));
+
     // Too many tickers (>5)
     const tooMany = await request(app)
       .post('/api/v1/intelligence/watch')
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xwatch_toomany'))
       .send({ tickers: ['NVDA', 'AAPL', 'MSFT', 'AMZN', 'META', 'TSLA'], events: ['8k'] });
     expect(tooMany.status).toBe(400);
     expect(tooMany.body.charged).toBe(false);
@@ -292,19 +354,26 @@ describe('PART 1, 2, 3, 4, 6 — x402 Unpaid 402 Challenges, Free Input Validati
     // Invalid event type
     const badEvent = await request(app)
       .post('/api/v1/intelligence/watch')
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xwatch_badevent'))
       .send({ tickers: ['NVDA'], events: ['made_up_event'] });
     expect(badEvent.status).toBe(400);
     expect(badEvent.body.charged).toBe(false);
 
-    // SSRF webhook URL blocked before payment
+    // SSRF webhook URL blocked after payment verification (before settlement/execution)
     const ssrfRes = await request(app)
       .post('/api/v1/intelligence/watch')
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xwatch_ssrf'))
       .send({ tickers: ['NVDA'], events: ['8k'], webhookUrl: 'https://169.254.169.254/latest/meta-data/' });
     expect(ssrfRes.status).toBe(400);
     expect(ssrfRes.body.charged).toBe(false);
+    resetFacilitatorMock();
   });
 
-  it('POST /api/v1/receipts/attest returns 402 at exact $0.01 (10000 atomic USDC) and free 400 on missing/invalid input', async () => {
+  it('POST /api/v1/receipts/attest returns 402 bare unpaid ($0.01) and clear 400 after valid payment on missing/invalid input', async () => {
+    const bareAttest = await request(app).post('/api/v1/receipts/attest').send({});
+    expect(bareAttest.status).toBe(402);
+    expect(decodePaymentRequiredHeader(bareAttest.headers['payment-required']).accepts[0].amount).toBe('10000');
+
     const res = await request(app)
       .post('/api/v1/receipts/attest')
       .send({ receiptId: 'rcpt_00112233445566778899aabb' });
@@ -313,18 +382,22 @@ describe('PART 1, 2, 3, 4, 6 — x402 Unpaid 402 Challenges, Free Input Validati
     expect(reqHeader.accepts[0].amount).toBe('10000');
     expect(validateDiscoveryExtension(res.body.extensions.bazaar).valid).toBe(true);
 
+    setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xTestBuyerAgentValue' }));
+
     const emptyPaid = await request(app)
       .post('/api/v1/receipts/attest')
-      .set('PAYMENT-SIGNATURE', 'dummy-unsettled-header')
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xattest_empty'))
       .send({});
     expect(emptyPaid.status).toBe(400);
     expect(emptyPaid.body.charged).toBe(false);
 
     const badHash = await request(app)
       .post('/api/v1/receipts/attest')
+      .set('PAYMENT-SIGNATURE', makeValidPaidSig('0xattest_badhash'))
       .send({ payloadHash: 'not-a-valid-sha256' });
     expect(badHash.status).toBe(400);
     expect(badHash.body.charged).toBe(false);
+    resetFacilitatorMock();
   });
 
   it('All 5 new free /sample routes return HTTP 200 labeled sample: true with expected schema fields', async () => {

@@ -13,7 +13,7 @@ import { declareDiscoveryExtension, validateDiscoveryExtension } from '@x402/ext
 import { inMemoryAgentRegistry, inMemoryKeyRegistry, inMemoryWalletRegistry } from './agentPlatform.js';
 import { inMemorySettlementRegistry } from './agentExchangeApi.js';
 import { recordMachineCommerceEvent } from './agentTelemetry.js';
-import { validatePricedRequestInput } from './x402InputValidation.js';
+import { validatePricedRequestInput, validatePricedRequestPrePayment } from './x402InputValidation.js';
 import { SecIntelService } from '../src/services/secIntelService.js';
 import { verifyUiCookie, uiBypassAllowed } from './uiSession.js';
 import {
@@ -2075,19 +2075,7 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
       req.header('x-402-payment-proof') ||
       req.header('X-402-Payment-Proof');
 
-    // Enforce method (405), missing/invalid ticker (free 400), unknown-ticker (free 404),
-    // invalid SEC Analyst filingType (free 400), and known-unavailable upstream (free 503)
-    // before issuing HTTP 402 or touching facilitators.
-    const validationResult = await validatePricedRequestInput(
-      endpointConfig.id,
-      req.originalUrl || fullPath,
-      req.method,
-      req.query,
-      req.body,
-      { pre402Probe: !paymentHeader }
-    );
-    if (!validationResult.valid) {
-      const failure = validationResult as any;
+    const sendValidationFailure = (failure: any) => {
       res.setHeader('Cache-Control', 'no-store, private');
       res.removeHeader('PAYMENT-REQUIRED');
       if (failure.allowHeader) {
@@ -2105,6 +2093,18 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
         ...(failure.example ? { example: failure.example } : {}),
         charged: false
       });
+    };
+
+    // Enforce ONLY HTTP method (405) and known-unavailable queried upstream (503)
+    // before issuing HTTP 402. Parameter validation runs AFTER x402 payment verification
+    // so bare unpaid calls to all paid routes return HTTP 402 with PAYMENT-REQUIRED.
+    const prePaymentCheck = validatePricedRequestPrePayment(
+      endpointConfig.id,
+      req.method,
+      req.query
+    );
+    if (!prePaymentCheck.valid) {
+      return sendValidationFailure(prePaymentCheck);
     }
 
     const rawAuth = req.headers.authorization || (req.headers['x-agent-key'] as string);
@@ -2507,6 +2507,20 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
           });
         } catch {
           // Non-fatal telemetry error
+        }
+
+        // Post-payment parameter validation: valid payment verified; reject missing or
+        // invalid parameters with a clear HTTP 400 (or 404/503) without settling on-chain.
+        const postPaymentValidation = await validatePricedRequestInput(
+          endpointConfig.id,
+          req.originalUrl || fullPath,
+          req.method,
+          req.query,
+          req.body,
+          { pre402Probe: false }
+        );
+        if (!postPaymentValidation.valid) {
+          return sendValidationFailure(postPaymentValidation);
         }
 
         // Step B: Settle payment through facilitator

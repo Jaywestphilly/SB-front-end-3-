@@ -471,8 +471,8 @@ describe('Audit Branch 1: x402 Replay & Bypass Hardening Suite', () => {
     });
   });
 
-  describe('5. Missing ticker free 400 & Insider/Congress upstream unavailable free 503 before 402', () => {
-    it('returns free 400 (charged:false, no PAYMENT-REQUIRED) when required ticker is omitted', async () => {
+  describe('5. Bare unpaid routes return 402 before param validation & Insider/Congress upstream unavailable free 503 before 402', () => {
+    it('returns x402 402 when required ticker is omitted unpaid, and clear 400 (charged:false) after valid payment', async () => {
       const getRoutes = [
         '/api/v1/intelligence/verdict',
         '/api/v1/market/quote',
@@ -487,18 +487,32 @@ describe('Audit Branch 1: x402 Replay & Bypass Hardening Suite', () => {
 
       for (const route of getRoutes) {
         const res = await request(app).get(route);
-        expect(res.status, `Expected free 400 on ${route}`).toBe(400);
-        expect(res.body.charged).toBe(false);
-        expect(res.headers['payment-required']).toBeUndefined();
+        expect(res.status, `Expected x402 402 on bare unpaid ${route}`).toBe(402);
+        expect(res.headers['payment-required']).toBeDefined();
         expect(res.headers['cache-control']).toBe('no-store, private');
       }
 
       for (const postRoute of ['/api/v1/sec/analyst', '/api/v1/sec/job']) {
         const res = await request(app).post(postRoute).send({});
-        expect(res.status, `Expected free 400 on POST ${postRoute}`).toBe(400);
+        expect(res.status, `Expected x402 402 on bare unpaid POST ${postRoute}`).toBe(402);
+        expect(res.headers['payment-required']).toBeDefined();
+      }
+
+      // After valid payment verification, missing required ticker returns clear 400 (charged: false, no settlement)
+      const settleSpy = vi.fn().mockResolvedValue({ success: true, txHash: '0xnever' });
+      setFacilitatorVerifyHandler(async () => ({ isValid: true, payer: '0xBuyerMissingTicker' }));
+      setFacilitatorSettleHandler(settleSpy);
+
+      for (let i = 0; i < getRoutes.length; i++) {
+        const route = getRoutes[i];
+        const res = await request(app)
+          .get(route)
+          .set('PAYMENT-SIGNATURE', makeSignedX402Header({ nonce: `0xmissing_get_${i}` }));
+        expect(res.status, `Expected paid 400 on ${route}`).toBe(400);
         expect(res.body.charged).toBe(false);
         expect(res.headers['payment-required']).toBeUndefined();
       }
+      expect(settleSpy).not.toHaveBeenCalled();
     });
 
     it('returns free 503 before 402 when insider or both congress upstreams are unavailable (including fresh boot), and recovers after success', async () => {
