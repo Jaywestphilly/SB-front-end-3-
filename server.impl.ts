@@ -860,7 +860,7 @@ app.get('/api/v1/benchmark/methodology', (req, res) => {
 
 app.get('/.well-known/x402list.txt', (_req, res) => {
   res.setHeader('Content-Type', 'text/plain');
-  return res.status(200).send('x402list-verify-ZYKyA4-o5e_y370ZiumJz1gXUMqMmnkK66p-z9S09Os');
+  return res.status(200).send('x402list-verify-XB92OT2d1SwZoQ_vuQmBqKX5LY7yuUGJKaPeozbJ4Uo');
 });
 
 // Free Signal Endpoint: Real SEC events from the last 24 hours on the watchlist
