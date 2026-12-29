@@ -863,6 +863,11 @@ app.get('/.well-known/x402list.txt', (_req, res) => {
   return res.status(200).send('x402list-verify-XB92OT2d1SwZoQ_vuQmBqKX5LY7yuUGJKaPeozbJ4Uo');
 });
 
+app.get('/.well-known/rooms-verify.txt', (_req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  return res.status(200).send('rooms-verify=8474e5a5e3d5fa1976420a1b1cc0faa4');
+});
+
 // Free Signal Endpoint: Real SEC events from the last 24 hours on the watchlist
 app.get(['/api/v1/signals/daily-triggers', '/api/signals/daily-triggers'], async (req, res) => {
   res.setHeader('Content-Type', 'application/json');

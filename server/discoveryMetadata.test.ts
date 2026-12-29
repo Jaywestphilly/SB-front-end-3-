@@ -230,4 +230,21 @@ describe('Discovery Metadata & Self-Correcting 400 Examples Suite', () => {
       expect(PRICED_ENDPOINTS.sec_job.priceDisplay).toBe('$0.05');
     });
   });
+
+  // =========================================================================
+  // REQUIREMENT 5: Rooms Domain Verification Proof
+  // =========================================================================
+  describe('5. Rooms Domain Verification Proof (/.well-known/rooms-verify.txt)', () => {
+    it('serves exact plain-text token on GET /.well-known/rooms-verify.txt and matches public/.well-known/rooms-verify.txt', async () => {
+      const expected = 'rooms-verify=8474e5a5e3d5fa1976420a1b1cc0faa4';
+      const res = await request(app).get('/.well-known/rooms-verify.txt');
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toMatch(/^text\/plain\b/i);
+      expect(res.text).toBe(expected);
+
+      const staticPath = path.join(process.cwd(), 'public', '.well-known', 'rooms-verify.txt');
+      expect(fs.readFileSync(staticPath, 'utf8')).toBe(expected);
+    });
+  });
 });
+
