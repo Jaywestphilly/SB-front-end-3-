@@ -33,7 +33,7 @@ export const CRYSTAL_FRAME_ASSETS = {
 /**
  * Shared photorealistic quartz crystal frame overlay.
  * Renders one of the 4 shared lightweight transparent WebP crystal frames:
- * - "card": stacked 2-shard broken-stone frame on <420px mobile + 3-shard broken-stone frame on >=420px
+ * - "card": one faceted quartz slab for the whole watchlist card (no split shards)
  * - "slab": tapered faceted quartz crystal bar frame (Menu bars, Home CTAs, Search prism, Brand)
  * - "keycap": brilliant-cut 3D floating gemstone frame (Bottom Dock gems, COPILOT, MY BLOC, Search/Menu jewels)
  * Strictly decorative (aria-hidden, pointer-events-none) so it never blocks taps or scrolling.
@@ -46,7 +46,8 @@ export const CrystalFacetsOverlay: React.FC<{
     return (
       <div
         aria-hidden="true"
-        data-testid="crystal-broken-stone-overlay"
+        data-testid="crystal-card-single-frame-layer"
+        data-crystal-frame-variant="card"
         style={{
           position: "absolute",
           inset: 0,
@@ -56,23 +57,13 @@ export const CrystalFacetsOverlay: React.FC<{
         }}
         className={`sb-crystal-facets pointer-events-none absolute inset-0 w-full h-full z-[1] ${className}`}
       >
-        {/* Mobile (<420px, including 390px iPhone): Real 2-shard broken quartz stone with physical horizontal fracture gap */}
         <img
-          src={CRYSTAL_FRAME_ASSETS.cardMobile}
+          src={CRYSTAL_FRAME_ASSETS.barBase}
           alt=""
           aria-hidden="true"
           decoding="async"
-          data-testid="crystal-card-mobile-seams"
-          className="sb-crystal-frame-img sb-crystal-card-frame sb-crystal-card-stone-mobile sb-crystal-card-seams"
-        />
-        {/* Landscape & Desktop (>=420px): Real 3-shard broken quartz stone with V-notch fracture joints & cyan->violet->amber rim */}
-        <img
-          src={CRYSTAL_FRAME_ASSETS.cardWide}
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          data-testid="crystal-card-desktop-seams"
-          className="sb-crystal-frame-img sb-crystal-card-frame sb-crystal-card-stone-desktop sb-crystal-card-seams"
+          data-testid="crystal-card-single-frame"
+          className="sb-crystal-frame-img sb-crystal-card-frame sb-crystal-card-stone-single"
         />
       </div>
     );

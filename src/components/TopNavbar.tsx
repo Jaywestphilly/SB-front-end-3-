@@ -124,7 +124,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         : menuKey === "developers"
           ? "sapphire"
           : "diamond";
-    const triggerClass = `sb-crystal-cut sb-crystal-cut--${triggerTone} sb-hologlass-btn min-h-[44px] px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
+    const triggerClass = `sb-x-nav sb-crystal-cut sb-crystal-cut--${triggerTone} sb-hologlass-btn px-3 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
       isActive ? "font-black" : ""
     }`;
 
@@ -333,7 +333,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             onSelectTab("what_changed");
           }}
           data-crystal-tone="cyan"
-          className="sb-crystal-cut sb-crystal-cut--cyan sb-hologlass-btn min-h-[44px] px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+          className="sb-x-nav sb-crystal-cut sb-crystal-cut--cyan sb-hologlass-btn px-3 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
         >
           <Activity
             className={`w-3.5 h-3.5 shrink-0 ${
@@ -379,7 +379,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             aria-haspopup="menu"
             onClick={() => triggerHaptic("selection")}
             data-crystal-tone="amethyst-edge"
-            className="sb-crystal-cut sb-crystal-cut--amethyst-edge sb-hologlass-btn min-h-[44px] px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sb-x-nav sb-crystal-cut sb-crystal-cut--amethyst-edge sb-hologlass-btn px-3 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             title="Stock Bloc Merch & Books Store"
           >
             <ShoppingBag
@@ -468,7 +468,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             onSelectTab("brand");
           }}
           data-crystal-tone="diamond"
-          className="sb-crystal-cut sb-crystal-cut--diamond sb-hologlass-btn min-h-[44px] px-3 py-1.5 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+          className="sb-x-nav sb-crystal-cut sb-crystal-cut--diamond sb-hologlass-btn px-3 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
           title="About Stock Bloc & The Stock Bloc Manifesto"
         >
           <Info

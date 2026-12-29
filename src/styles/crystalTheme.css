@@ -325,23 +325,14 @@
   filter: brightness(1.08);
 }
 
-/* Mobile (<420px) stacked 2-shard broken-stone frame ON at 390px; desktop (>=420px) switches to 3-shard wide frame */
-.sb-crystal-card-stone-mobile {
+/* Mobile uses one slab. Legacy split-stone classes stay hidden. */
+.sb-crystal-card-stone-single {
   display: block;
 }
 
+.sb-crystal-card-stone-mobile,
 .sb-crystal-card-stone-desktop {
   display: none;
-}
-
-@media (min-width: 420px) {
-  .sb-crystal-card-stone-mobile {
-    display: none;
-  }
-
-  .sb-crystal-card-stone-desktop {
-    display: block;
-  }
 }
 
 /* Faceted Cut-Crystal Lozenge Micro-Badges (SB Score amber gem, 1D +% emerald/rose gem, zap diamond) */
@@ -395,16 +386,22 @@
     drop-shadow(0 0 13px var(--crystal-glow));
 }
 
-.sb-crystal-dock-keycap.sb-crystal-slab--active {
-  transform: translateY(-5px) scale(1.08) translateZ(0);
-  filter:
-    brightness(1.16)
-    drop-shadow(0 12px 20px rgba(1, 5, 12, 0.94))
-    drop-shadow(0 0 20px var(--crystal-glow));
+.sb-crystal-dock-keycap,
+.sb-crystal-dock-keycap.sb-crystal-slab--active,
+.sb-crystal-dock-keycap:active {
+  transform: none;
+  width: auto;
+  height: var(--sb-x-dock);
+  min-height: var(--sb-x-dock) !important;
+  max-height: var(--sb-x-dock);
+  flex: 1 1 0;
 }
 
-.sb-crystal-dock-keycap:active {
-  transform: translateY(1px) scale(0.97);
+.sb-crystal-dock-keycap.sb-crystal-slab--active {
+  filter:
+    brightness(1.12)
+    drop-shadow(0 8px 14px rgba(1, 5, 12, 0.9))
+    drop-shadow(0 0 12px var(--crystal-glow));
 }
 
 /* ==========================================================================
@@ -438,9 +435,16 @@ html.day-mode .sb-optical-hud-backdrop {
 html.day-mode [data-testid="crystal-mobile-menu"],
 html.day-mode .sb-crystal-card-shell,
 html.day-mode .sb-crystal-card,
-html.day-mode .sb-crystal-slab {
+html.day-mode .sb-crystal-slab,
+html.day-mode .sb-x-sheet,
+html.day-mode .sb-x-chip-bar {
   filter: invert(1) hue-rotate(180deg);
   color: #ffffff !important;
+}
+
+html.day-mode .sb-x-sheet .sb-crystal-slab,
+html.day-mode .sb-x-chip-bar .xeno-cmd-btn {
+  filter: none;
 }
 
 /* Elements nested inside already-inverted dark crystal zones must NOT invert a second time */
@@ -599,5 +603,258 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
     transition: none !important;
     animation: none !important;
     transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   CRYSTAL SIZE SYSTEM
+   One height, one cut, one gap. Phone tokens scale up at 1024px.
+   ========================================================================== */
+.sb-x-head,
+.sb-x-emblem,
+.sb-x-account,
+.sb-x-status,
+.sb-x-gem {
+  height: var(--sb-x-header) !important;
+  min-height: var(--sb-x-header) !important;
+  max-height: var(--sb-x-header) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box;
+}
+
+.sb-x-gem {
+  width: var(--sb-x-gem) !important;
+  min-width: var(--sb-x-gem) !important;
+  max-width: var(--sb-x-gem) !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  overflow: hidden;
+}
+
+.sb-x-emblem {
+  overflow: hidden;
+  padding-left: var(--sb-x-pad) !important;
+  padding-right: var(--sb-x-pad) !important;
+}
+
+.sb-x-emblem .sb-x-emblem-spikes {
+  display: none;
+}
+
+.sb-x-emblem img,
+.sb-x-emblem svg:not(.sb-x-emblem-spikes) {
+  max-height: 22px;
+  max-width: 22px;
+}
+
+.sb-x-status {
+  padding-left: var(--sb-x-pad) !important;
+  padding-right: var(--sb-x-pad) !important;
+}
+
+.sb-x-status .tabular-nums-strict {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-x-account [data-testid$="avatar-initial"] {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px;
+}
+
+.sb-fold-header-inner {
+  align-items: center;
+}
+
+@media (max-width: 639px) {
+  .sb-fold-header-inner {
+    flex-wrap: wrap;
+    row-gap: 6px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    min-height: 0 !important;
+  }
+}
+
+.sb-x-menu {
+  top: var(--sb-x-menu-top) !important;
+  padding-bottom: var(--sb-x-dock-clear) !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-x-gap);
+}
+
+.sb-x-menu-grid {
+  gap: var(--sb-x-gap);
+  align-items: stretch;
+}
+
+.sb-x-menu a.sb-crystal-slab,
+.sb-x-menu button.sb-crystal-slab {
+  height: var(--sb-x-menu) !important;
+  min-height: var(--sb-x-menu) !important;
+  max-height: var(--sb-x-menu) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: var(--sb-x-pad) !important;
+  padding-right: var(--sb-x-pad) !important;
+}
+
+.sb-crystal-dock-keycap span {
+  font-size: var(--sb-x-label) !important;
+  line-height: 1 !important;
+}
+
+@media (min-width: 768px) {
+  .sb-crystal-dock-keycap,
+  .sb-crystal-dock-keycap.sb-crystal-slab--active {
+    flex: 0 0 var(--sb-x-dock-w) !important;
+    width: var(--sb-x-dock-w) !important;
+    height: var(--sb-x-dock-lg) !important;
+    min-height: var(--sb-x-dock-lg) !important;
+    max-height: var(--sb-x-dock-lg) !important;
+  }
+}
+
+.sb-x-nav {
+  height: var(--sb-x-header-lg) !important;
+  min-height: var(--sb-x-header-lg) !important;
+  max-height: var(--sb-x-header-lg) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.sb-x-cta {
+  height: var(--sb-x-cta) !important;
+  min-height: var(--sb-x-cta) !important;
+  max-height: var(--sb-x-cta) !important;
+  width: 100%;
+  justify-content: center !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+@media (min-width: 640px) {
+  .sb-x-cta {
+    width: auto;
+    min-width: 220px;
+  }
+}
+
+.sb-x-play {
+  width: var(--sb-x-play) !important;
+  height: var(--sb-x-play) !important;
+  min-width: var(--sb-x-play) !important;
+  min-height: var(--sb-x-play) !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb-x-chip,
+.sb-x-chip-bar .xeno-cmd-btn,
+.sb-x-chip-bar button {
+  height: var(--sb-x-chip) !important;
+  min-height: var(--sb-x-chip) !important;
+  max-height: var(--sb-x-chip) !important;
+  border-radius: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: var(--sb-x-pad) !important;
+  padding-right: var(--sb-x-pad) !important;
+  clip-path: polygon(
+    var(--sb-x-cut) 0,
+    calc(100% - var(--sb-x-cut)) 0,
+    100% var(--sb-x-cut),
+    100% calc(100% - var(--sb-x-cut)),
+    calc(100% - var(--sb-x-cut)) 100%,
+    var(--sb-x-cut) 100%,
+    0 calc(100% - var(--sb-x-cut)),
+    0 var(--sb-x-cut)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -2px 0 rgba(0, 245, 212, 0.22);
+}
+
+.sb-x-sheet {
+  position: relative;
+  background:
+    linear-gradient(165deg, rgba(10, 28, 46, 0.92) 0%, rgba(4, 14, 28, 0.94) 100%);
+  clip-path: polygon(
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    16px 100%,
+    0 calc(100% - 16px),
+    0 16px
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(186, 230, 253, 0.35),
+    0 18px 32px rgba(1, 6, 14, 0.55);
+}
+
+.sb-x-sheet .sb-crystal-menu-tray {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.sb-x-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 14%),
+    linear-gradient(90deg, rgba(0, 245, 212, 0.16), transparent 14%, transparent 86%, rgba(56, 189, 248, 0.18));
+  z-index: 3;
+}
+
+.sb-x-sheet-row {
+  height: 64px !important;
+  min-height: 64px !important;
+  max-height: 64px !important;
+  overflow: hidden;
+  align-items: center !important;
+}
+
+.sb-x-sheet-row p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 639px) {
+  .sb-crystal-card {
+    min-height: var(--sb-x-card);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sb-x-head,
+  .sb-x-emblem,
+  .sb-x-account,
+  .sb-x-status,
+  .sb-x-gem {
+    height: var(--sb-x-header-lg) !important;
+    min-height: var(--sb-x-header-lg) !important;
+    max-height: var(--sb-x-header-lg) !important;
+  }
+
+  .sb-x-gem {
+    width: var(--sb-x-gem-lg) !important;
+    min-width: var(--sb-x-gem-lg) !important;
+    max-width: var(--sb-x-gem-lg) !important;
   }
 }

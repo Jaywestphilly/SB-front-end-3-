@@ -57,12 +57,11 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     }
 
     // Card variant renders BOTH active mobile (<420px 2-shard) and desktop (>=420px 3-shard) shared WebP broken-stone frames
-    const mobileStone = container.querySelector('[data-testid="crystal-card-mobile-seams"]') as HTMLImageElement | null;
-    const desktopStone = container.querySelector('[data-testid="crystal-card-desktop-seams"]') as HTMLImageElement | null;
-    expect(mobileStone).not.toBeNull();
-    expect(desktopStone).not.toBeNull();
-    expect(mobileStone!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.cardMobile);
-    expect(desktopStone!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.cardWide);
+    const singleFrame = container.querySelector('[data-testid="crystal-card-single-frame"]') as HTMLImageElement | null;
+    expect(singleFrame).not.toBeNull();
+    expect(singleFrame!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.barBase);
+    expect(container.querySelector('[data-testid="crystal-card-mobile-seams"]')).toBeNull();
+    expect(container.querySelector('[data-testid="crystal-card-desktop-seams"]')).toBeNull();
 
     // Keycap variant uses the shared brilliant-cut 3D gemstone frame
     const keycapImg = container.querySelector('[data-crystal-frame-variant="keycap"] img.sb-crystal-frame-img') as HTMLImageElement | null;
@@ -383,7 +382,7 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(css).toContain(".sb-crystal-card");
     expect(css).toContain(".sb-crystal-frame-img");
     // Mobile (<420px) broken-stone frame is ON by default (not hidden under 420px)
-    expect(css).toMatch(/\.sb-crystal-card-stone-mobile\s*\{\s*display:\s*block;/);
+    expect(css).toMatch(/\.sb-crystal-card-stone-single\s*\{\s*display:\s*block;/);
     // Dock tray has NO rounded capsule rectangle (border-radius: 0, background: transparent)
     expect(css).toMatch(/\.sb-crystal-dock-tray\s*\{[^}]*border-radius:\s*0;[^}]*background:\s*transparent;/s);
     // Card shell uses transparent background so shared WebP broken-stone silhouette defines the shape (no rectangular box)

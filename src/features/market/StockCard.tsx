@@ -1019,7 +1019,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           }
         }}
         data-testid={`stock-card-crystal-${stock.symbol}`}
-        className={`xeno-watchlist-pod sb-crystal-card ${!isPositive && !isQuotePending ? "sb-crystal-card--bearish" : ""} relative z-10 w-full px-4 sm:px-6 py-3.5 sm:py-4 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
+        className={`xeno-watchlist-pod sb-crystal-card sb-x-card ${!isPositive && !isQuotePending ? "sb-crystal-card--bearish" : ""} relative z-10 w-full px-3 sm:px-5 py-3 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
           stock.isPinned ? "ring-1 ring-[#00f5d4]/65" : ""
         } ${
           isShaking ? "ring-2 ring-amber-400 bg-amber-950/20 animate-shake-card" : ""
@@ -1145,7 +1145,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   const sbStyle = getSBScoreColor(signal.score);
                   return (
                     <div
-                      className={`sb-crystal-gem-pill inline-flex items-center gap-1 px-2 py-0.5 border transition-all tabular-telemetry ${sbStyle.badgeClass}`}
+                      className={`sb-crystal-gem-pill sb-x-chip inline-flex items-center gap-1 px-2 border tabular-telemetry ${sbStyle.badgeClass}`}
                       title={`SB Score: ${signal.score}/100 (${sbStyle.tier} - ${sbStyle.tierDescription}) • 1D: ${signal.momentum.detail} • 52W: ${signal.relativeStrength.detail}`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${sbStyle.dotClass}`} />
@@ -1156,13 +1156,13 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   );
                 })()
               ) : (
-                <span className="sb-crystal-gem-pill inline-flex items-center gap-1 px-2 py-0.5 border border-amber-400/55 bg-amber-500/15 text-amber-200 text-[9px] font-mono font-bold tracking-wider uppercase">
+                <span className="sb-crystal-gem-pill sb-x-chip inline-flex items-center gap-1 px-2 border border-sky-400/55 bg-sky-950/80 text-sky-100 text-[9px] font-mono font-bold tracking-wider uppercase">
                   IPO LIVE
                 </span>
               )}
 
               {stock.symbol.toUpperCase() === "SPCX" && (
-                <span className="px-1.5 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/45 text-[9px] font-alien-hud flex items-center gap-1">
+                <span className="sb-x-chip px-1.5 bg-cyan-950/80 text-cyan-100 border border-cyan-400/45 text-[9px] font-alien-hud flex items-center gap-1">
                   <Star className="w-2.5 h-2.5 fill-amber-300" />
                   TOP CONVICTION
                 </span>
@@ -1170,7 +1170,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               {isHighVolatility && !isQuotePending && (
                 <span
                   title="High Volatility (>3% movement)"
-                  className="sb-crystal-gem-pill text-[9px] text-amber-200 font-black bg-amber-950/90 px-1.5 py-0.5 border border-amber-400/75 flex items-center justify-center shadow-[0_0_8px_rgba(245,158,11,0.35)]"
+                  className="sb-crystal-gem-pill sb-x-chip text-[9px] text-cyan-100 font-black bg-cyan-950/85 px-1.5 border border-cyan-400/55 flex items-center justify-center"
                 >
                   <Zap className="w-2.5 h-2.5 text-amber-300 fill-current" />
                 </span>
@@ -1234,20 +1234,14 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     : stock.price.toFixed(2)}
                 </span>
                 <div
-                  className={`sb-crystal-gem-pill shrink-0 px-2.5 min-[380px]:px-3 py-0.5 mt-1 font-mono tabular-nums-strict font-bold text-[11px] min-[380px]:text-xs tracking-tight transition-all flex items-center justify-center gap-1 whitespace-nowrap ${
-                    isOrange
-                      ? "bg-orange-950/90 text-orange-100 border border-orange-400/75"
-                      : isGold
-                        ? "bg-amber-950/90 text-amber-100 border border-amber-400/75"
-                        : isSilver
-                          ? "bg-slate-900/90 text-slate-100 border border-slate-300/75"
-                          : isCopper
-                            ? "bg-orange-950/90 text-orange-100 border border-orange-400/75"
-                            : isPurple
-                              ? "bg-purple-950/90 text-purple-100 border border-purple-400/75"
-                              : isPositive
-                                ? "bg-emerald-950/90 text-[#6effc8] border border-emerald-400/75 shadow-[0_0_14px_rgba(16,185,129,0.34)]"
-                                : "bg-rose-950/90 text-rose-200 border border-rose-400/75 shadow-[0_0_14px_rgba(244,63,94,0.3)]"
+                  className={`sb-crystal-gem-pill sb-x-chip shrink-0 px-2.5 font-mono tabular-nums-strict font-bold text-[11px] tracking-tight transition-all flex items-center justify-center gap-1 whitespace-nowrap ${
+                    isPurple
+                      ? "bg-blue-950/90 text-sky-100 border border-sky-400/70"
+                      : isOrange || isGold || isSilver || isCopper
+                        ? "bg-teal-950/90 text-teal-100 border border-teal-300/70"
+                        : isPositive
+                          ? "bg-emerald-950/90 text-[#6effc8] border border-emerald-400/75 shadow-[0_0_14px_rgba(16,185,129,0.34)]"
+                          : "bg-rose-950/90 text-rose-200 border border-rose-400/75 shadow-[0_0_14px_rgba(244,63,94,0.3)]"
                   } ${isSyncing ? "glitch-text-refresh" : ""}`}
                 >
                   <span className="text-[9px] font-bold text-current/80 mr-0.5">1D</span>
@@ -1270,6 +1264,11 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     </span>
                   );
                 })()}
+                {stock.volume && stock.volume !== "N/A" && stock.volume !== "—" && (
+                  <span className="text-[9px] font-mono text-cyan-100/80 mt-1">
+                    VOL {stock.volume}
+                  </span>
+                )}
               </>
             )}
           </div>
@@ -1278,7 +1277,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         {/* Portrait (<420px) Lower Fractured Crystal Sparkline Pane (aligned cleanly below card-mobile.webp horizontal crack) */}
         <div
           data-testid="stock-card-portrait-sparkline-strip"
-          className="sb-crystal-waveguide-well relative z-10 flex min-[420px]:hidden w-full items-center justify-center mt-5 pt-1.5 pb-0.5 px-1 overflow-visible"
+          className="sb-crystal-waveguide-well relative z-10 flex min-[420px]:hidden w-full items-center justify-center mt-2 px-1 overflow-visible"
         >
           {renderSparkline("portrait")}
         </div>

@@ -361,7 +361,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               const Icon = item.icon;
               const hologlassModifier = `sb-hologlass-btn--${item.glow}`;
               const glassTileModifier = `sb-glass-tile--${item.glow}`;
-              const sharedTileClass = `sb-fold-dock-btn sb-hologlass-btn ${hologlassModifier} sb-glass-tile ${glassTileModifier} sb-crystal-slab sb-crystal-slab--${item.crystalTone} sb-crystal-slab--interactive sb-crystal-dock-keycap min-h-[52px] md:min-h-[48px] min-w-[44px] py-2 px-1 md:px-4 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040a14] ${
+              const sharedTileClass = `sb-fold-dock-btn sb-hologlass-btn ${hologlassModifier} sb-glass-tile ${glassTileModifier} sb-crystal-slab sb-crystal-slab--${item.crystalTone} sb-crystal-slab--interactive sb-crystal-dock-keycap min-h-[52px] md:min-h-[48px] min-w-[44px] px-1 flex flex-col md:flex-row items-center justify-center gap-1 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040a14] ${
                 item.isActive ? "sb-hologlass-btn--active sb-glass-tile--active sb-crystal-slab--active" : ""
               }`;
 
@@ -369,7 +369,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 <>
                   <CrystalFacetsOverlay variant="keycap" />
                   <Icon className="w-4 h-4 shrink-0 text-white drop-shadow-[0_1px_5px_rgba(0,0,0,0.75)]" />
-                  <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap leading-none text-white drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
+                  <span className="font-tech font-bold uppercase tracking-[0.04em] whitespace-nowrap leading-none text-white drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
                     {item.label}
                   </span>
                 </>
@@ -440,7 +440,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           onClick={() => setActiveSheet(null)}
         >
           <div
-            className="w-full max-w-xl z-[75] mb-20 md:mb-0"
+            className="w-full max-w-xl z-[75] mb-[var(--sb-x-dock-clear)] md:mb-0 sb-x-sheet"
             onClick={(e) => e.stopPropagation()}
           >
             <LiquidGlassSurface
@@ -478,7 +478,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       : currentSheet.id === "developers"
                         ? "sapphire"
                         : "diamond";
-                  const rowClass = `sb-crystal-cut sb-crystal-cut--${rowTone} sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-3.5 text-left flex items-start gap-3 text-white`;
+                  const rowClass = `sb-x-sheet-row sb-crystal-slab sb-crystal-slab--${rowTone} sb-crystal-slab--interactive p-3 text-left flex items-start gap-3 text-white relative`;
                   if (item.href) {
                     return (
                       <a
@@ -489,6 +489,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         onClick={() => setActiveSheet(null)}
                         className={rowClass}
                       >
+                        <CrystalFacetsOverlay />
                         <Icon className="w-4 h-4 text-[#00f5d4] shrink-0 mt-0.5" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
@@ -517,9 +518,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         if (targetTab) handleNavigate(targetTab);
                       }}
                       className={`${rowClass} cursor-pointer ${
-                        activeTab === targetTab ? "sb-hologlass-btn--active" : ""
+                        activeTab === targetTab ? "sb-crystal-slab--active" : ""
                       }`}
                     >
+                      <CrystalFacetsOverlay />
                       <Icon className="w-4 h-4 text-[#00f5d4] shrink-0 mt-0.5" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
@@ -546,10 +548,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       e.preventDefault();
                       handleNavigate("labs");
                     }}
-                    className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-3 text-left flex items-start gap-3 text-white ${
-                      LABS_TABS.includes(activeTab) ? "sb-hologlass-btn--active" : ""
+                    className={`sb-x-sheet-row sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive p-3 text-left flex items-start gap-3 text-white relative ${
+                      LABS_TABS.includes(activeTab) ? "sb-crystal-slab--active" : ""
                     }`}
                   >
+                    <CrystalFacetsOverlay />
                     <FlaskConical className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">

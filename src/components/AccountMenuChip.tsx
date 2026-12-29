@@ -258,9 +258,9 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
         onClick={handleOpenSignIn}
         data-testid={`${testIdPrefix}-signin-btn`}
         data-crystal-tone="cyan"
-        className={`relative z-[2] touch-manipulation sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] ${
-          variant === "header" ? "px-2.5 sm:px-3" : "px-3.5"
-        } py-1.5 text-white text-[11px] sm:text-xs font-extrabold tracking-wide inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap`}
+        className={`relative z-[2] touch-manipulation sb-x-account sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive ${
+          variant === "header" ? "px-2 sm:px-2.5" : "px-3.5"
+        } text-white text-[11px] sm:text-xs font-extrabold tracking-wide inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap`}
       >
         <CrystalFacetsOverlay />
         <LogIn className="w-3.5 h-3.5 text-[#5efce8] shrink-0" aria-hidden="true" />
@@ -484,11 +484,11 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
         aria-label={`Account menu for ${identity.chipLabel} (Signed In)`}
         data-testid={`${testIdPrefix}-chip`}
         data-crystal-tone="emerald"
-        className={`relative z-[2] touch-manipulation sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] ${
+        className={`relative z-[2] touch-manipulation sb-x-account sb-x-head sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--cut-sm sb-crystal-slab--interactive ${
           variant === "header"
-            ? "px-2 sm:px-2.5 max-w-[144px] sm:max-w-[260px]"
+            ? "px-2 sm:px-2.5 max-w-[132px] sm:max-w-[220px]"
             : "px-2.5 sm:px-3 max-w-[210px] sm:max-w-[260px]"
-        } py-1 text-white inline-flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer`}
+        } text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer`}
       >
         <CrystalFacetsOverlay />
         <span

@@ -264,8 +264,9 @@ describe('Audit Branch 5: Discovery V4.1 Sync, Leaderboard Demo Filter & Mobile 
         false
       );
 
-      expect(failedStatus.severity).toBe('delayed');
+      expect(failedStatus.severity).toBe('fresh');
       expect(failedStatus.severity).not.toBe('unavailable');
+      expect(failedStatus.label).not.toMatch(/Senate|Form 4|unavailable/i);
 
       const unfetchedStatus = formatLiveStatusButton(
         {

@@ -664,7 +664,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                   triggerHaptic("selection");
                   onSelectTab("the_arena");
                 }}
-                className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[44px] sm:min-h-[52px] px-5 py-2 sm:py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.09em] text-white cursor-pointer"
+                className="sb-x-cta sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive inline-flex items-center justify-center gap-2 xeno-cmd-btn font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.09em] text-white cursor-pointer"
               >
                 <CrystalFacetsOverlay />
                 <span className="inline-flex items-center gap-2.5">
@@ -681,7 +681,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerHaptic("selection")}
-                className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive min-h-[44px] sm:min-h-[52px] px-5 py-2 sm:py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] text-white cursor-pointer"
+                className="sb-x-cta sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive inline-flex items-center justify-center gap-2 xeno-cmd-btn font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] text-white cursor-pointer"
               >
                 <CrystalFacetsOverlay />
                 <span className="inline-flex items-center gap-2.5">
@@ -696,7 +696,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 data-testid="home-hero-shop-cta"
                 data-crystal-tone="amethyst-edge"
                 onClick={() => triggerHaptic("light")}
-                className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[44px] sm:min-h-[52px] px-5 py-2 sm:py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn text-white font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] cursor-pointer"
+                className="sb-x-cta sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive inline-flex items-center justify-center gap-2 xeno-cmd-btn text-white font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] cursor-pointer"
               >
                 <CrystalFacetsOverlay />
                 <span className="inline-flex items-center gap-2.5">
@@ -814,9 +814,10 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                             aria-label={`Play ${latestVideo.title}`}
                             className="absolute inset-0 w-full h-full flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                           >
-                            <span className="w-20 h-20 sm:w-24 sm:h-24 xeno-clip-md bg-[#00f5d4] group-hover:bg-[#00ff9d] text-[#020814] flex items-center justify-center shadow-[0_0_32px_rgba(0,245,212,0.65)] transition-transform duration-200 group-hover:scale-105">
+                            <span className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn">
+                              <CrystalFacetsOverlay variant="keycap" />
                               <Play
-                                className="w-9 h-9 sm:w-10 sm:h-10 fill-current ml-1"
+                                className="relative z-[2] w-4 h-4 fill-white text-white ml-0.5"
                                 aria-hidden="true"
                               />
                             </span>
@@ -829,9 +830,10 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                             aria-label={`Watch ${latestVideo.title} on YouTube`}
                             className="absolute inset-0 w-full h-full flex items-center justify-center"
                           >
-                            <span className="w-20 h-20 sm:w-24 sm:h-24 xeno-clip-md bg-[#00f5d4] text-[#020814] flex items-center justify-center shadow-[0_0_32px_rgba(0,245,212,0.65)]">
+                            <span className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn">
+                              <CrystalFacetsOverlay variant="keycap" />
                               <Play
-                                className="w-9 h-9 sm:w-10 sm:h-10 fill-current ml-1"
+                                className="relative z-[2] w-4 h-4 fill-white text-white ml-0.5"
                                 aria-hidden="true"
                               />
                             </span>
@@ -948,8 +950,11 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                           <Youtube className="w-8 h-8 text-[#00f5d4]/50" />
                         </div>
                       )}
-                      <div className="absolute bottom-2.5 right-2.5 w-9 h-9 bg-[#020814]/90 border border-[#00f5d4]/60 text-[#00f5d4] group-hover:bg-[#00f5d4] group-hover:text-[#020814] flex items-center justify-center transition-colors">
-                        <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn">
+                          <CrystalFacetsOverlay variant="keycap" />
+                          <Play className="relative z-[2] w-4 h-4 fill-white text-white ml-0.5" aria-hidden="true" />
+                        </span>
                       </div>
                     </div>
 

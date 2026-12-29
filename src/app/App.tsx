@@ -1331,12 +1331,12 @@ export function App() {
           }`}
         >
           <span
-            className={`text-[9px] uppercase font-bold bg-[#061322] px-2 py-0.5 rounded-md border shrink-0 flex items-center gap-1.5 tracking-wider z-20 tabular-nums-strict ${
+            className={`sb-x-chip text-[9px] uppercase font-bold px-2 border shrink-0 flex items-center gap-1.5 tracking-wider z-20 tabular-nums-strict ${
               isSyncingLiveQuotes
-                ? "text-amber-300 border-amber-400"
+                ? "text-cyan-100 border-cyan-300/50"
                 : tapeQuoteSession.isTodayEt
                 ? "text-[#00f5d4] border-cyan-500/35"
-                : "text-amber-200 border-amber-400/35"
+                : "text-sky-100 border-sky-400/40"
             }`}
           >
             <Clock className="w-2.5 h-2.5 shrink-0" />
@@ -1449,7 +1449,7 @@ export function App() {
             />
 
             {/* Single Unified Carved Crystal Watchlist Sorting Bar */}
-            <div className="mx-2 sm:mx-4 px-3.5 py-2 rounded-lg border border-cyan-300/24 bg-[#061628]/56 backdrop-blur-md shadow-[0_6px_18px_rgba(1,6,14,0.52),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
+            <div data-testid="watchlist-sort-bar" className="sb-x-chip-bar mx-2 sm:mx-4 px-2 py-2 border border-cyan-300/24 bg-[#061628]/40 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
               <div className="flex items-center gap-1.5 shrink-0 text-xs font-mono font-black text-[#5efce8]">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-[#5efce8]" />
                 <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#5efce8]">
@@ -1591,15 +1591,15 @@ export function App() {
                       setSortField("rsi");
                     }
                   }}
-                  className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`xeno-cmd-btn px-2.5 font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer ${
                     sortField === "rsi"
-                      ? "xeno-cmd-btn-purple font-bold"
-                      : "text-purple-300 border-[#a855f7]/35"
+                      ? "xeno-cmd-btn-active font-bold"
+                      : "text-sky-200 border-sky-400/40"
                   }`}
                   title="Sort by RSI Momentum"
                 >
                   <Activity
-                    className={`w-3.5 h-3.5 ${sortField === "rsi" ? "text-slate-950" : "text-[#a855f7]"}`}
+                    className={`w-3.5 h-3.5 ${sortField === "rsi" ? "text-slate-950" : "text-sky-300"}`}
                   />
                   <span>RSI</span>
                 </button>
@@ -1614,15 +1614,15 @@ export function App() {
                       setSortField("volatility");
                     }
                   }}
-                  className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`xeno-cmd-btn px-2.5 font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer ${
                     sortField === "volatility"
-                      ? "xeno-cmd-btn-amber font-bold"
-                      : "text-amber-300 border-[#f59e0b]/35"
+                      ? "xeno-cmd-btn-emerald font-bold"
+                      : "text-teal-200 border-teal-300/40"
                   }`}
                   title="Sort by Volatility"
                 >
                   <Zap
-                    className={`w-3.5 h-3.5 ${sortField === "volatility" ? "text-slate-950" : "text-[#f59e0b]"}`}
+                    className={`w-3.5 h-3.5 ${sortField === "volatility" ? "text-slate-950" : "text-teal-200"}`}
                   />
                   <span>Volatility</span>
                 </button>

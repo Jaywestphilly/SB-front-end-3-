@@ -283,16 +283,58 @@ export function formatLiveStatusButton(
 
   if (degraded.length > 0) {
     const coreKeys = new Set(["market", "sec"]);
-    const coreDegraded = degraded.filter((d) => coreKeys.has(d.key));
+    const marketFresh = classifySourceState(statusData.market) === "fresh";
+    const secFresh = classifySourceState(statusData.sec) === "fresh";
+    // Senate, House, and Form 4 stay in the data panel. They are not a header
+    // alarm when the feed was never requested, or when market and SEC are fresh.
+    const headerDegraded =
+      marketFresh && secFresh
+        ? degraded.filter(
+            (d) =>
+              d.key !== "senate_disclosures" &&
+              d.key !== "house_disclosures" &&
+              d.key !== "form4_insider"
+          )
+        : degraded;
+
+    if (headerDegraded.length === 0) {
+      const refMs = statusData.server_time ? Date.parse(statusData.server_time) : Date.now();
+      const secAgeSec = getSourceAgeSeconds(statusData.sec, refMs);
+      const marketAgeSec = getSourceAgeSeconds(statusData.market, refMs);
+      if (secAgeSec !== null) {
+        return {
+          label: `SEC data updated ${formatQuietAge(secAgeSec)}`,
+          severity: "fresh",
+          isStale: false,
+          title: "Market and SEC feeds are fresh. On-demand disclosure status is in the data panel.",
+        };
+      }
+      if (marketAgeSec !== null) {
+        return {
+          label: `Market data updated ${formatQuietAge(marketAgeSec)}`,
+          severity: "fresh",
+          isStale: false,
+          title: "Market and SEC feeds are fresh. On-demand disclosure status is in the data panel.",
+        };
+      }
+      return {
+        label: "Data feeds fresh",
+        severity: "fresh",
+        isStale: false,
+        title: "Market and SEC feeds are fresh. On-demand disclosure status is in the data panel.",
+      };
+    }
+
+    const coreDegraded = headerDegraded.filter((d) => coreKeys.has(d.key));
     const coreUnavailable = coreDegraded.some((d) => d.state === "unavailable");
 
-    const primary = degraded[0];
-    const detailList = degraded.map((d) => `${d.name} ${d.state}`).join(" · ");
+    const primary = headerDegraded[0];
+    const detailList = headerDegraded.map((d) => `${d.name} ${d.state}`).join(" · ");
     let label = `${primary.name} ${primary.state}`;
 
-    if (degraded.length === 2 && degraded[0].state === degraded[1].state) {
-      const a = degraded[0];
-      const b = degraded[1];
+    if (headerDegraded.length === 2 && headerDegraded[0].state === headerDegraded[1].state) {
+      const a = headerDegraded[0];
+      const b = headerDegraded[1];
       if (
         (a.key === "house_disclosures" && b.key === "senate_disclosures") ||
         (a.key === "senate_disclosures" && b.key === "house_disclosures")
@@ -301,8 +343,8 @@ export function formatLiveStatusButton(
       } else {
         label = `${a.shortName} & ${b.shortName} ${a.state}`;
       }
-    } else if (degraded.length > 1) {
-      label = `${primary.name} ${primary.state} (+${degraded.length - 1})`;
+    } else if (headerDegraded.length > 1) {
+      label = `${primary.name} ${primary.state} (+${headerDegraded.length - 1})`;
     }
 
     // Only escalate to unavailable severity when a core feed (market or SEC) is unavailable;
@@ -431,7 +473,7 @@ export const Header: React.FC<HeaderProps> = ({
           href="/"
           data-testid="crystal-brand-emblem"
           data-crystal-tone="cyan"
-          className="order-1 sb-crystal-slab sb-crystal-slab--cyan sb-crystal-emblem-blade sb-crystal-slab--interactive pl-2 pr-3 sm:pl-2.5 sm:pr-3.5 lg:pr-4 py-1 sm:py-1.5 flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0 group cursor-pointer"
+          className="order-1 sb-x-emblem sb-x-head sb-crystal-slab sb-crystal-slab--cyan sb-crystal-emblem-blade sb-crystal-slab--interactive pl-2 pr-2.5 flex items-center gap-1.5 shrink-0 group cursor-pointer"
           onClick={(e) => {
             if (!isPlainLeftClick(e)) return;
             e.preventDefault();
@@ -447,7 +489,7 @@ export const Header: React.FC<HeaderProps> = ({
             <svg
               aria-hidden="true"
               viewBox="0 0 54 54"
-              className="pointer-events-none absolute -inset-2 w-[calc(100%+16px)] h-[calc(100%+16px)] opacity-85"
+              className="sb-x-emblem-spikes pointer-events-none absolute inset-0 w-full h-full opacity-70"
             >
               <polygon points="27,1 32,16 22,16" fill="rgba(165,243,252,0.52)" stroke="rgba(240,253,255,0.85)" strokeWidth="0.7" />
               <polygon points="6,10 20,20 14,27" fill="rgba(103,232,249,0.44)" stroke="rgba(224,248,255,0.75)" strokeWidth="0.65" />
@@ -465,11 +507,8 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               {/* Mobile stacked 2-line emblem matching mockup so row 1 stays strictly single-row at 390px */}
-              <span className="sm:hidden font-display text-[11px] font-black tracking-[0.12em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors flex flex-col leading-[1.02] xeno-neon-text">
-                <span>STOCK</span>
-                <span>
-                  BLOC<span className="text-[#00f5d4]">.</span>
-                </span>
+              <span className="sm:hidden font-display text-[10px] font-black tracking-[0.08em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors leading-none xeno-neon-text whitespace-nowrap">
+                STOCK BLOC<span className="text-[#00f5d4]">.</span>
               </span>
               {/* Desktop horizontal emblem */}
               <span className="hidden sm:flex font-display text-[14px] lg:text-base font-black tracking-[0.12em] lg:tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors items-center gap-1 leading-none xeno-neon-text">
@@ -497,7 +536,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Live Data Status Button — hidden on compact/minimalMobile/hideDataStatus routes */}
         {!compact && !minimalMobile && !hideDataStatus && (
-          <div className="order-3 sm:order-2 w-full sm:w-auto sm:mr-auto md:mr-0 flex items-center pt-1.5 sm:pt-0 border-t border-cyan-300/15 sm:border-t-0 sm:pl-2 lg:pl-3 sm:border-l sm:border-cyan-300/25 min-w-0">
+          <div className="order-3 sm:order-2 w-full sm:w-auto sm:mr-auto md:mr-0 flex items-center sm:pl-1 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -506,7 +545,7 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               aria-label={`Data feed status: ${liveStatus.label}`}
               data-status-severity={liveStatus.severity}
-              className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2.5 lg:px-3 py-1.5 min-h-[36px] text-[10.5px] lg:text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap max-w-full sm:max-w-none lg:max-w-[290px] min-w-0 text-white ${
+              className={`sb-x-status sb-x-head sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2.5 text-[10px] lg:text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap w-full sm:w-auto max-w-full lg:max-w-[280px] min-w-0 text-white ${
                 liveStatus.severity === "fresh"
                   ? "sb-hologlass-btn--green sb-crystal-slab--teal"
                   : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"
@@ -540,7 +579,7 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenSearch();
             }}
             data-crystal-tone="diamond"
-            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive w-full min-h-[44px] px-4 py-1.5 text-left flex items-center justify-between gap-2 text-xs text-white group cursor-pointer"
+            className="sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive w-full px-4 text-left flex items-center justify-between gap-2 text-xs text-white group cursor-pointer"
             title="Search tickers, filings, or views (⌘K)"
           >
             <CrystalFacetsOverlay />
@@ -566,7 +605,7 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenSearch();
             }}
             data-crystal-tone="cyan"
-            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sm:hidden sb-x-gem sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn sb-crystal-slab--interactive xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label="Search tickers"
           >
             <CrystalFacetsOverlay variant="keycap" />
@@ -581,7 +620,7 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenSearch();
             }}
             data-crystal-tone="cyan"
-            className="hidden sm:flex lg:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer"
+            className="hidden sm:flex lg:hidden sb-x-gem sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn sb-crystal-slab--interactive xeno-cmd-btn text-white items-center justify-center cursor-pointer"
             title="Search tickers (⌘K)"
           >
             <CrystalFacetsOverlay variant="keycap" />
@@ -596,7 +635,7 @@ export const Header: React.FC<HeaderProps> = ({
               if (onOpenAiAssistant) onOpenAiAssistant();
             }}
             data-crystal-tone="sapphire"
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive min-h-[44px] px-3 lg:px-4 py-1.5 xeno-cmd-btn text-white text-[10.5px] lg:text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-x-head sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive px-3 xeno-cmd-btn text-white text-[10.5px] lg:text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="Launch AI Market Copilot Chat"
           >
             <CrystalFacetsOverlay variant="keycap" />
@@ -613,7 +652,7 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("my_bloc");
             }}
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--interactive min-h-[44px] px-3 lg:px-4 py-1.5 xeno-cmd-btn text-white text-[10.5px] lg:text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--interactive px-3 xeno-cmd-btn text-white text-[10.5px] lg:text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="My Bloc Saved Portfolio"
           >
             <CrystalFacetsOverlay variant="keycap" />
@@ -629,7 +668,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onOpenBloombergTerminal();
               }}
               data-crystal-tone="diamond"
-              className="hidden xl:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-3.5 py-1.5 text-white text-[11px] font-alien-hud font-black tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+              className="hidden xl:flex sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-3 text-white text-[11px] font-alien-hud font-black tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
               title="Open SB Terminal Workstation"
             >
               <CrystalFacetsOverlay />
@@ -646,7 +685,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onToggleDayMode();
               }}
               data-crystal-tone="diamond"
-              className={`hidden lg:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-jewel-btn sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 text-[10px] font-mono font-bold items-center justify-center gap-1 cursor-pointer shrink-0 text-white ${
+              className={`hidden lg:flex sb-x-gem sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-jewel-btn sb-crystal-slab--interactive text-[10px] font-mono font-bold items-center justify-center gap-1 cursor-pointer shrink-0 text-white ${
                 isDayMode ? "sb-hologlass-btn--active sb-crystal-slab--active" : "xeno-cmd-btn"
               }`}
               title="Toggle Day Mode / Dark Mode"
@@ -663,7 +702,7 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenShare();
             }}
             data-crystal-tone="diamond"
-            className="hidden lg:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-jewel-btn sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer shrink-0"
+            className="hidden lg:flex sb-x-gem sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-jewel-btn sb-crystal-slab--interactive xeno-cmd-btn text-white items-center justify-center cursor-pointer shrink-0"
             title="Share Stock Bloc"
           >
             <CrystalFacetsOverlay variant="keycap" />
@@ -685,15 +724,15 @@ export const Header: React.FC<HeaderProps> = ({
               setIsMobileMenuOpen((prev) => !prev);
             }}
             data-crystal-tone="sapphire"
-            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-jewel-btn sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sm:hidden sb-x-gem sb-x-head sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-jewel-btn sb-crystal-slab--interactive xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label={isMobileMenuOpen ? "Close menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
           >
             <CrystalFacetsOverlay variant="keycap" />
             {isMobileMenuOpen ? (
-              <X className="w-5 h-5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]" />
+              <X className="w-4 h-4 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]" />
             ) : (
-              <Menu className="w-5 h-5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]" />
+              <Menu className="w-4 h-4 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]" />
             )}
           </button>
         </div>
@@ -705,12 +744,12 @@ export const Header: React.FC<HeaderProps> = ({
         <div
           data-testid="crystal-mobile-menu"
           style={{ position: "fixed" }}
-          className="sm:hidden fixed inset-x-0 top-[58px] bottom-0 z-[55] sb-command-space-menu border-t border-cyan-300/20 px-3.5 pt-2.5 pb-28 space-y-3 animate-in fade-in duration-150 overflow-y-auto"
+          className="sm:hidden fixed inset-x-0 bottom-0 z-[55] sb-x-menu sb-command-space-menu border-t border-cyan-300/20 px-3 pt-2 pb-28 overflow-y-auto"
         >
           {/* Full Command-Space Optical HUD Backdrop inside the Crystal Menu (rings, depth ticks, laser tendrils, caustics, vignette) */}
           <OpticalHudBackdrop
             variant="menu"
-            className="!top-[58px] !h-[calc(100dvh-58px)]"
+            className="!top-[var(--sb-x-menu-top)] !h-[calc(100dvh-var(--sb-x-menu-top))]"
           />
 
           {/* Slim truthful live feed status line (real data status only — zero fake head-tracking text) */}
@@ -744,7 +783,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
 
           {/* Primary Crystal Navigation Grid */}
-          <div className="relative z-10 grid grid-cols-2 gap-2.5">
+          <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid">
             {/* Full-Width WHAT CHANGED Ice-Cyan Crystal Bar with Glowing Waveform */}
             <a
               href={TAB_TO_ROUTE.what_changed}
@@ -885,7 +924,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Secondary Crystal Grid: Full-Width THE ARENA (90s SIM) + 6 Crystal Bars */}
-          <div className="relative z-10 grid grid-cols-2 gap-2.5">
+          <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid">
             <a
               href={TAB_TO_ROUTE.the_arena}
               data-crystal-tone="cyan"

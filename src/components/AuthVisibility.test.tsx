@@ -467,13 +467,13 @@ describe("Site & Arena persistent auth visibility, account menu, logout confirm,
 
     const mobileBtn = screen.getByTestId("header-account-signin-btn");
     expect(mobileBtn).toBeInTheDocument();
-    expect(mobileBtn.className).toContain("min-h-[44px]");
+    expect(mobileBtn.className).toContain("sb-x-head");
 
     Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: 1440 });
     rerender(<ArenaSiteShell showArena={false} compact={false} minimalMobile={false} />);
     const desktopBtn = screen.getByTestId("header-account-signin-btn");
     expect(desktopBtn).toBeInTheDocument();
-    expect(desktopBtn.className).toContain("min-h-[44px]");
+    expect(desktopBtn.className).toContain("sb-x-head");
   });
 
   it("on phone (390x844), clicking account chip signed-out opens Google & Email modal, signed-in opens Playing as @handle + Sync On + working Sign Out, preserves guest progress, and stays on exact page", async () => {

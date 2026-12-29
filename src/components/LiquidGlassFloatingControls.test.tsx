@@ -122,12 +122,12 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     expect(closeBtn.className).toContain("min-w-[44px]");
     expect(closeBtn.className).toContain("min-h-[44px]");
 
-    const sheetLinks = dialog.querySelectorAll("a.sb-hologlass-btn");
+    const sheetLinks = dialog.querySelectorAll("a.sb-crystal-slab");
     expect(sheetLinks.length).toBeGreaterThanOrEqual(8);
     sheetLinks.forEach((link) => {
-      expect(link.className).toContain("sb-hologlass-btn--teal");
-      expect(link.className).toContain("min-h-[44px]");
+      expect(link.className).toContain("sb-x-sheet-row");
       expect(link.className).toContain("text-white");
+      expect(link.querySelector("img.sb-crystal-frame-img")).not.toBeNull();
     });
   });
 
@@ -159,11 +159,11 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     const searchBtn = screen.getByRole("button", { name: /^search tickers$/i });
     const menuBtn = screen.getByRole("button", { name: /open navigation menu/i });
     expect(searchBtn.className).toContain("sb-hologlass-btn");
-    expect(searchBtn.className).toContain("min-w-[44px]");
-    expect(searchBtn.className).toContain("min-h-[44px]");
+    expect(searchBtn.className).toContain("sb-x-gem");
+    expect(searchBtn.className).toContain("sb-x-head");
     expect(menuBtn.className).toContain("sb-hologlass-btn");
-    expect(menuBtn.className).toContain("min-w-[44px]");
-    expect(menuBtn.className).toContain("min-h-[44px]");
+    expect(menuBtn.className).toContain("sb-x-gem");
+    expect(menuBtn.className).toContain("sb-x-head");
 
     const headerEl = searchBtn.closest("header");
     expect(headerEl?.className).toContain("liquid-glass-header");

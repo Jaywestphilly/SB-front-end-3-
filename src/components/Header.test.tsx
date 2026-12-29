@@ -60,7 +60,7 @@ describe("Header reliability status indicator and DataStatusPanel", () => {
     expect(onOpenDataStatus).toHaveBeenCalledTimes(1);
   });
 
-  it("plainly names a delayed secondary source such as 'Senate disclosures delayed' without green styling", async () => {
+  it("does not put a delayed Senate disclosure in the header when market and SEC are fresh", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -120,12 +120,12 @@ describe("Header reliability status indicator and DataStatusPanel", () => {
 
     const statusBtn = await waitFor(() =>
       screen.getByRole("button", {
-        name: /data feed status: senate disclosures delayed/i,
+        name: /data feed status: sec data updated/i,
       })
     );
-    expect(statusBtn.getAttribute("data-status-severity")).toBe("delayed");
+    expect(statusBtn.getAttribute("data-status-severity")).toBe("fresh");
+    expect(statusBtn.textContent).not.toMatch(/Senate|unavailable/i);
     expect(statusBtn.className).not.toContain("#00ff9d");
-    expect(statusBtn.className).not.toContain("emerald");
   });
 
   it("shows one quiet line 'SEC data updated 9 min ago' and never 'just now' when sec timestamp is 9 minutes old", async () => {
@@ -386,7 +386,7 @@ describe("Header reliability status indicator and DataStatusPanel", () => {
     expect(screen.getAllByText(/Not fetched in this process/i).length).toBeGreaterThanOrEqual(2);
   });
 
-  it("still honestly flags Senate disclosures or Form 4 insider feeds in the header pill when they were actually requested and failed", async () => {
+  it("keeps requested Senate and Form 4 failures out of the header when market and SEC are fresh", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -441,10 +441,11 @@ describe("Header reliability status indicator and DataStatusPanel", () => {
 
     const statusBtn = await waitFor(() =>
       screen.getByRole("button", {
-        name: /data feed status: senate & form 4 unavailable/i,
+        name: /data feed status: sec data updated 2 min ago/i,
       })
     );
-    expect(statusBtn.getAttribute("data-status-severity")).toBe("delayed");
+    expect(statusBtn.getAttribute("data-status-severity")).toBe("fresh");
+    expect(statusBtn.textContent).not.toMatch(/Senate|Form 4|unavailable/i);
   });
 });
 

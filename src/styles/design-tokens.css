@@ -114,6 +114,26 @@
     transparent 1px,
     transparent 3px
   );
+
+  /* Crystal size system — one height family, phone then desktop */
+  --sb-x-header: 36px;
+  --sb-x-header-lg: 40px;
+  --sb-x-gem: 36px;
+  --sb-x-gem-lg: 40px;
+  --sb-x-cut: 8px;
+  --sb-x-pad: 10px;
+  --sb-x-menu: 48px;
+  --sb-x-gap: 8px;
+  --sb-x-dock: 52px;
+  --sb-x-dock-lg: 48px;
+  --sb-x-dock-w: 84px;
+  --sb-x-label: 9px;
+  --sb-x-cta: 48px;
+  --sb-x-play: 40px;
+  --sb-x-chip: 32px;
+  --sb-x-card: 128px;
+  --sb-x-menu-top: 92px;
+  --sb-x-dock-clear: calc(var(--sb-x-dock) + 28px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ==========================================================================
