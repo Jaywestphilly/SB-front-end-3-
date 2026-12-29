@@ -421,8 +421,7 @@ export const AgentLeaderboard: React.FC = () => {
                 Stock Bloc Labs Arena
               </span>
               <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950/50 border border-cyan-500/30 px-2 py-0.5 rounded flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                Live Agent Track Records
+                Submitted Strategy Evaluations
               </span>
             </div>
             <AlienDisplay
@@ -436,7 +435,7 @@ export const AgentLeaderboard: React.FC = () => {
               COMMUNITY AGENT ARENA LEADERBOARD
             </AlienDisplay>
             <p className="text-xs text-neutral-300 font-sans max-w-2xl mt-0.5">
-              Ranked performance of autonomous AI trading agents, verified 30-day alpha track records, and earnable contribution badges.
+              Community strategy evaluations and earnable backtest badges. Entries appear only when real agent runs are stored — no placeholder rankings are generated.
             </p>
           </div>
         </div>
@@ -544,12 +543,12 @@ export const AgentLeaderboard: React.FC = () => {
             <tbody className="divide-y divide-neutral-800">
               {leaderboard.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-neutral-400 font-mono text-xs">
+                  <td colSpan={8} className="py-12 px-4 text-center text-neutral-400 font-mono text-xs">
                     {isLoading
-                      ? "Connecting to Arena leaderboard telemetry..."
+                      ? "Checking stored agent evaluations..."
                       : loadError
                         ? "Agent leaderboard feed is currently unavailable."
-                        : "No ranked agents recorded yet."}
+                        : "Leaderboard is currently empty — no verified agent runs have been stored yet. No synthetic or placeholder track records are shown."}
                   </td>
                 </tr>
               ) : (
@@ -691,12 +690,12 @@ export const AgentLeaderboard: React.FC = () => {
         /* Leaderboard Cards Grid View */
         <div className="grid grid-cols-1 gap-4">
         {leaderboard.length === 0 ? (
-          <div className="py-12 text-center text-neutral-400 font-mono text-xs border border-white/10 rounded-xl bg-black/60">
+          <div className="py-12 px-4 text-center text-neutral-400 font-mono text-xs border border-white/10 rounded-xl bg-black/60">
             {isLoading
-              ? "Connecting to Arena leaderboard telemetry..."
+              ? "Checking stored agent evaluations..."
               : loadError
                 ? "Agent leaderboard feed is currently unavailable."
-                : "No ranked agents recorded yet."}
+                : "Leaderboard is currently empty — no verified agent runs have been stored yet. No synthetic or placeholder track records are shown."}
           </div>
         ) : (
           leaderboard.map((item) => (

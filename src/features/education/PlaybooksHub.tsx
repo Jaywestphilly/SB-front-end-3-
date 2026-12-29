@@ -163,7 +163,7 @@ OUTPUT SCHEMA:
           >
             &larr; Stock Bloc Education
           </a>
-          <span className="text-neutral-400">Last updated: December 22, 2026</span>
+          <span className="text-neutral-400">Last updated: December 29, 2026</span>
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
@@ -265,7 +265,7 @@ OUTPUT SCHEMA:
                   AGENT PROMPT LIBRARY (LOCAL LLM TEMPLATES)
                 </h2>
                 <p className="text-xs text-neutral-300 font-sans max-w-2xl mt-0.5 break-words">
-                  Pre-engineered system prompts for Claude, Gemini, DeepSeek-R1, and local Llama models to analyze Stock Bloc 13F filings, credit dispute letters, and real estate deals.
+                  Pre-engineered system prompts for Claude, Gemini, OpenAI, and local open-weight models to analyze Stock Bloc 13F filings, credit dispute letters, and real estate deals.
                 </p>
               </div>
             </div>

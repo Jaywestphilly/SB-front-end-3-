@@ -150,6 +150,6 @@ export const CREDIT_REPAIR_STEPS = [
   },
   {
     title: "4. Dispute Inaccuracies & Medical Collections",
-    desc: "Under the FCRA (Fair Credit Reporting Act), credit bureaus must verify any disputed debt within 30 days. Paid medical collections under $500 are legally barred from appearing on credit reports.",
+    desc: "Under the FCRA (Fair Credit Reporting Act), credit bureaus must verify any disputed debt within 30 days. Note: No federal medical debt reporting ban is in effect (the CFPB rule was vacated in July 2025), but Equifax, Experian, and TransUnion voluntarily remove paid medical collections, leave off unpaid medical collections with an initial balance under $500, and wait one year before reporting unpaid medical collections.",
   },
 ];

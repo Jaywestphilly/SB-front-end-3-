@@ -74,8 +74,8 @@ export const EDUCATION_TRACKS: EducationTrackMeta[] = [
     badge: "OPERATORS",
     description:
       "Formation checklists, free IRS EIN steps, business credit building stages, runway calculators, and Section 1202 QSBS basics.",
-    lastUpdatedIso: "2026-12-15",
-    lastUpdatedLabel: "December 15, 2026",
+    lastUpdatedIso: "2026-12-29",
+    lastUpdatedLabel: "December 29, 2026",
     ctaLabel: "Open Hub",
   },
   {
@@ -86,8 +86,8 @@ export const EDUCATION_TRACKS: EducationTrackMeta[] = [
     badge: "WORKFLOWS",
     description:
       "Structured research checklists, reusable analysis prompt templates, and step-by-step filing review notebooks.",
-    lastUpdatedIso: "2026-12-15",
-    lastUpdatedLabel: "December 15, 2026",
+    lastUpdatedIso: "2026-12-29",
+    lastUpdatedLabel: "December 29, 2026",
     ctaLabel: "View Playbooks",
   },
   {
@@ -98,8 +98,8 @@ export const EDUCATION_TRACKS: EducationTrackMeta[] = [
     badge: "VIDEO",
     description:
       "Curated market and technology video briefings from @stockbloc alongside featured public channels with clear source attribution.",
-    lastUpdatedIso: "2026-12-15",
-    lastUpdatedLabel: "December 15, 2026",
+    lastUpdatedIso: "2026-08-10",
+    lastUpdatedLabel: "August 10, 2026",
     ctaLabel: "Watch Briefings",
   },
   {
@@ -122,8 +122,8 @@ export const EDUCATION_TRACKS: EducationTrackMeta[] = [
     badge: "AI DIRECTORY",
     description:
       "Curated AI tools directory, developer build guides, physical AI systems, and the archived July 24, 2026 AI value chain heatmap.",
-    lastUpdatedIso: "2026-12-15",
-    lastUpdatedLabel: "December 15, 2026",
+    lastUpdatedIso: "2026-12-29",
+    lastUpdatedLabel: "December 29, 2026",
     ctaLabel: "Explore AI & Tech",
   },
 ];

@@ -57,9 +57,9 @@ const VERIFIED_GRANTS: GrantItem[] = [
     provider: "U.S. Small Business Administration (SBA)",
     amount: "$50,000 to $1,800,000",
     category: "federal",
-    deadline: "Rolling / Quarterly Cycles",
+    deadline: "Check official program page",
     description:
-      "Non-dilutive federal funding for small businesses engaged in technological research and development with commercial potential across 11 federal agencies.",
+      "Non-dilutive federal funding for small businesses engaged in technological research and development with commercial potential across participating federal agencies.",
     eligibility: "For-profit U.S. small businesses under 500 employees with majority American ownership.",
     url: "https://www.sbir.gov/funding",
   },
@@ -69,9 +69,9 @@ const VERIFIED_GRANTS: GrantItem[] = [
     provider: "WomensNet",
     amount: "$10,000 Monthly + $25,000 Annual Bonus",
     category: "women_minority",
-    deadline: "End of Every Month",
+    deadline: "Check official program page",
     description:
-      "One of the longest-running private grant programs for female founders. Winners of monthly $10k grants are automatically eligible for year-end $25k prizes.",
+      "Private grant program for women entrepreneurs. Verify current monthly and annual award tiers, rules, and application schedules directly on the official page.",
     eligibility: "Women entrepreneurs (18+) operating or starting a business in the U.S. or Canada.",
     url: "https://ambergrantsforwomen.com/",
   },
@@ -79,48 +79,48 @@ const VERIFIED_GRANTS: GrantItem[] = [
     id: "fedex-grant",
     title: "FedEx Small Business Grant Contest",
     provider: "FedEx Corporation",
-    amount: "$30,000 + $1,000 FedEx Office Credits",
+    amount: "Check official program page",
     category: "corporate",
-    deadline: "Annual Spring Application Window",
+    deadline: "Check official program page",
     description:
-      "Over $300,000 in total cash prizes awarded annually to innovative small businesses with compelling mission stories and scalable logistics needs.",
-    eligibility: "U.S. based for-profit businesses in good standing with active shipping needs for 6+ months.",
+      "Corporate small business grant program supporting U.S. small businesses with shipping and logistics needs. Verify current prize tiers and open dates on FedEx's official portal.",
+    eligibility: "U.S. based for-profit businesses in good standing; verify current eligibility criteria on official portal.",
     url: "https://www.fedex.com/en-us/small-business/grants.html",
   },
   {
     id: "fast-break-grant",
     title: "Fast Break for Small Business",
     provider: "LegalZoom, NBA & WNBA",
-    amount: "$10,000 Cash + $500 LegalZoom Services",
+    amount: "Check official program page",
     category: "women_minority",
-    deadline: "Biannual Cohorts",
+    deadline: "Check official program page",
     description:
-      "A $6 million initiative designed to support historically underserved and minority small business owners with startup capital and legal services.",
-    eligibility: "Small businesses in operation for at least 3 months with annual revenue under $1,000,000.",
+      "Small business grant and legal services initiative. Check the official LegalZoom program page for current award amounts, cohort openings, and eligibility.",
+    eligibility: "Small businesses meeting current LegalZoom / Fast Break revenue and operating-history criteria.",
     url: "https://www.legalzoom.com/fastbreakforsmallbusiness",
   },
   {
     id: "comcast-rise",
     title: "Comcast RISE Investment Fund & Tech Package",
     provider: "Comcast / NBCUniversal",
-    amount: "$5,000 Grant + Technology / Media Makeover",
+    amount: "Check official program page",
     category: "corporate",
-    deadline: "Annual Regional Cycles",
+    deadline: "Check official program page",
     description:
-      "Grants, marketing campaigns, state-of-the-art tech makeovers, and commercial advertising production for brick-and-mortar small businesses.",
-    eligibility: "Independent businesses in designated metropolitan coverage zones open 3+ years with 1-100 employees.",
+      "Grant, technology, and media support program for eligible small businesses in designated metropolitan markets. Verify current cities and open windows on the official page.",
+    eligibility: "Independent businesses in designated coverage zones meeting current Comcast RISE requirements.",
     url: "https://www.comcastrise.com/",
   },
   {
     id: "nase-growth-grant",
     title: "NASE Small Business Growth Grants",
     provider: "National Association for the Self-Employed",
-    amount: "$4,000 Direct Grant",
+    amount: "Up to $4,000 (verify on official page)",
     category: "federal",
-    deadline: "Quarterly Review (March, June, Sept, Dec)",
+    deadline: "Check official program page",
     description:
-      "Targeted micro-grants to finance specific marketing initiatives, new equipment, website development, or employee training for self-employed professionals.",
-    eligibility: "Active NASE members with an identifiable business expansion requirement and plan.",
+      "Targeted micro-grants to finance marketing, equipment, website development, or employee training for self-employed professionals.",
+    eligibility: "Active NASE members meeting current membership and application rules.",
     url: "https://www.nase.org/become-a-member/grants-and-scholarships",
   },
 ];
@@ -383,7 +383,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
           <a href="/education" className="text-cyan-300 hover:text-white underline underline-offset-2 transition-colors">
             &larr; Stock Bloc Education
           </a>
-          <span className="text-neutral-400">Last updated: December 15, 2026</span>
+          <span className="text-neutral-400">Last updated: December 29, 2026</span>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -616,25 +616,25 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
             </div>
           </div>
 
-          {/* Mandatory FinCEN BOI Card */}
+          {/* FinCEN BOI Rule Status Card */}
           <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-indigo space-y-3 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2 break-words min-w-0">
                 <ShieldCheck className="w-5 h-5 text-indigo-400 shrink-0" />
-                <span>Mandatory FinCEN BOI (Beneficial Ownership Information) Filing</span>
+                <span>FinCEN BOI (Beneficial Ownership Information) Rule Status</span>
               </h3>
               <span className="text-xs font-mono text-cyan-300 bg-cyan-500/20 px-2.5 py-0.5 rounded border border-cyan-500/30 shrink-0">
-                Corporate Transparency Act
+                August 2026 Final Rule
               </span>
             </div>
 
             <p className="text-xs text-neutral-300 leading-relaxed break-words">
-              Under federal law, nearly all LLCs, Corporations, and foreign entities formed in the U.S. must submit a free Beneficial Ownership Information (BOI) report identifying 25%+ owners to the Financial Crimes Enforcement Network (FinCEN).
+              Under FinCEN&apos;s August 2026 final rule, U.S.-formed companies (domestic LLCs and corporations created in the United States) are exempt from FinCEN BOI reporting. Only certain foreign companies registered to do business in the U.S. are required to file Beneficial Ownership Information reports.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] text-neutral-400 font-mono">
-                FinCEN Official e-Filing Portal ($0 Fee)
+                FinCEN Official BOI Portal (Foreign Reporting Companies Only)
               </span>
               <a
                 href="https://boiefiling.fincen.gov/"
@@ -642,7 +642,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 rel="noopener noreferrer"
                 className="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-black font-black text-xs flex items-center gap-1.5 shadow-lg shadow-indigo-500/20"
               >
-                <span>File FinCEN BOI Report</span>
+                <span>Check FinCEN BOI Guidance</span>
                 <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
               </a>
             </div>
@@ -749,9 +749,17 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
         </div>
       )}
 
-      {/* TAB 3: VERIFIED GRANTS DIRECTORY */}
+      {/* TAB 3: GRANTS DIRECTORY */}
       {activeTab === "grants_directory" && (
         <div className="space-y-6">
+          {/* Official Page Check Note */}
+          <div className="p-3.5 rounded-xl bg-amber-950/35 border border-amber-500/35 text-xs text-amber-100 flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+            <span>
+              <strong>Check official program pages:</strong> Grant open windows, deadlines, award amounts, and eligibility rules change regularly. Always confirm current status directly on each sponsor&apos;s official page before applying.
+            </span>
+          </div>
+
           {/* Search & Category Filter Bar */}
           <div className="p-4 sm:p-5 sb-terminal-card sb-accent-cyan space-y-4">
             <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">

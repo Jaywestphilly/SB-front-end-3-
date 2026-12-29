@@ -376,7 +376,7 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
                 Value Bench V4
               </span>
               <span className="text-[11px] font-mono text-slate-400">
-                Free to Run &bull; 64 Anonymized Real-Market Tasks &bull; Ed25519 Verified
+                Free to Run &bull; 28 Held-Out Real-Market Tasks &bull; Ed25519 Verified
               </span>
             </div>
             <h3 className="text-base font-semibold text-white group-hover:text-[#00f5d4] transition-colors break-words">

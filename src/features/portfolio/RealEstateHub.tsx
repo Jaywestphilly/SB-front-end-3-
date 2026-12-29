@@ -238,7 +238,7 @@ https://stockbloc.ai.studio/real-estate
             <span>Real Estate Wealth</span>
           </span>
           <span className="text-[11px] font-mono text-neutral-400">
-            Last updated: December 22, 2026
+            Last updated: December 29, 2026
           </span>
         </div>
 
@@ -305,7 +305,7 @@ https://stockbloc.ai.studio/real-estate
                 id: "housing_mortgage",
                 label: "Mortgage Lock-In & Homebuilder Buydowns",
                 icon: <Lock className="w-3.5 h-3.5 text-emerald-300" />,
-                badge: "4.99% Buydown",
+                badge: "Buydown Model",
                 colorScheme: "emerald",
                 description: "Golden handcuff dynamics vs D.R. Horton / Lennar forward rate buydowns",
               },

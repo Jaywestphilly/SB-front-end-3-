@@ -26,7 +26,7 @@ export const RobotaxiVsHousingBreakdown: React.FC = () => {
   const [teslaFeePct, setTeslaFeePct] = useState<number>(25);
   const [opexPerMile, setOpexPerMile] = useState<number>(0.22);
   const [farePerMile, setFarePerMile] = useState<number>(0.90);
-  const [vehicleCost, setVehicleCost] = useState<number>(30000);
+  const [vehicleCost, setVehicleCost] = useState<number>(29990);
   const [numVehicles, setNumVehicles] = useState<number>(50);
 
   // Real Estate Sensitivity
@@ -54,7 +54,7 @@ export const RobotaxiVsHousingBreakdown: React.FC = () => {
     setTeslaFeePct(25);
     setOpexPerMile(0.22);
     setFarePerMile(0.64); // $58,500 / 91,250 miles ~ $0.641/mi fare
-    setVehicleCost(30000);
+    setVehicleCost(29990);
     setNumVehicles(50);
     setHomePrice(1500000);
     setMonthlyRent(4200);
@@ -75,7 +75,7 @@ export const RobotaxiVsHousingBreakdown: React.FC = () => {
               Quant Wealth Matrix Analysis
             </span>
             <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
-              2027+ Private Owner Thesis
+              Hypothetical Fleet Scenario (Dec 2026 Terms: Personal Use Only)
             </span>
           </div>
 
@@ -87,7 +87,7 @@ export const RobotaxiVsHousingBreakdown: React.FC = () => {
           </h1>
 
           <p className="text-sm text-neutral-300 max-w-3xl leading-relaxed">
-            Comparing $1.5M in autonomous fleet deployment against $75M in Bay Area real estate to generate ~$1M in annual net cash flow. An asymmetric comparison of capital intensity, payback horizons, and unit economics.
+            Comparing hypothetical autonomous fleet economics against high-cost rental real estate. Note: Tesla Cybercab launched at $29,990 plus $299/month (invite-only, personal use only; first private delivery December 23, 2026), so commercial owner-fleet numbers below are scenario assumptions only.
           </p>
         </div>
       </div>
@@ -107,7 +107,7 @@ export const RobotaxiVsHousingBreakdown: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-xl font-black text-white">Robotaxi (Cybercab)</h3>
-                <p className="text-xs text-amber-300/80 font-mono">Autonomous Fleet Deployment</p>
+                <p className="text-xs text-amber-300/80 font-mono">Dec 23, 2026 Launch: $29,990 + $299/mo · Invite-Only · Personal Use</p>
               </div>
             </div>
 
@@ -115,7 +115,7 @@ export const RobotaxiVsHousingBreakdown: React.FC = () => {
             <div className="rounded-xl border border-amber-500/20 bg-black/40 p-4 space-y-3">
               <div className="flex justify-between items-center text-xs font-mono text-neutral-400">
                 <span>Vehicle Fleet Model</span>
-                <span className="text-amber-300 font-bold">Cybercab / Model 2</span>
+                <span className="text-amber-300 font-bold">Cybercab ($29,990 + $299/mo)</span>
               </div>
               
               <div className="grid grid-cols-3 gap-2 text-center pt-2 border-t border-white/5">
@@ -614,9 +614,9 @@ export const RobotaxiVsHousingBreakdown: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
           <div className="p-4 rounded-xl bg-white/5 border border-white/5 space-y-2">
-            <span className="text-amber-300 font-bold uppercase tracking-wider block text-[11px]">Tesla Vision-Only Architecture</span>
+            <span className="text-amber-300 font-bold uppercase tracking-wider block text-[11px]">Tesla Vision-Only Architecture (Dec 2026 Terms)</span>
             <p className="text-neutral-300 leading-relaxed font-sans">
-              Uses standard cameras + custom AI inference silicon (FSD Hardware 4/5). Designed for high-volume consumer vehicle prices ($30,000 target purchase price), allowing decentralized private owner fleet deployment.
+              Uses standard cameras + custom AI inference silicon (FSD Hardware 4/5). Tesla Cybercab launched at $29,990 plus $299/month (invite-only, personal use only; first private delivery December 23, 2026). Commercial private owner-fleet deployment modeled above remains hypothetical under current personal-use terms.
             </p>
           </div>
 

@@ -436,7 +436,7 @@ https://stockbloc.ai.studio
                   className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
                 />
                 <div className="flex justify-between text-[9px] text-neutral-500 font-mono">
-                  <span>$25k (Cybercab)</span>
+                  <span>$29,990 (Cybercab + $299/mo)</span>
                   <span>$32k (Model Y)</span>
                   <span>$80k+ (Zeekr LiDAR)</span>
                 </div>
@@ -579,11 +579,11 @@ https://stockbloc.ai.studio
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-white">Tesla Cybercab</span>
                     <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                      Vision-Only E2E
+                      Invite-Only · Personal Use
                     </span>
                   </div>
                   <p className="text-[11px] text-neutral-400">
-                    Purpose-built 2-seater with inductive wireless charging. Sub-$30,000 build cost utilizing end-to-end neural net FSD without LiDAR.
+                    Priced at $29,990 plus $299/month (invite-only, personal use only; first private delivery Dec 23, 2026). Purpose-built 2-seater with end-to-end neural net FSD without LiDAR.
                   </p>
                 </div>
 

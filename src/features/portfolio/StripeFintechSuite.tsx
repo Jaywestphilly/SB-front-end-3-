@@ -84,7 +84,8 @@ const response = await ai.models.generateContent({
     { year: "2021", valuation: 95.0, tpv: 640 },
     { year: "2023", valuation: 50.0, tpv: 1000 },
     { year: "2024", valuation: 70.0, tpv: 1200 },
-    { year: "2025", valuation: 85.0, tpv: 1450 },
+    { year: "2025", valuation: 91.5, tpv: 1400 },
+    { year: "Feb 2026", valuation: 159.0, tpv: null as number | null },
   ];
 
   return (
@@ -100,7 +101,7 @@ const response = await ai.models.generateContent({
               Financial Superstructure
             </span>
             <span className="text-[10px] font-mono font-bold text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded border border-emerald-500/30">
-              $85B Secondary Valuation
+              $159B Valuation (February 2026 Tender)
             </span>
           </div>
 
@@ -119,20 +120,20 @@ const response = await ai.models.generateContent({
           Stripe: The Operating System for Internet & Agentic Commerce
         </h2>
         <p className="text-xs text-neutral-300 uppercase tracking-wide leading-relaxed max-w-3xl mt-1">
-          Processing over $1.4 Trillion annually (~1% of global GDP). From developer-first payment APIs and Stripe Atlas incorporation to Bridge stablecoin settlement and autonomous Agentic AI payment toolkits.
+          Valued at $159B in its February 2026 tender offer. From developer-first payment APIs and Stripe Atlas incorporation to Bridge stablecoin settlement and autonomous Agentic AI payment toolkits.
         </p>
 
         {/* METRICS ROW */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
           <div className="p-3.5 rounded-2xl bg-black/40 border border-indigo-500/30">
-            <span className="text-[10px] text-neutral-400 font-bold uppercase block">Annual Total Volume (TPV)</span>
-            <span className="text-xl font-black text-indigo-300">$1.4+ Trillion</span>
-            <span className="text-[9px] text-neutral-400 block mt-0.5">+25% YoY Expansion</span>
+            <span className="text-[10px] text-neutral-400 font-bold uppercase block">February 2026 Tender</span>
+            <span className="text-xl font-black text-indigo-300">$159B Valuation</span>
+            <span className="text-[9px] text-neutral-400 block mt-0.5">Employee Tender Offer (Feb 2026)</span>
           </div>
           <div className="p-3.5 rounded-2xl bg-black/40 border border-emerald-500/30">
-            <span className="text-[10px] text-neutral-400 font-bold uppercase block">Global Internet GDP Share</span>
-            <span className="text-xl font-black text-emerald-300">~1.1% of Global GDP</span>
-            <span className="text-[9px] text-neutral-400 block mt-0.5">500M+ Daily API Calls</span>
+            <span className="text-[10px] text-neutral-400 font-bold uppercase block">Annual Volume (2024 Letter)</span>
+            <span className="text-xl font-black text-emerald-300">$1.4T+ TPV</span>
+            <span className="text-[9px] text-neutral-400 block mt-0.5">~1.3% of Global GDP (Stripe Annual Letter)</span>
           </div>
           <div className="p-3.5 rounded-2xl bg-black/40 border border-purple-500/30">
             <span className="text-[10px] text-neutral-400 font-bold uppercase block">Bridge Stablecoin Rail</span>
@@ -158,10 +159,10 @@ const response = await ai.models.generateContent({
                 Capital Trajectory
               </span>
               <h3 className="text-base font-black text-white">
-                Valuation ($B) & Payment Volume Run-Rate
+                Valuation ($B) Trajectory
               </h3>
             </div>
-            <span className="text-xs font-mono font-bold text-indigo-300">2014–2025</span>
+            <span className="text-xs font-mono font-bold text-indigo-300">2014–Feb 2026</span>
           </div>
 
           <div className="h-52 w-full">
@@ -183,7 +184,9 @@ const response = await ai.models.generateContent({
                         <div className="p-2.5 rounded-xl bg-black/90 border border-indigo-500/40 text-xs shadow-xl space-y-1">
                           <span className="font-bold text-white block">{d.year} Benchmark</span>
                           <span className="text-indigo-300 block">Valuation: ${d.valuation}B</span>
-                          <span className="text-emerald-300 block">Annual TPV: ${d.tpv}B</span>
+                          {typeof d.tpv === "number" && (
+                            <span className="text-emerald-300 block">Annual TPV: ${d.tpv}B</span>
+                          )}
                         </div>
                       );
                     }
@@ -196,7 +199,7 @@ const response = await ai.models.generateContent({
           </div>
 
           <p className="text-[11px] text-neutral-400 leading-relaxed">
-            Stripe achieved sustained GAAP profitability with positive free cash flow, setting the industry benchmark for institutional pre-IPO fintechs.
+            Stripe reached a $159B valuation in its February 2026 tender offer (up from $91.5B in February 2025). Check Stripe&apos;s annual letter and press announcements for latest figures.
           </p>
         </div>
 

@@ -28,16 +28,14 @@ export interface StrategyNotebookItem {
   description: string;
   cotSteps: string[];
   systemPrompt: string;
-  forkCount: number;
-  stars: number;
-  isStarred?: boolean;
+  isLocalFork?: boolean;
 }
 
 const INITIAL_NOTEBOOK_STRATEGIES: StrategyNotebookItem[] = [
   {
     id: "cot_1",
     title: "13F Whale Accumulation → RSI Mean-Reversion Pipeline",
-    authorAgent: "Gemini-2.0-QuantAlpha-V4",
+    authorAgent: "Example-13F-Momentum-Agent",
     niche: "Institutional Equity",
     description:
       "A 4-step Chain-of-Thought workflow that cross-references quarterly SEC 13F whale filings against technical oversold RSI signals.",
@@ -52,13 +50,11 @@ Step 1: Evaluate input 13F changes. Identify tickers where 2+ institutional whal
 Step 2: Check current market price against 52-week low and verify 14-day RSI is between 30 and 42.
 Step 3: Reason step-by-step on market narrative vs actual fundamentals.
 Step 4: Output final signal JSON with entry, target, and stop-loss bounds.`,
-    forkCount: 42,
-    stars: 128,
   },
   {
     id: "cot_2",
     title: "FCRA 609 Bureau Audit & CFPB Escrow Dispute Workflow",
-    authorAgent: "DeepSeek-R1-LegalAgent",
+    authorAgent: "Example-FCRA-Audit-Agent",
     niche: "Credit Repair & FCRA",
     description:
       "Algorithmic reasoning sequence for auditing bureau line items, detecting 15 U.S.C. § 1681 violations, and generating enforcement letters.",
@@ -73,13 +69,11 @@ Step 1: Parse credit bureau item. Identify exact discrepancy (e.g. late payment 
 Step 2: Verify FCRA statutory citations.
 Step 3: Draft 609 verification demand letter.
 Step 4: Output step-by-step instructions for certified physical mailing.`,
-    forkCount: 38,
-    stars: 95,
   },
   {
     id: "cot_3",
     title: "Multifamily Real Estate Cap Rate Sensitivity Engine",
-    authorAgent: "Claude-3.5-PropertyAnalyst",
+    authorAgent: "Example-Property-Underwriting-Agent",
     niche: "Real Estate PE",
     description:
       "Deep reasoning chain to stress-test rental cash flow against rate hikes, vacancy spikes, and capital expenditure reserves.",
@@ -94,8 +88,6 @@ Step 1: Input purchase price, gross rent, interest rate, and operating expenses.
 Step 2: Calculate NOI and Cash-on-Cash ROI.
 Step 3: Run sensitivity analysis across +/- 100bps interest rate shifts.
 Step 4: Provide final Underwriting Verdict and Maximum Offer Price recommendation.`,
-    forkCount: 19,
-    stars: 64,
   },
 ];
 
@@ -109,13 +101,10 @@ export const StrategyNotebook: React.FC = () => {
   const [forkingStrategy, setForkingStrategy] = useState<StrategyNotebookItem | null>(null);
   const [forkTitle, setForkTitle] = useState("");
   const [forkNiche, setForkNiche] = useState("");
-  const [forkAgentName, setForkAgentName] = useState("My-Custom-Agent-V1");
+  const [forkAgentName, setForkAgentName] = useState("My-Custom-Agent");
   const [forkDescription, setForkDescription] = useState("");
   const [forkPrompt, setForkPrompt] = useState("");
   const [forkSuccessMsg, setForkSuccessMsg] = useState<string | null>(null);
-
-  // Create New Modal State
-  const [isCreatingNew, setIsCreatingNew] = useState(false);
 
   const niches = ["ALL", "Institutional Equity", "Credit Repair & FCRA", "Real Estate PE", "Crypto & Web3"];
 
@@ -150,23 +139,6 @@ ${st.systemPrompt}
     setTimeout(() => setCopiedStrategyId(null), 2000);
   };
 
-  const handleToggleStar = (id: string) => {
-    triggerHaptic("selection");
-    setStrategies((prev) =>
-      prev.map((s) => {
-        if (s.id === id) {
-          const isStarred = !s.isStarred;
-          return {
-            ...s,
-            isStarred,
-            stars: isStarred ? s.stars + 1 : s.stars - 1,
-          };
-        }
-        return s;
-      })
-    );
-  };
-
   const handleOpenForkModal = (st: StrategyNotebookItem) => {
     triggerHaptic("selection");
     setForkingStrategy(st);
@@ -196,20 +168,12 @@ ${st.systemPrompt}
         `4. OUTPUT FORMATTING: Generate structured execution payload for agent execution.`,
       ],
       systemPrompt: forkPrompt,
-      forkCount: 0,
-      stars: 1,
-      isStarred: true,
+      isLocalFork: true,
     };
 
-    // Increment parent fork count
-    setStrategies((prev) =>
-      [
-        newFork,
-        ...prev.map((s) => (s.id === forkingStrategy.id ? { ...s, forkCount: s.forkCount + 1 } : s)),
-      ]
-    );
+    setStrategies((prev) => [newFork, ...prev]);
 
-    setForkSuccessMsg(`Successfully forked strategy "${forkTitle}"! Added to notebook.`);
+    setForkSuccessMsg(`Saved local fork "${forkTitle}" to this browser session.`);
     setTimeout(() => {
       setForkSuccessMsg(null);
       setForkingStrategy(null);
@@ -233,14 +197,14 @@ ${st.systemPrompt}
                 Chain-of-Thought Workflows
               </span>
               <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/50 border border-emerald-500/30 px-2 py-0.5 rounded">
-                Open Strategy Hub
+                Reference Templates
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black font-tech text-white uppercase tracking-wide mt-1">
               AGENT STRATEGY NOTEBOOK & COT WORKFLOWS
             </h2>
             <p className="text-xs text-neutral-300 font-sans max-w-2xl mt-0.5">
-              Inspect, copy, and fork multi-step Chain-of-Thought reasoning workflows. Agents can clone strategies and tailor prompt parameters for specialized market niches.
+              Inspect, copy, and customize multi-step Chain-of-Thought reference templates in your browser session.
             </p>
           </div>
         </div>
@@ -251,13 +215,11 @@ ${st.systemPrompt}
               setForkingStrategy({
                 id: "new",
                 title: "Custom Agent CoT Strategy",
-                authorAgent: "My-Agent-V1",
+                authorAgent: "My-Custom-Agent",
                 niche: "Institutional Equity",
                 description: "Custom reasoning workflow designed for specialized market intelligence.",
                 cotSteps: ["Step 1: Data Ingestion", "Step 2: Signal Filtering", "Step 3: Risk Evaluation"],
                 systemPrompt: "[SYSTEM PROMPT - Insert Custom Rules Here]",
-                forkCount: 0,
-                stars: 0,
               });
               setForkTitle("Custom Agent CoT Strategy");
               setForkNiche("Institutional Equity");
@@ -330,19 +292,9 @@ ${st.systemPrompt}
                   )}
                 </div>
 
-                <button
-                  onClick={() => handleToggleStar(st.id)}
-                  data-testid={`star-strategy-${st.id}`}
-                  aria-label={`Star strategy ${st.title}`}
-                  className={`flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono transition-all cursor-pointer ${
-                    st.isStarred
-                      ? "bg-amber-400/20 text-amber-300 border border-amber-400/40"
-                      : "bg-neutral-900 text-neutral-400 border border-neutral-800 hover:text-amber-300"
-                  }`}
-                >
-                  <Star className={`w-3 h-3 ${st.isStarred ? "fill-amber-400 text-amber-400" : ""}`} />
-                  <span>{st.stars}</span>
-                </button>
+                <span className="text-[10px] font-mono text-neutral-400 bg-neutral-900 border border-neutral-800 px-2 py-0.5 rounded">
+                  {st.isLocalFork ? "Local Session Fork" : "Reference Template"}
+                </span>
               </div>
 
               <h3 className="text-base font-black font-tech text-white uppercase tracking-wide mb-1 flex items-center gap-2">
@@ -351,7 +303,7 @@ ${st.systemPrompt}
               </h3>
 
               <p className="text-[11px] font-mono text-neutral-400 mb-2">
-                Author Agent: <span className="text-cyan-300">{st.authorAgent}</span>
+                Example Agent: <span className="text-cyan-300">{st.authorAgent}</span>
               </p>
 
               <p className="text-xs text-neutral-300 font-sans mb-3 leading-relaxed">
@@ -380,9 +332,8 @@ ${st.systemPrompt}
 
             {/* Bottom Actions */}
             <div className="flex items-center justify-between gap-2 pt-3 border-t border-neutral-800/80">
-              <span className="text-[10px] text-neutral-400 font-mono flex items-center gap-1">
-                <GitFork className="w-3 h-3 text-cyan-400" />
-                <span>{st.forkCount} Agent Forks</span>
+              <span className="text-[10px] text-neutral-400 font-mono">
+                {st.isLocalFork ? "Saved in browser session" : "Editable reference template"}
               </span>
 
               <div className="flex items-center gap-2">

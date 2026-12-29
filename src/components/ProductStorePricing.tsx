@@ -13,7 +13,32 @@ import {
 import { triggerHaptic } from "../utils/haptics";
 import { ViewTab } from "../types";
 
-export const PRICING_LAST_UPDATED = "December 22, 2026";
+export const PRICING_LAST_UPDATED = "December 29, 2026";
+
+export interface AgentX402PriceRow {
+  label: string;
+  route: string;
+  price: string;
+  notes: string;
+}
+
+export const AGENT_X402_PRICING_CATALOG: readonly AgentX402PriceRow[] = [
+  { label: "Ticker Verdict", route: "GET /api/v1/intelligence/verdict", price: "$0.02", notes: "A–F grade, real-data reasons, Ed25519 receipt" },
+  { label: "SEC Filing Ping", route: "GET /api/v1/intelligence/filing-ping", price: "$0.005", notes: "Latest EDGAR filing check + material change flag" },
+  { label: "Freshness-Verified Quote", route: "GET /api/v1/market/quote-fresh", price: "$0.005", notes: "Price, 24h change, age seconds, explicit stale flag" },
+  { label: "Market Quote", route: "GET /api/v1/market/quote", price: "$0.01", notes: "Current price, 24h change & volume (US/HK/IN)" },
+  { label: "Per-Ticker Change Detector", route: "GET /api/v1/intelligence/changes", price: "$0.01", notes: "SEC filings, SB Score & 13F deltas since timestamp" },
+  { label: "Receipt Attestation", route: "POST /api/v1/receipts/attest", price: "$0.01", notes: "Ed25519-signed delivery receipt verification" },
+  { label: "SB Score", route: "GET /api/v1/intelligence/sb-score", price: "$0.05", notes: "5-factor stock quality & risk score (0–100)" },
+  { label: "SEC Analyst", route: "POST /api/v1/sec/analyst", price: "$0.05", notes: "10-K / 10-Q risk-factor diff & XBRL financial changes" },
+  { label: "Form 8-K Event Monitor", route: "GET /api/v1/signals/8k", price: "$0.05", notes: "Structured 8-K material events & plain-English items" },
+  { label: "30-Day Ticker Watch", route: "POST /api/v1/intelligence/watch", price: "$0.05", notes: "Up to 5 tickers; free event polling & optional webhook" },
+  { label: "Earnings Prep Pack", route: "GET /api/v1/intelligence/earnings-pack", price: "$0.35", notes: "13F accumulation + latest filing audit + thesis memo" },
+  { label: "Institutional 13F Holdings", route: "GET /api/v1/data/sec", price: "$0.10", notes: "SEC Form 13F institutional accumulation & consensus" },
+  { label: "SEC Form 4 Insider Trades", route: "GET /api/v1/data/insider", price: "$0.02", notes: "Form 4 insider buys, sells, shares & SEC link" },
+  { label: "Congressional PTR Trades", route: "GET /api/v1/data/congress", price: "$0.02", notes: "House & Senate STOCK Act periodic disclosures" },
+  { label: "SEC Daily Triggers", route: "GET /api/v1/signals/daily-triggers", price: "Free", notes: "Last 24h SEC 10-K, 10-Q, 8-K & 13F triggers" },
+];
 
 interface Props {
   onSelectTab?: (tab: ViewTab) => void;
@@ -107,7 +132,7 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
               BOOKS, GUIDES &amp; OFFICIAL MERCH
             </h1>
             <p className="text-xs sm:text-sm text-neutral-300 font-sans max-w-2xl leading-relaxed break-words">
-              Explore Stock Bloc educational playbooks, shop official Shopify merch, watch @stockbloc on YouTube, or preview one-time SEC EDGAR filing reports. Autonomous agents pay per call via x402 USDC on Base with zero subscriptions or prepaid credits.
+              Download free Stock Bloc PDF playbooks, shop official Shopify merch, watch @stockbloc on YouTube, or preview one-time SEC EDGAR filing reports. Autonomous agents pay per call via x402 USDC on Base with zero subscriptions or prepaid credits.
             </p>
           </div>
 
@@ -146,7 +171,7 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
                 1. EDUCATIONAL PLAYBOOKS &amp; GUIDES
               </h2>
               <p className="text-xs text-neutral-300 font-sans break-words">
-                Field manuals covering SEC 13F filings, credit fundamentals, and real estate underwriting.
+                Field manuals covering SEC 13F filings, credit fundamentals, and real estate underwriting. Free PDF downloads — no book checkout or invented book pricing.
               </p>
             </div>
           </div>
@@ -161,7 +186,7 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
               <div>
                 <div className="flex items-center justify-between mb-3 gap-2">
                   <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest bg-amber-950/60 border border-amber-500/40 px-2 py-0.5">
-                    PLAYBOOK PDF
+                    FREE PDF GUIDE
                   </span>
                 </div>
 
@@ -192,8 +217,71 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
         </div>
       </div>
 
-      {/* SECTION 2: ONE-TIME REPORTS & PAY-PER-CALL AGENT API */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+      {/* SECTION 2: AGENT API PAY-PER-CALL PRICING (/.well-known/x402) */}
+      <div className="sb-terminal-frame sb-accent-emerald p-4 sm:p-6 space-y-4 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-500/30 pb-3">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2 text-emerald-300">
+              <Terminal className="w-5 h-5 shrink-0" />
+              <h2 className="text-lg sm:text-xl font-black font-tech uppercase tracking-wide">
+                2. AGENT API PAY-PER-CALL PRICING (X402 USDC ON BASE)
+              </h2>
+            </div>
+            <p className="text-xs text-neutral-300 font-sans">
+              Exact pay-per-call rates from{" "}
+              <a
+                href="/.well-known/x402"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-300 underline underline-offset-2 font-mono hover:text-white"
+              >
+                /.well-known/x402
+              </a>
+              . Settled per request in USDC on Base Mainnet (eip155:8453) — no subscriptions, no prepaid credits, no API keys.
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              triggerHaptic("light");
+              onSelectTab && onSelectTab("developers");
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+          >
+            <span>Open x402 Developer Portal</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="overflow-x-auto border border-emerald-500/25 bg-black/60">
+          <table className="w-full text-left border-collapse text-xs font-mono" data-testid="pricing-x402-table">
+            <thead>
+              <tr className="bg-emerald-950/50 border-b border-emerald-500/30 text-emerald-300 uppercase text-[10px] tracking-wider">
+                <th className="py-2.5 px-3">Endpoint</th>
+                <th className="py-2.5 px-3">Route</th>
+                <th className="py-2.5 px-3 text-right">Price (USDC)</th>
+                <th className="py-2.5 px-3 hidden sm:table-cell">What It Returns</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/10">
+              {AGENT_X402_PRICING_CATALOG.map((row) => (
+                <tr key={row.route} className="hover:bg-emerald-950/20">
+                  <td className="py-2.5 px-3 font-bold text-white whitespace-nowrap">{row.label}</td>
+                  <td className="py-2.5 px-3 text-cyan-300 whitespace-nowrap">{row.route}</td>
+                  <td className="py-2.5 px-3 text-right font-black whitespace-nowrap">
+                    <span className={row.price === "Free" ? "text-cyan-300" : "text-emerald-300"}>
+                      {row.price}
+                    </span>
+                  </td>
+                  <td className="py-2.5 px-3 text-neutral-300 font-sans hidden sm:table-cell">{row.notes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* SECTION 3: ONE-TIME REPORTS */}
+      <div className="grid grid-cols-1 gap-6 pt-2">
         <div className="sb-terminal-card sb-accent-cyan p-6 space-y-4">
           <div className="flex items-center gap-2 text-cyan-300">
             <FileText className="w-5 h-5" />
@@ -209,26 +297,6 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
             <span>Open Report Preview</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
-        </div>
-
-        <div className="sb-terminal-card sb-accent-emerald p-6 space-y-4">
-          <div className="flex items-center gap-2 text-emerald-300">
-            <Terminal className="w-5 h-5" />
-            <h2 className="text-lg font-black font-tech uppercase">Agent API (x402 Pay-Per-Call)</h2>
-          </div>
-          <p className="text-xs text-neutral-300 font-sans leading-relaxed">
-            No credit packs, no API keys, and no monthly tiers. Autonomous AI agents call Stock Bloc endpoints directly and settle per request in USDC on Base Mainnet (eip155:8453).
-          </p>
-          <button
-            onClick={() => {
-              triggerHaptic("light");
-              onSelectTab && onSelectTab("developers");
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
-          >
-            <span>Open x402 Developer Portal</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
       </div>
     </div>

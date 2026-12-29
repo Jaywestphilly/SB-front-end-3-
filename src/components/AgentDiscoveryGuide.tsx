@@ -252,9 +252,9 @@ export const AgentDiscoveryGuide: React.FC = () => {
 {`// 1. Initial Unpaid Call:
 curl -i https://stockbloc.ai.studio/api/v1/market/quote?symbol=AAPL
 
-// 2. Returns HTTP 402 Payment Required:
+// 2. Returns HTTP 402 Payment Required with x402 payment requirements header:
 HTTP/1.1 402 Payment Required
-PAYMENT-REQUIRED: eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHg4MzM1ODlmQ0Q2ZURiNkUwOGY0YzdDMkQ0ZjcxYjU0YmRBMDI5MTMiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMifQ...
+PAYMENT-REQUIRED: <base64-encoded JSON header specifying USDC amount, asset contract, recipient, and network>
 
 // 3. Sign & Retry with PAYMENT-SIGNATURE:
 curl -X GET "https://stockbloc.ai.studio/api/v1/market/quote?symbol=AAPL" \\

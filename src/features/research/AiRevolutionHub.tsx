@@ -393,7 +393,7 @@ Instructions:
             <span>AI Tools &amp; Infrastructure Hub</span>
           </span>
           <span className="text-[11px] font-mono text-neutral-300">
-            Last updated: December 22, 2026
+            Last updated: December 29, 2026
           </span>
         </div>
 

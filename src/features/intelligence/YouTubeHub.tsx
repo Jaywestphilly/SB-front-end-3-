@@ -123,6 +123,26 @@ export const YouTubeHub: React.FC = () => {
     [videos],
   );
 
+  const newestCuratedDateLabel = useMemo(() => {
+    let newestTs = -Infinity;
+    for (const v of videos) {
+      const raw = (v.publishedDate || "").trim();
+      if (!raw) continue;
+      const datePart = raw.includes("•") ? raw.split("•").pop()!.trim() : raw;
+      const ts = Date.parse(datePart);
+      if (!Number.isNaN(ts) && ts > newestTs) {
+        newestTs = ts;
+      }
+    }
+    if (!Number.isFinite(newestTs)) return "August 10, 2026";
+    return new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(newestTs));
+  }, [videos]);
+
   const handleShareVideo = (video: YouTubeVideo) => {
     triggerHaptic("selection");
     const url =
@@ -143,7 +163,9 @@ export const YouTubeHub: React.FC = () => {
         >
           &larr; Stock Bloc Education
         </a>
-        <span className="text-neutral-400">Last updated: December 15, 2026</span>
+        <span data-testid="youtube-last-updated" className="text-neutral-400">
+          Last updated: {newestCuratedDateLabel}
+        </span>
       </div>
 
       {/* Multi-Channel Curated Briefings Header */}

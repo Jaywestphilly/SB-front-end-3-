@@ -43,9 +43,9 @@ const HOUSING_DATA_SOURCES: DataProvenanceItem[] = [
     metricName: "Primary 30-Year Mortgage Rate & 10Y UST Spread",
     source: "Freddie Mac Primary Mortgage Market Survey (PMMS®) & U.S. Department of the Treasury",
     sourceType: "Central Bank / Fed",
-    asOfDate: "August 2026 (Live Calculation)",
+    asOfDate: "August 2026 (Reference Snapshot)",
     updateFrequency: "Daily",
-    details: "Weekly PMMS 30-year fixed conforming conventional rate versus constant maturity 10-year US Treasury yield."
+    details: "Reference snapshot comparing weekly PMMS 30-year fixed conforming rate versus constant maturity 10-year US Treasury yield. See the Live Market Data tab for current FRED series."
   },
   {
     metricName: "Public Homebuilder Rate Buydowns & Financials ($DHI, $LEN, $NVR, $PHM)",
@@ -182,18 +182,18 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Mortgage Rate Distribution Bar Chart */}
         <div className="lg:col-span-2 p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
                 <Lock className="w-4 h-4 text-cyan-400" />
                 Distribution of Outstanding US Residential Mortgages
               </h3>
               <p className="text-xs text-neutral-400 mt-0.5">
-                62.2% of existing mortgages are sub-4%, creating an impenetrable supply freeze in existing homes
+                62.2% of existing mortgages were sub-4% · Source: FHFA National Mortgage Database (NMDB), as of Q1 2026
               </p>
             </div>
             <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">
-              % of Total Loans
+              % of Total Loans · Q1 2026
             </span>
           </div>
 
@@ -234,13 +234,13 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
               Mortgage Spread Anatomy
             </h3>
             <p className="text-xs text-neutral-400 mt-1">
-              30Y Mortgage Rate vs 10-Year Treasury Yield
+              Reference snapshot as of August 2026 · Source: Freddie Mac PMMS &amp; U.S. Treasury (see Live Market Data tab for live FRED 30Y mortgage series)
             </p>
           </div>
 
           <div className="space-y-2 text-xs">
             <div className="flex justify-between p-2.5 rounded-xl bg-neutral-900/80 border border-white/5">
-              <span className="text-neutral-400">10-Year US Treasury Benchmark:</span>
+              <span className="text-neutral-400">10-Year US Treasury (Aug 2026 snapshot):</span>
               <span className="font-mono font-bold text-white">4.20%</span>
             </div>
             <div className="flex justify-between p-2.5 rounded-xl bg-neutral-900/80 border border-white/5">
@@ -248,17 +248,17 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
               <span className="font-mono text-neutral-300">~170 bps</span>
             </div>
             <div className="flex justify-between p-2.5 rounded-xl bg-neutral-900/80 border border-cyan-500/30">
-              <span className="text-neutral-400">Current Elevated Spread (Post-QT):</span>
+              <span className="text-neutral-400">Reference Spread (Aug 2026 snapshot):</span>
               <span className="font-mono font-bold text-cyan-300">~265 bps</span>
             </div>
             <div className="flex justify-between p-2.5 rounded-xl bg-neutral-900/80 border border-white/5">
-              <span className="text-neutral-400">30-Year Conforming Mortgage:</span>
+              <span className="text-neutral-400">30-Year Conforming (Aug 2026 PMMS):</span>
               <span className="font-mono font-black text-emerald-400">6.85%</span>
             </div>
           </div>
 
           <p className="text-[10px] text-neutral-400 leading-snug">
-            Elevated spreads stem from Fed quantitative tightening (QT) mortgage runoff and heightened interest rate volatility.
+            Reference snapshot as of August 2026 (Freddie Mac PMMS &amp; U.S. Treasury). Check the Live Market Data tab for current FRED 30-year mortgage rates.
           </p>
         </div>
       </div>
@@ -499,7 +499,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
       {/* DATA PROVENANCE & SOURCE ATTRIBUTION */}
       <DataProvenanceCard
         category="Residential Mortgages & Housing Economics"
-        lastUpdated="August 2026 (Live FHFA & Freddie Mac PMMS)"
+        lastUpdated="Reference snapshot (FHFA NMDB Q1 2026; Freddie Mac PMMS / U.S. Treasury Aug 2026)"
         sources={HOUSING_DATA_SOURCES}
         defaultExpanded={false}
       />

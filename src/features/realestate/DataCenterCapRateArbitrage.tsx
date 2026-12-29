@@ -189,7 +189,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
               AI Hyperscale Data Centers vs. Traditional CRE Cap Rate Arbitrage
             </h2>
             <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
-              Industrial real estate has decoupled from physical square footage toward <strong>interconnected Megawatt power capacity</strong>. Contrast distressed office cap rates (8.5%–11.0%) against institutional hyperscaler AI data center campuses (4.8%–5.5% cap rates with 15-year NNN investment-grade leases).
+              Industrial real estate has decoupled from physical square footage toward <strong>interconnected Megawatt power capacity</strong>. Reference cap rate ranges (as of Q2 2026; source: CBRE Data Center Solutions &amp; MSCI Real Assets Capital Trends) contrast distressed office cap rates (8.5%–11.0%) against institutional hyperscaler AI data center campuses (4.8%–5.5% with 15-year NNN leases).
             </p>
           </div>
 
@@ -212,18 +212,18 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Cap Rate Bar Chart */}
         <div className="lg:col-span-2 p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
                 <Layers className="w-4 h-4 text-cyan-400" />
                 Capitalization Rate Spread Across Real Estate Asset Classes
               </h3>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Lower cap rates reflect higher asset valuation multiples & stronger tenant credit quality
+                Reference benchmarks as of Q2 2026 · Source: CBRE Data Center Solutions &amp; MSCI Real Assets (RCA) Capital Trends
               </p>
             </div>
             <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">
-              Cap Rate (%)
+              Cap Rate (%) · As of Q2 2026
             </span>
           </div>
 
@@ -516,7 +516,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
                   <span className="font-bold text-cyan-300">+{reit.pipelineMw} MW</span>
                 </div>
                 <div>
-                  <span className="text-neutral-500 text-[10px] block">Avg Cap Rate</span>
+                  <span className="text-neutral-500 text-[10px] block">Avg Cap Rate (Q2 2026 Est.)</span>
                   <span className="font-bold text-purple-300">{reit.avgCapRatePct}%</span>
                 </div>
               </div>
@@ -532,7 +532,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
       {/* DATA PROVENANCE & SOURCE ATTRIBUTION */}
       <DataProvenanceCard
         category="Digital Infrastructure & AI Energy Underwriting"
-        lastUpdated="August 2026 (Live SEC & CBRE Tracked)"
+        lastUpdated="Reference snapshot as of Q2 2026 (CBRE, MSCI Real Assets & SEC 10-K/10-Q)"
         sources={DATACENTER_DATA_SOURCES}
         defaultExpanded={false}
       />

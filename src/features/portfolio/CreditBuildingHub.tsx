@@ -288,7 +288,7 @@ https://stockbloc.ai.studio/credit-hub
             <span>Credit Mastery Hub</span>
           </span>
           <span className="text-[11px] font-mono text-neutral-400">
-            Last updated: December 22, 2026
+            Last updated: December 29, 2026
           </span>
         </div>
 
@@ -1405,12 +1405,20 @@ https://stockbloc.ai.studio/credit-hub
       {/* CARDS TAB */}
       {activeTab === "cards" && (
         <div className="space-y-3">
+          <div className="p-3.5 rounded-xl bg-amber-950/35 border border-amber-500/35 text-xs text-amber-100 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong>Card offers as of December 29, 2026:</strong> Annual fees, intro APRs, welcome bonuses, and credit score guidelines change frequently. Verify current terms directly on the issuer&apos;s official page before applying.
+            </span>
+            <span className="text-[10px] font-mono text-amber-300 uppercase shrink-0">
+              As of Dec 29, 2026
+            </span>
+          </div>
           {CREDIT_CARDS_RECOMMENDED.map((card) => (
             <div
               key={card.id}
               className="p-4 sm:p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-purple space-y-3 min-w-0"
             >
-              <div className="flex items-start justify-between">
+              <div className="flex items-start justify-between gap-2">
                 <div>
                   <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-white/10 text-neutral-300">
                     {card.issuer} • {card.type}
@@ -1419,9 +1427,14 @@ https://stockbloc.ai.studio/credit-hub
                     {card.name}
                   </h4>
                 </div>
-                <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
-                  Fee: {card.annualFee}
-                </span>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                    Fee: {card.annualFee}
+                  </span>
+                  <span className="text-[10px] font-mono text-neutral-400">
+                    Offer terms as of Dec 29, 2026
+                  </span>
+                </div>
               </div>
 
               <div className="space-y-1">
@@ -1526,12 +1539,15 @@ https://stockbloc.ai.studio/credit-hub
 
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1">
                 <strong className="text-emerald-300 block font-black">
-                  Medical Debt Protections
+                  Medical Debt Credit Reporting Rules (Voluntary Bureau Policy)
                 </strong>
                 <span>
-                  Paid medical debts and unpaid medical collections under $500
-                  are banned from appearing on credit reports across Equifax,
-                  Experian & TransUnion.
+                  No federal medical debt credit-reporting ban is currently in
+                  effect — the CFPB medical debt rule was vacated in July 2025.
+                  However, Equifax, Experian, and TransUnion voluntarily remove
+                  paid medical collections, omit unpaid medical collections with
+                  an initial balance under $500, and wait one year before
+                  reporting unpaid medical collections.
                 </span>
               </div>
 
