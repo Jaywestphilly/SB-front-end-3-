@@ -274,9 +274,18 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
             role="menu"
             aria-label="Account menu"
             data-testid="account-menu-popover"
-            style={{ top: `${menuPos.top}px`, right: `${menuPos.right}px` }}
-            className="fixed z-[110] w-[min(296px,calc(100vw-16px))] max-h-[calc(100dvh-24px)] overflow-y-auto sb-liquid-glass-modal rounded-2xl border border-emerald-400/40 bg-[#05101d]/98 p-3.5 text-white shadow-[0_20px_50px_rgba(0,0,0,0.85)] space-y-3"
+            style={{
+              position: "fixed",
+              top: `${menuPos.top}px`,
+              right: `${menuPos.right}px`,
+              zIndex: 110,
+            }}
+            className="fixed z-[110] w-[min(296px,calc(100vw-16px))]"
           >
+            <div
+              data-testid="account-menu-card"
+              className="sb-liquid-glass-modal max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-emerald-400/40 bg-[#05101d]/98 p-3.5 text-white shadow-[0_20px_50px_rgba(0,0,0,0.85)] space-y-3"
+            >
             {/* Identity Header */}
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/12">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -388,6 +397,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
               <LogOut className="w-4 h-4 text-rose-200 shrink-0" aria-hidden="true" />
               <span>Sign Out</span>
             </button>
+            </div>
           </div>,
           document.body
         )

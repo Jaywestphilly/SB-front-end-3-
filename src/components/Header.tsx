@@ -64,6 +64,9 @@ export interface CoreSourceStatus {
   threshold_seconds?: number;
   status?: string;
   stale?: boolean;
+  attempted?: boolean;
+  last_attempt_at?: string | null;
+  last_error?: string | null;
   chamberStatus?: "available" | "unavailable";
 }
 
@@ -82,6 +85,25 @@ export interface DataStatusResponse {
 }
 
 export type HeaderStatusSeverity = "fresh" | "delayed" | "unavailable" | "loading";
+
+const ON_DEMAND_HEADER_SKIP_UNFETCHED_KEYS = new Set([
+  "senate_disclosures",
+  "form4_insider",
+]);
+
+function isUnfetchedOnDemandHeaderSource(
+  key: string,
+  src?: CoreSourceStatus
+): boolean {
+  if (!src || !ON_DEMAND_HEADER_SKIP_UNFETCHED_KEYS.has(key)) return false;
+  const hasRealTs = Boolean(
+    src.last_successful_fetch || src.updated_at || src.last_successful_update
+  );
+  if (hasRealTs) return false;
+  if (src.last_error) return false;
+  if (src.attempted === true || Boolean(src.last_attempt_at)) return false;
+  return true;
+}
 
 function classifySourceState(
   src?: CoreSourceStatus
@@ -225,6 +247,9 @@ export function formatLiveStatusButton(
 
   for (const check of orderedChecks) {
     if (!check.entry) continue;
+    // Do not alarm the homepage header pill for on-demand Senate/Form 4 feeds that have never been requested yet;
+    // exact per-source status remains visible in /api/v1/data-status and DataStatusPanel, and actual failed fetches still show.
+    if (isUnfetchedOnDemandHeaderSource(check.key, check.entry)) continue;
     const state = classifySourceState(check.entry);
     if (state !== "fresh") {
       degraded.push({

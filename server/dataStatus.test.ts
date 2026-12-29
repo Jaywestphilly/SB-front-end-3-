@@ -120,6 +120,8 @@ describe('Data freshness thresholds and real per-source telemetry', () => {
     expect(snapshot.senate_disclosures.last_successful_fetch).toBe(t1);
     expect(snapshot.senate_disclosures.status).toBe('delayed');
     expect(snapshot.senate_disclosures.stale).toBe(true);
+    expect(snapshot.senate_disclosures.attempted).toBe(true);
+    expect(snapshot.senate_disclosures.last_attempt_at).toBe(t2);
     expect(snapshot.senate_disclosures.chamberStatus).toBe('unavailable');
   });
 
@@ -152,14 +154,18 @@ describe('Data freshness thresholds and real per-source telemetry', () => {
     expect(body.sources).toHaveProperty('house_disclosures');
     expect(body.sources).toHaveProperty('senate_disclosures');
 
-    // On a fresh process before any insider/congress request, those sources must be null & unavailable
+    // On a fresh process before any insider/congress request, those sources must be null, unavailable & attempted: false
     expect(body.sources.form4_insider.last_successful_fetch).toBeNull();
     expect(body.sources.form4_insider.status).toBe('unavailable');
+    expect(body.sources.form4_insider.attempted).toBe(false);
+    expect(body.sources.form4_insider.last_attempt_at).toBeNull();
     expect(body.sources.house_disclosures.last_successful_fetch).toBeNull();
     expect(body.sources.house_disclosures.status).toBe('unavailable');
     expect(body.sources.house_disclosures.chamberStatus).toBe('unavailable');
     expect(body.sources.senate_disclosures.last_successful_fetch).toBeNull();
     expect(body.sources.senate_disclosures.status).toBe('unavailable');
+    expect(body.sources.senate_disclosures.attempted).toBe(false);
+    expect(body.sources.senate_disclosures.last_attempt_at).toBeNull();
     expect(body.sources.senate_disclosures.chamberStatus).toBe('unavailable');
   }, 30000);
 

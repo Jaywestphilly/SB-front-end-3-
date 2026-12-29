@@ -53,6 +53,8 @@ export interface TrackedSourceStatusEntry {
   threshold_seconds: number;
   status: DataFreshnessStatus;
   stale: boolean;
+  attempted?: boolean;
+  last_attempt_at?: string | null;
   chamberStatus?: ChamberAvailability;
   last_error?: string | null;
 }
@@ -239,6 +241,8 @@ export function getTrackedSourceStatus(
       threshold_seconds: rec.thresholdSeconds,
       status: 'unavailable',
       stale: true,
+      attempted: Boolean(rec.lastAttemptAt),
+      last_attempt_at: rec.lastAttemptAt,
       ...(rec.isCongressional ? { chamberStatus: 'unavailable' as ChamberAvailability } : {}),
       ...(rec.lastError ? { last_error: rec.lastError } : {}),
     };
@@ -261,6 +265,8 @@ export function getTrackedSourceStatus(
     threshold_seconds: rec.thresholdSeconds,
     status,
     stale: isDelayed,
+    attempted: Boolean(rec.lastAttemptAt || rec.lastSuccessfulFetch),
+    last_attempt_at: rec.lastAttemptAt ?? rec.lastSuccessfulFetch,
     ...(rec.isCongressional
       ? {
           chamberStatus: (rec.lastFetchFailed

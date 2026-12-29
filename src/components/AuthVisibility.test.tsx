@@ -596,5 +596,80 @@ describe("Site & Arena persistent auth visibility, account menu, logout confirm,
       window.matchMedia = origMatchMedia;
     }
   });
+
+  it("prevents unlayered .sb-liquid-glass-modal { position: relative } from overriding fixed positioning on the portaled account menu popover, and closes on outside tap & Escape", async () => {
+    const fs = await import("fs");
+    const path = await import("path");
+    const designTokensCss = fs.readFileSync(
+      path.resolve(process.cwd(), "src/styles/design-tokens.css"),
+      "utf-8"
+    );
+    const indexCss = fs.readFileSync(
+      path.resolve(process.cwd(), "src/index.css"),
+      "utf-8"
+    );
+
+    // Confirm the unlayered rule that previously broke the popover actually exists in design-tokens.css
+    expect(designTokensCss).toMatch(/\.sb-liquid-glass-modal\s*\{[\s\S]*?position:\s*relative;/);
+    // Confirm Day Mode selector targets descendant glass card inside account-menu-popover
+    expect(indexCss).toContain(
+      'html.day-mode [data-testid="account-menu-popover"] .sb-liquid-glass-modal'
+    );
+
+    // Inject the exact conflicting cascade (Tailwind utility .fixed followed by unlayered .sb-liquid-glass-modal)
+    const styleEl = document.createElement("style");
+    styleEl.textContent = `
+      .fixed { position: fixed; }
+      .sb-liquid-glass-modal { position: relative; }
+    `;
+    document.head.appendChild(styleEl);
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(createFetchStub("jaywestphilly") as any);
+    const mockGoogleUser = {
+      uid: "uid_jaywestphilly",
+      displayName: "Jay West",
+      email: "realestatejcarter@gmail.com",
+      photoURL: null,
+      providerData: [{ providerId: "google.com" }],
+      getIdToken: vi.fn(async () => "firebase_css_test_token"),
+    };
+    firebaseAuthMocks.emitAuthUser(mockGoogleUser);
+
+    try {
+      render(<ArenaSiteShell showArena={false} />);
+
+      await waitFor(() => {
+        expect(screen.getByTestId("header-account-chip")).toBeInTheDocument();
+      });
+
+      fireEvent.click(screen.getByTestId("header-account-chip"));
+      const popover = screen.getByTestId("account-menu-popover");
+      const innerCard = screen.getByTestId("account-menu-card");
+
+      // Outer portaled wrapper must stay fixed and NEVER carry .sb-liquid-glass-modal itself
+      expect(popover.parentElement).toBe(document.body);
+      expect(popover.classList.contains("sb-liquid-glass-modal")).toBe(false);
+      expect(popover.style.position).toBe("fixed");
+      expect(window.getComputedStyle(popover).position).toBe("fixed");
+      expect(popover.style.zIndex).toBe("110");
+
+      // Inner glass card carries .sb-liquid-glass-modal cleanly inside the fixed wrapper
+      expect(innerCard.classList.contains("sb-liquid-glass-modal")).toBe(true);
+      expect(popover.contains(innerCard)).toBe(true);
+
+      // Escape closes the open popover
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(screen.queryByTestId("account-menu-popover")).toBeNull();
+
+      // Re-open and verify outside touchstart closes the popover
+      fireEvent.click(screen.getByTestId("header-account-chip"));
+      expect(screen.getByTestId("account-menu-popover")).toBeInTheDocument();
+      fireEvent.touchStart(screen.getByTestId("other-site-page"));
+      expect(screen.queryByTestId("account-menu-popover")).toBeNull();
+    } finally {
+      styleEl.remove();
+    }
+  });
 });
+
 

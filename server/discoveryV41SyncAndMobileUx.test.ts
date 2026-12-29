@@ -237,14 +237,26 @@ describe('Audit Branch 5: Discovery V4.1 Sync, Leaderboard Demo Filter & Mobile 
   // 4. Mobile UX & Fonts Bundle Fixes
   // =========================================================================
   describe('4. Mobile UX & Fonts Bundle', () => {
-    it('does not escalate secondary unavailable feeds to unavailable header severity when market and sec are fresh', () => {
-      const status = formatLiveStatusButton(
+    it('does not escalate failed secondary unavailable feeds to unavailable header severity and ignores un-fetched on-demand Senate/Form 4 feeds when market and sec are fresh', () => {
+      const failedStatus = formatLiveStatusButton(
         {
           market: { status: 'fresh', stale: false, data_age_seconds: 12 },
           sec: { status: 'fresh', stale: false, data_age_seconds: 300 },
           sources: {
-            senate_disclosures: { status: 'unavailable', stale: true, last_successful_fetch: null },
-            form4_insider: { status: 'unavailable', stale: true, last_successful_fetch: null },
+            senate_disclosures: {
+              status: 'unavailable',
+              stale: true,
+              attempted: true,
+              last_error: 'Senate eFD timeout',
+              last_successful_fetch: null,
+            },
+            form4_insider: {
+              status: 'unavailable',
+              stale: true,
+              attempted: true,
+              last_error: 'Form 4 fetch failed',
+              last_successful_fetch: null,
+            },
           },
           server_time: '2026-12-21T18:00:00Z',
         },
@@ -252,8 +264,37 @@ describe('Audit Branch 5: Discovery V4.1 Sync, Leaderboard Demo Filter & Mobile 
         false
       );
 
-      expect(status.severity).toBe('delayed');
-      expect(status.severity).not.toBe('unavailable');
+      expect(failedStatus.severity).toBe('delayed');
+      expect(failedStatus.severity).not.toBe('unavailable');
+
+      const unfetchedStatus = formatLiveStatusButton(
+        {
+          market: { status: 'fresh', stale: false, data_age_seconds: 12 },
+          sec: { status: 'fresh', stale: false, data_age_seconds: 300 },
+          sources: {
+            senate_disclosures: {
+              status: 'unavailable',
+              stale: true,
+              attempted: false,
+              last_attempt_at: null,
+              last_successful_fetch: null,
+            },
+            form4_insider: {
+              status: 'unavailable',
+              stale: true,
+              attempted: false,
+              last_attempt_at: null,
+              last_successful_fetch: null,
+            },
+          },
+          server_time: '2026-12-21T18:00:00Z',
+        },
+        false,
+        false
+      );
+
+      expect(unfetchedStatus.severity).toBe('fresh');
+      expect(unfetchedStatus.label).not.toMatch(/Senate|Form 4|unavailable/i);
     });
 
     it('keeps sticky header free of conflicting relative class and removes red rose unavailable banner classes', () => {
