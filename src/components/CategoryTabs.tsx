@@ -91,15 +91,15 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
                   triggerHaptic("selection");
                   onSelectCategory(cat.id);
                 }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive flex items-center gap-1.5 px-3.5 py-1.5 font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
-                    ? "xeno-cmd-btn xeno-cmd-btn-active font-black"
-                    : "xeno-cmd-btn text-slate-200 hover:text-white"
+                    ? "sb-crystal-slab--cyan sb-crystal-slab--active text-white font-black"
+                    : "sb-crystal-slab--diamond text-slate-100 hover:text-white"
                 }`}
               >
                 <Icon
                   className={`w-3.5 h-3.5 shrink-0 ${
-                    isActive ? "text-slate-950" : "text-[#00f5d4]"
+                    isActive ? "text-[#5efce8]" : "text-cyan-300"
                   }`}
                 />
                 <span className="uppercase text-[11px] font-alien-hud tracking-wider">

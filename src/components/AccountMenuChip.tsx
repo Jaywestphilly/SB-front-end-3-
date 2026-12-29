@@ -12,6 +12,7 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 import { saveAuthReturnPath } from "../lib/firebase";
 import { triggerHaptic } from "../utils/haptics";
+import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 
 export interface AccountMenuChipProps {
   onOpenAuth: () => void;
@@ -256,11 +257,13 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
         type="button"
         onClick={handleOpenSignIn}
         data-testid={`${testIdPrefix}-signin-btn`}
+        data-crystal-tone="cyan"
         className={`relative z-[2] touch-manipulation sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] ${
           variant === "header" ? "px-2.5 sm:px-3" : "px-3.5"
         } py-1.5 text-white text-[11px] sm:text-xs font-extrabold tracking-wide inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap`}
       >
-        <LogIn className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" aria-hidden="true" />
+        <CrystalFacetsOverlay />
+        <LogIn className="w-3.5 h-3.5 text-[#5efce8] shrink-0" aria-hidden="true" />
         <span>Sign In</span>
       </button>
     );
@@ -480,12 +483,14 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
         aria-expanded={menuOpen}
         aria-label={`Account menu for ${identity.chipLabel} (Signed In)`}
         data-testid={`${testIdPrefix}-chip`}
+        data-crystal-tone="emerald"
         className={`relative z-[2] touch-manipulation sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] ${
           variant === "header"
-            ? "px-2 sm:px-2.5 max-w-[156px] sm:max-w-[260px]"
+            ? "px-2 sm:px-2.5 max-w-[144px] sm:max-w-[260px]"
             : "px-2.5 sm:px-3 max-w-[210px] sm:max-w-[260px]"
         } py-1 text-white inline-flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer`}
       >
+        <CrystalFacetsOverlay />
         <span
           data-testid={`${testIdPrefix}-avatar-initial`}
           aria-hidden="true"

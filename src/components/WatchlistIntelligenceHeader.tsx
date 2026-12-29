@@ -49,14 +49,14 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
 
   return (
     <div className="w-full px-2 sm:px-4 pt-2.5 pb-1 font-martian">
-      <div className="glass obsidian-command-deck obsidian-specular-rim rounded-2xl p-3 sm:p-3.5 space-y-2.5">
+      <div className="sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm p-2.5 sm:p-3.5 space-y-2.5">
         {/* Primary Command Row: Telemetry Pills + Chart Mode & Sync Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Left: Market Status, Data Freshness, Asset Count & Feed Source */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {/* Market Open Status */}
             <span
-              className={`px-2.5 py-1 rounded-lg border text-[10px] font-alien-hud flex items-center gap-1.5 ${marketOpen.colorClass}`}
+              className={`px-2.5 py-1 alien-block-cut-sm border text-[10px] font-alien-hud flex items-center gap-1.5 ${marketOpen.colorClass}`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
               <span>{marketOpen.statusText}</span>
@@ -64,7 +64,7 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
 
             {/* Data Freshness */}
             <span
-              className={`px-2.5 py-1 rounded-lg border text-[10px] font-martian font-bold flex items-center gap-1.5 tabular-telemetry ${freshness.badgeClass}`}
+              className={`px-2.5 py-1 alien-block-cut-sm border text-[10px] font-martian font-bold flex items-center gap-1.5 tabular-telemetry ${freshness.badgeClass}`}
               title={`Feed Provider: ${marketDataSource || "Verified Market Feed"}`}
             >
               <Clock className="w-3 h-3 text-current shrink-0" />
@@ -74,8 +74,8 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
             </span>
 
             {/* Active Assets Monitored */}
-            <span className="px-2.5 py-1 rounded-lg border border-cyan-500/35 bg-cyan-950/40 text-cyan-200 text-[10px] font-martian font-bold flex items-center gap-1.5 tabular-telemetry">
-              <Activity className="w-3 h-3 text-cyan-400 shrink-0" />
+            <span className="px-2.5 py-1 alien-block-cut-sm border border-cyan-400/45 bg-cyan-950/55 text-cyan-100 text-[10px] font-martian font-bold flex items-center gap-1.5 tabular-telemetry">
+              <Activity className="w-3 h-3 text-[#5efce8] shrink-0" />
               <span>{totalStocks} ASSETS</span>
             </span>
 
@@ -86,10 +86,10 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                 triggerHaptic("selection");
                 setShowScoreLegend((prev) => !prev);
               }}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+              className={`px-2.5 py-1 alien-block-cut-sm text-[10px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                 showScoreLegend
-                  ? "bg-cyan-400/20 text-cyan-200 border border-cyan-400/60"
-                  : "obsidian-pill-btn text-cyan-200/90 hover:text-white"
+                  ? "bg-cyan-400/25 text-white border border-cyan-300/75"
+                  : "obsidian-pill-btn text-cyan-100 hover:text-white border border-cyan-300/35"
               }`}
               title="Toggle 5-Factor SB Score Quant Legend (0-100)"
             >
@@ -197,10 +197,10 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                 onRefresh();
               }}
               disabled={isSyncing}
-              className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-alien-hud font-bold text-[10px] flex items-center gap-1.5 active:scale-95 transition-all shadow-[0_0_16px_rgba(6,182,212,0.3)] cursor-pointer disabled:opacity-50"
+              className="sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-3 py-1.5 text-white font-alien-hud font-bold text-[10px] flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
-                className={`w-3 h-3 text-slate-950 ${isSyncing ? "animate-spin" : ""}`}
+                className={`w-3 h-3 text-[#5efce8] ${isSyncing ? "animate-spin" : ""}`}
               />
               <span>{isSyncing ? "Syncing..." : "Sync Live"}</span>
             </button>

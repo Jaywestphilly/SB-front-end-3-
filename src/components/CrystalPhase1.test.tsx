@@ -11,32 +11,20 @@ import { BottomNav } from "./BottomNav";
 import { AccountMenuChip } from "./AccountMenuChip";
 import { TAB_TO_ROUTE } from "../app/router";
 
-const FORBIDDEN_PALETTE_REGEX = /\b(?:bg|text|border|from|via|to|ring|shadow|fill|stroke)-(?:pink|orange|amber)-|\b(?:pink|orange|amber)-\d{2,3}\b|sb-hologlass-btn--amber/i;
-
-function assertNoForbiddenPalette(root: HTMLElement | DocumentFragment, label: string) {
-  const all = Array.from(root.querySelectorAll("*"));
-  for (const el of all) {
-    const cls = typeof el.className === "string" ? el.className : el.getAttribute("class") || "";
-    expect(
-      FORBIDDEN_PALETTE_REGEX.test(cls),
-      `Forbidden pink/orange/amber class "${cls}" found in ${label}`
-    ).toBe(false);
-  }
-}
-
-describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Laser Sparkline", () => {
+describe("Carved Mineral Crystal Design System v2, Menu, 3D Dock, HUD, Account Chip & Laser Sparkline", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("CrystalSlab renders all 6 locked gemstone tones with non-blocking SVG facets and zero pink/orange/amber classes", () => {
+  it("CrystalSlab renders all 7 unlocked mockup gemstone tones with non-blocking 3D SVG bevel facets and unique gradient IDs", () => {
     const tones: CrystalTone[] = [
       "diamond",
       "cyan",
       "teal",
       "emerald",
       "sapphire",
-      "amethyst-edge",
+      "amethyst",
+      "topaz",
     ];
 
     const { container } = render(
@@ -46,6 +34,12 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
             <span>{tone}</span>
           </CrystalSlab>
         ))}
+        <CrystalSlab tone="diamond" variant="card">
+          <span>card</span>
+        </CrystalSlab>
+        <CrystalSlab tone="cyan" variant="keycap">
+          <span>keycap</span>
+        </CrystalSlab>
       </div>
     );
 
@@ -60,10 +54,18 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
       expect(facetSvg!.style.position).toBe("absolute");
     }
 
-    assertNoForbiddenPalette(container, "CrystalSlab");
+    // Card variant renders responsive tri-faceted diagonal crystal seams
+    expect(container.querySelector(".sb-crystal-card-seams")).not.toBeNull();
+
+    // All SVG defs IDs across rendered slabs/variants are strictly unique
+    const defIds = Array.from(container.querySelectorAll("svg defs [id]")).map((el) =>
+      el.getAttribute("id")
+    );
+    expect(defIds.length).toBeGreaterThanOrEqual(14);
+    expect(new Set(defIds).size).toBe(defIds.length);
   });
 
-  it("Header & Navigation Menu Drawer match the crystal mockup grid, label Arena as simulation, omit fake head tracking, and enforce locked palette", () => {
+  it("Header & Navigation Menu Drawer match Jay's unlocked gemstone mockup grid, stack mobile brand for single-row 390px fit, label Arena as simulation, and omit fake head tracking", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -91,45 +93,48 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
 
     expect(screen.getByTestId("crystal-brand-emblem")).toBeInTheDocument();
 
+    // Desktop COPILOT (amethyst) & MY BLOC (topaz) match photo-3 mockup
+    const copilotBtn = screen.getByRole("button", { name: /copilot/i });
+    expect(copilotBtn).toHaveAttribute("data-crystal-tone", "amethyst");
+    const myBlocLink = screen.getByRole("link", { name: /my bloc/i });
+    expect(myBlocLink).toHaveAttribute("data-crystal-tone", "topaz");
+
     // Open mobile navigation menu drawer
     fireEvent.click(screen.getByRole("button", { name: /open navigation menu/i }));
     const menu = screen.getByTestId("crystal-mobile-menu");
     expect(menu).toBeInTheDocument();
 
-    // Exact mockup grid items & canonical routes
-    const expectedLinks: Array<{ name: RegExp; href: string; tone?: string }> = [
+    // Exact photo-4 mockup grid items, canonical routes & unlocked gemstone tones
+    const expectedLinks: Array<{ name: RegExp; href: string; tone: string }> = [
       { name: /what changed/i, href: TAB_TO_ROUTE.what_changed, tone: "cyan" },
       { name: /^markets$/i, href: TAB_TO_ROUTE.watchlist, tone: "emerald" },
       { name: /^developers$/i, href: TAB_TO_ROUTE.developers, tone: "sapphire" },
-      { name: /^shop$/i, href: "https://thestockbloc.myshopify.com/collections/all", tone: "amethyst-edge" },
+      { name: /^shop$/i, href: "https://thestockbloc.myshopify.com/collections/all", tone: "amethyst" },
       { name: /books & store/i, href: TAB_TO_ROUTE.pricing, tone: "cyan" },
-      { name: /^about$/i, href: TAB_TO_ROUTE.brand, tone: "diamond" },
+      { name: /^about$/i, href: TAB_TO_ROUTE.brand, tone: "topaz" },
       { name: /the arena.*90s sim.*simulation/i, href: TAB_TO_ROUTE.the_arena, tone: "cyan" },
       { name: /^education$/i, href: TAB_TO_ROUTE.education, tone: "diamond" },
-      { name: /^real estate$/i, href: TAB_TO_ROUTE.real_estate, tone: "teal" },
-      { name: /^credit$/i, href: TAB_TO_ROUTE.credit, tone: "emerald" },
-      { name: /^community$/i, href: TAB_TO_ROUTE.community, tone: "sapphire" },
-      { name: /^labs$/i, href: TAB_TO_ROUTE.labs, tone: "cyan" },
+      { name: /^real estate$/i, href: TAB_TO_ROUTE.real_estate, tone: "diamond" },
+      { name: /^credit$/i, href: TAB_TO_ROUTE.credit, tone: "diamond" },
+      { name: /^community$/i, href: TAB_TO_ROUTE.community, tone: "diamond" },
+      { name: /^labs$/i, href: TAB_TO_ROUTE.labs, tone: "diamond" },
       { name: /^benchmark$/i, href: TAB_TO_ROUTE.benchmark, tone: "diamond" },
     ];
 
     for (const item of expectedLinks) {
       const link = screen.getByRole("link", { name: item.name });
       expect(link).toHaveAttribute("href", item.href);
-      if (item.tone) {
-        expect(link).toHaveAttribute("data-crystal-tone", item.tone);
-      }
+      expect(link).toHaveAttribute("data-crystal-tone", item.tone);
+      // Every menu slab carries carved SVG bevel facets
+      expect(link.querySelector("svg.sb-crystal-facets")).not.toBeNull();
     }
 
     // Zero fake head-tracking or parallax coherence text
     expect(container.textContent).not.toMatch(/head tracking|parallax coherence|99\.4%/i);
-    assertNoForbiddenPalette(container, "Header and Crystal Menu Drawer");
   });
 
-  it("BottomNav renders curved 3D Crystal Dock tray with 5 beveled keycaps (>=44px, readable white labels, locked palette)", () => {
-    const { container } = render(
-      <BottomNav activeTab="watchlist" onSelectTab={vi.fn()} />
-    );
+  it("BottomNav renders curved 3D Crystal Dock tray with 5 raised gemstone keycaps matching photo-3 & photo-4 (>=44px, readable white labels)", () => {
+    render(<BottomNav activeTab="watchlist" onSelectTab={vi.fn()} />);
 
     const tray = screen.getByTestId("crystal-dock-tray");
     expect(tray.className).toContain("sb-crystal-dock-tray");
@@ -142,21 +147,20 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
 
     expect(arena).toHaveAttribute("data-crystal-tone", "cyan");
     expect(markets).toHaveAttribute("data-crystal-tone", "emerald");
-    expect(shop).toHaveAttribute("data-crystal-tone", "amethyst-edge");
+    expect(shop).toHaveAttribute("data-crystal-tone", "amethyst");
     expect(devs).toHaveAttribute("data-crystal-tone", "sapphire");
-    expect(more).toHaveAttribute("data-crystal-tone", "diamond");
+    expect(more).toHaveAttribute("data-crystal-tone", "topaz");
 
     for (const el of [arena, markets, shop, devs, more]) {
       expect(el.className).toContain("sb-crystal-dock-keycap");
       expect(el.className).toContain("min-w-[44px]");
       expect(el.className).toContain("min-h-[52px]");
       expect(el.className).toContain("text-white");
+      expect(el.querySelector("svg.sb-crystal-facets")).not.toBeNull();
     }
-
-    assertNoForbiddenPalette(container, "BottomNav 3D Crystal Dock");
   });
 
-  it("AccountMenuChip preserves fixed on-screen popover positioning with Playing as, Sync On, Sign Out and zero forbidden palette classes", () => {
+  it("AccountMenuChip preserves fixed on-screen popover positioning with Playing as, Sync On, Sign Out and carved crystal trigger", () => {
     render(
       <AccountMenuChip
         onOpenAuth={vi.fn()}
@@ -171,6 +175,7 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
 
     const chip = screen.getByTestId("header-account-chip");
     expect(chip.className).toContain("sb-crystal-slab--emerald");
+    expect(chip.querySelector("svg.sb-crystal-facets")).not.toBeNull();
     fireEvent.click(chip);
 
     const popover = screen.getByTestId("account-menu-popover");
@@ -182,11 +187,9 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
     expect(screen.getByTestId("account-menu-playing-as")).toHaveTextContent("Playing as @jay_pilot");
     expect(screen.getByTestId("account-menu-sync-status")).toHaveTextContent("Sync On");
     expect(screen.getByTestId("account-menu-signout-btn")).toHaveTextContent("Sign Out");
-
-    assertNoForbiddenPalette(popover, "AccountMenuChip popover");
   });
 
-  it("LaserSparkline separates brightest exact real price core from faint decorative refraction filaments and preserves honest pending state", () => {
+  it("LaserSparkline separates brightest exact real price core from decorative refraction filaments and preserves honest pending state", () => {
     const prices = [180, 182.5, 181.2, 184.0, 183.4, 186.1];
     const { container } = render(
       <div>
@@ -250,7 +253,7 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
     const defIds = Array.from(container.querySelectorAll("svg defs [id]")).map((el) =>
       el.getAttribute("id")
     );
-    expect(defIds.length).toBeGreaterThanOrEqual(8);
+    expect(defIds.length).toBeGreaterThanOrEqual(12);
     expect(new Set(defIds).size).toBe(defIds.length);
 
     // Negative trend renders red/rose gradient stop
@@ -278,7 +281,7 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
     expect(screen.getByText(/Quote delayed/i)).toBeInTheDocument();
   });
 
-  it("OpticalHudBackdrop respects prefers-reduced-motion, never blocks taps, omits fake telemetry, and crystalTheme.css includes reduced-motion rules", () => {
+  it("OpticalHudBackdrop respects prefers-reduced-motion, never blocks taps, omits fake telemetry, and crystalTheme.css includes reduced-motion and carved crystal card rules", () => {
     const originalMatchMedia = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: query.includes("prefers-reduced-motion"),
@@ -292,7 +295,7 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
     }));
 
     try {
-      const { container } = render(<OpticalHudBackdrop />);
+      render(<OpticalHudBackdrop />);
       const hud = screen.getByTestId("optical-hud-backdrop");
       expect(hud).toHaveAttribute("aria-hidden", "true");
       expect(hud).toHaveAttribute("data-reduced-motion", "true");
@@ -301,7 +304,6 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
       expect(hud.innerHTML).not.toMatch(/head tracking|parallax coherence|99\.4%/i);
       const svg = hud.querySelector("svg");
       expect(svg?.style.transform || "").toBe("");
-      assertNoForbiddenPalette(container, "OpticalHudBackdrop");
     } finally {
       window.matchMedia = originalMatchMedia;
     }
@@ -311,6 +313,8 @@ describe("Phase 1 Crystal Design System, Menu, 3D Dock, HUD, Account Chip & Lase
       "utf-8"
     );
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
-    expect(css).not.toMatch(/#f59e0b|#fb923c|#f97316|#ec4899|#f472b6/i);
+    expect(css).toContain(".sb-crystal-slab--amethyst");
+    expect(css).toContain(".sb-crystal-slab--topaz");
+    expect(css).toContain(".sb-crystal-card");
   });
 });

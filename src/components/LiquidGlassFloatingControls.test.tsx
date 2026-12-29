@@ -107,11 +107,11 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     expect(devs).toHaveAttribute("data-tile-glow", "blue");
     expect(devs.className).toContain("sb-hologlass-btn--blue");
 
-    expect(more).toHaveAttribute("data-tile-glow", "diamond");
-    expect(more.className).toContain("sb-crystal-slab--diamond");
-    expect(more.className).not.toContain("amber");
+    expect(more).toHaveAttribute("data-tile-glow", "amber");
+    expect(more.className).toContain("sb-crystal-slab--topaz");
+    expect(more.className).toContain("sb-hologlass-btn--amber");
 
-    // Opening MORE activates the clear diamond tile and renders teal HoloGlass sheet menu items
+    // Opening MORE activates the golden topaz tile and renders teal HoloGlass sheet menu items
     fireEvent.click(more);
     expect(more.className).toContain("sb-glass-tile--active");
     const dialog = screen.getByRole("dialog", { name: /more/i });
