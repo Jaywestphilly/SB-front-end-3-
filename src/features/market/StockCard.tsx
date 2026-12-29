@@ -921,7 +921,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         delay: Math.min(index * 0.035, 0.4),
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="StockCard relative w-full overflow-hidden my-1.5 select-none group/card-wrapper"
+      className="StockCard sb-crystal-card-shell relative w-full overflow-hidden my-2 select-none group/card-wrapper"
     >
       {/* Hidden Swipe Actions Background - Only visible during swipe to prevent bleed-through */}
       <div 
@@ -1067,9 +1067,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           </div>
         )}
 
-        <div className="relative z-10 flex items-center justify-between w-full gap-1.5 sm:gap-3">
-          {/* Left Ticker, Pulsing Live-Node Beacon, Carved SB Score Gem & Company Subtitle */}
-          <div className="flex flex-col flex-1 min-w-0 min-[420px]:flex-initial min-[420px]:w-[31%] min-[420px]:max-w-[235px] pr-1 sm:pr-2">
+        <div className="relative z-10 flex items-center justify-between w-full gap-2 sm:gap-3">
+          {/* Region 1: Left Ticker Shard (Ticker, Live Beacon, SB Score Gem & Company Subtitle) */}
+          <div className="flex flex-col flex-1 min-w-0 min-[420px]:flex-initial min-[420px]:w-[28.5%] pr-2 sm:pr-3">
             <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 onClick={(e) => {
@@ -1200,13 +1200,13 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             </span>
           </div>
 
-          {/* Center Expanded Volumetric Laser Sparkline — shown on >=420px (landscape/tablet/desktop) */}
-          <div className="hidden min-[420px]:flex flex-1 min-w-0 items-center justify-center px-2 sm:px-3 overflow-visible">
+          {/* Region 2: Center Volumetric Laser Sparkline Pane — shown on >=420px (landscape/tablet/desktop) */}
+          <div className="hidden min-[420px]:flex flex-1 min-w-0 items-center justify-center px-4 sm:px-6 overflow-visible">
             {renderSparkline("inline")}
           </div>
 
-          {/* Right Live Price & Carved 1D Gemstone Pill (or Quote delayed) */}
-          <div className="flex flex-col items-end justify-center shrink-0 pl-1 sm:pl-2 tabular-nums-strict whitespace-nowrap">
+          {/* Region 3: Right Price Shard (Live Price, Carved 1D Gemstone Pill, Quote Session) */}
+          <div className="flex flex-col items-end justify-center shrink-0 pl-1 sm:pl-2 tabular-nums-strict whitespace-nowrap min-[420px]:w-[28.5%]">
             {isQuotePending ? (
               <>
                 <span className="font-mono font-bold text-[12px] min-[380px]:text-[13px] tracking-wide text-amber-300 leading-tight whitespace-nowrap">
@@ -1275,10 +1275,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           </div>
         </div>
 
-        {/* Portrait (<420px) Full-Width Illuminated Crystal Waveguide Strip */}
+        {/* Portrait (<420px) Middle Fractured Crystal Sparkline Pane (framed by active mobile SVG seams) */}
         <div
           data-testid="stock-card-portrait-sparkline-strip"
-          className="sb-crystal-waveguide-well relative z-10 flex min-[420px]:hidden w-full items-center justify-center mt-2 py-1 px-1 overflow-visible"
+          className="sb-crystal-waveguide-well relative z-10 flex min-[420px]:hidden w-full items-center justify-center mt-2.5 py-1.5 px-1 overflow-visible"
         >
           {renderSparkline("portrait")}
         </div>

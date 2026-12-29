@@ -54,8 +54,17 @@ describe("Carved Mineral Crystal Design System v2, Menu, 3D Dock, HUD, Account C
       expect(facetSvg!.style.position).toBe("absolute");
     }
 
-    // Card variant renders responsive tri-faceted diagonal crystal seams
-    expect(container.querySelector(".sb-crystal-card-seams")).not.toBeNull();
+    // Card variant renders BOTH active mobile (<420px) and desktop (>=420px) broken-stone fracture overlays with prismatic cyan->violet->amber rims
+    const mobileStone = container.querySelector('[data-testid="crystal-card-mobile-seams"]');
+    const desktopStone = container.querySelector('[data-testid="crystal-card-desktop-seams"]');
+    expect(mobileStone).not.toBeNull();
+    expect(desktopStone).not.toBeNull();
+    expect(mobileStone!.innerHTML).toContain("#67e8f9");
+    expect(mobileStone!.innerHTML).toContain("#c084fc");
+    expect(mobileStone!.innerHTML).toContain("#fbbf24");
+    expect(desktopStone!.innerHTML).toContain("#67e8f9");
+    expect(desktopStone!.innerHTML).toContain("#c084fc");
+    expect(desktopStone!.innerHTML).toContain("#fbbf24");
 
     // All SVG defs IDs across rendered slabs/variants are strictly unique
     const defIds = Array.from(container.querySelectorAll("svg defs [id]")).map((el) =>
@@ -316,5 +325,26 @@ describe("Carved Mineral Crystal Design System v2, Menu, 3D Dock, HUD, Account C
     expect(css).toContain(".sb-crystal-slab--amethyst");
     expect(css).toContain(".sb-crystal-slab--topaz");
     expect(css).toContain(".sb-crystal-card");
+    // Mobile (<420px) broken-stone seams are ON by default (not hidden under 420px)
+    expect(css).toMatch(/\.sb-crystal-card-stone-mobile\s*\{\s*display:\s*block;/);
+    // Dock tray has NO rounded capsule rectangle (border-radius: 0, background: transparent)
+    expect(css).toMatch(/\.sb-crystal-dock-tray\s*\{[^}]*border-radius:\s*0;[^}]*background:\s*transparent;/s);
+    // Watchlist card outline is a fractured multi-vertex stone (far more than 8 symmetric chamfer points)
+    const cardClipMatch = css.match(/\.sb-crystal-card\s*\{[^}]*clip-path:\s*polygon\(([^)]+)\)/s);
+    expect(cardClipMatch).not.toBeNull();
+    const mobileVertices = cardClipMatch![1].split(",").filter((s) => s.trim().length > 0);
+    expect(mobileVertices.length).toBeGreaterThanOrEqual(16);
+
+    // Home hero CTAs reuse the exact shared sb-crystal-slab crystal-bar class (zero fourth style)
+    const homeSource = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/StockBlocHome.tsx"),
+      "utf-8"
+    );
+    expect(homeSource).toContain('data-testid="home-hero-arena-cta"');
+    expect(homeSource).toContain('data-testid="home-hero-subscribe-cta"');
+    expect(homeSource).toContain('data-testid="home-hero-shop-cta"');
+    expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--cyan");
+    expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--emerald");
+    expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--amethyst");
   });
 });

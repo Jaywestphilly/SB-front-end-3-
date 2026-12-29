@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { StockTicker, ViewTab } from "../types";
 import { WhatChangedHome } from "./WhatChangedHome";
+import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 import { triggerHaptic } from "../utils/haptics";
 
 export const STOCK_BLOC_CHANNEL_ID = "UCwNl7IKcxlC3fuA38VFReOw";
@@ -647,43 +648,58 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
               filing triggers below.
             </p>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            {/* Primary & Secondary CTAs — shared sb-crystal-slab crystal bars */}
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1 max-w-md sm:max-w-none">
               <a
                 href="/the-arena"
                 data-testid="home-hero-arena-cta"
+                data-crystal-tone="cyan"
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                   e.preventDefault();
                   triggerHaptic("selection");
                   onSelectTab("the_arena");
                 }}
-                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-extrabold text-xs sm:text-sm uppercase tracking-wider text-white cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[52px] px-5 py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.09em] text-white cursor-pointer"
               >
-                <Target className="w-4 h-4 shrink-0 text-[#00f5d4]" aria-hidden="true" />
-                <span>PLAY THE ARENA</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0 text-white" aria-hidden="true" />
+                <CrystalFacetsOverlay />
+                <span className="inline-flex items-center gap-2.5">
+                  <Target className="w-4 h-4 shrink-0 text-[#5efce8] drop-shadow-[0_0_8px_rgba(0,245,212,0.8)]" aria-hidden="true" />
+                  <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">PLAY THE ARENA</span>
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0 text-cyan-100" aria-hidden="true" />
               </a>
 
               <a
                 href={STOCK_BLOC_SUBSCRIBE_URL}
+                data-testid="home-hero-subscribe-cta"
+                data-crystal-tone="emerald"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerHaptic("selection")}
-                className="sb-hologlass-btn sb-hologlass-btn--green xeno-cmd-btn-emerald min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs sm:text-sm uppercase tracking-wider text-white cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive min-h-[52px] px-5 py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] text-white cursor-pointer"
               >
-                <Youtube className="w-4 h-4 shrink-0 text-emerald-300" aria-hidden="true" />
-                <span>Subscribe on YouTube</span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <CrystalFacetsOverlay />
+                <span className="inline-flex items-center gap-2.5">
+                  <Youtube className="w-4 h-4 shrink-0 text-emerald-200 drop-shadow-[0_0_8px_rgba(16,185,129,0.85)]" aria-hidden="true" />
+                  <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">Subscribe on YouTube</span>
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0 text-emerald-100" aria-hidden="true" />
               </a>
 
               <a
                 href="#bloc-picks"
+                data-testid="home-hero-shop-cta"
+                data-crystal-tone="amethyst"
                 onClick={() => triggerHaptic("light")}
-                className="sb-hologlass-btn sb-hologlass-btn--purple xeno-cmd-btn min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 text-white font-mono font-bold text-xs sm:text-sm uppercase tracking-wider cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--purple sb-crystal-slab sb-crystal-slab--amethyst sb-crystal-slab--interactive min-h-[52px] px-5 py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn text-white font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4 shrink-0 text-purple-300" aria-hidden="true" />
-                <span>Shop Bloc Picks</span>
+                <CrystalFacetsOverlay />
+                <span className="inline-flex items-center gap-2.5">
+                  <ShoppingBag className="w-4 h-4 shrink-0 text-fuchsia-200 drop-shadow-[0_0_8px_rgba(192,132,252,0.85)]" aria-hidden="true" />
+                  <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">Shop Bloc Picks</span>
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0 text-fuchsia-200 sm:hidden" aria-hidden="true" />
               </a>
             </div>
           </div>
