@@ -1935,15 +1935,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       : null
                   }
                   overrideRank={myRank}
-                  overrideOnSignOut={
-                    authUserOverride !== undefined
-                      ? () => {
-                          setMyProfile(null);
-                          setMyRank(null);
-                          setLevelProgress(loadGuestArenaLevelProgress());
-                        }
-                      : signOutUser
-                  }
+                  overrideOnSignOut={async () => {
+                    if (authUserOverride === undefined) {
+                      await signOutUser();
+                    }
+                    setMyProfile(null);
+                    setMyRank(null);
+                    setLevelProgress(loadGuestArenaLevelProgress());
+                    setLocalHistory(loadLocalHistory());
+                  }}
                 />
 
                 <button

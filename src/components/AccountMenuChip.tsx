@@ -149,9 +149,13 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
     const rect = triggerRef.current.getBoundingClientRect();
     const viewportW = window.innerWidth || 390;
     const viewportH = window.innerHeight || 844;
-    const rightGap = Math.max(8, Math.min(viewportW - 296, viewportW - rect.right));
+    const popoverWidth = Math.min(296, Math.max(240, viewportW - 16));
+    const rightGap = Math.max(
+      8,
+      Math.min(viewportW - popoverWidth - 8, viewportW - rect.right)
+    );
     const preferredTop = rect.bottom + 8;
-    const clampedTop = Math.min(preferredTop, Math.max(12, viewportH - 340));
+    const clampedTop = Math.min(preferredTop, Math.max(12, viewportH - 360));
     setMenuPos({
       top: Math.max(8, Math.round(clampedTop)),
       right: Math.max(8, Math.round(rightGap)),
@@ -171,7 +175,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
         setMenuOpen(false);
       }
     };
-    const onPointerDown = (e: MouseEvent) => {
+    const onOutsideInteract = (e: MouseEvent | TouchEvent) => {
       const target = e.target as Node | null;
       if (
         menuRef.current?.contains(target) ||
@@ -184,12 +188,14 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
     window.addEventListener("resize", onResizeOrScroll);
     window.addEventListener("scroll", onResizeOrScroll, true);
     window.addEventListener("keydown", onKeyDown);
-    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("mousedown", onOutsideInteract);
+    document.addEventListener("touchstart", onOutsideInteract, { passive: true });
     return () => {
       window.removeEventListener("resize", onResizeOrScroll);
       window.removeEventListener("scroll", onResizeOrScroll, true);
       window.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("mousedown", onOutsideInteract);
+      document.removeEventListener("touchstart", onOutsideInteract);
     };
   }, [menuOpen, updateMenuPosition]);
 
@@ -204,13 +210,19 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [confirmLogoutOpen, signingOut]);
 
-  const handleOpenSignIn = () => {
+  const handleOpenSignIn = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
     triggerHaptic("selection");
     saveAuthReturnPath();
-    onOpenAuth();
+    if (typeof onOpenAuth === "function") {
+      onOpenAuth();
+    } else if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("open-auth-modal"));
+    }
   };
 
-  const handleToggleMenu = () => {
+  const handleToggleMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
     triggerHaptic("selection");
     setMenuOpen((prev) => !prev);
   };
@@ -244,7 +256,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
         type="button"
         onClick={handleOpenSignIn}
         data-testid={`${testIdPrefix}-signin-btn`}
-        className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] ${
+        className={`relative z-[2] touch-manipulation sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] ${
           variant === "header" ? "px-2.5 sm:px-3" : "px-3.5"
         } py-1.5 rounded-xl text-white text-[11px] sm:text-xs font-extrabold tracking-wide inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap`}
       >
@@ -263,7 +275,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
             aria-label="Account menu"
             data-testid="account-menu-popover"
             style={{ top: `${menuPos.top}px`, right: `${menuPos.right}px` }}
-            className="fixed z-[110] w-[min(296px,calc(100vw-16px))] sb-liquid-glass-modal rounded-2xl border border-emerald-400/40 bg-[#05101d]/98 p-3.5 text-white shadow-[0_20px_50px_rgba(0,0,0,0.85)] space-y-3"
+            className="fixed z-[110] w-[min(296px,calc(100vw-16px))] max-h-[calc(100dvh-24px)] overflow-y-auto sb-liquid-glass-modal rounded-2xl border border-emerald-400/40 bg-[#05101d]/98 p-3.5 text-white shadow-[0_20px_50px_rgba(0,0,0,0.85)] space-y-3"
           >
             {/* Identity Header */}
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/12">
@@ -275,8 +287,11 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
                   {identity.avatarInitial}
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-white truncate">
-                    {identity.chipLabel}
+                  <div
+                    data-testid="account-menu-playing-as"
+                    className="text-xs font-extrabold text-white truncate"
+                  >
+                    {identity.playingAsLabel}
                   </div>
                   {resolvedEmail && identity.chipLabel !== resolvedEmail && (
                     <div className="text-[10.5px] font-mono text-slate-300 truncate">
@@ -455,9 +470,11 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
         aria-expanded={menuOpen}
         aria-label={`Account menu for ${identity.chipLabel} (Signed In)`}
         data-testid={`${testIdPrefix}-chip`}
-        className={`sb-hologlass-btn sb-hologlass-btn--green min-h-[44px] ${
-          variant === "header" ? "px-2 sm:px-2.5" : "px-2.5 sm:px-3"
-        } py-1 rounded-xl text-white inline-flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer max-w-[210px] sm:max-w-[260px]`}
+        className={`relative z-[2] touch-manipulation sb-hologlass-btn sb-hologlass-btn--green min-h-[44px] ${
+          variant === "header"
+            ? "px-2 sm:px-2.5 max-w-[156px] sm:max-w-[260px]"
+            : "px-2.5 sm:px-3 max-w-[210px] sm:max-w-[260px]"
+        } py-1 rounded-xl text-white inline-flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer`}
       >
         <span
           data-testid={`${testIdPrefix}-avatar-initial`}

@@ -26,6 +26,7 @@ import { CommandPalette } from "../components/CommandPalette";
 import { TsunamiVolatilityTicker } from "../components/TsunamiVolatilityTicker";
 import { Footer } from "../components/Footer";
 import { NotFoundPage } from "../components/NotFoundPage";
+import { AuthModal } from "../components/AuthModal";
 import { UsernamePromptModal } from "../components/UsernamePromptModal";
 import { NewUserOnboardingModal } from "../components/NewUserOnboardingModal";
 import { fetchWithPaywallHandling } from "../utils/apiClient";
@@ -115,10 +116,6 @@ const BrandLinktreeModal = safeLazy(
 const SocialShareModal = safeLazy(
   () => import("../components/SocialShareModal"),
   "SocialShareModal"
-);
-const AuthModal = safeLazy(
-  () => import("../components/AuthModal"),
-  "AuthModal"
 );
 const ProSubscriptionModal = safeLazy(
   () => import("../components/ProSubscriptionModal"),

@@ -330,9 +330,12 @@ describe("Site & Arena persistent auth visibility, account menu, logout confirm,
     expect(screen.queryByTestId("arena-first-screen-signin-save-rank")).toBeNull();
     expect(screen.queryByTestId("arena-signin-cta")).toBeNull();
 
-    // 4. Tap Header account chip -> Account menu shows Arena handle, SB IQ 62, Rank #1, Sync On, Sign Out
+    // 4. Tap Header account chip -> Account menu shows Playing as @handle, Arena handle, SB IQ 62, Rank #1, Sync On, Sign Out
     fireEvent.click(screen.getByTestId("header-account-chip"));
     expect(screen.getByTestId("account-menu-popover")).toBeInTheDocument();
+    expect(screen.getByTestId("account-menu-playing-as")).toHaveTextContent(
+      "Playing as @Jaywestphilly"
+    );
     expect(screen.getByTestId("account-menu-handle")).toHaveTextContent("@Jaywestphilly");
     expect(screen.getByTestId("account-menu-sbiq")).toHaveTextContent("62");
     expect(screen.getByTestId("account-menu-rank")).toHaveTextContent("#1");
@@ -436,6 +439,9 @@ describe("Site & Arena persistent auth visibility, account menu, logout confirm,
 
     // Tap header chip to inspect menu
     fireEvent.click(screen.getByTestId("header-account-chip"));
+    expect(screen.getByTestId("account-menu-playing-as")).toHaveTextContent(
+      "Playing as trader@stockbloc.test"
+    );
     expect(screen.getByTestId("account-menu-handle")).toHaveTextContent("Not set");
     expect(screen.getByTestId("account-menu-sbiq")).toHaveTextContent("—");
     expect(screen.getByTestId("account-menu-rank")).toHaveTextContent("—");
@@ -469,4 +475,126 @@ describe("Site & Arena persistent auth visibility, account menu, logout confirm,
     expect(desktopBtn).toBeInTheDocument();
     expect(desktopBtn.className).toContain("min-h-[44px]");
   });
+
+  it("on phone (390x844), clicking account chip signed-out opens Google & Email modal, signed-in opens Playing as @handle + Sync On + working Sign Out, preserves guest progress, and stays on exact page", async () => {
+    const origMatchMedia = window.matchMedia;
+    Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: 390 });
+    Object.defineProperty(window, "innerHeight", { writable: true, configurable: true, value: 844 });
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("1023px") || query.includes("639px"),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+
+    window.history.replaceState({}, "", "/the-arena?tier=beginner#levels");
+
+    const guestRuns = [
+      {
+        id: "phone_guest_run_1",
+        clientRunId: "phone_guest_run_1",
+        scenarioId: "breakout-trap",
+        scenarioName: "Breakout Trap",
+        sbIqScore: 76,
+        grade: "B",
+        endingEquity: 103100,
+        createdAt: "2026-12-28T10:00:00.000Z",
+      },
+    ];
+    const guestLevels = {
+      version: 1,
+      highestUnlockedLevel: 3,
+      levels: {
+        "1": { level: 1, stars: 3, bestSbIq: 84, clearedAt: "2026-12-28T09:00:00.000Z" },
+        "2": { level: 2, stars: 2, bestSbIq: 74, clearedAt: "2026-12-28T09:30:00.000Z" },
+      },
+      placement: { completed: false, placedTier: null, unlockedLevel: 1, sbIqScore: null, completedAt: null },
+      dailyCompletions: {},
+      updatedAt: "2026-12-28T09:30:00.000Z",
+    };
+    localStorage.setItem(ARENA_STORAGE_KEY, JSON.stringify(guestRuns));
+    localStorage.setItem(ARENA_LEVEL_PROGRESS_STORAGE_KEY, JSON.stringify(guestLevels));
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(createFetchStub("jaywestphilly") as any);
+
+    const mockGoogleUser = {
+      uid: "uid_jaywestphilly",
+      displayName: "Jay West",
+      email: "realestatejcarter@gmail.com",
+      photoURL: null,
+      providerData: [{ providerId: "google.com" }],
+      getIdToken: vi.fn(async () => "firebase_phone_token_jay"),
+    };
+    firebaseAuthMocks.signInWithPopup.mockImplementation(async () => {
+      firebaseAuthMocks.emitAuthUser(mockGoogleUser);
+      return { user: mockGoogleUser };
+    });
+
+    try {
+      render(<ArenaSiteShell showArena={true} minimalMobile={true} />);
+
+      // 1. Signed-out tap on phone header account chip opens Google + Email AuthModal directly on document.body
+      fireEvent.click(screen.getByTestId("header-account-signin-btn"));
+      const modal = screen.getByTestId("auth-modal-dialog");
+      expect(modal).toBeInTheDocument();
+      expect(modal.parentElement).toBe(document.body);
+      expect(screen.getByTestId("auth-google-btn")).toBeInTheDocument();
+      expect(screen.getByTestId("auth-email-input")).toBeInTheDocument();
+      expect(screen.getByTestId("auth-password-input")).toBeInTheDocument();
+      expect(screen.getByTestId("auth-email-submit-btn")).toBeInTheDocument();
+
+      // 2. Complete Google sign-in -> returns to exact page /the-arena?tier=beginner#levels
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("auth-google-btn"));
+      });
+      await waitFor(() => {
+        expect(screen.queryByTestId("auth-modal-dialog")).toBeNull();
+        expect(screen.getByTestId("header-account-identity")).toHaveTextContent("@Jaywestphilly");
+      });
+      expect(window.location.pathname).toBe("/the-arena");
+      expect(window.location.search).toBe("?tier=beginner");
+      expect(window.location.hash).toBe("#levels");
+
+      // 3. Signed-in tap on phone header account chip opens popover with Playing as @handle, Sync On, and Sign Out
+      fireEvent.click(screen.getByTestId("header-account-chip"));
+      expect(screen.getByTestId("account-menu-popover")).toBeInTheDocument();
+      expect(screen.getByTestId("account-menu-playing-as")).toHaveTextContent(
+        "Playing as @Jaywestphilly"
+      );
+      expect(screen.getByTestId("account-menu-sync-status")).toHaveTextContent("Sync On");
+      expect(screen.getByTestId("account-menu-signout-btn")).toHaveTextContent("Sign Out");
+
+      // 4. Sign Out works, preserves local guest runs & levels, and keeps exact URL
+      fireEvent.click(screen.getByTestId("account-menu-signout-btn"));
+      expect(screen.getByTestId("logout-confirm-dialog")).toBeInTheDocument();
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("logout-confirm-btn"));
+      });
+
+      await waitFor(() => {
+        expect(firebaseAuthMocks.signOut).toHaveBeenCalledTimes(1);
+        expect(screen.getByTestId("header-account-signin-btn")).toHaveTextContent("Sign In");
+      });
+
+      expect(window.location.pathname).toBe("/the-arena");
+      expect(window.location.search).toBe("?tier=beginner");
+      expect(window.location.hash).toBe("#levels");
+
+      const preservedRuns = JSON.parse(localStorage.getItem(ARENA_STORAGE_KEY) || "[]");
+      const preservedLevels = JSON.parse(
+        localStorage.getItem(ARENA_LEVEL_PROGRESS_STORAGE_KEY) || "{}"
+      );
+      expect(preservedRuns).toHaveLength(1);
+      expect(preservedRuns[0].id).toBe("phone_guest_run_1");
+      expect(preservedLevels.highestUnlockedLevel).toBe(3);
+      expect(screen.getByTestId("highest-unlocked-level")).toHaveTextContent("Lv 3");
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
 });
+
