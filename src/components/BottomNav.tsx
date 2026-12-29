@@ -141,8 +141,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const dockItems: Array<{
     id: string;
     label: string;
-    glow: "teal" | "green" | "purple" | "blue" | "diamond";
-    crystalTone: "cyan" | "emerald" | "amethyst-edge" | "sapphire" | "diamond";
+    glow: "teal" | "green" | "purple" | "blue" | "amber";
+    crystalTone: "cyan" | "emerald" | "amethyst" | "sapphire" | "topaz";
     icon: React.ElementType;
     isActive: boolean;
     href?: string;
@@ -173,7 +173,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       id: "shop",
       label: "SHOP",
       glow: "purple",
-      crystalTone: "amethyst-edge",
+      crystalTone: "amethyst",
       icon: ShoppingBag,
       isActive: false,
       href: "https://thestockbloc.myshopify.com/collections/all",
@@ -191,8 +191,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {
       id: "more",
       label: "MORE",
-      glow: "diamond",
-      crystalTone: "diamond",
+      glow: "amber",
+      crystalTone: "topaz",
       icon: MoreHorizontal,
       isActive: isMoreActive || activeSheet === "more",
       onClick: () => handleOpenSheet("more"),
@@ -340,19 +340,17 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">
             {dockItems.map((item) => {
               const Icon = item.icon;
-              const hologlassModifier =
-                item.glow === "diamond" ? "sb-hologlass-btn--teal" : `sb-hologlass-btn--${item.glow}`;
-              const glassTileModifier =
-                item.glow === "diamond" ? "sb-glass-tile--teal" : `sb-glass-tile--${item.glow}`;
+              const hologlassModifier = `sb-hologlass-btn--${item.glow}`;
+              const glassTileModifier = `sb-glass-tile--${item.glow}`;
               const sharedTileClass = `sb-fold-dock-btn sb-hologlass-btn ${hologlassModifier} sb-glass-tile ${glassTileModifier} sb-crystal-slab sb-crystal-slab--${item.crystalTone} sb-crystal-slab--interactive sb-crystal-dock-keycap min-h-[52px] md:min-h-[48px] min-w-[44px] py-2 px-1 md:px-4 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040a14] ${
                 item.isActive ? "sb-hologlass-btn--active sb-glass-tile--active sb-crystal-slab--active" : ""
               }`;
 
               const tileContent = (
                 <>
-                  <CrystalFacetsOverlay />
-                  <Icon className="w-4 h-4 shrink-0 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]" />
-                  <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.03em] whitespace-nowrap leading-none text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
+                  <CrystalFacetsOverlay variant="keycap" />
+                  <Icon className="w-4 h-4 shrink-0 text-white drop-shadow-[0_1px_5px_rgba(0,0,0,0.75)]" />
+                  <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap leading-none text-white drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
                     {item.label}
                   </span>
                 </>

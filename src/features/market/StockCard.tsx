@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { TrendSentimentVisualizer } from "../../components/TrendSentimentVisualizer";
 import { LaserSparkline } from "../../components/ui/LaserSparkline";
+import { CrystalFacetsOverlay } from "../../components/ui/CrystalSlab";
 import { computeDeterministicSignal, getStockDataFreshness, getSBScoreColor } from "../../utils/signalCalculator";
 import { triggerHaptic } from "../../utils/haptics";
 import { useUserStore } from "../../stores/userStore";
@@ -920,29 +921,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         delay: Math.min(index * 0.035, 0.4),
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="StockCard relative w-full overflow-hidden my-1 select-none group/card-wrapper"
+      className="StockCard relative w-full overflow-hidden my-1.5 select-none group/card-wrapper"
     >
-      {/* Left-Edge Bioluminescent Conduit Spine */}
-      <div
-        className={`absolute left-0 top-2.5 bottom-2.5 w-[2.5px] transition-all duration-300 pointer-events-none z-20 ${
-          isQuotePending
-            ? "bg-gradient-to-b from-amber-300 via-amber-400 to-[#00f5d4]/50 shadow-[0_0_10px_rgba(245,158,11,0.75)]"
-            : isOrange
-              ? "bg-gradient-to-b from-orange-400 via-amber-400 to-orange-500/40 shadow-[0_0_10px_rgba(249,115,22,0.7)]"
-              : isGold
-                ? "bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.65)]"
-                : isSilver
-                  ? "bg-gradient-to-b from-slate-100 via-slate-300 to-slate-400/40 shadow-[0_0_10px_rgba(226,232,240,0.55)]"
-                  : isCopper
-                    ? "bg-gradient-to-b from-orange-400 via-amber-500 to-orange-600/40 shadow-[0_0_10px_rgba(234,88,12,0.6)]"
-                    : isPurple
-                      ? "bg-gradient-to-b from-[#a855f7] via-fuchsia-400 to-purple-600/40 shadow-[0_0_10px_rgba(168,85,247,0.7)]"
-                      : isPositive
-                        ? "bg-gradient-to-b from-[#00f5d4] via-[#00ff9d] to-[#00e5ff]/35 shadow-[0_0_12px_rgba(0,245,212,0.75)]"
-                        : "bg-gradient-to-b from-rose-400 via-rose-500 to-[#a855f7]/45 shadow-[0_0_10px_rgba(244,63,94,0.65)]"
-        }`}
-      />
-
       {/* Hidden Swipe Actions Background - Only visible during swipe to prevent bleed-through */}
       <div 
         className="absolute inset-y-0 right-0 flex items-center gap-1.5 pr-2 z-0 transition-opacity duration-150"
@@ -1038,8 +1018,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             onSelect(stock);
           }
         }}
-        className={`xeno-watchlist-pod relative z-10 w-full px-3 sm:px-4 py-3 sm:py-3.5 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
-          stock.isPinned ? "ring-1 ring-[#00f5d4]/55" : ""
+        data-testid={`stock-card-crystal-${stock.symbol}`}
+        className={`xeno-watchlist-pod sb-crystal-card ${!isPositive && !isQuotePending ? "sb-crystal-card--bearish" : ""} relative z-10 w-full px-3.5 sm:px-5 py-3 sm:py-3.5 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
+          stock.isPinned ? "ring-1 ring-[#00f5d4]/65" : ""
         } ${
           isShaking ? "ring-2 ring-amber-400 bg-amber-950/20 animate-shake-card" : ""
         } ${
@@ -1055,57 +1036,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           boxShadow: cardTheme.boxShadow,
         }}
       >
-        {/* Micro-Beveled Alien HUD Corner Brackets (All 4 Corners) */}
-        <svg
-          className="pointer-events-none absolute top-1 left-1 w-3 h-3 z-20 opacity-85 group-hover/card-wrapper:opacity-100 transition-opacity"
-          viewBox="0 0 12 12"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M1 11V4.2L4.2 1H11" stroke={cardTheme.cornerColor} strokeWidth="1.25" strokeLinecap="square" />
-        </svg>
-        <svg
-          className="pointer-events-none absolute top-1 right-1 w-3 h-3 z-20 opacity-85 group-hover/card-wrapper:opacity-100 transition-opacity"
-          viewBox="0 0 12 12"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M1 1H7.8L11 4.2V11" stroke={cardTheme.cornerColor} strokeWidth="1.25" strokeLinecap="square" />
-        </svg>
-        <svg
-          className="pointer-events-none absolute bottom-1 left-1 w-3 h-3 z-20 opacity-60 group-hover/card-wrapper:opacity-100 transition-opacity"
-          viewBox="0 0 12 12"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M1 1V7.8L4.2 11H11" stroke={cardTheme.cornerColor} strokeWidth="1.25" strokeLinecap="square" />
-        </svg>
-        <svg
-          className="pointer-events-none absolute bottom-1 right-1 w-3 h-3 z-20 opacity-60 group-hover/card-wrapper:opacity-100 transition-opacity"
-          viewBox="0 0 12 12"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M1 11H7.8L11 7.8V1" stroke={cardTheme.cornerColor} strokeWidth="1.25" strokeLinecap="square" />
-        </svg>
-
-        {/* Refractive Liquid-Glass Specular Top Edge */}
-        <div
-          className="pointer-events-none absolute inset-x-4 top-0 h-[1px] z-10"
-          style={{
-            background: `linear-gradient(90deg, transparent 0%, rgba(${cardTheme.glowRgb}, 0.5) 50%, transparent 100%)`,
-          }}
-        />
-
-        {/* Gravitational Singularity Lens Flare */}
-        <div
-          className="absolute inset-0 pointer-events-none rounded-[inherit] z-0 overflow-hidden transition-opacity"
-          style={{
-            background: stock.isPinned
-              ? `radial-gradient(90% 90% at 50% 0%, rgba(${cardTheme.glowRgb}, 0.28) 0%, transparent 78%)`
-              : `radial-gradient(90% 90% at 50% 100%, rgba(${cardTheme.glowRgb}, 0.14) 0%, transparent 68%)`,
-          }}
-        />
+        {/* Carved 3D Mineral-Crystal Bevel Walls & Tri-Faceted Diagonal Seams (>=420px) */}
+        <CrystalFacetsOverlay variant="card" />
 
         {/* Subtle Live Price Update Background Flash Animation Overlay */}
         <AnimatePresence>
@@ -1135,9 +1067,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           </div>
         )}
 
-        <div className="relative z-10 flex items-center justify-between w-full gap-1.5 sm:gap-2">
-          {/* Left Ticker, Pulsing Live-Node Beacon, SB Score Badge & Company Subtitle */}
-          <div className="flex flex-col flex-1 min-w-0 min-[420px]:flex-initial min-[420px]:max-w-[185px] sm:max-w-[235px] pr-1 sm:pr-2">
+        <div className="relative z-10 flex items-center justify-between w-full gap-1.5 sm:gap-3">
+          {/* Left Ticker, Pulsing Live-Node Beacon, Carved SB Score Gem & Company Subtitle */}
+          <div className="flex flex-col flex-1 min-w-0 min-[420px]:flex-initial min-[420px]:w-[31%] min-[420px]:max-w-[235px] pr-1 sm:pr-2">
             <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 onClick={(e) => {
@@ -1148,7 +1080,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 className={`flex items-center justify-center transition-all hover:scale-110 active:scale-95 ${
                   isStarred
                     ? "text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.85)]"
-                    : "text-slate-500 hover:text-[#00f5d4]"
+                    : "text-slate-400 hover:text-[#00f5d4]"
                 }`}
                 title={isStarred ? "Remove from My Bloc" : "Add to My Bloc"}
               >
@@ -1183,7 +1115,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               </span>
 
               <span
-                className={`font-display font-extrabold text-[15px] min-[380px]:text-[17px] tracking-wide leading-none truncate ${
+                className={`font-display font-extrabold text-[15.5px] min-[380px]:text-[17.5px] tracking-wide leading-none truncate ${
                   isSyncing
                     ? "glitch-text-refresh text-[#00f5d4]"
                     : isQuotePending
@@ -1198,7 +1130,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                               ? "text-orange-100"
                               : isPurple
                                 ? "text-fuchsia-100"
-                                : "text-[#e8fbff] drop-shadow-[0_0_8px_rgba(0,245,212,0.28)]"
+                                : "text-[#e8fbff] drop-shadow-[0_0_10px_rgba(56,228,248,0.38)]"
                 }`}
               >
                 ${stock.symbol}
@@ -1213,7 +1145,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   const sbStyle = getSBScoreColor(signal.score);
                   return (
                     <div
-                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 border alien-block-cut-sm transition-all tabular-telemetry ${sbStyle.badgeClass}`}
+                      className={`sb-crystal-gem-pill inline-flex items-center gap-1 px-2 py-0.5 border transition-all tabular-telemetry ${sbStyle.badgeClass}`}
                       title={`SB Score: ${signal.score}/100 (${sbStyle.tier} - ${sbStyle.tierDescription}) • 1D: ${signal.momentum.detail} • 52W: ${signal.relativeStrength.detail}`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${sbStyle.dotClass}`} />
@@ -1224,7 +1156,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   );
                 })()
               ) : (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-amber-400/45 bg-amber-500/12 text-amber-300 text-[9px] font-mono font-bold tracking-wider uppercase alien-block-cut-sm">
+                <span className="sb-crystal-gem-pill inline-flex items-center gap-1 px-2 py-0.5 border border-amber-400/55 bg-amber-500/15 text-amber-200 text-[9px] font-mono font-bold tracking-wider uppercase">
                   IPO LIVE
                 </span>
               )}
@@ -1238,9 +1170,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               {isHighVolatility && !isQuotePending && (
                 <span
                   title="High Volatility (>3% movement)"
-                  className="text-[9px] text-cyan-200 font-black bg-cyan-950/80 px-1 py-0.5 border border-cyan-400/60 flex items-center justify-center"
+                  className="sb-crystal-gem-pill text-[9px] text-amber-200 font-black bg-amber-950/90 px-1.5 py-0.5 border border-amber-400/75 flex items-center justify-center shadow-[0_0_8px_rgba(245,158,11,0.35)]"
                 >
-                  <Zap className="w-2.5 h-2.5 text-[#00f5d4] fill-current" />
+                  <Zap className="w-2.5 h-2.5 text-amber-300 fill-current" />
                 </span>
               )}
             </div>
@@ -1258,7 +1190,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                           ? "text-orange-200/85"
                           : isPurple
                             ? "text-purple-200/85"
-                            : "text-cyan-200/70"
+                            : "text-cyan-100/75"
               }`}
             >
               {stock.name}
@@ -1268,12 +1200,12 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             </span>
           </div>
 
-          {/* Center Expanded Plasma-Glow Sparkline — shown on >=420px (landscape/tablet/desktop) */}
-          <div className="hidden min-[420px]:flex flex-1 min-w-0 items-center justify-center px-1 sm:px-2 overflow-visible">
+          {/* Center Expanded Volumetric Laser Sparkline — shown on >=420px (landscape/tablet/desktop) */}
+          <div className="hidden min-[420px]:flex flex-1 min-w-0 items-center justify-center px-2 sm:px-3 overflow-visible">
             {renderSparkline("inline")}
           </div>
 
-          {/* Right Live Price & 1D Telemetry Readout (or Quote delayed) */}
+          {/* Right Live Price & Carved 1D Gemstone Pill (or Quote delayed) */}
           <div className="flex flex-col items-end justify-center shrink-0 pl-1 sm:pl-2 tabular-nums-strict whitespace-nowrap">
             {isQuotePending ? (
               <>
@@ -1289,8 +1221,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             ) : (
               <>
                 <span
-                  className={`font-mono tabular-nums-strict font-bold text-[15px] min-[380px]:text-[17px] sm:text-[18px] tracking-tight leading-tight whitespace-nowrap ${
-                    isSyncing ? "glitch-text-refresh text-[#00f5d4]" : "text-[#f2fbff]"
+                  className={`font-mono tabular-nums-strict font-bold text-[16px] min-[380px]:text-[18px] sm:text-[19px] tracking-tight leading-tight whitespace-nowrap ${
+                    isSyncing ? "glitch-text-refresh text-[#00f5d4]" : "text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]"
                   }`}
                 >
                   $
@@ -1302,23 +1234,23 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     : stock.price.toFixed(2)}
                 </span>
                 <div
-                  className={`shrink-0 px-2 min-[380px]:px-2.5 py-0.5 mt-1 alien-block-cut-sm font-mono tabular-nums-strict font-bold text-[11px] min-[380px]:text-xs tracking-tight transition-all flex items-center justify-center gap-1 whitespace-nowrap ${
+                  className={`sb-crystal-gem-pill shrink-0 px-2.5 min-[380px]:px-3 py-0.5 mt-1 font-mono tabular-nums-strict font-bold text-[11px] min-[380px]:text-xs tracking-tight transition-all flex items-center justify-center gap-1 whitespace-nowrap ${
                     isOrange
-                      ? "bg-orange-950/90 text-orange-200 border border-orange-400/70"
+                      ? "bg-orange-950/90 text-orange-100 border border-orange-400/75"
                       : isGold
-                        ? "bg-amber-950/90 text-amber-200 border border-amber-400/70"
+                        ? "bg-amber-950/90 text-amber-100 border border-amber-400/75"
                         : isSilver
-                          ? "bg-slate-900/90 text-slate-100 border border-slate-300/70"
+                          ? "bg-slate-900/90 text-slate-100 border border-slate-300/75"
                           : isCopper
-                            ? "bg-orange-950/90 text-orange-200 border border-orange-400/70"
+                            ? "bg-orange-950/90 text-orange-100 border border-orange-400/75"
                             : isPurple
-                              ? "bg-purple-950/90 text-purple-200 border border-purple-400/70"
+                              ? "bg-purple-950/90 text-purple-100 border border-purple-400/75"
                               : isPositive
-                                ? "bg-[#042422]/90 text-[#00ff9d] border border-[#00ff9d]/50 shadow-[0_0_12px_rgba(0,255,157,0.22)]"
-                                : "bg-rose-950/85 text-rose-300 border border-rose-500/50 shadow-[0_0_12px_rgba(244,63,94,0.2)]"
+                                ? "bg-emerald-950/90 text-[#6effc8] border border-emerald-400/75 shadow-[0_0_14px_rgba(16,185,129,0.34)]"
+                                : "bg-rose-950/90 text-rose-200 border border-rose-400/75 shadow-[0_0_14px_rgba(244,63,94,0.3)]"
                   } ${isSyncing ? "glitch-text-refresh" : ""}`}
                 >
-                  <span className="text-[9px] font-bold text-current/75 mr-0.5">1D</span>
+                  <span className="text-[9px] font-bold text-current/80 mr-0.5">1D</span>
                   <span>
                     {isPositive ? "+" : ""}
                     {stock.changePercent.toFixed(2)}%
@@ -1332,7 +1264,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   return (
                     <span
                       data-testid="stock-card-quote-session"
-                      className="text-[9px] font-mono text-slate-400 mt-1 text-right leading-tight whitespace-nowrap"
+                      className="text-[9px] font-mono text-slate-300/85 mt-1 text-right leading-tight whitespace-nowrap"
                     >
                       {sessionInfo.isTodayEt ? "Live" : "Last Close"} · {sessionInfo.asOfEt}
                     </span>
@@ -1343,10 +1275,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           </div>
         </div>
 
-        {/* Portrait (<420px) Full-Width Mini Sparkline Strip */}
+        {/* Portrait (<420px) Full-Width Illuminated Crystal Waveguide Strip */}
         <div
           data-testid="stock-card-portrait-sparkline-strip"
-          className="relative z-10 flex min-[420px]:hidden w-full items-center justify-center mt-2 pt-1.5 border-t border-[#00f5d4]/10 overflow-visible"
+          className="sb-crystal-waveguide-well relative z-10 flex min-[420px]:hidden w-full items-center justify-center mt-2 py-1 px-1 overflow-visible"
         >
           {renderSparkline("portrait")}
         </div>

@@ -76,15 +76,15 @@ function buildMonotoneSpline(points: Point2D[]): string {
 }
 
 /**
- * Volumetric Laser Sparkline (Crystalline Pulse Waveguide).
+ * Volumetric Laser Sparkline (Crystalline Pulse Waveguide v2).
  * Pure SVG — zero WebGL per card so 109+ watchlist cards render smoothly on mobile.
  *
  * Truth & optical hierarchy:
- * - Primary white-hot laser core tracks the EXACT real price series (brightest layer).
+ * - Primary white-hot laser core tracks the EXACT real price series (brightest & thickest beam).
  * - Dashed optical reference rail marks previous close (when in-range) or session midpoint.
- * - 2 faint decorative refraction filaments + translucent ribbon veil provide 3D crystal
- *   depth only; they are strictly dimmer/thinner than the real core and pinned to exact
- *   endpoints so they never distort or masquerade as price data.
+ * - 2 fluid prismatic refraction filaments + dual translucent iridescent ribbon veils give the
+ *   3D light-trapped-in-crystal wave look; they are strictly dimmer/thinner than the real core
+ *   and pinned to exact endpoints so they never distort or masquerade as price data.
  */
 export const LaserSparkline: React.FC<LaserSparklineProps> = ({
   symbol,
@@ -105,8 +105,8 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
         data-testid={`stock-card-sparkline-${variant}`}
         className={
           isPortrait
-            ? "relative w-full h-[26px] flex flex-col items-center justify-center px-1"
-            : "relative w-full max-w-[175px] sm:max-w-[240px] md:max-w-[300px] h-[36px] flex flex-col items-center justify-center px-2"
+            ? "relative w-full h-[34px] flex flex-col items-center justify-center px-1"
+            : "relative w-full max-w-[200px] sm:max-w-[260px] md:max-w-[330px] h-[44px] flex flex-col items-center justify-center px-2"
         }
         onClick={onClick}
         title={
@@ -116,11 +116,11 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
         }
       >
         <div className="w-full flex items-center gap-1.5">
-          <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-cyan-300/40 to-[#00f5d4]/40" />
-          <span className="text-[9px] font-mono font-bold tracking-[0.12em] text-cyan-200/90 whitespace-nowrap">
+          <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-cyan-300/45 to-[#00f5d4]/45" />
+          <span className="text-[9.5px] font-mono font-bold tracking-[0.12em] text-cyan-200/90 whitespace-nowrap">
             {isQuotePending ? "Quote delayed" : "1-TICK LIVE"}
           </span>
-          <span className="h-[1px] flex-1 bg-gradient-to-r from-[#00f5d4]/40 via-cyan-300/40 to-transparent" />
+          <span className="h-[1px] flex-1 bg-gradient-to-r from-[#00f5d4]/45 via-cyan-300/45 to-transparent" />
         </div>
         <svg viewBox="0 0 220 12" className="w-full h-3 mt-0.5 overflow-visible" aria-hidden="true">
           <line
@@ -128,26 +128,26 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
             y1="6"
             x2="216"
             y2="6"
-            stroke="rgba(56, 189, 248, 0.35)"
+            stroke="rgba(125, 211, 252, 0.38)"
             strokeWidth="1"
             strokeDasharray="3 5"
           />
-          <circle cx="110" cy="6" r="2.2" fill="#38bdf8" />
+          <circle cx="110" cy="6" r="2.4" fill="#38bdf8" />
         </svg>
       </div>
     );
   }
 
-  const chartWidth = isPortrait ? 280 : 220;
-  const chartHeight = isPortrait ? 32 : 40;
-  const padY = isPortrait ? 5 : 6;
-  const padX = 4;
+  const chartWidth = isPortrait ? 280 : 250;
+  const chartHeight = isPortrait ? 52 : 56;
+  const padY = isPortrait ? 11 : 12;
+  const padX = 5;
 
   const minVal = Math.min(...prices);
   const maxVal = Math.max(...prices);
   const range = maxVal - minVal || 1;
   const usableHeight = chartHeight - 2 * padY;
-  const usableWidth = chartWidth - 2 * padX - 4;
+  const usableWidth = chartWidth - 2 * padX - 6;
 
   const toY = (val: number) =>
     chartHeight - padY - ((val - minVal) / range) * usableHeight;
@@ -169,13 +169,13 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
 
   const realPathD = buildMonotoneSpline(realPoints);
 
-  // Decorative refraction filaments (strictly decorative — damped sine envelope pinned to 0 at endpoints)
-  const amp1 = isPortrait ? 3.4 : 4.2;
-  const amp2 = isPortrait ? 2.4 : 3.0;
+  // Fluid sweeping decorative refraction filaments (strictly decorative — damped sine envelope pinned to 0 at endpoints)
+  const amp1 = isPortrait ? 10.5 : 11.5;
+  const amp2 = isPortrait ? 8.2 : 9.2;
   const filament1Points: Point2D[] = realPoints.map((pt, idx) => {
     const t = idx / Math.max(1, realPoints.length - 1);
     const envelope = Math.sin(t * Math.PI);
-    const wave = Math.sin(t * Math.PI * 3.0 + 0.55) * amp1 * envelope;
+    const wave = Math.sin(t * Math.PI * 2.2 + 0.35) * amp1 * envelope;
     return {
       x: pt.x,
       y: Math.min(chartHeight - 2, Math.max(2, pt.y + wave)),
@@ -185,7 +185,7 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
   const filament2Points: Point2D[] = realPoints.map((pt, idx) => {
     const t = idx / Math.max(1, realPoints.length - 1);
     const envelope = Math.sin(t * Math.PI);
-    const wave = Math.cos(t * Math.PI * 2.5 + 0.9) * amp2 * envelope;
+    const wave = Math.cos(t * Math.PI * 1.75 + 0.65) * amp2 * envelope;
     return {
       x: pt.x,
       y: Math.min(chartHeight - 2, Math.max(2, pt.y - wave)),
@@ -195,41 +195,51 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
   const filament1D = buildMonotoneSpline(filament1Points);
   const filament2D = buildMonotoneSpline(filament2Points);
 
-  // Translucent ribbon veil connecting the primary curve and decorative filament 1
+  // Dual translucent iridescent ribbon veils weaving around the real price curve
   const reverseF1 = [...filament1Points]
     .reverse()
     .map((p) => `L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
     .join(" ");
-  const ribbonVeilD = `${realPathD} ${reverseF1} Z`;
+  const ribbonVeil1D = `${realPathD} ${reverseF1} Z`;
+
+  const reverseF2 = [...filament2Points]
+    .reverse()
+    .map((p) => `L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .join(" ");
+  const ribbonVeil2D = `${realPathD} ${reverseF2} Z`;
 
   const lastPt = realPoints[realPoints.length - 1];
-  const areaD = `${realPathD} L ${lastPt.x.toFixed(1)} ${(chartHeight - padY + 2).toFixed(1)} L ${padX.toFixed(1)} ${(chartHeight - padY + 2).toFixed(1)} Z`;
+  const areaD = `${realPathD} L ${lastPt.x.toFixed(1)} ${(chartHeight - padY + 4).toFixed(1)} L ${padX.toFixed(1)} ${(chartHeight - padY + 4).toFixed(1)} Z`;
 
   const safeSym = symbol.replace(/[^a-zA-Z0-9_-]/g, "");
   const idSuffix = `${safeSym}-${uid}-${variant}`;
   const beamGradId = `laserBeam-${idSuffix}`;
   const areaGradId = `laserArea-${idSuffix}`;
-  const veilGradId = `laserVeil-${idSuffix}`;
+  const veilGrad1Id = `laserVeil1-${idSuffix}`;
+  const veilGrad2Id = `laserVeil2-${idSuffix}`;
+  const fil2GradId = `laserFil2-${idSuffix}`;
   const auraFilterId = `laserAura-${idSuffix}`;
 
-  // Positive: ice cyan -> teal -> emerald. Negative: crisp red/rose signal (no pink/orange/amber blocks).
+  // Positive: electric ice cyan -> luminous teal -> emerald with violet-sapphire crystal dispersion.
+  // Negative: vivid crimson/rose beam with iridescent amethyst-rose refraction filaments.
   const startColor = isPositive ? "#38bdf8" : "#f43f5e";
   const midColor = isPositive ? "#00f5d4" : "#fb7185";
   const endColor = isPositive ? "#00ff9d" : "#e11d48";
-  const coreColor = isPositive ? "#ecfffb" : "#fff1f2";
+  const coreColor = isPositive ? "#f4fffe" : "#fff1f2";
   const filament1Color = isPositive ? "#38bdf8" : "#fb7185";
-  const filament2Color = isPositive ? "#2dd4bf" : "#94a3b8";
+  const prismAccentA = isPositive ? "#818cf8" : "#c084fc";
+  const prismAccentB = isPositive ? "#2dd4bf" : "#fb7185";
 
   return (
     <div
       data-testid={`stock-card-sparkline-${variant}`}
       className={
         isPortrait
-          ? "relative w-full h-[32px] flex items-center justify-center overflow-visible"
-          : "relative w-full max-w-[175px] sm:max-w-[240px] md:max-w-[300px] h-[40px] flex items-center justify-center overflow-visible"
+          ? "relative w-full h-[52px] flex items-center justify-center overflow-visible"
+          : "relative w-full max-w-[220px] sm:max-w-[290px] md:max-w-[360px] h-[56px] flex items-center justify-center overflow-visible"
       }
       onClick={onClick}
-      title="Laser Sparkline • Real price core • Tap to open full chart"
+      title="Volumetric Laser Sparkline • Real price core • Tap to open full chart"
     >
       <svg
         viewBox={`0 0 ${chartWidth} ${chartHeight}`}
@@ -241,21 +251,31 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
         <defs>
           <linearGradient id={beamGradId} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor={startColor} />
-            <stop offset="52%" stopColor={midColor} />
+            <stop offset="48%" stopColor={midColor} />
             <stop offset="100%" stopColor={endColor} />
           </linearGradient>
           <linearGradient id={areaGradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={endColor} stopOpacity="0.24" />
-            <stop offset="60%" stopColor={startColor} stopOpacity="0.07" />
+            <stop offset="0%" stopColor={midColor} stopOpacity="0.22" />
+            <stop offset="55%" stopColor={startColor} stopOpacity="0.06" />
             <stop offset="100%" stopColor={startColor} stopOpacity="0" />
           </linearGradient>
-          <linearGradient id={veilGradId} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor={startColor} stopOpacity="0.16" />
-            <stop offset="50%" stopColor={midColor} stopOpacity="0.12" />
-            <stop offset="100%" stopColor={endColor} stopOpacity="0.18" />
+          <linearGradient id={veilGrad1Id} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor={startColor} stopOpacity="0.28" />
+            <stop offset="45%" stopColor={prismAccentA} stopOpacity="0.26" />
+            <stop offset="100%" stopColor={endColor} stopOpacity="0.3" />
           </linearGradient>
-          <filter id={auraFilterId} x="-12%" y="-45%" width="124%" height="190%">
-            <feGaussianBlur stdDeviation="2.2" result="laserBlur" />
+          <linearGradient id={veilGrad2Id} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor={prismAccentA} stopOpacity="0.24" />
+            <stop offset="55%" stopColor={midColor} stopOpacity="0.22" />
+            <stop offset="100%" stopColor={prismAccentB} stopOpacity="0.2" />
+          </linearGradient>
+          <linearGradient id={fil2GradId} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor={prismAccentA} />
+            <stop offset="52%" stopColor={isPositive ? "#c084fc" : "#e879f9"} />
+            <stop offset="100%" stopColor={prismAccentB} />
+          </linearGradient>
+          <filter id={auraFilterId} x="-15%" y="-55%" width="130%" height="210%">
+            <feGaussianBlur stdDeviation="2.1" result="laserBlur" />
             <feMerge>
               <feMergeNode in="laserBlur" />
               <feMergeNode in="SourceGraphic" />
@@ -270,24 +290,30 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           y1={refY.toFixed(1)}
           x2={chartWidth - padX}
           y2={refY.toFixed(1)}
-          stroke="rgba(186, 230, 253, 0.24)"
-          strokeWidth="0.8"
-          strokeDasharray="2.5 4"
+          stroke="rgba(186, 230, 253, 0.34)"
+          strokeWidth="0.9"
+          strokeDasharray="3 4.5"
         />
 
-        {/* Subtle area wash under real price curve */}
+        {/* Luminous area wash under real price curve */}
         <path d={areaD} fill={`url(#${areaGradId})`} aria-hidden="true" />
 
-        {/* Decorative translucent refraction ribbon veil (non-data) */}
+        {/* Decorative translucent iridescent ribbon veils (non-data) */}
         <path
           data-testid="laser-sparkline-ribbon-veil"
           data-decorative="true"
           aria-hidden="true"
-          d={ribbonVeilD}
-          fill={`url(#${veilGradId})`}
+          d={ribbonVeil1D}
+          fill={`url(#${veilGrad1Id})`}
+        />
+        <path
+          data-decorative="true"
+          aria-hidden="true"
+          d={ribbonVeil2D}
+          fill={`url(#${veilGrad2Id})`}
         />
 
-        {/* Decorative refraction filament 1 (strictly dimmer & thinner than real core) */}
+        {/* Decorative refraction filament 1 (strictly dimmer & thinner than real beam) */}
         <path
           data-testid="laser-sparkline-filament-1"
           data-decorative="true"
@@ -295,57 +321,57 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           d={filament1D}
           fill="none"
           stroke={filament1Color}
-          strokeWidth="1.0"
-          strokeOpacity="0.34"
+          strokeWidth="1.35"
+          strokeOpacity="0.68"
           strokeLinecap="round"
         />
 
-        {/* Decorative refraction filament 2 (strictly dimmer & thinner than real core) */}
+        {/* Decorative prismatic refraction filament 2 (iridescent violet-cyan crystal dispersion) */}
         <path
           data-testid="laser-sparkline-filament-2"
           data-decorative="true"
           aria-hidden="true"
           d={filament2D}
           fill="none"
-          stroke={filament2Color}
-          strokeWidth="0.75"
-          strokeOpacity="0.24"
+          stroke={`url(#${fil2GradId})`}
+          strokeWidth="1.1"
+          strokeOpacity="0.58"
           strokeLinecap="round"
         />
 
-        {/* Real Price Layer 1: Soft volumetric plasma aura */}
+        {/* Real Price Layer 1: Tight volumetric plasma aura (never washes out weaving filaments) */}
         <path
           aria-hidden="true"
           d={realPathD}
           fill="none"
           stroke={`url(#${beamGradId})`}
-          strokeWidth="4.0"
+          strokeWidth="4.6"
           strokeOpacity="0.34"
           strokeLinecap="round"
           strokeLinejoin="round"
           filter={`url(#${auraFilterId})`}
         />
 
-        {/* Real Price Layer 2: Coherent primary laser beam */}
+        {/* Real Price Layer 2: Coherent primary laser beam (thickest & brightest) */}
         <path
           data-testid="laser-sparkline-real-beam"
           d={realPathD}
           fill="none"
           stroke={`url(#${beamGradId})`}
-          strokeWidth="2.0"
-          strokeOpacity="0.98"
+          strokeWidth="2.4"
+          strokeOpacity="1.0"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
 
-        {/* Real Price Layer 3: Brightest white-hot inner core */}
+        {/* Real Price Layer 3: Brightest white-hot photonic inner core */}
         <path
           data-testid="laser-sparkline-real-core"
           d={realPathD}
           fill="none"
           stroke={coreColor}
-          strokeWidth="0.9"
-          strokeOpacity="0.95"
+          strokeWidth="1.25"
+          strokeOpacity="0.98"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -355,18 +381,18 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           aria-hidden="true"
           cx={lastPt.x}
           cy={lastPt.y}
-          r="4.4"
+          r="6.2"
           fill={endColor}
-          fillOpacity="0.3"
+          fillOpacity="0.34"
         />
         <circle
           data-testid="laser-sparkline-end-orb"
           cx={lastPt.x}
           cy={lastPt.y}
-          r="2.2"
+          r="2.6"
           fill={coreColor}
           stroke={endColor}
-          strokeWidth="1.1"
+          strokeWidth="1.35"
         />
       </svg>
     </div>

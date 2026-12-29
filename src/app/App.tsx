@@ -1448,15 +1448,11 @@ export function App() {
               itemCount={filteredStocks.length}
             />
 
-            {/* Single Unified Alien Telemetry Watchlist Sorting Bar */}
-            <div className="relative mx-2 sm:mx-4 px-3.5 py-2.5 bg-[#020608]/92 border border-[#00f5d4]/25 backdrop-blur-xl flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(0,245,212,0.2)]">
-              <span className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-[#00f5d4]/70" />
-              <span className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[#00f5d4]/70" />
-              <span className="pointer-events-none absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-[#00f5d4]/45" />
-              <span className="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-[#00f5d4]/45" />
-              <div className="flex items-center gap-1.5 shrink-0 text-xs font-mono font-black text-[#00f5d4]">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#00f5d4]" />
-                <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#00f5d4]">
+            {/* Single Unified Carved Crystal Watchlist Sorting Bar */}
+            <div className="sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm mx-2 sm:mx-4 px-3.5 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
+              <div className="flex items-center gap-1.5 shrink-0 text-xs font-mono font-black text-[#5efce8]">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#5efce8]" />
+                <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#5efce8]">
                   MATRIX SORT
                 </span>
               </div>
