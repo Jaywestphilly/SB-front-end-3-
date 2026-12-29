@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { LiquidGlassSurface, LiquidGlassAccent } from "./ui/LiquidGlassSurface";
+import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 import { LABS_NOTE, LABS_TABS } from "../features/labs/labsCatalog";
 import { TAB_TO_ROUTE } from "../app/router";
 
@@ -140,7 +141,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const dockItems: Array<{
     id: string;
     label: string;
-    glow: "teal" | "green" | "purple" | "blue" | "amber";
+    glow: "teal" | "green" | "purple" | "blue" | "diamond";
+    crystalTone: "cyan" | "emerald" | "amethyst-edge" | "sapphire" | "diamond";
     icon: React.ElementType;
     isActive: boolean;
     href?: string;
@@ -152,6 +154,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       id: "the_arena",
       label: "ARENA",
       glow: "teal",
+      crystalTone: "cyan",
       icon: Target,
       isActive: isArenaActive,
       href: TAB_TO_ROUTE.the_arena,
@@ -161,6 +164,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       id: "markets",
       label: "MARKETS",
       glow: "green",
+      crystalTone: "emerald",
       icon: TrendingUp,
       isActive: isMarketsActive || activeSheet === "markets",
       onClick: () => handleOpenSheet("markets"),
@@ -169,6 +173,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       id: "shop",
       label: "SHOP",
       glow: "purple",
+      crystalTone: "amethyst-edge",
       icon: ShoppingBag,
       isActive: false,
       href: "https://thestockbloc.myshopify.com/collections/all",
@@ -178,6 +183,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       id: "developers",
       label: "DEVS",
       glow: "blue",
+      crystalTone: "sapphire",
       icon: Terminal,
       isActive: isDevelopersActive || activeSheet === "developers",
       onClick: () => handleOpenSheet("developers"),
@@ -185,7 +191,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {
       id: "more",
       label: "MORE",
-      glow: "amber",
+      glow: "diamond",
+      crystalTone: "diamond",
       icon: MoreHorizontal,
       isActive: isMoreActive || activeSheet === "more",
       onClick: () => handleOpenSheet("more"),
@@ -326,70 +333,83 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           demoted ? "opacity-95" : ""
         } ${hideOnDesktop ? "lg:hidden" : ""}`}
       >
-        <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">
-          {dockItems.map((item) => {
-            const Icon = item.icon;
-            const sharedTileClass = `sb-fold-dock-btn sb-hologlass-btn sb-hologlass-btn--${item.glow} sb-glass-tile sb-glass-tile--${item.glow} min-h-[52px] md:min-h-[48px] min-w-[44px] py-2 px-1 md:px-4 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040a14] ${
-              item.isActive ? "sb-hologlass-btn--active sb-glass-tile--active" : ""
-            }`;
+        <div
+          data-testid="crystal-dock-tray"
+          className="sb-crystal-dock-tray"
+        >
+          <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">
+            {dockItems.map((item) => {
+              const Icon = item.icon;
+              const hologlassModifier =
+                item.glow === "diamond" ? "sb-hologlass-btn--teal" : `sb-hologlass-btn--${item.glow}`;
+              const glassTileModifier =
+                item.glow === "diamond" ? "sb-glass-tile--teal" : `sb-glass-tile--${item.glow}`;
+              const sharedTileClass = `sb-fold-dock-btn sb-hologlass-btn ${hologlassModifier} sb-glass-tile ${glassTileModifier} sb-crystal-slab sb-crystal-slab--${item.crystalTone} sb-crystal-slab--interactive sb-crystal-dock-keycap min-h-[52px] md:min-h-[48px] min-w-[44px] py-2 px-1 md:px-4 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040a14] ${
+                item.isActive ? "sb-hologlass-btn--active sb-glass-tile--active sb-crystal-slab--active" : ""
+              }`;
 
-            const tileContent = (
-              <>
-                <Icon className="w-4 h-4 shrink-0 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]" />
-                <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.03em] whitespace-nowrap leading-none text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
-                  {item.label}
-                </span>
-              </>
-            );
+              const tileContent = (
+                <>
+                  <CrystalFacetsOverlay />
+                  <Icon className="w-4 h-4 shrink-0 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]" />
+                  <span className="font-tech text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.03em] whitespace-nowrap leading-none text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
+                    {item.label}
+                  </span>
+                </>
+              );
 
-            if (item.href && item.external) {
+              if (item.href && item.external) {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-tile-glow={item.glow}
+                    data-crystal-tone={item.crystalTone}
+                    onClick={() => triggerHaptic("selection")}
+                    className={sharedTileClass}
+                    title="Stock Bloc Merch Store"
+                  >
+                    {tileContent}
+                  </a>
+                );
+              }
+              if (item.href && item.tab) {
+                const targetTab = item.tab;
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    aria-current={item.isActive ? "page" : undefined}
+                    data-tile-glow={item.glow}
+                    data-crystal-tone={item.crystalTone}
+                    onClick={(e) => {
+                      if (!isPlainLeftClick(e)) return;
+                      e.preventDefault();
+                      handleNavigate(targetTab);
+                    }}
+                    className={sharedTileClass}
+                  >
+                    {tileContent}
+                  </a>
+                );
+              }
               return (
-                <a
+                <button
                   key={item.id}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  type="button"
+                  onClick={item.onClick}
+                  aria-pressed={item.isActive}
                   data-tile-glow={item.glow}
-                  onClick={() => triggerHaptic("selection")}
+                  data-crystal-tone={item.crystalTone}
                   className={sharedTileClass}
-                  title="Stock Bloc Merch Store"
                 >
                   {tileContent}
-                </a>
+                </button>
               );
-            }
-            if (item.href && item.tab) {
-              const targetTab = item.tab;
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  aria-current={item.isActive ? "page" : undefined}
-                  data-tile-glow={item.glow}
-                  onClick={(e) => {
-                    if (!isPlainLeftClick(e)) return;
-                    e.preventDefault();
-                    handleNavigate(targetTab);
-                  }}
-                  className={sharedTileClass}
-                >
-                  {tileContent}
-                </a>
-              );
-            }
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={item.onClick}
-                aria-pressed={item.isActive}
-                data-tile-glow={item.glow}
-                className={sharedTileClass}
-              >
-                {tileContent}
-              </button>
-            );
-          })}
+            })}
+          </div>
         </div>
       </nav>
 

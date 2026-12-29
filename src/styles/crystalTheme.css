@@ -1,0 +1,307 @@
+/* ==========================================================================
+   STOCK BLOC CRYSTAL DESIGN SYSTEM (Phase 1)
+   Emerald-cut octagonal crystal slabs, chamfered corners, top specular ridge,
+   internal glass facet reflections, prismatic edge glints, 3D crystal dock tray.
+
+   LOCKED PALETTE:
+   - diamond (clear ice diamond)
+   - cyan (ice cyan laser)
+   - teal (deep oceanic teal)
+   - emerald (rich emerald)
+   - sapphire (deep cobalt sapphire)
+   - amethyst-edge (dark obsidian clear crystal with deep amethyst edge rim ONLY)
+   Strictly zero pink, orange, or amber crystal slabs.
+   ========================================================================== */
+
+:root {
+  --crystal-cut-sm: 7px;
+  --crystal-cut-md: 10px;
+  --crystal-cut-lg: 13px;
+}
+
+/* Base Emerald-Cut Octagonal Crystal Slab */
+.sb-crystal-slab {
+  --crystal-cut: var(--crystal-cut-md);
+  --crystal-rim: rgba(186, 230, 253, 0.52);
+  --crystal-rim-strong: rgba(224, 242, 254, 0.82);
+  --crystal-top-spec: rgba(240, 253, 255, 0.68);
+  --crystal-tint-top: rgba(14, 34, 52, 0.88);
+  --crystal-tint-mid: rgba(7, 19, 32, 0.92);
+  --crystal-tint-bot: rgba(3, 10, 19, 0.96);
+  --crystal-glow: rgba(0, 245, 212, 0.22);
+  --crystal-prism-a: rgba(56, 189, 248, 0.24);
+  --crystal-prism-b: rgba(0, 245, 212, 0.22);
+
+  position: relative;
+  isolation: isolate;
+  border-radius: 0 !important;
+  color: #ffffff;
+  background:
+    radial-gradient(
+      125% 95% at var(--hg-x, 50%) var(--hg-y, 12%),
+      rgba(240, 253, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.04) 42%,
+      transparent 72%
+    ),
+    linear-gradient(
+      172deg,
+      var(--crystal-tint-top) 0%,
+      var(--crystal-tint-mid) 54%,
+      var(--crystal-tint-bot) 100%
+    );
+  clip-path: polygon(
+    var(--crystal-cut) 0,
+    calc(100% - var(--crystal-cut)) 0,
+    100% var(--crystal-cut),
+    100% calc(100% - var(--crystal-cut)),
+    calc(100% - var(--crystal-cut)) 100%,
+    var(--crystal-cut) 100%,
+    0 calc(100% - var(--crystal-cut)),
+    0 var(--crystal-cut)
+  );
+  border: 1px solid var(--crystal-rim);
+  box-shadow:
+    inset 0 1px 0 var(--crystal-top-spec),
+    inset 0 -1px 0 var(--crystal-prism-b),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset -1px 0 0 rgba(255, 255, 255, 0.14),
+    0 8px 22px -6px rgba(0, 0, 0, 0.72),
+    0 0 16px -4px var(--crystal-glow);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    filter 180ms ease;
+}
+
+/* Crisp top specular highlight + prismatic lower edge refraction */
+.sb-crystal-slab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0 !important;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(224, 242, 254, 0.09) 16%,
+      transparent 38%,
+      transparent 76%,
+      var(--crystal-prism-a) 92%,
+      var(--crystal-prism-b) 100%
+    ),
+    linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      transparent 28%,
+      transparent 72%,
+      rgba(186, 230, 253, 0.1) 100%
+    );
+}
+
+/* Interactive pointer sheen glaze (works with HoloGlass --hg-x / --hg-y) */
+.sb-crystal-slab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0 !important;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.75;
+  background: radial-gradient(
+    90% 70% at var(--hg-x, 50%) var(--hg-y, 0%),
+    rgba(255, 255, 255, 0.15) 0%,
+    transparent 65%
+  );
+  transition: opacity 180ms ease;
+}
+
+.sb-crystal-slab > :not(.sb-crystal-facets) {
+  position: relative;
+  z-index: 2;
+}
+
+.sb-crystal-slab > .sb-crystal-facets,
+.sb-hologlass-btn > .sb-crystal-facets {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+.sb-crystal-slab--cut-sm {
+  --crystal-cut: var(--crystal-cut-sm);
+}
+
+.sb-crystal-slab--cut-lg {
+  --crystal-cut: var(--crystal-cut-lg);
+}
+
+/* ==========================================================================
+   LOCKED GEMSTONE PALETTE VARIANTS
+   ========================================================================== */
+
+/* Clear Diamond (About, Search, Neutral crystal surfaces, More keycap) */
+.sb-crystal-slab--diamond {
+  --crystal-rim: rgba(203, 233, 250, 0.54);
+  --crystal-rim-strong: rgba(240, 249, 255, 0.88);
+  --crystal-top-spec: rgba(248, 252, 255, 0.76);
+  --crystal-tint-top: rgba(18, 34, 52, 0.88);
+  --crystal-tint-mid: rgba(8, 17, 29, 0.92);
+  --crystal-tint-bot: rgba(4, 10, 18, 0.97);
+  --crystal-glow: rgba(186, 230, 253, 0.24);
+  --crystal-prism-a: rgba(186, 230, 253, 0.24);
+  --crystal-prism-b: rgba(56, 189, 248, 0.2);
+}
+
+/* Ice Cyan (Brand Emblem, What Changed, Books & Store, The Arena, Arena keycap) */
+.sb-crystal-slab--cyan {
+  --crystal-rim: rgba(0, 245, 212, 0.62);
+  --crystal-rim-strong: rgba(165, 243, 252, 0.92);
+  --crystal-top-spec: rgba(224, 255, 252, 0.78);
+  --crystal-tint-top: rgba(7, 44, 58, 0.88);
+  --crystal-tint-mid: rgba(4, 23, 35, 0.93);
+  --crystal-tint-bot: rgba(2, 12, 21, 0.97);
+  --crystal-glow: rgba(0, 245, 212, 0.32);
+  --crystal-prism-a: rgba(56, 189, 248, 0.28);
+  --crystal-prism-b: rgba(0, 245, 212, 0.3);
+}
+
+/* Oceanic Teal (My Bloc, Secondary nav tiles) */
+.sb-crystal-slab--teal {
+  --crystal-rim: rgba(45, 212, 191, 0.56);
+  --crystal-rim-strong: rgba(153, 246, 228, 0.86);
+  --crystal-top-spec: rgba(204, 251, 241, 0.72);
+  --crystal-tint-top: rgba(6, 40, 46, 0.88);
+  --crystal-tint-mid: rgba(4, 21, 28, 0.93);
+  --crystal-tint-bot: rgba(2, 11, 17, 0.97);
+  --crystal-glow: rgba(20, 184, 166, 0.28);
+  --crystal-prism-a: rgba(45, 212, 191, 0.24);
+  --crystal-prism-b: rgba(56, 189, 248, 0.22);
+}
+
+/* Emerald (Markets, Signed-In Account Chip, Positive signals) */
+.sb-crystal-slab--emerald {
+  --crystal-rim: rgba(16, 185, 129, 0.62);
+  --crystal-rim-strong: rgba(110, 231, 183, 0.9);
+  --crystal-top-spec: rgba(209, 250, 229, 0.75);
+  --crystal-tint-top: rgba(6, 48, 38, 0.88);
+  --crystal-tint-mid: rgba(4, 26, 22, 0.93);
+  --crystal-tint-bot: rgba(2, 14, 13, 0.97);
+  --crystal-glow: rgba(16, 185, 129, 0.32);
+  --crystal-prism-a: rgba(0, 245, 212, 0.24);
+  --crystal-prism-b: rgba(16, 185, 129, 0.3);
+}
+
+/* Sapphire (Developers, Copilot, Menu Gem, Devs keycap) */
+.sb-crystal-slab--sapphire {
+  --crystal-rim: rgba(59, 130, 246, 0.62);
+  --crystal-rim-strong: rgba(147, 197, 253, 0.9);
+  --crystal-top-spec: rgba(219, 234, 254, 0.75);
+  --crystal-tint-top: rgba(10, 34, 68, 0.88);
+  --crystal-tint-mid: rgba(6, 18, 42, 0.93);
+  --crystal-tint-bot: rgba(3, 10, 24, 0.97);
+  --crystal-glow: rgba(59, 130, 246, 0.32);
+  --crystal-prism-a: rgba(96, 165, 250, 0.28);
+  --crystal-prism-b: rgba(56, 189, 248, 0.26);
+}
+
+/* Deep Amethyst Edge ONLY (Shop — clear dark obsidian crystal core with subtle indigo/amethyst edge light, NEVER a pink block) */
+.sb-crystal-slab--amethyst-edge {
+  --crystal-rim: rgba(139, 92, 246, 0.58);
+  --crystal-rim-strong: rgba(196, 181, 253, 0.84);
+  --crystal-top-spec: rgba(226, 232, 240, 0.68);
+  --crystal-tint-top: rgba(14, 22, 42, 0.9);
+  --crystal-tint-mid: rgba(7, 13, 27, 0.94);
+  --crystal-tint-bot: rgba(4, 8, 18, 0.98);
+  --crystal-glow: rgba(124, 58, 237, 0.26);
+  --crystal-prism-a: rgba(139, 92, 246, 0.24);
+  --crystal-prism-b: rgba(56, 189, 248, 0.22);
+}
+
+/* Hover / Focus / Active polish */
+.sb-crystal-slab--interactive:hover {
+  border-color: var(--crystal-rim-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    inset 0 -1px 0 var(--crystal-prism-b),
+    0 10px 26px -6px rgba(0, 0, 0, 0.78),
+    0 0 22px -3px var(--crystal-glow);
+}
+
+.sb-crystal-slab--active {
+  border-color: var(--crystal-rim-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1.5px 0 var(--crystal-rim-strong),
+    0 10px 26px -6px rgba(0, 0, 0, 0.8),
+    0 0 24px -2px var(--crystal-glow);
+}
+
+/* ==========================================================================
+   3D BEVELED CRYSTAL BOTTOM DOCK TRAY & KEYCAPS
+   ========================================================================== */
+.sb-crystal-dock-tray {
+  position: relative;
+  padding: 6px 8px;
+  border-radius: 22px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(14, 32, 50, 0.78) 0%,
+      rgba(5, 14, 26, 0.9) 55%,
+      rgba(3, 8, 16, 0.96) 100%
+    );
+  border: 1px solid rgba(186, 230, 253, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.4),
+    inset 0 -2px 0 rgba(0, 245, 212, 0.18),
+    0 16px 36px -8px rgba(0, 0, 0, 0.86),
+    0 0 26px -8px rgba(0, 245, 212, 0.24);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.sb-crystal-dock-keycap {
+  --crystal-cut: 8px;
+  border-radius: 0 !important;
+  transform: translateZ(0);
+  box-shadow:
+    inset 0 1.5px 0 var(--crystal-top-spec),
+    inset 0 -2.5px 0 rgba(0, 0, 0, 0.55),
+    inset 0 -3.5px 0 var(--crystal-prism-b),
+    0 5px 12px -2px rgba(0, 0, 0, 0.76),
+    0 0 14px -4px var(--crystal-glow);
+}
+
+.sb-crystal-dock-keycap:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* ==========================================================================
+   DAY MODE PRESERVATION (Crystal Menu Drawer keeps dark crystal + white text;
+   Dock tray Day Mode rule lives in index.css to avoid double-inversion)
+   ========================================================================== */
+html.day-mode [data-testid="crystal-mobile-menu"] .sb-hologlass-btn,
+html.day-mode .liquid-glass-header .sb-crystal-slab {
+  filter: none;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   REDUCED MOTION GUARDRAIL
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .sb-crystal-slab,
+  .sb-crystal-slab::after,
+  .sb-crystal-dock-keycap,
+  [data-testid="optical-hud-backdrop"] {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
