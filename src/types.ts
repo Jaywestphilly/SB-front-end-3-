@@ -219,6 +219,7 @@ export type ViewTab =
   | "labs_arena"
   | "the_arena"
   | "benchmark"
+  | "build_hire"
   | "terms"
   | "privacy"
   | "not_found";

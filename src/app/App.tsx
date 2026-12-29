@@ -245,6 +245,10 @@ const BenchmarkPage = safeLazy(
   () => import("../features/benchmark/BenchmarkPage"),
   "BenchmarkPage"
 );
+const BuildHirePage = safeLazy(
+  () => import("../features/build/BuildHirePage"),
+  "BuildHirePage"
+);
 const AgentDirectory = safeLazy(
   () => import("../features/agents/AgentDirectory"),
   "AgentDirectory"
@@ -1314,7 +1318,7 @@ export function App() {
       />
 
       {/* Slim Optical Ticker Tape Ribbon with Pause-on-Hover - Hidden on default What Changed screen, agent routes, and The Arena simulation */}
-      {!isAgentRoute && activeTab !== "what_changed" && activeTab !== "the_arena" && (
+      {!isAgentRoute && activeTab !== "what_changed" && activeTab !== "the_arena" && activeTab !== "build_hire" && (
         <div
           className={`w-full h-[30px] bg-[#030812]/92 backdrop-blur-xl border-b px-3 flex items-center gap-2.5 text-xs font-mono transition-all relative z-[20] marquee-pause-on-hover ${
             isSyncingLiveQuotes
@@ -1956,6 +1960,7 @@ export function App() {
         {activeTab === "web3_dot_btc" && <DotBtcWeb3Hub onNavigateTab={handleSelectTab} />}
         {activeTab === "compare" && <ComparisonView />}
         {activeTab === "benchmark" && <BenchmarkPage onSelectTab={handleSelectTab} />}
+        {activeTab === "build_hire" && <BuildHirePage onSelectTab={handleSelectTab} />}
         {activeTab === "bloc" && <BlocMembershipPage />}
         {activeTab === "terms" && <TermsOfServicePage />}
         {activeTab === "privacy" && <PrivacyPolicyPage />}

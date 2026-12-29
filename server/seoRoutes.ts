@@ -1312,6 +1312,26 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     inSitemap: false,
     indexable: false,
   },
+  {
+    path: "/build",
+    title: "Hire Stock Bloc to build it.",
+    description:
+      "Websites, AI assistants, and lead tools for local businesses, built fast by Jay, the builder behind Stock Bloc.",
+    heading: "I build AI tools for local businesses.",
+    summary:
+      "Websites, AI assistants, and lead tools, built fast by Jay, the builder behind Stock Bloc. View Ticker Verdict, The Arena simulation, and Value Bench, or email Thestockbloc@gmail.com to start a build inquiry.",
+    highlights: [
+      "A modern website",
+      "An AI assistant that answers customer questions",
+      "A lead capture form that emails you new leads",
+    ],
+    badge: "BUILD WITH STOCK BLOC",
+    category: "Build",
+    changefreq: "monthly",
+    priority: "0.5",
+    inSitemap: false,
+    indexable: false,
+  },
 ];
 
 // Build fast lookup maps for canonical paths and aliases

@@ -147,6 +147,28 @@ export const Footer: React.FC<FooterProps> = ({
               >
                 Privacy Policy
               </a>
+              <span className="text-neutral-600">·</span>
+              <a
+                href="/build"
+                data-testid="footer-hire-us-link"
+                onClick={(e) => {
+                  if (
+                    e.metaKey ||
+                    e.ctrlKey ||
+                    e.shiftKey ||
+                    e.altKey ||
+                    e.button !== 0
+                  ) {
+                    return;
+                  }
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  onSelectTab("build_hire");
+                }}
+                className="text-cyan-400 hover:text-cyan-300 underline transition-colors cursor-pointer"
+              >
+                Hire us
+              </a>
             </div>
             <p className="text-[11px] text-neutral-500 font-sans leading-snug max-w-md">
               <span className="text-neutral-400 font-medium">Labs:</span>{" "}

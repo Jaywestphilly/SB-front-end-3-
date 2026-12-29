@@ -119,6 +119,7 @@ export const ROUTE_MAP: Record<string, ViewTab> = {
   "/compare": "compare",
   "/benchmark": "benchmark",
   "/the-arena": "the_arena",
+  "/build": "build_hire",
   "/terms": "terms",
   "/privacy": "privacy",
 
@@ -263,6 +264,7 @@ export const TAB_TO_ROUTE: Record<ViewTab, string> = {
   labs_arena: "/labs/arena",
   the_arena: "/the-arena",
   benchmark: "/benchmark",
+  build_hire: "/build",
   terms: "/terms",
   privacy: "/privacy",
   not_found: "/404",
@@ -323,6 +325,7 @@ export const TAB_TITLES: Partial<Record<ViewTab | "terminal", string>> = {
   labs_arena: "Stock Bloc Labs | Agent Arena & Leaderboard",
   the_arena: "Stock Bloc: The Arena | Solo Ops Command Center (Simulation)",
   benchmark: "The Stock Bloc Value Bench | Verified Agent Trading Leaderboard",
+  build_hire: "Hire Stock Bloc to build it.",
   terms: "Stock Bloc Terms of Service",
   privacy: "Stock Bloc Privacy Policy",
   not_found: "404 Not Found | Stock Bloc",
@@ -419,6 +422,8 @@ export const TAB_DESCRIPTIONS: Partial<Record<ViewTab | "terminal", string>> = {
     "Deterministic Solo Ops trading discipline simulation with 90-second scenarios, simulated order book and tape, agent stations, trust ledger, and SB IQ scoring. Simulation only — never live market data.",
   benchmark:
     "The Stock Bloc Value Bench (Value Bench V4 default, V3 preserved): free-to-run anonymized financial benchmark testing whether AI agents beat cash and SPY across stocks, options, and crypto, with 95% bootstrap CIs and Ed25519 score receipts.",
+  build_hire:
+    "Websites, AI assistants, and lead tools for local businesses, built fast by Jay, the builder behind Stock Bloc.",
   terms: "Stock Bloc Terms of Service covering the free human terminal, pay-per-call x402 USDC endpoints on Base, and research disclaimers.",
   privacy:
     "Stock Bloc Privacy Policy explaining zero-account operation, public Base blockchain payment transparency, and minimal server logging.",
