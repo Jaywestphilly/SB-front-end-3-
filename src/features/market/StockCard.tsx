@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo, useId } from "react";
 import { motion, AnimatePresence, PanInfo } from "motion/react";
 import { StockTicker, PricePoint } from "../../types";
 import { INITIAL_STOCKS } from "../../data/stocks";
@@ -389,6 +389,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
   isSyncing,
 }) => {
   const { marketDataUpdatedAt, marketDataIsStale, watchlistDataDensity } = useMarketStore();
+  const sparklineUid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [dragOffset, setDragOffset] = useState(0);
   const [isShaking, setIsShaking] = useState(false);
   const [hoveredCandleIdx, setHoveredCandleIdx] = useState<number | null>(null);
@@ -821,7 +822,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
   }, [stock.price, stock.changePercent, isHighVolatility]);
 
   // Alien Plasma-Glow Sparkline (strictly live data; renders honest carrier telemetry when quote/history pending)
-  const renderSparkline = () => {
+  const renderSparkline = (variant: "inline" | "portrait" = "inline") => {
+    const isPortrait = variant === "portrait";
     const dayHistoryPrices = !isQuotePending
       ? stock.history?.["1D"]?.map((p) => p.price).filter((p) => typeof p === "number" && p > 0)
       : [];
@@ -838,7 +840,12 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
     if (isQuotePending || rawData.length < 2) {
       return (
         <div
-          className="relative w-full max-w-[175px] sm:max-w-[240px] md:max-w-[300px] h-[36px] flex flex-col items-center justify-center px-2"
+          data-testid={`stock-card-sparkline-${variant}`}
+          className={
+            isPortrait
+              ? "relative w-full h-[26px] flex flex-col items-center justify-center px-1"
+              : "relative w-full max-w-[175px] sm:max-w-[240px] md:max-w-[300px] h-[36px] flex flex-col items-center justify-center px-2"
+          }
           onClick={(e) => {
             e.stopPropagation();
             triggerHaptic("selection");
@@ -878,9 +885,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
       );
     }
 
-    const chartWidth = 220;
-    const chartHeight = 38;
-    const padY = 5;
+    const chartWidth = isPortrait ? 280 : 220;
+    const chartHeight = isPortrait ? 30 : 38;
+    const padY = isPortrait ? 4 : 5;
     const padX = 4;
 
     const trendIsPositive = stock.changePercent >= 0;
@@ -947,16 +954,22 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
     const lastPt = points[points.length - 1];
     const areaD = `${lineD} L ${lastPt.x.toFixed(1)} ${(chartHeight - padY + 2).toFixed(1)} L ${padX.toFixed(1)} ${(chartHeight - padY + 2).toFixed(1)} Z`;
     const safeSym = stock.symbol.replace(/[^a-zA-Z0-9_-]/g, "");
-    const areaGradId = `sparkArea-${safeSym}`;
-    const strokeGradId = `sparkBeam-${safeSym}`;
-    const auraFilterId = `sparkAura-${safeSym}`;
+    const idSuffix = `${safeSym}-${sparklineUid}-${variant}`;
+    const areaGradId = `sparkArea-${idSuffix}`;
+    const strokeGradId = `sparkBeam-${idSuffix}`;
+    const auraFilterId = `sparkAura-${idSuffix}`;
     const startColor = trendIsPositive ? "#00e5ff" : "#a855f7";
     const endColor = trendIsPositive ? "#00ff9d" : "#fb7185";
     const coreColor = trendIsPositive ? "#d8fff4" : "#ffe4ea";
 
     return (
       <div
-        className="relative w-full max-w-[175px] sm:max-w-[240px] md:max-w-[300px] h-[38px] flex items-center justify-center overflow-visible"
+        data-testid={`stock-card-sparkline-${variant}`}
+        className={
+          isPortrait
+            ? "relative w-full h-[30px] flex items-center justify-center overflow-visible"
+            : "relative w-full max-w-[175px] sm:max-w-[240px] md:max-w-[300px] h-[38px] flex items-center justify-center overflow-visible"
+        }
         onClick={(e) => {
           e.stopPropagation();
           triggerHaptic("selection");
@@ -1464,9 +1477,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             </span>
           </div>
 
-          {/* Center Expanded Plasma-Glow Sparkline — hidden on narrow mobile (<420px) so price readout never clips */}
+          {/* Center Expanded Plasma-Glow Sparkline — shown on >=420px (landscape/tablet/desktop) */}
           <div className="hidden min-[420px]:flex flex-1 min-w-0 items-center justify-center px-1 sm:px-2 overflow-visible">
-            {renderSparkline()}
+            {renderSparkline("inline")}
           </div>
 
           {/* Right Live Price & 1D Telemetry Readout (or Quote delayed) */}
@@ -1537,6 +1550,14 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               </>
             )}
           </div>
+        </div>
+
+        {/* Portrait (<420px) Full-Width Mini Sparkline Strip */}
+        <div
+          data-testid="stock-card-portrait-sparkline-strip"
+          className="relative z-10 flex min-[420px]:hidden w-full items-center justify-center mt-2 pt-1.5 border-t border-[#00f5d4]/10 overflow-visible"
+        >
+          {renderSparkline("portrait")}
         </div>
 
         {/* Glanceable Bottom Telemetry Strip */}
