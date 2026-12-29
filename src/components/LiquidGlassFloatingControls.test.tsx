@@ -101,15 +101,16 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     expect(markets.className).not.toContain("sb-glass-tile--active");
 
     expect(shop).toHaveAttribute("href", "https://thestockbloc.myshopify.com/collections/all");
-    expect(shop).toHaveAttribute("data-tile-glow", "purple");
-    expect(shop.className).toContain("sb-hologlass-btn--purple");
+    expect(shop).toHaveAttribute("data-tile-glow", "ice");
+    expect(shop.className).toContain("sb-crystal-slab--amethyst-edge");
+    expect(shop.className).not.toContain("sb-hologlass-btn--purple");
 
     expect(devs).toHaveAttribute("data-tile-glow", "blue");
     expect(devs.className).toContain("sb-hologlass-btn--blue");
 
-    expect(more).toHaveAttribute("data-tile-glow", "amber");
-    expect(more.className).toContain("sb-crystal-slab--topaz");
-    expect(more.className).toContain("sb-hologlass-btn--amber");
+    expect(more).toHaveAttribute("data-tile-glow", "ice");
+    expect(more.className).toContain("sb-crystal-slab--diamond");
+    expect(more.className).not.toContain("sb-hologlass-btn--amber");
 
     // Opening MORE activates the golden topaz tile and renders teal HoloGlass sheet menu items
     fireEvent.click(more);

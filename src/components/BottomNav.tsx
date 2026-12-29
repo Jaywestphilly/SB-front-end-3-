@@ -141,8 +141,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const dockItems: Array<{
     id: string;
     label: string;
-    glow: "teal" | "green" | "purple" | "blue" | "amber";
-    crystalTone: "cyan" | "emerald" | "amethyst" | "sapphire" | "topaz";
+    glow: "teal" | "green" | "blue" | "ice";
+    crystalTone: "cyan" | "emerald" | "amethyst-edge" | "sapphire" | "diamond";
     icon: React.ElementType;
     isActive: boolean;
     href?: string;
@@ -172,8 +172,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {
       id: "shop",
       label: "SHOP",
-      glow: "purple",
-      crystalTone: "amethyst",
+      glow: "ice",
+      crystalTone: "amethyst-edge",
       icon: ShoppingBag,
       isActive: false,
       href: "https://thestockbloc.myshopify.com/collections/all",
@@ -191,8 +191,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {
       id: "more",
       label: "MORE",
-      glow: "amber",
-      crystalTone: "topaz",
+      glow: "ice",
+      crystalTone: "diamond",
       icon: MoreHorizontal,
       isActive: isMoreActive || activeSheet === "more",
       onClick: () => handleOpenSheet("more"),
@@ -337,6 +337,25 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           data-testid="crystal-dock-tray"
           className="sb-crystal-dock-tray"
         >
+          <svg
+            aria-hidden="true"
+            className="sb-crystal-dock-plinth"
+            viewBox="0 0 440 64"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M28 32C28 14 86 6 220 6C354 6 412 14 412 32C412 50 354 58 220 58C86 58 28 50 28 32Z"
+              fill="rgba(186,230,253,0.07)"
+              stroke="rgba(186,230,253,0.55)"
+              strokeWidth="1.25"
+            />
+            <path
+              d="M64 24C110 16 330 16 376 24"
+              fill="none"
+              stroke="rgba(255,255,255,0.55)"
+              strokeWidth="1"
+            />
+          </svg>
           <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">
             {dockItems.map((item) => {
               const Icon = item.icon;
@@ -417,7 +436,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           aria-modal="true"
           aria-label={currentSheet.title}
           data-testid="bottom-nav-sheet-dialog"
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#030c18]/68 backdrop-blur-md p-3 sm:p-4 font-mono"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#040c16]/42 backdrop-blur-sm p-3 sm:p-4 font-mono"
           onClick={() => setActiveSheet(null)}
         >
           <div
@@ -429,7 +448,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               variant="modal"
               shape="chamfered-lg"
               reticles={true}
-              className="p-4 sm:p-5"
+              className="p-4 sm:p-5 sb-crystal-menu-tray"
             >
               <div className="flex items-start justify-between gap-3 border-b border-white/15 pb-3 mb-4">
                 <div className="min-w-0 flex-1">
@@ -444,7 +463,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   type="button"
                   onClick={() => setActiveSheet(null)}
                   aria-label={`Close ${currentSheet.title}`}
-                  className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                  className="sb-crystal-cut sb-crystal-cut--diamond sb-hologlass-btn min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                 >
                   <X className="w-4 h-4 text-white" aria-hidden="true" />
                 </button>
@@ -453,6 +472,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto p-0.5">
                 {currentSheet.items.map((item) => {
                   const Icon = item.icon;
+                  const rowTone =
+                    currentSheet.id === "markets"
+                      ? "emerald"
+                      : currentSheet.id === "developers"
+                        ? "sapphire"
+                        : "diamond";
+                  const rowClass = `sb-crystal-cut sb-crystal-cut--${rowTone} sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-3.5 text-left flex items-start gap-3 text-white`;
                   if (item.href) {
                     return (
                       <a
@@ -461,7 +487,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => setActiveSheet(null)}
-                        className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-3.5 text-left flex items-start gap-3 text-white"
+                        className={rowClass}
                       >
                         <Icon className="w-4 h-4 text-[#00f5d4] shrink-0 mt-0.5" />
                         <div className="min-w-0 flex-1">
@@ -490,7 +516,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         e.preventDefault();
                         if (targetTab) handleNavigate(targetTab);
                       }}
-                      className={`sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-3.5 text-left flex items-start gap-3 text-white cursor-pointer ${
+                      className={`${rowClass} cursor-pointer ${
                         activeTab === targetTab ? "sb-hologlass-btn--active" : ""
                       }`}
                     >

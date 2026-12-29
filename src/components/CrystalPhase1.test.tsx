@@ -105,11 +105,11 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
 
     expect(screen.getByTestId("crystal-brand-emblem")).toBeInTheDocument();
 
-    // Desktop COPILOT (amethyst) & MY BLOC (topaz) match photo-1 mockup
+    // Desktop COPILOT (sapphire) & MY BLOC (teal)
     const copilotBtn = screen.getByRole("button", { name: /copilot/i });
-    expect(copilotBtn).toHaveAttribute("data-crystal-tone", "amethyst");
+    expect(copilotBtn).toHaveAttribute("data-crystal-tone", "sapphire");
     const myBlocLink = screen.getByRole("link", { name: /my bloc/i });
-    expect(myBlocLink).toHaveAttribute("data-crystal-tone", "topaz");
+    expect(myBlocLink).toHaveAttribute("data-crystal-tone", "teal");
 
     // Open full-screen mobile navigation menu
     fireEvent.click(screen.getByRole("button", { name: /open navigation menu/i }));
@@ -117,7 +117,7 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(menu).toBeInTheDocument();
     expect(menu.style.position).toBe("fixed");
     expect(menu.className).toContain("bottom-0");
-    expect(menu.className).toContain("bg-[#020810]");
+    expect(menu.className).not.toContain("bg-[#020810]");
     expect(menu.className).toContain("sb-command-space-menu");
     expect(menu.className).toContain("pb-28");
     const menuHud = screen.getByTestId("optical-hud-menu-backdrop");
@@ -130,9 +130,9 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
       { name: /what changed/i, href: TAB_TO_ROUTE.what_changed, tone: "cyan" },
       { name: /^markets$/i, href: TAB_TO_ROUTE.watchlist, tone: "emerald" },
       { name: /^developers$/i, href: TAB_TO_ROUTE.developers, tone: "sapphire" },
-      { name: /^shop$/i, href: "https://thestockbloc.myshopify.com/collections/all", tone: "amethyst" },
+      { name: /^shop$/i, href: "https://thestockbloc.myshopify.com/collections/all", tone: "amethyst-edge" },
       { name: /books & store/i, href: TAB_TO_ROUTE.pricing, tone: "cyan" },
-      { name: /^about$/i, href: TAB_TO_ROUTE.brand, tone: "topaz" },
+      { name: /^about$/i, href: TAB_TO_ROUTE.brand, tone: "diamond" },
       { name: /the arena.*90s sim.*simulation/i, href: TAB_TO_ROUTE.the_arena, tone: "cyan" },
       { name: /^education$/i, href: TAB_TO_ROUTE.education, tone: "diamond" },
       { name: /^real estate$/i, href: TAB_TO_ROUTE.real_estate, tone: "diamond" },
@@ -173,9 +173,9 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
 
     expect(arena).toHaveAttribute("data-crystal-tone", "cyan");
     expect(markets).toHaveAttribute("data-crystal-tone", "emerald");
-    expect(shop).toHaveAttribute("data-crystal-tone", "amethyst");
+    expect(shop).toHaveAttribute("data-crystal-tone", "amethyst-edge");
     expect(devs).toHaveAttribute("data-crystal-tone", "sapphire");
-    expect(more).toHaveAttribute("data-crystal-tone", "topaz");
+    expect(more).toHaveAttribute("data-crystal-tone", "diamond");
 
     for (const el of [arena, markets, shop, devs, more]) {
       expect(el.className).toContain("sb-crystal-dock-keycap");

@@ -248,12 +248,18 @@
   --crystal-edge-aura: rgba(59, 130, 246, 0.28);
 }
 
-/* Luminous Amethyst (SHOP, COPILOT, SHOP BLOC PICKS) */
-.sb-crystal-slab--amethyst,
-.sb-crystal-slab--amethyst-edge {
+/* Luminous Amethyst fill kept for the token, not used on Slice 1 chrome */
+.sb-crystal-slab--amethyst {
   --crystal-img-filter: hue-rotate(96deg) saturate(1.56) brightness(1.12) contrast(1.05);
   --crystal-glow: rgba(192, 92, 255, 0.62);
   --crystal-edge-aura: rgba(192, 92, 255, 0.28);
+}
+
+/* Shop only: clear diamond body, amethyst edge light, no purple fill */
+.sb-crystal-slab--amethyst-edge {
+  --crystal-img-filter: saturate(0.35) brightness(1.12) contrast(1.06);
+  --crystal-glow: rgba(192, 132, 252, 0.42);
+  --crystal-edge-aura: rgba(192, 132, 252, 0.7);
 }
 
 /* Warm Golden Topaz (ABOUT, MORE gem, MY BLOC) */
@@ -477,12 +483,117 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
 }
 
 /* ==========================================================================
+   SLICE 1 CARVED CRYSTAL ROWS
+   Emerald-cut corners, bevel, facet planes, top specular ridge, prismatic
+   edge, lifted shadow. CSS only. Kills rounded teal bubbles on touched rows.
+   ========================================================================== */
+.sb-crystal-cut {
+  --cut: 12px;
+  --cut-edge: rgba(186, 230, 253, 0.72);
+  --cut-glow: rgba(186, 230, 253, 0.28);
+  --cut-fill-a: rgba(10, 28, 48, 0.72);
+  --cut-fill-b: rgba(5, 16, 30, 0.78);
+  position: relative;
+  isolation: isolate;
+  border: none !important;
+  border-radius: 0 !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 2px),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, transparent 28%),
+    linear-gradient(245deg, transparent 62%, rgba(255, 255, 255, 0.08) 100%),
+    linear-gradient(168deg, var(--cut-fill-a) 0%, var(--cut-fill-b) 100%) !important;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - 10px),
+    0 10px
+  );
+  box-shadow: none !important;
+  filter: drop-shadow(0 8px 12px rgba(1, 6, 14, 0.62));
+  color: #ffffff;
+}
+
+.sb-crystal-cut::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 8%, rgba(255, 255, 255, 0.85) 50%, transparent 92%) top 1px center / 72% 1px no-repeat,
+    linear-gradient(90deg, var(--cut-edge), transparent 18%, transparent 82%, var(--cut-edge));
+  opacity: 0.9;
+  clip-path: inherit;
+}
+
+.sb-crystal-cut--diamond { --cut-edge: rgba(226, 242, 255, 0.8); --cut-glow: rgba(186, 230, 253, 0.3); }
+.sb-crystal-cut--cyan { --cut-edge: rgba(0, 245, 212, 0.85); --cut-glow: rgba(0, 245, 212, 0.32); --cut-fill-a: rgba(4, 36, 42, 0.74); }
+.sb-crystal-cut--teal { --cut-edge: rgba(45, 212, 191, 0.85); --cut-glow: rgba(20, 184, 166, 0.32); --cut-fill-a: rgba(4, 40, 40, 0.74); }
+.sb-crystal-cut--emerald { --cut-edge: rgba(52, 211, 153, 0.88); --cut-glow: rgba(16, 224, 140, 0.32); --cut-fill-a: rgba(4, 42, 28, 0.74); }
+.sb-crystal-cut--sapphire { --cut-edge: rgba(96, 165, 250, 0.9); --cut-glow: rgba(59, 130, 246, 0.34); --cut-fill-a: rgba(8, 24, 52, 0.76); }
+.sb-crystal-cut--amethyst-edge {
+  --cut-edge: rgba(192, 132, 252, 0.9);
+  --cut-glow: rgba(192, 132, 252, 0.28);
+  --cut-fill-a: rgba(12, 24, 40, 0.72);
+}
+
+.sb-crystal-menu-tray {
+  background:
+    linear-gradient(165deg, rgba(8, 22, 40, 0.72) 0%, rgba(4, 12, 24, 0.8) 100%) !important;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(186, 230, 253, 0.28) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 28px -18px rgba(1, 6, 14, 0.8) !important;
+}
+
+/* Curved clear crystal plinth. No black rectangle. Background shows through. */
+.sb-crystal-dock-plinth {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 22%;
+  height: 58%;
+  width: 96%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 8px 10px rgba(1, 8, 16, 0.55));
+}
+
+[data-testid="crystal-dock-tray"] .sb-glass-tile-tray {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-testid="crystal-dock-tray"] .sb-crystal-dock-keycap {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-testid="crystal-dock-tray"] .sb-hologlass-btn::before,
+[data-testid="crystal-dock-tray"] .sb-hologlass-btn::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* ==========================================================================
    REDUCED MOTION GUARDRAIL
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .sb-crystal-slab,
   .sb-crystal-card,
+  .sb-crystal-cut,
   .sb-crystal-dock-keycap,
+  .sb-crystal-dock-plinth,
   [data-testid="optical-hud-backdrop"],
   [data-testid="optical-hud-menu-backdrop"] {
     transition: none !important;

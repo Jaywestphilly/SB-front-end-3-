@@ -595,29 +595,29 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               if (onOpenAiAssistant) onOpenAiAssistant();
             }}
-            data-crystal-tone="amethyst"
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--purple sb-crystal-slab sb-crystal-slab--amethyst sb-crystal-slab--interactive min-h-[44px] px-3 lg:px-4 py-1.5 xeno-cmd-btn text-white text-[10.5px] lg:text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+            data-crystal-tone="sapphire"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive min-h-[44px] px-3 lg:px-4 py-1.5 xeno-cmd-btn text-white text-[10.5px] lg:text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="Launch AI Market Copilot Chat"
           >
             <CrystalFacetsOverlay variant="keycap" />
-            <Sparkles className="w-3.5 h-3.5 text-fuchsia-200" />
+            <Sparkles className="w-3.5 h-3.5 text-sky-200" />
             <span>COPILOT</span>
           </button>
 
           <a
             href={TAB_TO_ROUTE.my_bloc}
-            data-crystal-tone="topaz"
+            data-crystal-tone="teal"
             onClick={(e) => {
               if (!isPlainLeftClick(e)) return;
               e.preventDefault();
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("my_bloc");
             }}
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--amber sb-crystal-slab sb-crystal-slab--topaz sb-crystal-slab--interactive min-h-[44px] px-3 lg:px-4 py-1.5 xeno-cmd-btn text-white text-[10.5px] lg:text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--interactive min-h-[44px] px-3 lg:px-4 py-1.5 xeno-cmd-btn text-white text-[10.5px] lg:text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="My Bloc Saved Portfolio"
           >
             <CrystalFacetsOverlay variant="keycap" />
-            <UserCheck className="w-3.5 h-3.5 text-amber-200" />
+            <UserCheck className="w-3.5 h-3.5 text-teal-200" />
             <span>MY BLOC</span>
           </a>
 
@@ -705,7 +705,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div
           data-testid="crystal-mobile-menu"
           style={{ position: "fixed" }}
-          className="sm:hidden fixed inset-x-0 top-[58px] bottom-0 z-[55] bg-[#020810] sb-command-space-menu border-t border-cyan-300/20 px-3.5 pt-2.5 pb-28 space-y-3 animate-in fade-in duration-150 overflow-y-auto"
+          className="sm:hidden fixed inset-x-0 top-[58px] bottom-0 z-[55] sb-command-space-menu border-t border-cyan-300/20 px-3.5 pt-2.5 pb-28 space-y-3 animate-in fade-in duration-150 overflow-y-auto"
         >
           {/* Full Command-Space Optical HUD Backdrop inside the Crystal Menu (rings, depth ticks, laser tendrils, caustics, vignette) */}
           <OpticalHudBackdrop
@@ -823,17 +823,17 @@ export const Header: React.FC<HeaderProps> = ({
               href="https://thestockbloc.myshopify.com/collections/all"
               target="_blank"
               rel="noopener noreferrer"
-              data-crystal-tone="amethyst"
+              data-crystal-tone="amethyst-edge"
               onClick={() => {
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--purple sb-crystal-slab sb-crystal-slab--amethyst sb-crystal-slab--interactive min-h-[52px] px-3.5 py-2.5 xeno-cmd-btn text-white text-[12.5px] font-alien-hud font-bold tracking-[0.07em] flex items-center gap-2.5 cursor-pointer"
+              className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[52px] px-3.5 py-2.5 xeno-cmd-btn text-white text-[12.5px] font-alien-hud font-bold tracking-[0.07em] flex items-center gap-2.5 cursor-pointer"
             >
               <CrystalFacetsOverlay />
-              <ShoppingBag className="w-4.5 h-4.5 text-fuchsia-200 shrink-0 drop-shadow-[0_0_8px_rgba(192,132,252,0.85)]" aria-hidden="true" />
+              <ShoppingBag className="w-4.5 h-4.5 text-white shrink-0" aria-hidden="true" />
               <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">SHOP</span>
-              <ExternalLink className="w-3.5 h-3.5 text-fuchsia-200 ml-auto shrink-0" aria-hidden="true" />
+              <ExternalLink className="w-3.5 h-3.5 text-white ml-auto shrink-0" aria-hidden="true" />
             </a>
 
             {/* BOOKS & STORE — Ice Cyan Crystal */}
@@ -857,7 +857,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* ABOUT — Warm Golden Topaz Crystal */}
             <a
               href={TAB_TO_ROUTE.brand}
-              data-crystal-tone="topaz"
+              data-crystal-tone="diamond"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
@@ -865,10 +865,10 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("brand");
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--amber sb-crystal-slab sb-crystal-slab--topaz sb-crystal-slab--interactive min-h-[52px] px-3.5 py-2.5 xeno-cmd-btn text-white text-[12.5px] font-alien-hud font-bold tracking-[0.07em] flex items-center gap-2.5 cursor-pointer"
+              className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive min-h-[52px] px-3.5 py-2.5 xeno-cmd-btn text-white text-[12.5px] font-alien-hud font-bold tracking-[0.07em] flex items-center gap-2.5 cursor-pointer"
             >
               <CrystalFacetsOverlay />
-              <Info className="w-4.5 h-4.5 text-amber-200 shrink-0 drop-shadow-[0_0_8px_rgba(251,191,36,0.85)]" aria-hidden="true" />
+              <Info className="w-4.5 h-4.5 text-white shrink-0" aria-hidden="true" />
               <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">ABOUT</span>
             </a>
           </div>
@@ -937,7 +937,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[46px] px-3 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.06em] flex items-center gap-2 cursor-pointer"
             >
               <CrystalFacetsOverlay />
-              <Building2 className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+              <Building2 className="w-4 h-4 text-cyan-200 shrink-0" aria-hidden="true" />
               <span className="truncate">REAL ESTATE</span>
             </a>
 
@@ -1005,7 +1005,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[46px] px-3 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.06em] flex items-center gap-2 cursor-pointer"
             >
               <CrystalFacetsOverlay />
-              <Trophy className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+              <Trophy className="w-4 h-4 text-cyan-200 shrink-0" aria-hidden="true" />
               <span className="truncate">BENCHMARK</span>
             </a>
           </div>

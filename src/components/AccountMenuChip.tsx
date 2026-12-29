@@ -287,7 +287,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
           >
             <div
               data-testid="account-menu-card"
-              className="sb-liquid-glass-modal max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-emerald-400/40 bg-[#05101d]/98 p-3.5 text-white shadow-[0_20px_50px_rgba(0,0,0,0.85)] space-y-3"
+              className="sb-liquid-glass-modal sb-crystal-menu-tray max-h-[calc(100dvh-24px)] overflow-y-auto p-3.5 text-white space-y-3"
             >
             {/* Identity Header */}
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/12">
@@ -323,7 +323,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
                 type="button"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Close account menu"
-                className="min-w-[36px] min-h-[36px] rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white inline-flex items-center justify-center shrink-0 cursor-pointer"
+                className="sb-crystal-cut sb-crystal-cut--diamond min-w-[44px] min-h-[44px] text-white inline-flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4 text-white" aria-hidden="true" />
               </button>
@@ -331,7 +331,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
 
             {/* Arena Handle, SB IQ, Rank */}
             <div className="grid grid-cols-3 gap-1.5 font-mono">
-              <div className="col-span-3 rounded-xl border border-cyan-400/25 bg-[#040c18] px-2.5 py-2 flex items-center justify-between gap-2">
+              <div className="col-span-3 sb-crystal-cut sb-crystal-cut--cyan px-2.5 py-2 flex items-center justify-between gap-2">
                 <span className="text-[10px] uppercase tracking-wider text-slate-300">
                   Arena Handle
                 </span>
@@ -342,7 +342,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
                   {identity.arenaHandleDisplay}
                 </strong>
               </div>
-              <div className="col-span-2 rounded-xl border border-white/12 bg-[#040c18] px-2.5 py-2 flex items-center justify-between gap-2">
+              <div className="col-span-2 sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-2 flex items-center justify-between gap-2">
                 <span className="text-[10px] uppercase tracking-wider text-slate-300">
                   SB IQ
                 </span>
@@ -353,7 +353,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
                   {resolvedSbIq !== null ? resolvedSbIq : "—"}
                 </strong>
               </div>
-              <div className="col-span-1 rounded-xl border border-cyan-400/30 bg-[#040c18] px-2 py-2 flex flex-col items-center justify-center">
+              <div className="col-span-1 sb-crystal-cut sb-crystal-cut--diamond px-2 py-2 flex flex-col items-center justify-center">
                 <span className="text-[9px] uppercase tracking-wider text-slate-300 flex items-center gap-0.5">
                   <Trophy className="w-2.5 h-2.5 text-cyan-300" aria-hidden="true" />
                   <span>Rank</span>
@@ -370,7 +370,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
             {/* Cloud Sync Status */}
             <div
               data-testid="account-menu-sync-status"
-              className="rounded-xl border border-emerald-400/35 bg-emerald-950/35 px-2.5 py-2 flex items-center justify-between gap-2"
+              className="sb-crystal-cut sb-crystal-cut--emerald px-2.5 py-2 flex items-center justify-between gap-2"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Cloud className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
@@ -395,9 +395,9 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
               role="menuitem"
               onClick={handleRequestLogout}
               data-testid="account-menu-signout-btn"
-              className="sb-hologlass-btn sb-hologlass-btn--rose min-h-[44px] w-full py-2.5 px-3 rounded-xl text-white font-extrabold text-xs inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="sb-crystal-cut sb-crystal-cut--diamond sb-hologlass-btn min-h-[44px] w-full py-2.5 px-3 text-white font-extrabold text-xs inline-flex items-center justify-center gap-2 cursor-pointer"
             >
-              <LogOut className="w-4 h-4 text-rose-200 shrink-0" aria-hidden="true" />
+              <LogOut className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
               <span>Sign Out</span>
             </button>
             </div>

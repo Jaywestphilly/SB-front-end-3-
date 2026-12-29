@@ -1763,12 +1763,9 @@ html.day-mode [data-testid="floating-glass-pill-nav"] [data-testid="crystal-dock
 
 html.day-mode [data-testid="floating-glass-pill-nav"] [data-testid="crystal-dock-tray"] .sb-hologlass-btn {
   filter: none;
-  --sb-hg-crystal-fill: linear-gradient(
-    180deg,
-    rgba(6, 16, 32, 0.94) 0%,
-    rgba(4, 11, 22, 0.96) 55%,
-    rgba(2, 7, 15, 0.99) 100%
-  );
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   color: #ffffff !important;
 }
 
@@ -2010,4 +2007,36 @@ html.day-mode [data-testid="logout-confirm-dialog"] img {
 [role="dialog"] *::-webkit-scrollbar-thumb:hover,
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 245, 212, 0.62);
+}
+
+/* Slice 1 crystal rows beat HoloGlass rounded bubbles on the same element */
+.sb-crystal-cut.sb-hologlass-btn,
+.sb-crystal-cut.xeno-cmd-btn {
+  border-radius: 0 !important;
+  border: none !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 2px),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, transparent 28%),
+    linear-gradient(245deg, transparent 62%, rgba(255, 255, 255, 0.08) 100%),
+    linear-gradient(168deg, var(--cut-fill-a, rgba(10, 28, 48, 0.72)) 0%, var(--cut-fill-b, rgba(5, 16, 30, 0.78)) 100%) !important;
+}
+
+.sb-crystal-cut.sb-hologlass-btn::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 0 !important;
+  background:
+    linear-gradient(90deg, transparent 8%, rgba(255, 255, 255, 0.85) 50%, transparent 92%) top 1px center / 72% 1px no-repeat,
+    linear-gradient(90deg, var(--cut-edge, rgba(186, 230, 253, 0.72)), transparent 18%, transparent 82%, var(--cut-edge, rgba(186, 230, 253, 0.72))) !important;
+  opacity: 0.9;
+  transform: none !important;
+  animation: none !important;
+}
+
+.sb-crystal-cut.sb-hologlass-btn::after {
+  content: none !important;
+  display: none !important;
 }

@@ -694,9 +694,9 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
               <a
                 href="#bloc-picks"
                 data-testid="home-hero-shop-cta"
-                data-crystal-tone="amethyst"
+                data-crystal-tone="amethyst-edge"
                 onClick={() => triggerHaptic("light")}
-                className="sb-hologlass-btn sb-hologlass-btn--purple sb-crystal-slab sb-crystal-slab--amethyst sb-crystal-slab--interactive min-h-[44px] sm:min-h-[52px] px-5 py-2 sm:py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn text-white font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] cursor-pointer"
+                className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[44px] sm:min-h-[52px] px-5 py-2 sm:py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn text-white font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] cursor-pointer"
               >
                 <CrystalFacetsOverlay />
                 <span className="inline-flex items-center gap-2.5">

@@ -94,9 +94,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         title: "13F Hedge Fund Intel",
         subtitle: "SEC EDGAR quarterly filings from Berkshire, Citadel & Pershing",
         category: "13F Fund",
-        icon: <Layers className="w-4 h-4 text-purple-400" />,
+        icon: <Layers className="w-4 h-4 text-sky-300" />,
         action: () => onSelectTab("intelligence"),
-        badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/40",
+        badgeColor: "bg-sky-500/15 text-sky-200 border-sky-400/40",
       },
       {
         id: "hub-credit",
@@ -112,9 +112,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         title: "Real Estate & REITs",
         subtitle: "DSCR calculator, Cap Rates, Cash-on-Cash & REIT comparison",
         category: "REIT",
-        icon: <Building2 className="w-4 h-4 text-amber-400" />,
+        icon: <Building2 className="w-4 h-4 text-cyan-300" />,
         action: () => onSelectTab("real_estate"),
-        badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+        badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
       },
       {
         id: "hub-labs",
@@ -140,18 +140,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         title: "War.Gov Aerospace & UAP Records",
         subtitle: "Defense equities (LMT, RTX, PLTR) & declassified documents",
         category: "Defense",
-        icon: <ShieldAlert className="w-4 h-4 text-rose-400" />,
+        icon: <ShieldAlert className="w-4 h-4 text-cyan-300" />,
         action: () => onSelectTab("war_gov_ufo"),
-        badgeColor: "bg-rose-500/20 text-rose-300 border-rose-500/40",
+        badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
       },
       {
         id: "hub-youtube",
         title: "Quant Video Briefings",
         subtitle: "Curated macroeconomic & trading breakdown video feeds",
         category: "Hub",
-        icon: <Radio className="w-4 h-4 text-red-400" />,
+        icon: <Radio className="w-4 h-4 text-cyan-300" />,
         action: () => onSelectTab("youtube"),
-        badgeColor: "bg-red-500/20 text-red-300 border-red-500/40",
+        badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
       },
       {
         id: "hub-free-game",
@@ -188,9 +188,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         title: "Labs: Brier Forecasts",
         subtitle: "Probabilistic price-target forecasts & Brier calibration ledger",
         category: "Labs",
-        icon: <Bot className="w-4 h-4 text-purple-400" />,
+        icon: <Bot className="w-4 h-4 text-sky-300" />,
         action: () => onSelectTab("labs_forecasts"),
-        badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/40",
+        badgeColor: "bg-sky-500/15 text-sky-200 border-sky-400/40",
       },
       {
         id: "hub-labs-backtest",
@@ -224,9 +224,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         title: "Agent Network API & SDK Docs",
         subtitle: "REST API references, Python SDK examples & manifest.json",
         category: "Tool",
-        icon: <Code2 className="w-4 h-4 text-amber-400" />,
+        icon: <Code2 className="w-4 h-4 text-teal-300" />,
         action: () => onSelectTab("developer_docs"),
-        badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+        badgeColor: "bg-teal-500/20 text-teal-300 border-teal-500/40",
       },
     ],
     [onSelectTab]
@@ -239,13 +239,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       let catLabel: CommandItem["category"] = "Ticker";
       let color = "bg-[#00f5d4]/15 text-[#00f5d4] border-[#00f5d4]/40";
       if (isPending) {
-        color = "bg-amber-500/15 text-amber-300 border-amber-400/45";
+        color = "bg-cyan-500/15 text-cyan-200 border-cyan-400/40";
       } else if (stk.category === "reits") {
         catLabel = "REIT";
-        color = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+        color = "bg-teal-500/20 text-teal-200 border-teal-400/40";
       } else if (stk.tags.includes("Defense") || stk.tags.includes("GovContract")) {
         catLabel = "Defense";
-        color = "bg-rose-500/20 text-rose-300 border-rose-500/40";
+        color = "bg-sky-500/15 text-sky-200 border-sky-400/40";
       }
 
       const subtitle = isPending
@@ -260,7 +260,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         subtitle,
         keywords: `${stk.symbol} ${stk.name} ${stk.category} ${(stk.tags || []).join(" ")} ${stk.bloc || ""}`,
         category: catLabel,
-        icon: <TrendingUp className={`w-4 h-4 ${isPending ? "text-amber-400" : "text-[#00f5d4]"}`} />,
+        icon: <TrendingUp className="w-4 h-4 text-[#00f5d4]" />,
         action: () => {
           if (onSelectStock) {
             onSelectStock(stk);
@@ -337,14 +337,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       aria-label="Command Palette"
       data-testid="command-palette-overlay"
       onClick={onClose}
-      className="fixed inset-0 z-[70] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#040c16]/48 backdrop-blur-sm"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: -8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.14 }}
         onClick={(e) => e.stopPropagation()}
-        className="sb-liquid-glass-modal relative w-full max-w-2xl overflow-hidden font-mono text-neutral-100 rounded-2xl"
+        className="sb-liquid-glass-modal sb-crystal-menu-tray relative w-full max-w-2xl overflow-hidden font-mono text-neutral-100"
       >
         {/* Micro-Beveled Alien Corner Brackets */}
         <span className="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00f5d4] z-20" />
@@ -353,7 +353,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         <span className="pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#00f5d4]/70 z-20" />
 
         {/* Top Search Input */}
-        <div className="relative flex items-center px-4 py-3.5 border-b border-[#00f5d4]/25 bg-[#04141d]/75">
+        <div className="relative flex items-center px-4 py-3.5 border-b border-cyan-300/20">
           <Search className="w-5 h-5 text-[#00f5d4] shrink-0 mr-3" />
           <input
             ref={inputRef}
@@ -372,7 +372,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               type="button"
               aria-label="Clear search query"
               onClick={() => setQuery("")}
-              className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-1 flex items-center justify-center text-white mr-2 cursor-pointer"
+              className="sb-crystal-cut sb-crystal-cut--diamond min-w-[44px] min-h-[44px] p-1 flex items-center justify-center text-white mr-2 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -381,7 +381,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             type="button"
             aria-label="Close command palette"
             onClick={onClose}
-            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] px-2.5 py-1 flex items-center justify-center text-white cursor-pointer"
+            className="sb-crystal-cut sb-crystal-cut--diamond min-w-[44px] min-h-[44px] px-2.5 py-1 flex items-center justify-center text-white cursor-pointer"
           >
             <span className="text-xs font-bold text-white">
               ESC
@@ -415,12 +415,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   data-testid={`command-item-${item.id}`}
                   onClick={() => executeItem(item)}
                   onMouseEnter={() => setSelectedIndex(index)}
-                  className={`sb-hologlass-btn sb-hologlass-btn--teal w-full min-h-[44px] text-left flex items-center justify-between p-3 rounded-xl cursor-pointer text-white ${
-                    isSelected ? "sb-hologlass-btn--active" : ""
+                  className={`sb-crystal-cut sb-crystal-cut--cyan sb-hologlass-btn w-full min-h-[44px] text-left flex items-center justify-between p-3 cursor-pointer text-white ${
+                    isSelected ? "sb-crystal-cut--sapphire" : ""
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 pr-2">
-                    <div className="p-2 rounded-lg bg-black/60 border border-cyan-500/30 shrink-0">
+                    <div className="p-2 shrink-0">
                       {item.icon}
                     </div>
                     <div className="truncate">
@@ -448,7 +448,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         {/* Bottom Hotkey Help Footer */}
-        <div className="px-4 py-2.5 bg-black/80 border-t border-cyan-500/30 flex items-center justify-between text-[10px] text-cyan-400/80 font-mono">
+        <div className="px-4 py-2.5 border-t border-cyan-300/20 flex items-center justify-between text-[10px] text-cyan-100/80 font-mono">
           <div className="flex items-center gap-3">
             <span>
               <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 rounded text-cyan-300">
