@@ -1329,8 +1329,9 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     category: "Build",
     changefreq: "monthly",
     priority: "0.5",
-    inSitemap: false,
-    indexable: false,
+    lastmod: "2026-12-29",
+    inSitemap: true,
+    indexable: true,
   },
 ];
 

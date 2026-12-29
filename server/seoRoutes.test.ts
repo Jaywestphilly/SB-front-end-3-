@@ -131,6 +131,10 @@ describe("SEO routes, server HTML rendering, sitemap.xml, and robots.txt", () =>
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/terms</loc>`);
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/privacy</loc>`);
     expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/merch</loc>`);
+    expect(generated).toContain(`<loc>${CANONICAL_ORIGIN}/build</loc>`);
+    expect(
+      generated.match(new RegExp(`<loc>${CANONICAL_ORIGIN}/build</loc>`, "g"))
+    ).toHaveLength(1);
 
     // Must exclude APIs, local/checkout/admin pages, aliases, and query variants
     expect(generated).not.toContain("/api/");

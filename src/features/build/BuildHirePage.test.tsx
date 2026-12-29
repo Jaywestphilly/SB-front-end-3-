@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
@@ -18,7 +20,11 @@ import {
   TAB_TO_ROUTE,
   pushAppRoute,
 } from "../../app/router";
-import { renderPublicPageHtml } from "../../../server/seoRoutes";
+import {
+  CANONICAL_ORIGIN,
+  renderPublicPageHtml,
+  resolveSeoRoute,
+} from "../../../server/seoRoutes";
 
 function parseMailto(url: string): {
   recipient: string;
@@ -57,7 +63,7 @@ describe("/build — Hire Stock Bloc to build it.", () => {
     vi.restoreAllMocks();
   });
 
-  it("wires /build in client router and cold-load SSR HTML with exact title", () => {
+  it("wires /build in client router, cold-load SSR HTML as indexable with exact title, and once in sitemap.xml", () => {
     expect(ROUTE_MAP["/build"]).toBe("build_hire");
     expect(TAB_TO_ROUTE.build_hire).toBe("/build");
     expect(TAB_TITLES.build_hire).toBe(BUILD_PAGE_TITLE);
@@ -66,12 +72,30 @@ describe("/build — Hire Stock Bloc to build it.", () => {
     expect(document.title).toBe("Hire Stock Bloc to build it.");
     expect(window.location.pathname).toBe("/build");
 
+    const resolved = resolveSeoRoute("/build");
+    expect(resolved.isNotFound).toBe(false);
+    expect(resolved.spec.inSitemap).toBe(true);
+    expect(resolved.spec.indexable).toBe(true);
+
     const template =
       '<!doctype html><html><head><title>x</title></head><body><div id="root"></div></body></html>';
     const rendered = renderPublicPageHtml(template, "/build");
     expect(rendered.notFound).toBe(false);
+    expect(rendered.noindex).toBe(false);
+    expect(rendered.canonicalUrl).toBe(`${CANONICAL_ORIGIN}/build`);
     expect(rendered.html).toContain("<title>Hire Stock Bloc to build it.</title>");
+    expect(rendered.html).toContain(`<link rel="canonical" href="${CANONICAL_ORIGIN}/build" />`);
+    expect(rendered.html).not.toContain("noindex");
     expect(rendered.html).toContain("I build AI tools for local businesses.");
+
+    const sitemapXml = fs.readFileSync(
+      path.resolve(process.cwd(), "public/sitemap.xml"),
+      "utf-8"
+    );
+    const buildLocMatches = sitemapXml.match(
+      /<loc>https:\/\/stockbloc\.ai\.studio\/build<\/loc>/g
+    );
+    expect(buildLocMatches).toHaveLength(1);
   });
 
   it("renders exact headline, subline, 3 What I have built cards (existing live routes, simulation/benchmark wording), and 3 What I can build items without forbidden claims", () => {
