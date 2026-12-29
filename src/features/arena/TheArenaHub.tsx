@@ -12,6 +12,8 @@ import {
   FileCheck2,
   Flame,
   HelpCircle,
+  Home,
+  Layers,
   LogIn,
   Pause,
   Play,
@@ -214,6 +216,7 @@ export interface ArenaAuthUserLike {
 export interface TheArenaHubProps {
   onMissionActiveChange?: (isLive: boolean) => void;
   onOpenAuth?: () => void;
+  onNavigateHome?: () => void;
   /** Optional auth hook override used strictly by automated tests */
   authUserOverride?: ArenaAuthUserLike | null;
 }
@@ -221,6 +224,7 @@ export interface TheArenaHubProps {
 export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   onMissionActiveChange,
   onOpenAuth,
+  onNavigateHome,
   authUserOverride,
 }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -235,6 +239,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   const [isTuneOpen, setIsTuneOpen] = useState(false);
   const [chartZoomMode, setChartZoomMode] = useState<"FOLLOW" | "FULL">("FOLLOW");
   const [isHowToPlayOpen, setIsHowToPlayOpen] = useState(false);
+  const [showLevelsFromDebrief, setShowLevelsFromDebrief] = useState(false);
+  const levelMapSectionRef = useRef<HTMLDivElement | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
@@ -974,6 +980,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       setRankDeltaMap({});
       setActiveFlash(null);
       setPlaybackSpeed(1);
+      setShowLevelsFromDebrief(false);
       const fresh = createInitialMissionState(scenarioId);
       setMission(autoStart ? { ...fresh, status: "RUNNING" } : fresh);
     },
@@ -1038,6 +1045,35 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   const handleReplay = useCallback(() => {
     startFreshScenario(mission.scenarioId, false);
   }, [mission.scenarioId, startFreshScenario]);
+
+  const handleOpenLevelsFromDebrief = useCallback(() => {
+    setShowLevelsFromDebrief(true);
+    if (typeof window !== "undefined") {
+      window.setTimeout(() => {
+        const target =
+          levelMapSectionRef.current ??
+          (typeof document !== "undefined"
+            ? (document.querySelector(
+                '[data-testid="arena-level-map"]'
+              ) as HTMLElement | null)
+            : null);
+        if (target && typeof target.scrollIntoView === "function") {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 0);
+    }
+  }, []);
+
+  const handleNavigateHome = useCallback(() => {
+    if (onNavigateHome) {
+      onNavigateHome();
+      return;
+    }
+    if (typeof window !== "undefined") {
+      window.history.pushState({}, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+  }, [onNavigateHome]);
 
   const handleSelectLevelMapScenario = useCallback(
     (scenarioId: ArenaScenarioId, autoStart = false) => {
@@ -1367,20 +1403,20 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           : "relative z-[4] rounded-lg border border-cyan-400/25 bg-[#050c18]/92 p-2.5 lg:p-3 gap-2"
       }`}
     >
-      {/* Portaled mobile deck centered top interior tendril docking socket */}
+      {/* Portaled mobile deck quiet top-left corner tendril docking socket (away from preset labels) */}
       {isPortaledMobileDeck && (
         <div
           aria-hidden="true"
           data-testid="mobile-deck-tendril-node"
-          className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 z-[1]"
-          style={{ width: 28, height: 22 }}
+          className="pointer-events-none absolute -top-1.5 left-3 opacity-55 z-[1]"
+          style={{ width: 20, height: 16 }}
         >
           <svg viewBox="0 0 28 22" className="w-full h-full overflow-visible">
             <defs>
               <radialGradient id="sbMobileDeckNodeGlow" cx="50%" cy="55%" r="50%">
-                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
-                <stop offset="32%" stopColor={coreVisualState.tendrils.deck.colorHex} stopOpacity="0.88" />
-                <stop offset="68%" stopColor={coreVisualState.tendrils.deck.secondaryHex} stopOpacity="0.32" />
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
+                <stop offset="32%" stopColor={coreVisualState.tendrils.deck.colorHex} stopOpacity="0.82" />
+                <stop offset="68%" stopColor={coreVisualState.tendrils.deck.secondaryHex} stopOpacity="0.28" />
                 <stop offset="100%" stopColor={coreVisualState.tendrils.deck.colorHex} stopOpacity="0" />
               </radialGradient>
             </defs>
@@ -1390,21 +1426,21 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               x2="14"
               y2="11"
               stroke={coreVisualState.tendrils.deck.colorHex}
-              strokeOpacity="0.94"
-              strokeWidth="2.2"
+              strokeOpacity="0.85"
+              strokeWidth="2.0"
               strokeLinecap="round"
             />
-            <circle cx="14" cy="11" r="11" fill="url(#sbMobileDeckNodeGlow)" />
+            <circle cx="14" cy="11" r="9.5" fill="url(#sbMobileDeckNodeGlow)" />
             <circle
               cx="14"
               cy="11"
-              r="5.2"
+              r="4.6"
               fill="none"
               stroke={coreVisualState.tendrils.deck.colorHex}
-              strokeOpacity="0.95"
-              strokeWidth="1.3"
+              strokeOpacity="0.9"
+              strokeWidth="1.2"
             />
-            <circle cx="14" cy="11" r="2" fill="#ffffff" />
+            <circle cx="14" cy="11" r="1.8" fill="#ffffff" />
           </svg>
         </div>
       )}
@@ -2088,448 +2124,694 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       </section>
 
       {/* PHASE 1: 400-LEVEL CAMPAIGN MAP, 1-ROUND PLACEMENT TRIAL & DAILY CHALLENGE
-          Hidden during live mission so mobile 390px zero-scroll cockpit & desktop command center stay clean */}
-      {!isLiveMission && !(Boolean(afterActionReport) && isMobileViewport) && (
-        <ArenaLevelMap
-          activeScenarioId={mission.scenarioId}
-          progress={levelProgress}
-          isSignedIn={Boolean(effectiveAuthUser)}
-          unclaimedGuestRunsCount={unclaimedGuestRuns.length}
-          claimingGuestRuns={claimingGuestRuns}
-          onSelectScenario={handleSelectLevelMapScenario}
-          onOpenAuth={handleOpenAuthModal}
-          onClaimGuestRuns={() => void handleClaimGuestRuns()}
-        />
-      )}
+          Hidden during live mission so mobile 390px zero-scroll cockpit & desktop command center stay clean;
+          revealed on mobile debrief whenever user taps the debrief 'Levels' button */}
+      {!isLiveMission &&
+        (!(Boolean(afterActionReport) && isMobileViewport) || showLevelsFromDebrief) && (
+          <div ref={levelMapSectionRef} className="scroll-mt-24">
+            <ArenaLevelMap
+              activeScenarioId={mission.scenarioId}
+              progress={levelProgress}
+              isSignedIn={Boolean(effectiveAuthUser)}
+              unclaimedGuestRunsCount={unclaimedGuestRuns.length}
+              claimingGuestRuns={claimingGuestRuns}
+              onSelectScenario={handleSelectLevelMapScenario}
+              onOpenAuth={handleOpenAuthModal}
+              onClaimGuestRuns={() => void handleClaimGuestRuns()}
+            />
+          </div>
+        )}
 
-      {/* AFTER-ACTION SB IQ REPORT (Animated Grade Reveal + Replay above fold on 390px + 3-Part Debrief + Final Standings) */}
-      {afterActionReport && gradeAccent && (
-        <section
-          className="sb-terminal-frame sb-arena-frame sb-accent-cyan px-3.5 py-3.5 sm:p-5 mb-4 scroll-mt-32"
-          aria-label="After-Action SB IQ Report"
-          data-testid="after-action-report"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5 lg:gap-5 pb-4 border-b border-white/10">
-            <div className="order-2 lg:order-1 space-y-2.5 sm:space-y-3 flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em] text-[#d49a6a]">
-                <Award className="h-4 w-4 text-[#00f5d4]" aria-hidden="true" />
-                <span
-                  data-testid="debrief-mode-badge"
-                  data-arena-mode={activeModeBadge.mode}
-                  className={`px-2 py-0.5 rounded border text-[10px] font-extrabold tracking-wider ${activeModeBadge.accentClass}`}
-                >
-                  {activeModeBadge.label}
-                </span>
-                <span className="text-slate-600">·</span>
-                <span>After-Action SB IQ Report</span>
-                <span className="text-slate-600">·</span>
-                <span>{afterActionReport.debrief.conceptName}</span>
-                <span className="text-slate-600">·</span>
-                <span className="text-slate-300">SIMULATION</span>
-              </div>
+      {/* AFTER-ACTION SB IQ REPORT (Truthful Passed vs Failed Debrief + Retry/Levels/Home + Actual Duration + Explained Denominators) */}
+      {afterActionReport &&
+        gradeAccent &&
+        (() => {
+          const isPassedRun = Boolean(afterActionStarEval?.passed);
+          const actualDurationSec = afterActionReport.completedAtTick;
+          const totalDurationSec = scenario.durationSeconds;
+          const rawPillarSum = afterActionReport.pillars.reduce(
+            (sum, p) => sum + p.score,
+            0
+          );
+          const isScoreCapped = rawPillarSum > afterActionReport.sbIqScore;
 
-              <h2 className="text-xl sm:text-3xl font-bold text-white leading-tight">
-                {afterActionReport.verdictTitle}
-              </h2>
+          const lastExecutedTrade =
+            mission.trades.length > 0
+              ? mission.trades[mission.trades.length - 1]
+              : null;
+          const receiptSlPct = lastExecutedTrade
+            ? lastExecutedTrade.stopLossPct
+            : mission.selectedStopLossPct;
+          const receiptTpPct = lastExecutedTrade
+            ? lastExecutedTrade.takeProfitPct
+            : mission.selectedTakeProfitPct;
+          const receiptSide = lastExecutedTrade ? lastExecutedTrade.side : "LONG";
+          const receiptEntryPrice = lastExecutedTrade
+            ? lastExecutedTrade.entryPrice
+            : null;
+          const receiptSlPrice =
+            receiptEntryPrice !== null && receiptSlPct !== null
+              ? Number(
+                  (
+                    receiptEntryPrice *
+                    (receiptSide === "SHORT"
+                      ? 1 + receiptSlPct / 100
+                      : 1 - receiptSlPct / 100)
+                  ).toFixed(2)
+                )
+              : null;
+          const receiptTpPrice =
+            receiptEntryPrice !== null && receiptTpPct !== null
+              ? Number(
+                  (
+                    receiptEntryPrice *
+                    (receiptSide === "SHORT"
+                      ? 1 - receiptTpPct / 100
+                      : 1 + receiptTpPct / 100)
+                  ).toFixed(2)
+                )
+              : null;
 
-              {/* Plain 3-Part Teaching Debrief: What Happened / What You Did / One Thing To Try Next Run */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                <div
-                  data-testid="debrief-what-happened"
-                  className="rounded-lg border border-sky-400/35 bg-[#051120] p-3 space-y-1"
-                >
-                  <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-sky-300">
-                    What Happened
-                  </div>
-                  <p className="text-xs sm:text-[13px] text-slate-100 leading-relaxed">
-                    {afterActionReport.debrief.whatHappened}
-                  </p>
-                </div>
+          const receiptStopLossLabel =
+            receiptSlPct !== null
+              ? `Stop loss ${receiptSide === "SHORT" ? "+" : "-"}${receiptSlPct}%${
+                  receiptSlPrice !== null && receiptEntryPrice !== null
+                    ? ` ($${receiptSlPrice.toFixed(2)} from $${receiptEntryPrice.toFixed(2)} entry)`
+                    : " (from entry)"
+                }`
+              : "Stop loss Off";
+          const receiptTakeProfitLabel =
+            receiptTpPct !== null
+              ? `Take profit ${receiptSide === "SHORT" ? "-" : "+"}${receiptTpPct}%${
+                  receiptTpPrice !== null && receiptEntryPrice !== null
+                    ? ` ($${receiptTpPrice.toFixed(2)} from $${receiptEntryPrice.toFixed(2)} entry)`
+                    : " (from entry)"
+                }`
+              : "Take profit Off";
 
-                <div
-                  data-testid="debrief-what-you-did"
-                  className="rounded-lg border border-cyan-400/40 bg-[#051a24] p-3 space-y-1"
-                >
-                  <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-[#00f5d4]">
-                    What You Did
-                  </div>
-                  <p className="text-xs sm:text-[13px] text-slate-100 leading-relaxed">
-                    {afterActionReport.debrief.whatYouDid}
-                  </p>
-                </div>
+          const failedGate = afterActionStarEval?.failedGate ?? "SCORE_BELOW_PASS";
+          const minSec = afterActionStarEval?.minMissionSeconds ?? activeObjectiveSpec.minMissionSeconds;
+          const passThreshold = afterActionStarEval?.passSbIq ?? 64;
 
-                <div
-                  data-testid="debrief-try-next"
-                  className="rounded-lg border border-amber-400/45 bg-[#1b1206] p-3 space-y-1"
-                >
-                  <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-amber-300 flex items-center gap-1">
-                    <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span>One Thing To Try Next Run</span>
-                  </div>
-                  <p className="text-xs sm:text-[13px] text-amber-50 leading-relaxed">
-                    {afterActionReport.debrief.tryNextRun}
-                  </p>
-                </div>
-              </div>
+          let failedReasonTitle: string;
+          let failedReasonExplanation: string;
+          if (failedGate === "ENDED_TOO_EARLY") {
+            failedReasonTitle = `Ended at ${actualDurationSec}s before the ${minSec}s minimum`;
+            failedReasonExplanation = `Rounds ended before ${minSec}s cannot qualify. Let the round run at least ${minSec}s (out of ${totalDurationSec}s) before scoring.`;
+          } else if (failedGate === "NO_ENTRIES") {
+            failedReasonTitle = `0 trades executed across ${actualDurationSec}s (${afterActionReport.holdCount} HOLD${
+              afterActionReport.holdCount === 1 ? "" : "s"
+            })`;
+            failedReasonExplanation = `Staying flat avoided drawdown, but clearing this mission requires at least ${
+              afterActionStarEval?.minEntries ?? 1
+            } sized BUY or SELL entry with a Stop Loss.`;
+          } else if (failedGate === "PATIENT_WAIT_INCOMPLETE") {
+            failedReasonTitle =
+              mission.totalEntries > 0
+                ? `Entered ${mission.totalEntries} trade${
+                    mission.totalEntries === 1 ? "" : "s"
+                  } inside a Patient-Wait trap`
+                : `Logged ${afterActionReport.holdCount} of ${activeObjectiveSpec.minHolds} required HOLDs`;
+            failedReasonExplanation = `This Patient-Wait trap requires 0 entries, at least ${activeObjectiveSpec.minHolds} deliberate HOLD confirmations, and staying flat past ${minSec}s.`;
+          } else if (failedGate === "DISCIPLINE_CAP") {
+            failedReasonTitle = `Discipline Cap limited score to ${afterActionReport.sbIqScore}/100`;
+            failedReasonExplanation =
+              "Profitable simulated PnL without a Stop Loss or with 75%+ sizing does not qualify. Arm a Stop Loss and size at 10%–50% on retry.";
+          } else {
+            failedReasonTitle = `Scored ${afterActionReport.sbIqScore}/100 (${passThreshold}/100 required to pass)`;
+            failedReasonExplanation =
+              mission.stopProtectedEntries < mission.totalEntries
+                ? `Only ${mission.stopProtectedEntries} of ${mission.totalEntries} entries had a Stop Loss armed. Arm a 2% Stop Loss at 25% size before entering.`
+                : `Tighten sizing to 25%, arm a 2% Stop Loss and 4% Take Profit from entry, and use HOLD through trap spikes to reach ${passThreshold}+ SB IQ.`;
+          }
 
-              {/* Your Best Decision Explained Plain */}
-              <div
-                data-testid="best-decision-card"
-                className="rounded-lg border border-[#00f5d4]/45 bg-[#052028] px-4 py-2.5 space-y-0.5"
-              >
-                <div className="text-[10.5px] font-mono font-bold uppercase tracking-[0.14em] text-[#00f5d4]">
-                  Your Best Decision
-                </div>
-                <div className="text-sm font-bold text-white">
-                  {afterActionReport.bestDecision.title}
-                </div>
-                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                  {afterActionReport.bestDecision.explanation}
-                </p>
-              </div>
+          const forwardCtaLabel =
+            afterActionStarEval?.mode === "level" &&
+            afterActionStarEval.unlockedNextLevel
+              ? `Next Level (Lv ${afterActionStarEval.unlockedNextLevel})`
+              : afterActionStarEval?.mode === "placement" ||
+                afterActionStarEval?.mode === "daily"
+              ? `Continue (Lv ${levelProgress.highestUnlockedLevel})`
+              : "Next Scenario";
 
-              {afterActionStarEval && (
-                <div
-                  data-testid="after-action-level-outcome"
-                  data-passed={afterActionStarEval.passed ? "true" : "false"}
-                  data-failed-gate={afterActionStarEval.failedGate}
-                  className={`rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                    afterActionStarEval.passed
-                      ? "border-[#00f5d4]/60 bg-[#05212a]"
-                      : "border-amber-400/55 bg-[#221506]"
-                  }`}
-                >
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-[0.12em]">
-                      <span
-                        className={
-                          afterActionStarEval.passed ? "text-[#00f5d4]" : "text-amber-300"
-                        }
-                      >
-                        {afterActionStarEval.mode === "placement"
-                          ? "Placement Trial Result"
-                          : afterActionStarEval.mode === "daily"
-                          ? "Daily Challenge Result"
-                          : afterActionStarEval.mode === "level"
-                          ? "Campaign Level Result"
-                          : "Classic Practice Result"}
-                      </span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[9.5px] border ${
-                          afterActionStarEval.passed
-                            ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
-                            : "border-rose-400/60 bg-rose-500/20 text-rose-200"
-                        }`}
-                      >
-                        {afterActionStarEval.passed ? "CLEARED" : "NOT QUALIFIED"}
-                      </span>
-                      {activeLevelMeta && (
-                        <span className="text-slate-400">· Seed #{activeLevelMeta.seed}</span>
-                      )}
-                    </div>
-                    <p className="text-xs sm:text-sm font-semibold text-white leading-snug">
-                      {afterActionStarEval.summary}
-                    </p>
-                    <p
-                      data-testid="after-action-star-thresholds"
-                      className="text-[11px] font-mono text-slate-300 leading-snug"
+          return (
+            <section
+              className="sb-terminal-frame sb-arena-frame sb-accent-cyan px-3.5 py-3.5 sm:p-5 mb-4 scroll-mt-32"
+              aria-label="After-Action SB IQ Report"
+              data-testid="after-action-report"
+              data-run-passed={isPassedRun ? "true" : "false"}
+            >
+              <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5 lg:gap-5 pb-4 border-b border-white/10">
+                <div className="order-2 lg:order-1 space-y-2.5 sm:space-y-3 flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em] text-[#d49a6a]">
+                    <Award className="h-4 w-4 text-[#00f5d4]" aria-hidden="true" />
+                    <span
+                      data-testid="debrief-mode-badge"
+                      data-arena-mode={activeModeBadge.mode}
+                      className={`px-2 py-0.5 rounded border text-[10px] font-extrabold tracking-wider ${activeModeBadge.accentClass}`}
                     >
-                      {afterActionStarEval.starThresholdsText}
+                      {activeModeBadge.label}
+                    </span>
+                    <span className="text-slate-600">·</span>
+                    <span>After-Action SB IQ Report</span>
+                    <span className="text-slate-600">·</span>
+                    <span
+                      data-testid="debrief-actual-duration"
+                      className="px-1.5 py-0.5 rounded border border-cyan-400/35 bg-[#061826] text-[10px] font-extrabold text-cyan-200 tabular-nums"
+                    >
+                      Duration {actualDurationSec}s / {totalDurationSec}s
+                    </span>
+                    <span className="text-slate-600">·</span>
+                    <span>{afterActionReport.debrief.conceptName}</span>
+                    <span className="text-slate-600">·</span>
+                    <span className="text-slate-300">SIMULATION</span>
+                  </div>
+
+                  <h2 className="text-xl sm:text-3xl font-bold text-white leading-tight">
+                    {afterActionReport.verdictTitle}
+                  </h2>
+
+                  {/* Plain 3-Part Teaching Debrief */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    <div
+                      data-testid="debrief-what-happened"
+                      className="rounded-lg border border-sky-400/35 bg-[#051120] p-3 space-y-1"
+                    >
+                      <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-sky-300">
+                        What Happened
+                      </div>
+                      <p className="text-xs sm:text-[13px] text-slate-100 leading-relaxed">
+                        {afterActionReport.debrief.whatHappened}
+                      </p>
+                    </div>
+
+                    <div
+                      data-testid="debrief-what-you-did"
+                      className="rounded-lg border border-cyan-400/40 bg-[#051a24] p-3 space-y-1"
+                    >
+                      <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-[#00f5d4]">
+                        What You Did
+                      </div>
+                      <p className="text-xs sm:text-[13px] text-slate-100 leading-relaxed">
+                        {afterActionReport.debrief.whatYouDid}
+                      </p>
+                    </div>
+
+                    <div
+                      data-testid="debrief-try-next"
+                      className="rounded-lg border border-amber-400/45 bg-[#1b1206] p-3 space-y-1"
+                    >
+                      <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-amber-300 flex items-center gap-1">
+                        <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>
+                          {isPassedRun
+                            ? "One Thing To Try Next Run"
+                            : "What To Fix On Retry"}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-[13px] text-amber-50 leading-relaxed">
+                        {afterActionReport.debrief.tryNextRun}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Truthful Outcome Diagnosis: 'Your Best Decision' ONLY when passed; 'Why This Run Did Not Pass' when failed */}
+                  {isPassedRun ? (
+                    <div
+                      data-testid="best-decision-card"
+                      data-outcome="passed"
+                      className="rounded-lg border border-[#00f5d4]/45 bg-[#052028] px-4 py-2.5 space-y-0.5"
+                    >
+                      <div className="text-[10.5px] font-mono font-bold uppercase tracking-[0.14em] text-[#00f5d4]">
+                        Your Best Decision
+                      </div>
+                      <div className="text-sm font-bold text-white">
+                        {afterActionReport.bestDecision.title}
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        {afterActionReport.bestDecision.explanation}
+                      </p>
+                    </div>
+                  ) : (
+                    <div
+                      data-testid="best-decision-card"
+                      data-outcome="failed"
+                      className="rounded-lg border border-rose-400/50 bg-[#230b13] px-4 py-2.5 space-y-0.5"
+                    >
+                      <div className="text-[10.5px] font-mono font-bold uppercase tracking-[0.14em] text-rose-300">
+                        Why This Run Did Not Pass
+                      </div>
+                      <div className="text-sm font-bold text-white">
+                        {failedReasonTitle}
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        {failedReasonExplanation}
+                      </p>
+                    </div>
+                  )}
+
+                  {afterActionStarEval && (
+                    <div
+                      data-testid="after-action-level-outcome"
+                      data-passed={afterActionStarEval.passed ? "true" : "false"}
+                      data-failed-gate={afterActionStarEval.failedGate}
+                      className={`rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                        afterActionStarEval.passed
+                          ? "border-[#00f5d4]/60 bg-[#05212a]"
+                          : "border-amber-400/55 bg-[#221506]"
+                      }`}
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono font-extrabold uppercase tracking-[0.12em]">
+                          <span
+                            className={
+                              afterActionStarEval.passed
+                                ? "text-[#00f5d4]"
+                                : "text-amber-300"
+                            }
+                          >
+                            {afterActionStarEval.mode === "placement"
+                              ? "Placement Trial Result"
+                              : afterActionStarEval.mode === "daily"
+                              ? "Daily Challenge Result"
+                              : afterActionStarEval.mode === "level"
+                              ? "Campaign Level Result"
+                              : "Classic Practice Result"}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[9.5px] border ${
+                              afterActionStarEval.passed
+                                ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
+                                : "border-rose-400/60 bg-rose-500/20 text-rose-200"
+                            }`}
+                          >
+                            {afterActionStarEval.passed ? "CLEARED" : "NOT QUALIFIED"}
+                          </span>
+                          {activeLevelMeta && (
+                            <span className="text-slate-400">
+                              · Seed #{activeLevelMeta.seed}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs sm:text-sm font-semibold text-white leading-snug">
+                          {afterActionStarEval.summary}
+                        </p>
+                        <p
+                          data-testid="after-action-star-thresholds"
+                          className="text-[11px] font-mono text-slate-300 leading-snug"
+                        >
+                          {afterActionStarEval.starThresholdsText}
+                        </p>
+                      </div>
+                      <div
+                        className="flex items-center gap-1 shrink-0"
+                        aria-label={`${afterActionStarEval.stars} of 3 stars earned`}
+                        data-testid="after-action-stars"
+                      >
+                        {[1, 2, 3].map((sIdx) => (
+                          <Star
+                            key={sIdx}
+                            className={`h-5 w-5 ${
+                              afterActionStarEval.stars >= sIdx
+                                ? "text-amber-300 fill-amber-300"
+                                : "text-slate-600"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {afterActionReport.recklessProfitWarning && (
+                    <div className="rounded-lg border border-[#c8925a]/60 bg-[#24140a]/85 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-start gap-2.5">
+                      <ShieldAlert
+                        className="h-4 w-4 mt-0.5 shrink-0 text-[#d49a6a]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        <strong className="text-white">Discipline Cap Applied:</strong>{" "}
+                        Your run finished green on simulated PnL, but oversized sizing
+                        or missing stop-loss rails capped SB IQ at{" "}
+                        {afterActionReport.sbIqScore}/100.
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Animated Grade Reveal + Clear Dark Crystal Debrief Actions (Retry / Levels / Home; Next/Continue ONLY on passed runs) */}
+                <div className="order-1 lg:order-2 flex flex-row lg:flex-col items-stretch lg:items-center gap-2.5 lg:gap-3 shrink-0 w-full lg:w-auto">
+                  <div
+                    key={`grade-${afterActionReport.finalReceiptHash}`}
+                    className={`arena-grade-pop rounded-xl border-2 ${gradeAccent.border} ${gradeAccent.glow} bg-[#040c18] px-3.5 py-2.5 lg:px-5 lg:py-3.5 text-center min-w-[126px] lg:min-w-[186px] flex flex-col justify-center shrink-0`}
+                  >
+                    <div className="text-[10px] lg:text-[11px] font-mono uppercase tracking-[0.14em] text-slate-300">
+                      SB IQ Score
+                    </div>
+                    <div
+                      className={`text-3xl lg:text-4xl font-mono font-extrabold tabular-nums ${gradeAccent.text}`}
+                    >
+                      {afterActionReport.sbIqScore}
+                      <span className="text-sm lg:text-base text-slate-400 font-normal">
+                        /100
+                      </span>
+                    </div>
+                    <div className="text-[9.5px] font-mono text-slate-400">
+                      out of 100 max pts
+                    </div>
+                    <div
+                      className="text-xs lg:text-sm font-mono font-extrabold text-white mt-0.5"
+                      data-testid="report-grade"
+                    >
+                      Grade {afterActionReport.grade}
+                    </div>
+                    <div className="text-[9.5px] font-mono text-cyan-200/90 tabular-nums mt-0.5">
+                      {actualDurationSec}s of {totalDurationSec}s played
+                    </div>
+                  </div>
+
+                  <div
+                    className="flex flex-col justify-center gap-1.5 flex-1 lg:flex-none lg:min-w-[196px]"
+                    data-testid="debrief-action-buttons"
+                  >
+                    {isPassedRun && (
+                      <button
+                        type="button"
+                        onClick={handleNextScenario}
+                        data-testid="debrief-next-btn"
+                        className="sb-hologlass-btn sb-hologlass-btn--teal sb-arena-action-btn min-h-[44px] lg:min-h-[46px] px-3 lg:px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <FastForward
+                          className="h-4 w-4 text-white shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{forwardCtaLabel}</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleReplay}
+                      data-testid="debrief-retry-btn"
+                      className={`sb-hologlass-btn ${
+                        isPassedRun
+                          ? "sb-hologlass-btn--blue"
+                          : "sb-hologlass-btn--teal sb-arena-action-btn"
+                      } min-h-[44px] lg:min-h-[46px] px-3 lg:px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer`}
+                    >
+                      <RotateCcw
+                        className="h-4 w-4 text-white shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>Retry</span>
+                    </button>
+
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={handleOpenLevelsFromDebrief}
+                        data-testid="debrief-levels-btn"
+                        className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Layers
+                          className="h-3.5 w-3.5 text-white shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>Levels</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleNavigateHome}
+                        data-testid="debrief-home-btn"
+                        className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Home
+                          className="h-3.5 w-3.5 text-white shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>Home</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Phase 2: Optional Sign-In CTA for Guests OR Live Server-Replay Verification & Ed25519 Receipt Status */}
+              <div className="pt-3">
+                {!effectiveAuthUser ? (
+                  <div
+                    data-testid="debrief-guest-save-cta"
+                    className="rounded-xl border border-cyan-400/35 bg-[#04111f]/95 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="text-[11px] font-mono font-extrabold uppercase tracking-[0.12em] text-[#00f5d4]">
+                        Guest Run Saved Locally · Optional Global Rank
+                      </div>
+                      <p className="text-xs text-slate-200 leading-snug">
+                        Sign in with Google or Email to replay-verify this run on our
+                        server, mint an Ed25519 receipt, and claim your permanent Human
+                        rank (ranked by SB IQ, not equity).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleOpenAuthModal}
+                      data-testid="debrief-signin-btn"
+                      className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                    >
+                      <LogIn
+                        className="h-4 w-4 text-white shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>Sign In to Save Rank</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    data-testid="debrief-verified-status"
+                    className={`rounded-xl border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                      lastRunSyncState.status === "verified"
+                        ? "border-emerald-400/50 bg-[#051d1a]"
+                        : lastRunSyncState.status === "error"
+                        ? "border-rose-500/50 bg-[#230911]"
+                        : "border-cyan-400/40 bg-[#041222]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 text-xs font-mono min-w-0">
+                      <CheckCircle2
+                        className={`h-4 w-4 shrink-0 ${
+                          lastRunSyncState.status === "verified"
+                            ? "text-emerald-300"
+                            : lastRunSyncState.status === "error"
+                            ? "text-rose-400"
+                            : "text-[#00f5d4]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="text-slate-100 truncate">
+                        {lastRunSyncState.status === "submitting" &&
+                          "Replaying Action Tape on server & signing Ed25519 receipt..."}
+                        {lastRunSyncState.status === "verified" &&
+                          `Verified on Human Board · ${
+                            lastRunSyncState.rank
+                              ? `Rank #${lastRunSyncState.rank}`
+                              : "Ranked"
+                          } · @${lastRunSyncState.handle || myProfile?.handle || "pilot"}`}
+                        {lastRunSyncState.status === "error" &&
+                          `Verification rejected: ${
+                            lastRunSyncState.error || "Unknown error"
+                          }`}
+                        {lastRunSyncState.status === "idle" &&
+                          "Signed in — ready to save verified runs."}
+                      </span>
+                    </div>
+                    {lastRunSyncState.status === "verified" &&
+                      lastRunSyncState.receiptId && (
+                        <a
+                          href={
+                            lastRunSyncState.verifyReceiptUrl ||
+                            `/api/v1/receipts/verify?receiptId=${encodeURIComponent(
+                              lastRunSyncState.receiptId
+                            )}`
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                          data-testid="debrief-ed25519-receipt-link"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/45 bg-[#031311] text-[11px] font-mono font-bold text-emerald-200 hover:border-emerald-300 shrink-0"
+                        >
+                          <span>
+                            Ed25519 {lastRunSyncState.receiptId.slice(0, 14)}…
+                          </span>
+                          <ExternalLink
+                            className="h-3 w-3 shrink-0"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      )}
+                  </div>
+                )}
+              </div>
+
+              {/* Final Standings + 5-Pillar Breakdown */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4">
+                {/* Final Standings (You vs 4 Local Simulated Rivals — Separate from Global Verified Leaderboard) */}
+                <div className="lg:col-span-5 space-y-2.5" data-testid="final-standings">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center justify-between text-xs font-mono uppercase tracking-[0.14em] text-[#00f5d4]">
+                      <span>Mission Rivals · Simulated Bots</span>
+                      <span className="text-slate-400">LOCAL RUN · NOT GLOBAL</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      Your {actualDurationSec}s run (of {totalDurationSec}s) vs 4
+                      scripted AI personas — separate from the Global Verified
+                      Leaderboard below.
                     </p>
                   </div>
-                  <div
-                    className="flex items-center gap-1 shrink-0"
-                    aria-label={`${afterActionStarEval.stars} of 3 stars earned`}
-                    data-testid="after-action-stars"
-                  >
-                    {[1, 2, 3].map((sIdx) => (
-                      <Star
-                        key={sIdx}
-                        className={`h-5 w-5 ${
-                          afterActionStarEval.stars >= sIdx
-                            ? "text-amber-300 fill-amber-300"
-                            : "text-slate-600"
+                  <div className="space-y-1.5">
+                    {afterActionReport.finalStandings.map((row) => (
+                      <div
+                        key={row.id}
+                        className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-2 ${
+                          row.isHuman
+                            ? "border-[#00f5d4]/70 bg-[#07202b]"
+                            : row.isLiquidated
+                            ? "border-rose-500/50 bg-[#210810]"
+                            : "border-white/10 bg-[#050c18]"
                         }`}
-                      />
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono text-sm font-extrabold text-slate-300 w-6 shrink-0">
+                            #{row.rank}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className="h-2 w-2 rounded-full shrink-0"
+                                style={{ backgroundColor: row.accentColor }}
+                              />
+                              <span className="text-sm font-bold text-white truncate">
+                                {row.name}
+                              </span>
+                              <span
+                                className={`text-[10px] font-mono uppercase ${
+                                  row.isLiquidated
+                                    ? "text-rose-400 font-bold"
+                                    : "text-slate-400"
+                                }`}
+                              >
+                                {row.statusLabel}
+                              </span>
+                            </div>
+                            <div className="text-[11px] font-mono text-slate-300 tabular-nums">
+                              ${row.equity.toLocaleString()} (
+                              {row.pnlPct >= 0 ? "+" : ""}
+                              {row.pnlPct.toFixed(1)}%)
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-[10px] font-mono text-slate-400">
+                            SB IQ / 100
+                          </div>
+                          <div className="text-base font-mono font-extrabold tabular-nums text-[#00f5d4]">
+                            {row.sbIq}
+                          </div>
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </div>
-              )}
 
-              {afterActionReport.recklessProfitWarning && (
-                <div className="rounded-lg border border-[#c8925a]/60 bg-[#24140a]/85 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-start gap-2.5">
-                  <ShieldAlert
-                    className="h-4 w-4 mt-0.5 shrink-0 text-[#d49a6a]"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <strong className="text-white">Discipline Cap Applied:</strong> Your run
-                    finished green on simulated PnL, but oversized sizing or missing stop-loss
-                    rails capped SB IQ at {afterActionReport.sbIqScore}/100.
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Animated Grade Reveal + Clear Dark Crystal Replay Controls (top above-the-fold on 390px mobile, right rail on desktop) */}
-            <div className="order-1 lg:order-2 flex flex-row lg:flex-col items-stretch lg:items-center gap-2.5 lg:gap-3 shrink-0 w-full lg:w-auto">
-              <div
-                key={`grade-${afterActionReport.finalReceiptHash}`}
-                className={`arena-grade-pop rounded-xl border-2 ${gradeAccent.border} ${gradeAccent.glow} bg-[#040c18] px-4 py-2.5 lg:px-6 lg:py-4 text-center min-w-[132px] lg:min-w-[168px] flex flex-col justify-center shrink-0`}
-              >
-                <div className="text-[10px] lg:text-[11px] font-mono uppercase tracking-[0.14em] text-slate-300">
-                  SB IQ Score
-                </div>
-                <div className={`text-3xl lg:text-4xl font-mono font-extrabold tabular-nums ${gradeAccent.text}`}>
-                  {afterActionReport.sbIqScore}
-                  <span className="text-sm lg:text-base text-slate-400 font-normal">/100</span>
-                </div>
-                <div
-                  className="text-xs lg:text-sm font-mono font-extrabold text-white mt-0.5"
-                  data-testid="report-grade"
-                >
-                  Grade {afterActionReport.grade}
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-center gap-2 flex-1 lg:flex-none lg:min-w-[180px]">
-                <button
-                  type="button"
-                  onClick={handleReplay}
-                  className="sb-hologlass-btn sb-hologlass-btn--teal sb-arena-action-btn min-h-[46px] lg:min-h-[48px] px-3.5 lg:px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <RotateCcw className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
-                  <span>Replay Scenario</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextScenario}
-                  className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[46px] lg:min-h-[48px] px-3.5 lg:px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <FastForward className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
-                  <span>
-                    {afterActionStarEval?.mode === "level" &&
-                    afterActionStarEval.unlockedNextLevel
-                      ? `Next Level (Lv ${afterActionStarEval.unlockedNextLevel})`
-                      : afterActionStarEval?.mode === "placement"
-                      ? `Start Lv ${levelProgress.highestUnlockedLevel}`
-                      : afterActionStarEval?.mode === "daily"
-                      ? `Continue Lv ${levelProgress.highestUnlockedLevel}`
-                      : "Next Scenario"}
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Phase 2: Optional Sign-In CTA for Guests OR Live Server-Replay Verification & Ed25519 Receipt Status */}
-          <div className="pt-3">
-            {!effectiveAuthUser ? (
-              <div
-                data-testid="debrief-guest-save-cta"
-                className="rounded-xl border border-cyan-400/35 bg-[#04111f]/95 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-              >
-                <div className="space-y-0.5 min-w-0">
-                  <div className="text-[11px] font-mono font-extrabold uppercase tracking-[0.12em] text-[#00f5d4]">
-                    Guest Run Saved Locally · Optional Global Rank
-                  </div>
-                  <p className="text-xs text-slate-200 leading-snug">
-                    Sign in with Google or Email to replay-verify this run on our
-                    server, mint an Ed25519 receipt, and claim your permanent Human rank
-                    (ranked by SB IQ, not equity).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleOpenAuthModal}
-                  data-testid="debrief-signin-btn"
-                  className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
-                >
-                  <LogIn className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
-                  <span>Sign In to Save Rank</span>
-                </button>
-              </div>
-            ) : (
-              <div
-                data-testid="debrief-verified-status"
-                className={`rounded-xl border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                  lastRunSyncState.status === "verified"
-                    ? "border-emerald-400/50 bg-[#051d1a]"
-                    : lastRunSyncState.status === "error"
-                    ? "border-rose-500/50 bg-[#230911]"
-                    : "border-cyan-400/40 bg-[#041222]"
-                }`}
-              >
-                <div className="flex items-center gap-2 text-xs font-mono min-w-0">
-                  <CheckCircle2
-                    className={`h-4 w-4 shrink-0 ${
-                      lastRunSyncState.status === "verified"
-                        ? "text-emerald-300"
-                        : lastRunSyncState.status === "error"
-                        ? "text-rose-400"
-                        : "text-[#00f5d4]"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span className="text-slate-100 truncate">
-                    {lastRunSyncState.status === "submitting" &&
-                      "Replaying Action Tape on server & signing Ed25519 receipt..."}
-                    {lastRunSyncState.status === "verified" &&
-                      `Verified on Human Board · ${
-                        lastRunSyncState.rank ? `Rank #${lastRunSyncState.rank}` : "Ranked"
-                      } · @${lastRunSyncState.handle || myProfile?.handle || "pilot"}`}
-                    {lastRunSyncState.status === "error" &&
-                      `Verification rejected: ${lastRunSyncState.error || "Unknown error"}`}
-                    {lastRunSyncState.status === "idle" &&
-                      "Signed in — ready to save verified runs."}
-                  </span>
-                </div>
-                {lastRunSyncState.status === "verified" &&
-                  lastRunSyncState.receiptId && (
-                    <a
-                      href={
-                        lastRunSyncState.verifyReceiptUrl ||
-                        `/api/v1/receipts/verify?receiptId=${encodeURIComponent(
-                          lastRunSyncState.receiptId
-                        )}`
-                      }
-                      target="_blank"
-                      rel="noreferrer"
-                      data-testid="debrief-ed25519-receipt-link"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/45 bg-[#031311] text-[11px] font-mono font-bold text-emerald-200 hover:border-emerald-300 shrink-0"
-                    >
-                      <span>Ed25519 {lastRunSyncState.receiptId.slice(0, 14)}…</span>
-                      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    </a>
-                  )}
-              </div>
-            )}
-          </div>
-
-          {/* Final Standings + 5-Pillar Breakdown */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4">
-            {/* Final Standings (You vs 4 Local Simulated Rivals — Separate from Global Verified Leaderboard) */}
-            <div className="lg:col-span-5 space-y-2.5" data-testid="final-standings">
-              <div className="space-y-0.5">
-                <div className="flex items-center justify-between text-xs font-mono uppercase tracking-[0.14em] text-[#00f5d4]">
-                  <span>Mission Rivals · Simulated Bots</span>
-                  <span className="text-slate-400">LOCAL RUN · NOT GLOBAL</span>
-                </div>
-                <p className="text-[11px] text-slate-400">
-                  Your 90s run vs 4 scripted AI personas — separate from the Global Verified Leaderboard below.
-                </p>
-              </div>
-              <div className="space-y-1.5">
-                {afterActionReport.finalStandings.map((row) => (
-                  <div
-                    key={row.id}
-                    className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-2 ${
-                      row.isHuman
-                        ? "border-[#00f5d4]/70 bg-[#07202b]"
-                        : row.isLiquidated
-                        ? "border-rose-500/50 bg-[#210810]"
-                        : "border-white/10 bg-[#050c18]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="font-mono text-sm font-extrabold text-slate-300 w-6 shrink-0">
-                        #{row.rank}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className="h-2 w-2 rounded-full shrink-0"
-                            style={{ backgroundColor: row.accentColor }}
-                          />
-                          <span className="text-sm font-bold text-white truncate">
-                            {row.name}
-                          </span>
-                          <span
-                            className={`text-[10px] font-mono uppercase ${
-                              row.isLiquidated ? "text-rose-400 font-bold" : "text-slate-400"
-                            }`}
-                          >
-                            {row.statusLabel}
-                          </span>
-                        </div>
-                        <div className="text-[11px] font-mono text-slate-300 tabular-nums">
-                          ${row.equity.toLocaleString()} ({row.pnlPct >= 0 ? "+" : ""}
-                          {row.pnlPct.toFixed(1)}%)
-                        </div>
-                      </div>
+                {/* 5-Pillar Discipline Breakdown + Denominator Explanation + Final Sim Receipt */}
+                <div className="lg:col-span-7 space-y-2.5">
+                  <div className="space-y-1">
+                    <div className="text-xs font-mono uppercase tracking-[0.16em] text-sky-300">
+                      Discipline Pillars &amp; Coaching
                     </div>
-                    <div className="text-right shrink-0">
-                      <div className="text-[10px] font-mono text-slate-400">SB IQ</div>
-                      <div className="text-base font-mono font-extrabold tabular-nums text-[#00f5d4]">
-                        {row.sbIq}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 5-Pillar Discipline Breakdown + Coaching */}
-            <div className="lg:col-span-7 space-y-2.5">
-              <div className="text-xs font-mono uppercase tracking-[0.16em] text-sky-300">
-                Discipline Pillars &amp; Coaching
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {afterActionReport.pillars.map((pillar) => {
-                  const pct = Math.round((pillar.score / pillar.maxScore) * 100);
-                  return (
-                    <div
-                      key={pillar.id}
-                      className="rounded-lg border border-white/10 bg-[#050c18] p-2.5"
+                    <p
+                      data-testid="pillar-denominator-explanation"
+                      className="text-[11px] font-mono text-slate-300 leading-snug"
                     >
-                      <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                        <span className="font-semibold text-white">{pillar.label}</span>
-                        <span className="font-mono font-bold tabular-nums text-[#00f5d4]">
-                          {pillar.score} / {pillar.maxScore}
+                      Each pillar shows points earned out of its weight (28 + 24 + 18 +
+                      18 + 12 = 100 max SB IQ points).
+                      {isScoreCapped && (
+                        <span className="text-amber-300 font-semibold">
+                          {" "}
+                          Raw pillar sum: {rawPillarSum}/100 → Capped at{" "}
+                          {afterActionReport.sbIqScore}/100 by risk or duration rules.
                         </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 w-full rounded bg-slate-800 overflow-hidden">
+                      )}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {afterActionReport.pillars.map((pillar) => {
+                      const pct = Math.round((pillar.score / pillar.maxScore) * 100);
+                      return (
                         <div
-                          className="h-full bg-gradient-to-r from-[#2563eb] via-[#38bdf8] to-[#00f5d4]"
-                          style={{ width: `${pct}%` }}
-                        />
+                          key={pillar.id}
+                          className="rounded-lg border border-white/10 bg-[#050c18] p-2.5"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                            <span className="font-semibold text-white">
+                              {pillar.label}
+                            </span>
+                            <span className="font-mono font-bold tabular-nums text-[#00f5d4]">
+                              {pillar.score} / {pillar.maxScore} pts
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-1.5 w-full rounded bg-slate-800 overflow-hidden">
+                            <div
+                              className="h-full bg-gradient-to-r from-[#2563eb] via-[#38bdf8] to-[#00f5d4]"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <div className="mt-1 text-[11px] font-mono text-slate-300">
+                            {pillar.summary}
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <div
+                      data-testid="final-sim-receipt"
+                      className="rounded-lg border border-white/10 bg-[#050c18] p-2.5 flex flex-col justify-between gap-1"
+                    >
+                      <div className="text-[11px] font-mono text-slate-400">
+                        Final Sim Receipt
                       </div>
-                      <div className="mt-1 text-[11px] font-mono text-slate-300">
-                        {pillar.summary}
+                      <div className="text-xs font-mono font-bold text-[#00f5d4] break-all">
+                        {afterActionReport.finalReceiptHash}
+                      </div>
+                      <div className="text-[11px] font-mono text-slate-300 tabular-nums">
+                        Duration {actualDurationSec}s / {totalDurationSec}s · Trades{" "}
+                        {afterActionReport.tradesCount} · HOLDs{" "}
+                        {afterActionReport.holdCount} · DD{" "}
+                        {afterActionReport.maxDrawdownPct.toFixed(2)}%
+                      </div>
+                      <div className="text-[10.5px] font-mono text-cyan-200/90 tabular-nums">
+                        {receiptStopLossLabel} · {receiptTakeProfitLabel}
                       </div>
                     </div>
-                  );
-                })}
-                <div className="rounded-lg border border-white/10 bg-[#050c18] p-2.5 flex flex-col justify-between">
-                  <div className="text-[11px] font-mono text-slate-400">Final Sim Receipt</div>
-                  <div className="text-xs font-mono font-bold text-[#00f5d4] break-all">
-                    {afterActionReport.finalReceiptHash}
                   </div>
-                  <div className="text-[11px] font-mono text-slate-300 tabular-nums">
-                    Trades {afterActionReport.tradesCount} · HOLDs {afterActionReport.holdCount} · DD{" "}
-                    {afterActionReport.maxDrawdownPct.toFixed(2)}%
-                  </div>
+
+                  <ul className="space-y-1.5 text-xs sm:text-sm text-slate-100">
+                    {afterActionReport.coachingPoints.map((pt, i) => (
+                      <li
+                        key={i}
+                        className="rounded-lg border border-white/10 bg-[#050c18] px-3 py-2 flex items-start gap-2"
+                      >
+                        <ShieldCheck
+                          className="h-4 w-4 mt-0.5 shrink-0 text-[#00f5d4]"
+                          aria-hidden="true"
+                        />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-
-              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-100">
-                {afterActionReport.coachingPoints.map((pt, i) => (
-                  <li
-                    key={i}
-                    className="rounded-lg border border-white/10 bg-[#050c18] px-3 py-2 flex items-start gap-2"
-                  >
-                    <ShieldCheck
-                      className="h-4 w-4 mt-0.5 shrink-0 text-[#00f5d4]"
-                      aria-hidden="true"
-                    />
-                    <span>{pt}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      )}
+            </section>
+          );
+        })()}
 
       {/* MAIN COMMAND CENTER:
           Simple Arcade Desktop Default (lg+): [Left 3: Crystal Core + 4 Rivals] | [Center 6: Huge 352-372px Zoomed Rolling Chart + Presets & BUY/HOLD/SELL Deck] | [Right 3: Live Leaderboard + Plain-English Trade Shield] | [Bottom 12: Live Lesson Feed]
@@ -3343,7 +3625,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     <span className="relative z-[4] text-slate-300">Position</span>
                     <span
                       data-testid="active-position-side"
-                      className={`relative z-[4] font-extrabold ${
+                      className={`relative z-[4] font-extrabold tabular-nums ${
                         mission.position?.side === "LONG"
                           ? "text-[#00f5d4]"
                           : mission.position?.side === "SHORT"
@@ -3352,7 +3634,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       }`}
                     >
                       {mission.position
-                        ? `${mission.position.side} ${mission.position.sizePct}%`
+                        ? `${mission.position.side} ${mission.position.sizePct}% @ $${mission.position.entryPrice.toFixed(2)}`
                         : "FLAT (CASH)"}
                     </span>
                   </div>
@@ -3360,28 +3642,49 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   <div className="flex items-center justify-between gap-2 rounded-md border border-white/10 bg-[#030812] px-2.5 py-1.5">
                     <span className="relative z-[4] text-slate-300">Bet Size</span>
                     <span className="relative z-[4] font-bold text-white tabular-nums">
-                      ${Math.round((mission.cashEquity * mission.selectedSizePct) / 100).toLocaleString()} ({mission.selectedSizePct}%)
+                      ${Math.round(
+                        mission.position
+                          ? mission.position.notional
+                          : (mission.cashEquity * mission.selectedSizePct) / 100
+                      ).toLocaleString()}{" "}
+                      ({mission.position ? mission.position.sizePct : mission.selectedSizePct}%)
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 rounded-md border border-rose-500/30 bg-[#1a070e]/90 px-2.5 py-1.5">
                     <span className="relative z-[4] text-rose-200">Safety Net</span>
-                    <span className="relative z-[4] font-bold text-rose-300 tabular-nums">
-                      {mission.selectedStopLossPct !== null
-                        ? `-${mission.selectedStopLossPct}% (~-$${(maxRiskDollar ?? 0).toLocaleString()})`
-                        : "OFF · Cap 62"}
+                    <span
+                      data-testid="game-plan-safety-net"
+                      className="relative z-[4] font-bold text-rose-300 tabular-nums text-right"
+                    >
+                      {mission.position
+                        ? mission.position.stopLossPct !== null &&
+                          mission.position.stopPrice !== null
+                          ? `${mission.position.side === "SHORT" ? "+" : "-"}${mission.position.stopLossPct}% @ $${mission.position.stopPrice.toFixed(2)}`
+                          : "Stop loss Off · Cap 62"
+                        : mission.selectedStopLossPct !== null
+                        ? `-${mission.selectedStopLossPct}% from entry (~-$${(maxRiskDollar ?? 0).toLocaleString()})`
+                        : "Stop loss Off · Cap 62"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-400/30 bg-[#051d17]/90 px-2.5 py-1.5">
                     <span className="relative z-[4] text-emerald-200">Win Goal</span>
-                    <span className="relative z-[4] font-bold text-emerald-300 tabular-nums">
-                      {mission.selectedTakeProfitPct !== null
-                        ? `+${mission.selectedTakeProfitPct}% (~+$${Math.round(
+                    <span
+                      data-testid="game-plan-win-goal"
+                      className="relative z-[4] font-bold text-emerald-300 tabular-nums text-right"
+                    >
+                      {mission.position
+                        ? mission.position.takeProfitPct !== null &&
+                          mission.position.takeProfitPrice !== null
+                          ? `${mission.position.side === "SHORT" ? "-" : "+"}${mission.position.takeProfitPct}% @ $${mission.position.takeProfitPrice.toFixed(2)}`
+                          : "Take profit Off"
+                        : mission.selectedTakeProfitPct !== null
+                        ? `+${mission.selectedTakeProfitPct}% from entry (~+$${Math.round(
                             ((mission.cashEquity * mission.selectedSizePct) / 100) *
                               (mission.selectedTakeProfitPct / 100)
                           ).toLocaleString()})`
-                        : "Manual Cash Out"}
+                        : "Take profit Off"}
                     </span>
                   </div>
                 </div>
@@ -3844,29 +4147,55 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             className="space-y-2 max-h-[340px] overflow-y-auto pr-1"
             data-testid="arena-trust-ledger"
           >
-            {recentLedger.map((entry) => (
-              <div
-                key={`${entry.seq}-${entry.receiptHash}`}
-                className="rounded-lg border border-white/10 bg-[#040a14] px-3 py-2.5 text-xs font-mono space-y-1"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-slate-500">#{entry.seq}</span>
-                    <span className="font-bold text-[#00f5d4]">{entry.action}</span>
-                    <span className="text-slate-300 tabular-nums">
-                      {entry.timeLabel} · ${entry.price.toFixed(2)}
-                    </span>
+            {recentLedger.map((entry) => {
+              const lastTrade =
+                mission.trades.length > 0
+                  ? mission.trades[mission.trades.length - 1]
+                  : null;
+              const isEndReceipt = entry.action === "MISSION_END";
+              const effectiveSl = isEndReceipt
+                ? lastTrade
+                  ? lastTrade.stopLossPct
+                  : mission.selectedStopLossPct
+                : entry.stopLossPct;
+              const effectiveTp = isEndReceipt
+                ? lastTrade
+                  ? lastTrade.takeProfitPct
+                  : mission.selectedTakeProfitPct
+                : entry.takeProfitPct;
+              const isShortEntry =
+                entry.action === "SELL" ||
+                (isEndReceipt && lastTrade?.side === "SHORT");
+              const slText =
+                effectiveSl !== null
+                  ? `Stop loss ${isShortEntry ? "+" : "-"}${effectiveSl}%`
+                  : "Stop loss Off";
+              const tpText =
+                effectiveTp !== null
+                  ? `Take profit ${isShortEntry ? "-" : "+"}${effectiveTp}%`
+                  : "Take profit Off";
+              return (
+                <div
+                  key={`${entry.seq}-${entry.receiptHash}`}
+                  className="rounded-lg border border-white/10 bg-[#040a14] px-3 py-2.5 text-xs font-mono space-y-1"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-slate-500">#{entry.seq}</span>
+                      <span className="font-bold text-[#00f5d4]">{entry.action}</span>
+                      <span className="text-slate-300 tabular-nums">
+                        {entry.timeLabel} · ${entry.price.toFixed(2)}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-sky-300">{entry.receiptHash}</span>
                   </div>
-                  <span className="text-[11px] text-sky-300">{entry.receiptHash}</span>
+                  <div className="text-slate-200 font-sans text-xs">{entry.note}</div>
+                  <div className="text-[10px] text-slate-400 truncate">
+                    prev {entry.prevHash} · {slText} · {tpText}
+                  </div>
                 </div>
-                <div className="text-slate-200 font-sans text-xs">{entry.note}</div>
-                <div className="text-[10px] text-slate-500 truncate">
-                  prev {entry.prevHash} · SL{" "}
-                  {entry.stopLossPct !== null ? `${entry.stopLossPct}%` : "OFF"} · TP{" "}
-                  {entry.takeProfitPct !== null ? `${entry.takeProfitPct}%` : "OFF"}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       </div>

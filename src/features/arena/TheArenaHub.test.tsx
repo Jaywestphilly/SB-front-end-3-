@@ -232,18 +232,33 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(screen.getByTestId("debrief-try-next").textContent?.length).toBeGreaterThan(20);
     expect(screen.getByTestId("human-operators-list").textContent).toContain("1 runs");
 
-    // Replay Scenario must reset speed to 1x
-    fireEvent.click(screen.getByRole("button", { name: /Replay Scenario/i }));
+    // Failed 10s run must NOT show Best Decision, Next, or Continue; must show Retry, Levels, Home
+    expect(report1.textContent).not.toContain("Your Best Decision");
+    expect(screen.queryByTestId("debrief-next-btn")).toBeNull();
+    expect(screen.getByTestId("debrief-retry-btn").textContent).toMatch(/Retry/i);
+    expect(screen.getByTestId("debrief-levels-btn").textContent).toMatch(/Levels/i);
+    expect(screen.getByTestId("debrief-home-btn").textContent).toMatch(/Home/i);
+
+    // Retry must reset speed to 1x
+    fireEvent.click(screen.getByTestId("debrief-retry-btn"));
     expect(screen.getByTestId("speed-toggle-btn").textContent).toContain("1x Speed");
 
-    // Second run with 2x speed -> finish -> operator runs increments consistently to 2 runs
+    // Second run: legit pass (>=30s, 2 HOLDs, protected BUY) with 2x speed -> operator runs increments to 2 runs & unlocks Next Scenario
     fireEvent.click(screen.getByTestId("speed-toggle-btn"));
     expect(screen.getByTestId("speed-toggle-btn").textContent).toContain("2x Speed");
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s Step/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole("button", { name: /\+10s Step/i }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: /^BUY/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s Step/i }));
     fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
     expect(screen.getByTestId("human-operators-list").textContent).toContain("2 runs");
 
-    // Next Scenario must also reset speed to 1x
-    fireEvent.click(screen.getByRole("button", { name: /Next Scenario/i }));
+    // Passed run shows Next Scenario which resets speed to 1x and loads Scenario 02
+    fireEvent.click(screen.getByTestId("debrief-next-btn"));
     expect(screen.getByTestId("speed-toggle-btn").textContent).toContain("1x Speed");
     expect(screen.getByTestId("solo-ops-cockpit").textContent).toContain("Scenario 02");
   });
@@ -314,10 +329,11 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
       expect(scFeed.some((ev) => ev.isConcept && ev.conceptName === sc.conceptName)).toBe(true);
     }
 
-    // End run and confirm final standings + plain 3-part debrief + best decision appear
+    // End run and confirm final standings + plain 3-part debrief + truthful failed-run card appear (0 entries cannot pass)
     fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
     expect(screen.getByTestId("final-standings").textContent).toContain("LIQUIDATED");
-    expect(screen.getByTestId("best-decision-card").textContent).toContain("Your Best Decision");
+    expect(screen.getByTestId("best-decision-card").textContent).toContain("Why This Run Did Not Pass");
+    expect(screen.getByTestId("best-decision-card").textContent).not.toContain("Your Best Decision");
     expect(screen.getByTestId("debrief-what-happened").textContent).toContain("Breakout Trap");
     expect(screen.getByTestId("debrief-what-you-did").textContent).toContain("2 HOLDs");
     expect(screen.getByTestId("debrief-try-next").textContent).toContain("HOLD");
@@ -965,8 +981,8 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(screen.getByTestId("highest-unlocked-level").textContent).toBe("Lv 1");
     expect(screen.getByTestId("level-tile-2")).toBeDisabled();
 
-    // LEGIT PLAY: Replay Level 1 with HOLD + >=30s + protected BUY entry -> unlocks Level 2!
-    fireEvent.click(screen.getByRole("button", { name: /Replay Scenario/i }));
+    // LEGIT PLAY: Retry Level 1 with HOLD + >=30s + protected BUY entry -> unlocks Level 2!
+    fireEvent.click(screen.getByTestId("debrief-retry-btn"));
     fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
     fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
     fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
@@ -1115,6 +1131,119 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("enforces truthful debrief labels on failed runs (YOLO no SL/TP, early end): never Best/Next/Continue, shows Retry/Levels/Home, actual duration, denominator math, and Stop loss Off / Take profit Off receipt", () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("1023px"),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+
+    const onNavigateHome = vi.fn();
+    try {
+      render(<TheArenaHub onNavigateHome={onNavigateHome} />);
+
+      // On mobile viewport, launch the live cockpit first via pre-game Start CTA
+      fireEvent.click(screen.getByTestId("mobile-pregame-start-btn"));
+
+      // Select YOLO preset (100% size, Stop loss Off, Take profit Off)
+      fireEvent.click(screen.getByTestId("preset-yolo"));
+      // Verify Game Plan spells out Stop loss Off & Take profit Off clearly
+      expect(screen.getByTestId("game-plan-safety-net").textContent).toContain("Stop loss Off");
+      expect(screen.getByTestId("game-plan-win-goal").textContent).toContain("Take profit Off");
+
+      // Execute BUY, advance 10s, end early -> failed run (ENDED_TOO_EARLY / DISCIPLINE_CAP)
+      fireEvent.click(screen.getByRole("button", { name: /^BUY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+      fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+
+      const report = screen.getByTestId("after-action-report");
+      expect(report).toHaveAttribute("data-run-passed", "false");
+      expect(report.textContent).not.toContain("Your Best Decision");
+      expect(report.textContent).not.toMatch(/Next Level|Next Scenario|Continue \(Lv/i);
+      expect(screen.queryByTestId("debrief-next-btn")).toBeNull();
+
+      // Failed decision card explains why it did not pass
+      const failedCard = screen.getByTestId("best-decision-card");
+      expect(failedCard).toHaveAttribute("data-outcome", "failed");
+      expect(failedCard.textContent).toContain("Why This Run Did Not Pass");
+
+      // Actual duration reported accurately (10s / 90s)
+      expect(screen.getByTestId("debrief-actual-duration").textContent).toMatch(/Duration 10s \/ 90s/i);
+      expect(screen.getByTestId("final-standings").textContent).toContain("10s run");
+
+      // Pillar denominator math explained explicitly
+      const denomText = screen.getByTestId("pillar-denominator-explanation").textContent || "";
+      expect(denomText).toContain("28 + 24 + 18 + 18 + 12 = 100");
+
+      // Final receipt spells out Stop loss Off & Take profit Off
+      const receiptText = screen.getByTestId("final-sim-receipt").textContent || "";
+      expect(receiptText).toContain("Stop loss Off");
+      expect(receiptText).toContain("Take profit Off");
+      expect(receiptText).toContain("10s / 90s");
+
+      // Retry / Levels / Home buttons all present
+      expect(screen.getByTestId("debrief-retry-btn").textContent).toMatch(/Retry/i);
+      const levelsBtn = screen.getByTestId("debrief-levels-btn");
+      expect(levelsBtn.textContent).toMatch(/Levels/i);
+      const homeBtn = screen.getByTestId("debrief-home-btn");
+      expect(homeBtn.textContent).toMatch(/Home/i);
+
+      // Mobile Levels button reveals the level map from debrief
+      expect(screen.queryByTestId("arena-level-map")).toBeNull();
+      fireEvent.click(levelsBtn);
+      expect(screen.getByTestId("arena-level-map")).toBeTruthy();
+
+      // Home button invokes onNavigateHome
+      fireEvent.click(homeBtn);
+      expect(onNavigateHome).toHaveBeenCalledTimes(1);
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
+
+  it("shows entry-anchored TP/SL rail during and after a legit passed run, plus Your Best Decision, Next, actual duration, and explicit SL/TP receipt", () => {
+    render(<TheArenaHub />);
+
+    // Select Level 1 and play a legit SAFE run: 2 HOLDs + >=30s + protected BUY
+    fireEvent.click(screen.getByTestId("level-tile-1"));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: /^BUY/i }));
+
+    // Chart entry rail and entry-anchored TP/SL bands must be active while in position
+    expect(screen.getByTestId("chart-entry-rail")).toBeTruthy();
+    expect(screen.getByTestId("chart-tp-band")).toHaveAttribute("data-entry-anchored", "true");
+    expect(screen.getByTestId("chart-sl-band")).toHaveAttribute("data-entry-anchored", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+    fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+
+    const report = screen.getByTestId("after-action-report");
+    expect(report).toHaveAttribute("data-run-passed", "true");
+    expect(screen.getByTestId("best-decision-card")).toHaveAttribute("data-outcome", "passed");
+    expect(screen.getByTestId("best-decision-card").textContent).toContain("Your Best Decision");
+    expect(screen.getByTestId("debrief-actual-duration").textContent).toMatch(/Duration 50s \/ 90s/i);
+    expect(screen.getByTestId("debrief-next-btn")).toBeTruthy();
+    expect(screen.getByTestId("debrief-retry-btn")).toBeTruthy();
+    expect(screen.getByTestId("debrief-levels-btn")).toBeTruthy();
+    expect(screen.getByTestId("debrief-home-btn")).toBeTruthy();
+
+    const receiptText = screen.getByTestId("final-sim-receipt").textContent || "";
+    expect(receiptText).toContain("Stop loss -2%");
+    expect(receiptText).toContain("Take profit +4%");
+    expect(receiptText).toContain("entry");
   });
 });
 

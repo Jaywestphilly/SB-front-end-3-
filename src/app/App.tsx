@@ -1830,6 +1830,7 @@ export function App() {
           <TheArenaHub
             onMissionActiveChange={setIsArenaLiveMission}
             onOpenAuth={() => setIsAuthOpen(true)}
+            onNavigateHome={() => handleSelectTab("what_changed")}
           />
         )}
 

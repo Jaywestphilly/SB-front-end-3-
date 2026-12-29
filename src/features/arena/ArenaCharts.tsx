@@ -150,39 +150,70 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     if (b.high > maxPrice) maxPrice = b.high;
   }
 
-  const isShortPosition = position?.side === "SHORT";
+  const latestTrade = trades.length > 0 ? trades[trades.length - 1] : null;
+  const anchoredSide: "LONG" | "SHORT" =
+    position !== null
+      ? position.side
+      : latestTrade !== null
+      ? latestTrade.side
+      : "LONG";
+  const isShortPosition = anchoredSide === "SHORT";
+  const lockedEntryPrice: number | null =
+    position !== null
+      ? position.entryPrice
+      : latestTrade !== null
+      ? latestTrade.entryPrice
+      : null;
+  const isEntryAnchored = lockedEntryPrice !== null;
+  const referenceEntryPrice = lockedEntryPrice ?? currentBar.close;
+
+  const activeStopPctLabel =
+    position !== null
+      ? position.stopLossPct
+      : latestTrade !== null
+      ? latestTrade.stopLossPct
+      : previewStopLossPct;
+  const activeTargetPctLabel =
+    position !== null
+      ? position.takeProfitPct
+      : latestTrade !== null
+      ? latestTrade.takeProfitPct
+      : previewTakeProfitPct;
+
   const activeStopPrice =
     position !== null
       ? position.stopPrice
-      : previewStopLossPct !== null
-      ? Number((currentBar.close * (1 - previewStopLossPct / 100)).toFixed(2))
+      : activeStopPctLabel !== null
+      ? Number(
+          (
+            referenceEntryPrice *
+            (isShortPosition ? 1 + activeStopPctLabel / 100 : 1 - activeStopPctLabel / 100)
+          ).toFixed(2)
+        )
       : null;
   const activeTargetPrice =
     position !== null
       ? position.takeProfitPrice
-      : previewTakeProfitPct !== null
-      ? Number((currentBar.close * (1 + previewTakeProfitPct / 100)).toFixed(2))
+      : activeTargetPctLabel !== null
+      ? Number(
+          (
+            referenceEntryPrice *
+            (isShortPosition ? 1 - activeTargetPctLabel / 100 : 1 + activeTargetPctLabel / 100)
+          ).toFixed(2)
+        )
       : null;
 
-  const activeStopPctLabel =
-    position !== null ? position.stopLossPct : previewStopLossPct;
-  const activeTargetPctLabel =
-    position !== null ? position.takeProfitPct : previewTakeProfitPct;
-
-  if (position) {
-    minPrice = Math.min(minPrice, position.entryPrice);
-    maxPrice = Math.max(maxPrice, position.entryPrice);
-    if (position.stopPrice !== null) {
-      minPrice = Math.min(minPrice, position.stopPrice);
-      maxPrice = Math.max(maxPrice, position.stopPrice);
-    }
-    if (position.takeProfitPrice !== null) {
-      minPrice = Math.min(minPrice, position.takeProfitPrice);
-      maxPrice = Math.max(maxPrice, position.takeProfitPrice);
-    }
-  } else {
-    if (activeStopPrice !== null) minPrice = Math.min(minPrice, activeStopPrice);
-    if (activeTargetPrice !== null) maxPrice = Math.max(maxPrice, activeTargetPrice);
+  if (lockedEntryPrice !== null) {
+    minPrice = Math.min(minPrice, lockedEntryPrice);
+    maxPrice = Math.max(maxPrice, lockedEntryPrice);
+  }
+  if (activeStopPrice !== null) {
+    minPrice = Math.min(minPrice, activeStopPrice);
+    maxPrice = Math.max(maxPrice, activeStopPrice);
+  }
+  if (activeTargetPrice !== null) {
+    minPrice = Math.min(minPrice, activeTargetPrice);
+    maxPrice = Math.max(maxPrice, activeTargetPrice);
   }
 
   const rawRange = Math.max(maxPrice - minPrice, currentBar.close * 0.015);
@@ -269,8 +300,70 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     safeTick >= (fomoLiqEvent?.tick ?? 999) &&
     safeTick <= (fomoLiqEvent?.tick ?? -10) + 5;
 
-  const latestTrade = trades.length > 0 ? trades[trades.length - 1] : null;
   const characterById = new Map(characters.map((c) => [c.id, c]));
+
+  const tpBandY = activeTargetPrice !== null ? toY(activeTargetPrice) : null;
+  const slBandY = activeStopPrice !== null ? toY(activeStopPrice) : null;
+  const entryRailY = lockedEntryPrice !== null ? toY(lockedEntryPrice) : null;
+
+  const tpSign = isShortPosition ? "-" : "+";
+  const slSign = isShortPosition ? "+" : "-";
+  const tpPillLabel = isMobileViewport
+    ? isEntryAnchored
+      ? `TP ${tpSign}${activeTargetPctLabel ?? ""}% @ ENTRY`
+      : `TP +${activeTargetPctLabel ?? ""}% (ENTRY)`
+    : isEntryAnchored
+    ? `GOAL · TP ${tpSign}${activeTargetPctLabel ?? ""}% FROM ENTRY ($${activeTargetPrice?.toFixed(2) ?? ""})`
+    : `GOAL · TP +${activeTargetPctLabel ?? ""}% FROM ENTRY (EST $${activeTargetPrice?.toFixed(2) ?? ""})`;
+  const slPillLabel = isMobileViewport
+    ? isEntryAnchored
+      ? `SL ${slSign}${activeStopPctLabel ?? ""}% @ ENTRY`
+      : `SL -${activeStopPctLabel ?? ""}% (ENTRY)`
+    : isEntryAnchored
+    ? `SAFETY NET · SL ${slSign}${activeStopPctLabel ?? ""}% FROM ENTRY ($${activeStopPrice?.toFixed(2) ?? ""})`
+    : `SAFETY NET · SL -${activeStopPctLabel ?? ""}% FROM ENTRY (EST $${activeStopPrice?.toFixed(2) ?? ""})`;
+  const entryPillLabel =
+    lockedEntryPrice !== null
+      ? `${position ? "ENTRY" : "LAST ENTRY"} ${anchoredSide} $${lockedEntryPrice.toFixed(2)}`
+      : "";
+
+  const tpPillW = Math.max(
+    isMobileViewport ? 114 : 238,
+    Math.ceil(tpPillLabel.length * (isMobileViewport ? 6.1 : 6.4) + 14)
+  );
+  const tpPillX = compactMobile
+    ? Math.max(marginLeft + 152, width - marginRight - tpPillW - 6)
+    : marginLeft + 8;
+  const tpPillY =
+    tpBandY !== null
+      ? Math.max(
+          marginTop + 2,
+          Math.min(marginTop + plotH - 19, isShortPosition ? tpBandY + 4 : tpBandY - 19)
+        )
+      : marginTop + 2;
+
+  const slPillW = Math.max(
+    isMobileViewport ? 118 : 254,
+    Math.ceil(slPillLabel.length * (isMobileViewport ? 6.1 : 6.4) + 14)
+  );
+  const slPillX = Math.max(marginLeft + 8, width - marginRight - slPillW - 6);
+  const slPillY =
+    slBandY !== null
+      ? Math.min(
+          marginTop + plotH - 19,
+          Math.max(marginTop + 2, isShortPosition ? slBandY - 19 : slBandY + 4)
+        )
+      : marginTop + plotH - 19;
+
+  const entryPillW =
+    lockedEntryPrice !== null
+      ? Math.max(138, Math.ceil(entryPillLabel.length * 6.3 + 12))
+      : 0;
+  const entryPillX = marginLeft + 6;
+  const entryPillY =
+    entryRailY !== null
+      ? Math.max(marginTop + 22, Math.min(marginTop + plotH - 22, entryRailY - 18))
+      : 0;
 
   // Deterministic collision-free label placement with leader lines for BOTH event pins and racing markers (name + equity)
   type ChartCallout = {
@@ -292,6 +385,28 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const charScale = isMobileViewport ? 7.3 : 8.7;
   const pillH = isMobileViewport ? 21 : 24;
   const pillFontSize = isMobileViewport ? 10.5 : 12.2;
+
+  const fixedObstacles: Array<{ boxX: number; boxY: number; boxW: number; boxH: number }> = [];
+  if (compactMobile && onToggleZoomMode) {
+    fixedObstacles.push({ boxX: marginLeft, boxY: marginTop, boxW: 148, boxH: 34 });
+  }
+  if (activeTargetPrice !== null && tpBandY !== null) {
+    fixedObstacles.push({ boxX: tpPillX, boxY: tpPillY, boxW: tpPillW, boxH: 18 });
+  }
+  if (activeStopPrice !== null && slBandY !== null) {
+    fixedObstacles.push({ boxX: slPillX, boxY: slPillY, boxW: slPillW, boxH: 18 });
+  } else {
+    const noStopW = isMobileViewport ? 186 : 232;
+    fixedObstacles.push({
+      boxX: Math.max(marginLeft + 8, width - marginRight - (isMobileViewport ? 194 : 240)),
+      boxY: marginTop + plotH - 22,
+      boxW: noStopW,
+      boxH: 19,
+    });
+  }
+  if (lockedEntryPrice !== null && entryRailY !== null) {
+    fixedObstacles.push({ boxX: entryPillX, boxY: entryPillY, boxW: entryPillW, boxH: 18 });
+  }
 
   const chartCallouts: ChartCallout[] = [];
   const pinEvents = triggeredEvents.filter(
@@ -412,39 +527,61 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     });
   }
 
-  // Deterministic collision resolution pass (keeps pills crisp & non-overlapping with leader lines)
+  // Deterministic collision resolution pass against fixed TP/SL/Entry pills AND sibling callout pills
   const minY = marginTop + 4;
   const maxY = marginTop + plotH - pillH - 2;
   const minX = marginLeft + 4;
   const maxRightX = width - marginRight - 4;
-  for (let pass = 0; pass < 5; pass++) {
-    for (let i = 0; i < chartCallouts.length; i++) {
-      for (let j = i + 1; j < chartCallouts.length; j++) {
-        const a = chartCallouts[i];
-        const b = chartCallouts[j];
-        const overlapX =
-          a.boxX < b.boxX + b.boxW + 5 && a.boxX + a.boxW + 5 > b.boxX;
-        const overlapY =
-          a.boxY < b.boxY + b.boxH + 4 && a.boxY + a.boxH + 4 > b.boxY;
-        if (!overlapX || !overlapY) continue;
+  const resolveBoxOverlap = (
+    fixed: { boxX: number; boxY: number; boxW: number; boxH: number },
+    movable: ChartCallout
+  ) => {
+    const overlapX =
+      fixed.boxX < movable.boxX + movable.boxW + 5 &&
+      fixed.boxX + fixed.boxW + 5 > movable.boxX;
+    const overlapY =
+      fixed.boxY < movable.boxY + movable.boxH + 4 &&
+      fixed.boxY + fixed.boxH + 4 > movable.boxY;
+    if (!overlapX || !overlapY) return;
 
-        const pushDownY = a.boxY + a.boxH + 5;
-        const pushUpY = a.boxY - b.boxH - 5;
-        if (pushDownY <= maxY) {
-          b.boxY = pushDownY;
-        } else if (pushUpY >= minY) {
-          b.boxY = pushUpY;
-        } else {
-          const shiftRight = a.boxX + a.boxW + 6;
-          const shiftLeft = a.boxX - b.boxW - 6;
-          if (shiftRight + b.boxW <= maxRightX) {
-            b.boxX = shiftRight;
-          } else if (shiftLeft >= minX) {
-            b.boxX = shiftLeft;
-          }
-        }
+    const pushDownY = fixed.boxY + fixed.boxH + 5;
+    const pushUpY = fixed.boxY - movable.boxH - 5;
+    if (pushDownY <= maxY) {
+      movable.boxY = pushDownY;
+    } else if (pushUpY >= minY) {
+      movable.boxY = pushUpY;
+    } else {
+      const shiftLeft = fixed.boxX - movable.boxW - 6;
+      const shiftRight = fixed.boxX + fixed.boxW + 6;
+      if (shiftLeft >= minX) {
+        movable.boxX = shiftLeft;
+      } else if (shiftRight + movable.boxW <= maxRightX) {
+        movable.boxX = shiftRight;
       }
     }
+  };
+
+  for (let pass = 0; pass < 7; pass++) {
+    for (let i = 0; i < chartCallouts.length; i++) {
+      for (const obs of fixedObstacles) {
+        resolveBoxOverlap(obs, chartCallouts[i]);
+      }
+      for (let j = i + 1; j < chartCallouts.length; j++) {
+        resolveBoxOverlap(chartCallouts[i], chartCallouts[j]);
+      }
+    }
+  }
+
+  // Right-axis TP/SL tag Y positions de-conflicted against each other
+  const tpAxisTagY =
+    tpBandY !== null ? Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, tpBandY)) : null;
+  let slAxisTagY =
+    slBandY !== null ? Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, slBandY)) : null;
+  if (tpAxisTagY !== null && slAxisTagY !== null && Math.abs(tpAxisTagY - slAxisTagY) < 21) {
+    slAxisTagY =
+      slAxisTagY >= tpAxisTagY
+        ? Math.min(marginTop + plotH - 10, tpAxisTagY + 21)
+        : Math.max(marginTop + 10, tpAxisTagY - 21);
   }
 
   const flashClass =
@@ -464,9 +601,6 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       ? latestConceptEvent?.id
       : latestCharEvent?.id) ??
     "intro";
-
-  const tpBandY = activeTargetPrice !== null ? toY(activeTargetPrice) : null;
-  const slBandY = activeStopPrice !== null ? toY(activeStopPrice) : null;
 
   return (
     <div className="space-y-1.5">
@@ -701,28 +835,35 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             </linearGradient>
           </defs>
 
-          {/* Horizontal Price Grid */}
-          {gridLevels.map((lvl, idx) => (
-            <g key={idx}>
-              <line
-                x1={marginLeft}
-                x2={width - marginRight}
-                y1={lvl.y}
-                y2={lvl.y}
-                stroke="rgba(148, 163, 184, 0.13)"
-                strokeWidth="1"
-              />
-              <text
-                x={width - marginRight + 6}
-                y={lvl.y + 4}
-                fill="#9ec0d6"
-                fontSize={isMobileViewport ? "11" : "12"}
-                fontFamily="monospace"
-              >
-                {lvl.price.toFixed(2)}
-              </text>
-            </g>
-          ))}
+          {/* Horizontal Price Grid (right-axis numbers suppressed when covered by TP/SL axis tags) */}
+          {gridLevels.map((lvl, idx) => {
+            const overlapsAxisTag =
+              (tpAxisTagY !== null && Math.abs(lvl.y - tpAxisTagY) < 13) ||
+              (slAxisTagY !== null && Math.abs(lvl.y - slAxisTagY) < 13);
+            return (
+              <g key={idx}>
+                <line
+                  x1={marginLeft}
+                  x2={width - marginRight}
+                  y1={lvl.y}
+                  y2={lvl.y}
+                  stroke="rgba(148, 163, 184, 0.13)"
+                  strokeWidth="1"
+                />
+                {!overlapsAxisTag && (
+                  <text
+                    x={width - marginRight + 6}
+                    y={lvl.y + 4}
+                    fill="#9ec0d6"
+                    fontSize={isMobileViewport ? "11" : "12"}
+                    fontFamily="monospace"
+                  >
+                    {lvl.price.toFixed(2)}
+                  </text>
+                )}
+              </g>
+            );
+          })}
 
           {/* Time axis markers */}
           {timeTicks.map((t, idx) => (
@@ -748,9 +889,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             </g>
           ))}
 
-          {/* Bold Green Take Profit Goal Band */}
-          {activeTargetPrice !== null && tpBandY !== null && (
-            <g data-testid="chart-tp-band">
+          {/* Bold Green Entry-Anchored Take Profit Goal Band */}
+          {activeTargetPrice !== null && tpBandY !== null && tpAxisTagY !== null && (
+            <g data-testid="chart-tp-band" data-entry-anchored={isEntryAnchored ? "true" : "preview"}>
               <rect
                 x={marginLeft}
                 y={isShortPosition ? tpBandY : marginTop}
@@ -767,14 +908,14 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 y1={tpBandY}
                 y2={tpBandY}
                 stroke="#10b981"
-                strokeWidth={position ? "2.6" : "2"}
-                strokeDasharray={position ? "7 4" : "5 4"}
-                strokeOpacity={position ? "1" : "0.85"}
+                strokeWidth={isEntryAnchored ? "2.6" : "2"}
+                strokeDasharray={isEntryAnchored ? "7 4" : "5 4"}
+                strokeOpacity={isEntryAnchored ? "1" : "0.85"}
               />
               <rect
-                x={compactMobile ? Math.max(marginLeft + 166, width - marginRight - 106) : marginLeft + 8}
-                y={Math.max(marginTop + 2, isShortPosition ? tpBandY + 4 : tpBandY - 19)}
-                width={isMobileViewport ? 98 : 178}
+                x={tpPillX}
+                y={tpPillY}
+                width={tpPillW}
                 height={17}
                 rx={4}
                 fill="rgba(4, 38, 30, 0.96)"
@@ -782,20 +923,18 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 strokeWidth="1.15"
               />
               <text
-                x={compactMobile ? Math.max(marginLeft + 172, width - marginRight - 100) : marginLeft + 14}
-                y={Math.max(marginTop + 14, isShortPosition ? tpBandY + 16 : tpBandY - 7)}
+                x={tpPillX + 6}
+                y={tpPillY + 12}
                 fill="#d1fae5"
                 fontSize={isMobileViewport ? "9.5" : "10"}
                 fontFamily="monospace"
                 fontWeight="800"
               >
-                {isMobileViewport
-                  ? `GOAL +${activeTargetPctLabel ?? ""}%`
-                  : `GOAL · TAKE PROFIT ${activeTargetPctLabel ? `+${activeTargetPctLabel}%` : ""}`}
+                {tpPillLabel}
               </text>
               <rect
                 x={width - marginRight + 2}
-                y={tpBandY - 9.5}
+                y={tpAxisTagY - 9.5}
                 width={marginRight - 4}
                 height={19}
                 rx={3}
@@ -805,7 +944,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               />
               <text
                 x={width - marginRight + 5}
-                y={tpBandY + 3.5}
+                y={tpAxisTagY + 3.5}
                 fill="#a7f3d0"
                 fontSize={isMobileViewport ? "9" : "9.5"}
                 fontFamily="monospace"
@@ -816,9 +955,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             </g>
           )}
 
-          {/* Bold Red Stop Loss Safety Net Band */}
-          {activeStopPrice !== null && slBandY !== null ? (
-            <g data-testid="chart-sl-band">
+          {/* Bold Red Entry-Anchored Stop Loss Safety Net Band */}
+          {activeStopPrice !== null && slBandY !== null && slAxisTagY !== null ? (
+            <g data-testid="chart-sl-band" data-entry-anchored={isEntryAnchored ? "true" : "preview"}>
               <rect
                 x={marginLeft}
                 y={isShortPosition ? marginTop : slBandY}
@@ -835,17 +974,14 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 y1={slBandY}
                 y2={slBandY}
                 stroke="#f43f5e"
-                strokeWidth={position ? "2.6" : "2"}
-                strokeDasharray={position ? "7 4" : "5 4"}
-                strokeOpacity={position ? "1" : "0.85"}
+                strokeWidth={isEntryAnchored ? "2.6" : "2"}
+                strokeDasharray={isEntryAnchored ? "7 4" : "5 4"}
+                strokeOpacity={isEntryAnchored ? "1" : "0.85"}
               />
               <rect
-                x={Math.max(marginLeft + 8, width - marginRight - (isMobileViewport ? 140 : 204))}
-                y={Math.min(
-                  marginTop + plotH - 19,
-                  isShortPosition ? slBandY - 19 : slBandY + 4
-                )}
-                width={isMobileViewport ? 132 : 196}
+                x={slPillX}
+                y={slPillY}
+                width={slPillW}
                 height={17}
                 rx={4}
                 fill="rgba(45, 7, 18, 0.96)"
@@ -853,23 +989,18 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 strokeWidth="1.15"
               />
               <text
-                x={Math.max(marginLeft + 14, width - marginRight - (isMobileViewport ? 134 : 198))}
-                y={Math.min(
-                  marginTop + plotH - 7,
-                  isShortPosition ? slBandY - 7 : slBandY + 16
-                )}
+                x={slPillX + 6}
+                y={slPillY + 12}
                 fill="#ffe4e6"
                 fontSize={isMobileViewport ? "9.5" : "10"}
                 fontFamily="monospace"
                 fontWeight="800"
               >
-                {isMobileViewport
-                  ? `SAFETY NET -${activeStopPctLabel ?? ""}%`
-                  : `SAFETY NET · STOP LOSS ${activeStopPctLabel ? `-${activeStopPctLabel}%` : ""}`}
+                {slPillLabel}
               </text>
               <rect
                 x={width - marginRight + 2}
-                y={slBandY - 9.5}
+                y={slAxisTagY - 9.5}
                 width={marginRight - 4}
                 height={19}
                 rx={3}
@@ -879,7 +1010,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               />
               <text
                 x={width - marginRight + 5}
-                y={slBandY + 3.5}
+                y={slAxisTagY + 3.5}
                 fill="#fda4af"
                 fontSize={isMobileViewport ? "9" : "9.5"}
                 fontFamily="monospace"
@@ -970,37 +1101,38 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             />
           )}
 
-          {/* Open Position Entry Rail */}
-          {position && (
-            <g>
+          {/* Locked Entry Reference Rail (persists during open trade AND post-exit / debrief) */}
+          {lockedEntryPrice !== null && entryRailY !== null && (
+            <g data-testid="chart-entry-rail">
               <line
                 x1={marginLeft}
                 x2={width - marginRight}
-                y1={toY(position.entryPrice)}
-                y2={toY(position.entryPrice)}
+                y1={entryRailY}
+                y2={entryRailY}
                 stroke="#ffffff"
                 strokeWidth="1.5"
                 strokeDasharray="4 3"
+                strokeOpacity={position ? "0.95" : "0.75"}
               />
               <rect
-                x={marginLeft + 6}
-                y={toY(position.entryPrice) - 18}
-                width={132}
+                x={entryPillX}
+                y={entryPillY}
+                width={entryPillW}
                 height={17}
                 rx={3}
-                fill="rgba(7, 14, 27, 0.94)"
-                stroke="rgba(255,255,255,0.6)"
-                strokeWidth="0.9"
+                fill="rgba(7, 14, 27, 0.96)"
+                stroke="rgba(255,255,255,0.65)"
+                strokeWidth="0.95"
               />
               <text
-                x={marginLeft + 11}
-                y={toY(position.entryPrice) - 6.5}
+                x={entryPillX + 6}
+                y={entryPillY + 11.5}
                 fill="#ffffff"
                 fontSize="9.5"
                 fontFamily="monospace"
                 fontWeight="bold"
               >
-                YOU {position.side} ${position.entryPrice.toFixed(2)}
+                {entryPillLabel}
               </text>
             </g>
           )}
@@ -1210,7 +1342,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
 
       {/* Clean Legend Footer (hidden on mobile during live mission so Top Strip + Hero Chart + Slim Rival Bar + Thumb Deck fit 390x844 with zero scroll) */}
       <div
-        className={`${
+        className={`relative z-[4] ${
           compactMobile ? "hidden lg:flex" : "flex"
         } flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400`}
       >

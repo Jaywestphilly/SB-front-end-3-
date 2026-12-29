@@ -1442,7 +1442,7 @@ export function buildArenaActionFeed(
         tone = "cyan";
         lesson = r.note.startsWith("Ended mission early")
           ? r.note
-          : `90s run finished · ${r.note}`;
+          : `${r.tick}s run finished · ${r.note}`;
       }
 
       return {
@@ -2258,8 +2258,7 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
       "Institutional-grade execution discipline: controlled sizing, consistent hard stops, asymmetric targets, and calm patience.";
   } else if (sbIqScore >= 76) {
     verdictTitle = "Disciplined Operator";
-    verdictSummary =
-      "Strong structural process and risk containment across the 90-second simulation window.";
+    verdictSummary = `Strong structural process and risk containment across your ${state.tick}s simulation run (of ${scenario.durationSeconds}s).`;
   } else if (sbIqScore >= 64) {
     verdictTitle = "Developing Tactician";
     verdictSummary =
@@ -2270,7 +2269,7 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
       "High-variance sizing or missing protective stops undermined risk discipline. Reset with 25% sizing and armed SL/TP rails.";
   }
 
-  // Plain-English explanation of the user's single best decision during this run
+  // Plain-English explanation of the user's single best decision during a passed run
   const tpTrade = state.trades.find(
     (t) => t.exitReason === "TAKE_PROFIT" && t.stopLossPct !== null && t.sizePct < 75
   );
@@ -2283,7 +2282,7 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
   if (tpTrade) {
     bestDecision = {
       title: `Let your Take Profit hit (+$${tpTrade.pnlDollar.toFixed(0)})`,
-      explanation: `Instead of guessing or panicking like Paper Hands, you set a target and let your ${tpTrade.side} trade hit +${tpTrade.takeProfitPct}% on plan.`,
+      explanation: `Instead of guessing or panicking like Paper Hands, you set a target and let your ${tpTrade.side} trade hit +${tpTrade.takeProfitPct}% from your $${tpTrade.entryPrice.toFixed(2)} entry on plan.`,
     };
   } else if (isPatientWaitQualified) {
     bestDecision = {
@@ -2303,12 +2302,12 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
   } else if (bestWinningTrade) {
     bestDecision = {
       title: `Protected ${bestWinningTrade.side} winner (+$${bestWinningTrade.pnlDollar.toFixed(0)})`,
-      explanation: `You sized at ${bestWinningTrade.sizePct}% with a -${bestWinningTrade.stopLossPct}% stop loss armed, capturing profit without blowing up your account.`,
+      explanation: `You sized at ${bestWinningTrade.sizePct}% with a -${bestWinningTrade.stopLossPct}% stop loss anchored to your $${bestWinningTrade.entryPrice.toFixed(2)} entry, capturing profit without blowing up your account.`,
     };
   } else if (slTrade) {
     bestDecision = {
       title: `Let your Stop Loss save the account`,
-      explanation: `Your -${slTrade.stopLossPct}% stop filled at $${slTrade.exitPrice.toFixed(2)} and cut a bad entry before it could turn into a FOMO-style wipeout.`,
+      explanation: `Your -${slTrade.stopLossPct}% stop (anchored to $${slTrade.entryPrice.toFixed(2)} entry) filled at $${slTrade.exitPrice.toFixed(2)} and cut a bad entry before it could turn into a FOMO-style wipeout.`,
     };
   } else if (state.holdCount >= 1 && !recklessRiskViolation) {
     bestDecision = {
@@ -2324,9 +2323,9 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
     };
   } else {
     bestDecision = {
-      title: "Completed the simulation run",
+      title: "Completed the simulation round",
       explanation:
-        "Next run, drop size to 25%, arm a 2% Stop Loss before clicking BUY or SELL, and hit HOLD while FOMO gets trapped.",
+        "On retry, drop size to 25%, arm a 2% Stop Loss before clicking BUY or SELL, and hit HOLD while FOMO gets trapped.",
     };
   }
 
@@ -2343,21 +2342,21 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
     }
   } else if (stopUsagePct < 100) {
     coachingPoints.push(
-      `Only ${stopUsagePct}% of entries had a Stop Loss armed. Arm a 1%–3.5% SL before clicking BUY or SELL.`
+      `Only ${state.stopProtectedEntries} of ${state.totalEntries} entries (${stopUsagePct}%) had a Stop Loss armed. Arm a 1%–3.5% SL before clicking BUY or SELL.`
     );
   } else if (stoppedOutEarlyLoss) {
     coachingPoints.push(
-      "Your hard stop worked as designed to cut loss early — next run, use HOLD through the opening trap before entering."
+      "Your hard stop worked as designed to cut loss early — on retry, use HOLD through the opening trap before entering."
     );
   } else {
     coachingPoints.push(
-      `100% hard-stop discipline (${state.stopProtectedEntries}/${state.totalEntries} entries) protected capital against tail sweeps.`
+      `100% hard-stop discipline (${state.stopProtectedEntries} of ${state.totalEntries} entries protected) shielded capital against tail sweeps.`
     );
   }
 
   if (isEarlyEnd) {
     coachingPoints.push(
-      `Mission ended at ${state.tick}s (minimum ${objSpec.minMissionSeconds}s required to clear, unlock, or place).`
+      `Mission ended at ${state.tick}s of ${scenario.durationSeconds}s (minimum ${objSpec.minMissionSeconds}s required to clear, unlock, or place).`
     );
   } else if (state.totalEntries === 0) {
     coachingPoints.push(
@@ -2381,10 +2380,11 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
     );
   } else {
     coachingPoints.push(
-      `Logged ${state.holdCount} disciplined HOLD confirmations to filter low-quality ticks.`
+      `Logged ${state.holdCount} disciplined HOLD confirmations across ${state.tick}s to filter low-quality ticks.`
     );
   }
 
+  const entryNoun = state.totalEntries === 1 ? "entry" : "entries";
   const pillars: SbIqPillar[] = [
     {
       id: "risk-protection",
@@ -2394,9 +2394,9 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
       summary:
         state.totalEntries === 0
           ? isPatientWaitQualified
-            ? "Patient-Wait honored — 0 entries (trap avoided)"
-            : "0 entries — stop-loss coverage N/A"
-          : `${stopUsagePct}% stop-loss coverage (${state.stopProtectedEntries}/${state.totalEntries} entries)`,
+            ? "Patient-Wait honored — 0 entries (28/28 max pts)"
+            : "0 entries — stop-loss coverage N/A (0 of 28 pts)"
+          : `${state.stopProtectedEntries} of ${state.totalEntries} ${entryNoun} had Stop Loss (${stopUsagePct}% · max 28 pts)`,
     },
     {
       id: "sizing-discipline",
@@ -2406,9 +2406,9 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
       summary:
         state.totalEntries === 0
           ? isPatientWaitQualified
-            ? "0% exposure — stayed flat per Patient-Wait objective"
-            : "0% exposure — no position entered"
-          : `${avgPositionSizePct}% average notional allocation`,
+            ? "0% exposure — stayed flat per Patient-Wait objective (24/24 pts)"
+            : "0% exposure — no position entered (0 of 24 pts)"
+          : `${avgPositionSizePct}% avg size across ${state.totalEntries} ${entryNoun} (10%–25% = full 24 pts)`,
     },
     {
       id: "rr-planning",
@@ -2418,9 +2418,9 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
       summary:
         state.totalEntries === 0
           ? isPatientWaitQualified
-            ? "Patient-Wait plan honored (stayed flat ≥45s)"
-            : "No trade plan executed (0 entries — R:R N/A)"
-          : `${state.plannedRrEntries}/${state.totalEntries} entries with >= 1.5R target`,
+            ? "Patient-Wait plan honored (stayed flat ≥45s · 18/18 pts)"
+            : "No trade plan executed (0 entries — 0 of 18 pts)"
+          : `${state.plannedRrEntries} of ${state.totalEntries} ${entryNoun} had Take Profit ≥ 1.5× Stop Loss (max 18 pts)`,
     },
     {
       id: "patience",
@@ -2428,8 +2428,8 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
       score: patienceScore,
       maxScore: 18,
       summary: isEarlyEnd
-        ? `Ended early at ${state.tick}s (${objSpec.minMissionSeconds}s min) · ${state.holdCount} HOLDs`
-        : `${state.holdCount} HOLDs · ${state.rapidChurnCount} rapid-churn flags`,
+        ? `Ended early at ${state.tick}s (${objSpec.minMissionSeconds}s min) · ${state.holdCount} HOLDs (max 18 pts)`
+        : `${state.holdCount} HOLDs over ${state.tick}s · ${state.rapidChurnCount} rapid-churn flags (max 18 pts)`,
     },
     {
       id: "drawdown-control",
@@ -2438,8 +2438,8 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
       maxScore: 12,
       summary:
         state.totalEntries === 0
-          ? `${state.maxDrawdownPct.toFixed(2)}% drawdown · Flat 0.00% sim return (0 entries)`
-          : `${state.maxDrawdownPct.toFixed(2)}% max drawdown · ${netPnlPct >= 0 ? "+" : ""}${netPnlPct.toFixed(2)}% sim return`,
+          ? `${state.maxDrawdownPct.toFixed(2)}% drawdown · Flat 0.00% sim return (0 entries · max 12 pts)`
+          : `${state.maxDrawdownPct.toFixed(2)}% max drawdown · ${netPnlPct >= 0 ? "+" : ""}${netPnlPct.toFixed(2)}% sim return (max 12 pts)`,
     },
   ];
 
@@ -2453,10 +2453,10 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
   let whatYouDid: string;
   if (state.totalEntries === 0) {
     whatYouDid = isPatientWaitQualified
-      ? `You honored the Patient-Wait objective through ${state.tick}s, logged ${state.holdCount} HOLDs, stayed 100% in cash with 0.0% drawdown, and finished at $${finalEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}.`
+      ? `You honored the Patient-Wait objective through ${state.tick}s (of ${scenario.durationSeconds}s), logged ${state.holdCount} HOLDs, stayed 100% in cash with 0.0% drawdown, and finished at $${finalEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}.`
       : isEarlyEnd
-      ? `You ended early at ${state.tick}s (${objSpec.minMissionSeconds}s minimum) with 0 entries and ${state.holdCount} HOLD${state.holdCount === 1 ? "" : "s"}, finishing flat at $${finalEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}.`
-      : `You stayed flat for ${state.tick}s with 0 entries and ${state.holdCount} HOLD${state.holdCount === 1 ? "" : "s"} (0.0% drawdown, $0 simulated PnL) — no setup was executed.`;
+      ? `You ended early at ${state.tick}s of ${scenario.durationSeconds}s (${objSpec.minMissionSeconds}s minimum) with 0 entries and ${state.holdCount} HOLD${state.holdCount === 1 ? "" : "s"}, finishing flat at $${finalEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}.`
+      : `You stayed flat for ${state.tick}s of ${scenario.durationSeconds}s with 0 entries and ${state.holdCount} HOLD${state.holdCount === 1 ? "" : "s"} (0.0% drawdown, $0 simulated PnL) — no setup was executed.`;
   } else {
     const recklessTpTrade = state.trades.find(
       (t) => t.exitReason === "TAKE_PROFIT" && (t.stopLossPct === null || t.sizePct >= 75)
@@ -2467,8 +2467,8 @@ export function computeAfterActionReport(state: MissionState): AfterActionReport
       ? "hit a lucky Take Profit without disciplined risk rails"
       : slTrade
       ? "let your Stop Loss cap the loss"
-      : "exited manually or at the bell";
-    whatYouDid = `You took ${state.totalEntries} trade${state.totalEntries === 1 ? "" : "s"} over ${state.tick}s (avg ${avgPositionSizePct}% size, ${stopUsagePct}% with Stop Loss), logged ${state.holdCount} HOLD${state.holdCount === 1 ? "" : "s"}, ${exitSummary}, and finished ${pnlFormatted}.`;
+      : "exited manually or at close";
+    whatYouDid = `You took ${state.totalEntries} trade${state.totalEntries === 1 ? "" : "s"} over ${state.tick}s of ${scenario.durationSeconds}s (avg ${avgPositionSizePct}% size, ${state.stopProtectedEntries} of ${state.totalEntries} · ${stopUsagePct}% with Stop Loss), logged ${state.holdCount} HOLD${state.holdCount === 1 ? "" : "s"}, ${exitSummary}, and finished ${pnlFormatted}.`;
   }
 
   let tryNextRun: string;
