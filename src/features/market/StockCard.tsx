@@ -1019,7 +1019,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           }
         }}
         data-testid={`stock-card-crystal-${stock.symbol}`}
-        className={`xeno-watchlist-pod sb-crystal-card ${!isPositive && !isQuotePending ? "sb-crystal-card--bearish" : ""} relative z-10 w-full px-3.5 sm:px-5 py-3 sm:py-3.5 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
+        className={`xeno-watchlist-pod sb-crystal-card ${!isPositive && !isQuotePending ? "sb-crystal-card--bearish" : ""} relative z-10 w-full px-4 sm:px-6 py-3.5 sm:py-4 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
           stock.isPinned ? "ring-1 ring-[#00f5d4]/65" : ""
         } ${
           isShaking ? "ring-2 ring-amber-400 bg-amber-950/20 animate-shake-card" : ""
@@ -1067,7 +1067,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           </div>
         )}
 
-        <div className="relative z-10 flex items-center justify-between w-full gap-2 sm:gap-3">
+        <div className="relative z-10 flex items-center justify-between w-full gap-2 sm:gap-3 min-h-[68px] min-[420px]:min-h-0">
           {/* Region 1: Left Ticker Shard (Ticker, Live Beacon, SB Score Gem & Company Subtitle) */}
           <div className="flex flex-col flex-1 min-w-0 min-[420px]:flex-initial min-[420px]:w-[28.5%] pr-2 sm:pr-3">
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -1275,17 +1275,17 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           </div>
         </div>
 
-        {/* Portrait (<420px) Middle Fractured Crystal Sparkline Pane (framed by active mobile SVG seams) */}
+        {/* Portrait (<420px) Lower Fractured Crystal Sparkline Pane (aligned cleanly below card-mobile.webp horizontal crack) */}
         <div
           data-testid="stock-card-portrait-sparkline-strip"
-          className="sb-crystal-waveguide-well relative z-10 flex min-[420px]:hidden w-full items-center justify-center mt-2.5 py-1.5 px-1 overflow-visible"
+          className="sb-crystal-waveguide-well relative z-10 flex min-[420px]:hidden w-full items-center justify-center mt-5 pt-1.5 pb-0.5 px-1 overflow-visible"
         >
           {renderSparkline("portrait")}
         </div>
 
         {/* Glanceable Bottom Telemetry Strip */}
         {watchlistDataDensity === "detailed" && (
-          <div className="relative z-10 mt-2.5 pt-2 border-t border-[#00f5d4]/15 flex items-center justify-between gap-3 text-[10px] font-mono text-slate-400 overflow-x-auto no-scrollbar select-none tabular-telemetry">
+          <div className="relative z-10 mt-1.5 pt-1.5 min-[420px]:mt-2.5 min-[420px]:pt-2 border-t border-[#00f5d4]/15 flex items-center justify-between gap-3 text-[10px] font-mono text-slate-400 overflow-x-auto no-scrollbar select-none tabular-telemetry">
             {isQuotePending ? (
               <>
                 <div className="flex items-center gap-1.5 shrink-0">

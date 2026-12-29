@@ -19,6 +19,7 @@ import {
 import { getMarketOpenStatus, getStockDataFreshness } from "../utils/signalCalculator";
 import { triggerHaptic } from "../utils/haptics";
 import { SBScoreGuideModal } from "./SBScoreGuideModal";
+import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 import { ViewTab } from "../types";
 
 interface WatchlistIntelligenceHeaderProps {
@@ -49,7 +50,7 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
 
   return (
     <div className="w-full px-2 sm:px-4 pt-2.5 pb-1 font-martian">
-      <div className="sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm p-2.5 sm:p-3.5 space-y-2.5">
+      <div className="rounded-xl border border-cyan-300/25 bg-[#040e1a]/82 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.7)] p-2.5 sm:p-3.5 space-y-2.5">
         {/* Primary Command Row: Telemetry Pills + Chart Mode & Sync Controls */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Left: Market Status, Data Freshness, Asset Count & Feed Source */}
@@ -199,6 +200,7 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
               disabled={isSyncing}
               className="sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-3 py-1.5 text-white font-alien-hud font-bold text-[10px] flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
             >
+              <CrystalFacetsOverlay />
               <RefreshCw
                 className={`w-3 h-3 text-[#5efce8] ${isSyncing ? "animate-spin" : ""}`}
               />

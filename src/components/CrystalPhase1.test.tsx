@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { CrystalSlab, CrystalTone } from "./ui/CrystalSlab";
+import { CrystalSlab, CrystalTone, CRYSTAL_FRAME_ASSETS } from "./ui/CrystalSlab";
 import { OpticalHudBackdrop } from "./ui/OpticalHudBackdrop";
 import { LaserSparkline } from "./ui/LaserSparkline";
 import { Header } from "./Header";
@@ -11,12 +11,12 @@ import { BottomNav } from "./BottomNav";
 import { AccountMenuChip } from "./AccountMenuChip";
 import { TAB_TO_ROUTE } from "../app/router";
 
-describe("Carved Mineral Crystal Design System v2, Menu, 3D Dock, HUD, Account Chip & Laser Sparkline", () => {
+describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem Dock, HUD, Account Chip & Laser Sparkline", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("CrystalSlab renders all 7 unlocked mockup gemstone tones with non-blocking 3D SVG bevel facets and unique gradient IDs", () => {
+  it("CrystalSlab renders all 7 unlocked mockup gemstone tones backed by shared transparent WebP crystal frames", () => {
     const tones: CrystalTone[] = [
       "diamond",
       "cyan",
@@ -47,34 +47,37 @@ describe("Carved Mineral Crystal Design System v2, Menu, 3D Dock, HUD, Account C
       const slab = container.querySelector(`[data-crystal-tone="${tone}"]`);
       expect(slab).not.toBeNull();
       expect(slab!.className).toContain(`sb-crystal-slab--${tone}`);
-      const facetSvg = slab!.querySelector("svg[aria-hidden='true']") as SVGElement | null;
-      expect(facetSvg).not.toBeNull();
-      expect(facetSvg!.getAttribute("class") || "").toContain("pointer-events-none");
-      expect(facetSvg!.getAttribute("class") || "").toContain("sb-crystal-facets");
-      expect(facetSvg!.style.position).toBe("absolute");
+      const facetLayer = slab!.querySelector(".sb-crystal-facets") as HTMLElement | null;
+      expect(facetLayer).not.toBeNull();
+      expect(facetLayer!.className).toContain("pointer-events-none");
+      expect(facetLayer!.style.position).toBe("absolute");
+      const frameImg = facetLayer!.querySelector("img.sb-crystal-frame-img") as HTMLImageElement | null;
+      expect(frameImg).not.toBeNull();
+      expect(frameImg!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.barBase);
     }
 
-    // Card variant renders BOTH active mobile (<420px) and desktop (>=420px) broken-stone fracture overlays with prismatic cyan->violet->amber rims
-    const mobileStone = container.querySelector('[data-testid="crystal-card-mobile-seams"]');
-    const desktopStone = container.querySelector('[data-testid="crystal-card-desktop-seams"]');
+    // Card variant renders BOTH active mobile (<420px 2-shard) and desktop (>=420px 3-shard) shared WebP broken-stone frames
+    const mobileStone = container.querySelector('[data-testid="crystal-card-mobile-seams"]') as HTMLImageElement | null;
+    const desktopStone = container.querySelector('[data-testid="crystal-card-desktop-seams"]') as HTMLImageElement | null;
     expect(mobileStone).not.toBeNull();
     expect(desktopStone).not.toBeNull();
-    expect(mobileStone!.innerHTML).toContain("#67e8f9");
-    expect(mobileStone!.innerHTML).toContain("#c084fc");
-    expect(mobileStone!.innerHTML).toContain("#fbbf24");
-    expect(desktopStone!.innerHTML).toContain("#67e8f9");
-    expect(desktopStone!.innerHTML).toContain("#c084fc");
-    expect(desktopStone!.innerHTML).toContain("#fbbf24");
+    expect(mobileStone!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.cardMobile);
+    expect(desktopStone!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.cardWide);
 
-    // All SVG defs IDs across rendered slabs/variants are strictly unique
-    const defIds = Array.from(container.querySelectorAll("svg defs [id]")).map((el) =>
-      el.getAttribute("id")
-    );
-    expect(defIds.length).toBeGreaterThanOrEqual(14);
-    expect(new Set(defIds).size).toBe(defIds.length);
+    // Keycap variant uses the shared brilliant-cut 3D gemstone frame
+    const keycapImg = container.querySelector('[data-crystal-frame-variant="keycap"] img.sb-crystal-frame-img') as HTMLImageElement | null;
+    expect(keycapImg).not.toBeNull();
+    expect(keycapImg!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.gemBase);
+
+    // All 4 shared lightweight WebP crystal frames exist on disk under public/assets/crystal/
+    for (const assetPath of Object.values(CRYSTAL_FRAME_ASSETS)) {
+      const diskPath = path.resolve(process.cwd(), "public", assetPath.replace(/^\//, ""));
+      expect(fs.existsSync(diskPath)).toBe(true);
+      expect(fs.statSync(diskPath).size).toBeGreaterThan(5_000);
+    }
   });
 
-  it("Header & Navigation Menu Drawer match Jay's unlocked gemstone mockup grid, stack mobile brand for single-row 390px fit, label Arena as simulation, and omit fake head tracking", () => {
+  it("Header & Full-Screen Crystal Menu match Jay's mockup grid, show Arena as 90s SIM (simulation accessible label), own viewport, and omit fake head tracking", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -102,18 +105,22 @@ describe("Carved Mineral Crystal Design System v2, Menu, 3D Dock, HUD, Account C
 
     expect(screen.getByTestId("crystal-brand-emblem")).toBeInTheDocument();
 
-    // Desktop COPILOT (amethyst) & MY BLOC (topaz) match photo-3 mockup
+    // Desktop COPILOT (amethyst) & MY BLOC (topaz) match photo-1 mockup
     const copilotBtn = screen.getByRole("button", { name: /copilot/i });
     expect(copilotBtn).toHaveAttribute("data-crystal-tone", "amethyst");
     const myBlocLink = screen.getByRole("link", { name: /my bloc/i });
     expect(myBlocLink).toHaveAttribute("data-crystal-tone", "topaz");
 
-    // Open mobile navigation menu drawer
+    // Open full-screen mobile navigation menu
     fireEvent.click(screen.getByRole("button", { name: /open navigation menu/i }));
     const menu = screen.getByTestId("crystal-mobile-menu");
     expect(menu).toBeInTheDocument();
+    expect(menu.style.position).toBe("fixed");
+    expect(menu.className).toContain("bottom-0");
+    expect(menu.className).toContain("bg-[#020810]");
+    expect(menu.className).toContain("pb-28");
 
-    // Exact photo-4 mockup grid items, canonical routes & unlocked gemstone tones
+    // Exact photo-2 mockup grid items, canonical routes & unlocked gemstone tones
     const expectedLinks: Array<{ name: RegExp; href: string; tone: string }> = [
       { name: /what changed/i, href: TAB_TO_ROUTE.what_changed, tone: "cyan" },
       { name: /^markets$/i, href: TAB_TO_ROUTE.watchlist, tone: "emerald" },
@@ -134,15 +141,20 @@ describe("Carved Mineral Crystal Design System v2, Menu, 3D Dock, HUD, Account C
       const link = screen.getByRole("link", { name: item.name });
       expect(link).toHaveAttribute("href", item.href);
       expect(link).toHaveAttribute("data-crystal-tone", item.tone);
-      // Every menu slab carries carved SVG bevel facets
-      expect(link.querySelector("svg.sb-crystal-facets")).not.toBeNull();
+      // Every menu bar carries the shared photorealistic WebP crystal frame
+      expect(link.querySelector(".sb-crystal-facets img.sb-crystal-frame-img")).not.toBeNull();
     }
+
+    // Visual badge on Arena bar is concise "90s SIM" (not "90S SIM · SIMULATION")
+    const arenaLink = screen.getByRole("link", { name: /the arena.*90s sim.*simulation/i });
+    expect(arenaLink.textContent).toContain("90s SIM");
+    expect(arenaLink.textContent).not.toContain("90S SIM · SIMULATION");
 
     // Zero fake head-tracking or parallax coherence text
     expect(container.textContent).not.toMatch(/head tracking|parallax coherence|99\.4%/i);
   });
 
-  it("BottomNav renders curved 3D Crystal Dock tray with 5 raised gemstone keycaps matching photo-3 & photo-4 (>=44px, readable white labels)", () => {
+  it("BottomNav renders transparent floating 5-gem dock with brilliant-cut WebP gemstones (>=44px, readable white labels)", () => {
     render(<BottomNav activeTab="watchlist" onSelectTab={vi.fn()} />);
 
     const tray = screen.getByTestId("crystal-dock-tray");
@@ -165,11 +177,13 @@ describe("Carved Mineral Crystal Design System v2, Menu, 3D Dock, HUD, Account C
       expect(el.className).toContain("min-w-[44px]");
       expect(el.className).toContain("min-h-[52px]");
       expect(el.className).toContain("text-white");
-      expect(el.querySelector("svg.sb-crystal-facets")).not.toBeNull();
+      const gemImg = el.querySelector(".sb-crystal-facets img.sb-crystal-frame-img") as HTMLImageElement | null;
+      expect(gemImg).not.toBeNull();
+      expect(gemImg!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.gemBase);
     }
   });
 
-  it("AccountMenuChip preserves fixed on-screen popover positioning with Playing as, Sync On, Sign Out and carved crystal trigger", () => {
+  it("AccountMenuChip preserves fixed on-screen popover positioning with Playing as, Sync On, Sign Out and crystal frame trigger", () => {
     render(
       <AccountMenuChip
         onOpenAuth={vi.fn()}
@@ -184,7 +198,7 @@ describe("Carved Mineral Crystal Design System v2, Menu, 3D Dock, HUD, Account C
 
     const chip = screen.getByTestId("header-account-chip");
     expect(chip.className).toContain("sb-crystal-slab--emerald");
-    expect(chip.querySelector("svg.sb-crystal-facets")).not.toBeNull();
+    expect(chip.querySelector(".sb-crystal-facets img.sb-crystal-frame-img")).not.toBeNull();
     fireEvent.click(chip);
 
     const popover = screen.getByTestId("account-menu-popover");
@@ -325,15 +339,13 @@ describe("Carved Mineral Crystal Design System v2, Menu, 3D Dock, HUD, Account C
     expect(css).toContain(".sb-crystal-slab--amethyst");
     expect(css).toContain(".sb-crystal-slab--topaz");
     expect(css).toContain(".sb-crystal-card");
-    // Mobile (<420px) broken-stone seams are ON by default (not hidden under 420px)
+    expect(css).toContain(".sb-crystal-frame-img");
+    // Mobile (<420px) broken-stone frame is ON by default (not hidden under 420px)
     expect(css).toMatch(/\.sb-crystal-card-stone-mobile\s*\{\s*display:\s*block;/);
     // Dock tray has NO rounded capsule rectangle (border-radius: 0, background: transparent)
     expect(css).toMatch(/\.sb-crystal-dock-tray\s*\{[^}]*border-radius:\s*0;[^}]*background:\s*transparent;/s);
-    // Watchlist card outline is a fractured multi-vertex stone (far more than 8 symmetric chamfer points)
-    const cardClipMatch = css.match(/\.sb-crystal-card\s*\{[^}]*clip-path:\s*polygon\(([^)]+)\)/s);
-    expect(cardClipMatch).not.toBeNull();
-    const mobileVertices = cardClipMatch![1].split(",").filter((s) => s.trim().length > 0);
-    expect(mobileVertices.length).toBeGreaterThanOrEqual(16);
+    // Card shell uses transparent background so shared WebP broken-stone silhouette defines the shape (no rectangular box)
+    expect(css).toMatch(/\.sb-crystal-card\s*\{[^}]*background:\s*transparent\s*!important;/s);
 
     // Home hero CTAs reuse the exact shared sb-crystal-slab crystal-bar class (zero fourth style)
     const homeSource = fs.readFileSync(

@@ -1400,7 +1400,7 @@ export function App() {
       )}
 
       {/* Main Tab Views */}
-      <main className="sb-fold-main max-w-3xl md:max-w-6xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full px-2 sm:px-4 transition-all duration-300">
+      <main className="sb-fold-main max-w-3xl md:max-w-6xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full px-2 sm:px-4 pb-[calc(7rem+env(safe-area-inset-bottom,16px))] sm:pb-28 transition-all duration-300">
         {activeTab === "not_found" && (
           <NotFoundPage
             requestedPath={typeof window !== "undefined" ? window.location.pathname : "/"}
@@ -1449,7 +1449,7 @@ export function App() {
             />
 
             {/* Single Unified Carved Crystal Watchlist Sorting Bar */}
-            <div className="sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm mx-2 sm:mx-4 px-3.5 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
+            <div className="mx-2 sm:mx-4 px-3.5 py-2 rounded-lg border border-cyan-300/25 bg-[#040e1a]/82 backdrop-blur-md shadow-[0_6px_18px_rgba(0,0,0,0.65)] flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
               <div className="flex items-center gap-1.5 shrink-0 text-xs font-mono font-black text-[#5efce8]">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-[#5efce8]" />
                 <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#5efce8]">

@@ -411,6 +411,7 @@ export const Header: React.FC<HeaderProps> = ({
   const liveStatus = formatLiveStatusButton(dataStatus, statusError, statusLoading);
 
   return (
+    <>
     <header className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip">
       {/* Top Plasma Conduit Line */}
       <div
@@ -420,16 +421,16 @@ export const Header: React.FC<HeaderProps> = ({
 
       <div
         data-arena-compact={minimalMobile ? "true" : "false"}
-        className={`sb-fold-header-inner max-w-[1800px] mx-auto px-2 sm:px-5 ${
+        className={`sb-fold-header-inner max-w-[1800px] mx-auto px-2 sm:px-3 lg:px-5 ${
           minimalMobile ? "py-1.5 min-h-[50px] sm:py-0 sm:h-[62px]" : "py-2 sm:py-0 sm:h-[62px]"
-        } flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-1.5 gap-y-1.5 sm:gap-2.5 relative`}
+        } flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-1.5 gap-y-1.5 sm:gap-2 lg:gap-2.5 relative`}
       >
         {/* Brand Identity — Sculpted Quartz Crystal Cluster + Pointed STOCK BLOC Blade */}
         <a
           href="/"
           data-testid="crystal-brand-emblem"
           data-crystal-tone="cyan"
-          className="order-1 sb-crystal-slab sb-crystal-slab--cyan sb-crystal-emblem-blade sb-crystal-slab--interactive pl-2 pr-3 sm:pl-2.5 sm:pr-4 py-1 sm:py-1.5 flex items-center gap-1.5 sm:gap-2.5 shrink-0 group cursor-pointer"
+          className="order-1 sb-crystal-slab sb-crystal-slab--cyan sb-crystal-emblem-blade sb-crystal-slab--interactive pl-2 pr-3 sm:pl-2.5 sm:pr-3.5 lg:pr-4 py-1 sm:py-1.5 flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0 group cursor-pointer"
           onClick={(e) => {
             if (!isPlainLeftClick(e)) return;
             e.preventDefault();
@@ -470,7 +471,7 @@ export const Header: React.FC<HeaderProps> = ({
                 </span>
               </span>
               {/* Desktop horizontal emblem */}
-              <span className="hidden sm:flex font-display text-base font-black tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors items-center gap-1 leading-none xeno-neon-text">
+              <span className="hidden sm:flex font-display text-[14px] lg:text-base font-black tracking-[0.12em] lg:tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors items-center gap-1 leading-none xeno-neon-text">
                 STOCK BLOC<span className="text-[#00f5d4]">.</span>
               </span>
               {minimalMobile && (
@@ -479,15 +480,15 @@ export const Header: React.FC<HeaderProps> = ({
                 </span>
               )}
             </div>
-            <p className="sb-fold-header-sub hidden sm:flex text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
+            <p className="sb-fold-header-sub hidden sm:flex text-[8.5px] lg:text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.12em] lg:tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
               <span>QUANT TERMINAL</span>
               {!compact && timeStr && (
-                <>
+                <span className="hidden lg:inline-flex items-center gap-1.5">
                   <span className="text-cyan-600">·</span>
                   <span className="text-cyan-200/90 tabular-nums-strict">
                     {timeStr}
                   </span>
-                </>
+                </span>
               )}
             </p>
           </div>
@@ -495,7 +496,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Live Data Status Button — hidden on compact/minimalMobile/hideDataStatus routes */}
         {!compact && !minimalMobile && !hideDataStatus && (
-          <div className="order-3 sm:order-2 w-full sm:w-auto sm:mr-auto md:mr-0 flex items-center pt-1.5 sm:pt-0 border-t border-cyan-300/15 sm:border-t-0 sm:pl-3 sm:border-l sm:border-cyan-300/25 min-w-0">
+          <div className="order-3 sm:order-2 w-full sm:w-auto sm:mr-auto md:mr-0 flex items-center pt-1.5 sm:pt-0 border-t border-cyan-300/15 sm:border-t-0 sm:pl-2 lg:pl-3 sm:border-l sm:border-cyan-300/25 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -504,7 +505,7 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               aria-label={`Data feed status: ${liveStatus.label}`}
               data-status-severity={liveStatus.severity}
-              className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-3 py-1.5 min-h-[38px] sm:min-h-[36px] text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap max-w-full sm:max-w-[290px] min-w-0 text-white ${
+              className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2.5 lg:px-3 py-1.5 min-h-[36px] text-[10.5px] lg:text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap max-w-full sm:max-w-none lg:max-w-[290px] min-w-0 text-white ${
                 liveStatus.severity === "fresh"
                   ? "sb-hologlass-btn--green sb-crystal-slab--teal"
                   : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"
@@ -555,7 +556,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right: Persistent Account Chip + Brilliant-Cut Mobile Jewels + Desktop Gemstone Actions */}
-        <div className="order-2 sm:order-4 flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto sm:ml-0">
+        <div className="order-2 sm:order-4 flex items-center gap-1.5 lg:gap-2 shrink-0 ml-auto sm:ml-0">
           {/* Mobile Search Brilliant-Cut Octagonal Jewel (< 640px) */}
           <button
             type="button"
@@ -594,7 +595,7 @@ export const Header: React.FC<HeaderProps> = ({
               if (onOpenAiAssistant) onOpenAiAssistant();
             }}
             data-crystal-tone="amethyst"
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--purple sb-crystal-slab sb-crystal-slab--amethyst sb-crystal-slab--interactive min-h-[44px] px-4 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--purple sb-crystal-slab sb-crystal-slab--amethyst sb-crystal-slab--interactive min-h-[44px] px-3 lg:px-4 py-1.5 xeno-cmd-btn text-white text-[10.5px] lg:text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="Launch AI Market Copilot Chat"
           >
             <CrystalFacetsOverlay variant="keycap" />
@@ -611,7 +612,7 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("my_bloc");
             }}
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--amber sb-crystal-slab sb-crystal-slab--topaz sb-crystal-slab--interactive min-h-[44px] px-4 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--amber sb-crystal-slab sb-crystal-slab--topaz sb-crystal-slab--interactive min-h-[44px] px-3 lg:px-4 py-1.5 xeno-cmd-btn text-white text-[10.5px] lg:text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="My Bloc Saved Portfolio"
           >
             <CrystalFacetsOverlay variant="keycap" />
@@ -696,16 +697,60 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
       </div>
+    </header>
 
-      {/* Carved Crystal Navigation Menu Drawer (< 640px) — matches photo-4.jpg */}
+      {/* Full-Screen Carved Crystal Navigation Menu (< 640px) — sibling outside backdrop-filter header so fixed fills full viewport cleanly behind floating dock gems */}
       {isMobileMenuOpen && (
         <div
           data-testid="crystal-mobile-menu"
-          className="sm:hidden sb-liquid-glass-modal border-x-0 border-t border-cyan-300/25 bg-[#030914]/94 backdrop-blur-2xl p-3.5 space-y-3.5 animate-in fade-in slide-in-from-top-2 duration-150 relative max-h-[calc(100dvh-64px)] overflow-y-auto"
+          style={{ position: "fixed" }}
+          className="sm:hidden fixed inset-x-0 top-[58px] bottom-0 z-[55] bg-[#020810] border-t border-cyan-300/20 px-3.5 pt-2.5 pb-28 space-y-3 animate-in fade-in duration-150 overflow-y-auto"
         >
+          {/* Subtle Optical HUD Rings inside the full-screen Crystal Menu */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 400 720"
+            preserveAspectRatio="xMidYMid slice"
+            className="pointer-events-none fixed inset-x-0 top-[58px] bottom-0 w-full h-[calc(100dvh-58px)] opacity-45 z-0"
+          >
+            <circle cx="200" cy="300" r="115" fill="none" stroke="rgba(103,232,249,0.22)" strokeWidth="1" strokeDasharray="3 8" />
+            <circle cx="200" cy="300" r="175" fill="none" stroke="rgba(0,245,212,0.18)" strokeWidth="0.9" />
+            <circle cx="200" cy="300" r="240" fill="none" stroke="rgba(186,230,253,0.14)" strokeWidth="0.85" strokeDasharray="2 10" />
+          </svg>
+
+          {/* Slim truthful live feed status line (real data status only — zero fake head-tracking text) */}
+          {!compact && !minimalMobile && !hideDataStatus && (
+            <div className="relative z-10 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic("selection");
+                  setIsMobileMenuOpen(false);
+                  if (onOpenDataStatus) onOpenDataStatus();
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10.5px] font-mono font-bold text-cyan-100/95 hover:text-white cursor-pointer"
+                title={liveStatus.title}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    liveStatus.severity === "fresh"
+                      ? "bg-[#00f5d4] shadow-[0_0_8px_#00f5d4]"
+                      : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"
+                        ? "bg-sky-400"
+                        : "bg-cyan-300"
+                  }`}
+                />
+                <span className="tabular-nums-strict uppercase tracking-[0.06em]">
+                  {liveStatus.label}
+                </span>
+              </button>
+            </div>
+          )}
+
           {/* Primary Crystal Navigation Grid */}
-          <div className="grid grid-cols-2 gap-2.5">
-            {/* Full-Width WHAT CHANGED Ice-Cyan Crystal Slab with Glowing Waveform */}
+          <div className="relative z-10 grid grid-cols-2 gap-2.5">
+            {/* Full-Width WHAT CHANGED Ice-Cyan Crystal Bar with Glowing Waveform */}
             <a
               href={TAB_TO_ROUTE.what_changed}
               data-crystal-tone="cyan"
@@ -721,7 +766,7 @@ export const Header: React.FC<HeaderProps> = ({
               <CrystalFacetsOverlay />
               <span className="flex items-center gap-2.5 min-w-0">
                 <Activity className="w-4.5 h-4.5 text-[#5efce8] shrink-0 drop-shadow-[0_0_8px_rgba(0,245,212,0.8)]" aria-hidden="true" />
-                <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">WHAT CHANGED</span>
+                <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">WHAT CHANGED</span>
               </span>
               <svg
                 aria-hidden="true"
@@ -757,7 +802,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <CrystalFacetsOverlay />
               <TrendingUp className="w-4.5 h-4.5 text-emerald-200 shrink-0 drop-shadow-[0_0_8px_rgba(16,185,129,0.85)]" aria-hidden="true" />
-              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">MARKETS</span>
+              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">MARKETS</span>
             </a>
 
             {/* DEVELOPERS — Cut Sapphire Crystal */}
@@ -775,7 +820,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <CrystalFacetsOverlay />
               <Terminal className="w-4.5 h-4.5 text-sky-200 shrink-0 drop-shadow-[0_0_8px_rgba(59,130,246,0.85)]" aria-hidden="true" />
-              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">DEVELOPERS</span>
+              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">DEVELOPERS</span>
             </a>
 
             {/* SHOP — Luminous Amethyst Crystal */}
@@ -792,7 +837,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <CrystalFacetsOverlay />
               <ShoppingBag className="w-4.5 h-4.5 text-fuchsia-200 shrink-0 drop-shadow-[0_0_8px_rgba(192,132,252,0.85)]" aria-hidden="true" />
-              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">SHOP</span>
+              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">SHOP</span>
               <ExternalLink className="w-3.5 h-3.5 text-fuchsia-200 ml-auto shrink-0" aria-hidden="true" />
             </a>
 
@@ -811,7 +856,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <CrystalFacetsOverlay />
               <BookOpen className="w-4.5 h-4.5 text-cyan-200 shrink-0 drop-shadow-[0_0_8px_rgba(56,189,248,0.8)]" aria-hidden="true" />
-              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">BOOKS &amp; STORE</span>
+              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">BOOKS &amp; STORE</span>
             </a>
 
             {/* ABOUT — Warm Golden Topaz Crystal */}
@@ -829,12 +874,12 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <CrystalFacetsOverlay />
               <Info className="w-4.5 h-4.5 text-amber-200 shrink-0 drop-shadow-[0_0_8px_rgba(251,191,36,0.85)]" aria-hidden="true" />
-              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">ABOUT</span>
+              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">ABOUT</span>
             </a>
           </div>
 
           {/* Optical MORE Divider with glowing laser endpoint dots */}
-          <div className="flex items-center gap-2.5 pt-1" role="separator">
+          <div className="relative z-10 flex items-center gap-2.5 pt-1" role="separator">
             <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-cyan-300/50 to-[#00f5d4]/80" />
             <span className="w-1.5 h-1.5 rounded-full bg-[#00f5d4] shadow-[0_0_8px_#00f5d4]" aria-hidden="true" />
             <span className="text-[11px] font-mono font-extrabold uppercase tracking-[0.22em] text-cyan-200">
@@ -844,11 +889,12 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent via-cyan-300/50 to-[#00f5d4]/80" />
           </div>
 
-          {/* Secondary Crystal Grid: Full-Width THE ARENA + 6 Carved Crystal Modules */}
-          <div className="grid grid-cols-2 gap-2.5">
+          {/* Secondary Crystal Grid: Full-Width THE ARENA (90s SIM) + 6 Crystal Bars */}
+          <div className="relative z-10 grid grid-cols-2 gap-2.5">
             <a
               href={TAB_TO_ROUTE.the_arena}
               data-crystal-tone="cyan"
+              aria-label="THE ARENA 90s SIM Simulation"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
@@ -860,9 +906,9 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <CrystalFacetsOverlay />
               <Target className="w-4.5 h-4.5 text-[#5efce8] shrink-0 drop-shadow-[0_0_8px_rgba(0,245,212,0.8)]" aria-hidden="true" />
-              <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">THE ARENA</span>
-              <span className="ml-auto text-[10.5px] font-mono font-bold text-cyan-100 whitespace-nowrap">
-                90s SIM · Simulation
+              <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">THE ARENA</span>
+              <span className="ml-auto text-[11px] font-mono font-bold text-cyan-100 whitespace-nowrap">
+                90s SIM
               </span>
             </a>
 
@@ -970,6 +1016,6 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 };

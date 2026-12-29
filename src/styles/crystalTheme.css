@@ -1,147 +1,42 @@
 /* ==========================================================================
-   STOCK BLOC PHOTOREALISTIC QUARTZ CRYSTAL DESIGN SYSTEM (v4)
-   Physical frosted-quartz mineral glass, multi-faceted overlapping shard planes,
-   variable-brightness specular caustics (NO uniform cartoon wireframe outlines),
-   pointed hexagonal prism crystal bars, 3-region broken-stone Watchlist cards
-   with thick icy V-notch fracture joints, and floating brilliant-cut 3D dock gems.
+   STOCK BLOC PHOTOREALISTIC CRYSTAL FRAME SYSTEM (v5)
+   Uses 4 shared lightweight alpha-transparent WebP photorealistic quartz
+   crystal frames (/assets/crystal/{card-wide,card-mobile,bar-base,gem-base}.webp,
+   106 KB total) tinted per gemstone tone via CSS filters ONLY on the frame
+   image layer so live white text, icons, and sparklines stay 100% razor-sharp.
    ========================================================================== */
 
 :root {
-  --crystal-cut-xs: 6px;
   --crystal-cut-sm: 10px;
   --crystal-cut-md: 15px;
   --crystal-cut-lg: 18px;
-  /* Lightweight inline SVG mineral-quartz frosted crystal grain texture */
-  --crystal-frost-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
 }
 
 /* ==========================================================================
-   BASE POINTED QUARTZ CRYSTAL BAR (.sb-crystal-slab)
-   Tapered hexagonal/prism crystal ends, deep obsidian core clarity behind
-   white text, luminous frosted-quartz bevels, and blazing bottom caustic fire.
+   BASE PHOTOREALISTIC QUARTZ CRYSTAL BAR (.sb-crystal-slab)
    ========================================================================== */
 .sb-crystal-slab {
-  --crystal-cut: var(--crystal-cut-md);
-  --crystal-rim: rgba(196, 236, 255, 0.34);
-  --crystal-rim-strong: rgba(242, 252, 255, 0.96);
-  --crystal-top-spec: rgba(255, 255, 255, 0.92);
-  --crystal-crown-a: rgba(236, 252, 255, 0.48);
-  --crystal-crown-b: rgba(186, 230, 253, 0.14);
-  --crystal-wall-a: rgba(224, 244, 255, 0.36);
-  --crystal-wall-b: rgba(56, 189, 248, 0.2);
-  --crystal-pavilion-a: rgba(56, 189, 248, 0.62);
-  --crystal-pavilion-b: rgba(0, 245, 212, 0.32);
-  --crystal-facet-tint: rgba(125, 211, 252, 0.2);
-  --crystal-tint-top: rgba(20, 52, 76, 0.72);
-  --crystal-tint-mid: rgba(5, 16, 28, 0.84);
-  --crystal-tint-bot: rgba(10, 42, 62, 0.82);
-  --crystal-glow: rgba(0, 245, 212, 0.52);
-  --crystal-prism-a: rgba(125, 211, 252, 0.55);
-  --crystal-prism-b: rgba(0, 245, 212, 0.65);
-  --crystal-glint: #e8feff;
+  --crystal-img-filter: hue-rotate(0deg) saturate(1.12) brightness(1.04);
+  --crystal-glow: rgba(0, 245, 212, 0.45);
 
   position: relative;
   isolation: isolate;
   border-radius: 0 !important;
   border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: #ffffff;
-  background:
-    /* Top-left piercing specular highlight */
-    radial-gradient(
-      95% 65% at var(--hg-x, 28%) var(--hg-y, 4%),
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(224, 248, 255, 0.1) 36%,
-      transparent 68%
-    ),
-    /* Blazing bottom-center gemstone caustic pool */
-    radial-gradient(
-      80% 70% at 50% 106%,
-      var(--crystal-pavilion-a) 0%,
-      var(--crystal-pavilion-b) 40%,
-      transparent 76%
-    ),
-    /* Translucent quartz depth gradient */
-    linear-gradient(
-      174deg,
-      var(--crystal-tint-top) 0%,
-      var(--crystal-tint-mid) 46%,
-      var(--crystal-tint-bot) 100%
-    );
-  /* Pointed hexagonal prism crystal silhouette (tapered ends matching photo-3 & photo-4) */
-  clip-path: polygon(
-    var(--crystal-cut) 0,
-    calc(100% - var(--crystal-cut)) 0,
-    100% 34%,
-    100% 66%,
-    calc(100% - var(--crystal-cut)) 100%,
-    var(--crystal-cut) 100%,
-    0 66%,
-    0 34%
-  );
-  box-shadow:
-    inset 0 2px 3px var(--crystal-top-spec),
-    inset 0 10px 18px -6px var(--crystal-crown-a),
-    inset 0 -3px 6px var(--crystal-prism-b),
-    inset 0 -14px 24px -6px var(--crystal-pavilion-a),
-    inset 3px 0 10px -2px var(--crystal-wall-a),
-    inset -3px 0 10px -2px var(--crystal-wall-a);
-  filter:
-    drop-shadow(0 8px 16px rgba(0, 0, 0, 0.78))
-    drop-shadow(0 0 12px var(--crystal-glow));
-  backdrop-filter: blur(14px) saturate(155%);
-  -webkit-backdrop-filter: blur(14px) saturate(155%);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.78));
   transition:
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 180ms ease;
 }
 
-/* Frosted quartz mineral grain + internal prismatic light scatter */
-.sb-crystal-slab::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 0 !important;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    var(--crystal-frost-grain),
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.44) 0%,
-      rgba(230, 248, 255, 0.12) 16%,
-      transparent 36%,
-      transparent 68%,
-      var(--crystal-prism-a) 88%,
-      var(--crystal-prism-b) 100%
-    ),
-    linear-gradient(
-      112deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      transparent 22%,
-      rgba(255, 255, 255, 0.08) 44%,
-      transparent 49%,
-      transparent 74%,
-      var(--crystal-wall-a) 100%
-    );
-  mix-blend-mode: screen;
-  opacity: 0.78;
-}
-
-/* Interactive pointer sheen glaze (works with HoloGlass --hg-x / --hg-y) */
+/* Disable legacy HoloGlass rounded borders/glazes when rendered as a crystal frame */
+.sb-crystal-slab::before,
 .sb-crystal-slab::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 0 !important;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.9;
-  background: radial-gradient(
-    80% 65% at var(--hg-x, 50%) var(--hg-y, 0%),
-    rgba(255, 255, 255, 0.24) 0%,
-    transparent 62%
-  );
-  transition: opacity 180ms ease;
+  display: none !important;
+  content: none !important;
 }
 
 .sb-crystal-slab > :not(.sb-crystal-facets) {
@@ -160,351 +55,117 @@
   pointer-events: none !important;
 }
 
-.sb-crystal-slab--cut-sm {
-  --crystal-cut: var(--crystal-cut-sm);
-}
-
-.sb-crystal-slab--cut-lg {
-  --crystal-cut: var(--crystal-cut-lg);
-}
-
-/* Asymmetric pointed quartz blade for STOCK BLOC brand emblem */
-.sb-crystal-emblem-blade {
-  --crystal-cut: 11px;
-  clip-path: polygon(
-    10px 0,
-    calc(100% - 14px) 0,
-    100% 42%,
-    calc(100% - 11px) 100%,
-    8px 100%,
-    0 68%,
-    0 24%
-  ) !important;
-}
-
-/* Brilliant-cut octagonal jewel for square icon gems (Search, Menu/X) */
-.sb-crystal-jewel-btn {
-  clip-path: polygon(
-    28% 0%,
-    72% 0%,
-    100% 28%,
-    100% 72%,
-    72% 100%,
-    28% 100%,
-    0% 72%,
-    0% 28%
-  ) !important;
+.sb-crystal-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  filter: var(--crystal-img-filter, none);
 }
 
 /* ==========================================================================
-   UNLOCKED PHOTOREALISTIC GEMSTONE PALETTE VARIANTS
+   UNLOCKED GEMSTONE TINT FILTERS (applied ONLY to the crystal frame <img>)
    ========================================================================== */
 
-/* Clear Ice Diamond / Mineral Quartz */
+/* Clear Ice Diamond (Secondary menu bars, Search prism, neutral surfaces) */
 .sb-crystal-slab--diamond {
-  --crystal-rim: rgba(210, 238, 255, 0.52);
-  --crystal-rim-strong: rgba(248, 253, 255, 0.96);
-  --crystal-top-spec: rgba(255, 255, 255, 0.94);
-  --crystal-crown-a: rgba(240, 250, 255, 0.44);
-  --crystal-crown-b: rgba(186, 230, 253, 0.14);
-  --crystal-wall-a: rgba(226, 244, 255, 0.36);
-  --crystal-wall-b: rgba(125, 211, 252, 0.24);
-  --crystal-pavilion-a: rgba(156, 224, 255, 0.5);
-  --crystal-pavilion-b: rgba(139, 92, 246, 0.26);
-  --crystal-facet-tint: rgba(203, 233, 255, 0.18);
-  --crystal-tint-top: rgba(24, 50, 74, 0.72);
-  --crystal-tint-mid: rgba(7, 19, 34, 0.84);
-  --crystal-tint-bot: rgba(16, 38, 60, 0.84);
-  --crystal-glow: rgba(165, 228, 255, 0.4);
-  --crystal-prism-a: rgba(186, 230, 253, 0.48);
-  --crystal-prism-b: rgba(103, 232, 249, 0.46);
-  --crystal-glint: #f4fcff;
+  --crystal-img-filter: saturate(0.28) brightness(1.06) contrast(1.05);
+  --crystal-glow: rgba(186, 230, 253, 0.36);
 }
 
-/* Luminous Ice Cyan Quartz (STOCK BLOC, WHAT CHANGED, BOOKS & STORE, THE ARENA, ARENA gem) */
+/* Luminous Ice Cyan (STOCK BLOC, WHAT CHANGED, BOOKS & STORE, THE ARENA, ARENA gem) */
 .sb-crystal-slab--cyan {
-  --crystal-rim: rgba(72, 245, 234, 0.62);
-  --crystal-rim-strong: rgba(224, 254, 255, 0.98);
-  --crystal-top-spec: rgba(242, 255, 255, 0.96);
-  --crystal-crown-a: rgba(196, 254, 255, 0.52);
-  --crystal-crown-b: rgba(34, 211, 238, 0.2);
-  --crystal-wall-a: rgba(165, 243, 252, 0.42);
-  --crystal-wall-b: rgba(0, 245, 212, 0.3);
-  --crystal-pavilion-a: rgba(0, 245, 212, 0.76);
-  --crystal-pavilion-b: rgba(56, 189, 248, 0.48);
-  --crystal-facet-tint: rgba(56, 228, 248, 0.22);
-  --crystal-tint-top: rgba(14, 72, 92, 0.74);
-  --crystal-tint-mid: rgba(4, 24, 38, 0.82);
-  --crystal-tint-bot: rgba(8, 58, 76, 0.84);
-  --crystal-glow: rgba(0, 245, 212, 0.58);
-  --crystal-prism-a: rgba(56, 189, 248, 0.56);
-  --crystal-prism-b: rgba(0, 245, 212, 0.68);
-  --crystal-glint: #e0fffe;
+  --crystal-img-filter: hue-rotate(0deg) saturate(1.18) brightness(1.06);
+  --crystal-glow: rgba(0, 245, 212, 0.55);
 }
 
 /* Glacial Oceanic Teal */
 .sb-crystal-slab--teal {
-  --crystal-rim: rgba(45, 212, 191, 0.58);
-  --crystal-rim-strong: rgba(190, 253, 242, 0.96);
-  --crystal-top-spec: rgba(226, 255, 250, 0.92);
-  --crystal-crown-a: rgba(153, 246, 228, 0.44);
-  --crystal-crown-b: rgba(45, 212, 191, 0.18);
-  --crystal-wall-a: rgba(153, 246, 228, 0.34);
-  --crystal-wall-b: rgba(20, 184, 166, 0.26);
-  --crystal-pavilion-a: rgba(45, 212, 191, 0.64);
-  --crystal-pavilion-b: rgba(56, 189, 248, 0.36);
-  --crystal-facet-tint: rgba(45, 212, 191, 0.18);
-  --crystal-tint-top: rgba(10, 62, 70, 0.74);
-  --crystal-tint-mid: rgba(5, 24, 34, 0.84);
-  --crystal-tint-bot: rgba(8, 48, 58, 0.84);
-  --crystal-glow: rgba(20, 184, 166, 0.5);
-  --crystal-prism-a: rgba(45, 212, 191, 0.5);
-  --crystal-prism-b: rgba(56, 189, 248, 0.46);
-  --crystal-glint: #ccfbf1;
+  --crystal-img-filter: hue-rotate(-14deg) saturate(1.15) brightness(1.02);
+  --crystal-glow: rgba(20, 184, 166, 0.48);
 }
 
-/* Cut Emerald Jewel (MARKETS, SUBSCRIBE, Positive 1D Lozenge, Signed-In Chip) */
+/* Cut Emerald (MARKETS, SUBSCRIBE ON YOUTUBE, Signed-In Chip) */
 .sb-crystal-slab--emerald {
-  --crystal-rim: rgba(52, 211, 153, 0.66);
-  --crystal-rim-strong: rgba(200, 255, 228, 0.98);
-  --crystal-top-spec: rgba(236, 255, 246, 0.96);
-  --crystal-crown-a: rgba(167, 243, 208, 0.52);
-  --crystal-crown-b: rgba(16, 185, 129, 0.24);
-  --crystal-wall-a: rgba(110, 231, 183, 0.42);
-  --crystal-wall-b: rgba(16, 185, 129, 0.32);
-  --crystal-pavilion-a: rgba(16, 232, 148, 0.78);
-  --crystal-pavilion-b: rgba(0, 245, 212, 0.44);
-  --crystal-facet-tint: rgba(52, 211, 153, 0.24);
-  --crystal-tint-top: rgba(10, 78, 56, 0.74);
-  --crystal-tint-mid: rgba(4, 30, 22, 0.82);
-  --crystal-tint-bot: rgba(8, 66, 48, 0.84);
-  --crystal-glow: rgba(16, 228, 144, 0.6);
-  --crystal-prism-a: rgba(0, 245, 212, 0.5);
-  --crystal-prism-b: rgba(52, 211, 153, 0.7);
-  --crystal-glint: #d1fae5;
+  --crystal-img-filter: hue-rotate(-44deg) saturate(1.42) brightness(1.04);
+  --crystal-glow: rgba(16, 224, 140, 0.58);
 }
 
-/* Cut Cobalt Sapphire Jewel (DEVELOPERS, DEVS gem, Menu jewel) */
+/* Cut Cobalt Sapphire (DEVELOPERS, DEVS gem, Menu jewel) */
 .sb-crystal-slab--sapphire {
-  --crystal-rim: rgba(96, 165, 250, 0.66);
-  --crystal-rim-strong: rgba(212, 232, 255, 0.98);
-  --crystal-top-spec: rgba(238, 246, 255, 0.95);
-  --crystal-crown-a: rgba(191, 219, 254, 0.5);
-  --crystal-crown-b: rgba(59, 130, 246, 0.24);
-  --crystal-wall-a: rgba(147, 197, 253, 0.42);
-  --crystal-wall-b: rgba(59, 130, 246, 0.34);
-  --crystal-pavilion-a: rgba(59, 142, 255, 0.78);
-  --crystal-pavilion-b: rgba(56, 189, 248, 0.48);
-  --crystal-facet-tint: rgba(96, 165, 250, 0.24);
-  --crystal-tint-top: rgba(18, 52, 112, 0.76);
-  --crystal-tint-mid: rgba(8, 22, 56, 0.84);
-  --crystal-tint-bot: rgba(14, 46, 98, 0.86);
-  --crystal-glow: rgba(59, 130, 246, 0.62);
-  --crystal-prism-a: rgba(125, 185, 255, 0.58);
-  --crystal-prism-b: rgba(59, 130, 246, 0.7);
-  --crystal-glint: #dbeafe;
+  --crystal-img-filter: hue-rotate(36deg) saturate(1.48) brightness(1.04);
+  --crystal-glow: rgba(59, 130, 246, 0.58);
 }
 
-/* Luminous Amethyst Jewel (SHOP, COPILOT, SHOP BLOC PICKS) */
+/* Luminous Amethyst (SHOP, COPILOT, SHOP BLOC PICKS) */
 .sb-crystal-slab--amethyst,
 .sb-crystal-slab--amethyst-edge {
-  --crystal-rim: rgba(204, 138, 255, 0.68);
-  --crystal-rim-strong: rgba(248, 220, 255, 0.98);
-  --crystal-top-spec: rgba(252, 238, 255, 0.96);
-  --crystal-crown-a: rgba(240, 196, 255, 0.54);
-  --crystal-crown-b: rgba(168, 85, 247, 0.26);
-  --crystal-wall-a: rgba(226, 188, 255, 0.44);
-  --crystal-wall-b: rgba(168, 85, 247, 0.36);
-  --crystal-pavilion-a: rgba(202, 88, 255, 0.8);
-  --crystal-pavilion-b: rgba(139, 92, 246, 0.52);
-  --crystal-facet-tint: rgba(202, 132, 255, 0.26);
-  --crystal-tint-top: rgba(74, 28, 118, 0.76);
-  --crystal-tint-mid: rgba(32, 12, 58, 0.82);
-  --crystal-tint-bot: rgba(66, 22, 108, 0.86);
-  --crystal-glow: rgba(196, 92, 255, 0.64);
-  --crystal-prism-a: rgba(226, 148, 255, 0.6);
-  --crystal-prism-b: rgba(176, 85, 255, 0.72);
-  --crystal-glint: #fae8ff;
+  --crystal-img-filter: hue-rotate(96deg) saturate(1.52) brightness(1.08);
+  --crystal-glow: rgba(192, 92, 255, 0.6);
 }
 
-/* Warm Golden Topaz Jewel (ABOUT, MORE gem, MY BLOC, Neutral SB Gem) */
+/* Warm Golden Topaz (ABOUT, MORE gem, MY BLOC) */
 .sb-crystal-slab--topaz {
-  --crystal-rim: rgba(252, 198, 56, 0.68);
-  --crystal-rim-strong: rgba(255, 246, 206, 0.98);
-  --crystal-top-spec: rgba(255, 250, 228, 0.96);
-  --crystal-crown-a: rgba(254, 232, 158, 0.54);
-  --crystal-crown-b: rgba(245, 158, 11, 0.26);
-  --crystal-wall-a: rgba(253, 215, 112, 0.44);
-  --crystal-wall-b: rgba(217, 119, 6, 0.34);
-  --crystal-pavilion-a: rgba(252, 168, 24, 0.8);
-  --crystal-pavilion-b: rgba(251, 191, 36, 0.5);
-  --crystal-facet-tint: rgba(251, 191, 36, 0.25);
-  --crystal-tint-top: rgba(96, 56, 12, 0.76);
-  --crystal-tint-mid: rgba(42, 24, 6, 0.84);
-  --crystal-tint-bot: rgba(84, 46, 8, 0.86);
-  --crystal-glow: rgba(250, 172, 34, 0.62);
-  --crystal-prism-a: rgba(253, 215, 112, 0.6);
-  --crystal-prism-b: rgba(245, 158, 11, 0.72);
-  --crystal-glint: #fef9c3;
+  --crystal-img-filter: hue-rotate(196deg) saturate(1.85) brightness(1.16);
+  --crystal-glow: rgba(250, 172, 34, 0.6);
 }
 
-/* Interactive hover / active brightness */
 .sb-crystal-slab--interactive:hover {
   filter:
     brightness(1.12)
-    drop-shadow(0 10px 20px rgba(0, 0, 0, 0.86))
-    drop-shadow(0 0 18px var(--crystal-glow));
+    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 14px var(--crystal-glow));
 }
 
 .sb-crystal-slab--active {
   filter:
-    brightness(1.14)
-    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.88))
-    drop-shadow(0 0 22px var(--crystal-glow));
+    brightness(1.15)
+    drop-shadow(0 10px 20px rgba(0, 0, 0, 0.88))
+    drop-shadow(0 0 18px var(--crystal-glow));
 }
 
 /* ==========================================================================
-   PHOTOREALISTIC FRACTURED QUARTZ BROKEN-STONE WATCHLIST CARD (.sb-crystal-card)
-   Asymmetric multi-shard broken stone (21 vertices on 390px mobile, 26 vertices
-   on >=420px desktop) with thick frosted-ice mineral walls, luminous V-notch
-   fracture joints, dark obsidian interior clarity, and chromatic dispersion.
+   PHOTOREALISTIC BROKEN-STONE WATCHLIST CARD (.sb-crystal-card)
+   Uses /assets/crystal/card-mobile.webp (<420px: 2 stacked broken shards with
+   real physical horizontal fracture gap) and /assets/crystal/card-wide.webp
+   (>=420px: 3 side-by-side jagged broken shards with cyan->violet->amber rims).
    ========================================================================== */
 .sb-crystal-card-shell {
   position: relative;
   filter:
-    drop-shadow(0 14px 26px rgba(0, 0, 0, 0.92))
-    drop-shadow(0 0 16px rgba(56, 208, 248, 0.22));
+    drop-shadow(0 12px 22px rgba(0, 0, 0, 0.88))
+    drop-shadow(0 0 14px rgba(56, 208, 248, 0.16));
 }
 
 .sb-crystal-card {
-  --crystal-pavilion-a: rgba(125, 224, 255, 0.42);
-  --crystal-pavilion-b: rgba(192, 132, 252, 0.3);
-  --crystal-glint: #ecfeff;
-
   position: relative;
   isolation: isolate;
   border-radius: 0 !important;
   border: none !important;
-  /* Mobile (<420px) uneven 21-vertex broken stone with top V-cleft, side sparkline fracture notches, and bottom cleft */
-  clip-path: polygon(
-    0.8% 7.5%,
-    3.6% 1.2%,
-    18% 0.4%,
-    48.5% 1.2%,
-    52.5% 5.2%,
-    56.8% 0.8%,
-    95.6% 1.4%,
-    99.2% 8.5%,
-    99.6% 43.5%,
-    97.4% 47.5%,
-    99.5% 51.5%,
-    99.1% 92%,
-    95.8% 98.8%,
-    43.5% 98.4%,
-    39.2% 94.6%,
-    34.8% 99.2%,
-    3.4% 98.6%,
-    0.6% 91.5%,
-    0.5% 51.5%,
-    2.6% 47.5%,
-    0.4% 43.5%
-  );
-  background:
-    /* Deep smoky obsidian clarity in the center so ticker, price & laser ribbon pop */
-    radial-gradient(
-      62% 58% at 50% 48%,
-      rgba(3, 10, 19, 0.92) 0%,
-      rgba(4, 12, 22, 0.88) 65%,
-      transparent 100%
-    ),
-    /* Thick luminous frosted-quartz edge pools (cyan top-left, violet mid-joint, emerald/amber bottom) */
-    radial-gradient(
-      52% 48% at 12% 8%,
-      rgba(125, 232, 255, 0.28) 0%,
-      transparent 68%
-    ),
-    radial-gradient(
-      46% 52% at 32% 94%,
-      rgba(56, 228, 212, 0.26) 0%,
-      transparent 64%
-    ),
-    radial-gradient(
-      46% 52% at 68% 94%,
-      rgba(192, 132, 252, 0.26) 0%,
-      transparent 64%
-    ),
-    radial-gradient(
-      45% 48% at 88% 8%,
-      rgba(186, 238, 255, 0.24) 0%,
-      transparent 66%
-    ),
-    linear-gradient(
-      174deg,
-      rgba(14, 34, 52, 0.9) 0%,
-      rgba(3, 10, 19, 0.96) 46%,
-      rgba(10, 26, 42, 0.94) 100%
-    ) !important;
+  background: transparent !important;
   box-shadow: none !important;
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-/* Frosted quartz grain inside broken-stone card bevels */
-.sb-crystal-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image: var(--crystal-frost-grain);
-  mix-blend-mode: screen;
-  opacity: 0.55;
+.sb-crystal-card::before,
+.sb-crystal-card::after {
+  display: none !important;
+  content: none !important;
 }
 
-/* Desktop & Landscape (>=420px): 26-vertex 3-shard broken mineral stone with deep top & bottom V-notch clefts */
-@media (min-width: 420px) {
-  .sb-crystal-card {
-    clip-path: polygon(
-      0.5% 14%,
-      2.6% 1.8%,
-      14% 0.4%,
-      27.6% 1.4%,
-      30.4% 9.8%,
-      33.5% 0.8%,
-      52% 1.4%,
-      67.2% 0.6%,
-      70.2% 10.2%,
-      73.5% 0.8%,
-      94.8% 1.6%,
-      98.8% 9.5%,
-      99.7% 25%,
-      99.2% 79%,
-      97.5% 97.6%,
-      94% 99.6%,
-      72.2% 99%,
-      67.8% 89.2%,
-      64.6% 99.4%,
-      46% 98.4%,
-      31.6% 99.4%,
-      27.9% 89.6%,
-      24.6% 99.4%,
-      4.4% 98.8%,
-      1.2% 90.5%,
-      0.3% 74%
-    );
-  }
-}
-
-.sb-crystal-card--bearish {
-  --crystal-pavilion-a: rgba(244, 63, 94, 0.34);
-  --crystal-pavilion-b: rgba(168, 85, 247, 0.32);
+.sb-crystal-card--bearish .sb-crystal-card-frame {
+  filter: hue-rotate(-16deg) saturate(1.1);
 }
 
 .sb-crystal-card:hover {
-  filter: brightness(1.09);
+  filter: brightness(1.08);
 }
 
-/* Mobile (<420px) fractured stone overlay & seams are ON at 390px; desktop (>=420px) switches to 3-column broken stone */
+/* Mobile (<420px) stacked 2-shard broken-stone frame ON at 390px; desktop (>=420px) switches to 3-shard wide frame */
 .sb-crystal-card-stone-mobile {
   display: block;
 }
@@ -542,17 +203,15 @@
     inset 0 -4px 8px -2px currentColor;
 }
 
-/* Recessed fractured crystal waveguide chamber for portrait LaserSparkline */
 .sb-crystal-waveguide-well {
-  background:
-    radial-gradient(84% 95% at 50% 50%, rgba(12, 40, 64, 0.34) 0%, transparent 100%);
+  background: transparent;
   border: none;
   box-shadow: none;
 }
 
 /* ==========================================================================
-   FLOATING 3D BRILLIANT-CUT GEMSTONE BOTTOM DOCK (NO OUTER ROUNDED CAPSULE)
-   Pointed cut-gemstone jewels floating directly over cards, matching photo-3.jpg.
+   FLOATING PHOTOREALISTIC CUT GEMSTONE BOTTOM DOCK (NO OUTER CAPSULE)
+   5 isolated photorealistic brilliant-cut gemstones floating cleanly above content.
    ========================================================================== */
 .sb-crystal-dock-tray {
   position: relative;
@@ -565,57 +224,23 @@
   -webkit-backdrop-filter: none;
 }
 
-/* Pointed hexagonal / marquise cut-gemstone dock keycap */
 .sb-crystal-dock-keycap {
   border-radius: 0 !important;
-  clip-path: polygon(
-    22% 0%,
-    78% 0%,
-    100% 34%,
-    100% 66%,
-    78% 100%,
-    22% 100%,
-    0% 66%,
-    0% 34%
-  ) !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
   transform: translateY(0) translateZ(0);
-  box-shadow:
-    inset 0 2.5px 3px var(--crystal-top-spec),
-    inset 0 10px 14px -4px var(--crystal-crown-a),
-    inset 0 -4px 4px rgba(0, 0, 0, 0.46),
-    inset 0 -6px 8px var(--crystal-prism-b),
-    inset 0 -16px 22px -4px var(--crystal-pavilion-a);
   filter:
-    drop-shadow(0 10px 16px rgba(0, 0, 0, 0.92))
-    drop-shadow(0 0 14px var(--crystal-glow));
-}
-
-@media (min-width: 768px) {
-  .sb-crystal-dock-keycap {
-    clip-path: polygon(
-      18% 0%,
-      82% 0%,
-      100% 42%,
-      100% 58%,
-      82% 100%,
-      18% 100%,
-      0% 58%,
-      0% 42%
-    ) !important;
-  }
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 0 12px var(--crystal-glow));
 }
 
 .sb-crystal-dock-keycap.sb-crystal-slab--active {
-  transform: translateY(-5px) scale(1.07) translateZ(0);
-  box-shadow:
-    inset 0 3px 3px rgba(255, 255, 255, 0.98),
-    inset 0 10px 16px -4px var(--crystal-crown-a),
-    inset 0 -4px 4px rgba(0, 0, 0, 0.4),
-    inset 0 -7px 10px var(--crystal-rim-strong),
-    inset 0 -18px 26px -4px var(--crystal-pavilion-a);
+  transform: translateY(-5px) scale(1.08) translateZ(0);
   filter:
-    drop-shadow(0 12px 22px rgba(0, 0, 0, 0.95))
-    drop-shadow(0 0 22px var(--crystal-glow));
+    brightness(1.14)
+    drop-shadow(0 12px 20px rgba(0, 0, 0, 0.96))
+    drop-shadow(0 0 20px var(--crystal-glow));
 }
 
 .sb-crystal-dock-keycap:active {
@@ -623,8 +248,7 @@
 }
 
 /* ==========================================================================
-   DAY MODE PRESERVATION (Crystal Menu Drawer & Header keep crisp dark crystal
-   + white text; Dock tray Day Mode rule lives in index.css to prevent double invert)
+   DAY MODE PRESERVATION
    ========================================================================== */
 html.day-mode [data-testid="crystal-mobile-menu"] .sb-hologlass-btn,
 html.day-mode .liquid-glass-header .sb-crystal-slab {
@@ -637,7 +261,6 @@ html.day-mode .liquid-glass-header .sb-crystal-slab {
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .sb-crystal-slab,
-  .sb-crystal-slab::after,
   .sb-crystal-card,
   .sb-crystal-dock-keycap,
   [data-testid="optical-hud-backdrop"] {
