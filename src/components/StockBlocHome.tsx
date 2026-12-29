@@ -620,7 +620,11 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
       {/* ═══════════════════════════════════════════════════════════════════════
           SECTION 1 — HERO: JAY / STOCK BLOC YOUTUBE (@stockbloc ONLY)
          ═══════════════════════════════════════════════════════════════════════ */}
-      <section aria-labelledby="sb-home-hero-heading" className="space-y-3 sm:space-y-6">
+      <section aria-labelledby="sb-home-hero-heading" className="relative space-y-3 sm:space-y-6">
+        <div
+          aria-hidden="true"
+          className="sb-hero-caustic-aura pointer-events-none absolute -inset-x-6 -inset-y-6 -z-10"
+        />
         <div
           data-testid="home-hero-two-pane"
           className="sb-fold-two-pane sb-fold-two-pane--weighted items-center"

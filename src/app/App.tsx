@@ -1267,9 +1267,9 @@ export function App() {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={`min-h-screen bg-[#03060a] grid-bg scanlines text-cyan-100 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-[calc(6rem+env(safe-area-inset-bottom,0px))] font-mono select-none antialiased relative overflow-x-clip`}
+      className={`min-h-screen sb-command-space-bg text-cyan-100 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-[calc(6rem+env(safe-area-inset-bottom,0px))] font-mono select-none antialiased relative overflow-x-clip`}
     >
-      {/* Subtle Optical HUD Backdrop (pure SVG rings & side ticks, zero fake telemetry) */}
+      {/* Subtle Optical HUD Backdrop (pure SVG rings, depth ticks, laser tendrils & caustics — zero fake telemetry) */}
       <OpticalHudBackdrop />
 
       {/* Alien Laser Scan Beam */}
@@ -1324,10 +1324,10 @@ export function App() {
       {/* Slim Optical Ticker Tape Ribbon with Pause-on-Hover - Hidden on default What Changed screen, agent routes, and The Arena simulation */}
       {!isAgentRoute && activeTab !== "what_changed" && activeTab !== "the_arena" && activeTab !== "build_hire" && (
         <div
-          className={`w-full h-[30px] bg-[#030812]/92 backdrop-blur-xl border-b px-3 flex items-center gap-2.5 text-xs font-mono transition-all relative z-[20] marquee-pause-on-hover ${
+          className={`w-full h-[30px] bg-[#051425]/62 backdrop-blur-md border-b px-3 flex items-center gap-2.5 text-xs font-mono transition-all relative z-[20] marquee-pause-on-hover ${
             isSyncingLiveQuotes
               ? "border-[#00f5d4] glitch-border-refresh"
-              : "border-cyan-500/18"
+              : "border-cyan-400/20"
           }`}
         >
           <span
@@ -1449,7 +1449,7 @@ export function App() {
             />
 
             {/* Single Unified Carved Crystal Watchlist Sorting Bar */}
-            <div className="mx-2 sm:mx-4 px-3.5 py-2 rounded-lg border border-cyan-300/25 bg-[#040e1a]/82 backdrop-blur-md shadow-[0_6px_18px_rgba(0,0,0,0.65)] flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
+            <div className="mx-2 sm:mx-4 px-3.5 py-2 rounded-lg border border-cyan-300/24 bg-[#061628]/56 backdrop-blur-md shadow-[0_6px_18px_rgba(1,6,14,0.52),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
               <div className="flex items-center gap-1.5 shrink-0 text-xs font-mono font-black text-[#5efce8]">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-[#5efce8]" />
                 <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#5efce8]">
@@ -1663,9 +1663,12 @@ export function App() {
               </div>
             </div>
 
-            {/* Alien Refractive Watchlist Chamber Container */}
-            <div className="relative w-full mt-1.5 bg-[#020608]/95 border border-[#00f5d4]/20 overflow-hidden min-h-[140px] alien-grid-subtle p-2 sm:p-3 transition-all duration-300 shadow-[inset_0_0_40px_rgba(0,245,212,0.04)]">
-              <div className="relative z-10 w-full space-y-2">
+            {/* Open Command-Space Watchlist Stage (no opaque black box behind crystal slabs) */}
+            <div
+              data-testid="watchlist-crystal-stage"
+              className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 py-1 transition-all duration-300"
+            >
+              <div className="relative z-10 w-full space-y-2.5">
 
               <AnimatePresence mode="popLayout">
                 {filteredStocks.length > 0 ? (

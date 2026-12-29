@@ -13,11 +13,132 @@
 }
 
 /* ==========================================================================
+   DEEP DARK COMMAND-SPACE SITE & MENU BACKGROUNDS (Slice 1)
+   Rich, calm deep navy-teal command space — never flat #000000 void.
+   Darker & calmer than crystal slabs so white specular ridges & colored
+   gemstone edge lights stand out cleanly without washing out labels.
+   ========================================================================== */
+.sb-command-space-bg {
+  background-color: #040c16;
+  background-image:
+    radial-gradient(
+      ellipse 78% 52% at 50% 18%,
+      rgba(0, 245, 212, 0.11) 0%,
+      rgba(20, 184, 166, 0.06) 36%,
+      rgba(14, 116, 144, 0.025) 62%,
+      transparent 82%
+    ),
+    radial-gradient(
+      ellipse 56% 42% at 18% 66%,
+      rgba(16, 185, 129, 0.075) 0%,
+      rgba(13, 148, 136, 0.03) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 52% 40% at 84% 34%,
+      rgba(56, 189, 248, 0.08) 0%,
+      rgba(6, 182, 212, 0.03) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 105% 95% at 50% 45%,
+      transparent 44%,
+      rgba(1, 5, 11, 0.58) 100%
+    ),
+    linear-gradient(
+      180deg,
+      #051120 0%,
+      #071829 28%,
+      #051322 62%,
+      #030b16 100%
+    );
+  background-attachment: fixed;
+}
+
+.sb-command-space-menu {
+  background-color: #040c16 !important;
+  background-image:
+    radial-gradient(
+      ellipse 88% 52% at 50% 34%,
+      rgba(0, 245, 212, 0.125) 0%,
+      rgba(20, 184, 166, 0.065) 38%,
+      rgba(16, 185, 129, 0.03) 62%,
+      transparent 84%
+    ),
+    radial-gradient(
+      ellipse 70% 45% at 50% 82%,
+      rgba(56, 189, 248, 0.08) 0%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 105% 96% at 50% 48%,
+      transparent 42%,
+      rgba(1, 4, 10, 0.64) 100%
+    ),
+    linear-gradient(
+      180deg,
+      #051120 0%,
+      #07192b 44%,
+      #040e1b 100%
+    );
+}
+
+.sb-optical-hud-backdrop {
+  opacity: 0.78;
+}
+
+.sb-hud-caustics-layer {
+  background-image:
+    radial-gradient(
+      circle at 50% 24%,
+      rgba(0, 245, 212, 0.075) 0%,
+      rgba(20, 184, 166, 0.035) 36%,
+      transparent 68%
+    ),
+    radial-gradient(
+      circle at 76% 62%,
+      rgba(16, 185, 129, 0.06) 0%,
+      transparent 54%
+    );
+}
+
+.sb-hero-caustic-aura {
+  background:
+    radial-gradient(
+      ellipse 74% 64% at 32% 48%,
+      rgba(0, 245, 212, 0.12) 0%,
+      rgba(20, 184, 166, 0.06) 42%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 56% 52% at 78% 42%,
+      rgba(16, 185, 129, 0.09) 0%,
+      rgba(56, 189, 248, 0.045) 48%,
+      transparent 78%
+    );
+}
+
+/* Translucent deep command-space header bar (no heavy opaque black bar) */
+.liquid-glass-header {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 18, 34, 0.72) 0%,
+    rgba(4, 13, 26, 0.78) 50%,
+    rgba(3, 10, 21, 0.84) 100%
+  );
+  backdrop-filter: blur(14px) saturate(185%);
+  -webkit-backdrop-filter: blur(14px) saturate(185%);
+}
+
+/* ==========================================================================
    BASE PHOTOREALISTIC QUARTZ CRYSTAL BAR (.sb-crystal-slab)
+   Brighter than the calm command space with crisp white specular top ridge
+   and restrained colored edge light; labels stay pure white with zero haze.
    ========================================================================== */
 .sb-crystal-slab {
-  --crystal-img-filter: hue-rotate(0deg) saturate(1.12) brightness(1.04);
-  --crystal-glow: rgba(0, 245, 212, 0.45);
+  --crystal-img-filter: hue-rotate(0deg) saturate(1.16) brightness(1.09) contrast(1.05);
+  --crystal-glow: rgba(0, 245, 212, 0.48);
+  --crystal-edge-aura: rgba(0, 245, 212, 0.24);
 
   position: relative;
   isolation: isolate;
@@ -26,7 +147,9 @@
   background: transparent !important;
   box-shadow: none !important;
   color: #ffffff;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.78));
+  filter:
+    drop-shadow(0 8px 16px rgba(1, 5, 12, 0.78))
+    drop-shadow(0 0 9px var(--crystal-edge-aura));
   transition:
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 180ms ease;
@@ -55,6 +178,26 @@
   pointer-events: none !important;
 }
 
+/* Crisp 1px top white specular ridge along crystal bars (zero label washout) */
+.sb-crystal-facets[data-crystal-frame-variant="slab"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.78) 28%,
+    rgba(240, 253, 255, 0.94) 50%,
+    rgba(255, 255, 255, 0.76) 72%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
 .sb-crystal-frame-img {
   position: absolute;
   inset: 0;
@@ -72,58 +215,65 @@
 
 /* Clear Ice Diamond (Secondary menu bars, Search prism, neutral surfaces) */
 .sb-crystal-slab--diamond {
-  --crystal-img-filter: saturate(0.28) brightness(1.06) contrast(1.05);
-  --crystal-glow: rgba(186, 230, 253, 0.36);
+  --crystal-img-filter: saturate(0.32) brightness(1.12) contrast(1.07);
+  --crystal-glow: rgba(186, 230, 253, 0.42);
+  --crystal-edge-aura: rgba(186, 230, 253, 0.22);
 }
 
 /* Luminous Ice Cyan (STOCK BLOC, WHAT CHANGED, BOOKS & STORE, THE ARENA, ARENA gem) */
 .sb-crystal-slab--cyan {
-  --crystal-img-filter: hue-rotate(0deg) saturate(1.18) brightness(1.06);
-  --crystal-glow: rgba(0, 245, 212, 0.55);
+  --crystal-img-filter: hue-rotate(0deg) saturate(1.22) brightness(1.11) contrast(1.05);
+  --crystal-glow: rgba(0, 245, 212, 0.58);
+  --crystal-edge-aura: rgba(0, 245, 212, 0.28);
 }
 
 /* Glacial Oceanic Teal */
 .sb-crystal-slab--teal {
-  --crystal-img-filter: hue-rotate(-14deg) saturate(1.15) brightness(1.02);
-  --crystal-glow: rgba(20, 184, 166, 0.48);
+  --crystal-img-filter: hue-rotate(-14deg) saturate(1.18) brightness(1.08) contrast(1.05);
+  --crystal-glow: rgba(20, 184, 166, 0.52);
+  --crystal-edge-aura: rgba(20, 184, 166, 0.25);
 }
 
 /* Cut Emerald (MARKETS, SUBSCRIBE ON YOUTUBE, Signed-In Chip) */
 .sb-crystal-slab--emerald {
-  --crystal-img-filter: hue-rotate(-44deg) saturate(1.42) brightness(1.04);
-  --crystal-glow: rgba(16, 224, 140, 0.58);
+  --crystal-img-filter: hue-rotate(-44deg) saturate(1.46) brightness(1.1) contrast(1.05);
+  --crystal-glow: rgba(16, 224, 140, 0.6);
+  --crystal-edge-aura: rgba(16, 224, 140, 0.28);
 }
 
 /* Cut Cobalt Sapphire (DEVELOPERS, DEVS gem, Menu jewel) */
 .sb-crystal-slab--sapphire {
-  --crystal-img-filter: hue-rotate(36deg) saturate(1.48) brightness(1.04);
-  --crystal-glow: rgba(59, 130, 246, 0.58);
+  --crystal-img-filter: hue-rotate(36deg) saturate(1.52) brightness(1.1) contrast(1.06);
+  --crystal-glow: rgba(59, 130, 246, 0.6);
+  --crystal-edge-aura: rgba(59, 130, 246, 0.28);
 }
 
 /* Luminous Amethyst (SHOP, COPILOT, SHOP BLOC PICKS) */
 .sb-crystal-slab--amethyst,
 .sb-crystal-slab--amethyst-edge {
-  --crystal-img-filter: hue-rotate(96deg) saturate(1.52) brightness(1.08);
-  --crystal-glow: rgba(192, 92, 255, 0.6);
+  --crystal-img-filter: hue-rotate(96deg) saturate(1.56) brightness(1.12) contrast(1.05);
+  --crystal-glow: rgba(192, 92, 255, 0.62);
+  --crystal-edge-aura: rgba(192, 92, 255, 0.28);
 }
 
 /* Warm Golden Topaz (ABOUT, MORE gem, MY BLOC) */
 .sb-crystal-slab--topaz {
-  --crystal-img-filter: hue-rotate(196deg) saturate(1.85) brightness(1.16);
-  --crystal-glow: rgba(250, 172, 34, 0.6);
+  --crystal-img-filter: hue-rotate(196deg) saturate(1.88) brightness(1.18) contrast(1.05);
+  --crystal-glow: rgba(250, 172, 34, 0.62);
+  --crystal-edge-aura: rgba(250, 172, 34, 0.28);
 }
 
 .sb-crystal-slab--interactive:hover {
   filter:
-    brightness(1.12)
-    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85))
+    brightness(1.14)
+    drop-shadow(0 9px 18px rgba(1, 5, 12, 0.85))
     drop-shadow(0 0 14px var(--crystal-glow));
 }
 
 .sb-crystal-slab--active {
   filter:
-    brightness(1.15)
-    drop-shadow(0 10px 20px rgba(0, 0, 0, 0.88))
+    brightness(1.16)
+    drop-shadow(0 10px 20px rgba(1, 5, 12, 0.88))
     drop-shadow(0 0 18px var(--crystal-glow));
 }
 
@@ -136,8 +286,8 @@
 .sb-crystal-card-shell {
   position: relative;
   filter:
-    drop-shadow(0 12px 22px rgba(0, 0, 0, 0.88))
-    drop-shadow(0 0 14px rgba(56, 208, 248, 0.16));
+    drop-shadow(0 14px 24px rgba(1, 6, 14, 0.84))
+    drop-shadow(0 0 16px rgba(56, 208, 248, 0.22));
 }
 
 .sb-crystal-card {
@@ -157,8 +307,12 @@
   content: none !important;
 }
 
+.sb-crystal-card-frame {
+  filter: brightness(1.1) contrast(1.06) saturate(1.14);
+}
+
 .sb-crystal-card--bearish .sb-crystal-card-frame {
-  filter: hue-rotate(-16deg) saturate(1.1);
+  filter: hue-rotate(-16deg) saturate(1.14) brightness(1.08) contrast(1.05);
 }
 
 .sb-crystal-card:hover {
@@ -231,15 +385,15 @@
   box-shadow: none !important;
   transform: translateY(0) translateZ(0);
   filter:
-    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.92))
-    drop-shadow(0 0 12px var(--crystal-glow));
+    drop-shadow(0 8px 14px rgba(1, 5, 12, 0.9))
+    drop-shadow(0 0 13px var(--crystal-glow));
 }
 
 .sb-crystal-dock-keycap.sb-crystal-slab--active {
   transform: translateY(-5px) scale(1.08) translateZ(0);
   filter:
-    brightness(1.14)
-    drop-shadow(0 12px 20px rgba(0, 0, 0, 0.96))
+    brightness(1.16)
+    drop-shadow(0 12px 20px rgba(1, 5, 12, 0.94))
     drop-shadow(0 0 20px var(--crystal-glow));
 }
 
@@ -249,11 +403,77 @@
 
 /* ==========================================================================
    DAY MODE PRESERVATION
+   Global html.day-mode inverts the command-space background into a calm,
+   bright glacial daylight canvas while dark crystal surfaces (header, menu,
+   Markets sheet, watchlist broken-stone cards, home CTAs, dock gems) are
+   double-inverted back to crisp dark crystal with readable white text.
    ========================================================================== */
-html.day-mode [data-testid="crystal-mobile-menu"] .sb-hologlass-btn,
-html.day-mode .liquid-glass-header .sb-crystal-slab {
-  filter: none;
+html.day-mode .sb-command-space-bg {
+  background-color: #0b1624;
+  background-image:
+    radial-gradient(
+      ellipse 80% 54% at 50% 18%,
+      rgba(16, 138, 152, 0.14) 0%,
+      rgba(14, 116, 144, 0.06) 44%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg,
+      #0c1828 0%,
+      #102033 45%,
+      #0b1624 100%
+    );
+}
+
+html.day-mode .sb-optical-hud-backdrop {
+  opacity: 0.56;
+}
+
+html.day-mode [data-testid="crystal-mobile-menu"],
+html.day-mode .sb-crystal-card-shell,
+html.day-mode .sb-crystal-card,
+html.day-mode .sb-crystal-slab {
+  filter: invert(1) hue-rotate(180deg);
   color: #ffffff !important;
+}
+
+/* Elements nested inside already-inverted dark crystal zones must NOT invert a second time */
+html.day-mode .liquid-glass-header .sb-crystal-slab,
+html.day-mode [data-testid="crystal-mobile-menu"] .sb-crystal-slab,
+html.day-mode [data-testid="crystal-mobile-menu"] .sb-hologlass-btn,
+html.day-mode [data-testid="floating-glass-pill-nav"] [data-testid="crystal-dock-tray"] .sb-crystal-slab,
+html.day-mode .sb-crystal-card-shell .sb-crystal-card,
+html.day-mode [data-testid="the-arena-root"] .sb-crystal-slab {
+  filter:
+    drop-shadow(0 6px 14px rgba(1, 5, 12, 0.72))
+    drop-shadow(0 0 8px var(--crystal-edge-aura));
+  color: #ffffff !important;
+}
+
+/* Because Framer Motion writes inline filter: blur(0px) on .sb-crystal-card-shell, invert the inner .sb-crystal-card cleanly */
+html.day-mode .sb-crystal-card-shell {
+  filter: none;
+}
+
+html.day-mode .sb-crystal-card-shell > .sb-crystal-card {
+  filter:
+    invert(1)
+    hue-rotate(180deg)
+    drop-shadow(0 12px 20px rgba(1, 6, 14, 0.55));
+}
+
+html.day-mode .sb-crystal-slab img,
+html.day-mode [data-testid="crystal-mobile-menu"] img,
+html.day-mode .sb-crystal-card img,
+html.day-mode [data-testid="home-hero-arena-cta"] img,
+html.day-mode [data-testid="home-hero-subscribe-cta"] img,
+html.day-mode [data-testid="home-hero-shop-cta"] img,
+html.day-mode [data-testid="floating-glass-pill-nav"] [data-testid="crystal-dock-tray"] img {
+  filter: var(--crystal-img-filter, none);
+}
+
+html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
+  filter: brightness(1.08) contrast(1.05) saturate(1.12);
 }
 
 /* ==========================================================================
@@ -263,7 +483,8 @@ html.day-mode .liquid-glass-header .sb-crystal-slab {
   .sb-crystal-slab,
   .sb-crystal-card,
   .sb-crystal-dock-keycap,
-  [data-testid="optical-hud-backdrop"] {
+  [data-testid="optical-hud-backdrop"],
+  [data-testid="optical-hud-menu-backdrop"] {
     transition: none !important;
     animation: none !important;
     transform: none !important;

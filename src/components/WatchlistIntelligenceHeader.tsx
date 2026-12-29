@@ -50,7 +50,7 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
 
   return (
     <div className="w-full px-2 sm:px-4 pt-2.5 pb-1 font-martian">
-      <div className="rounded-xl border border-cyan-300/25 bg-[#040e1a]/82 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.7)] p-2.5 sm:p-3.5 space-y-2.5">
+      <div className="rounded-xl border border-cyan-300/24 bg-[#061628]/56 backdrop-blur-md shadow-[0_8px_24px_rgba(1,6,14,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] p-2.5 sm:p-3.5 space-y-2.5">
         {/* Primary Command Row: Telemetry Pills + Chart Mode & Sync Controls */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Left: Market Status, Data Freshness, Asset Count & Feed Source */}

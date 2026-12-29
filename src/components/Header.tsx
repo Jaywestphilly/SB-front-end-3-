@@ -28,6 +28,7 @@ import { ViewTab } from "../types";
 import { TAB_TO_ROUTE } from "../app/router";
 import { AccountMenuChip } from "./AccountMenuChip";
 import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
+import { OpticalHudBackdrop } from "./ui/OpticalHudBackdrop";
 
 const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
   !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
@@ -704,19 +705,13 @@ export const Header: React.FC<HeaderProps> = ({
         <div
           data-testid="crystal-mobile-menu"
           style={{ position: "fixed" }}
-          className="sm:hidden fixed inset-x-0 top-[58px] bottom-0 z-[55] bg-[#020810] border-t border-cyan-300/20 px-3.5 pt-2.5 pb-28 space-y-3 animate-in fade-in duration-150 overflow-y-auto"
+          className="sm:hidden fixed inset-x-0 top-[58px] bottom-0 z-[55] bg-[#020810] sb-command-space-menu border-t border-cyan-300/20 px-3.5 pt-2.5 pb-28 space-y-3 animate-in fade-in duration-150 overflow-y-auto"
         >
-          {/* Subtle Optical HUD Rings inside the full-screen Crystal Menu */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 400 720"
-            preserveAspectRatio="xMidYMid slice"
-            className="pointer-events-none fixed inset-x-0 top-[58px] bottom-0 w-full h-[calc(100dvh-58px)] opacity-45 z-0"
-          >
-            <circle cx="200" cy="300" r="115" fill="none" stroke="rgba(103,232,249,0.22)" strokeWidth="1" strokeDasharray="3 8" />
-            <circle cx="200" cy="300" r="175" fill="none" stroke="rgba(0,245,212,0.18)" strokeWidth="0.9" />
-            <circle cx="200" cy="300" r="240" fill="none" stroke="rgba(186,230,253,0.14)" strokeWidth="0.85" strokeDasharray="2 10" />
-          </svg>
+          {/* Full Command-Space Optical HUD Backdrop inside the Crystal Menu (rings, depth ticks, laser tendrils, caustics, vignette) */}
+          <OpticalHudBackdrop
+            variant="menu"
+            className="!top-[58px] !h-[calc(100dvh-58px)]"
+          />
 
           {/* Slim truthful live feed status line (real data status only — zero fake head-tracking text) */}
           {!compact && !minimalMobile && !hideDataStatus && (

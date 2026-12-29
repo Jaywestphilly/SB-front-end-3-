@@ -118,7 +118,12 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(menu.style.position).toBe("fixed");
     expect(menu.className).toContain("bottom-0");
     expect(menu.className).toContain("bg-[#020810]");
+    expect(menu.className).toContain("sb-command-space-menu");
     expect(menu.className).toContain("pb-28");
+    const menuHud = screen.getByTestId("optical-hud-menu-backdrop");
+    expect(menuHud).toHaveAttribute("aria-hidden", "true");
+    expect(menuHud.className).toContain("pointer-events-none");
+    expect(menuHud.textContent || "").toBe("");
 
     // Exact photo-2 mockup grid items, canonical routes & unlocked gemstone tones
     const expectedLinks: Array<{ name: RegExp; href: string; tone: string }> = [
@@ -304,7 +309,7 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(screen.getByText(/Quote delayed/i)).toBeInTheDocument();
   });
 
-  it("OpticalHudBackdrop respects prefers-reduced-motion, never blocks taps, omits fake telemetry, and crystalTheme.css includes reduced-motion and carved crystal card rules", () => {
+  it("OpticalHudBackdrop renders command-space calibration rings, depth tick rails, diagonal laser tendrils, caustics & vignette with reduced-motion and coarse-pointer guardrails", () => {
     const originalMatchMedia = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: query.includes("prefers-reduced-motion"),
@@ -318,15 +323,47 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     }));
 
     try {
-      render(<OpticalHudBackdrop />);
+      const { unmount } = render(<OpticalHudBackdrop />);
       const hud = screen.getByTestId("optical-hud-backdrop");
       expect(hud).toHaveAttribute("aria-hidden", "true");
       expect(hud).toHaveAttribute("data-reduced-motion", "true");
       expect(hud.className).toContain("pointer-events-none");
       expect(hud.textContent || "").toBe("");
-      expect(hud.innerHTML).not.toMatch(/head tracking|parallax coherence|99\.4%/i);
+      expect(hud.innerHTML).not.toMatch(/head tracking|parallax coherence|99\.4%|sensor|Z1|Z2/i);
+      // Pure SVG gradients + vectors only — zero expensive feGaussianBlur filters
+      expect(hud.innerHTML).not.toContain("feGaussianBlur");
+      // Required geometric command-space layers
+      expect(hud.querySelector('[data-hud-layer="calibration-rings"]')).not.toBeNull();
+      expect(hud.querySelector('[data-hud-layer="depth-tick-rails"]')).not.toBeNull();
+      expect(hud.querySelector('[data-hud-layer="laser-tendrils"]')).not.toBeNull();
+      expect(hud.querySelector('[data-hud-layer="vignette"]')).not.toBeNull();
+      // Soft cyan / teal / emerald caustic stops
+      expect(hud.innerHTML).toContain("#00f5d4");
+      expect(hud.innerHTML).toContain("#14b8a6");
+      expect(hud.innerHTML).toContain("#10b981");
       const svg = hud.querySelector("svg");
       expect(svg?.style.transform || "").toBe("");
+      unmount();
+
+      // Mobile coarse-pointer check: parallax must stay OFF
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes("pointer: coarse"),
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      render(<OpticalHudBackdrop />);
+      const mobileHud = screen.getByTestId("optical-hud-backdrop");
+      expect(mobileHud).toHaveAttribute("data-coarse-pointer", "true");
+      expect(mobileHud).toHaveAttribute("data-reduced-motion", "false");
+      fireEvent.pointerMove(window, { clientX: 250, clientY: 320 });
+      const mobileSvg = mobileHud.querySelector("svg");
+      expect(mobileSvg?.style.transform || "").toBe("");
     } finally {
       window.matchMedia = originalMatchMedia;
     }
@@ -336,6 +373,11 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
       "utf-8"
     );
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(css).toContain(".sb-command-space-bg");
+    expect(css).toContain(".sb-command-space-menu");
+    expect(css).toContain(".sb-hero-caustic-aura");
+    expect(css).toContain('html.day-mode [data-testid="crystal-mobile-menu"]');
+    expect(css).toContain("html.day-mode .sb-crystal-card-shell");
     expect(css).toContain(".sb-crystal-slab--amethyst");
     expect(css).toContain(".sb-crystal-slab--topaz");
     expect(css).toContain(".sb-crystal-card");
@@ -347,6 +389,15 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     // Card shell uses transparent background so shared WebP broken-stone silhouette defines the shape (no rectangular box)
     expect(css).toMatch(/\.sb-crystal-card\s*\{[^}]*background:\s*transparent\s*!important;/s);
 
+    // App shell uses deep command-space background and open watchlist stage (no opaque black box)
+    const appSource = fs.readFileSync(
+      path.resolve(process.cwd(), "src/app/App.tsx"),
+      "utf-8"
+    );
+    expect(appSource).toContain("sb-command-space-bg");
+    expect(appSource).toContain('data-testid="watchlist-crystal-stage"');
+    expect(appSource).not.toContain("bg-[#020608]/95");
+
     // Home hero CTAs reuse the exact shared sb-crystal-slab crystal-bar class (zero fourth style)
     const homeSource = fs.readFileSync(
       path.resolve(process.cwd(), "src/components/StockBlocHome.tsx"),
@@ -355,6 +406,7 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(homeSource).toContain('data-testid="home-hero-arena-cta"');
     expect(homeSource).toContain('data-testid="home-hero-subscribe-cta"');
     expect(homeSource).toContain('data-testid="home-hero-shop-cta"');
+    expect(homeSource).toContain("sb-hero-caustic-aura");
     expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--cyan");
     expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--emerald");
     expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--amethyst");

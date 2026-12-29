@@ -5,9 +5,9 @@
 :root {
   color-scheme: dark;
   /* Stock Bloc Alien Financial Intelligence Design Tokens */
-  --sb-bg: #030508;
-  --sb-bg-subtle: #070b12;
-  --sb-surface: #0a0e17;
+  --sb-bg: #040c16;
+  --sb-bg-subtle: #071626;
+  --sb-surface: #0a182a;
   --sb-surface-elevated: #0f1522;
   --sb-surface-card: rgba(10, 15, 25, 0.84);
   --sb-bronze: #d49a6a;
@@ -1100,16 +1100,17 @@ a:hover .font-alien,
   position: absolute;
   left: 0;
   right: 0;
-  height: 2px;
+  height: 1px;
+  opacity: 0.22;
   background: linear-gradient(
     90deg,
     transparent,
-    #00ff88,
-    #00f2ff,
+    rgba(0, 245, 212, 0.75),
+    rgba(56, 189, 248, 0.75),
     transparent
   );
-  box-shadow: 0 0 10px #00ff88;
-  animation: scan-beam 4s linear infinite;
+  box-shadow: 0 0 8px rgba(0, 245, 212, 0.35);
+  animation: scan-beam 6s linear infinite;
   pointer-events: none;
 }
 
