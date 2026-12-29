@@ -65,7 +65,7 @@ export const LabsChrome: React.FC<LabsChromeProps> = ({
               href="/labs"
               onClick={(e) => handleAnchorNav(e, "labs")}
               aria-current={activeTab === "labs" ? "page" : undefined}
-              className={`px-2.5 py-1 text-[11px] font-mono border whitespace-nowrap transition-colors ${
+              className={`min-h-[38px] inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-mono border whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
                 activeTab === "labs"
                   ? "bg-[#00f5d4]/15 text-[#00f5d4] border-[#00f5d4]/60 font-bold"
                   : "bg-[#04141d]/70 text-slate-300 border-[#00f5d4]/20 hover:border-[#00f5d4]/50 hover:text-white"
@@ -81,7 +81,7 @@ export const LabsChrome: React.FC<LabsChromeProps> = ({
                   href={mod.path}
                   onClick={(e) => handleAnchorNav(e, mod.tab)}
                   aria-current={isCurrent ? "page" : undefined}
-                  className={`px-2.5 py-1 text-[11px] font-mono border whitespace-nowrap transition-colors ${
+                  className={`min-h-[38px] inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-mono border whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4] ${
                     isCurrent
                       ? "bg-[#00f5d4]/15 text-[#00f5d4] border-[#00f5d4]/60 font-bold"
                       : "bg-[#04141d]/70 text-slate-300 border-[#00f5d4]/20 hover:border-[#00f5d4]/50 hover:text-white"

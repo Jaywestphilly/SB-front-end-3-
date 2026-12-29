@@ -1790,7 +1790,11 @@ export function App() {
 
         {activeTab === "dyson_swarm" && (
           <LabsChrome activeTab="dyson_swarm" onSelectTab={handleSelectTab}>
-            <DysonSwarmHub />
+            <DysonSwarmHub
+              allStocks={stocks}
+              onSelectStock={setSelectedStock}
+              onSelectTab={handleSelectTab}
+            />
           </LabsChrome>
         )}
 
@@ -1805,7 +1809,10 @@ export function App() {
 
         {activeTab === "labs_forecasts" && (
           <LabsChrome activeTab="labs_forecasts" onSelectTab={handleSelectTab}>
-            <LabsForecastsView />
+            <LabsForecastsView
+              allStocks={stocks}
+              onSelectStock={setSelectedStock}
+            />
           </LabsChrome>
         )}
 
@@ -1817,13 +1824,16 @@ export function App() {
 
         {activeTab === "labs_research" && (
           <LabsChrome activeTab="labs_research" onSelectTab={handleSelectTab}>
-            <LabsResearchView />
+            <LabsResearchView
+              allStocks={stocks}
+              onSelectStock={setSelectedStock}
+            />
           </LabsChrome>
         )}
 
         {activeTab === "labs_arena" && (
           <LabsChrome activeTab="labs_arena" onSelectTab={handleSelectTab}>
-            <LabsArenaView />
+            <LabsArenaView onSelectTab={handleSelectTab} />
           </LabsChrome>
         )}
 

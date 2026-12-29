@@ -51,9 +51,11 @@ import {
   Check,
   AlertTriangle,
   RotateCcw,
+  Terminal,
+  FileJson,
 } from "lucide-react";
 import { triggerHaptic } from "../../utils/haptics";
-import { DysonLiveData } from "../../types";
+import { DysonLiveData, StockTicker, ViewTab } from "../../types";
 import { OrbitalLaunchEconomics } from "./dyson/OrbitalLaunchEconomics";
 import { SpacePowerArbitrage } from "./dyson/SpacePowerArbitrage";
 import { LaserMeshLatencyMatrix } from "./dyson/LaserMeshLatencyMatrix";
@@ -301,7 +303,21 @@ const MISSION_CATEGORIES: MissionCategory[] = [
   },
 ];
 
-export const DysonSwarmHub: React.FC = () => {
+export interface DysonSwarmHubProps {
+  allStocks?: StockTicker[];
+  onSelectStock?: (stock: StockTicker) => void;
+  onSelectTab?: (tab: ViewTab) => void;
+}
+
+const DYSON_SAMPLE_CURL = `curl -s "https://stockbloc.ai.studio/api/v1/space/telemetry/sample" | jq .`;
+const DYSON_LIVE_CURL = `# Paid x402 endpoint ($0.05 USDC on Base · no API key)
+curl -i "https://stockbloc.ai.studio/api/v1/space/telemetry"`;
+
+export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
+  allStocks = [],
+  onSelectStock,
+  onSelectTab,
+}) => {
   const [activeSubTab, setActiveSubTab] = useSubTabUrl<DysonSubTab>(
     "/labs/dyson-swarm",
     [
@@ -338,6 +354,66 @@ export const DysonSwarmHub: React.FC = () => {
 
   const [activeVideo, setActiveVideo] = useState<(typeof SPACE_DOCUMENTARIES)[0] | null>(null);
   const [viewAllFlatTabs, setViewAllFlatTabs] = useState(false);
+
+  // Agent API & Sample Preview drawer state
+  const [showAgentApiPanel, setShowAgentApiPanel] = useState(false);
+  const [telemetrySample, setTelemetrySample] = useState<any | null>(null);
+  const [loadingTelemetrySample, setLoadingTelemetrySample] = useState(false);
+  const [telemetrySampleError, setTelemetrySampleError] = useState<string | null>(null);
+  const [copiedApiKey, setCopiedApiKey] = useState<string | null>(null);
+
+  const handleOpenSpaceEquity = useCallback(
+    (quote: SpaceQuoteItem) => {
+      if (!onSelectStock) return;
+      triggerHaptic("selection");
+      const sym = quote.symbol.toUpperCase();
+      const existing = allStocks.find((s) => s.symbol.toUpperCase() === sym);
+      if (existing) {
+        onSelectStock(existing);
+        return;
+      }
+      onSelectStock({
+        symbol: sym,
+        name: quote.name || sym,
+        price: typeof quote.price === "number" ? quote.price : 0,
+        change: typeof quote.change === "number" ? quote.change : 0,
+        changePercent: typeof quote.changePercent === "number" ? quote.changePercent : 0,
+        category: "energy",
+        sparkline: [],
+        history: {},
+        marketCap: "—",
+        high52: typeof quote.price === "number" ? quote.price : 0,
+        low52: typeof quote.price === "number" ? quote.price : 0,
+        volume: "—",
+        description: quote.role || `${quote.name} — Space & Orbital Power Infrastructure`,
+        tags: ["Space & Orbital Power"],
+      });
+    },
+    [allStocks, onSelectStock]
+  );
+
+  const handleLoadTelemetrySample = useCallback(async () => {
+    setLoadingTelemetrySample(true);
+    setTelemetrySampleError(null);
+    try {
+      const res = await fetch("/api/v1/space/telemetry/sample", {
+        credentials: "same-origin",
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setTelemetrySample(await res.json());
+    } catch {
+      setTelemetrySampleError("Could not load free telemetry sample right now.");
+    } finally {
+      setLoadingTelemetrySample(false);
+    }
+  }, []);
+
+  const handleCopyApiSnippet = useCallback((key: string, text: string) => {
+    triggerHaptic("selection");
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedApiKey(key);
+    setTimeout(() => setCopiedApiKey((prev) => (prev === key ? null : prev)), 2000);
+  }, []);
 
   // Interactive Education Lab state
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
@@ -412,6 +488,10 @@ export const DysonSwarmHub: React.FC = () => {
     }
   }, [activeSubTab, spaceNews.length]);
 
+  const satcatHasLiveCounts = Boolean(
+    satcatData && (satcatData.totalInOrbit > 0 || satcatData.operationalCount > 0)
+  );
+
   const operationalSats =
     satcatData?.operationalCount && satcatData.operationalCount > 0
       ? satcatData.operationalCount
@@ -422,13 +502,33 @@ export const DysonSwarmHub: React.FC = () => {
       ? satcatData.totalInOrbit
       : dysonLiveData?.fleet_metrics?.total_in_orbit || null;
 
-  const raisingSats =
-    typeof satcatData?.raisingOrPartialCount === "number"
-      ? satcatData.raisingOrPartialCount
-      : dysonLiveData?.fleet_metrics?.raising_or_partial ?? null;
+  const raisingSats = satcatHasLiveCounts
+    ? satcatData!.raisingOrPartialCount
+    : typeof dysonLiveData?.fleet_metrics?.raising_or_partial === "number"
+      ? dysonLiveData.fleet_metrics.raising_or_partial
+      : null;
+
+  const rawInclination = satcatHasLiveCounts
+    ? satcatData!.inclinationBreakdown
+    : dysonLiveData?.fleet_metrics?.inclination_breakdown || null;
 
   const inclinationBreakdown =
-    satcatData?.inclinationBreakdown || dysonLiveData?.fleet_metrics?.inclination_breakdown || null;
+    rawInclination &&
+    (rawInclination.shell53Deg > 0 ||
+      rawInclination.shell43Deg > 0 ||
+      rawInclination.polarSso97Deg > 0 ||
+      rawInclination.otherOr33To70Deg > 0)
+      ? rawInclination
+      : null;
+
+  const satcatSourceLabel = satcatHasLiveCounts
+    ? satcatData!.source
+    : dysonLiveData?.fleet_metrics?.satcat_source ||
+      (totalInOrbitSats ? "CelesTrak SATCAT (cached)" : satcatData?.source || "Pending CelesTrak Poll");
+
+  const satcatLatestLaunchDate = satcatHasLiveCounts
+    ? satcatData!.latestLaunchDate
+    : dysonLiveData?.fleet_metrics?.latest_starlink_launch_date || null;
 
   // Next confirmed future orbital launch ONLY (never synthetic countdowns)
   const nextUpcomingLaunch = useMemo(() => {
@@ -643,8 +743,8 @@ export const DysonSwarmHub: React.FC = () => {
                 CelesTrak SATCAT Starlink Telemetry
               </span>
               <span>
-                {satcatData?.source || dysonLiveData?.fleet_metrics?.satcat_source || "Pending CelesTrak Poll"}
-                {satcatData?.latestLaunchDate ? ` · Latest SATCAT launch: ${satcatData.latestLaunchDate}` : ""}
+                {satcatSourceLabel}
+                {satcatLatestLaunchDate ? ` · Latest SATCAT launch: ${satcatLatestLaunchDate}` : ""}
               </span>
             </div>
 
@@ -704,7 +804,12 @@ export const DysonSwarmHub: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-neutral-400">
               <span className="text-emerald-300 font-semibold flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5" />
-                Live Public Space & Power Infrastructure Equities
+                Live Public Space &amp; Power Infrastructure Equities
+                {onSelectStock ? (
+                  <span className="text-[10px] text-slate-400 font-normal">
+                    · Click any ticker for SEC filings &amp; SB Score
+                  </span>
+                ) : null}
               </span>
               <span>
                 {spaceQuotes?.asOf
@@ -718,12 +823,25 @@ export const DysonSwarmHub: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 font-mono tabular-nums">
               {(spaceQuotes?.quotes || []).map((q) => {
                 const isUp = typeof q.changePercent === "number" && q.changePercent >= 0;
+                const InteractiveTag = onSelectStock ? "button" : "div";
                 return (
-                  <div
+                  <InteractiveTag
                     key={q.symbol}
-                    className="p-2.5 rounded-xl bg-black/60 border border-white/10 flex flex-col justify-between"
+                    {...(onSelectStock
+                      ? {
+                          type: "button" as const,
+                          onClick: () => handleOpenSpaceEquity(q),
+                          "aria-label": `Inspect ${q.symbol} (${q.name}) dossier`,
+                        }
+                      : {})}
+                    data-testid={`dyson-equity-card-${q.symbol}`}
+                    className={`p-2.5 rounded-xl bg-black/60 border border-white/10 flex flex-col justify-between text-left min-h-[76px] ${
+                      onSelectStock
+                        ? "hover:border-[#00f5d4]/60 hover:bg-[#051829]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                        : ""
+                    }`}
                   >
-                    <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center justify-between gap-1 w-full">
                       <span className="text-xs font-black text-white">${q.symbol}</span>
                       {typeof q.changePercent === "number" ? (
                         <span className={`text-[10px] font-bold ${isUp ? "text-emerald-400" : "text-rose-400"}`}>
@@ -737,13 +855,158 @@ export const DysonSwarmHub: React.FC = () => {
                     <div className="text-sm font-black text-cyan-200 mt-1">
                       {typeof q.price === "number" ? `$${q.price.toFixed(2)}` : "Unavailable"}
                     </div>
-                    <div className="text-[10px] text-neutral-400 truncate" title={q.role}>
+                    <div className="text-[10px] text-neutral-300 truncate w-full" title={q.role}>
                       {q.name}
                     </div>
-                  </div>
+                    {q.role && (
+                      <div className="text-[9.5px] text-cyan-300/80 truncate w-full mt-0.5">
+                        {q.role}
+                      </div>
+                    )}
+                  </InteractiveTag>
                 );
               })}
             </div>
+          </div>
+
+          {/* INVESTORS & AI AGENTS ACTION STRIP */}
+          <div className="pt-2 border-t border-white/10 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="dyson-agent-api-toggle"
+                  onClick={() => {
+                    triggerHaptic("selection");
+                    setShowAgentApiPanel((prev) => !prev);
+                  }}
+                  className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    showAgentApiPanel
+                      ? "bg-[#00f5d4]/20 border-[#00f5d4] text-[#00f5d4]"
+                      : "bg-black/60 border-[#00f5d4]/35 hover:border-[#00f5d4] text-cyan-100"
+                  }`}
+                >
+                  <Terminal className="w-3.5 h-3.5 shrink-0" />
+                  <span>Agent Space Telemetry API ($0.05 x402 · Free Sample)</span>
+                </button>
+
+                {onSelectTab && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic("selection");
+                        onSelectTab("satellite_map");
+                      }}
+                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-white/15 hover:border-[#00f5d4]/60 bg-black/50 text-xs font-mono text-slate-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Globe className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
+                      <span>3D Globe &amp; Grid Radar</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic("selection");
+                        onSelectTab("labs_backtest");
+                      }}
+                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-white/15 hover:border-[#00f5d4]/60 bg-black/50 text-xs font-mono text-slate-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Activity className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
+                      <span>Backtest Space &amp; Power Basket</span>
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <a
+                href="/api/v1/space/telemetry/sample"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[11px] font-mono text-[#00f5d4] hover:underline inline-flex items-center gap-1"
+              >
+                <span>Open raw sample JSON</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+
+            {showAgentApiPanel && (
+              <div
+                data-testid="dyson-agent-api-panel"
+                className="rounded-2xl border border-[#00f5d4]/30 bg-[#030b16]/95 p-4 space-y-3"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
+                      Machine-Readable Space &amp; Orbital Power Telemetry
+                    </h3>
+                    <p className="text-xs font-sans text-slate-300 max-w-2xl">
+                      Autonomous agents can pull live CelesTrak Starlink SATCAT counts, Launch Library 2 orbital launch windows, and space/power equity quotes in one JSON payload via{" "}
+                      <code className="font-mono text-cyan-200">GET /api/v1/space/telemetry</code> ($0.05 USDC on Base via x402, no API key).
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-testid="dyson-load-sample-btn"
+                    onClick={handleLoadTelemetrySample}
+                    disabled={loadingTelemetrySample}
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#00f5d4]/50 bg-[#00f5d4]/10 hover:bg-[#00f5d4]/20 text-xs font-mono font-bold text-[#00f5d4] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <FileJson className="w-3.5 h-3.5 shrink-0" />
+                    <span>{loadingTelemetrySample ? "Loading Sample..." : "Preview Free Sample JSON"}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-white/10 bg-black/60 p-3 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-mono uppercase tracking-wider text-emerald-300 font-bold">
+                        1. Free Schema Sample (No Payment)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyApiSnippet("sample", DYSON_SAMPLE_CURL)}
+                        className="px-2 py-1 rounded-lg border border-white/15 text-[10px] font-mono text-slate-200 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        {copiedApiKey === "sample" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedApiKey === "sample" ? "Copied" : "Copy"}</span>
+                      </button>
+                    </div>
+                    <pre className="text-[11px] font-mono text-cyan-200 overflow-x-auto">{DYSON_SAMPLE_CURL}</pre>
+                  </div>
+
+                  <div className="rounded-xl border border-white/10 bg-black/60 p-3 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-mono uppercase tracking-wider text-cyan-300 font-bold">
+                        2. Live x402 Endpoint ($0.05 USDC)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyApiSnippet("live", DYSON_LIVE_CURL)}
+                        className="px-2 py-1 rounded-lg border border-white/15 text-[10px] font-mono text-slate-200 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        {copiedApiKey === "live" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedApiKey === "live" ? "Copied" : "Copy"}</span>
+                      </button>
+                    </div>
+                    <pre className="text-[11px] font-mono text-slate-200 overflow-x-auto">{DYSON_LIVE_CURL}</pre>
+                  </div>
+                </div>
+
+                {telemetrySampleError && (
+                  <p className="text-xs font-mono text-amber-300">{telemetrySampleError}</p>
+                )}
+
+                {telemetrySample && (
+                  <pre
+                    data-testid="dyson-telemetry-sample-preview"
+                    className="p-3 rounded-xl bg-black/80 border border-[#00f5d4]/20 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-64"
+                  >
+                    {JSON.stringify(telemetrySample, null, 2)}
+                  </pre>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
