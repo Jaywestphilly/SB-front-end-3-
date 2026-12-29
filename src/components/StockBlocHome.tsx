@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { StockTicker, ViewTab } from "../types";
 import { WhatChangedHome } from "./WhatChangedHome";
+import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 import { triggerHaptic } from "../utils/haptics";
 
 export const STOCK_BLOC_CHANNEL_ID = "UCwNl7IKcxlC3fuA38VFReOw";
@@ -614,76 +615,91 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
   return (
     <div
       data-testid="stockbloc-home"
-      className="sb-fold-container w-full max-w-3xl min-[900px]:max-w-6xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-16 space-y-12 sm:space-y-16"
+      className="sb-fold-container w-full max-w-3xl min-[900px]:max-w-6xl mx-auto px-3 sm:px-6 pt-2 sm:pt-8 pb-24 space-y-10 sm:space-y-16"
     >
       {/* ═══════════════════════════════════════════════════════════════════════
           SECTION 1 — HERO: JAY / STOCK BLOC YOUTUBE (@stockbloc ONLY)
          ═══════════════════════════════════════════════════════════════════════ */}
-      <section aria-labelledby="sb-home-hero-heading" className="space-y-6">
+      <section aria-labelledby="sb-home-hero-heading" className="space-y-3 sm:space-y-6">
         <div
           data-testid="home-hero-two-pane"
           className="sb-fold-two-pane sb-fold-two-pane--weighted items-center"
         >
           {/* Left Pane: Editorial Headline & Subscribe CTA */}
-          <div className="sb-fold-pane-left space-y-5">
-            <div className="text-xs font-mono uppercase tracking-[0.22em] text-[#00f5d4]">
+          <div className="sb-fold-pane-left space-y-2 sm:space-y-5">
+            <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.22em] text-[#00f5d4]">
               Jay &middot; @stockbloc on YouTube
             </div>
 
             <h1
               id="sb-home-hero-heading"
-              className="text-[clamp(2.1rem,4.4vw,3.55rem)] font-black font-display text-[#f2faff] tracking-tight leading-[1.06] text-balance"
+              className="text-[clamp(1.75rem,4.4vw,3.55rem)] font-black font-display text-[#f2faff] tracking-tight leading-[1.03] text-balance"
             >
               Stock Bloc.
-              <span className="block text-[#00f5d4] mt-1">
+              <span className="block text-[#00f5d4] mt-0.5 sm:mt-1">
                 Markets, Filings &amp; Gear.
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base font-sans text-[#cde2f0] leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-base font-sans text-[#cde2f0] leading-snug sm:leading-relaxed max-w-xl">
               Watch Jay&apos;s latest deep dives directly from the{" "}
               <span className="font-mono text-[#00f5d4]">@stockbloc</span>{" "}
               channel, shop official Bloc Picks apparel, and check live SEC
               filing triggers below.
             </p>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            {/* Primary & Secondary CTAs — shared sb-crystal-slab crystal bars */}
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-3 pt-0.5 max-w-md sm:max-w-none">
               <a
                 href="/the-arena"
                 data-testid="home-hero-arena-cta"
+                data-crystal-tone="cyan"
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                   e.preventDefault();
                   triggerHaptic("selection");
                   onSelectTab("the_arena");
                 }}
-                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-extrabold text-xs sm:text-sm uppercase tracking-wider text-white cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[44px] sm:min-h-[52px] px-5 py-2 sm:py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.09em] text-white cursor-pointer"
               >
-                <Target className="w-4 h-4 shrink-0 text-[#00f5d4]" aria-hidden="true" />
-                <span>PLAY THE ARENA</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0 text-white" aria-hidden="true" />
+                <CrystalFacetsOverlay />
+                <span className="inline-flex items-center gap-2.5">
+                  <Target className="w-4 h-4 shrink-0 text-[#5efce8] drop-shadow-[0_0_8px_rgba(0,245,212,0.8)]" aria-hidden="true" />
+                  <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">PLAY THE ARENA</span>
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0 text-cyan-100" aria-hidden="true" />
               </a>
 
               <a
                 href={STOCK_BLOC_SUBSCRIBE_URL}
+                data-testid="home-hero-subscribe-cta"
+                data-crystal-tone="emerald"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerHaptic("selection")}
-                className="sb-hologlass-btn sb-hologlass-btn--green xeno-cmd-btn-emerald min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs sm:text-sm uppercase tracking-wider text-white cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive min-h-[44px] sm:min-h-[52px] px-5 py-2 sm:py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] text-white cursor-pointer"
               >
-                <Youtube className="w-4 h-4 shrink-0 text-emerald-300" aria-hidden="true" />
-                <span>Subscribe on YouTube</span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <CrystalFacetsOverlay />
+                <span className="inline-flex items-center gap-2.5">
+                  <Youtube className="w-4 h-4 shrink-0 text-emerald-200 drop-shadow-[0_0_8px_rgba(16,185,129,0.85)]" aria-hidden="true" />
+                  <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">Subscribe on YouTube</span>
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0 text-emerald-100" aria-hidden="true" />
               </a>
 
               <a
                 href="#bloc-picks"
+                data-testid="home-hero-shop-cta"
+                data-crystal-tone="amethyst"
                 onClick={() => triggerHaptic("light")}
-                className="sb-hologlass-btn sb-hologlass-btn--purple xeno-cmd-btn min-h-[44px] px-5 py-3 inline-flex items-center justify-center gap-2 text-white font-mono font-bold text-xs sm:text-sm uppercase tracking-wider cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--purple sb-crystal-slab sb-crystal-slab--amethyst sb-crystal-slab--interactive min-h-[44px] sm:min-h-[52px] px-5 py-2 sm:py-3 inline-flex items-center justify-between sm:justify-center gap-2.5 xeno-cmd-btn text-white font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4 shrink-0 text-purple-300" aria-hidden="true" />
-                <span>Shop Bloc Picks</span>
+                <CrystalFacetsOverlay />
+                <span className="inline-flex items-center gap-2.5">
+                  <ShoppingBag className="w-4 h-4 shrink-0 text-fuchsia-200 drop-shadow-[0_0_8px_rgba(192,132,252,0.85)]" aria-hidden="true" />
+                  <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">Shop Bloc Picks</span>
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0 text-fuchsia-200 sm:hidden" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -692,7 +708,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
           <div className="sb-fold-pane-right">
             <div
               data-testid="hero-latest-video-frame"
-              className="sb-terminal-frame sb-accent-teal p-3 sm:p-4 space-y-3.5"
+              className="sb-terminal-frame sb-accent-teal p-2.5 sm:p-4 space-y-2 sm:space-y-3.5"
             >
               {videosLoading ? (
                 <div

@@ -14,6 +14,7 @@ import {
   Bot,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
+import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 
 interface CategoryTabsProps {
   selectedCategory: SectorCategory | "all";
@@ -97,6 +98,7 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
                     : "sb-crystal-slab--diamond text-slate-100 hover:text-white"
                 }`}
               >
+                <CrystalFacetsOverlay />
                 <Icon
                   className={`w-3.5 h-3.5 shrink-0 ${
                     isActive ? "text-[#5efce8]" : "text-cyan-300"

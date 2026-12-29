@@ -1752,6 +1752,8 @@ html.day-mode > body > [data-testid="arena-execution-deck"] {
 
 /* Standalone dark crystal CTAs & floating BottomNav crystal dock tray sitting on light Day Mode surfaces keep opaque dark obsidian crystal base so light backgrounds never leak through */
 html.day-mode [data-testid="home-hero-arena-cta"],
+html.day-mode [data-testid="home-hero-subscribe-cta"],
+html.day-mode [data-testid="home-hero-shop-cta"],
 html.day-mode [data-testid="home-arena-tile-cta"],
 html.day-mode [data-testid="floating-glass-pill-nav"] [data-testid="crystal-dock-tray"] {
   filter: invert(1) hue-rotate(180deg);
