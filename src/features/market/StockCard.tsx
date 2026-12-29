@@ -1115,7 +1115,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               </span>
 
               <span
-                className={`font-display font-extrabold text-[15.5px] min-[380px]:text-[17.5px] tracking-wide leading-none truncate ${
+                className={`font-display font-extrabold text-[17px] min-[380px]:text-[19px] sm:text-[21px] tracking-wide leading-none truncate ${
                   isSyncing
                     ? "glitch-text-refresh text-[#00f5d4]"
                     : isQuotePending
@@ -1130,7 +1130,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                               ? "text-orange-100"
                               : isPurple
                                 ? "text-fuchsia-100"
-                                : "text-[#e8fbff] drop-shadow-[0_0_10px_rgba(56,228,248,0.38)]"
+                                : "text-[#a5f8ff] drop-shadow-[0_0_12px_rgba(56,228,248,0.48)]"
                 }`}
               >
                 ${stock.symbol}
@@ -1221,8 +1221,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             ) : (
               <>
                 <span
-                  className={`font-mono tabular-nums-strict font-bold text-[16px] min-[380px]:text-[18px] sm:text-[19px] tracking-tight leading-tight whitespace-nowrap ${
-                    isSyncing ? "glitch-text-refresh text-[#00f5d4]" : "text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]"
+                  className={`font-mono tabular-nums-strict font-bold text-[18px] min-[380px]:text-[20px] sm:text-[22px] tracking-tight leading-tight whitespace-nowrap ${
+                    isSyncing ? "glitch-text-refresh text-[#00f5d4]" : "text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)]"
                   }`}
                 >
                   $

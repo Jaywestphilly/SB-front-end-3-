@@ -424,12 +424,12 @@ export const Header: React.FC<HeaderProps> = ({
           minimalMobile ? "py-1.5 min-h-[50px] sm:py-0 sm:h-[62px]" : "py-2 sm:py-0 sm:h-[62px]"
         } flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-1.5 gap-y-1.5 sm:gap-2.5 relative`}
       >
-        {/* Brand Identity — Faceted Crystal STOCK BLOC Emblem (2-line stacked on <640px for single-row phone header) */}
+        {/* Brand Identity — Sculpted Quartz Crystal Cluster + Pointed STOCK BLOC Blade */}
         <a
           href="/"
           data-testid="crystal-brand-emblem"
           data-crystal-tone="cyan"
-          className="order-1 sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2 sm:px-3 py-1 sm:py-1.5 flex items-center gap-1.5 sm:gap-2.5 shrink-0 group cursor-pointer"
+          className="order-1 sb-crystal-slab sb-crystal-slab--cyan sb-crystal-emblem-blade sb-crystal-slab--interactive pl-2 pr-3 sm:pl-2.5 sm:pr-4 py-1 sm:py-1.5 flex items-center gap-1.5 sm:gap-2.5 shrink-0 group cursor-pointer"
           onClick={(e) => {
             if (!isPlainLeftClick(e)) return;
             e.preventDefault();
@@ -440,11 +440,24 @@ export const Header: React.FC<HeaderProps> = ({
           title="Stock Bloc — What Changed"
         >
           <CrystalFacetsOverlay />
-          <div className="relative shrink-0">
+          <div className="relative shrink-0 flex items-center justify-center">
+            {/* Translucent quartz crystal spikes radiating behind the SB crest (matches photo-3.jpg) */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 54 54"
+              className="pointer-events-none absolute -inset-2 w-[calc(100%+16px)] h-[calc(100%+16px)] opacity-85"
+            >
+              <polygon points="27,1 32,16 22,16" fill="rgba(165,243,252,0.52)" stroke="rgba(240,253,255,0.85)" strokeWidth="0.7" />
+              <polygon points="6,10 20,20 14,27" fill="rgba(103,232,249,0.44)" stroke="rgba(224,248,255,0.75)" strokeWidth="0.65" />
+              <polygon points="48,10 34,20 40,27" fill="rgba(192,132,252,0.38)" stroke="rgba(240,232,255,0.75)" strokeWidth="0.65" />
+              <polygon points="3,36 17,30 19,38" fill="rgba(56,189,248,0.44)" stroke="rgba(206,242,255,0.72)" strokeWidth="0.65" />
+              <polygon points="10,50 22,38 28,44" fill="rgba(45,212,191,0.44)" stroke="rgba(204,251,241,0.72)" strokeWidth="0.65" />
+              <polygon points="44,49 32,37 38,32" fill="rgba(125,211,252,0.4)" stroke="rgba(224,248,255,0.7)" strokeWidth="0.65" />
+            </svg>
             <StockBlocLogo
               size="sm"
               showText={false}
-              className="group-hover:scale-105 transition-transform duration-200 drop-shadow-[0_0_12px_rgba(0,245,212,0.55)]"
+              className="relative z-10 group-hover:scale-105 transition-transform duration-200 drop-shadow-[0_0_14px_rgba(0,245,212,0.68)]"
             />
           </div>
           <div className="min-w-0">
@@ -491,7 +504,7 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               aria-label={`Data feed status: ${liveStatus.label}`}
               data-status-severity={liveStatus.severity}
-              className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2.5 py-1.5 min-h-[38px] sm:min-h-[36px] text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap max-w-full sm:max-w-[290px] min-w-0 text-white ${
+              className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-3 py-1.5 min-h-[38px] sm:min-h-[36px] text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap max-w-full sm:max-w-[290px] min-w-0 text-white ${
                 liveStatus.severity === "fresh"
                   ? "sb-hologlass-btn--green sb-crystal-slab--teal"
                   : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"
@@ -516,7 +529,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         )}
 
-        {/* Center: Faceted Crystal Command Search Trigger (⌘K) — lg+ so 844px landscape never clips */}
+        {/* Center: Tapered Quartz Prism Command Search Trigger (⌘K) — lg+ so 844px landscape never clips */}
         <div className="hidden lg:flex lg:order-3 flex-1 max-w-md mx-2">
           <button
             type="button"
@@ -525,7 +538,7 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenSearch();
             }}
             data-crystal-tone="diamond"
-            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive w-full min-h-[44px] px-3.5 py-1.5 text-left flex items-center justify-between gap-2 text-xs text-white group cursor-pointer"
+            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive w-full min-h-[44px] px-4 py-1.5 text-left flex items-center justify-between gap-2 text-xs text-white group cursor-pointer"
             title="Search tickers, filings, or views (⌘K)"
           >
             <CrystalFacetsOverlay />
@@ -541,9 +554,9 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        {/* Right: Persistent Account Chip + Octagonal Mobile Quick Actions + Desktop Workstation Actions */}
+        {/* Right: Persistent Account Chip + Brilliant-Cut Mobile Jewels + Desktop Gemstone Actions */}
         <div className="order-2 sm:order-4 flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto sm:ml-0">
-          {/* Mobile Search Gem (< 640px) */}
+          {/* Mobile Search Brilliant-Cut Octagonal Jewel (< 640px) */}
           <button
             type="button"
             onClick={() => {
@@ -551,14 +564,14 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenSearch();
             }}
             data-crystal-tone="cyan"
-            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label="Search tickers"
           >
-            <CrystalFacetsOverlay />
-            <Search className="w-4 h-4 text-white" />
+            <CrystalFacetsOverlay variant="keycap" />
+            <Search className="w-4 h-4 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]" />
           </button>
 
-          {/* Landscape Phone / Tablet Search Gem (640px - 1023px) */}
+          {/* Landscape Phone / Tablet Search Brilliant-Cut Jewel (640px - 1023px) */}
           <button
             type="button"
             onClick={() => {
@@ -566,14 +579,14 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenSearch();
             }}
             data-crystal-tone="cyan"
-            className="hidden sm:flex lg:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer"
+            className="hidden sm:flex lg:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer"
             title="Search tickers (⌘K)"
           >
-            <CrystalFacetsOverlay />
-            <Search className="w-4 h-4 text-white" />
+            <CrystalFacetsOverlay variant="keycap" />
+            <Search className="w-4 h-4 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]" />
           </button>
 
-          {/* Desktop Workstation Actions (>= 640px) — Unlocked Mockup Gemstone Palette */}
+          {/* Desktop Workstation Actions (>= 640px) — Tapered Cut Gemstones matching photo-3.jpg */}
           <button
             type="button"
             onClick={() => {
@@ -581,10 +594,10 @@ export const Header: React.FC<HeaderProps> = ({
               if (onOpenAiAssistant) onOpenAiAssistant();
             }}
             data-crystal-tone="amethyst"
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--purple sb-crystal-slab sb-crystal-slab--amethyst sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-3 lg:px-3.5 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--purple sb-crystal-slab sb-crystal-slab--amethyst sb-crystal-slab--interactive min-h-[44px] px-4 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="Launch AI Market Copilot Chat"
           >
-            <CrystalFacetsOverlay />
+            <CrystalFacetsOverlay variant="keycap" />
             <Sparkles className="w-3.5 h-3.5 text-fuchsia-200" />
             <span>COPILOT</span>
           </button>
@@ -598,10 +611,10 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("my_bloc");
             }}
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--amber sb-crystal-slab sb-crystal-slab--topaz sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-3 lg:px-3.5 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--amber sb-crystal-slab sb-crystal-slab--topaz sb-crystal-slab--interactive min-h-[44px] px-4 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="My Bloc Saved Portfolio"
           >
-            <CrystalFacetsOverlay />
+            <CrystalFacetsOverlay variant="keycap" />
             <UserCheck className="w-3.5 h-3.5 text-amber-200" />
             <span>MY BLOC</span>
           </a>
@@ -614,7 +627,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onOpenBloombergTerminal();
               }}
               data-crystal-tone="diamond"
-              className="hidden xl:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-3 py-1.5 text-white text-[11px] font-alien-hud font-black tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+              className="hidden xl:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-3.5 py-1.5 text-white text-[11px] font-alien-hud font-black tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
               title="Open SB Terminal Workstation"
             >
               <CrystalFacetsOverlay />
@@ -631,12 +644,12 @@ export const Header: React.FC<HeaderProps> = ({
                 onToggleDayMode();
               }}
               data-crystal-tone="diamond"
-              className={`hidden lg:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 text-[10px] font-mono font-bold items-center justify-center gap-1 cursor-pointer shrink-0 text-white ${
+              className={`hidden lg:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-jewel-btn sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 text-[10px] font-mono font-bold items-center justify-center gap-1 cursor-pointer shrink-0 text-white ${
                 isDayMode ? "sb-hologlass-btn--active sb-crystal-slab--active" : "xeno-cmd-btn"
               }`}
               title="Toggle Day Mode / Dark Mode"
             >
-              <CrystalFacetsOverlay />
+              <CrystalFacetsOverlay variant="keycap" />
               <Contrast className="w-4 h-4" />
             </button>
           )}
@@ -648,10 +661,10 @@ export const Header: React.FC<HeaderProps> = ({
               onOpenShare();
             }}
             data-crystal-tone="diamond"
-            className="hidden lg:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer shrink-0"
+            className="hidden lg:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-jewel-btn sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer shrink-0"
             title="Share Stock Bloc"
           >
-            <CrystalFacetsOverlay />
+            <CrystalFacetsOverlay variant="keycap" />
             <Share2 className="w-4 h-4" />
           </button>
 
@@ -662,7 +675,7 @@ export const Header: React.FC<HeaderProps> = ({
             testIdPrefix="header-account"
           />
 
-          {/* Mobile Hamburger Menu Gem (< 640px) */}
+          {/* Mobile Hamburger Menu Brilliant-Cut Sapphire Jewel (< 640px) */}
           <button
             type="button"
             onClick={() => {
@@ -670,15 +683,15 @@ export const Header: React.FC<HeaderProps> = ({
               setIsMobileMenuOpen((prev) => !prev);
             }}
             data-crystal-tone="sapphire"
-            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-jewel-btn sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label={isMobileMenuOpen ? "Close menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
           >
-            <CrystalFacetsOverlay />
+            <CrystalFacetsOverlay variant="keycap" />
             {isMobileMenuOpen ? (
-              <X className="w-5 h-5 text-white" />
+              <X className="w-5 h-5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]" />
             ) : (
-              <Menu className="w-5 h-5 text-white" />
+              <Menu className="w-5 h-5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]" />
             )}
           </button>
         </div>

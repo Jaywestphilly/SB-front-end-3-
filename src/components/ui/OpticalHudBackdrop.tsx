@@ -66,7 +66,7 @@ export const OpticalHudBackdrop: React.FC = () => {
       data-testid="optical-hud-backdrop"
       data-reduced-motion={reducedMotion ? "true" : "false"}
       aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none opacity-[0.22]"
+      className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none opacity-[0.52]"
     >
       <svg
         viewBox="0 0 1000 1000"
@@ -82,81 +82,107 @@ export const OpticalHudBackdrop: React.FC = () => {
         }
       >
         <defs>
-          <radialGradient id="sb-hud-vignette" cx="50%" cy="46%" r="58%">
-            <stop offset="0%" stopColor="#00f5d4" stopOpacity="0.12" />
-            <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.04" />
+          <radialGradient id="sb-hud-vignette" cx="50%" cy="46%" r="60%">
+            <stop offset="0%" stopColor="#00f5d4" stopOpacity="0.16" />
+            <stop offset="38%" stopColor="#38bdf8" stopOpacity="0.08" />
+            <stop offset="72%" stopColor="#8b5cf6" stopOpacity="0.045" />
             <stop offset="100%" stopColor="#020810" stopOpacity="0" />
           </radialGradient>
+          <linearGradient id="sb-hud-ray-cyan" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#67e8f9" stopOpacity="0" />
+            <stop offset="50%" stopColor="#67e8f9" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#c084fc" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="sb-hud-ray-gold" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fbbf24" stopOpacity="0" />
+            <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
+          </linearGradient>
         </defs>
 
         <rect width="1000" height="1000" fill="url(#sb-hud-vignette)" />
 
-        {/* Concentric optical rings */}
+        {/* Subtle diagonal volumetric crystal refraction beams */}
+        <line x1="80" y1="120" x2="920" y2="820" stroke="url(#sb-hud-ray-cyan)" strokeWidth="2.2" />
+        <line x1="920" y1="140" x2="100" y2="840" stroke="url(#sb-hud-ray-gold)" strokeWidth="1.8" />
+
+        {/* Concentric optical calibration rings matching photo-4.jpg */}
         <circle
           cx="500"
           cy="480"
-          r="210"
+          r="165"
           fill="none"
-          stroke="rgba(56, 189, 248, 0.28)"
+          stroke="rgba(103, 232, 249, 0.24)"
+          strokeWidth="1"
+          strokeDasharray="2 7"
+        />
+        <circle
+          cx="500"
+          cy="480"
+          r="235"
+          fill="none"
+          stroke="rgba(56, 189, 248, 0.32)"
+          strokeWidth="1.1"
+          strokeDasharray="4 10"
+        />
+        <circle
+          cx="500"
+          cy="480"
+          r="325"
+          fill="none"
+          stroke="rgba(0, 245, 212, 0.26)"
+          strokeWidth="0.95"
+        />
+        <circle
+          cx="500"
+          cy="480"
+          r="435"
+          fill="none"
+          stroke="rgba(186, 230, 253, 0.2)"
           strokeWidth="0.9"
-          strokeDasharray="3 9"
-        />
-        <circle
-          cx="500"
-          cy="480"
-          r="315"
-          fill="none"
-          stroke="rgba(0, 245, 212, 0.22)"
-          strokeWidth="0.8"
-        />
-        <circle
-          cx="500"
-          cy="480"
-          r="430"
-          fill="none"
-          stroke="rgba(186, 230, 253, 0.16)"
-          strokeWidth="0.8"
-          strokeDasharray="1 12"
+          strokeDasharray="1.5 11"
         />
 
         {/* Subtle cross-axis horizon & meridian rails */}
         <line
-          x1="40"
+          x1="36"
           y1="480"
-          x2="960"
+          x2="964"
           y2="480"
-          stroke="rgba(56, 189, 248, 0.12)"
-          strokeWidth="0.7"
+          stroke="rgba(56, 189, 248, 0.16)"
+          strokeWidth="0.8"
         />
         <line
           x1="500"
-          y1="60"
+          y1="56"
           x2="500"
           y2="920"
-          stroke="rgba(56, 189, 248, 0.1)"
-          strokeWidth="0.7"
+          stroke="rgba(56, 189, 248, 0.13)"
+          strokeWidth="0.8"
         />
 
-        {/* Left side depth-scale ruler ticks (pure visual geometry, no synthetic telemetry text) */}
-        <g stroke="rgba(0, 245, 212, 0.34)" strokeWidth="1">
-          <line x1="28" y1="310" x2="28" y2="650" />
-          <line x1="28" y1="340" x2="42" y2="340" />
-          <line x1="28" y1="410" x2="38" y2="410" />
-          <line x1="28" y1="480" x2="48" y2="480" />
-          <line x1="28" y1="550" x2="38" y2="550" />
-          <line x1="28" y1="620" x2="42" y2="620" />
-          <circle cx="16" cy="480" r="2.5" fill="#00f5d4" stroke="none" />
+        {/* Left side depth-scale ruler ticks (pure visual geometry, zero fake telemetry text) */}
+        <g stroke="rgba(103, 232, 249, 0.48)" strokeWidth="1.15">
+          <line x1="28" y1="295" x2="28" y2="665" />
+          <line x1="28" y1="325" x2="44" y2="325" />
+          <line x1="28" y1="402" x2="40" y2="402" />
+          <line x1="28" y1="480" x2="52" y2="480" />
+          <line x1="28" y1="558" x2="40" y2="558" />
+          <line x1="28" y1="635" x2="44" y2="635" />
+          <circle cx="15" cy="480" r="6" fill="rgba(0, 245, 212, 0.22)" stroke="none" />
+          <circle cx="15" cy="480" r="2.8" fill="#5efce8" stroke="none" />
         </g>
 
         {/* Right side depth-scale ruler ticks */}
-        <g stroke="rgba(0, 245, 212, 0.34)" strokeWidth="1">
-          <line x1="972" y1="310" x2="972" y2="650" />
-          <line x1="958" y1="340" x2="972" y2="340" />
-          <line x1="962" y1="410" x2="972" y2="410" />
-          <line x1="952" y1="480" x2="972" y2="480" />
-          <line x1="962" y1="550" x2="972" y2="550" />
-          <line x1="958" y1="620" x2="972" y2="620" />
-          <circle cx="984" cy="480" r="2.5" fill="#00f5d4" stroke="none" />
+        <g stroke="rgba(103, 232, 249, 0.48)" strokeWidth="1.15">
+          <line x1="972" y1="295" x2="972" y2="665" />
+          <line x1="956" y1="325" x2="972" y2="325" />
+          <line x1="960" y1="402" x2="972" y2="402" />
+          <line x1="948" y1="480" x2="972" y2="480" />
+          <line x1="960" y1="558" x2="972" y2="558" />
+          <line x1="956" y1="635" x2="972" y2="635" />
+          <circle cx="985" cy="480" r="6" fill="rgba(0, 245, 212, 0.22)" stroke="none" />
+          <circle cx="985" cy="480" r="2.8" fill="#5efce8" stroke="none" />
         </g>
       </svg>
     </div>
