@@ -3210,50 +3210,86 @@ app.get('/api/stock-chart/:symbol', async (req, res) => {
   }
 });
 
-// 10. Dyson Swarm & Orbital Space Telemetry Updates Endpoint via Google Search Grounding
-app.get('/api/dyson/space-updates', geminiAiLimiter, async (req, res) => {
+// 10. Dyson Swarm & Orbital Space Telemetry Updates Endpoint (Live Telemetry + Optional Grounding)
+async function buildLiveSpaceUpdatesPayload() {
+  const bundle = await fetchSpaceTelemetryBundle();
+  const satcat = bundle.starlinkConstellation;
+  const upcoming = Array.isArray(bundle.launches?.upcoming) ? bundle.launches.upcoming : [];
+  const quotes = Array.isArray(bundle.spaceAndPowerEquities?.quotes)
+    ? bundle.spaceAndPowerEquities.quotes.filter((q) => q.available && typeof q.price === 'number')
+    : [];
+
+  const bullets: string[] = [];
+  if (satcat && satcat.operationalCount > 0) {
+    bullets.push(
+      `CelesTrak SATCAT reports ${satcat.operationalCount.toLocaleString()} operational Starlink satellites (${satcat.totalInOrbit.toLocaleString()} total in orbit${satcat.latestLaunchDate ? `, latest launch ${satcat.latestLaunchDate}` : ''}).`
+    );
+  }
+  for (const launch of upcoming.slice(0, 2)) {
+    const netLabel = launch.net ? new Date(launch.net).toUTCString() : 'TBD';
+    bullets.push(
+      `${launch.provider || 'Launch Provider'}: ${launch.name} scheduled NET ${netLabel}${launch.launchSite ? ` (${launch.launchSite})` : ''}.`
+    );
+  }
+  if (quotes.length > 0) {
+    const movers = [...quotes]
+      .filter((q) => typeof q.changePercent === 'number')
+      .sort((a, b) => Math.abs(b.changePercent || 0) - Math.abs(a.changePercent || 0))
+      .slice(0, 3)
+      .map((q) => `${q.symbol} $${(q.price as number).toFixed(2)} (${(q.changePercent as number) >= 0 ? '+' : ''}${(q.changePercent as number).toFixed(2)}%)`)
+      .join(' · ');
+    if (movers) {
+      bullets.push(`Space & orbital power equities live tape: ${movers}.`);
+    }
+  }
+
+  const nextMajorLaunch = upcoming[0]
+    ? `${upcoming[0].name}${upcoming[0].launchSite ? ` (${upcoming[0].launchSite})` : ''}`
+    : 'No confirmed upcoming orbital window currently reported';
+
+  const starlinkCountEstimate =
+    satcat && satcat.operationalCount > 0
+      ? `${satcat.operationalCount.toLocaleString()} Operational (${satcat.totalInOrbit.toLocaleString()} In Orbit · CelesTrak SATCAT)`
+      : 'Unavailable (CelesTrak SATCAT unreachable)';
+
+  return {
+    summary:
+      bullets.length > 0
+        ? 'Live orbital telemetry loaded from CelesTrak SATCAT, Launch Library 2, and public space/power equity feeds.'
+        : 'Live orbital telemetry sources are temporarily unavailable.',
+    bulletPoints:
+      bullets.length > 0
+        ? bullets
+        : ['Upstream space telemetry feeds did not return fresh records on this poll. Check /api/v1/space/telemetry or retry shortly.'],
+    starlinkCountEstimate,
+    nextMajorLaunch,
+    sources: bundle.sources,
+    stale: Boolean(satcat?.stale && bundle.launches?.stale),
+    lastUpdated: bundle.asOf,
+  };
+}
+
+app.get('/api/dyson/space-updates', geminiAiLimiter, async (_req, res) => {
   try {
     const ai = getGenAI();
     if (!ai) {
-      // Fallback: Use free public API from The Space Devs
-      const spaceRes = await fetch('https://ll.thespacedevs.com/2.2.0/launch/upcoming?limit=4');
-      const spaceData = await spaceRes.json();
-      
-      let bullets = [
-        "SpaceX Starship Flight 14 preparation underway at Starbase with Starship V3 prototype testing.",
-        "Planet Labs Pelican-2 high-res satellite launched on SpaceX Transporter-12 rideshare.",
-        "Starlink Direct-to-Cell constellation expands with over 6,480 active satellites in LEO.",
-        "SpaceX Falcon 9 achieves over 180 consecutive successful booster landings."
-      ];
-      
-      let nextLaunch = "Starship Flight 14 (Starbase, TX)";
-      
-      if (spaceData.results && spaceData.results.length > 0) {
-        bullets = spaceData.results.map((r: any) => `${r.launch_service_provider?.name || 'Provider'}: ${r.name} scheduled for ${new Date(r.net).toLocaleDateString()}. ${r.mission?.description?.substring(0, 100) || ''}...`);
-        nextLaunch = `${spaceData.results[0].name} (${spaceData.results[0].pad?.location?.name})`;
-      }
-
-      return res.json({
-        summary: "Live global orbital telemetry loaded via The Space Devs open API.",
-        bulletPoints: bullets,
-        starlinkCountEstimate: "6,480+ Active Satellites (Estimated)",
-        nextMajorLaunch: nextLaunch,
-        lastUpdated: new Date().toISOString()
-      });
+      const livePayload = await buildLiveSpaceUpdatesPayload();
+      return res.json(livePayload);
     }
 
+    const liveBaseline = await buildLiveSpaceUpdatesPayload().catch(() => null);
     const prompt = `Search Google for the latest official status and dates for:
-1. SpaceX recent and upcoming launches (Starship Flight 14/15, Falcon 9, Starlink V2 Mini/V3 batches).
+1. SpaceX recent and upcoming orbital launches (Falcon 9, Starship, Starlink deployments).
 2. Planet Labs satellite fleet updates (SuperDove, SkySat, Pelican, Tanager hyperspectral).
-3. Total active Starlink satellite count in orbit and Direct-to-Cell network expansion.
+3. Current operational Starlink satellite count in orbit and Direct-to-Cell network expansion.
 
-Summarize the key developments in 4 concise, high-impact bullet points with precise dates, numbers, and technical specs.
+Summarize verified developments in 4 concise, factual bullet points with dates and figures. Do not invent numbers.
 Return raw JSON adhering strictly to:
 {
   "summary": "1-sentence overarching summary of space manifest status",
   "bulletPoints": ["bullet point 1", "bullet point 2", "bullet point 3", "bullet point 4"],
-  "starlinkCountEstimate": "e.g. 6,480+ Active Satellites",
-  "nextMajorLaunch": "e.g. Starship Flight 14 (Starbase)"
+  "starlinkCountEstimate": "verified active satellite count with source",
+  "nextMajorLaunch": "next confirmed major orbital launch"
 }`;
 
     const response = await generateContentWithRetry(ai, {
@@ -3269,52 +3305,52 @@ Return raw JSON adhering strictly to:
       try {
         const parsed = JSON.parse(jsonMatch[0]);
         return res.json({
-          summary: parsed.summary || "Latest space manifest updates retrieved via Google Search Grounding.",
-          bulletPoints: Array.isArray(parsed.bulletPoints) && parsed.bulletPoints.length > 0 ? parsed.bulletPoints : [
-            "SpaceX Falcon 9 continues rapid launch cadence for Starlink V2 Mini payloads.",
-            "Planet Labs expanding high-resolution Pelican and Tanager hyperspectral fleets.",
-            "Starlink Direct-to-Cell constellation scaling low-altitude orbital coverage.",
-            "Starship orbital testing advancing towards full booster and ship recovery."
-          ],
-          starlinkCountEstimate: parsed.starlinkCountEstimate || "6,480+ Active Satellites",
-          nextMajorLaunch: parsed.nextMajorLaunch || "Starship Flight 14 (Starbase, TX)",
-          lastUpdated: new Date().toISOString()
+          summary: parsed.summary || liveBaseline?.summary || 'Latest space manifest updates retrieved via Google Search Grounding.',
+          bulletPoints:
+            Array.isArray(parsed.bulletPoints) && parsed.bulletPoints.length > 0
+              ? parsed.bulletPoints
+              : liveBaseline?.bulletPoints || [],
+          starlinkCountEstimate:
+            parsed.starlinkCountEstimate || liveBaseline?.starlinkCountEstimate || 'Unavailable',
+          nextMajorLaunch:
+            parsed.nextMajorLaunch || liveBaseline?.nextMajorLaunch || 'Unavailable',
+          lastUpdated: new Date().toISOString(),
         });
-      } catch (e) {
-        // Fallback
+      } catch {
+        // Fall through to live telemetry baseline
       }
     }
 
-    res.json({
-      summary: "Real-time orbital tracking synced via Google Search Grounding.",
-      bulletPoints: [
-        "SpaceX Starship Flight 14 prep underway at Starbase with Starship V3 prototype testing.",
-        "Planet Labs Pelican-2 high-res satellite launched on SpaceX Transporter-12 rideshare.",
-        "Starlink Direct-to-Cell constellation expands with over 680 active satellites in orbit.",
-        "SpaceX Falcon 9 achieves over 180 consecutive successful landings across droneships."
-      ],
-      starlinkCountEstimate: "6,480+ Active Satellites",
-      nextMajorLaunch: "Starship Flight 14 (Starbase, TX)",
-      lastUpdated: new Date().toISOString()
+    if (liveBaseline) {
+      return res.json(liveBaseline);
+    }
+    return res.status(503).json({
+      error: 'space_updates_unavailable',
+      summary: 'Live orbital telemetry sources are temporarily unavailable.',
+      bulletPoints: [],
+      starlinkCountEstimate: 'Unavailable',
+      nextMajorLaunch: 'Unavailable',
+      lastUpdated: new Date().toISOString(),
     });
   } catch (err: any) {
     if (err?.status === 'RESOURCE_EXHAUSTED' || err?.message?.includes('429') || err?.message?.includes('quota')) {
-      console.log('Dyson Space Updates API: Gemini quota reached, returning verified space manifest telemetry.');
+      console.log('Dyson Space Updates API: Gemini quota reached, serving live space telemetry bundle.');
     } else {
       console.error('Dyson Space Updates API error:', err?.message || err);
     }
-    res.json({
-      summary: "Live orbital telemetry loaded from verified space manifest cache.",
-      bulletPoints: [
-        "SpaceX Falcon 9 continues daily Starlink V2 Mini deployment missions.",
-        "Planet Labs SuperDove fleet capturing 350 million sq km of daily landmass imagery.",
-        "Starlink active satellite constellation exceeds 6,480 units in LEO.",
-        "Planet Labs Tanager-1 greenhouse gas sensor delivering high-resolution methane point-source tracking."
-      ],
-      starlinkCountEstimate: "6,480+ Active Satellites",
-      nextMajorLaunch: "Starship Flight 14 (Starbase, TX)",
-      lastUpdated: new Date().toISOString()
-    });
+    try {
+      const livePayload = await buildLiveSpaceUpdatesPayload();
+      return res.json(livePayload);
+    } catch {
+      return res.status(503).json({
+        error: 'space_updates_unavailable',
+        summary: 'Live orbital telemetry sources are temporarily unavailable.',
+        bulletPoints: [],
+        starlinkCountEstimate: 'Unavailable',
+        nextMajorLaunch: 'Unavailable',
+        lastUpdated: new Date().toISOString(),
+      });
+    }
   }
 });
 
