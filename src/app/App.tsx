@@ -358,6 +358,7 @@ import {
 import { triggerHaptic } from "../utils/haptics";
 import { isAgentOrHeadless } from "../utils/agentDetection";
 import { initHoloGlassController } from "../utils/holoGlassController";
+import { OpticalHudBackdrop } from "../components/ui/OpticalHudBackdrop";
 
 export function App() {
   useEffect(() => {
@@ -1268,6 +1269,9 @@ export function App() {
       onTouchEnd={handleTouchEnd}
       className={`min-h-screen bg-[#03060a] grid-bg scanlines text-cyan-100 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-[calc(6rem+env(safe-area-inset-bottom,0px))] font-mono select-none antialiased relative overflow-x-clip`}
     >
+      {/* Subtle Optical HUD Backdrop (pure SVG rings & side ticks, zero fake telemetry) */}
+      <OpticalHudBackdrop />
+
       {/* Alien Laser Scan Beam */}
       <div className="scan-beam-line" />
 

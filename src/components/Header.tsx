@@ -27,6 +27,7 @@ import { triggerHaptic } from "../utils/haptics";
 import { ViewTab } from "../types";
 import { TAB_TO_ROUTE } from "../app/router";
 import { AccountMenuChip } from "./AccountMenuChip";
+import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 
 const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
   !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
@@ -423,10 +424,11 @@ export const Header: React.FC<HeaderProps> = ({
           minimalMobile ? "py-1 min-h-[46px] sm:py-0 sm:h-[60px]" : "py-2 sm:py-0 sm:h-[60px]"
         } flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-3 relative`}
       >
-        {/* Brand Identity */}
+        {/* Brand Identity — Faceted Crystal STOCK BLOC Emblem */}
         <a
           href="/"
-          className="order-1 flex items-center gap-2 sm:gap-2.5 shrink-0 group cursor-pointer"
+          data-testid="crystal-brand-emblem"
+          className="order-1 sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2.5 py-1 flex items-center gap-2 sm:gap-2.5 shrink-0 group cursor-pointer"
           onClick={(e) => {
             if (!isPlainLeftClick(e)) return;
             e.preventDefault();
@@ -436,6 +438,7 @@ export const Header: React.FC<HeaderProps> = ({
           }}
           title="Stock Bloc — What Changed"
         >
+          <CrystalFacetsOverlay />
           <div className="relative">
             <StockBlocLogo
               size={minimalMobile ? "sm" : "md"}
@@ -459,7 +462,7 @@ export const Header: React.FC<HeaderProps> = ({
               {!compact && timeStr && (
                 <>
                   <span className="text-cyan-600">·</span>
-                  <span className="text-amber-300/90 tabular-nums-strict">
+                  <span className="text-cyan-200/90 tabular-nums-strict">
                     {timeStr}
                   </span>
                 </>
@@ -468,7 +471,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </a>
 
-        {/* Live Data Status Button — hidden on compact/minimalMobile/hideDataStatus routes so Arena never loses vertical space to the Senate/SEC pill */}
+        {/* Live Data Status Button — hidden on compact/minimalMobile/hideDataStatus routes */}
         {!compact && !minimalMobile && !hideDataStatus && (
           <div className="order-3 sm:order-2 w-full sm:w-auto sm:mr-auto md:mr-0 flex items-center pt-1.5 sm:pt-0 border-t border-[#00f5d4]/15 sm:border-t-0 sm:pl-3 sm:border-l sm:border-[#00f5d4]/25 min-w-0">
             <button
@@ -479,12 +482,12 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               aria-label={`Data feed status: ${liveStatus.label}`}
               data-status-severity={liveStatus.severity}
-              className={`sb-hologlass-btn px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap max-w-full sm:max-w-[300px] min-w-0 text-white ${
+              className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2.5 py-1.5 min-h-[44px] sm:min-h-[36px] text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap max-w-full sm:max-w-[300px] min-w-0 text-white ${
                 liveStatus.severity === "fresh"
-                  ? "sb-hologlass-btn--green"
+                  ? "sb-hologlass-btn--green sb-crystal-slab--teal"
                   : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"
-                    ? "sb-hologlass-btn--blue"
-                    : "sb-hologlass-btn--teal"
+                    ? "sb-hologlass-btn--blue sb-crystal-slab--sapphire"
+                    : "sb-hologlass-btn--teal sb-crystal-slab--diamond"
               }`}
               title={liveStatus.title}
             >
@@ -494,8 +497,8 @@ export const Header: React.FC<HeaderProps> = ({
                   liveStatus.severity === "fresh"
                     ? "bg-[#00f5d4]"
                     : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"
-                      ? "bg-amber-400"
-                      : "bg-sky-300"
+                      ? "bg-sky-400"
+                      : "bg-cyan-300"
                 }`}
               />
               <span className="tabular-nums-strict truncate text-white">{liveStatus.label}</span>
@@ -503,7 +506,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         )}
 
-        {/* Center: Command Search Trigger (⌘K) */}
+        {/* Center: Faceted Crystal Command Search Trigger (⌘K) */}
         <div className="hidden md:flex md:order-3 flex-1 max-w-md mx-2">
           <button
             type="button"
@@ -511,7 +514,7 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="sb-hologlass-btn sb-hologlass-btn--teal w-full min-h-[44px] px-3.5 py-1.5 text-left flex items-center justify-between gap-2 text-xs text-white group cursor-pointer"
+            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive w-full min-h-[44px] px-3.5 py-1.5 text-left flex items-center justify-between gap-2 text-xs text-white group cursor-pointer"
             title="Search tickers, filings, or views (⌘K)"
           >
             <span className="flex items-center gap-2 truncate">
@@ -526,45 +529,45 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        {/* Right: Persistent Account Chip + Mobile Quick Actions + Desktop Workstation Actions */}
+        {/* Right: Persistent Account Chip + Octagonal Mobile Quick Actions + Desktop Workstation Actions */}
         <div className="order-2 sm:order-4 flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto sm:ml-0">
-          {/* Mobile Search (< 640px) */}
+          {/* Mobile Search Gem (< 640px) */}
           <button
             type="button"
             onClick={() => {
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label="Search tickers"
           >
             <Search className="w-4 h-4 text-white" />
           </button>
 
-          {/* Tablet Search (640px - 767px) */}
+          {/* Tablet Search Gem (640px - 767px) */}
           <button
             type="button"
             onClick={() => {
               triggerHaptic("light");
               onOpenSearch();
             }}
-            className="hidden sm:flex md:hidden sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer"
+            className="hidden sm:flex md:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer"
             title="Search tickers (⌘K)"
           >
             <Search className="w-4 h-4 text-white" />
           </button>
 
-          {/* Desktop Workstation Actions (>= 640px) */}
+          {/* Desktop Workstation Actions (>= 640px) — Locked Palette: Sapphire, Teal, Diamond */}
           <button
             type="button"
             onClick={() => {
               triggerHaptic("selection");
               if (onOpenAiAssistant) onOpenAiAssistant();
             }}
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-3 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="Launch AI Market Copilot Chat"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#00f5d4]" />
+            <Sparkles className="w-3.5 h-3.5 text-sky-300" />
             <span>COPILOT</span>
           </button>
 
@@ -576,10 +579,10 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("selection");
               if (onSelectTab) onSelectTab("my_bloc");
             }}
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-3 py-1.5 xeno-cmd-btn text-white text-[11px] font-alien-hud font-bold tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
             title="My Bloc Saved Portfolio"
           >
-            <UserCheck className="w-3.5 h-3.5 text-amber-300" />
+            <UserCheck className="w-3.5 h-3.5 text-[#00f5d4]" />
             <span>MY BLOC</span>
           </a>
 
@@ -590,10 +593,10 @@ export const Header: React.FC<HeaderProps> = ({
                 triggerHaptic("selection");
                 onOpenBloombergTerminal();
               }}
-              className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] px-3 py-1.5 text-white text-[11px] font-alien-hud font-black tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
+              className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-3 py-1.5 text-white text-[11px] font-alien-hud font-black tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
               title="Open SB Terminal Workstation"
             >
-              <Terminal className="w-3.5 h-3.5 text-amber-300" />
+              <Terminal className="w-3.5 h-3.5 text-cyan-200" />
               <span>TERMINAL</span>
             </button>
           )}
@@ -605,8 +608,8 @@ export const Header: React.FC<HeaderProps> = ({
                 triggerHaptic("medium");
                 onToggleDayMode();
               }}
-              className={`hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 text-[10px] font-mono font-bold items-center justify-center gap-1 cursor-pointer shrink-0 text-white ${
-                isDayMode ? "sb-hologlass-btn--active" : "xeno-cmd-btn"
+              className={`hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 text-[10px] font-mono font-bold items-center justify-center gap-1 cursor-pointer shrink-0 text-white ${
+                isDayMode ? "sb-hologlass-btn--active sb-crystal-slab--active" : "xeno-cmd-btn"
               }`}
               title="Toggle Day Mode / Dark Mode"
             >
@@ -620,7 +623,7 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("light");
               onOpenShare();
             }}
-            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer shrink-0"
+            className="hidden sm:flex sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white items-center justify-center cursor-pointer shrink-0"
             title="Share Stock Bloc"
           >
             <Share2 className="w-4 h-4" />
@@ -633,15 +636,16 @@ export const Header: React.FC<HeaderProps> = ({
             testIdPrefix="header-account"
           />
 
-          {/* Mobile Hamburger Menu (< 640px) */}
+          {/* Mobile Hamburger Menu Gem (< 640px) */}
           <button
             type="button"
             onClick={() => {
               triggerHaptic("selection");
               setIsMobileMenuOpen((prev) => !prev);
             }}
-            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--blue min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="sm:hidden sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-w-[44px] min-h-[44px] p-2 xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label={isMobileMenuOpen ? "Close menu" : "Open navigation menu"}
+            aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? (
               <X className="w-5 h-5 text-white" />
@@ -652,13 +656,18 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer (< 640px) */}
+      {/* Phase 1 Crystal Navigation Menu Drawer (< 640px) */}
       {isMobileMenuOpen && (
-        <div className="sm:hidden sb-liquid-glass-modal border-x-0 border-t border-white/15 p-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150 relative">
-          {/* Core 5 Navigation Items */}
-          <div className="grid grid-cols-2 gap-2">
+        <div
+          data-testid="crystal-mobile-menu"
+          className="sm:hidden sb-liquid-glass-modal border-x-0 border-t border-cyan-300/20 bg-[#030912]/97 p-3.5 space-y-3.5 animate-in fade-in slide-in-from-top-2 duration-150 relative max-h-[calc(100dvh-64px)] overflow-y-auto"
+        >
+          {/* Primary Crystal Navigation Grid */}
+          <div className="grid grid-cols-2 gap-2.5">
+            {/* Full-Width WHAT CHANGED Ice-Cyan Crystal Slab with Waveform Glyph */}
             <a
               href={TAB_TO_ROUTE.what_changed}
+              data-crystal-tone="cyan"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
@@ -666,14 +675,33 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("what_changed");
               }}
-              className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[50px] px-3.5 py-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.08em] flex items-center justify-between gap-2 cursor-pointer"
             >
-              <Activity className="w-4 h-4 text-[#00f5d4]" />
-              <span>WHAT CHANGED</span>
+              <CrystalFacetsOverlay />
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Activity className="w-4 h-4 text-[#00f5d4] shrink-0" aria-hidden="true" />
+                <span className="truncate">WHAT CHANGED</span>
+              </span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 84 22"
+                className="w-20 h-5 shrink-0 opacity-90"
+              >
+                <path
+                  d="M2 11 H26 L33 11 L37 4 L43 18 L48 8 L52 11 H82"
+                  fill="none"
+                  stroke="#00f5d4"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </a>
 
+            {/* MARKETS — Emerald Crystal */}
             <a
               href={TAB_TO_ROUTE.watchlist}
+              data-crystal-tone="emerald"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
@@ -681,14 +709,17 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("watchlist");
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--green min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive min-h-[48px] px-3 py-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.06em] flex items-center gap-2 cursor-pointer"
             >
-              <TrendingUp className="w-4 h-4 text-emerald-300" />
-              <span>MARKETS</span>
+              <CrystalFacetsOverlay />
+              <TrendingUp className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+              <span className="truncate">MARKETS</span>
             </a>
 
+            {/* DEVELOPERS — Sapphire Crystal */}
             <a
               href={TAB_TO_ROUTE.developers}
+              data-crystal-tone="sapphire"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
@@ -696,29 +727,35 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("developers");
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive min-h-[48px] px-3 py-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.06em] flex items-center gap-2 cursor-pointer"
             >
-              <Terminal className="w-4 h-4 text-sky-300" />
-              <span>DEVELOPERS</span>
+              <CrystalFacetsOverlay />
+              <Terminal className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
+              <span className="truncate">DEVELOPERS</span>
             </a>
 
+            {/* SHOP — Dark Clear Crystal with Deep Amethyst Edge Light Only (NOT pink) */}
             <a
               href="https://thestockbloc.myshopify.com/collections/all"
               target="_blank"
               rel="noopener noreferrer"
+              data-crystal-tone="amethyst-edge"
               onClick={() => {
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--purple min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--purple sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[48px] px-3 py-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.06em] flex items-center gap-2 cursor-pointer"
             >
-              <ShoppingBag className="w-4 h-4 text-purple-300" />
-              <span>SHOP</span>
-              <ExternalLink className="w-3 h-3 text-purple-200 ml-auto" />
+              <CrystalFacetsOverlay />
+              <ShoppingBag className="w-4 h-4 text-violet-300 shrink-0" aria-hidden="true" />
+              <span className="truncate">SHOP</span>
+              <ExternalLink className="w-3 h-3 text-violet-200 ml-auto shrink-0" aria-hidden="true" />
             </a>
 
+            {/* BOOKS & STORE — Ice Cyan Crystal */}
             <a
               href={TAB_TO_ROUTE.pricing}
+              data-crystal-tone="cyan"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
@@ -726,14 +763,17 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("pricing");
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] px-3 py-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.06em] flex items-center gap-2 cursor-pointer"
             >
-              <BookOpen className="w-4 h-4 text-purple-300" />
-              <span>BOOKS &amp; STORE</span>
+              <CrystalFacetsOverlay />
+              <BookOpen className="w-4 h-4 text-cyan-200 shrink-0" aria-hidden="true" />
+              <span className="truncate">BOOKS &amp; STORE</span>
             </a>
 
+            {/* ABOUT — Clear Diamond Crystal (strictly NOT amber) */}
             <a
               href={TAB_TO_ROUTE.brand}
+              data-crystal-tone="diamond"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
@@ -741,119 +781,140 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("brand");
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] p-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold flex items-center gap-2 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive min-h-[48px] px-3 py-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.06em] flex items-center gap-2 cursor-pointer"
             >
-              <Info className="w-4 h-4 text-amber-300" />
-              <span>ABOUT</span>
+              <CrystalFacetsOverlay />
+              <Info className="w-4 h-4 text-cyan-100 shrink-0" aria-hidden="true" />
+              <span className="truncate">ABOUT</span>
             </a>
           </div>
 
-          {/* Secondary More Links (exact 6 items matching desktop MORE menu) */}
-          <div className="pt-2 border-t border-[#00f5d4]/20">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-300 mb-2">
-              More
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <a
-                href={TAB_TO_ROUTE.the_arena}
-                onClick={(e) => {
-                  if (!isPlainLeftClick(e)) return;
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("the_arena");
-                }}
-                className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans font-bold flex items-center gap-2 cursor-pointer"
-              >
-                <Target className="w-3.5 h-3.5 text-[#00f5d4]" />
-                <span>The Arena</span>
-                <span className="ml-auto text-[10px] font-mono text-[#00f5d4]">90s SIM</span>
-              </a>
-              <a
-                href={TAB_TO_ROUTE.education}
-                onClick={(e) => {
-                  if (!isPlainLeftClick(e)) return;
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("education");
-                }}
-                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
-              >
-                <GraduationCap className="w-3.5 h-3.5 text-cyan-300" />
-                <span>Education</span>
-              </a>
-              <a
-                href={TAB_TO_ROUTE.real_estate}
-                onClick={(e) => {
-                  if (!isPlainLeftClick(e)) return;
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("real_estate");
-                }}
-                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
-              >
-                <Building2 className="w-3.5 h-3.5 text-amber-300" />
-                <span>Real Estate</span>
-              </a>
-              <a
-                href={TAB_TO_ROUTE.credit}
-                onClick={(e) => {
-                  if (!isPlainLeftClick(e)) return;
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("credit");
-                }}
-                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#00ff9d]" />
-                <span>Credit</span>
-              </a>
-              <a
-                href={TAB_TO_ROUTE.community}
-                onClick={(e) => {
-                  if (!isPlainLeftClick(e)) return;
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("community");
-                }}
-                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
-              >
-                <Users className="w-3.5 h-3.5 text-[#00f5d4]" />
-                <span>Community</span>
-              </a>
-              <a
-                href={TAB_TO_ROUTE.labs}
-                onClick={(e) => {
-                  if (!isPlainLeftClick(e)) return;
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("labs");
-                }}
-                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
-              >
-                <FlaskConical className="w-3.5 h-3.5 text-cyan-300" />
-                <span>Labs</span>
-              </a>
-              <a
-                href={TAB_TO_ROUTE.benchmark}
-                onClick={(e) => {
-                  if (!isPlainLeftClick(e)) return;
-                  e.preventDefault();
-                  triggerHaptic("selection");
-                  setIsMobileMenuOpen(false);
-                  if (onSelectTab) onSelectTab("benchmark");
-                }}
-                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] p-2 xeno-cmd-btn text-white text-xs font-sans flex items-center gap-2 cursor-pointer"
-              >
-                <Trophy className="w-3.5 h-3.5 text-amber-300" />
-                <span>Benchmark</span>
-              </a>
-            </div>
+          {/* Optical MORE Divider */}
+          <div className="flex items-center gap-3 pt-1" role="separator">
+            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-cyan-300/45 to-[#00f5d4]/60" />
+            <span className="text-[10.5px] font-mono font-bold uppercase tracking-[0.2em] text-cyan-200">
+              MORE
+            </span>
+            <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent via-cyan-300/45 to-[#00f5d4]/60" />
+          </div>
+
+          {/* Secondary Crystal Grid: Full-Width THE ARENA + 6 Modules */}
+          <div className="grid grid-cols-2 gap-2">
+            <a
+              href={TAB_TO_ROUTE.the_arena}
+              data-crystal-tone="cyan"
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("the_arena");
+              }}
+              className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] px-3.5 py-2.5 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.08em] flex items-center gap-2 cursor-pointer"
+            >
+              <CrystalFacetsOverlay />
+              <Target className="w-4 h-4 text-[#00f5d4] shrink-0" aria-hidden="true" />
+              <span>THE ARENA</span>
+              <span className="ml-auto text-[10px] font-mono font-bold text-cyan-200 whitespace-nowrap">
+                90s SIM · Simulation
+              </span>
+            </a>
+
+            <a
+              href={TAB_TO_ROUTE.education}
+              data-crystal-tone="diamond"
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("education");
+              }}
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-2.5 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.05em] flex items-center gap-2 cursor-pointer"
+            >
+              <GraduationCap className="w-3.5 h-3.5 text-cyan-300 shrink-0" aria-hidden="true" />
+              <span className="truncate">EDUCATION</span>
+            </a>
+
+            <a
+              href={TAB_TO_ROUTE.real_estate}
+              data-crystal-tone="teal"
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("real_estate");
+              }}
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-2.5 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.05em] flex items-center gap-2 cursor-pointer"
+            >
+              <Building2 className="w-3.5 h-3.5 text-teal-300 shrink-0" aria-hidden="true" />
+              <span className="truncate">REAL ESTATE</span>
+            </a>
+
+            <a
+              href={TAB_TO_ROUTE.credit}
+              data-crystal-tone="emerald"
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("credit");
+              }}
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-2.5 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.05em] flex items-center gap-2 cursor-pointer"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" aria-hidden="true" />
+              <span className="truncate">CREDIT</span>
+            </a>
+
+            <a
+              href={TAB_TO_ROUTE.community}
+              data-crystal-tone="sapphire"
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("community");
+              }}
+              className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-2.5 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.05em] flex items-center gap-2 cursor-pointer"
+            >
+              <Users className="w-3.5 h-3.5 text-sky-300 shrink-0" aria-hidden="true" />
+              <span className="truncate">COMMUNITY</span>
+            </a>
+
+            <a
+              href={TAB_TO_ROUTE.labs}
+              data-crystal-tone="cyan"
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("labs");
+              }}
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-2.5 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.05em] flex items-center gap-2 cursor-pointer"
+            >
+              <FlaskConical className="w-3.5 h-3.5 text-cyan-300 shrink-0" aria-hidden="true" />
+              <span className="truncate">LABS</span>
+            </a>
+
+            <a
+              href={TAB_TO_ROUTE.benchmark}
+              data-crystal-tone="diamond"
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("benchmark");
+              }}
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[44px] px-2.5 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.05em] flex items-center gap-2 cursor-pointer"
+            >
+              <Trophy className="w-3.5 h-3.5 text-emerald-300 shrink-0" aria-hidden="true" />
+              <span className="truncate">BENCHMARK</span>
+            </a>
           </div>
         </div>
       )}

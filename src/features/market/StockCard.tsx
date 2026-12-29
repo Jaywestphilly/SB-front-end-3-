@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useId } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence, PanInfo } from "motion/react";
 import { StockTicker, PricePoint } from "../../types";
 import { INITIAL_STOCKS } from "../../data/stocks";
@@ -21,6 +21,7 @@ import {
   Briefcase,
 } from "lucide-react";
 import { TrendSentimentVisualizer } from "../../components/TrendSentimentVisualizer";
+import { LaserSparkline } from "../../components/ui/LaserSparkline";
 import { computeDeterministicSignal, getStockDataFreshness, getSBScoreColor } from "../../utils/signalCalculator";
 import { triggerHaptic } from "../../utils/haptics";
 import { useUserStore } from "../../stores/userStore";
@@ -389,7 +390,6 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
   isSyncing,
 }) => {
   const { marketDataUpdatedAt, marketDataIsStale, watchlistDataDensity } = useMarketStore();
-  const sparklineUid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [dragOffset, setDragOffset] = useState(0);
   const [isShaking, setIsShaking] = useState(false);
   const [hoveredCandleIdx, setHoveredCandleIdx] = useState<number | null>(null);
@@ -821,9 +821,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
     }
   }, [stock.price, stock.changePercent, isHighVolatility]);
 
-  // Alien Plasma-Glow Sparkline (strictly live data; renders honest carrier telemetry when quote/history pending)
+  // Volumetric Laser Sparkline (pure SVG; real price core + 2 faint decorative refraction filaments)
   const renderSparkline = (variant: "inline" | "portrait" = "inline") => {
-    const isPortrait = variant === "portrait";
     const dayHistoryPrices = !isQuotePending
       ? stock.history?.["1D"]?.map((p) => p.price).filter((p) => typeof p === "number" && p > 0)
       : [];
@@ -837,229 +836,21 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           ? liveSpark
           : [];
 
-    if (isQuotePending || rawData.length < 2) {
-      return (
-        <div
-          data-testid={`stock-card-sparkline-${variant}`}
-          className={
-            isPortrait
-              ? "relative w-full h-[26px] flex flex-col items-center justify-center px-1"
-              : "relative w-full max-w-[175px] sm:max-w-[240px] md:max-w-[300px] h-[36px] flex flex-col items-center justify-center px-2"
-          }
-          onClick={(e) => {
-            e.stopPropagation();
-            triggerHaptic("selection");
-            onSelect(stock);
-          }}
-          title={
-            isQuotePending
-              ? formatQuoteDelayedLabel(stock.lastUpdatedIso)
-              : "Live sparkline awaiting additional ticks"
-          }
-        >
-          <div className="w-full flex items-center gap-1.5">
-            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-amber-400/40 to-[#00f5d4]/40" />
-            <span className="text-[9px] font-mono font-bold tracking-[0.12em] text-amber-300/90 whitespace-nowrap">
-              {isQuotePending ? "Quote delayed" : "1-TICK LIVE"}
-            </span>
-            <span className="h-[1px] flex-1 bg-gradient-to-r from-[#00f5d4]/40 via-amber-400/40 to-transparent" />
-          </div>
-          <svg viewBox="0 0 220 12" className="w-full h-3 mt-0.5 overflow-visible" aria-hidden="true">
-            <line
-              x1="4"
-              y1="6"
-              x2="216"
-              y2="6"
-              stroke={isQuotePending ? "rgba(245, 158, 11, 0.35)" : "rgba(0, 245, 212, 0.35)"}
-              strokeWidth="1"
-              strokeDasharray="3 5"
-            />
-            <circle
-              cx="110"
-              cy="6"
-              r="2.4"
-              fill={isQuotePending ? "#f59e0b" : "#00f5d4"}
-            />
-          </svg>
-        </div>
-      );
-    }
-
-    const chartWidth = isPortrait ? 280 : 220;
-    const chartHeight = isPortrait ? 30 : 38;
-    const padY = isPortrait ? 4 : 5;
-    const padX = 4;
-
-    const trendIsPositive = stock.changePercent >= 0;
-    const minVal = Math.min(...rawData);
-    const maxVal = Math.max(...rawData);
-    const range = maxVal - minVal || 1;
-
-    const points = rawData.map((val, idx) => ({
-      x: padX + (idx / Math.max(1, rawData.length - 1)) * (chartWidth - 2 * padX - 4),
-      y: chartHeight - padY - ((val - minVal) / range) * (chartHeight - 2 * padY),
-    }));
-
-    const n = points.length;
-    let lineD = "";
-    if (n === 2) {
-      lineD = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)} L ${points[1].x.toFixed(1)} ${points[1].y.toFixed(1)}`;
-    } else if (n > 2) {
-      const deltas = new Array(n - 1);
-      const dxs = new Array(n - 1);
-      for (let i = 0; i < n - 1; i++) {
-        const dx = points[i + 1].x - points[i].x;
-        const dy = points[i + 1].y - points[i].y;
-        dxs[i] = dx;
-        deltas[i] = dx !== 0 ? dy / dx : 0;
-      }
-      const m = new Array(n);
-      m[0] = deltas[0];
-      m[n - 1] = deltas[n - 2];
-      for (let i = 1; i < n - 1; i++) {
-        if (deltas[i - 1] * deltas[i] <= 0) {
-          m[i] = 0;
-        } else {
-          m[i] = (deltas[i - 1] + deltas[i]) / 2;
-        }
-      }
-      for (let i = 0; i < n - 1; i++) {
-        if (deltas[i] === 0) {
-          m[i] = 0;
-          m[i + 1] = 0;
-        } else {
-          const alpha = m[i] / deltas[i];
-          const beta = m[i + 1] / deltas[i];
-          const sumSq = alpha * alpha + beta * beta;
-          if (sumSq > 9) {
-            const tau = 3 / Math.sqrt(sumSq);
-            m[i] = tau * alpha * deltas[i];
-            m[i + 1] = tau * beta * deltas[i];
-          }
-        }
-      }
-      lineD = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-      for (let i = 0; i < n - 1; i++) {
-        const p0 = points[i];
-        const p1 = points[i + 1];
-        const dx = dxs[i] / 3;
-        const cp1x = (p0.x + dx).toFixed(1);
-        const cp1y = (p0.y + m[i] * dx).toFixed(1);
-        const cp2x = (p1.x - dx).toFixed(1);
-        const cp2y = (p1.y - m[i + 1] * dx).toFixed(1);
-        lineD += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-      }
-    }
-
-    const lastPt = points[points.length - 1];
-    const areaD = `${lineD} L ${lastPt.x.toFixed(1)} ${(chartHeight - padY + 2).toFixed(1)} L ${padX.toFixed(1)} ${(chartHeight - padY + 2).toFixed(1)} Z`;
-    const safeSym = stock.symbol.replace(/[^a-zA-Z0-9_-]/g, "");
-    const idSuffix = `${safeSym}-${sparklineUid}-${variant}`;
-    const areaGradId = `sparkArea-${idSuffix}`;
-    const strokeGradId = `sparkBeam-${idSuffix}`;
-    const auraFilterId = `sparkAura-${idSuffix}`;
-    const startColor = trendIsPositive ? "#00e5ff" : "#a855f7";
-    const endColor = trendIsPositive ? "#00ff9d" : "#fb7185";
-    const coreColor = trendIsPositive ? "#d8fff4" : "#ffe4ea";
-
     return (
-      <div
-        data-testid={`stock-card-sparkline-${variant}`}
-        className={
-          isPortrait
-            ? "relative w-full h-[30px] flex items-center justify-center overflow-visible"
-            : "relative w-full max-w-[175px] sm:max-w-[240px] md:max-w-[300px] h-[38px] flex items-center justify-center overflow-visible"
-        }
+      <LaserSparkline
+        symbol={stock.symbol}
+        prices={rawData}
+        previousClose={stock.previousClose}
+        isPositive={stock.changePercent >= 0}
+        isQuotePending={isQuotePending}
+        lastUpdatedIso={stock.lastUpdatedIso}
+        variant={variant}
         onClick={(e) => {
           e.stopPropagation();
           triggerHaptic("selection");
           onSelect(stock);
         }}
-        title={`Plasma Telemetry Trend • Tap to open holographic chart`}
-      >
-        <svg
-          viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-          preserveAspectRatio="none"
-          className="w-full h-full overflow-visible z-10"
-        >
-          <defs>
-            <linearGradient id={strokeGradId} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor={startColor} />
-              <stop offset="55%" stopColor={trendIsPositive ? "#00f5d4" : "#f43f5e"} />
-              <stop offset="100%" stopColor={endColor} />
-            </linearGradient>
-            <linearGradient id={areaGradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={endColor} stopOpacity="0.34" />
-              <stop offset="55%" stopColor={startColor} stopOpacity="0.1" />
-              <stop offset="100%" stopColor={startColor} stopOpacity="0.0" />
-            </linearGradient>
-            <filter id={auraFilterId} x="-15%" y="-45%" width="130%" height="190%">
-              <feGaussianBlur stdDeviation="2.6" result="plasmaBlur" />
-              <feMerge>
-                <feMergeNode in="plasmaBlur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          {/* Subtle holographic baseline rail */}
-          <line
-            x1={padX}
-            y1={chartHeight - padY + 1}
-            x2={chartWidth - padX}
-            y2={chartHeight - padY + 1}
-            stroke="rgba(0, 245, 212, 0.14)"
-            strokeWidth="0.75"
-            strokeDasharray="2 4"
-          />
-          {/* Holographic vertical plasma energy veil */}
-          <path d={areaD} fill={`url(#${areaGradId})`} />
-          {/* Layer 1: Wide outer plasma aura */}
-          <path
-            d={lineD}
-            fill="none"
-            stroke={`url(#${strokeGradId})`}
-            strokeWidth="4.2"
-            strokeOpacity="0.36"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            filter={`url(#${auraFilterId})`}
-          />
-          {/* Layer 2: Crisp high-luminance plasma core beam */}
-          <path
-            d={lineD}
-            fill="none"
-            stroke={`url(#${strokeGradId})`}
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d={lineD}
-            fill="none"
-            stroke={coreColor}
-            strokeWidth="0.65"
-            strokeOpacity="0.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* Glowing live plasma endpoint orb */}
-          <circle
-            cx={lastPt.x}
-            cy={lastPt.y}
-            r="4.2"
-            fill={endColor}
-            fillOpacity="0.28"
-          />
-          <circle
-            cx={lastPt.x}
-            cy={lastPt.y}
-            r="2.1"
-            fill={coreColor}
-            stroke={endColor}
-            strokeWidth="1"
-          />
-        </svg>
-      </div>
+      />
     );
   };
 
@@ -1447,9 +1238,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               {isHighVolatility && !isQuotePending && (
                 <span
                   title="High Volatility (>3% movement)"
-                  className="text-[9px] text-amber-200 font-black bg-amber-950/80 px-1 py-0.5 border border-amber-400/60 flex items-center justify-center"
+                  className="text-[9px] text-cyan-200 font-black bg-cyan-950/80 px-1 py-0.5 border border-cyan-400/60 flex items-center justify-center"
                 >
-                  <Zap className="w-2.5 h-2.5 text-amber-300 fill-current" />
+                  <Zap className="w-2.5 h-2.5 text-[#00f5d4] fill-current" />
                 </span>
               )}
             </div>

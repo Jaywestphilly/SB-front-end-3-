@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/design-tokens.css";
+@import "./styles/crystalTheme.css";
 
 :root {
   color-scheme: dark;
@@ -1749,11 +1750,16 @@ html.day-mode > body > [data-testid="arena-execution-deck"] {
   background-color: #040c18;
 }
 
-/* Standalone dark crystal CTAs & floating BottomNav tiles sitting on light Day Mode surfaces keep opaque dark obsidian crystal base so light backgrounds never leak through */
+/* Standalone dark crystal CTAs & floating BottomNav crystal dock tray sitting on light Day Mode surfaces keep opaque dark obsidian crystal base so light backgrounds never leak through */
 html.day-mode [data-testid="home-hero-arena-cta"],
 html.day-mode [data-testid="home-arena-tile-cta"],
-html.day-mode [data-testid="floating-glass-pill-nav"] .sb-hologlass-btn {
+html.day-mode [data-testid="floating-glass-pill-nav"] [data-testid="crystal-dock-tray"] {
   filter: invert(1) hue-rotate(180deg);
+  color: #ffffff !important;
+}
+
+html.day-mode [data-testid="floating-glass-pill-nav"] [data-testid="crystal-dock-tray"] .sb-hologlass-btn {
+  filter: none;
   --sb-hg-crystal-fill: linear-gradient(
     180deg,
     rgba(6, 16, 32, 0.94) 0%,
