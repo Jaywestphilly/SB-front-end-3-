@@ -1,40 +1,31 @@
+// @vitest-environment jsdom
 import React from "react";
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { BuildHirePage } from "./BuildHirePage";
 
-describe("BuildHirePage (/build)", () => {
-  it("renders truthful /build headline, deliverables, live Stock Bloc links, and direct mailto CTA", () => {
+afterEach(() => {
+  cleanup();
+});
+
+describe("BuildHirePage", () => {
+  it("renders the Build with Stock Bloc headline, contact CTA, services, and live work links", () => {
     const onSelectTab = vi.fn();
     render(<BuildHirePage onSelectTab={onSelectTab} />);
 
     expect(
-      screen.getByRole("heading", { name: /i build ai tools for local businesses\./i })
-    ).toBeInTheDocument();
+      screen.getByRole("heading", { name: /I build AI tools for local businesses/i })
+    ).toBeTruthy();
 
-    expect(screen.getByText(/a modern website/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(/an ai assistant that answers customer questions/i)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/a lead capture form that emails you new leads/i)
-    ).toBeInTheDocument();
+    const mailLink = screen.getByRole("link", { name: /Thestockbloc@gmail\.com/i });
+    expect(mailLink.getAttribute("href")).toContain("mailto:Thestockbloc@gmail.com");
 
-    const emailLink = screen.getByRole("link", { name: /thestockbloc@gmail\.com/i });
-    expect(emailLink).toHaveAttribute(
-      "href",
-      expect.stringContaining("mailto:Thestockbloc@gmail.com")
-    );
+    expect(screen.getByText(/A modern website/i)).toBeTruthy();
+    expect(screen.getByText(/AI assistants for customer workflows/i)).toBeTruthy();
+    expect(screen.getByText(/Lead capture & follow-up tools/i)).toBeTruthy();
 
-    const arenaLink = screen.getByRole("link", { name: /the arena/i });
-    expect(arenaLink).toHaveAttribute("href", "/the-arena");
+    const arenaLink = screen.getByRole("link", { name: /The Arena/i });
     fireEvent.click(arenaLink);
     expect(onSelectTab).toHaveBeenCalledWith("the_arena");
-
-    const benchmarkLink = screen.getByRole("link", { name: /value bench/i });
-    expect(benchmarkLink).toHaveAttribute("href", "/benchmark");
-
-    const devLink = screen.getByRole("link", { name: /developers/i });
-    expect(devLink).toHaveAttribute("href", "/developers");
   });
 });

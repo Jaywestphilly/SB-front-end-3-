@@ -208,30 +208,30 @@ export const OpticalHudBackdrop: React.FC<OpticalHudBackdropProps> = ({
           {/* Subtle recessed command-space outer vignette */}
           <radialGradient id={`${idPrefix}-vignette`} cx="50%" cy="46%" r="64%">
             <stop offset="0%" stopColor="#020710" stopOpacity="0" />
-            <stop offset="54%" stopColor="#020710" stopOpacity="0.26" />
-            <stop offset="100%" stopColor="#010409" stopOpacity="0.82" />
+            <stop offset="52%" stopColor="#020710" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#010409" stopOpacity="0.85" />
           </radialGradient>
 
           {/* Distant diagonal laser tendril gradients */}
           <linearGradient id={`${idPrefix}-tendril-cyan`} x1="0%" y1="12%" x2="100%" y2="88%">
             <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
-            <stop offset="30%" stopColor="#67e8f9" stopOpacity="0.055" />
-            <stop offset="52%" stopColor="#00f5d4" stopOpacity="0.085" />
-            <stop offset="76%" stopColor="#10b981" stopOpacity="0.045" />
+            <stop offset="30%" stopColor="#67e8f9" stopOpacity="0.048" />
+            <stop offset="52%" stopColor="#00f5d4" stopOpacity="0.075" />
+            <stop offset="76%" stopColor="#10b981" stopOpacity="0.04" />
             <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0" />
           </linearGradient>
 
           <linearGradient id={`${idPrefix}-tendril-emerald`} x1="100%" y1="14%" x2="0%" y2="86%">
             <stop offset="0%" stopColor="#10b981" stopOpacity="0" />
-            <stop offset="30%" stopColor="#2dd4bf" stopOpacity="0.05" />
-            <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.07" />
-            <stop offset="82%" stopColor="#00f5d4" stopOpacity="0.036" />
+            <stop offset="30%" stopColor="#2dd4bf" stopOpacity="0.045" />
+            <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.062" />
+            <stop offset="82%" stopColor="#00f5d4" stopOpacity="0.032" />
             <stop offset="100%" stopColor="#06b6d4" stopOpacity="0" />
           </linearGradient>
 
           <linearGradient id={`${idPrefix}-tendril-veil`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#00f5d4" stopOpacity="0" />
-            <stop offset="50%" stopColor="#2dd4bf" stopOpacity="0.03" />
+            <stop offset="50%" stopColor="#2dd4bf" stopOpacity="0.025" />
             <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -280,7 +280,7 @@ export const OpticalHudBackdrop: React.FC<OpticalHudBackdropProps> = ({
         </g>
 
         {/* Smaller, Dimmer Distant Concentric Optical Calibration Rings (recessed deep plane) */}
-        <g data-hud-layer="calibration-rings" fill="none" transform="translate(500 470) scale(0.92) translate(-500 -470)">
+        <g data-hud-layer="calibration-rings" fill="none" transform="translate(500 470) scale(0.88) translate(-500 -470)">
           <circle
             cx="500"
             cy="470"

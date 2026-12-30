@@ -26,10 +26,16 @@ import {
   ExternalLink,
   FlaskConical,
   Target,
+  Landmark,
+  UserCheck,
+  Calendar,
+  SlidersHorizontal,
+  Trophy,
+  Wrench,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { LiquidGlassSurface, LiquidGlassAccent } from "./ui/LiquidGlassSurface";
-import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
+import { CrystalFacetsOverlay, CrystalTone } from "./ui/CrystalSlab";
 import { LABS_NOTE, LABS_TABS } from "../features/labs/labsCatalog";
 import { TAB_TO_ROUTE } from "../app/router";
 
@@ -52,6 +58,9 @@ interface SheetItem {
   icon: React.ElementType;
   title: string;
   desc: string;
+  tone?: Extract<CrystalTone, "diamond" | "cyan" | "teal" | "emerald" | "sapphire">;
+  scrollTarget?: string;
+  fullWidth?: boolean;
 }
 
 interface SheetConfig {
@@ -135,6 +144,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       "war_gov_ufo",
       "bloc",
       "my_bloc",
+      "benchmark",
+      "build_hire",
       ...LABS_TABS,
     ].includes(activeTab);
 
@@ -203,32 +214,79 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     markets: {
       id: "markets",
       title: "MARKETS",
-      subtitle: "Watchlist, 13F filings, macro & market feed",
+      subtitle: "Watchlist, What Changed, SEC, 13F, Congress, Insider, Earnings & Matrix Sort",
       accent: "cyan",
       items: [
         {
           tab: "watchlist",
           icon: TrendingUp,
-          title: "Live Watchlist Workstation",
-          desc: "Live stock quotes, SB Scores & technical screeners.",
+          title: "Watchlist",
+          desc: "Live quotes, SB Scores & laser sparklines.",
+          tone: "emerald",
+        },
+        {
+          tab: "what_changed",
+          icon: Activity,
+          title: "What Changed",
+          desc: "Live SEC filing shifts & daily market brief.",
+          tone: "cyan",
+        },
+        {
+          tab: "regulatory",
+          icon: FileText,
+          title: "SEC",
+          desc: "EDGAR regulatory filings & Form 8-K monitor.",
+          tone: "sapphire",
+        },
+        {
+          tab: "hedge_funds",
+          icon: Layers,
+          title: "13F",
+          desc: "Quarterly Form 13F-HR institutional holdings.",
+          tone: "emerald",
+        },
+        {
+          tab: "watchlist",
+          icon: Landmark,
+          title: "Congress",
+          desc: "House & Senate PTR disclosures in dossiers.",
+          tone: "teal",
         },
         {
           tab: "intelligence",
-          icon: Layers,
-          title: "13F Hedge Fund & SEC Intel",
-          desc: "Institutional Form 13F filings and SEC disclosures.",
+          icon: UserCheck,
+          title: "Insider",
+          desc: "SEC Form 4 insider buys & sells in dossiers.",
+          tone: "cyan",
+        },
+        {
+          tab: "earnings",
+          icon: Calendar,
+          title: "Earnings",
+          desc: "Corporate earnings, 10-Q & 10-K filings.",
+          tone: "sapphire",
+        },
+        {
+          tab: "watchlist",
+          icon: SlidersHorizontal,
+          title: "Matrix Sort",
+          desc: "Rank watchlist by SB Score, cap & movers.",
+          tone: "diamond",
+          scrollTarget: '[data-testid="watchlist-sort-bar"]',
         },
         {
           tab: "macro",
-          icon: FileText,
-          title: "Macro Economic Briefings",
+          icon: Globe,
+          title: "Macro",
           desc: "Rates, liquidity curves & macro calendar.",
+          tone: "teal",
         },
         {
           tab: "news",
           icon: Radio,
-          title: "Live Market News & Video Feed",
-          desc: "Financial news and official Stock Bloc videos.",
+          title: "News & Video",
+          desc: "Financial news & official Stock Bloc videos.",
+          tone: "diamond",
         },
       ],
     },
@@ -243,80 +301,93 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           icon: Terminal,
           title: "Developers (x402 Portal)",
           desc: "Pay-per-call x402 USDC endpoints on Base, no API keys.",
+          tone: "sapphire",
         },
         {
           tab: "developer_docs",
           icon: BookOpen,
           title: "API & SDK Documentation",
           desc: "Endpoints, schemas, and integration guides.",
+          tone: "cyan",
         },
         {
           tab: "compare",
           icon: BarChart3,
           title: "Compare vs Tavily & Twelve Data",
           desc: "Architecture and x402 pricing comparison.",
+          tone: "teal",
         },
       ],
     },
     more: {
       id: "more",
       title: "MORE",
-      subtitle: "What Changed, About Stock Bloc & additional modules",
+      subtitle: "Education, Credit Hub, Real Estate, Benchmark, About & Build",
       accent: "cyan",
       items: [
         {
           tab: "what_changed",
           icon: Activity,
           title: "What Changed",
-          desc: "Live SEC filing shifts, daily triggers & Stock Bloc home brief.",
+          desc: "Live SEC filing shifts & Stock Bloc home brief.",
+          tone: "cyan",
         },
         {
-          tab: "brand",
-          icon: Info,
-          title: "About",
-          desc: "The Stock Bloc Manifesto, pillars, and brand overview.",
+          tab: "education",
+          icon: GraduationCap,
+          title: "Education",
+          desc: "AI Basics, Glossary, terminal guide & lectures.",
+          tone: "cyan",
+        },
+        {
+          tab: "credit",
+          icon: ShieldCheck,
+          title: "Credit Hub",
+          desc: "800+ credit building, FCRA disputes & simulator.",
+          tone: "emerald",
         },
         {
           tab: "real_estate",
           icon: Building2,
           title: "Real Estate",
           desc: "Rental cash flow, DSCR underwriting & REITs.",
-        },
-        {
-          tab: "credit",
-          icon: ShieldCheck,
-          title: "Credit",
-          desc: "800+ credit building, FCRA disputes & simulator.",
-        },
-        {
-          tab: "education",
-          icon: GraduationCap,
-          title: "Education",
-          desc: "Start Here: AI Basics, AI Glossary, terminal guide & lectures.",
+          tone: "teal",
         },
         {
           tab: "community",
           icon: Users,
           title: "Community",
-          desc: "Member theses and discussions.",
+          desc: "Member theses and market discussions.",
+          tone: "sapphire",
+        },
+        {
+          tab: "benchmark",
+          icon: Trophy,
+          title: "Benchmark",
+          desc: "Value Bench verified agent leaderboard.",
+          tone: "emerald",
         },
         {
           tab: "pricing",
           icon: BookOpen,
           title: "Books & Store",
-          desc: "Playbooks, guides, and digital products.",
+          desc: "Playbooks, guides & digital wealth books.",
+          tone: "cyan",
         },
         {
-          tab: "ai_revolution",
-          icon: Cpu,
-          title: "AI & Tech",
-          desc: "AI infrastructure heatmap & enterprise adoption.",
+          tab: "brand",
+          icon: Info,
+          title: "About",
+          desc: "Stock Bloc Manifesto, pillars & brand mission.",
+          tone: "diamond",
         },
         {
-          tab: "war_gov_ufo",
-          icon: ShieldAlert,
-          title: "Defense & Aerospace",
-          desc: "Defense prime contractors & procurement.",
+          tab: "build_hire",
+          icon: Wrench,
+          title: "Build",
+          desc: "Websites, AI assistants & local business tools.",
+          tone: "teal",
+          fullWidth: true,
         },
       ],
     },
@@ -551,22 +622,29 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60vh] overflow-y-auto p-1">
+              <div className="sb-x-sheet-grid grid grid-cols-2 gap-2.5 max-h-[56vh] overflow-y-auto p-1">
                 {currentSheet.items.map((item) => {
                   const Icon = item.icon;
                   const rowTone =
-                    currentSheet.id === "markets"
+                    item.tone ||
+                    (currentSheet.id === "markets"
                       ? "emerald"
                       : currentSheet.id === "developers"
                         ? "sapphire"
-                        : "diamond";
+                        : "diamond");
                   const iconColor =
-                    currentSheet.id === "markets"
-                      ? "text-emerald-300"
-                      : currentSheet.id === "developers"
-                        ? "text-sky-300"
-                        : "text-cyan-200";
-                  const rowClass = `sb-x-sheet-row sb-crystal-slab sb-crystal-slab--${rowTone} sb-crystal-slab--interactive text-left flex items-start gap-3 text-white relative`;
+                    rowTone === "emerald"
+                      ? "text-emerald-200"
+                      : rowTone === "sapphire"
+                        ? "text-sky-200"
+                        : rowTone === "teal"
+                          ? "text-teal-200"
+                          : rowTone === "cyan"
+                            ? "text-[#5efce8]"
+                            : "text-cyan-100";
+                  const rowClass = `sb-x-sheet-row sb-crystal-slab sb-crystal-slab--${rowTone} sb-crystal-slab--interactive text-left flex items-start gap-2 sm:gap-2.5 text-white relative ${
+                    item.fullWidth ? "col-span-2" : ""
+                  }`;
                   if (item.href) {
                     return (
                       <a
@@ -574,19 +652,20 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-crystal-tone={rowTone}
                         onClick={() => setActiveSheet(null)}
                         className={rowClass}
                       >
                         <CrystalFacetsOverlay />
-                        <Icon className={`w-4 h-4 ${iconColor} shrink-0 mt-0.5`} />
+                        <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${iconColor} shrink-0 mt-0.5`} aria-hidden="true" />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-sans font-bold text-[12.5px] leading-snug text-white">
+                          <div className="flex items-start justify-between gap-1">
+                            <span className="font-alien-hud font-bold text-[10.5px] min-[420px]:text-[11.5px] sm:text-[12.5px] tracking-[0.02em] sm:tracking-[0.04em] leading-tight text-white">
                               {item.title}
                             </span>
-                            <ExternalLink className={`w-3.5 h-3.5 ${iconColor} opacity-85 shrink-0`} />
+                            <ExternalLink className={`w-3.5 h-3.5 ${iconColor} opacity-85 shrink-0 mt-0.5`} aria-hidden="true" />
                           </div>
-                          <p className="text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
+                          <p className="text-[10.5px] sm:text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
                             {item.desc}
                           </p>
                         </div>
@@ -595,30 +674,40 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   }
                   const targetTab = item.tab;
                   const internalHref = targetTab ? TAB_TO_ROUTE[targetTab] || "/" : "/";
+                  const isItemActive = activeTab === targetTab && !item.scrollTarget;
                   return (
                     <a
                       key={item.title}
                       href={internalHref}
-                      aria-current={activeTab === targetTab ? "page" : undefined}
+                      data-crystal-tone={rowTone}
+                      aria-current={isItemActive ? "page" : undefined}
                       onClick={(e) => {
                         if (!isPlainLeftClick(e)) return;
                         e.preventDefault();
                         if (targetTab) handleNavigate(targetTab);
+                        if (item.scrollTarget && typeof document !== "undefined") {
+                          const selector = item.scrollTarget;
+                          window.setTimeout(() => {
+                            document
+                              .querySelector(selector)
+                              ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                          }, 200);
+                        }
                       }}
                       className={`${rowClass} cursor-pointer ${
-                        activeTab === targetTab ? "sb-crystal-slab--active" : ""
+                        isItemActive ? "sb-crystal-slab--active" : ""
                       }`}
                     >
                       <CrystalFacetsOverlay />
-                      <Icon className={`w-4 h-4 ${iconColor} shrink-0 mt-0.5`} />
+                      <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${iconColor} shrink-0 mt-0.5`} aria-hidden="true" />
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-sans font-bold text-[12.5px] leading-snug text-white">
+                        <div className="flex items-start justify-between gap-1">
+                          <span className="font-alien-hud font-bold text-[10.5px] min-[420px]:text-[11.5px] sm:text-[12.5px] tracking-[0.02em] sm:tracking-[0.04em] leading-tight text-white">
                             {item.title}
                           </span>
-                          <ChevronRight className={`w-3.5 h-3.5 ${iconColor} opacity-85 shrink-0`} />
+                          <ChevronRight className={`hidden min-[420px]:block w-3.5 h-3.5 ${iconColor} opacity-85 shrink-0 mt-0.5`} aria-hidden="true" />
                         </div>
-                        <p className="text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
+                        <p className="text-[10.5px] sm:text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
                           {item.desc}
                         </p>
                       </div>
@@ -628,28 +717,29 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               </div>
 
               {currentSheet.id === "more" && (
-                <div className="mt-3 pt-3 border-t border-[#00f5d4]/20">
+                <div className="mt-2.5 pt-2.5 border-t border-[#00f5d4]/20 sb-x-sheet-grid">
                   <a
                     href="/labs"
+                    data-crystal-tone="diamond"
                     onClick={(e) => {
                       if (!isPlainLeftClick(e)) return;
                       e.preventDefault();
                       handleNavigate("labs");
                     }}
-                    className={`sb-x-sheet-row sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive text-left flex items-start gap-3 text-white relative ${
+                    className={`sb-x-sheet-row sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive text-left flex items-start gap-2.5 text-white relative ${
                       LABS_TABS.includes(activeTab) ? "sb-crystal-slab--active" : ""
                     }`}
                   >
                     <CrystalFacetsOverlay />
-                    <FlaskConical className="w-4 h-4 text-cyan-200 shrink-0 mt-0.5" />
+                    <FlaskConical className="w-4 h-4 text-[#5efce8] shrink-0 mt-0.5" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-sans font-bold text-[12.5px] leading-snug text-white">
+                        <span className="font-alien-hud font-bold text-[12px] tracking-[0.05em] leading-snug text-white">
                           Labs
                         </span>
-                        <ChevronRight className="w-3.5 h-3.5 text-cyan-200 opacity-85 shrink-0" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[#5efce8] opacity-85 shrink-0" aria-hidden="true" />
                       </div>
-                      <p className="text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
+                      <p className="text-[10.5px] sm:text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
                         {LABS_NOTE}
                       </p>
                     </div>

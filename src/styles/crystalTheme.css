@@ -85,7 +85,7 @@
 }
 
 .sb-optical-hud-backdrop {
-  opacity: 0.6;
+  opacity: 0.54;
   min-height: 100lvh;
 }
 
@@ -578,7 +578,7 @@ html.day-mode .sb-command-space-bg {
 }
 
 html.day-mode .sb-optical-hud-backdrop {
-  opacity: 0.48;
+  opacity: 0.44;
 }
 
 html.day-mode .liquid-glass-header {
@@ -596,11 +596,16 @@ html.day-mode .sb-crystal-card-shell,
 html.day-mode .sb-crystal-card,
 html.day-mode .sb-crystal-slab,
 html.day-mode .sb-crystal-cut,
-html.day-mode .sb-x-sheet,
 html.day-mode .sb-x-chip-bar,
 html.day-mode .sb-crystal-video-card,
 html.day-mode .sb-fold-modal-dialog {
   filter: invert(1) hue-rotate(180deg);
+  color: #ffffff !important;
+}
+
+/* [data-testid="bottom-nav-sheet-dialog"] already cancels Day Mode inversion once in index.css */
+html.day-mode [data-testid="bottom-nav-sheet-dialog"] .sb-x-sheet {
+  filter: none;
   color: #ffffff !important;
 }
 
@@ -759,6 +764,9 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   .sb-crystal-cut,
   .sb-crystal-dock-keycap,
   .sb-crystal-dock-plinth,
+  .sb-x-menu a.sb-crystal-slab,
+  .sb-x-menu button.sb-crystal-slab,
+  .sb-x-sheet-row,
   [data-testid="optical-hud-backdrop"],
   [data-testid="optical-hud-menu-backdrop"] {
     transition: none !important;
@@ -853,12 +861,33 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   }
 }
 
+/* Floating depth elevation for header crystal gems over transparent header bar */
+.liquid-glass-header .sb-crystal-slab {
+  filter:
+    drop-shadow(0 8px 16px rgba(1, 5, 12, 0.86))
+    drop-shadow(0 0 11px var(--crystal-edge-aura));
+}
+
 .sb-x-menu {
   top: var(--sb-x-menu-top) !important;
   padding-bottom: var(--sb-x-dock-clear) !important;
   display: flex;
   flex-direction: column;
   gap: var(--sb-x-gap);
+}
+
+.sb-x-menu-caustic {
+  position: fixed;
+  inset: var(--sb-x-menu-top) 0 0 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 24%, rgba(0, 245, 212, 0.11) 0%, transparent 70%),
+    radial-gradient(ellipse 56% 32% at 50% 78%, rgba(56, 189, 248, 0.08) 0%, transparent 72%);
+}
+
+.sb-x-menu-stage {
+  perspective: 1150px;
 }
 
 .sb-x-menu-grid {
@@ -875,6 +904,22 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   padding-bottom: 0 !important;
   padding-left: var(--sb-x-pad) !important;
   padding-right: var(--sb-x-pad) !important;
+  transform: perspective(1050px) rotateX(2.4deg) translateZ(0);
+  transform-origin: center top;
+  filter:
+    drop-shadow(0 12px 18px rgba(1, 5, 12, 0.88))
+    drop-shadow(0 0 11px var(--crystal-edge-aura));
+}
+
+.sb-x-menu a.sb-crystal-slab:hover,
+.sb-x-menu a.sb-crystal-slab:focus-visible,
+.sb-x-menu button.sb-crystal-slab:hover,
+.sb-x-menu button.sb-crystal-slab:focus-visible {
+  transform: perspective(1050px) rotateX(0deg) translateY(-2px);
+  filter:
+    brightness(1.08)
+    drop-shadow(0 14px 22px rgba(1, 5, 12, 0.94))
+    drop-shadow(0 0 15px var(--crystal-glow));
 }
 
 .sb-crystal-dock-keycap span {
@@ -991,7 +1036,10 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
 .sb-x-sheet {
   position: relative;
   background:
-    linear-gradient(165deg, rgba(10, 26, 44, 0.94) 0%, rgba(4, 12, 24, 0.97) 100%);
+    radial-gradient(ellipse 84% 56% at 50% 18%, rgba(0, 245, 212, 0.11) 0%, transparent 72%),
+    linear-gradient(166deg, rgba(6, 18, 34, 0.84) 0%, rgba(3, 10, 21, 0.91) 100%);
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
   clip-path: polygon(
     16px 0,
     calc(100% - 16px) 0,
@@ -1003,15 +1051,17 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
     0 16px
   );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.58),
-    inset 0 0 0 1px rgba(186, 230, 253, 0.36),
-    0 20px 38px rgba(1, 6, 14, 0.72);
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 0 0 1px rgba(165, 243, 252, 0.42),
+    0 24px 44px rgba(1, 5, 12, 0.82);
 }
 
 .sb-x-sheet .sb-crystal-menu-tray {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .sb-x-sheet::before {
@@ -1020,8 +1070,8 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 12%),
-    linear-gradient(90deg, rgba(0, 245, 212, 0.14), transparent 8%, transparent 92%, rgba(56, 189, 248, 0.16));
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 10%),
+    linear-gradient(90deg, rgba(0, 245, 212, 0.16), transparent 7%, transparent 93%, rgba(56, 189, 248, 0.18));
   z-index: 3;
 }
 
@@ -1035,26 +1085,63 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   padding: 0 !important;
 }
 
-/* Sheet rows: dark smoked crystal interior + colored outer edge light, full unclipped title & description */
+.sb-x-sheet-grid {
+  perspective: 1150px;
+}
+
+/* Sheet crystal tiles: perspective-tilted smoked obsidian interior + gemstone prism edge, unclipped title & description */
 .sb-x-sheet-row {
   height: auto !important;
-  min-height: 76px !important;
+  min-height: 64px !important;
   max-height: none !important;
   overflow: visible !important;
   align-items: flex-start !important;
-  padding: 13px 16px !important;
+  padding: 9px 10px !important;
+  transform: perspective(1050px) rotateX(2deg) translateZ(0);
+  transform-origin: center top;
+  filter:
+    drop-shadow(0 10px 16px rgba(1, 5, 12, 0.84))
+    drop-shadow(0 0 10px var(--crystal-edge-aura));
+}
+
+.sb-x-sheet-row:hover,
+.sb-x-sheet-row:focus-visible {
+  transform: perspective(1050px) rotateX(0deg) translateY(-2px);
+  filter:
+    brightness(1.08)
+    drop-shadow(0 13px 20px rgba(1, 5, 12, 0.92))
+    drop-shadow(0 0 14px var(--crystal-glow));
+}
+
+@media (min-width: 640px) {
+  .sb-x-sheet-row {
+    min-height: 70px !important;
+    padding: 12px 14px !important;
+  }
 }
 
 .sb-x-sheet-row .sb-crystal-facets[data-crystal-frame-variant="slab"]::before {
   inset: 4px 8px;
   background:
-    linear-gradient(162deg, rgba(12, 32, 52, 0.56) 0%, rgba(4, 12, 24, 0.92) 52%, rgba(2, 9, 19, 0.96) 100%);
+    linear-gradient(162deg, rgba(12, 32, 52, 0.52) 0%, rgba(4, 12, 24, 0.91) 52%, rgba(2, 9, 19, 0.96) 100%);
 }
 
 .sb-x-sheet-row p {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
+}
+
+/* Matrix Sort Bar: crisp dark smoked obsidian crystal rail (zero flat grey gradient) */
+[data-testid="watchlist-sort-bar"] {
+  background:
+    radial-gradient(ellipse 68% 90% at 14% 50%, rgba(0, 245, 212, 0.09) 0%, transparent 72%),
+    linear-gradient(168deg, rgba(5, 16, 30, 0.86) 0%, rgba(2, 9, 19, 0.92) 100%) !important;
+  border-color: rgba(165, 243, 252, 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(235, 250, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.16),
+    0 12px 24px -10px rgba(1, 5, 12, 0.86) !important;
 }
 
 /* YouTube Crystal Video Card Frame & Dark Crystal Lower Facet (no flat black title bar) */

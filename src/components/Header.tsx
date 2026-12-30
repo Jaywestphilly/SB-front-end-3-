@@ -22,6 +22,7 @@ import {
   FlaskConical,
   Target,
   Trophy,
+  Wrench,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { ViewTab } from "../types";
@@ -747,13 +748,16 @@ export const Header: React.FC<HeaderProps> = ({
         <div
           data-testid="crystal-mobile-menu"
           style={{ position: "fixed" }}
-          className="fixed inset-x-0 bottom-0 z-[55] sb-x-menu sb-command-space-menu border-t border-cyan-300/20 px-3 pt-2 pb-28 overflow-y-auto"
+          className="fixed inset-x-0 bottom-0 z-[55] sb-x-menu sb-command-space-menu px-3 pt-2.5 pb-28 overflow-y-auto"
         >
           {/* Full Command-Space Optical HUD Backdrop inside the Crystal Menu (rings, depth ticks, laser tendrils, caustics, vignette) */}
           <OpticalHudBackdrop
             variant="menu"
             className="!top-[var(--sb-x-menu-top)] !h-[calc(100dvh-var(--sb-x-menu-top))]"
           />
+
+          {/* Recessed ambient caustic halo behind the floating crystal slab stack */}
+          <div aria-hidden="true" className="sb-x-menu-caustic" />
 
           {/* Slim truthful live feed status line (real data status only — zero fake head-tracking text) */}
           {!compact && !minimalMobile && !hideDataStatus && (
@@ -786,7 +790,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
 
           {/* Primary Crystal Navigation Grid */}
-          <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid max-w-xl mx-auto w-full">
+          <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid sb-x-menu-stage max-w-xl mx-auto w-full">
             {/* Full-Width WHAT CHANGED Ice-Cyan Crystal Bar with Glowing Waveform */}
             <a
               href={TAB_TO_ROUTE.what_changed}
@@ -926,8 +930,8 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent via-cyan-300/50 to-[#00f5d4]/80" />
           </div>
 
-          {/* Secondary Crystal Grid: Full-Width THE ARENA (90s SIM) + 6 Crystal Bars */}
-          <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid max-w-xl mx-auto w-full">
+          {/* Secondary Crystal Grid: Full-Width THE ARENA (90s SIM) + Crystal Bars */}
+          <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid sb-x-menu-stage max-w-xl mx-auto w-full">
             <a
               href={TAB_TO_ROUTE.the_arena}
               data-crystal-tone="cyan"
@@ -944,7 +948,7 @@ export const Header: React.FC<HeaderProps> = ({
               <CrystalFacetsOverlay />
               <Target className="w-4.5 h-4.5 text-[#5efce8] shrink-0 drop-shadow-[0_0_8px_rgba(0,245,212,0.8)]" aria-hidden="true" />
               <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">THE ARENA</span>
-              <span className="ml-auto text-[11px] font-mono font-bold text-cyan-100 whitespace-nowrap">
+              <span className="ml-auto sb-crystal-gem-pill sb-x-chip inline-flex items-center justify-center bg-[#062a34]/90 text-[#67f8e8] text-[10px] font-mono font-extrabold tracking-[0.08em] whitespace-nowrap">
                 90s SIM
               </span>
             </a>
@@ -1049,6 +1053,28 @@ export const Header: React.FC<HeaderProps> = ({
               <CrystalFacetsOverlay />
               <Trophy className="w-4 h-4 text-cyan-200 shrink-0" aria-hidden="true" />
               <span className="truncate">BENCHMARK</span>
+            </a>
+
+            <a
+              href={TAB_TO_ROUTE.build_hire}
+              data-crystal-tone="teal"
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("build_hire");
+              }}
+              className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[48px] px-3.5 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.07em] flex items-center justify-between gap-2 cursor-pointer"
+            >
+              <CrystalFacetsOverlay />
+              <span className="flex items-center gap-2 min-w-0">
+                <Wrench className="w-4 h-4 text-teal-200 shrink-0" aria-hidden="true" />
+                <span className="truncate">BUILD WITH STOCK BLOC</span>
+              </span>
+              <span className="text-[10px] font-mono font-bold text-teal-100/90 whitespace-nowrap">
+                /build
+              </span>
             </a>
           </div>
         </div>

@@ -132,8 +132,14 @@
   --sb-x-play: 40px;
   --sb-x-chip: 32px;
   --sb-x-card: 128px;
-  --sb-x-menu-top: 86px;
+  --sb-x-menu-top: 84px;
   --sb-x-dock-clear: calc(var(--sb-x-dock) + 32px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 640px) {
+  :root {
+    --sb-x-menu-top: 62px;
+  }
 }
 
 /* ==========================================================================
