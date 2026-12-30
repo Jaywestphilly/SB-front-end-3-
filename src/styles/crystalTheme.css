@@ -14,14 +14,22 @@
 
 /* Keep anchored/scrolled headings, leaderboard rows, and lesson feed clear of floating header & dock */
 html {
-  scroll-padding-top: 84px;
-  scroll-padding-bottom: 112px;
+  scroll-padding-top: 88px;
+  scroll-padding-bottom: 116px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+svg.laser-sparkline-svg,
+[data-testid="dossier-price-chart"] svg {
+  shape-rendering: geometricPrecision;
 }
 
 @media (min-width: 1024px) {
   html {
-    scroll-padding-top: 76px;
-    scroll-padding-bottom: 40px;
+    scroll-padding-top: 80px;
+    scroll-padding-bottom: 120px;
   }
 }
 
@@ -144,21 +152,45 @@ html {
     );
 }
 
-/* Transparent floating crystal header (no solid or opaque dark band; gems float cleanly above command space) */
+/* Floating crystal header with soft smoked-crystal scroll fade band behind gems (zero opaque black bar; scrolled text softens cleanly beneath) */
 .liquid-glass-header {
   background: transparent !important;
   background-color: transparent !important;
-  background-image: linear-gradient(
-    180deg,
-    rgba(1, 6, 13, 0.62) 0%,
-    rgba(1, 6, 13, 0.26) 58%,
-    transparent 100%
-  ) !important;
+  background-image: none !important;
   border-bottom: none !important;
   box-shadow: none !important;
   padding-top: env(safe-area-inset-top, 0px);
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  isolation: isolate;
+}
+
+.liquid-glass-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -14px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(3, 10, 20, 0.9) 0%,
+    rgba(4, 14, 28, 0.78) 54%,
+    rgba(3, 10, 20, 0.34) 82%,
+    rgba(3, 10, 20, 0) 100%
+  );
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 100%);
+}
+
+html.day-mode .liquid-glass-header::before {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 16, 30, 0.76) 0%,
+    rgba(6, 16, 30, 0.42) 60%,
+    rgba(6, 16, 30, 0) 100%
+  );
 }
 
 .liquid-glass-header .sb-crystal-slab {
@@ -618,9 +650,25 @@ html.day-mode .sb-crystal-slab,
 html.day-mode .sb-crystal-cut,
 html.day-mode .sb-x-chip-bar,
 html.day-mode .sb-crystal-video-card,
+html.day-mode .sb-arena-crystal-panel,
 html.day-mode .sb-fold-modal-dialog {
   filter: invert(1) hue-rotate(180deg);
   color: #ffffff !important;
+}
+
+html.day-mode .sb-arena-crystal-panel .sb-crystal-slab,
+html.day-mode .sb-arena-crystal-panel .sb-crystal-cut,
+html.day-mode .sb-arena-crystal-panel .sb-arena-crystal-panel,
+html.day-mode .sb-arena-crystal-panel .sb-x-chip-bar,
+html.day-mode .sb-arena-crystal-panel img,
+html.day-mode .sb-arena-crystal-panel iframe,
+html.day-mode .sb-arena-crystal-panel canvas {
+  filter: none;
+}
+
+html.day-mode [data-testid="the-arena-root"] .sb-arena-crystal-panel,
+html.day-mode .sb-fold-modal-dialog .sb-arena-crystal-panel {
+  filter: none;
 }
 
 /* [data-testid="bottom-nav-sheet-dialog"] already cancels Day Mode inversion once in index.css */
@@ -1351,6 +1399,14 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
 }
 
 @media (min-width: 1024px) {
+  :root {
+    --sb-x-chip: 40px;
+  }
+
+  .sb-optical-hud-backdrop {
+    opacity: 0.34;
+  }
+
   .sb-x-head,
   .sb-x-emblem,
   .sb-x-account,
@@ -1372,6 +1428,146 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
     min-width: var(--sb-x-gem-lg) !important;
     max-width: var(--sb-x-gem-lg) !important;
   }
+
+  /* Compact centered desktop crystal dock */
+  [data-testid="floating-glass-pill-nav"] {
+    max-width: 468px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Crisp multi-column Watchlist cards: consistent height, crisp bevel image rendering */
+  [data-testid="watchlist-crystal-grid"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  [data-testid="watchlist-crystal-grid"] .sb-crystal-card {
+    min-height: 118px;
+  }
+
+  .sb-crystal-card-stone-wide {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+}
+
+@media (min-width: 1600px) {
+  main {
+    max-width: 1560px !important;
+  }
+
+  [data-testid="watchlist-crystal-grid"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Global crystal sweep for legacy .sb-terminal-frame & .sb-terminal-card containers across Labs, Education, Credit, Developers, Benchmark, Intel */
+.sb-terminal-frame,
+.sb-terminal-card {
+  border-radius: 0 !important;
+  background:
+    radial-gradient(ellipse 76% 46% at 18% 8%, rgba(0, 245, 212, 0.085) 0%, transparent 66%),
+    radial-gradient(ellipse 62% 44% at 88% 90%, rgba(56, 189, 248, 0.075) 0%, transparent 68%),
+    linear-gradient(166deg, rgba(6, 18, 34, 0.9) 0%, rgba(3, 10, 21, 0.95) 56%, rgba(2, 7, 16, 0.98) 100%) !important;
+  border: 1px solid rgba(140, 232, 252, 0.3) !important;
+  clip-path: polygon(
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0 calc(100% - 12px),
+    0 12px
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(240, 252, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.16),
+    0 18px 34px -14px rgba(1, 5, 14, 0.88) !important;
+}
+
+.sb-terminal-card {
+  clip-path: polygon(
+    9px 0,
+    calc(100% - 9px) 0,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0 calc(100% - 9px),
+    0 9px
+  );
+}
+
+/* Enforce strict crystal palette on legacy .sb-accent-* modifiers (no amber/purple/orange/pink blocks) */
+.sb-terminal-frame.sb-accent-amber,
+.sb-terminal-card.sb-accent-amber {
+  --sb-accent: #00f5d4;
+  --sb-accent-border: rgba(0, 245, 212, 0.42);
+  --sb-accent-glow: rgba(0, 245, 212, 0.18);
+  border-color: rgba(0, 245, 212, 0.34) !important;
+}
+
+.sb-terminal-frame.sb-accent-purple,
+.sb-terminal-card.sb-accent-purple,
+.sb-terminal-frame.sb-accent-indigo,
+.sb-terminal-card.sb-accent-indigo {
+  --sb-accent: #38bdf8;
+  --sb-accent-border: rgba(56, 189, 248, 0.42);
+  --sb-accent-glow: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.34) !important;
+}
+
+/* Keep scrollable modal panels unclipped by clip-path if needed */
+.sb-fold-modal-panel.sb-terminal-frame {
+  clip-path: polygon(
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    16px 100%,
+    0 calc(100% - 16px),
+    0 16px
+  );
+}
+
+html.day-mode .sb-terminal-frame,
+html.day-mode .sb-terminal-card {
+  filter: invert(1) hue-rotate(180deg);
+  color: #ffffff !important;
+}
+
+html.day-mode .sb-terminal-frame .sb-terminal-frame,
+html.day-mode .sb-terminal-frame .sb-terminal-card,
+html.day-mode .sb-terminal-card .sb-terminal-card,
+html.day-mode .sb-terminal-card .sb-terminal-frame,
+html.day-mode .sb-terminal-frame .sb-crystal-slab,
+html.day-mode .sb-terminal-card .sb-crystal-slab,
+html.day-mode .sb-terminal-frame .sb-crystal-cut,
+html.day-mode .sb-terminal-card .sb-crystal-cut,
+html.day-mode .sb-terminal-frame .sb-arena-crystal-panel,
+html.day-mode .sb-terminal-card .sb-arena-crystal-panel,
+html.day-mode .sb-arena-crystal-panel .sb-terminal-frame,
+html.day-mode .sb-arena-crystal-panel .sb-terminal-card,
+html.day-mode .sb-arena-crystal-panel .sb-arena-crystal-panel,
+html.day-mode .sb-arena-crystal-panel .sb-crystal-slab,
+html.day-mode .sb-arena-crystal-panel .sb-crystal-cut,
+html.day-mode .sb-terminal-frame img,
+html.day-mode .sb-terminal-card img,
+html.day-mode .sb-terminal-frame iframe,
+html.day-mode .sb-terminal-card iframe,
+html.day-mode .sb-terminal-frame canvas,
+html.day-mode .sb-terminal-card canvas,
+html.day-mode .sb-arena-crystal-panel img,
+html.day-mode .sb-arena-crystal-panel iframe,
+html.day-mode .sb-arena-crystal-panel canvas,
+html.day-mode [data-testid="the-arena-root"] .sb-terminal-frame,
+html.day-mode [data-testid="the-arena-root"] .sb-terminal-card,
+html.day-mode .sb-fold-modal-dialog .sb-terminal-frame,
+html.day-mode .sb-fold-modal-dialog .sb-terminal-card {
+  filter: none;
 }
 
 /* Day Mode contrast polish for Matrix Sort bar (already re-inverted to dark crystal via .sb-x-chip-bar) */
@@ -1380,4 +1576,5 @@ html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child span,
 html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
   color: #5efce8 !important;
 }
+
 

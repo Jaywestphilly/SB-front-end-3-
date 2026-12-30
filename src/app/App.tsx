@@ -1392,7 +1392,7 @@ export function App() {
       )}
 
       {/* Main Tab Views */}
-      <main className="sb-fold-main max-w-3xl md:max-w-6xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full px-2 sm:px-4 pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))] sm:pb-36 transition-all duration-300">
+      <main className="sb-fold-main max-w-3xl md:max-w-5xl lg:max-w-[1240px] xl:max-w-[1400px] min-[1600px]:max-w-[1560px] mx-auto w-full px-2 sm:px-4 lg:px-6 pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))] sm:pb-36 transition-all duration-300">
         {activeTab === "not_found" && (
           <NotFoundPage
             requestedPath={typeof window !== "undefined" ? window.location.pathname : "/"}
@@ -1654,7 +1654,10 @@ export function App() {
               data-testid="watchlist-crystal-stage"
               className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 pt-1 pb-[calc(10rem+env(safe-area-inset-bottom,24px))] sm:pb-44 transition-all duration-300"
             >
-              <div className="relative z-10 w-full space-y-2.5">
+              <div
+                data-testid="watchlist-crystal-grid"
+                className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-2 min-[1600px]:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4 items-stretch"
+              >
 
               <AnimatePresence mode="popLayout">
                 {filteredStocks.length > 0 ? (

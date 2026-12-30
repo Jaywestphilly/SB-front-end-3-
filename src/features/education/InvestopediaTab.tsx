@@ -235,7 +235,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
   return (
     <div className="w-full space-y-6 select-none">
       {/* Academy Navigation Header */}
-      <div className="p-6 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-black border border-cyan-500/30 shadow-2xl relative overflow-hidden space-y-5">
+      <div className="sb-crystal-slab p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-black border border-cyan-500/30 shadow-2xl relative overflow-hidden space-y-5">
         <div className="absolute -top-10 -right-10 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono relative z-10 pb-2 border-b border-cyan-500/15">
@@ -246,7 +246,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
             <span className="text-slate-300">
               Last updated: December 22, 2026
             </span>
-            <span className="text-amber-300">
+            <span className="text-cyan-300">
               Dated Educational &amp; Historical Reference (Dec 22, 2026) · Hypothetical Examples Only — Not Live Data · Sources: Investopedia &amp; SEC EDGAR
             </span>
           </div>
@@ -254,7 +254,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-3 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-400/40 text-cyan-300 shadow-lg shadow-cyan-500/20 shrink-0">
+            <div className="sb-crystal-cut p-3 bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-400/40 text-cyan-300 shadow-lg shadow-cyan-500/20 shrink-0">
               <BookOpen className="w-7 h-7" />
             </div>
             <div className="min-w-0">
@@ -262,7 +262,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
                 <h1 className="text-xl sm:text-2xl font-black text-white uppercase tracking-wider break-words">
                   Free Game Trading Academy
                 </h1>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                <span className="px-2 py-0.5 sb-crystal-cut text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
                   MASTERCLASS
                 </span>
               </div>
@@ -300,20 +300,20 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
         </div>
 
         {/* Terminal Guide Sub-banner */}
-        <div className="mt-4 p-4 rounded-xl border border-amber-500/30 bg-amber-950/20 relative z-10 flex flex-col md:flex-row gap-4 items-start md:items-center">
-          <div className="p-2 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 shrink-0">
+        <div className="mt-4 p-4 rounded-xl border border-cyan-500/30 bg-cyan-950/20 relative z-10 flex flex-col md:flex-row gap-4 items-start md:items-center">
+          <div className="p-2 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 shrink-0">
             <Info className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-amber-400 font-bold text-sm tracking-wide flex items-center gap-2">
+            <h3 className="text-cyan-400 font-bold text-sm tracking-wide flex items-center gap-2">
               HOW TO USE THE TERMINAL AT THE TOP{" "}
-              <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[9px] font-mono font-black">
+              <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-500/40 text-[9px] font-mono font-black">
                 &lt;FREE TERMINAL&gt;
               </span>
             </h3>
             <p className="text-neutral-300 text-xs font-sans leading-relaxed max-w-3xl">
               Click the orange{" "}
-              <strong className="text-amber-400">FREE TERMINAL</strong> button
+              <strong className="text-cyan-400">FREE TERMINAL</strong> button
               in the top navigation bar to open the SB-Quant Workstation. Once
               inside, simply type a stock symbol followed by a command (like{" "}
               <strong className="text-white bg-black px-1 py-0.5 rounded font-mono">
@@ -321,8 +321,8 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
               </strong>
               ) in the "RUN:" input bar and hit Go, or click any of the Quick
               Command buttons like{" "}
-              <strong className="text-amber-400">DES</strong> (Description) or{" "}
-              <strong className="text-amber-400">ANR</strong> (Analyst Ratings).
+              <strong className="text-cyan-400">DES</strong> (Description) or{" "}
+              <strong className="text-cyan-400">ANR</strong> (Analyst Ratings).
               It operates just like a professional Wall Street terminal!
             </p>
           </div>
@@ -367,11 +367,11 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
             }}
             className={`p-3 rounded-xl border text-center font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeSection === "options_greeks"
-                ? "bg-purple-500/20 text-purple-300 border-purple-400 font-black shadow-lg shadow-purple-500/10"
+                ? "bg-sky-500/20 text-sky-300 border-sky-400 font-black shadow-lg shadow-sky-500/10"
                 : "bg-black/40 text-neutral-400 border-neutral-800 hover:text-white hover:bg-neutral-900"
             }`}
           >
-            <Layers className="w-4 h-4 text-purple-400" />
+            <Layers className="w-4 h-4 text-sky-400" />
             <span>Greeks Sandbox</span>
           </button>
 
@@ -412,11 +412,11 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
             }}
             className={`p-3 rounded-xl border text-center font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeSection === "options_masterclass"
-                ? "bg-purple-500/20 text-purple-300 border-purple-400 font-black shadow-lg shadow-purple-500/10"
+                ? "bg-sky-500/20 text-sky-300 border-sky-400 font-black shadow-lg shadow-sky-500/10"
                 : "bg-black/40 text-neutral-400 border-neutral-800 hover:text-white hover:bg-neutral-900"
             }`}
           >
-            <Layers className="w-4 h-4 text-purple-400" />
+            <Layers className="w-4 h-4 text-sky-400" />
             <span>Options Tree</span>
           </button>
 
@@ -442,11 +442,11 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
             }}
             className={`p-3 rounded-xl border text-center font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeSection === "brokerage_basics"
-                ? "bg-amber-500/20 text-amber-300 border-amber-400 font-black shadow-lg shadow-amber-500/10"
+                ? "bg-cyan-500/20 text-cyan-300 border-cyan-400 font-black shadow-lg shadow-cyan-500/10"
                 : "bg-black/40 text-neutral-400 border-neutral-800 hover:text-white hover:bg-neutral-900"
             }`}
           >
-            <Compass className="w-4 h-4 text-amber-400" />
+            <Compass className="w-4 h-4 text-cyan-400" />
             <span>Brokerage Orders</span>
           </button>
 
@@ -472,11 +472,11 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
             }}
             className={`p-3 rounded-xl border text-center font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeSection === "purple_mastery"
-                ? "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400 font-black shadow-lg shadow-fuchsia-500/10"
+                ? "bg-sky-500/20 text-sky-300 border-sky-400 font-black shadow-lg shadow-sky-500/10"
                 : "bg-black/40 text-neutral-400 border-neutral-800 hover:text-white hover:bg-neutral-900"
             }`}
           >
-            <Zap className="w-4 h-4 text-fuchsia-400" />
+            <Zap className="w-4 h-4 text-sky-400" />
             <span>Mastery</span>
           </button>
         </div>
@@ -502,7 +502,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
             {EXTENDED_INDICATORS.map((item) => (
               <div
                 key={item.id}
-                className="p-5 rounded-2xl bg-neutral-900/90 border border-neutral-800 hover:border-cyan-500/50 transition-all space-y-3 relative group"
+                className="sb-crystal-slab p-5 bg-[#041220]/90 border border-neutral-800 hover:border-cyan-500/50 transition-all space-y-3 relative group"
               >
                 <div className="flex items-center justify-between">
                   <h4 className="text-sm font-black font-mono text-cyan-300 flex items-center gap-2">
@@ -525,7 +525,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
                 </p>
 
                 {item.formulaOrExample && (
-                  <div className="p-3 rounded-xl bg-black/70 border border-neutral-800 text-xs font-mono text-emerald-300">
+                  <div className="p-3 rounded-xl bg-[#030f18]/80 border border-neutral-800 text-xs font-mono text-emerald-300">
                     <span className="text-neutral-500 font-bold block text-[10px] uppercase mb-0.5">
                       Calculation / Trigger Formula:
                     </span>
@@ -571,33 +571,33 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
       {/* SECTION 2: OPTIONS MASTERCLASS & VISUAL OPTIONS TREE */}
       {activeSection === "options_masterclass" && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-gradient-to-br from-purple-950 via-slate-900 to-black border border-purple-500/40 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-purple-500/30 pb-4">
+          <div className="sb-crystal-slab p-6 bg-gradient-to-br from-sky-950 via-slate-900 to-black border border-sky-500/40 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-sky-500/30 pb-4">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-purple-500/20 border border-purple-400/40 text-purple-300">
-                  <Layers className="w-7 h-7 text-purple-400" />
+                <div className="sb-crystal-cut p-3 bg-sky-500/20 border border-sky-400/40 text-sky-300">
+                  <Layers className="w-7 h-7 text-sky-400" />
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-white uppercase tracking-wider">
                     Options Trading Masterclass
                   </h3>
-                  <p className="text-xs font-tech text-purple-200/90 mt-0.5">
+                  <p className="text-xs font-tech text-sky-200/90 mt-0.5">
                     Intuitive foundational guide: Calls, Puts, Strike
                     Prices, Premiums & The Greeks
                   </p>
                 </div>
               </div>
 
-              <div className="px-3.5 py-1.5 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-300 font-mono text-xs flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-purple-400" />
+              <div className="px-3.5 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-300 font-mono text-xs flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-sky-400" />
                 <span>1 Contract = 100 Shares of Stock</span>
               </div>
             </div>
 
             {/* Core Analogy Card */}
-            <div className="p-5 rounded-2xl bg-black/70 border border-purple-500/30 space-y-3">
-              <div className="flex items-center gap-2 text-purple-300 font-mono text-xs font-bold uppercase">
-                <Info className="w-4 h-4 text-purple-400" />
+            <div className="sb-crystal-slab p-5 bg-[#030f18]/80 border border-sky-500/30 space-y-3">
+              <div className="flex items-center gap-2 text-sky-300 font-mono text-xs font-bold uppercase">
+                <Info className="w-4 h-4 text-sky-400" />
                 <span>
                   What is an Option Contract? (The Basics)
                 </span>
@@ -617,7 +617,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
             {/* Calls vs Puts Comparison Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* CALL OPTION */}
-              <div className="p-5 rounded-2xl bg-emerald-950/20 border border-emerald-500/40 space-y-3">
+              <div className="sb-crystal-cut p-5 bg-emerald-950/20 border border-emerald-500/40 space-y-3">
                 <div className="flex items-center justify-between border-b border-emerald-500/30 pb-2">
                   <span className="text-sm font-black font-mono text-emerald-400 flex items-center gap-2">
                     <TrendingUp className="w-4 h-4" />
@@ -635,7 +635,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
                   (Expiration Date).
                 </p>
 
-                <div className="p-3 rounded-xl bg-black/60 border border-emerald-500/20 text-xs font-mono space-y-1">
+                <div className="p-3 rounded-xl bg-[#030f18]/78 border border-emerald-500/20 text-xs font-mono space-y-1">
                   <span className="text-emerald-400 font-bold block">
                     Real Example:
                   </span>
@@ -650,7 +650,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
               </div>
 
               {/* PUT OPTION */}
-              <div className="p-5 rounded-2xl bg-rose-950/20 border border-rose-500/40 space-y-3">
+              <div className="sb-crystal-cut p-5 bg-rose-950/20 border border-rose-500/40 space-y-3">
                 <div className="flex items-center justify-between border-b border-rose-500/30 pb-2">
                   <span className="text-sm font-black font-mono text-rose-400 flex items-center gap-2">
                     <TrendingDown className="w-4 h-4" />
@@ -668,7 +668,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
                   (Expiration Date).
                 </p>
 
-                <div className="p-3 rounded-xl bg-black/60 border border-rose-500/20 text-xs font-mono space-y-1">
+                <div className="p-3 rounded-xl bg-[#030f18]/78 border border-rose-500/20 text-xs font-mono space-y-1">
                   <span className="text-rose-400 font-bold block">
                     Real Example:
                   </span>
@@ -698,7 +698,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
       {/* SECTION 3: ROBINHOOD BEGINNER MARKET STARTER KIT */}
       {activeSection === "robinhood_starter" && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-950 via-slate-900 to-black border border-emerald-500/40 space-y-5">
+          <div className="sb-crystal-slab p-6 bg-gradient-to-br from-emerald-950 via-slate-900 to-black border border-emerald-500/40 space-y-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-500/20 pb-4">
               <div className="flex items-center gap-3">
                 <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
@@ -730,7 +730,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
             {/* 4-Step Starter Playbook */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Step 1 */}
-              <div className="p-4 rounded-xl bg-black/60 border border-emerald-500/30 space-y-2">
+              <div className="p-4 rounded-xl bg-[#030f18]/78 border border-emerald-500/30 space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-full bg-emerald-500 text-black font-black font-mono text-xs flex items-center justify-center">
                     1
@@ -760,7 +760,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
               </div>
 
               {/* Step 2 */}
-              <div className="p-4 rounded-xl bg-black/60 border border-emerald-500/30 space-y-2">
+              <div className="p-4 rounded-xl bg-[#030f18]/78 border border-emerald-500/30 space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-full bg-emerald-500 text-black font-black font-mono text-xs flex items-center justify-center">
                     2
@@ -788,7 +788,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
               </div>
 
               {/* Step 3 */}
-              <div className="p-4 rounded-xl bg-black/60 border border-emerald-500/30 space-y-2">
+              <div className="p-4 rounded-xl bg-[#030f18]/78 border border-emerald-500/30 space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-full bg-emerald-500 text-black font-black font-mono text-xs flex items-center justify-center">
                     3
@@ -817,7 +817,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
               </div>
 
               {/* Step 4 */}
-              <div className="p-4 rounded-xl bg-black/60 border border-emerald-500/30 space-y-2">
+              <div className="p-4 rounded-xl bg-[#030f18]/78 border border-emerald-500/30 space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-full bg-emerald-500 text-black font-black font-mono text-xs flex items-center justify-center">
                     4
@@ -856,74 +856,74 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
       {activeSection === "purple_mastery" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
           {/* Module 1 */}
-          <div className="bg-[#181028]/85 border border-purple-500/40 rounded-2xl p-6 shadow-[0_10px_30px_rgba(168,85,247,0.15)] backdrop-blur-md transition-all duration-250 hover:-translate-y-1 hover:border-purple-500/80 hover:shadow-[0_12px_35px_rgba(168,85,247,0.25)]">
-            <span className="inline-block bg-purple-500/20 text-purple-400 border border-purple-500/50 px-3 py-1 rounded-full text-xs font-extrabold tracking-widest mb-3">
+          <div className="sb-crystal-cut bg-[#181028]/85 border border-sky-500/40 p-6 shadow-[0_10px_30px_rgba(168,85,247,0.15)] backdrop-blur-md transition-all duration-250 hover:-translate-y-1 hover:border-sky-500/80 hover:shadow-[0_12px_35px_rgba(168,85,247,0.25)]">
+            <span className="inline-block bg-sky-500/20 text-sky-400 border border-sky-500/50 px-3 py-1 sb-crystal-cut text-xs font-extrabold tracking-widest mb-3">
               AWG INNERMOST LOOP
             </span>
-            <div className="text-purple-100 text-lg font-extrabold leading-snug mb-3">
+            <div className="text-sky-100 text-lg font-extrabold leading-snug mb-3">
               Alexander Wissner-Gross: The Physics of Intelligence & Computronium Escapes
             </div>
-            <div className="text-purple-300 text-sm leading-relaxed mb-5">
+            <div className="text-sky-300 text-sm leading-relaxed mb-5">
               Explores causal entropic forces and the physics of intelligence, mapping how sovereign compute scales past traditional boundaries.
             </div>
             <div className="flex flex-wrap gap-2 mb-4">
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$NVDA</span>
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$TSM</span>
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$SKHY</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$NVDA</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$TSM</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$SKHY</span>
             </div>
           </div>
 
           {/* Module 2 */}
-          <div className="bg-[#181028]/85 border border-purple-500/40 rounded-2xl p-6 shadow-[0_10px_30px_rgba(168,85,247,0.15)] backdrop-blur-md transition-all duration-250 hover:-translate-y-1 hover:border-purple-500/80 hover:shadow-[0_12px_35px_rgba(168,85,247,0.25)]">
-            <span className="inline-block bg-purple-500/20 text-purple-400 border border-purple-500/50 px-3 py-1 rounded-full text-xs font-extrabold tracking-widest mb-3">
+          <div className="sb-crystal-cut bg-[#181028]/85 border border-sky-500/40 p-6 shadow-[0_10px_30px_rgba(168,85,247,0.15)] backdrop-blur-md transition-all duration-250 hover:-translate-y-1 hover:border-sky-500/80 hover:shadow-[0_12px_35px_rgba(168,85,247,0.25)]">
+            <span className="inline-block bg-sky-500/20 text-sky-400 border border-sky-500/50 px-3 py-1 sb-crystal-cut text-xs font-extrabold tracking-widest mb-3">
               MACRO & INFRASTRUCTURE
             </span>
-            <div className="text-purple-100 text-lg font-extrabold leading-snug mb-3">
+            <div className="text-sky-100 text-lg font-extrabold leading-snug mb-3">
               The $1 Trillion Power Grid Bottleneck, Foundries & Rates
             </div>
-            <div className="text-purple-300 text-sm leading-relaxed mb-5">
+            <div className="text-sky-300 text-sm leading-relaxed mb-5">
               Analyzes electric power grid limitations as the primary constraint on data center expansion over raw GPU supply.
             </div>
             <div className="flex flex-wrap gap-2 mb-4">
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$BE</span>
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$PLPC</span>
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$EQIX</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$BE</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$PLPC</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$EQIX</span>
             </div>
           </div>
 
           {/* Module 3 */}
-          <div className="bg-[#181028]/85 border border-purple-500/40 rounded-2xl p-6 shadow-[0_10px_30px_rgba(168,85,247,0.15)] backdrop-blur-md transition-all duration-250 hover:-translate-y-1 hover:border-purple-500/80 hover:shadow-[0_12px_35px_rgba(168,85,247,0.25)]">
-            <span className="inline-block bg-purple-500/20 text-purple-400 border border-purple-500/50 px-3 py-1 rounded-full text-xs font-extrabold tracking-widest mb-3">
+          <div className="sb-crystal-cut bg-[#181028]/85 border border-sky-500/40 p-6 shadow-[0_10px_30px_rgba(168,85,247,0.15)] backdrop-blur-md transition-all duration-250 hover:-translate-y-1 hover:border-sky-500/80 hover:shadow-[0_12px_35px_rgba(168,85,247,0.25)]">
+            <span className="inline-block bg-sky-500/20 text-sky-400 border border-sky-500/50 px-3 py-1 sb-crystal-cut text-xs font-extrabold tracking-widest mb-3">
               EXPONENTIAL TECH & LONGEVITY
             </span>
-            <div className="text-purple-100 text-lg font-extrabold leading-snug mb-3">
+            <div className="text-sky-100 text-lg font-extrabold leading-snug mb-3">
               SaaS Multiples, Native Software vs Legacy Code & Sovereign Wealth
             </div>
-            <div className="text-purple-300 text-sm leading-relaxed mb-5">
+            <div className="text-sky-300 text-sm leading-relaxed mb-5">
               Examines how lean AI-native software architectures disrupt traditional enterprise software valuations.
             </div>
             <div className="flex flex-wrap gap-2 mb-4">
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$TSLA</span>
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$ASTS</span>
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$SPCE</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$TSLA</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$ASTS</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$SPCE</span>
             </div>
           </div>
 
           {/* Module 4 */}
-          <div className="bg-[#181028]/85 border border-purple-500/40 rounded-2xl p-6 shadow-[0_10px_30px_rgba(168,85,247,0.15)] backdrop-blur-md transition-all duration-250 hover:-translate-y-1 hover:border-purple-500/80 hover:shadow-[0_12px_35px_rgba(168,85,247,0.25)]">
-            <span className="inline-block bg-purple-500/20 text-purple-400 border border-purple-500/50 px-3 py-1 rounded-full text-xs font-extrabold tracking-widest mb-3">
+          <div className="sb-crystal-cut bg-[#181028]/85 border border-sky-500/40 p-6 shadow-[0_10px_30px_rgba(168,85,247,0.15)] backdrop-blur-md transition-all duration-250 hover:-translate-y-1 hover:border-sky-500/80 hover:shadow-[0_12px_35px_rgba(168,85,247,0.25)]">
+            <span className="inline-block bg-sky-500/20 text-sky-400 border border-sky-500/50 px-3 py-1 sb-crystal-cut text-xs font-extrabold tracking-widest mb-3">
               HIGH PERFORMANCE & MINDSET
             </span>
-            <div className="text-purple-100 text-lg font-extrabold leading-snug mb-3">
+            <div className="text-sky-100 text-lg font-extrabold leading-snug mb-3">
               Hyper-Focus Mastery: Rewiring Your Brain for High Yields & Wealth Speed
             </div>
-            <div className="text-purple-300 text-sm leading-relaxed mb-5">
+            <div className="text-sky-300 text-sm leading-relaxed mb-5">
               Cognitive protocols designed to reduce mental fatigue, accelerate numerical processing, and execute disciplined wealth habits.
             </div>
             <div className="flex flex-wrap gap-2 mb-4">
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$SPY</span>
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$QQQ</span>
-              <span className="bg-purple-500/15 text-purple-200 border border-purple-500/30 px-2 py-1 rounded-md text-xs font-bold">$BTC</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$SPY</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$QQQ</span>
+              <span className="bg-sky-500/15 text-sky-200 border border-sky-500/30 px-2 py-1 rounded-md text-xs font-bold">$BTC</span>
             </div>
           </div>
         </div>
@@ -953,7 +953,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
                 placeholder="Search financial terms..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-neutral-900 border border-neutral-800 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-indigo-400 font-mono"
+                className="w-full pl-9 pr-3 py-2 bg-[#041220]/88 border border-neutral-800 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-indigo-400 font-mono"
               />
             </div>
           </div>
@@ -990,7 +990,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
             {filteredTerms.map((item) => (
               <div
                 key={item.id}
-                className="p-5 rounded-2xl bg-neutral-900/90 border border-neutral-800 hover:border-indigo-500/50 transition-all space-y-3 relative group"
+                className="sb-crystal-slab p-5 bg-[#041220]/90 border border-neutral-800 hover:border-indigo-500/50 transition-all space-y-3 relative group"
               >
                 <div className="flex items-center justify-between">
                   <h4 className="text-sm font-black font-mono text-indigo-300 flex items-center gap-2">
@@ -1013,7 +1013,7 @@ export const InvestopediaTab: React.FC<InvestopediaTabProps> = ({
                 </p>
 
                 {item.formulaOrExample && (
-                  <div className="p-2.5 rounded-xl bg-black/60 border border-neutral-800 text-xs font-mono text-emerald-300">
+                  <div className="p-2.5 rounded-xl bg-[#030f18]/78 border border-neutral-800 text-xs font-mono text-emerald-300">
                     <span className="text-neutral-500 font-bold block text-[10px] uppercase">
                       Formula / Example:
                     </span>

@@ -259,9 +259,9 @@ https://stockbloc.ai.studio/credit-hub
     if (score >= 580)
       return {
         label: "Fair",
-        color: "text-amber-400",
-        bg: "bg-amber-500/20",
-        border: "border-amber-500/30",
+        color: "text-cyan-400",
+        bg: "bg-cyan-500/20",
+        border: "border-cyan-500/30",
       };
     return {
       label: "Rebuilding Needed",
@@ -279,11 +279,11 @@ https://stockbloc.ai.studio/credit-hub
   return (
     <div className="p-3 sm:p-4 space-y-6 max-w-[1400px] mx-auto text-white overflow-x-clip min-w-0">
       {/* Header Banner */}
-      <div className="relative p-4 sm:p-6 sb-terminal-frame sb-accent-purple space-y-3 overflow-hidden min-w-0">
+      <div className="relative p-4 sm:p-6 sb-terminal-frame sb-accent-cyan space-y-3 overflow-hidden min-w-0">
         <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[10px] uppercase font-black tracking-widest text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20 flex items-center gap-1.5">
+          <span className="text-[10px] uppercase font-black tracking-widest text-indigo-400 bg-indigo-500/10 px-2.5 py-1 sb-crystal-cut border border-indigo-500/20 flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
             <span>Credit Mastery Hub</span>
           </span>
@@ -306,9 +306,9 @@ https://stockbloc.ai.studio/credit-hub
             onClick={handleDownloadCreditSummaryPdf}
             data-testid="download-credit-summary-txt"
             aria-label="Download Credit Summary (.txt)"
-            className="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-black font-extrabold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-lg shadow-indigo-500/20 shrink-0"
+            className="sb-crystal-cut min-h-[44px] px-4 py-2 bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/60 text-white font-extrabold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shrink-0"
           >
-            <Download className="w-3.5 h-3.5 shrink-0" />
+            <Download className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
             <span>Download Credit Summary (.txt)</span>
           </button>
         </div>
@@ -317,14 +317,14 @@ https://stockbloc.ai.studio/credit-hub
         <div className="pt-2">
           <ResponsiveSubTabNav
             title="Credit Master Hub Tools"
-            accent="purple"
+            accent="cyan"
             activeTab={activeTab}
             onChange={(tabId) => setActiveTab(tabId as any)}
             tabs={[
               {
                 id: "cmbs_private_credit",
                 label: `CMBS & Private Credit Calculator (${DEFAULT_PRIVATE_CREDIT_ALL_IN_YIELD_PCT.toFixed(2)}%)`,
-                icon: <ShieldAlert className="w-3.5 h-3.5 text-purple-300" />,
+                icon: <ShieldAlert className="w-3.5 h-3.5 text-sky-300" />,
                 badge: "Calculator",
                 colorScheme: "purple",
                 description: "Interactive private credit loan sizer & honest empty CMBS/yield feed status",
@@ -393,7 +393,7 @@ https://stockbloc.ai.studio/credit-hub
           {/* Official Free Credit Report Highlight Card */}
           <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-emerald space-y-4 relative overflow-hidden min-w-0">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 bg-emerald-500/15 px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 bg-emerald-500/15 px-3 py-1 sb-crystal-cut border border-emerald-500/30 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                 Federal Law Protected (FCRA § 612)
               </span>
@@ -416,19 +416,19 @@ https://stockbloc.ai.studio/credit-hub
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-black/40 border border-emerald-500/20 text-neutral-300">
+              <div className="p-2.5 rounded-xl bg-[#030f18]/65 border border-emerald-500/20 text-neutral-300">
                 <strong className="text-emerald-300 block">
                   No Credit Card Needed
                 </strong>
                 No hidden trials or fees.
               </div>
-              <div className="p-2.5 rounded-xl bg-black/40 border border-emerald-500/20 text-neutral-300">
+              <div className="p-2.5 rounded-xl bg-[#030f18]/65 border border-emerald-500/20 text-neutral-300">
                 <strong className="text-emerald-300 block">
                   Weekly Free Reports
                 </strong>
                 Equifax, Experian & TransUnion.
               </div>
-              <div className="p-2.5 rounded-xl bg-black/40 border border-emerald-500/20 text-neutral-300">
+              <div className="p-2.5 rounded-xl bg-[#030f18]/65 border border-emerald-500/20 text-neutral-300">
                 <strong className="text-emerald-300 block">
                   Soft Pull Verification
                 </strong>
@@ -444,7 +444,7 @@ https://stockbloc.ai.studio/credit-hub
                 href="https://www.annualcreditreport.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs flex items-center gap-2 shadow-lg shadow-emerald-400/20 active:scale-95 transition-all cursor-pointer"
+                className="sb-crystal-cut px-5 py-2.5 bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs flex items-center gap-2 shadow-lg shadow-emerald-400/20 active:scale-95 transition-all cursor-pointer"
               >
                 <span>Get Free Official Reports</span>
                 <ExternalLink className="w-4 h-4" />
@@ -466,7 +466,7 @@ https://stockbloc.ai.studio/credit-hub
 
             <div className="grid grid-cols-1 gap-4">
               {/* EQUIFAX */}
-              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-purple space-y-3 relative min-w-0">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan space-y-3 relative min-w-0">
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-[10px] uppercase font-mono font-extrabold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
@@ -505,7 +505,7 @@ https://stockbloc.ai.studio/credit-hub
                     rel="noopener noreferrer"
                     className="px-3.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold text-xs flex items-center gap-1.5 border border-white/10"
                   >
-                    <Lock className="w-3.5 h-3.5 text-amber-400" />
+                    <Lock className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Equifax Security Freeze</span>
                   </a>
 
@@ -522,7 +522,7 @@ https://stockbloc.ai.studio/credit-hub
               </div>
 
               {/* EXPERIAN */}
-              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-indigo space-y-3 relative min-w-0">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan space-y-3 relative min-w-0">
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-[10px] uppercase font-mono font-extrabold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
@@ -561,7 +561,7 @@ https://stockbloc.ai.studio/credit-hub
                     rel="noopener noreferrer"
                     className="px-3.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold text-xs flex items-center gap-1.5 border border-white/10"
                   >
-                    <Lock className="w-3.5 h-3.5 text-amber-400" />
+                    <Lock className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Experian Security Freeze</span>
                   </a>
 
@@ -617,7 +617,7 @@ https://stockbloc.ai.studio/credit-hub
                     rel="noopener noreferrer"
                     className="px-3.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold text-xs flex items-center gap-1.5 border border-white/10"
                   >
-                    <Lock className="w-3.5 h-3.5 text-amber-400" />
+                    <Lock className="w-3.5 h-3.5 text-cyan-400" />
                     <span>TransUnion Security Freeze</span>
                   </a>
 
@@ -643,7 +643,7 @@ https://stockbloc.ai.studio/credit-hub
           {/* Official Federal Student Aid Banner */}
           <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan space-y-4 relative overflow-hidden min-w-0">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 bg-cyan-500/15 px-3 py-1 rounded-full border border-cyan-500/30 flex items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 bg-cyan-500/15 px-3 py-1 sb-crystal-cut border border-cyan-500/30 flex items-center gap-1.5">
                 <GraduationCap className="w-3.5 h-3.5 text-cyan-300" />
                 U.S. Department of Education
               </span>
@@ -665,19 +665,19 @@ https://stockbloc.ai.studio/credit-hub
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-black/40 border border-cyan-500/20 text-neutral-300">
+              <div className="p-2.5 rounded-xl bg-[#030f18]/65 border border-cyan-500/20 text-neutral-300">
                 <strong className="text-cyan-300 block font-bold">
                   Income-Driven Repayment
                 </strong>
                 Payments adjusted to your income & family size.
               </div>
-              <div className="p-2.5 rounded-xl bg-black/40 border border-cyan-500/20 text-neutral-300">
+              <div className="p-2.5 rounded-xl bg-[#030f18]/65 border border-cyan-500/20 text-neutral-300">
                 <strong className="text-cyan-300 block font-bold">
                   PSLF Tax-Free Relief
                 </strong>
                 120 qualifying payments for public service.
               </div>
-              <div className="p-2.5 rounded-xl bg-black/40 border border-cyan-500/20 text-neutral-300">
+              <div className="p-2.5 rounded-xl bg-[#030f18]/65 border border-cyan-500/20 text-neutral-300">
                 <strong className="text-cyan-300 block font-bold">
                   Fresh Start Relief
                 </strong>
@@ -700,7 +700,7 @@ https://stockbloc.ai.studio/credit-hub
                 href="https://studentaid.gov/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-black font-black text-xs flex items-center gap-2 shadow-lg shadow-cyan-400/20 active:scale-95 transition-all cursor-pointer"
+                className="sb-crystal-cut px-5 py-2.5 bg-cyan-400 hover:bg-cyan-300 text-black font-black text-xs flex items-center gap-2 shadow-lg shadow-cyan-400/20 active:scale-95 transition-all cursor-pointer"
               >
                 <span>Visit StudentAid.gov Portal</span>
                 <ExternalLink className="w-4 h-4" />
@@ -709,7 +709,7 @@ https://stockbloc.ai.studio/credit-hub
           </div>
 
           {/* Interactive IDR Payment Estimator */}
-          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-indigo space-y-5 min-w-0">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan space-y-5 min-w-0">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-extrabold text-white flex items-center gap-2">
@@ -729,7 +729,7 @@ https://stockbloc.ai.studio/credit-hub
             {/* Sliders Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Annual AGI */}
-              <div className="space-y-2 p-4 rounded-2xl bg-black/40 border border-white/10">
+              <div className="sb-crystal-slab space-y-2 p-4 bg-[#030f18]/65 border border-white/10">
                 <div className="flex justify-between text-xs">
                   <span className="text-neutral-400 font-medium">
                     Adjusted Gross Income (AGI):
@@ -751,7 +751,7 @@ https://stockbloc.ai.studio/credit-hub
               </div>
 
               {/* Family Size */}
-              <div className="space-y-2 p-4 rounded-2xl bg-black/40 border border-white/10">
+              <div className="sb-crystal-slab space-y-2 p-4 bg-[#030f18]/65 border border-white/10">
                 <div className="flex justify-between text-xs">
                   <span className="text-neutral-400 font-medium">
                     Family Size (Tax Dependents):
@@ -773,7 +773,7 @@ https://stockbloc.ai.studio/credit-hub
               </div>
 
               {/* Loan Balance */}
-              <div className="space-y-2 p-4 rounded-2xl bg-black/40 border border-white/10">
+              <div className="sb-crystal-slab space-y-2 p-4 bg-[#030f18]/65 border border-white/10">
                 <div className="flex justify-between text-xs">
                   <span className="text-neutral-400 font-medium">
                     Total Federal Loan Balance:
@@ -795,12 +795,12 @@ https://stockbloc.ai.studio/credit-hub
               </div>
 
               {/* Interest Rate */}
-              <div className="space-y-2 p-4 rounded-2xl bg-black/40 border border-white/10">
+              <div className="sb-crystal-slab space-y-2 p-4 bg-[#030f18]/65 border border-white/10">
                 <div className="flex justify-between text-xs">
                   <span className="text-neutral-400 font-medium">
                     Avg Interest Rate:
                   </span>
-                  <span className="font-mono font-black text-amber-300">
+                  <span className="font-mono font-black text-cyan-300">
                     {interestRate.toFixed(1)}%
                   </span>
                 </div>
@@ -812,14 +812,14 @@ https://stockbloc.ai.studio/credit-hub
                   value={interestRate}
                   onChange={(e) => setInterestRate(Number(e.target.value))}
                   style={{ touchAction: "pan-y" }}
-                  className="w-full accent-amber-400 cursor-pointer h-11 py-2 touch-pan-y focus:outline-none"
+                  className="w-full accent-cyan-400 cursor-pointer h-11 py-2 touch-pan-y focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Calculated Results Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-500/30 text-center space-y-1">
+              <div className="sb-crystal-cut p-4 bg-cyan-950/40 border border-cyan-500/30 text-center space-y-1">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold block">
                   Est. IDR Monthly Payment
                 </span>
@@ -833,7 +833,7 @@ https://stockbloc.ai.studio/credit-hub
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-neutral-800/80 border border-white/10 text-center space-y-1">
+              <div className="sb-crystal-cut p-4 bg-neutral-800/80 border border-white/10 text-center space-y-1">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold block">
                   Standard 10-Yr Plan
                 </span>
@@ -845,7 +845,7 @@ https://stockbloc.ai.studio/credit-hub
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 text-center space-y-1">
+              <div className="sb-crystal-cut p-4 bg-emerald-950/40 border border-emerald-500/30 text-center space-y-1">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-300 font-bold block">
                   Potential Monthly Cash Savings
                 </span>
@@ -898,12 +898,12 @@ https://stockbloc.ai.studio/credit-hub
               </div>
 
               {/* Teacher Loan Forgiveness */}
-              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-amber space-y-3 min-w-0">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan space-y-3 min-w-0">
                 <div className="flex items-start justify-between">
-                  <span className="text-[10px] font-mono font-bold uppercase text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30">
+                  <span className="text-[10px] font-mono font-bold uppercase text-cyan-300 bg-cyan-500/20 px-2 py-0.5 rounded border border-cyan-500/30">
                     Up to $17,500
                   </span>
-                  <BookOpen className="w-5 h-5 text-amber-400" />
+                  <BookOpen className="w-5 h-5 text-cyan-400" />
                 </div>
                 <div>
                   <h4 className="text-base font-black text-white animate-periodic-text-glitch">
@@ -920,7 +920,7 @@ https://stockbloc.ai.studio/credit-hub
                   href="https://studentaid.gov/manage-loans/forgiveness-cancellation/teacher"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs flex items-center gap-1.5 border border-amber-500/30 w-fit"
+                  className="px-3.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold text-xs flex items-center gap-1.5 border border-cyan-500/30 w-fit"
                 >
                   <span>Teacher Relief Rules</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -958,12 +958,12 @@ https://stockbloc.ai.studio/credit-hub
               </div>
 
               {/* Borrower Defense & Misrepresentation */}
-              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-purple space-y-3 min-w-0">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan space-y-3 min-w-0">
                 <div className="flex items-start justify-between">
-                  <span className="text-[10px] font-mono font-bold uppercase text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded border border-purple-500/30">
+                  <span className="text-[10px] font-mono font-bold uppercase text-sky-300 bg-sky-500/20 px-2 py-0.5 rounded border border-sky-500/30">
                     School Misconduct Discharge
                   </span>
-                  <FileCheck className="w-5 h-5 text-purple-400" />
+                  <FileCheck className="w-5 h-5 text-sky-400" />
                 </div>
                 <div>
                   <h4 className="text-base font-black text-white animate-periodic-text-glitch">
@@ -980,7 +980,7 @@ https://stockbloc.ai.studio/credit-hub
                   href="https://studentaid.gov/borrower-defense/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 font-bold text-xs flex items-center gap-1.5 border border-purple-500/30 w-fit"
+                  className="px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs flex items-center gap-1.5 border border-sky-500/30 w-fit"
                 >
                   <span>File Borrower Defense Claim</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -990,7 +990,7 @@ https://stockbloc.ai.studio/credit-hub
           </div>
 
           {/* Fresh Start & Default Resolution Section */}
-          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-indigo space-y-3 min-w-0">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-3 min-w-0">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-indigo-400" />
@@ -1049,7 +1049,7 @@ https://stockbloc.ai.studio/credit-hub
           </div>
 
           {/* Official Servicer Contact Directory */}
-          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-indigo space-y-3 min-w-0">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-3 min-w-0">
             <h3 className="text-base font-extrabold text-white flex items-center gap-2">
               <Building2 className="w-5 h-5 text-indigo-400" />
               Official Federal Loan Servicers Contact Directory
@@ -1057,7 +1057,7 @@ https://stockbloc.ai.studio/credit-hub
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               {/* MOHELA */}
-              <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#030f18]/65 border border-white/10 space-y-2">
                 <div className="flex justify-between items-center">
                   <strong className="text-white font-black text-sm">
                     MOHELA
@@ -1082,7 +1082,7 @@ https://stockbloc.ai.studio/credit-hub
               </div>
 
               {/* Nelnet */}
-              <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#030f18]/65 border border-white/10 space-y-2">
                 <div className="flex justify-between items-center">
                   <strong className="text-white font-black text-sm">
                     Nelnet
@@ -1107,7 +1107,7 @@ https://stockbloc.ai.studio/credit-hub
               </div>
 
               {/* Aidvantage */}
-              <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#030f18]/65 border border-white/10 space-y-2">
                 <div className="flex justify-between items-center">
                   <strong className="text-white font-black text-sm">
                     Aidvantage
@@ -1132,12 +1132,12 @@ https://stockbloc.ai.studio/credit-hub
               </div>
 
               {/* Edfinancial */}
-              <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#030f18]/65 border border-white/10 space-y-2">
                 <div className="flex justify-between items-center">
                   <strong className="text-white font-black text-sm">
                     Edfinancial Services
                   </strong>
-                  <span className="text-[10px] text-amber-300 font-mono">
+                  <span className="text-[10px] text-cyan-300 font-mono">
                     Direct Loan Servicer
                   </span>
                 </div>
@@ -1164,7 +1164,7 @@ https://stockbloc.ai.studio/credit-hub
       {activeTab === "simulator" && (
         <div className="space-y-6">
           {/* Live Score Display Card */}
-          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-purple text-center space-y-4 relative overflow-hidden min-w-0">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan text-center space-y-4 relative overflow-hidden min-w-0">
             <span className="text-xs text-neutral-400 uppercase font-bold tracking-widest block">
               Simulated FICO Score 8.0
             </span>
@@ -1197,7 +1197,7 @@ https://stockbloc.ai.studio/credit-hub
           </div>
 
           {/* Interactive Simulator Sliders */}
-          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-indigo space-y-5 min-w-0">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan space-y-5 min-w-0">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Zap className="w-4 h-4 text-indigo-400" />
               Adjust Credit Factors to See Live Score Impact
@@ -1231,7 +1231,7 @@ https://stockbloc.ai.studio/credit-hub
                   Credit Utilization Ratio (30%)
                 </span>
                 <span
-                  className={`font-mono font-bold ${utilizationPercent <= 9 ? "text-[#00ff88]" : utilizationPercent <= 29 ? "text-amber-400" : "text-[#ff3b3b]"}`}
+                  className={`font-mono font-bold ${utilizationPercent <= 9 ? "text-[#00ff88]" : utilizationPercent <= 29 ? "text-cyan-400" : "text-[#ff3b3b]"}`}
                 >
                   {utilizationPercent}% (
                   {utilizationPercent <= 3
@@ -1346,7 +1346,7 @@ https://stockbloc.ai.studio/credit-hub
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
+            <div className="sb-crystal-cut p-3.5 bg-white/5 border border-white/10 flex items-center justify-between">
               <div>
                 <span className="text-xs text-neutral-400 font-bold block">
                   Current Utilization
@@ -1356,7 +1356,7 @@ https://stockbloc.ai.studio/credit-hub
                 </span>
               </div>
               <span
-                className={`text-xl font-black font-mono ${liveCalcUtil <= 9.9 ? "text-[#00ff88]" : liveCalcUtil <= 29.9 ? "text-amber-400" : "text-[#ff3b3b]"}`}
+                className={`text-xl font-black font-mono ${liveCalcUtil <= 9.9 ? "text-[#00ff88]" : liveCalcUtil <= 29.9 ? "text-cyan-400" : "text-[#ff3b3b]"}`}
               >
                 {liveCalcUtil.toFixed(1)}%
               </span>
@@ -1371,7 +1371,7 @@ https://stockbloc.ai.studio/credit-hub
           {CREDIT_FACTORS.map((factor) => (
             <div
               key={factor.id}
-              className="p-4 sm:p-5 sb-terminal-card sb-accent-indigo space-y-2.5 min-w-0"
+              className="p-4 sm:p-5 sb-terminal-card sb-accent-cyan space-y-2.5 min-w-0"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -1382,7 +1382,7 @@ https://stockbloc.ai.studio/credit-hub
                     {factor.scoreImpact}
                   </span>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span className="px-3 py-1 sb-crystal-cut text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                   Target: {factor.targetValue}
                 </span>
               </div>
@@ -1405,18 +1405,18 @@ https://stockbloc.ai.studio/credit-hub
       {/* CARDS TAB */}
       {activeTab === "cards" && (
         <div className="space-y-3">
-          <div className="p-3.5 rounded-xl bg-amber-950/35 border border-amber-500/35 text-xs text-amber-100 flex flex-wrap items-center justify-between gap-2">
+          <div className="p-3.5 rounded-xl bg-cyan-950/35 border border-cyan-500/35 text-xs text-cyan-100 flex flex-wrap items-center justify-between gap-2">
             <span>
               <strong>Card offers as of December 29, 2026:</strong> Annual fees, intro APRs, welcome bonuses, and credit score guidelines change frequently. Verify current terms directly on the issuer&apos;s official page before applying.
             </span>
-            <span className="text-[10px] font-mono text-amber-300 uppercase shrink-0">
+            <span className="text-[10px] font-mono text-cyan-300 uppercase shrink-0">
               As of Dec 29, 2026
             </span>
           </div>
           {CREDIT_CARDS_RECOMMENDED.map((card) => (
             <div
               key={card.id}
-              className="p-4 sm:p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-purple space-y-3 min-w-0"
+              className="p-4 sm:p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan space-y-3 min-w-0"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -1428,7 +1428,7 @@ https://stockbloc.ai.studio/credit-hub
                   </h4>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
-                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 sb-crystal-cut border border-emerald-500/20">
                     Fee: {card.annualFee}
                   </span>
                   <span className="text-[10px] font-mono text-neutral-400">
@@ -1477,7 +1477,7 @@ https://stockbloc.ai.studio/credit-hub
       
         {activeTab === "live_macro" && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="sb-terminal-frame sb-accent-purple p-4 sm:p-6 min-w-0">
+            <div className="sb-terminal-frame sb-accent-cyan p-4 sm:p-6 min-w-0">
               <h2 className="text-xl font-bold text-white mb-2">Live Credit Macro Data</h2>
               <p className="text-sm text-neutral-400 mb-6">Real-time data sourced from the Federal Reserve Economic Data (FRED) API.</p>
               
@@ -1488,12 +1488,12 @@ https://stockbloc.ai.studio/credit-hub
                 </div>
               ) : macroData ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 sb-terminal-card sb-accent-purple">
+                  <div className="p-4 sb-terminal-card sb-accent-cyan">
                     <h3 className="text-sm font-bold text-neutral-400 uppercase tracking-wider mb-2">Credit Card Delinquency Rate</h3>
                     <div className="text-3xl font-black text-white">{macroData.delinquencies?.[0]?.value}%</div>
                     <p className="text-xs text-neutral-500 mt-2">Delinquency Rate on Credit Card Loans, All Commercial Banks<br/>Last updated: {macroData.delinquencies?.[0]?.date}</p>
                   </div>
-                  <div className="p-4 sb-terminal-card sb-accent-purple">
+                  <div className="p-4 sb-terminal-card sb-accent-cyan">
                     <h3 className="text-sm font-bold text-neutral-400 uppercase tracking-wider mb-2">Average CC Interest Rate</h3>
                     <div className="text-3xl font-black text-white">{macroData.interestRates?.[0]?.value}%</div>
                     <p className="text-xs text-neutral-500 mt-2">Commercial Bank Interest Rate on Credit Card Plans<br/>Last updated: {macroData.interestRates?.[0]?.date}</p>
@@ -1502,7 +1502,7 @@ https://stockbloc.ai.studio/credit-hub
               ) : (
                 <div
                   data-testid="credit-macro-empty-state"
-                  className="p-5 rounded-xl border border-dashed border-purple-500/30 bg-black/40 text-center space-y-1.5"
+                  className="p-5 rounded-xl border border-dashed border-sky-500/30 bg-[#030f18]/65 text-center space-y-1.5"
                 >
                   <div className="text-sm font-mono font-bold text-slate-200">
                     Live FRED credit macro data unavailable
@@ -1519,7 +1519,7 @@ https://stockbloc.ai.studio/credit-hub
         {activeTab === "repair" && (
         <div className="space-y-6">
           {/* FCRA Consumer Rights Cheat Sheet */}
-          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-indigo space-y-3 min-w-0">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-3 min-w-0">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Scale className="w-5 h-5 text-indigo-400" />
               Your Federal Legal Rights Under FCRA & FDCPA
@@ -1552,7 +1552,7 @@ https://stockbloc.ai.studio/credit-hub
               </div>
 
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1">
-                <strong className="text-amber-300 block font-black">
+                <strong className="text-cyan-300 block font-black">
                   7-Year Solvency Expiration
                 </strong>
                 <span>
@@ -1576,7 +1576,7 @@ https://stockbloc.ai.studio/credit-hub
           </div>
 
           {/* Copyable 609 Dispute Letter Template */}
-          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-purple space-y-3 min-w-0">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-3 min-w-0">
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="font-extrabold text-sm text-white flex items-center gap-2">
@@ -1621,7 +1621,7 @@ https://stockbloc.ai.studio/credit-hub
               </div>
             </div>
 
-            <pre className="p-4 rounded-xl bg-black/80 border border-white/10 text-[11px] font-mono text-cyan-300 whitespace-pre-wrap leading-relaxed overflow-x-auto select-all">
+            <pre className="p-4 rounded-xl bg-[#030f18]/85 border border-white/10 text-[11px] font-mono text-cyan-300 whitespace-pre-wrap leading-relaxed overflow-x-auto select-all">
               {sample609Letter}
             </pre>
           </div>
@@ -1636,7 +1636,7 @@ https://stockbloc.ai.studio/credit-hub
             {CREDIT_REPAIR_STEPS.map((step, idx) => (
               <div
                 key={idx}
-                className="p-4 sm:p-5 sb-terminal-card sb-accent-indigo space-y-2 min-w-0"
+                className="p-4 sm:p-5 sb-terminal-card sb-accent-cyan space-y-2 min-w-0"
               >
                 <h4 className="font-bold text-sm text-indigo-300">
                   {step.title}

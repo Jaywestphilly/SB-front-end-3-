@@ -100,14 +100,14 @@ export const MitCoursesHub: React.FC<MitCoursesHubProps> = ({ onSelectTab }) => 
       </div>
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-purple-500/30 pb-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sky-500/30 pb-6 min-w-0">
         <div className="space-y-2 min-w-0">
           <h1 className="text-2xl sm:text-3xl font-black uppercase text-white flex items-center gap-3 break-words">
-            <GraduationCap className="w-7 h-7 sm:w-8 sm:h-8 text-purple-400 shrink-0" />
+            <GraduationCap className="w-7 h-7 sm:w-8 sm:h-8 text-sky-400 shrink-0" />
             <span>University Lectures</span>
           </h1>
           <p className="text-xs sm:text-sm text-cyan-300/85 font-sans leading-relaxed flex items-start sm:items-center gap-2 break-words">
-            <BookOpen className="w-4 h-4 text-purple-400 shrink-0 mt-0.5 sm:mt-0" />
+            <BookOpen className="w-4 h-4 text-sky-400 shrink-0 mt-0.5 sm:mt-0" />
             <span>
               {courses.length} verified free lecture courses from {institutions.join(", ")} across
               Computer Science &amp; AI, Finance &amp; Economics, and Mathematics.
@@ -118,7 +118,7 @@ export const MitCoursesHub: React.FC<MitCoursesHubProps> = ({ onSelectTab }) => 
         <button
           type="button"
           onClick={handleShare}
-          className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 hover:border-purple-400 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shrink-0 cursor-pointer self-start sm:self-auto"
+          className="px-4 py-2 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 hover:border-sky-400 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shrink-0 cursor-pointer self-start sm:self-auto"
         >
           {isCopied ? (
             <>
@@ -127,7 +127,7 @@ export const MitCoursesHub: React.FC<MitCoursesHubProps> = ({ onSelectTab }) => 
             </>
           ) : (
             <>
-              <Share2 className="w-4 h-4 text-purple-400" />
+              <Share2 className="w-4 h-4 text-sky-400" />
               <span>Share Lectures</span>
             </>
           )}
@@ -150,7 +150,7 @@ export const MitCoursesHub: React.FC<MitCoursesHubProps> = ({ onSelectTab }) => 
             }}
             className={`px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase transition-all shrink-0 cursor-pointer ${
               selectedCategory === cat.label
-                ? "bg-purple-500 text-black shadow-lg shadow-purple-500/30"
+                ? "bg-sky-500 text-black shadow-lg shadow-sky-500/30"
                 : "bg-neutral-900/80 text-neutral-300 hover:text-white border border-white/10"
             }`}
           >
@@ -172,9 +172,9 @@ export const MitCoursesHub: React.FC<MitCoursesHubProps> = ({ onSelectTab }) => 
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => triggerHaptic("selection")}
-              className="bg-black/80 border border-purple-500/30 hover:border-purple-400/80 rounded-2xl overflow-hidden flex flex-col group transition-all min-w-0"
+              className="sb-crystal-cut bg-[#030f18]/85 border border-sky-500/30 hover:border-sky-400/80 overflow-hidden flex flex-col group transition-all min-w-0"
             >
-              <div className="relative aspect-video bg-neutral-900 overflow-hidden border-b border-purple-500/30">
+              <div className="relative aspect-video bg-[#041220]/88 overflow-hidden border-b border-sky-500/30">
                 <img
                   src={thumbnailUrl}
                   alt={snippet.title}
@@ -182,26 +182,26 @@ export const MitCoursesHub: React.FC<MitCoursesHubProps> = ({ onSelectTab }) => 
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
-                <div className="absolute top-3 left-3 px-2.5 py-1 bg-black/85 backdrop-blur-md rounded-full border border-purple-500/40 text-[10px] font-bold text-purple-200">
+                <div className="absolute top-3 left-3 px-2.5 py-1 bg-black/85 backdrop-blur-md sb-crystal-cut border border-sky-500/40 text-[10px] font-bold text-sky-200">
                   {course.category}
                 </div>
-                <div className="absolute bottom-3 right-3 p-2 bg-purple-500/90 text-black rounded-full shadow-lg shadow-purple-500/50 backdrop-blur-md">
+                <div className="absolute bottom-3 right-3 p-2 bg-sky-500/90 text-black rounded-full shadow-lg shadow-sky-500/50 backdrop-blur-md">
                   <PlayCircle className="w-5 h-5" />
                 </div>
               </div>
 
               <div className="p-5 flex-1 flex flex-col min-w-0">
-                <h2 className="text-base font-black text-white group-hover:text-purple-300 transition-colors line-clamp-2 mb-2 break-words">
+                <h2 className="text-base font-black text-white group-hover:text-sky-300 transition-colors line-clamp-2 mb-2 break-words">
                   {snippet.title}
                 </h2>
                 <p className="text-xs text-cyan-200/75 font-sans line-clamp-3 mb-4 flex-1 break-words leading-relaxed">
                   {snippet.description}
                 </p>
                 <div className="flex items-center justify-between gap-2 mt-auto pt-4 border-t border-white/10">
-                  <span className="text-[10px] text-purple-300 font-bold uppercase tracking-wider bg-purple-950 px-2 py-1 rounded border border-purple-500/20 truncate">
+                  <span className="text-[10px] text-sky-300 font-bold uppercase tracking-wider bg-sky-950 px-2 py-1 rounded border border-sky-500/20 truncate">
                     {snippet.channelTitle}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-neutral-400 group-hover:text-purple-300 transition-colors shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-neutral-400 group-hover:text-sky-300 transition-colors shrink-0">
                     <span>{course.videoCount}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </span>

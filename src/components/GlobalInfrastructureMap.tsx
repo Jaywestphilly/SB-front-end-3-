@@ -457,12 +457,12 @@ export const GlobalInfrastructureMap: React.FC<GlobalInfrastructureMapProps> = (
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
   const categories = [
-    { id: "all", label: "All Layers", icon: <Layers className="w-3.5 h-3.5" />, color: "text-cyan-400" },
-    { id: "datacenter", label: "AI Data Centers", icon: <Server className="w-3.5 h-3.5" />, color: "text-emerald-400" },
-    { id: "energy", label: "Nuclear & Grid", icon: <Zap className="w-3.5 h-3.5" />, color: "text-amber-400" },
-    { id: "semiconductor", label: "Chip Fabs", icon: <Cpu className="w-3.5 h-3.5" />, color: "text-indigo-400" },
-    { id: "minerals", label: "Rare Minerals", icon: <Mountain className="w-3.5 h-3.5" />, color: "text-rose-400" },
-    { id: "space", label: "Space & Orbital", icon: <Orbit className="w-3.5 h-3.5" />, color: "text-purple-400" },
+    { id: "all", label: "All Layers", icon: <Layers className="w-3.5 h-3.5" />, color: "text-[#5efce8]" },
+    { id: "datacenter", label: "AI Data Centers", icon: <Server className="w-3.5 h-3.5" />, color: "text-[#6effc8]" },
+    { id: "energy", label: "Nuclear & Grid", icon: <Zap className="w-3.5 h-3.5" />, color: "text-teal-300" },
+    { id: "semiconductor", label: "Chip Fabs", icon: <Cpu className="w-3.5 h-3.5" />, color: "text-sky-300" },
+    { id: "minerals", label: "Rare Minerals", icon: <Mountain className="w-3.5 h-3.5" />, color: "text-cyan-200" },
+    { id: "space", label: "Space & Orbital", icon: <Orbit className="w-3.5 h-3.5" />, color: "text-[#00f5d4]" },
   ];
 
   const regions = ["all", "North America", "Europe", "Asia-Pacific"];
@@ -492,31 +492,31 @@ export const GlobalInfrastructureMap: React.FC<GlobalInfrastructureMapProps> = (
         };
       case "energy":
         return {
-          bg: "bg-amber-500",
-          border: "border-amber-400",
-          glow: "rgba(245, 158, 11, 0.6)",
-          text: "text-amber-300",
+          bg: "bg-teal-400",
+          border: "border-teal-300",
+          glow: "rgba(45, 212, 191, 0.6)",
+          text: "text-teal-200",
         };
       case "semiconductor":
         return {
-          bg: "bg-cyan-500",
-          border: "border-cyan-400",
-          glow: "rgba(0, 242, 255, 0.6)",
-          text: "text-cyan-300",
+          bg: "bg-sky-400",
+          border: "border-sky-300",
+          glow: "rgba(56, 189, 248, 0.6)",
+          text: "text-sky-200",
         };
       case "minerals":
         return {
-          bg: "bg-rose-500",
-          border: "border-rose-400",
-          glow: "rgba(244, 63, 94, 0.6)",
-          text: "text-rose-300",
+          bg: "bg-cyan-300",
+          border: "border-cyan-200",
+          glow: "rgba(103, 232, 249, 0.55)",
+          text: "text-cyan-100",
         };
       case "space":
         return {
-          bg: "bg-purple-500",
-          border: "border-purple-400",
-          glow: "rgba(168, 85, 247, 0.6)",
-          text: "text-purple-300",
+          bg: "bg-[#00f5d4]",
+          border: "border-[#5efce8]",
+          glow: "rgba(0, 245, 212, 0.6)",
+          text: "text-[#5efce8]",
         };
       default:
         return {
@@ -538,21 +538,21 @@ export const GlobalInfrastructureMap: React.FC<GlobalInfrastructureMapProps> = (
       className={`w-full space-y-4 font-mono select-none text-neutral-200 ${className}`}
     >
       {/* TOP RADAR HEADER & CONTROLS */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-2xl bg-[#040f18]/90 border border-cyan-500/40 shadow-xl shadow-cyan-950/40 alien-card">
+      <div className="sb-arena-crystal-panel sb-accent-teal flex flex-col md:flex-row md:items-center justify-between gap-3 p-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/70 text-cyan-300 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(0,242,255,0.4)]">
-            <Compass className="w-5 h-5 text-cyan-300 animate-spin" style={{ animationDuration: "24s" }} />
+          <div className="w-10 h-10 bg-[#051d2e]/90 border border-[#88eeff]/45 text-[#5efce8] flex items-center justify-center shrink-0">
+            <Compass className="w-5 h-5 text-[#5efce8] animate-spin" style={{ animationDuration: "24s" }} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-black text-white font-orbitron tracking-wide flex items-center gap-2">
-                <span>GLOBAL CAPITAL & PHYSICAL INFRASTRUCTURE MAP</span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base sm:text-lg font-black text-white font-display tracking-wide flex items-center gap-2">
+                <span>GLOBAL CAPITAL &amp; PHYSICAL INFRASTRUCTURE MAP</span>
               </h2>
-              <span className="text-[9px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold animate-pulse">
-                ● LIVE GEO-TELEMETRY
+              <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-emerald-950/90 text-[9px] text-[#6effc8] font-bold">
+                LIVE GEO-TELEMETRY
               </span>
             </div>
-            <p className="text-xs text-neutral-400">
+            <p className="text-xs text-cyan-100/75">
               Interactive physical bottlenecks: AI Data Center MW loads, Nuclear SMR grids, 2nm fabs, and critical mineral deposits.
             </p>
           </div>
@@ -561,25 +561,25 @@ export const GlobalInfrastructureMap: React.FC<GlobalInfrastructureMapProps> = (
         {/* SEARCH & RADAR SWEEP TOGGLE */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1 sm:w-64">
-            <Search className="w-3.5 h-3.5 text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#5efce8] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search ticker, city, or operator..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-black/60 border border-cyan-500/30 text-xs text-cyan-100 placeholder-neutral-500 focus:outline-none focus:border-cyan-400"
+              className="w-full min-h-[40px] pl-8 pr-3 py-1.5 bg-[#03101f]/90 border border-[#88eeff]/30 text-xs text-white placeholder-cyan-200/45 focus:outline-none focus:border-[#00f5d4]"
             />
           </div>
 
           <button
             onClick={() => setIsLiveRadarActive(!isLiveRadarActive)}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`sb-crystal-cut min-h-[40px] px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               isLiveRadarActive
-                ? "bg-cyan-500/20 text-cyan-300 border-cyan-400 shadow-[0_0_12px_rgba(0,242,255,0.3)]"
-                : "bg-black/40 text-neutral-400 border-neutral-800 hover:text-white"
+                ? "sb-crystal-cut--cyan text-[#5efce8]"
+                : "sb-crystal-cut--diamond text-cyan-100/70 hover:text-white"
             }`}
           >
-            <Radio className={`w-3.5 h-3.5 ${isLiveRadarActive ? "text-cyan-400 animate-pulse" : ""}`} />
+            <Radio className={`w-3.5 h-3.5 ${isLiveRadarActive ? "text-[#5efce8]" : ""}`} />
             <span className="hidden sm:inline">RADAR</span>
           </button>
         </div>
@@ -598,16 +598,16 @@ export const GlobalInfrastructureMap: React.FC<GlobalInfrastructureMapProps> = (
                   triggerHaptic("light");
                   setSelectedCategory(cat.id);
                 }}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`sb-crystal-cut min-h-[40px] px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                   isSelected
-                    ? "bg-cyan-500/20 text-white border border-cyan-400 shadow-[0_0_12px_rgba(0,242,255,0.3)]"
-                    : "bg-[#040f18]/80 text-neutral-400 hover:text-white border border-neutral-800 hover:border-cyan-500/40"
+                    ? "sb-crystal-cut--cyan text-white"
+                    : "sb-crystal-cut--diamond text-cyan-100/75 hover:text-white"
                 }`}
               >
                 {cat.icon}
                 <span>{cat.label}</span>
                 {cat.id !== "all" && (
-                  <span className="text-[10px] opacity-60">
+                  <span className="text-[10px] opacity-70">
                     ({INFRASTRUCTURE_NODES.filter((n) => n.category === cat.id).length})
                   </span>
                 )}
@@ -616,8 +616,8 @@ export const GlobalInfrastructureMap: React.FC<GlobalInfrastructureMapProps> = (
           })}
         </div>
 
-        {/* Region Filter Dropdown / Pills */}
-        <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-neutral-800">
+        {/* Region Filter Crystal Slabs */}
+        <div className="sb-crystal-cut sb-crystal-cut--diamond flex items-center gap-1 p-1">
           {regions.map((reg) => {
             const isSel = selectedRegion === reg;
             return (
@@ -627,10 +627,10 @@ export const GlobalInfrastructureMap: React.FC<GlobalInfrastructureMapProps> = (
                   triggerHaptic("light");
                   setSelectedRegion(reg);
                 }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize transition-all cursor-pointer ${
+                className={`min-h-[34px] px-2.5 py-1 text-[11px] font-bold capitalize transition-all cursor-pointer ${
                   isSel
-                    ? "bg-cyan-900/60 text-cyan-200 border border-cyan-500/40"
-                    : "text-neutral-400 hover:text-neutral-200"
+                    ? "bg-[#00f5d4] text-[#020a14] font-black"
+                    : "text-cyan-100/80 hover:text-white"
                 }`}
               >
                 {reg === "all" ? "All Regions" : reg}
@@ -645,7 +645,7 @@ export const GlobalInfrastructureMap: React.FC<GlobalInfrastructureMapProps> = (
         {/* INTERACTIVE 2D VECTOR RADAR MAP CANVAS */}
         <div
           ref={mapContainerRef}
-          className="lg:col-span-2 relative min-h-[460px] sm:min-h-[520px] rounded-2xl bg-[#02070f] border border-cyan-500/50 shadow-2xl overflow-hidden alien-card flex flex-col justify-between"
+          className="sb-arena-crystal-panel sb-accent-teal lg:col-span-2 relative min-h-[460px] sm:min-h-[520px] overflow-hidden flex flex-col justify-between"
           style={{
             backgroundImage: `
               radial-gradient(circle at 50% 50%, rgba(0, 242, 255, 0.08) 0%, transparent 70%),
@@ -789,72 +789,72 @@ export const GlobalInfrastructureMap: React.FC<GlobalInfrastructureMapProps> = (
         </div>
 
         {/* RIGHT NODE DOSSIER / PHYSICAL TELEMETRY PANEL */}
-        <div className="rounded-2xl bg-[#040f18]/95 border border-cyan-500/50 p-4 sm:p-5 shadow-2xl flex flex-col justify-between space-y-4 alien-card">
+        <div className="sb-arena-crystal-panel sb-accent-teal p-4 sm:p-5 flex flex-col justify-between space-y-4">
           {selectedNode ? (
             <div className="space-y-4">
               {/* Header Badge & Title */}
-              <div className="space-y-1.5 border-b border-cyan-950 pb-3">
+              <div className="space-y-1.5 border-b border-[#88eeff]/18 pb-3">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`text-[9px] px-2 py-0.5 rounded font-black tracking-wider uppercase border ${
+                    className={`sb-crystal-gem-pill inline-flex items-center px-2.5 text-[9px] font-black tracking-wider uppercase bg-[#051a2a]/90 ${
                       getNodeColor(selectedNode.category).text
-                    } border-current bg-current/10`}
+                    }`}
                   >
                     {selectedNode.category.toUpperCase()} NODE
                   </span>
-                  <span className="text-[10px] text-neutral-400 font-bold">
+                  <span className="text-[10px] text-cyan-100/75 font-bold">
                     {selectedNode.country}
                   </span>
                 </div>
 
-                <h3 className="text-base sm:text-lg font-black text-white font-orbitron tracking-tight">
+                <h3 className="text-base sm:text-lg font-black text-white font-display tracking-tight">
                   {selectedNode.name}
                 </h3>
-                <p className="text-xs text-neutral-400 leading-relaxed">
+                <p className="text-xs text-cyan-50/80 leading-relaxed">
                   {selectedNode.summary}
                 </p>
               </div>
 
               {/* Key Telemetry Metrics */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div className="p-2.5 rounded-xl bg-black/50 border border-cyan-500/20 space-y-1">
-                  <div className="text-[10px] text-neutral-500 font-bold uppercase">CAPACITY / SCALE</div>
-                  <div className="text-xs font-black text-cyan-300">
+                <div className="sb-crystal-cut sb-crystal-cut--cyan p-2.5 space-y-1">
+                  <div className="text-[10px] text-cyan-200/75 font-bold uppercase">CAPACITY / SCALE</div>
+                  <div className="text-xs font-black text-[#5efce8]">
                     {selectedNode.capacityMetric}
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-black/50 border border-cyan-500/20 space-y-1">
-                  <div className="text-[10px] text-neutral-500 font-bold uppercase">OPERATOR / ASSET</div>
+                <div className="sb-crystal-cut sb-crystal-cut--diamond p-2.5 space-y-1">
+                  <div className="text-[10px] text-cyan-200/75 font-bold uppercase">OPERATOR / ASSET</div>
                   <div className="text-xs font-bold text-white truncate">
                     {selectedNode.operator}
                   </div>
                 </div>
 
                 {selectedNode.capRateEstimated && (
-                  <div className="p-2.5 rounded-xl bg-black/50 border border-emerald-500/20 space-y-1">
-                    <div className="text-[10px] text-emerald-400/80 font-bold uppercase">ESTIMATED CAP RATE</div>
-                    <div className="text-xs font-black text-emerald-400">
+                  <div className="sb-crystal-cut sb-crystal-cut--emerald p-2.5 space-y-1">
+                    <div className="text-[10px] text-[#6effc8]/85 font-bold uppercase">ESTIMATED CAP RATE</div>
+                    <div className="text-xs font-black text-[#6effc8]">
                       {selectedNode.capRateEstimated}
                     </div>
                   </div>
                 )}
 
-                <div className="p-2.5 rounded-xl bg-black/50 border border-amber-500/20 space-y-1">
-                  <div className="text-[10px] text-amber-400/80 font-bold uppercase">STATUS</div>
-                  <div className="text-xs font-black text-amber-300">
+                <div className="sb-crystal-cut sb-crystal-cut--sapphire p-2.5 space-y-1">
+                  <div className="text-[10px] text-sky-300/85 font-bold uppercase">STATUS</div>
+                  <div className="text-xs font-black text-sky-200">
                     {selectedNode.status}
                   </div>
                 </div>
               </div>
 
               {/* Physical Bottleneck / Constraint Highlight Box */}
-              <div className="p-3 rounded-xl bg-rose-950/30 border border-rose-500/40 text-xs space-y-1">
-                <div className="text-[10px] font-black text-rose-400 uppercase flex items-center gap-1.5">
+              <div className="sb-crystal-cut sb-crystal-cut--crimson p-3 text-xs space-y-1">
+                <div className="text-[10px] font-black text-rose-300 uppercase flex items-center gap-1.5">
                   <Activity className="w-3.5 h-3.5" />
                   <span>CRITICAL PHYSICAL CONSTRAINT</span>
                 </div>
-                <p className="text-neutral-300 leading-relaxed text-[11px]">
+                <p className="text-cyan-50/85 leading-relaxed text-[11px]">
                   {selectedNode.physicalConstraint}
                 </p>
               </div>

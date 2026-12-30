@@ -239,9 +239,9 @@ function getHeatmapCellStyle(stat: TaskTypePassRateStat | null): {
   }
   if (pct >= 25) {
     return {
-      bgClass: "bg-amber-500/22",
-      textClass: "text-amber-100",
-      borderClass: "border-amber-400/45",
+      bgClass: "bg-cyan-500/22",
+      textClass: "text-cyan-100",
+      borderClass: "border-cyan-400/45",
     };
   }
   return {
@@ -671,7 +671,7 @@ const ScoreOverTimeChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ data 
               Verified run (click dot for receipt)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-4 border-t-2 border-dashed border-amber-400 inline-block" />
+              <span className="w-4 border-t-2 border-dashed border-cyan-400 inline-block" />
               Verdict baseline
             </span>
           </div>
@@ -974,7 +974,7 @@ const ValueQuadrantChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ data 
             <span className="text-white font-semibold">{activePoint.agentOrModelName}</span>
             <span>SPY {formatSignedPct(activePoint.xReturnVsSpyPct)}</span>
             <span>Cash {formatSignedPct(activePoint.yReturnVsCashPct)}</span>
-            <span className="text-amber-300">
+            <span className="text-cyan-300">
               Worst DD {activePoint.worstTaskDrawdownPct.toFixed(1)}%
             </span>
           </div>
@@ -989,7 +989,7 @@ const ValueQuadrantChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ data 
               did_not_create_value
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block" />
               Verdict baseline
             </span>
           </div>
@@ -1035,11 +1035,11 @@ const TaskTypeHeatmapChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ dat
       </div>
 
       {rows.length === 0 ? (
-        <div className="p-6 text-xs font-mono text-slate-400 bg-black/50 border border-slate-800">
+        <div className="p-6 text-xs font-mono text-slate-400 bg-[#030f18]/72 border border-slate-800">
           No runs recorded yet. Stored per-task pass rates will appear here automatically.
         </div>
       ) : (
-        <div className="overflow-x-auto border border-slate-800/90 bg-black/40">
+        <div className="overflow-x-auto border border-slate-800/90 bg-[#030f18]/65">
           <table className="w-full min-w-[740px] border-collapse text-xs font-mono tabular-nums">
             <thead>
               <tr className="border-b border-slate-800 bg-black/65 text-[11px] uppercase tracking-wider text-slate-300">
@@ -1066,7 +1066,7 @@ const TaskTypeHeatmapChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ dat
                         target="_blank"
                         rel="noopener noreferrer"
                         className={`font-semibold hover:underline truncate max-w-[140px] ${
-                          row.isBaseline ? "text-amber-200" : "text-white"
+                          row.isBaseline ? "text-cyan-200" : "text-white"
                         }`}
                         title={`${row.agentOrModelName} — Score ${row.score.toFixed(2)} — Verify receipt`}
                       >
@@ -1121,7 +1121,7 @@ const TaskTypeHeatmapChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ dat
             0–24%
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 bg-amber-500/30 border border-amber-400/50 inline-block" />
+            <span className="w-3 h-3 bg-cyan-500/30 border border-cyan-400/50 inline-block" />
             25–49%
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -1433,7 +1433,7 @@ const CashHidingChart: React.FC<{ data: ValueBenchChartsPayload }> = ({ data }) 
               {data.cashHiding.runsWithDataCount === 1 ? "" : "s"} with stored stay-out data
             </span>
             {data.cashHiding.runsMissingDataCount > 0 && (
-              <span className="text-amber-300">
+              <span className="text-cyan-300">
                 ({data.cashHiding.runsMissingDataCount} legacy run
                 {data.cashHiding.runsMissingDataCount === 1 ? "" : "s"} omitted — no stored stay-out telemetry)
               </span>

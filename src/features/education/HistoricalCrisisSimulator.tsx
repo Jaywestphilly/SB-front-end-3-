@@ -160,7 +160,7 @@ export const HistoricalCrisisSimulator: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-red-950/60 via-slate-900 to-black border border-red-500/30">
+      <div className="sb-crystal-slab p-6 bg-gradient-to-r from-red-950/60 via-slate-900 to-black border border-red-500/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -212,7 +212,7 @@ export const HistoricalCrisisSimulator: React.FC = () => {
       </div>
 
       {/* SELECTED CRISIS DETAILED BREAKDOWN */}
-      <div className="p-6 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-6">
+      <div className="sb-crystal-slab p-6 bg-[#041220]/90 border border-white/10 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
             <span className="text-xs font-mono text-red-400 font-bold uppercase block">
@@ -227,7 +227,7 @@ export const HistoricalCrisisSimulator: React.FC = () => {
         </div>
 
         {/* TIMELINE CHART */}
-        <div className="bg-neutral-950 p-4 rounded-xl border border-white/5 space-y-2">
+        <div className="bg-[#030d18]/90 p-4 rounded-xl border border-white/5 space-y-2">
           <h4 className="text-xs font-mono text-neutral-400 uppercase">Chronological Market Index Path</h4>
           <div className="h-48 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -253,9 +253,9 @@ export const HistoricalCrisisSimulator: React.FC = () => {
 
         {/* 4 CORE SYSTEMIC PILLARS */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-300 uppercase">
-              <Flame className="w-4 h-4 text-amber-400" />
+          <div className="p-4 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-cyan-300 uppercase">
+              <Flame className="w-4 h-4 text-cyan-400" />
               <span>1. The Trigger Catalyst</span>
             </div>
             <p className="text-xs text-neutral-300 leading-relaxed">
@@ -263,7 +263,7 @@ export const HistoricalCrisisSimulator: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-4 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-red-300 uppercase">
               <AlertOctagon className="w-4 h-4 text-red-400" />
               <span>2. Systemic Failure Mechanism</span>
@@ -273,7 +273,7 @@ export const HistoricalCrisisSimulator: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-4 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-cyan-300 uppercase">
               <Building className="w-4 h-4 text-cyan-400" />
               <span>3. Regulatory Reform & Circuit Breakers</span>
@@ -283,7 +283,7 @@ export const HistoricalCrisisSimulator: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-4 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-emerald-300 uppercase">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               <span>4. Buy-Side Quant Rule of Thumb</span>
@@ -295,7 +295,7 @@ export const HistoricalCrisisSimulator: React.FC = () => {
         </div>
 
         {/* Step-by-Step Playbook Log */}
-        <div className="p-4 rounded-xl bg-black/60 border border-white/10 space-y-3">
+        <div className="p-4 rounded-xl bg-[#030f18]/78 border border-white/10 space-y-3">
           <h4 className="text-xs font-mono text-neutral-300 font-bold uppercase flex items-center gap-2">
             <Clock className="w-4 h-4 text-neutral-400" />
             Play-by-Play Tactical Event Timeline

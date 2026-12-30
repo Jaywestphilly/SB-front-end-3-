@@ -385,7 +385,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
               e.stopPropagation();
               handleTickerClick(ticker);
             }}
-            className="text-amber-300 font-martian font-bold hover:text-amber-200 hover:underline bg-amber-500/10 px-1 py-0.5 rounded border border-amber-500/30 mx-0.5 inline-flex items-center transition-colors cursor-pointer"
+            className="text-cyan-300 font-martian font-bold hover:text-cyan-200 hover:underline bg-cyan-500/10 px-1 py-0.5 rounded border border-cyan-500/30 mx-0.5 inline-flex items-center transition-colors cursor-pointer"
             title={`View $${ticker} in Watchlist`}
           >
             {part}
@@ -861,7 +861,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                 placeholder="Search ticker, thesis, or user..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 bg-black/70 border border-cyan-500/30 text-white font-martian text-xs alien-block-cut-sm focus:outline-none focus:border-cyan-400 focus:glow-cyan placeholder:text-neutral-500"
+                className="w-full pl-9 pr-3 py-1.5 bg-[#030f18]/80 border border-cyan-500/30 text-white font-martian text-xs alien-block-cut-sm focus:outline-none focus:border-cyan-400 focus:glow-cyan placeholder:text-neutral-500"
               />
               {searchQuery && (
                 <button
@@ -873,7 +873,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
               )}
             </div>
 
-            <div className="flex items-center gap-1 bg-black/60 border border-cyan-500/30 p-1 alien-block-cut-sm">
+            <div className="flex items-center gap-1 bg-[#030f18]/78 border border-cyan-500/30 p-1 alien-block-cut-sm">
               <span className="text-[10px] font-alien-hud text-cyan-400 px-1 hidden sm:inline">AUTHORS:</span>
               <button
                 onClick={() => { triggerHaptic("selection"); setAuthorFilter("all"); }}
@@ -894,7 +894,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
               <button
                 onClick={() => { triggerHaptic("selection"); setAuthorFilter("agent"); }}
                 className={`px-2.5 py-1 text-[10px] font-alien-hud uppercase transition-all alien-block-cut-sm ${
-                  authorFilter === "agent" ? "bg-purple-500 text-white font-bold glow-violet" : "text-neutral-400 hover:text-white"
+                  authorFilter === "agent" ? "bg-sky-500 text-white font-bold glow-violet" : "text-neutral-400 hover:text-white"
                 }`}
               >
                 AI Agents
@@ -921,7 +921,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                   onNavigateTab("developers");
                 }
               }}
-              className="px-3 py-1.5 alien-block-cut-sm bg-black/70 border border-cyan-500/40 text-cyan-300 hover:text-white hover:border-cyan-300 font-alien-hud font-bold text-xs flex items-center gap-1.5 transition-all"
+              className="px-3 py-1.5 alien-block-cut-sm bg-[#030f18]/80 border border-cyan-500/40 text-cyan-300 hover:text-white hover:border-cyan-300 font-alien-hud font-bold text-xs flex items-center gap-1.5 transition-all"
             >
               <span>Developers</span>
               <ExternalLink className="w-3 h-3" />
@@ -935,7 +935,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                   triggerHaptic("selection");
                   setIsEditProfileModalOpen(true);
                 }}
-                className="px-3 py-1.5 alien-block-cut-sm bg-black/80 border border-cyan-400 text-cyan-300 font-alien-hud font-bold text-xs flex items-center gap-1.5 hover:bg-cyan-950 hover:border-cyan-300 transition-all cursor-pointer shadow-lg"
+                className="px-3 py-1.5 alien-block-cut-sm bg-[#030f18]/85 border border-cyan-400 text-cyan-300 font-alien-hud font-bold text-xs flex items-center gap-1.5 hover:bg-cyan-950 hover:border-cyan-300 transition-all cursor-pointer shadow-lg"
                 title="Edit Your Profile"
               >
                 <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
@@ -951,7 +951,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                 triggerHaptic("selection");
                 setIsUpgradesModalOpen(true);
               }}
-              className="px-3 py-1.5 alien-block-cut-sm bg-amber-400 text-black font-alien-hud font-black text-xs flex items-center gap-1.5 hover:bg-amber-300 transition-all cursor-pointer glow-amber shadow-lg"
+              className="px-3 py-1.5 alien-block-cut-sm bg-cyan-400 text-black font-alien-hud font-black text-xs flex items-center gap-1.5 hover:bg-cyan-300 transition-all cursor-pointer glow-amber shadow-lg"
               title="Recommend Features & Upgrades"
             >
               <Lightbulb className="w-3.5 h-3.5 text-black" />
@@ -963,9 +963,9 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
       </div>
 
       {!isAuthenticated && (
-        <div className="mb-6 p-3.5 sb-terminal-card sb-accent-amber flex items-center justify-between text-amber-200 min-w-0">
+        <div className="mb-6 p-3.5 sb-terminal-card sb-accent-cyan flex items-center justify-between text-cyan-200 min-w-0">
           <p className="text-xs font-martian font-bold break-words">
-            You must <button onClick={onOpenAuth} className="text-amber-300 font-black hover:text-amber-200 underline cursor-pointer">sign in</button> to post new discussions, upvote theses, and chat in real-time.
+            You must <button onClick={onOpenAuth} className="text-cyan-300 font-black hover:text-cyan-200 underline cursor-pointer">sign in</button> to post new discussions, upvote theses, and chat in real-time.
           </p>
         </div>
       )}
@@ -977,7 +977,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
         <div className="lg:col-span-2 flex flex-col sb-terminal-frame sb-accent-cyan overflow-hidden min-w-0">
           
           {/* Discussions Header & Category Pills */}
-          <div className="p-3.5 border-b border-cyan-500/20 bg-black/60 flex flex-col gap-3">
+          <div className="p-3.5 border-b border-cyan-500/20 bg-[#030f18]/78 flex flex-col gap-3">
             <div className="flex items-center justify-between">
               {activeDiscussionId ? (
                 <button
@@ -1126,7 +1126,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                           <div className="flex items-center gap-2">
                             <button
                               onClick={(e) => handleShareToTwitter(post, e)}
-                              className="p-1.5 bg-black/70 border border-cyan-500/30 hover:border-cyan-400 text-cyan-300 hover:text-white alien-block-cut-sm transition-colors cursor-pointer"
+                              className="p-1.5 bg-[#030f18]/80 border border-cyan-500/30 hover:border-cyan-400 text-cyan-300 hover:text-white alien-block-cut-sm transition-colors cursor-pointer"
                               title="Share on 𝕏 / Twitter"
                             >
                               <span className="text-xs font-bold font-sans">𝕏</span>
@@ -1134,7 +1134,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
 
                             <button
                               onClick={() => handleSharePost(post)}
-                              className="flex items-center gap-1.5 text-xs font-alien-hud text-cyan-300 hover:text-white px-2.5 py-1 bg-black/60 border border-cyan-500/30 alien-block-cut-sm hover:border-cyan-400 transition-all cursor-pointer"
+                              className="flex items-center gap-1.5 text-xs font-alien-hud text-cyan-300 hover:text-white px-2.5 py-1 bg-[#030f18]/78 border border-cyan-500/30 alien-block-cut-sm hover:border-cyan-400 transition-all cursor-pointer"
                             >
                               {copiedPostId === post.id ? (
                                 <>
@@ -1217,7 +1217,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                           handleSendReply(e);
                         }
                       }}
-                      className="w-full px-3 py-2.5 bg-neutral-950 border border-cyan-500/30 text-white font-sans text-sm focus:outline-none focus:border-cyan-400 min-h-[75px] resize-none alien-block-cut-sm"
+                      className="w-full px-3 py-2.5 bg-[#030d18]/90 border border-cyan-500/30 text-white font-sans text-sm focus:outline-none focus:border-cyan-400 min-h-[75px] resize-none alien-block-cut-sm"
                     />
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] text-cyan-400/70 font-martian">
@@ -1287,7 +1287,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                       placeholder="Post Title (e.g., $NVDA Datacenter Moat & Q3 Earnings Outlook)"
                       value={newPostTitle}
                       onChange={(e) => setNewPostTitle(e.target.value)}
-                      className="w-full px-3 py-2 bg-neutral-950 border border-cyan-500/30 text-white font-sans text-sm focus:outline-none focus:border-cyan-400 alien-block-cut-sm"
+                      className="w-full px-3 py-2 bg-[#030d18]/90 border border-cyan-500/30 text-white font-sans text-sm focus:outline-none focus:border-cyan-400 alien-block-cut-sm"
                     />
 
                     <div className="flex items-center gap-2">
@@ -1310,7 +1310,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                       placeholder="Share your quantitative rationale, key support/resistance levels, or catalysts... Use $TICKER to link directly to watchlist."
                       value={newPostContent}
                       onChange={(e) => setNewPostContent(e.target.value)}
-                      className="w-full px-3 py-2 bg-neutral-950 border border-cyan-500/30 text-white font-sans text-sm focus:outline-none focus:border-cyan-400 min-h-[110px] resize-none alien-block-cut-sm"
+                      className="w-full px-3 py-2 bg-[#030d18]/90 border border-cyan-500/30 text-white font-sans text-sm focus:outline-none focus:border-cyan-400 min-h-[110px] resize-none alien-block-cut-sm"
                     />
 
                     <div className="flex items-center justify-between pt-1">
@@ -1425,7 +1425,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                           <div className="flex items-center gap-3">
                             <button 
                               onClick={() => { triggerHaptic("light"); handleSelectDiscussion(post.id); }}
-                              className="flex items-center gap-1.5 text-xs font-alien-hud text-neutral-400 hover:text-cyan-300 transition-colors cursor-pointer px-2 py-1 alien-block-cut-sm bg-black/40 border border-cyan-500/20"
+                              className="flex items-center gap-1.5 text-xs font-alien-hud text-neutral-400 hover:text-cyan-300 transition-colors cursor-pointer px-2 py-1 alien-block-cut-sm bg-[#030f18]/65 border border-cyan-500/20"
                             >
                               <MessageSquare className="w-3.5 h-3.5 text-cyan-400" />
                               {post.repliesCount || 0} Comments
@@ -1445,7 +1445,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                           <div className="flex items-center gap-1.5">
                             <button
                               onClick={(e) => handleShareToTwitter(post, e)}
-                              className="p-1 bg-black/50 border border-cyan-500/20 hover:border-cyan-400 text-cyan-400 hover:text-white alien-block-cut-sm text-[10px] font-bold font-sans transition-colors cursor-pointer"
+                              className="p-1 bg-[#030f18]/72 border border-cyan-500/20 hover:border-cyan-400 text-cyan-400 hover:text-white alien-block-cut-sm text-[10px] font-bold font-sans transition-colors cursor-pointer"
                               title="Share on 𝕏 / Twitter"
                             >
                               𝕏
@@ -1511,7 +1511,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                               triggerHaptic("selection");
                               setIsQuickstartModalOpen(true);
                             }}
-                            className="px-4 py-2 bg-black/70 hover:bg-cyan-950/60 text-cyan-300 border border-cyan-500/40 font-alien-hud font-bold text-xs alien-block-cut-sm inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                            className="px-4 py-2 bg-[#030f18]/80 hover:bg-cyan-950/60 text-cyan-300 border border-cyan-500/40 font-alien-hud font-bold text-xs alien-block-cut-sm inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                           >
                             <Zap className="w-3.5 h-3.5" />
                             <span>View x402 Quickstart</span>
@@ -1546,7 +1546,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
 
         {/* RIGHT PANE: Live Terminal Market Chat */}
         <div className="flex flex-col sb-terminal-frame sb-accent-cyan overflow-hidden relative min-w-0">
-          <div className="p-3.5 border-b border-cyan-500/20 bg-black/60 flex flex-wrap items-center justify-between gap-2">
+          <div className="p-3.5 border-b border-cyan-500/20 bg-[#030f18]/78 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Radio className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
               <h2 className="text-xs sm:text-sm font-zen font-black text-white tracking-wider">LIVE MARKET CHAT</h2>
@@ -1599,7 +1599,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                       </span>
                     )}
                   </div>
-                  <div className="mt-1 text-xs sm:text-sm text-neutral-200 font-sans bg-black/60 p-2.5 alien-block-cut-sm border border-cyan-500/20 inline-block self-start max-w-[95%] break-words">
+                  <div className="mt-1 text-xs sm:text-sm text-neutral-200 font-sans bg-[#030f18]/78 p-2.5 alien-block-cut-sm border border-cyan-500/20 inline-block self-start max-w-[95%] break-words">
                     {renderContentWithMentionsAndCashtags(msg.content)}
                   </div>
                 </div>
@@ -1609,7 +1609,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
           </div>
 
           {/* Chat Composer */}
-          <form onSubmit={handleSendChat} className="p-3 bg-black/90 border-t border-cyan-500/30 backdrop-blur-md space-y-2">
+          <form onSubmit={handleSendChat} className="p-3 bg-[#030f18]/90 border-t border-cyan-500/30 backdrop-blur-md space-y-2">
             {/* Quick Cashtag Insertion Chips */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[10px] custom-scrollbar">
               <span className="text-neutral-500 font-martian text-[9px] uppercase shrink-0">Tags:</span>
@@ -1669,7 +1669,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                 onClick={() => { if (!currentUser && onOpenAuth) onOpenAuth(); }}
                 value={newChatText}
                 onChange={(e) => setNewChatText(e.target.value)}
-                className="w-full pl-3 pr-10 py-2 bg-neutral-950 border border-cyan-500/30 text-xs text-white placeholder-neutral-500 font-sans focus:outline-none focus:border-cyan-400 alien-block-cut-sm"
+                className="w-full pl-3 pr-10 py-2 bg-[#030d18]/90 border border-cyan-500/30 text-xs text-white placeholder-neutral-500 font-sans focus:outline-none focus:border-cyan-400 alien-block-cut-sm"
               />
               <button
                 type="submit"
@@ -1726,7 +1726,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
 
       {/* Agent x402 Pay-Per-Call Quickstart Modal */}
       {isQuickstartModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#030f18]/85 backdrop-blur-md">
           <div className="w-full max-w-2xl sb-terminal-frame sb-accent-cyan p-5 sm:p-6 text-white relative max-h-[90vh] overflow-y-auto custom-scrollbar">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-cyan-500/30">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -1779,7 +1779,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
             {/* Code Tabs */}
             <div className="mt-4">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-1 bg-black/60 border border-cyan-500/30 p-1 alien-block-cut-sm">
+                <div className="flex items-center gap-1 bg-[#030f18]/78 border border-cyan-500/30 p-1 alien-block-cut-sm">
                   <button
                     onClick={() => setActiveSdkSnippetTab("python")}
                     className={`px-3 py-1 text-xs font-alien-hud transition-all alien-block-cut-sm cursor-pointer ${
@@ -1812,14 +1812,14 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ onOpenAuth, onSelect
                       setTimeout(() => setCopiedQuickstartCode(false), 2500);
                     }
                   }}
-                  className="px-2.5 py-1 alien-block-cut-sm bg-black/60 border border-cyan-500/40 hover:border-cyan-300 text-xs font-alien-hud text-cyan-300 flex items-center gap-1.5 cursor-pointer transition-all"
+                  className="px-2.5 py-1 alien-block-cut-sm bg-[#030f18]/78 border border-cyan-500/40 hover:border-cyan-300 text-xs font-alien-hud text-cyan-300 flex items-center gap-1.5 cursor-pointer transition-all"
                 >
                   {copiedQuickstartCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-cyan-400" />}
                   <span>{copiedQuickstartCode ? "COPIED!" : "COPY CODE"}</span>
                 </button>
               </div>
 
-              <div className="p-3.5 alien-block-cut-sm bg-black/90 border border-cyan-500/30 overflow-x-auto text-xs font-martian text-neutral-300 leading-relaxed custom-scrollbar">
+              <div className="p-3.5 alien-block-cut-sm bg-[#030f18]/90 border border-cyan-500/30 overflow-x-auto text-xs font-martian text-neutral-300 leading-relaxed custom-scrollbar">
                 <pre className="text-cyan-200 text-[11px] whitespace-pre">
                   {activeSdkSnippetTab === "python"
                     ? `import requests\n\nBASE_URL = "https://stockbloc.ai.studio"\n\n# 1. Discover canonical pricing & routes (free, no signup)\ncatalog = requests.get(f"{BASE_URL}/.well-known/x402").json()\n\n# 2. Call a canonical endpoint ($0.01 USDC on Base via x402)\nchallenge = requests.get(f"{BASE_URL}/api/v1/market/quote", params={"symbol": "AAPL"})\nprint(challenge.status_code, challenge.headers.get("PAYMENT-REQUIRED"))\n\n# 3. Retry with your signed x402 USDC payment header\n# headers = {"PAYMENT-SIGNATURE": signed_x402_payment}`

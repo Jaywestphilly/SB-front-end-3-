@@ -28,15 +28,15 @@ const OFFICIAL_REGULATORY_SOURCES = [
 export const RegulatoryCaptureTracker: React.FC = () => {
   return (
     <div className="w-full space-y-5 font-mono text-cyan-100 pb-12" data-testid="regulatory-tracker-panel">
-      <div className="sb-terminal-card sb-accent-amber alien-block-cut p-5 sm:p-6 bg-[#020b14]/95 border border-amber-500/35 space-y-4">
+      <div className="sb-terminal-card sb-accent-cyan alien-block-cut p-5 sm:p-6 bg-[#020b14]/95 border border-cyan-500/35 space-y-4">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 bg-amber-500/15 text-amber-300 border border-amber-500/40 shrink-0">
+          <div className="p-2.5 bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 shrink-0">
             <Landmark className="w-6 h-6" />
           </div>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
-              <span className="text-amber-300 bg-amber-500/10 px-2 py-0.5 border border-amber-500/35 inline-flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3 text-amber-400" />
+              <span className="text-cyan-300 bg-cyan-500/10 px-2 py-0.5 border border-cyan-500/35 inline-flex items-center gap-1">
+                <AlertTriangle className="w-3 h-3 text-cyan-400" />
                 <span>Unavailable</span>
               </span>
               <span className="text-slate-300 bg-[#04141d] px-2 py-0.5 border border-slate-700">
@@ -54,11 +54,11 @@ export const RegulatoryCaptureTracker: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
           {["Policy Moat Score", "Federal Contract Backlog", "Lobbying Impact Label"].map((label) => (
-            <div key={label} className="p-3.5 bg-[#020608]/90 border border-amber-500/20 space-y-1">
-              <span className="text-[10px] text-amber-300 font-bold uppercase tracking-wider block">
+            <div key={label} className="p-3.5 bg-[#020608]/90 border border-cyan-500/20 space-y-1">
+              <span className="text-[10px] text-cyan-300 font-bold uppercase tracking-wider block">
                 {label}
               </span>
-              <span className="text-sm font-black text-amber-300 uppercase block">
+              <span className="text-sm font-black text-cyan-300 uppercase block">
                 Unavailable
               </span>
             </div>
@@ -66,7 +66,7 @@ export const RegulatoryCaptureTracker: React.FC = () => {
         </div>
       </div>
 
-      <div className="sb-terminal-card sb-accent-amber alien-block-cut p-5 bg-[#020b14]/90 border border-amber-500/25 space-y-4">
+      <div className="sb-terminal-card sb-accent-cyan alien-block-cut p-5 bg-[#020b14]/90 border border-cyan-500/25 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
           <h3 className="text-sm font-black text-white uppercase tracking-wider">
             Official Public Disclosure Databases
@@ -83,13 +83,13 @@ export const RegulatoryCaptureTracker: React.FC = () => {
               href={src.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-4 bg-[#020608]/90 border border-amber-500/20 hover:border-amber-400/60 transition-colors flex flex-col justify-between gap-2 group"
+              className="p-4 bg-[#020608]/90 border border-cyan-500/20 hover:border-cyan-400/60 transition-colors flex flex-col justify-between gap-2 group"
             >
               <div className="space-y-1.5">
-                <span className="text-[10px] font-bold uppercase text-amber-300 block">
+                <span className="text-[10px] font-bold uppercase text-cyan-300 block">
                   {src.agency}
                 </span>
-                <h4 className="text-xs sm:text-sm font-black text-white group-hover:text-amber-300 transition-colors flex items-center gap-1.5">
+                <h4 className="text-xs sm:text-sm font-black text-white group-hover:text-cyan-300 transition-colors flex items-center gap-1.5">
                   <span>{src.title}</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
                 </h4>
@@ -97,7 +97,7 @@ export const RegulatoryCaptureTracker: React.FC = () => {
                   {src.description}
                 </p>
               </div>
-              <span className="text-[10px] font-bold uppercase text-amber-300">
+              <span className="text-[10px] font-bold uppercase text-cyan-300">
                 Policy Feed: Unavailable
               </span>
             </a>
@@ -105,9 +105,9 @@ export const RegulatoryCaptureTracker: React.FC = () => {
         </div>
       </div>
 
-      <div className="sb-terminal-card alien-block-cut p-4 bg-[#020608]/85 border border-amber-500/20 text-xs text-slate-400 space-y-1">
-        <div className="flex items-center gap-2 text-amber-300 font-bold">
-          <ShieldCheck className="w-4 h-4 text-amber-300" />
+      <div className="sb-terminal-card alien-block-cut p-4 bg-[#020608]/85 border border-cyan-500/20 text-xs text-slate-400 space-y-1">
+        <div className="flex items-center gap-2 text-cyan-300 font-bold">
+          <ShieldCheck className="w-4 h-4 text-cyan-300" />
           <span>DATA HONESTY POLICY</span>
         </div>
         <p className="font-sans text-[11px] text-slate-400 leading-relaxed">

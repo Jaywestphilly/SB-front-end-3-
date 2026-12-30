@@ -465,7 +465,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       <div
         data-arena-compact={minimalMobile ? "true" : "false"}
-        className={`sb-fold-header-inner max-w-[1800px] mx-auto px-2 sm:px-3 lg:px-5 ${
+        className={`sb-fold-header-inner max-w-[1560px] mx-auto px-2 sm:px-3 lg:px-6 ${
           minimalMobile ? "py-1.5 min-h-[50px] sm:py-0 sm:h-[62px]" : "py-2 sm:py-0 sm:h-[62px]"
         } flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-1.5 gap-y-1.5 sm:gap-2 lg:gap-2.5 relative`}
       >

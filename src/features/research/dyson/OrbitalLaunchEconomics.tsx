@@ -165,7 +165,7 @@ const VEHICLE_BENCHMARKS: LaunchVehicleComparison[] = [
     costPerKg: 67,
     reusability: "Full & Rapid",
     status: "In Development",
-    color: "#a855f7"
+    color: "#38bdf8"
   }
 ];
 
@@ -232,15 +232,15 @@ export const OrbitalLaunchEconomics: React.FC = () => {
   return (
     <div className="space-y-6 text-white animate-fadeIn">
       {/* 1. HEADER HERO */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#06121e] via-[#0b1b2d] to-[#040a12] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
+      <div className="sb-arena-crystal-panel p-6 bg-gradient-to-br from-[#06121e] via-[#0b1b2d] to-[#040a12] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
         <div className="absolute -right-10 -top-10 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-black uppercase tracking-wider">
                 Space Logistics Unit Economics
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-black uppercase tracking-wider">
                 Full Rapid Reusability
               </span>
             </div>
@@ -253,7 +253,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/30 text-right min-w-[200px]">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/30 text-right min-w-[200px]">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
               Modeled Cost / kg to LEO
             </span>
@@ -271,7 +271,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
 
       {/* 2. DYNAMIC METRIC CARDS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-[#091322]/90 border border-cyan-500/20 flex flex-col justify-between">
+        <div className="sb-crystal-cut p-4 bg-[#091322]/90 border border-cyan-500/20 flex flex-col justify-between">
           <span className="text-[10px] font-black uppercase tracking-wider text-cyan-400">
             Marginal Cost / Launch
           </span>
@@ -281,7 +281,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
           <span className="text-[10px] text-neutral-400">Hardware amortization + Propellant + Ops</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#0a1818]/90 border border-emerald-500/20 flex flex-col justify-between">
+        <div className="sb-crystal-cut p-4 bg-[#0a1818]/90 border border-emerald-500/20 flex flex-col justify-between">
           <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400">
             Annual Mass-to-Orbit
           </span>
@@ -291,21 +291,21 @@ export const OrbitalLaunchEconomics: React.FC = () => {
           <span className="text-[10px] text-neutral-400">{economics.annualMassToOrbitMetricTons.toLocaleString()} metric tons / yr</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#18110a]/90 border border-amber-500/20 flex flex-col justify-between">
-          <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">
+        <div className="sb-crystal-cut p-4 bg-[#18110a]/90 border border-cyan-500/20 flex flex-col justify-between">
+          <span className="text-[10px] font-black uppercase tracking-wider text-cyan-400">
             F9 Flight Equivalents
           </span>
-          <div className="text-2xl font-black text-amber-300 mt-1">
+          <div className="text-2xl font-black text-cyan-300 mt-1">
             {economics.falcon9EquivalentFlights} Launches
           </div>
           <span className="text-[10px] text-neutral-400">Replaces {Math.round(economics.falcon9EquivalentFlights / annualCadence)}x F9 launches per flight</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#140b1e]/90 border border-purple-500/20 flex flex-col justify-between">
-          <span className="text-[10px] font-black uppercase tracking-wider text-purple-400">
+        <div className="sb-crystal-cut p-4 bg-[#140b1e]/90 border border-sky-500/20 flex flex-col justify-between">
+          <span className="text-[10px] font-black uppercase tracking-wider text-sky-400">
             Annual Logistics Savings
           </span>
-          <div className="text-2xl font-black text-purple-300 mt-1">
+          <div className="text-2xl font-black text-sky-300 mt-1">
             ${Math.round(economics.annualCostSavingsMillion).toLocaleString()}M
           </div>
           <span className="text-[10px] text-neutral-400">Versus equivalent Falcon 9 fleet cost</span>
@@ -313,7 +313,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
       </div>
 
       {/* 3. INTERACTIVE SLIDER CONTROLS */}
-      <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+      <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <Sliders className="w-5 h-5 text-cyan-400" />
@@ -326,7 +326,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
           {/* Slider 1: Annual Cadence */}
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-2">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-2">
             <div className="flex justify-between items-center">
               <span className="font-bold text-neutral-300">Annual Launch Cadence</span>
               <span className="font-mono font-black text-cyan-300 text-sm">{annualCadence} flights/yr</span>
@@ -348,7 +348,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
           </div>
 
           {/* Slider 2: Payload Capacity */}
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-2">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-2">
             <div className="flex justify-between items-center">
               <span className="font-bold text-neutral-300">LEO Payload Capacity</span>
               <span className="font-mono font-black text-emerald-300 text-sm">{payloadCapacityTons} metric tons</span>
@@ -370,10 +370,10 @@ export const OrbitalLaunchEconomics: React.FC = () => {
           </div>
 
           {/* Slider 3: Booster Reuses */}
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-2">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-2">
             <div className="flex justify-between items-center">
               <span className="font-bold text-neutral-300">Super Heavy Booster Reuses</span>
-              <span className="font-mono font-black text-amber-300 text-sm">{boosterReuses} turns</span>
+              <span className="font-mono font-black text-cyan-300 text-sm">{boosterReuses} turns</span>
             </div>
             <input
               type="range"
@@ -382,7 +382,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
               step={5}
               value={boosterReuses}
               onChange={(e) => setBoosterReuses(Number(e.target.value))}
-              className="w-full accent-amber-400 cursor-pointer"
+              className="w-full accent-cyan-400 cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-neutral-500 font-mono">
               <span>5 (Initial)</span>
@@ -392,10 +392,10 @@ export const OrbitalLaunchEconomics: React.FC = () => {
           </div>
 
           {/* Slider 4: Ship Reuses */}
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-2">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-2">
             <div className="flex justify-between items-center">
               <span className="font-bold text-neutral-300">Starship Upper Stage Reuses</span>
-              <span className="font-mono font-black text-purple-300 text-sm">{shipReuses} reentries</span>
+              <span className="font-mono font-black text-sky-300 text-sm">{shipReuses} reentries</span>
             </div>
             <input
               type="range"
@@ -404,7 +404,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
               step={1}
               value={shipReuses}
               onChange={(e) => setShipReuses(Number(e.target.value))}
-              className="w-full accent-purple-400 cursor-pointer"
+              className="w-full accent-sky-400 cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-neutral-500 font-mono">
               <span>2 (Thermal stress)</span>
@@ -414,7 +414,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
           </div>
 
           {/* Slider 5: Stack Capex */}
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-2">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-2">
             <div className="flex justify-between items-center">
               <span className="font-bold text-neutral-300">Full Stack Manufacturing Cost</span>
               <span className="font-mono font-black text-rose-300 text-sm">${fixedCapexPerStackMillion}M</span>
@@ -436,7 +436,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
           </div>
 
           {/* Slider 6: Propellant & Pad Ops */}
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-2">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-2">
             <div className="flex justify-between items-center">
               <span className="font-bold text-neutral-300">Propellant + Pad Ops Cost</span>
               <span className="font-mono font-black text-cyan-300 text-sm">${(propellantCostMillion + padOpsCostPerLaunchMillion).toFixed(1)}M</span>
@@ -464,7 +464,7 @@ export const OrbitalLaunchEconomics: React.FC = () => {
       </div>
 
       {/* 4. CADENCE SENSITIVITY CHART */}
-      <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+      <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
             <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
@@ -520,10 +520,10 @@ export const OrbitalLaunchEconomics: React.FC = () => {
       </div>
 
       {/* 5. HISTORICAL & COMPETITIVE LAUNCH VEHICLE BENCHMARKS */}
-      <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+      <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
-            <Scale className="w-5 h-5 text-amber-400" />
+            <Scale className="w-5 h-5 text-cyan-400" />
             <h3 className="text-sm font-black uppercase tracking-wider text-white">
               Global Launch Vehicle $/kg Benchmark Matrix
             </h3>

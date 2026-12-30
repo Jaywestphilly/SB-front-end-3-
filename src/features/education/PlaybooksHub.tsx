@@ -148,8 +148,8 @@ OUTPUT SCHEMA:
   return (
     <div className="space-y-6 pb-12 animate-fadeIn font-mono overflow-x-clip min-w-0">
       {/* Header Banner */}
-      <div className="sb-terminal-frame sb-accent-amber p-4 sm:p-6 relative overflow-hidden min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono relative z-10 mb-3 pb-2 border-b border-amber-500/20">
+      <div className="sb-terminal-frame sb-accent-cyan p-4 sm:p-6 relative overflow-hidden min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono relative z-10 mb-3 pb-2 border-b border-cyan-500/20">
           <a
             href="/education"
             onClick={(e) => {
@@ -159,7 +159,7 @@ OUTPUT SCHEMA:
                 onSelectTab("education");
               }
             }}
-            className="text-amber-300 hover:text-white underline underline-offset-2 transition-colors"
+            className="text-cyan-300 hover:text-white underline underline-offset-2 transition-colors"
           >
             &larr; Stock Bloc Education
           </a>
@@ -169,10 +169,10 @@ OUTPUT SCHEMA:
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <div className="p-2 bg-amber-500/20 border border-amber-500/40 alien-block-cut-sm">
-                <BookOpen className="w-6 h-6 text-amber-400" />
+              <div className="p-2 bg-cyan-500/20 border border-cyan-500/40 alien-block-cut-sm">
+                <BookOpen className="w-6 h-6 text-cyan-400" />
               </div>
-              <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">
+              <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest">
                 Stock Bloc Labs &amp; Agent Intelligence
               </span>
               <NotFinancialAdviceTag />
@@ -186,15 +186,15 @@ OUTPUT SCHEMA:
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 px-3 py-1.5 alien-block-cut-sm">
-              <Zap className="w-3.5 h-3.5 text-amber-400 inline mr-1" />
+            <span className="text-xs text-cyan-300 bg-cyan-950/40 border border-cyan-500/30 px-3 py-1.5 alien-block-cut-sm">
+              <Zap className="w-3.5 h-3.5 text-cyan-400 inline mr-1" />
               AGENTIC DISCOVERY READY
             </span>
           </div>
         </div>
 
         {/* LABS SUB-NAVIGATION TABS */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4 mt-4 border-t border-amber-500/30 text-xs">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4 mt-4 border-t border-cyan-500/30 text-xs">
           {[
             { id: "all", label: "ALL LABS HUB", icon: Sparkles },
             { id: "leaderboard", label: "🏆 COMMUNITY LEADERBOARD", icon: Bot },
@@ -215,11 +215,11 @@ OUTPUT SCHEMA:
                 data-testid={`labs-subtab-${tab.id}`}
                 className={`flex items-center gap-1.5 px-3.5 py-2 alien-block-cut-sm font-black font-tech transition-all whitespace-nowrap active:scale-95 cursor-pointer shrink-0 ${
                   isActive
-                    ? "bg-amber-400 text-black shadow-lg shadow-amber-400/30 border border-amber-200"
-                    : "bg-neutral-900 hover:bg-neutral-800 text-amber-300/80 hover:text-white border border-amber-500/30"
+                    ? "bg-cyan-400 text-black shadow-lg shadow-cyan-400/30 border border-cyan-200"
+                    : "bg-neutral-900 hover:bg-neutral-800 text-cyan-300/80 hover:text-white border border-cyan-500/30"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-black" : "text-amber-400"}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-black" : "text-cyan-400"}`} />
                 <span className="uppercase text-xs tracking-wider">{tab.label}</span>
               </button>
             );
@@ -309,7 +309,7 @@ OUTPUT SCHEMA:
                   </p>
 
                   <div className="relative mb-4">
-                    <pre className="p-3 bg-neutral-950/90 border border-cyan-500/20 text-[11px] font-mono text-cyan-300/90 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto custom-scrollbar select-all">
+                    <pre className="p-3 bg-[#030d18]/90 border border-cyan-500/20 text-[11px] font-mono text-cyan-300/90 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto custom-scrollbar select-all">
                       {prompt.promptText}
                     </pre>
                   </div>
@@ -385,7 +385,7 @@ OUTPUT SCHEMA:
                       <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/80 px-2 py-0.5 border border-emerald-500/30">
                         {book.category}
                       </span>
-                      <span className="text-xs font-black text-amber-300 font-mono shrink-0">
+                      <span className="text-xs font-black text-cyan-300 font-mono shrink-0">
                         {book.totalPages} PAGES
                       </span>
                     </div>
@@ -420,7 +420,7 @@ OUTPUT SCHEMA:
                       download
                       onClick={() => triggerHaptic("selection")}
                       data-testid={`download-ebook-direct-${book.id}`}
-                      className="w-full py-2.5 bg-amber-400 hover:bg-amber-300 text-black font-black font-tech text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-amber-400/20"
+                      className="w-full py-2.5 bg-cyan-400 hover:bg-cyan-300 text-black font-black font-tech text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-cyan-400/20"
                     >
                       <Download className="w-4 h-4" />
                       <span>DOWNLOAD PDF ({book.totalPages} P)</span>

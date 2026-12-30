@@ -216,7 +216,7 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
   return (
     <div className="space-y-6 text-white animate-fadeIn">
       {/* 1. HEADER HERO */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#041416] via-[#092224] to-[#040e10] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
+      <div className="sb-arena-crystal-panel p-6 bg-gradient-to-br from-[#041416] via-[#092224] to-[#040e10] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
         <div className="absolute -right-12 -top-12 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
           <div className="space-y-1.5">
@@ -248,7 +248,7 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
             )}
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/60 border border-emerald-500/30 text-right min-w-[220px] font-mono tabular-nums">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-emerald-500/30 text-right min-w-[220px] font-mono tabular-nums">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
               Modeled Grid-Bypass Revenue Alpha
             </span>
@@ -264,7 +264,7 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
       </div>
 
       {/* 2. SENSITIVITY SLIDERS */}
-      <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+      <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <Sliders className="w-5 h-5 text-cyan-400" />
@@ -277,7 +277,7 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
           {/* Slider 1: Cluster Power */}
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-2">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-2">
             <div className="flex justify-between items-center">
               <span className="font-bold text-neutral-300">Cluster Megawatts (MW)</span>
               <span className="font-mono font-black text-cyan-300 text-sm">{dataCenterPowerMW} MW</span>
@@ -299,7 +299,7 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
           </div>
 
           {/* Slider 2: AI Token Compute Value */}
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-2">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-2">
             <div className="flex justify-between items-center">
               <span className="font-bold text-neutral-300">AI Compute Revenue / MWh</span>
               <span className="font-mono font-black text-emerald-300 text-sm">${aiTokenRevenuePerMWh} / MWh</span>
@@ -321,10 +321,10 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
           </div>
 
           {/* Slider 3: Grid Queue Bottleneck */}
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-2">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-2">
             <div className="flex justify-between items-center">
               <span className="font-bold text-neutral-300">PJM/ERCOT Interconnection Queue</span>
-              <span className="font-mono font-black text-amber-300 text-sm">{gridQueueDelayMonths} Months</span>
+              <span className="font-mono font-black text-cyan-300 text-sm">{gridQueueDelayMonths} Months</span>
             </div>
             <input
               type="range"
@@ -333,7 +333,7 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
               step={2}
               value={gridQueueDelayMonths}
               onChange={(e) => setGridQueueDelayMonths(Number(e.target.value))}
-              className="w-full accent-amber-400 cursor-pointer"
+              className="w-full accent-cyan-400 cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-neutral-500 font-mono">
               <span>24 Mo (Fast-track)</span>
@@ -347,7 +347,7 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
       {/* 3. DUAL COMPARISON VISUALIZATIONS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Chart A: LCOE Comparison */}
-        <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+        <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
@@ -388,7 +388,7 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
         </div>
 
         {/* Chart B: Deployment Lead Time & Time-to-Compute */}
-        <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+        <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-emerald-300 flex items-center gap-2">
@@ -434,12 +434,12 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
         {analysis.data.map((arch) => (
           <div
             key={arch.id}
-            className="p-5 rounded-3xl bg-black/60 border border-white/10 hover:border-cyan-500/40 transition-all space-y-3 flex flex-col justify-between"
+            className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 hover:border-cyan-500/40 transition-all space-y-3 flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center justify-between">
                 <span
-                  className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border"
+                  className="px-2.5 py-0.5 sb-crystal-cut text-[10px] font-black uppercase tracking-wider border"
                   style={{
                     backgroundColor: `${arch.color}20`,
                     color: arch.color,
@@ -454,7 +454,7 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
                       ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
                       : arch.gridRisk.includes("Extreme")
                       ? "bg-red-500/20 text-red-300 border border-red-500/30"
-                      : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                      : "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
                   }`}
                 >
                   Queue Risk: {arch.gridRisk}
@@ -466,21 +466,21 @@ export const SpacePowerArbitrage: React.FC<SpacePowerArbitrageProps> = ({ liveQu
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-white/10 text-xs font-mono">
-              <div className="p-2 rounded-xl bg-neutral-900/80">
+              <div className="p-2 rounded-xl bg-[#041220]/85">
                 <div className="text-[9px] text-neutral-400 uppercase">LCOE</div>
                 <div className="font-bold text-white text-sm mt-0.5">${arch.lcoeMWh}/MWh</div>
               </div>
-              <div className="p-2 rounded-xl bg-neutral-900/80">
+              <div className="p-2 rounded-xl bg-[#041220]/85">
                 <div className="text-[9px] text-neutral-400 uppercase">Lead Time</div>
                 <div className="font-bold text-emerald-300 text-sm mt-0.5">{arch.deploymentTimeMonths} Mo</div>
               </div>
-              <div className="p-2 rounded-xl bg-neutral-900/80">
+              <div className="p-2 rounded-xl bg-[#041220]/85">
                 <div className="text-[9px] text-neutral-400 uppercase">Uptime Factor</div>
                 <div className="font-bold text-cyan-300 text-sm mt-0.5">{arch.capacityFactorPercent}%</div>
               </div>
-              <div className="p-2 rounded-xl bg-neutral-900/80">
+              <div className="p-2 rounded-xl bg-[#041220]/85">
                 <div className="text-[9px] text-neutral-400 uppercase">Carbon (g/kWh)</div>
-                <div className="font-bold text-amber-300 text-sm mt-0.5">{arch.carbonGramsKWh}g</div>
+                <div className="font-bold text-cyan-300 text-sm mt-0.5">{arch.carbonGramsKWh}g</div>
               </div>
             </div>
           </div>

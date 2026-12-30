@@ -253,23 +253,23 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
             {/* 5-Factor Quantitative Weights Breakdown */}
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[9px] font-mono text-slate-300 shrink-0">
               <span className="text-cyan-400/80 font-bold uppercase">Weights:</span>
-              <span className="px-2 py-0.5 bg-black/50 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
+              <span className="px-2 py-0.5 bg-[#030f18]/72 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
                 <Activity className="w-2.5 h-2.5 text-cyan-400" />
                 MOM 25%
               </span>
-              <span className="px-2 py-0.5 bg-black/50 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
+              <span className="px-2 py-0.5 bg-[#030f18]/72 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
                 <TrendingUp className="w-2.5 h-2.5 text-sky-400" />
                 TREND 25%
               </span>
-              <span className="px-2 py-0.5 bg-black/50 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
+              <span className="px-2 py-0.5 bg-[#030f18]/72 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
                 <Target className="w-2.5 h-2.5 text-emerald-400" />
                 52W 20%
               </span>
-              <span className="px-2 py-0.5 bg-black/50 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
+              <span className="px-2 py-0.5 bg-[#030f18]/72 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
                 <BarChart3 className="w-2.5 h-2.5 text-teal-300" />
                 VOL 15%
               </span>
-              <span className="px-2 py-0.5 bg-black/50 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
+              <span className="px-2 py-0.5 bg-[#030f18]/72 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
                 <Zap className="w-2.5 h-2.5 text-cyan-300" />
                 STAB 15%
               </span>
@@ -288,7 +288,7 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
         )}
 
         {totalStocks === 0 && (
-          <div className="p-2.5 rounded-xl bg-slate-900/85 border border-cyan-400/35 text-cyan-100 text-xs flex items-center gap-2">
+          <div className="p-2.5 rounded-xl bg-[#041220]/88/85 border border-cyan-400/35 text-cyan-100 text-xs flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-cyan-300 shrink-0" />
             <span>
               Market feed syncing. Click <strong>Sync Live</strong> to refresh verified quotes.

@@ -130,22 +130,22 @@ export const OptionsGreeksSandbox: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-purple-950/60 via-slate-900 to-black border border-purple-500/30">
+      <div className="sb-crystal-slab p-6 bg-gradient-to-r from-sky-950/60 via-slate-900 to-black border border-sky-500/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-purple-500/20 text-purple-400 border border-purple-500/30">
+              <span className="p-2 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30">
                 <Layers className="w-5 h-5" />
               </span>
               <h2 className="text-xl font-black text-white uppercase tracking-wider">
                 Options Greeks & Volatility Surface Sandbox
               </h2>
             </div>
-            <p className="text-xs text-purple-200/80 font-mono">
+            <p className="text-xs text-sky-200/80 font-mono">
               Live Black-Scholes-Merton Engine: Delta, Gamma, Theta, Vega & Dynamic PnL Curves
             </p>
           </div>
-          <div className="px-3.5 py-1.5 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-300 font-mono text-xs font-bold">
+          <div className="px-3.5 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-300 font-mono text-xs font-bold">
             Black-Scholes Closed-Form
           </div>
         </div>
@@ -154,7 +154,7 @@ export const OptionsGreeksSandbox: React.FC = () => {
       {/* GREEKS LIVE METRIC TILES */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {/* Delta */}
-        <div className="p-4 rounded-xl bg-neutral-900 border border-cyan-500/30 space-y-1">
+        <div className="p-4 rounded-xl bg-[#041220]/88 border border-cyan-500/30 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-cyan-300 uppercase">
             <span>Delta (Δ)</span>
             <span className="text-[10px] font-mono text-neutral-400">Directional</span>
@@ -168,7 +168,7 @@ export const OptionsGreeksSandbox: React.FC = () => {
         </div>
 
         {/* Gamma */}
-        <div className="p-4 rounded-xl bg-neutral-900 border border-emerald-500/30 space-y-1">
+        <div className="p-4 rounded-xl bg-[#041220]/88 border border-emerald-500/30 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-emerald-300 uppercase">
             <span>Gamma (Γ)</span>
             <span className="text-[10px] font-mono text-neutral-400">Acceleration</span>
@@ -182,7 +182,7 @@ export const OptionsGreeksSandbox: React.FC = () => {
         </div>
 
         {/* Theta */}
-        <div className="p-4 rounded-xl bg-neutral-900 border border-red-500/30 space-y-1">
+        <div className="p-4 rounded-xl bg-[#041220]/88 border border-red-500/30 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-red-300 uppercase">
             <span>Theta (Θ)</span>
             <span className="text-[10px] font-mono text-neutral-400">Time Decay</span>
@@ -196,12 +196,12 @@ export const OptionsGreeksSandbox: React.FC = () => {
         </div>
 
         {/* Vega */}
-        <div className="p-4 rounded-xl bg-neutral-900 border border-purple-500/30 space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-bold text-purple-300 uppercase">
+        <div className="p-4 rounded-xl bg-[#041220]/88 border border-sky-500/30 space-y-1">
+          <div className="flex items-center justify-between text-[11px] font-bold text-sky-300 uppercase">
             <span>Vega (ν)</span>
             <span className="text-[10px] font-mono text-neutral-400">Volatility</span>
           </div>
-          <div className="text-xl font-black font-mono text-purple-400">
+          <div className="text-xl font-black font-mono text-sky-400">
             ${vega.toFixed(3)}
           </div>
           <p className="text-[10px] text-neutral-400 leading-tight">
@@ -210,12 +210,12 @@ export const OptionsGreeksSandbox: React.FC = () => {
         </div>
 
         {/* Theoretical Call / Put Prices */}
-        <div className="p-4 rounded-xl bg-neutral-900 border border-amber-500/30 space-y-1 col-span-2 sm:col-span-1">
-          <div className="flex items-center justify-between text-[11px] font-bold text-amber-300 uppercase">
+        <div className="p-4 rounded-xl bg-[#041220]/88 border border-cyan-500/30 space-y-1 col-span-2 sm:col-span-1">
+          <div className="flex items-center justify-between text-[11px] font-bold text-cyan-300 uppercase">
             <span>Theoretical Price</span>
             <span className="text-[10px] font-mono text-neutral-400">BSM Model</span>
           </div>
-          <div className="text-lg font-black font-mono text-amber-400">
+          <div className="text-lg font-black font-mono text-cyan-400">
             Call: ${callPrice.toFixed(2)}
           </div>
           <div className="text-xs font-mono text-neutral-400">
@@ -225,15 +225,15 @@ export const OptionsGreeksSandbox: React.FC = () => {
       </div>
 
       {/* CONTROLS & DYNAMIC SLIDERS */}
-      <div className="p-6 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-6">
+      <div className="sb-crystal-slab p-6 bg-[#041220]/90 border border-white/10 space-y-6">
         <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-purple-400" />
+          <Sliders className="w-4 h-4 text-sky-400" />
           Interactive Market Parameter Controls
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {/* Stock Spot Price */}
-          <div className="p-3.5 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-3.5 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex justify-between text-xs font-bold">
               <span className="text-neutral-300">Stock Price ($S)</span>
               <span className="font-mono text-cyan-400">${stockPrice}</span>
@@ -254,10 +254,10 @@ export const OptionsGreeksSandbox: React.FC = () => {
           </div>
 
           {/* Strike Price */}
-          <div className="p-3.5 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-3.5 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex justify-between text-xs font-bold">
               <span className="text-neutral-300">Strike Price ($K)</span>
-              <span className="font-mono text-amber-400">${strikePrice}</span>
+              <span className="font-mono text-cyan-400">${strikePrice}</span>
             </div>
             <input
               type="range"
@@ -269,13 +269,13 @@ export const OptionsGreeksSandbox: React.FC = () => {
                 triggerHaptic("selection");
                 setStrikePrice(parseFloat(e.target.value));
               }}
-              className="w-full accent-amber-400"
+              className="w-full accent-cyan-400"
             />
             <span className="text-[10px] text-neutral-500 block">Contract exercise strike price.</span>
           </div>
 
           {/* Days to Expiration */}
-          <div className="p-3.5 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-3.5 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex justify-between text-xs font-bold">
               <span className="text-neutral-300">Days to Expiration (DTE)</span>
               <span className="font-mono text-red-400">{daysToExpiry} Days</span>
@@ -296,10 +296,10 @@ export const OptionsGreeksSandbox: React.FC = () => {
           </div>
 
           {/* Implied Volatility */}
-          <div className="p-3.5 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-3.5 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex justify-between text-xs font-bold">
               <span className="text-neutral-300">Implied Volatility (IV)</span>
-              <span className="font-mono text-purple-400">{iv}%</span>
+              <span className="font-mono text-sky-400">{iv}%</span>
             </div>
             <input
               type="range"
@@ -311,7 +311,7 @@ export const OptionsGreeksSandbox: React.FC = () => {
                 triggerHaptic("selection");
                 setIv(parseInt(e.target.value));
               }}
-              className="w-full accent-purple-400"
+              className="w-full accent-sky-400"
             />
             <span className="text-[10px] text-neutral-500 block">Expected 1-standard-deviation move.</span>
           </div>
@@ -319,7 +319,7 @@ export const OptionsGreeksSandbox: React.FC = () => {
       </div>
 
       {/* CHART: CALL PRICE VS INTRINSIC VALUE & DELTA PROFILE */}
-      <div className="p-6 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-4">
+      <div className="sb-crystal-slab p-6 bg-[#041220]/90 border border-white/10 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
           <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
             <Activity className="w-4 h-4 text-cyan-400" />

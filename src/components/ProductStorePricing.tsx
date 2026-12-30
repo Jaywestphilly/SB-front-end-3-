@@ -161,9 +161,9 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
 
       {/* SECTION 1: DIGITAL PLAYBOOKS */}
       <div className="space-y-6">
-        <div className="flex items-center justify-between border-b border-amber-500/30 pb-3 gap-2">
+        <div className="flex items-center justify-between border-b border-cyan-400/30 pb-3 gap-2">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 bg-amber-500/20 border border-amber-400 alien-block-cut-sm text-amber-400 shrink-0">
+            <div className="p-2 bg-cyan-500/15 border border-cyan-400/45 sb-crystal-cut text-cyan-300 shrink-0">
               <BookOpen className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -181,23 +181,23 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
           {playbooksList.map((pb) => (
             <div
               key={pb.id}
-              className="sb-terminal-card sb-terminal-card-interactive sb-accent-amber p-5 sm:p-6 flex flex-col justify-between group relative min-w-0"
+              className="sb-terminal-card sb-terminal-card-interactive sb-accent-cyan p-5 sm:p-6 flex flex-col justify-between group relative min-w-0"
             >
               <div>
                 <div className="flex items-center justify-between mb-3 gap-2">
-                  <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest bg-amber-950/60 border border-amber-500/40 px-2 py-0.5">
+                  <span className="sb-crystal-cut text-[10px] font-bold text-[#00f5d4] uppercase tracking-widest bg-cyan-950/60 border border-cyan-400/40 px-2.5 py-0.5">
                     FREE PDF GUIDE
                   </span>
                 </div>
 
-                <h3 className="text-base font-black text-white font-tech uppercase tracking-wide mb-3 group-hover:text-amber-300 transition-colors break-words">
+                <h3 className="text-base font-black text-white font-tech uppercase tracking-wide mb-3 group-hover:text-[#00f5d4] transition-colors break-words">
                   {pb.title}
                 </h3>
 
                 <div className="space-y-2 mb-6">
                   {pb.features.map((feat, idx) => (
                     <div key={idx} className="flex items-start gap-2 text-xs text-neutral-300 font-sans">
-                      <Check className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                      <Check className="w-3.5 h-3.5 text-[#00f5d4] shrink-0 mt-0.5" />
                       <span className="break-words">{feat}</span>
                     </div>
                   ))}
@@ -207,9 +207,9 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
               <a
                 href={pb.downloadUrl}
                 onClick={() => triggerHaptic("light")}
-                className="w-full py-2.5 bg-amber-400 text-black font-black font-tech uppercase text-[11px] tracking-wider alien-block-cut-sm hover:bg-amber-300 transition-all flex items-center justify-center gap-2"
+                className="sb-crystal-cut min-h-[48px] w-full py-2.5 bg-cyan-400/18 hover:bg-cyan-400/30 border border-cyan-300/60 text-white font-black font-tech uppercase text-[11px] tracking-wider transition-all flex items-center justify-center gap-2"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4 text-[#00f5d4]" />
                 <span>Download PDF Guide</span>
               </a>
             </div>
@@ -252,7 +252,7 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
           </button>
         </div>
 
-        <div className="overflow-x-auto border border-emerald-500/25 bg-black/60">
+        <div className="sb-crystal-cut overflow-x-auto border border-emerald-400/28 bg-[#030f18]/85">
           <table className="w-full text-left border-collapse text-xs font-mono" data-testid="pricing-x402-table">
             <thead>
               <tr className="bg-emerald-950/50 border-b border-emerald-500/30 text-emerald-300 uppercase text-[10px] tracking-wider">
@@ -262,13 +262,13 @@ export const ProductStorePricing: React.FC<Props> = ({ onSelectTab }) => {
                 <th className="py-2.5 px-3 hidden sm:table-cell">What It Returns</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="divide-y divide-cyan-400/12">
               {AGENT_X402_PRICING_CATALOG.map((row) => (
-                <tr key={row.route} className="hover:bg-emerald-950/20">
+                <tr key={row.route} className="hover:bg-cyan-950/25">
                   <td className="py-2.5 px-3 font-bold text-white whitespace-nowrap">{row.label}</td>
                   <td className="py-2.5 px-3 text-cyan-300 whitespace-nowrap">{row.route}</td>
                   <td className="py-2.5 px-3 text-right font-black whitespace-nowrap">
-                    <span className={row.price === "Free" ? "text-cyan-300" : "text-emerald-300"}>
+                    <span className={`sb-crystal-cut inline-block px-2 py-0.5 border ${row.price === "Free" ? "text-cyan-200 bg-cyan-500/12 border-cyan-400/35" : "text-emerald-200 bg-emerald-500/12 border-emerald-400/35"}`}>
                       {row.price}
                     </span>
                   </td>

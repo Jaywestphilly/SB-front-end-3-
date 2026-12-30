@@ -70,7 +70,7 @@ export const MacroBriefingHub: React.FC<MacroBriefingHubProps> = ({
                 <h1 className="text-lg sm:text-2xl font-black text-white uppercase tracking-wider">
                   Macro Briefing Hub
                 </h1>
-                <span className="px-2 py-0.5 text-[10px] font-black uppercase bg-amber-500/15 text-amber-300 border border-amber-400/40 flex items-center gap-1">
+                <span className="px-2 py-0.5 text-[10px] font-black uppercase bg-cyan-500/15 text-cyan-300 border border-cyan-400/40 flex items-center gap-1">
                   <AlertTriangle className="w-3 h-3" />
                   LIVE MACRO FEED UNAVAILABLE
                 </span>
@@ -100,7 +100,7 @@ export const MacroBriefingHub: React.FC<MacroBriefingHubProps> = ({
                 </span>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#00f5d4] shrink-0" />
               </div>
-              <div className="text-base font-black text-amber-300 uppercase">Unavailable</div>
+              <div className="text-base font-black text-cyan-300 uppercase">Unavailable</div>
             </div>
             <p className="text-[10px] text-slate-400 font-sans pt-1 border-t border-white/10">
               Official Source: {item.source}

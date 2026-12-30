@@ -91,12 +91,12 @@ const response = await ai.models.generateContent({
   return (
     <div className="w-full space-y-6 text-white font-mono select-none">
       {/* HERO BANNER */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 border border-indigo-500/40 shadow-2xl relative overflow-hidden">
+      <div className="sb-arena-crystal-panel p-6 sm:p-8 bg-gradient-to-br from-indigo-950 via-slate-900 to-sky-950 border border-indigo-500/40 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-indigo-300 bg-indigo-500/20 px-3 py-1 rounded-full border border-indigo-500/40 flex items-center gap-1.5 shadow-sm">
+            <span className="text-[10px] font-black uppercase tracking-widest text-indigo-300 bg-indigo-500/20 px-3 py-1 sb-crystal-cut border border-indigo-500/40 flex items-center gap-1.5 shadow-sm">
               <CreditCard className="w-3.5 h-3.5 text-indigo-300" />
               Financial Superstructure
             </span>
@@ -125,22 +125,22 @@ const response = await ai.models.generateContent({
 
         {/* METRICS ROW */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-          <div className="p-3.5 rounded-2xl bg-black/40 border border-indigo-500/30">
+          <div className="sb-crystal-cut p-3.5 bg-[#030f18]/65 border border-indigo-500/30">
             <span className="text-[10px] text-neutral-400 font-bold uppercase block">February 2026 Tender</span>
             <span className="text-xl font-black text-indigo-300">$159B Valuation</span>
             <span className="text-[9px] text-neutral-400 block mt-0.5">Employee Tender Offer (Feb 2026)</span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-black/40 border border-emerald-500/30">
+          <div className="sb-crystal-cut p-3.5 bg-[#030f18]/65 border border-emerald-500/30">
             <span className="text-[10px] text-neutral-400 font-bold uppercase block">Annual Volume (2024 Letter)</span>
             <span className="text-xl font-black text-emerald-300">$1.4T+ TPV</span>
             <span className="text-[9px] text-neutral-400 block mt-0.5">~1.3% of Global GDP (Stripe Annual Letter)</span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-black/40 border border-purple-500/30">
+          <div className="sb-crystal-cut p-3.5 bg-[#030f18]/65 border border-sky-500/30">
             <span className="text-[10px] text-neutral-400 font-bold uppercase block">Bridge Stablecoin Rail</span>
-            <span className="text-xl font-black text-purple-300">$1.1B Acquisition</span>
+            <span className="text-xl font-black text-sky-300">$1.1B Acquisition</span>
             <span className="text-[9px] text-neutral-400 block mt-0.5">USDC Instant Orchestration</span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-black/40 border border-cyan-500/30">
+          <div className="sb-crystal-cut p-3.5 bg-[#030f18]/65 border border-cyan-500/30">
             <span className="text-[10px] text-neutral-400 font-bold uppercase block">Stripe Atlas Startups</span>
             <span className="text-xl font-black text-cyan-300">50,000+ Companies</span>
             <span className="text-[9px] text-neutral-400 block mt-0.5">Delaware C-Corp & LLCs</span>
@@ -151,7 +151,7 @@ const response = await ai.models.generateContent({
       {/* TWO COLUMN GRID: VALUATION TRAJECTORY & STABLECOIN SAVINGS CALCULATOR */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* VALUATION & TPV TRAJECTORY CHART */}
-        <div className="p-6 rounded-3xl bg-neutral-900/90 border border-indigo-500/30 space-y-4 shadow-xl">
+        <div className="sb-arena-crystal-panel p-6 bg-[#041220]/90 border border-indigo-500/30 space-y-4 shadow-xl">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-widest flex items-center gap-1.5">
@@ -181,7 +181,7 @@ const response = await ai.models.generateContent({
                     if (active && payload && payload.length) {
                       const d = payload[0].payload;
                       return (
-                        <div className="p-2.5 rounded-xl bg-black/90 border border-indigo-500/40 text-xs shadow-xl space-y-1">
+                        <div className="p-2.5 rounded-xl bg-[#030f18]/90 border border-indigo-500/40 text-xs shadow-xl space-y-1">
                           <span className="font-bold text-white block">{d.year} Benchmark</span>
                           <span className="text-indigo-300 block">Valuation: ${d.valuation}B</span>
                           {typeof d.tpv === "number" && (
@@ -204,7 +204,7 @@ const response = await ai.models.generateContent({
         </div>
 
         {/* INTERACTIVE PAYMENT FEE & STABLECOIN SAVINGS SIMULATOR */}
-        <div className="p-6 rounded-3xl bg-neutral-900/90 border border-emerald-500/30 space-y-4 shadow-xl">
+        <div className="sb-arena-crystal-panel p-6 bg-[#041220]/90 border border-emerald-500/30 space-y-4 shadow-xl">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest flex items-center gap-1.5">
@@ -244,7 +244,7 @@ const response = await ai.models.generateContent({
                   type="number"
                   value={avgTicketSize}
                   onChange={(e) => setAvgTicketSize(Math.max(5, Number(e.target.value)))}
-                  className="w-full px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-1.5 rounded-xl bg-[#030f18]/78 border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
               <div>
@@ -253,26 +253,26 @@ const response = await ai.models.generateContent({
                   type="number"
                   value={intlPercent}
                   onChange={(e) => setIntlPercent(Math.min(100, Math.max(0, Number(e.target.value))))}
-                  className="w-full px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-1.5 rounded-xl bg-[#030f18]/78 border border-white/10 text-xs font-bold text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
 
             {/* COMPARISON METRICS */}
             <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="p-3 rounded-2xl bg-black/50 border border-rose-500/20 space-y-1">
+              <div className="sb-crystal-cut p-3 bg-[#030f18]/72 border border-rose-500/20 space-y-1">
                 <span className="text-[10px] text-neutral-400 block">Traditional Card Fees</span>
                 <span className="text-base font-black text-rose-400">${Math.round(standardCardFees).toLocaleString()}/mo</span>
                 <span className="text-[9px] text-neutral-500 block">2.9% + $0.30/tx + 1.5% FX</span>
               </div>
-              <div className="p-3 rounded-2xl bg-black/50 border border-emerald-500/30 space-y-1">
+              <div className="sb-crystal-cut p-3 bg-[#030f18]/72 border border-emerald-500/30 space-y-1">
                 <span className="text-[10px] text-neutral-400 block">Bridge Stablecoin Rail</span>
                 <span className="text-base font-black text-emerald-300">${Math.round(stablecoinFees).toLocaleString()}/mo</span>
                 <span className="text-[9px] text-emerald-400/80 block">0.4% flat • Instant USDC Settlement</span>
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-950/60 to-cyan-950/60 border border-emerald-500/40 flex items-center justify-between">
+            <div className="sb-crystal-cut p-3 bg-gradient-to-r from-emerald-950/60 to-cyan-950/60 border border-emerald-500/40 flex items-center justify-between">
               <div>
                 <span className="text-[10px] text-emerald-400 font-bold uppercase block">Projected Annual Savings</span>
                 <span className="text-lg font-black text-white">${Math.round(annualSavings).toLocaleString()} / year</span>
@@ -286,7 +286,7 @@ const response = await ai.models.generateContent({
       </div>
 
       {/* STRIPE AGENT TOOLKIT: AUTONOMOUS LLM COMMERCE SECTION */}
-      <div className="p-6 rounded-3xl bg-neutral-900/90 border border-cyan-500/30 space-y-4 shadow-xl">
+      <div className="sb-arena-crystal-panel p-6 bg-[#041220]/90 border border-cyan-500/30 space-y-4 shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5">
             <span className="text-[10px] text-cyan-400 font-bold uppercase tracking-widest flex items-center gap-1.5">
@@ -312,7 +312,7 @@ const response = await ai.models.generateContent({
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-          <div className="p-4 rounded-2xl bg-black/50 border border-cyan-500/20 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/72 border border-cyan-500/20 space-y-2">
             <div className="flex items-center gap-2 text-cyan-300">
               <CreditCard className="w-4 h-4" />
               <h4 className="text-xs font-bold text-white">1. Ephemeral Virtual Cards</h4>
@@ -322,7 +322,7 @@ const response = await ai.models.generateContent({
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/50 border border-indigo-500/20 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/72 border border-indigo-500/20 space-y-2">
             <div className="flex items-center gap-2 text-indigo-300">
               <Coins className="w-4 h-4" />
               <h4 className="text-xs font-bold text-white">2. Bridge Stablecoin Settlement</h4>
@@ -332,8 +332,8 @@ const response = await ai.models.generateContent({
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/50 border border-purple-500/20 space-y-2">
-            <div className="flex items-center gap-2 text-purple-300">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/72 border border-sky-500/20 space-y-2">
+            <div className="flex items-center gap-2 text-sky-300">
               <ShieldCheck className="w-4 h-4" />
               <h4 className="text-xs font-bold text-white">3. Stripe Radar ML Fraud Defense</h4>
             </div>
@@ -345,10 +345,10 @@ const response = await ai.models.generateContent({
       </div>
 
       {/* STRIPE ATLAS VS TRADITIONAL FORMATION MATRIX */}
-      <div className="p-6 rounded-3xl bg-neutral-900/90 border border-white/15 space-y-4 shadow-xl">
+      <div className="sb-arena-crystal-panel p-6 bg-[#041220]/90 border border-white/15 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
-            <span className="text-[10px] text-purple-400 font-bold uppercase tracking-widest flex items-center gap-1.5">
+            <span className="text-[10px] text-sky-400 font-bold uppercase tracking-widest flex items-center gap-1.5">
               <Scale className="w-3.5 h-3.5" />
               Startup Entity Architecture
             </span>
@@ -356,7 +356,7 @@ const response = await ai.models.generateContent({
               Stripe Atlas vs Traditional Incorporation
             </h3>
           </div>
-          <span className="text-xs font-mono font-bold text-purple-300 bg-purple-500/20 px-2.5 py-0.5 rounded">
+          <span className="text-xs font-mono font-bold text-sky-300 bg-sky-500/20 px-2.5 py-0.5 rounded">
             $500 All-In
           </span>
         </div>
@@ -376,13 +376,13 @@ const response = await ai.models.generateContent({
                 <td className="py-2.5 font-bold text-white">Delaware C-Corp / LLC Filing</td>
                 <td className="py-2.5 text-emerald-400 font-bold">Included (1–2 Days)</td>
                 <td className="py-2.5 text-emerald-400 font-bold">Included</td>
-                <td className="py-2.5 text-amber-400 font-bold">Manual Paperwork</td>
+                <td className="py-2.5 text-cyan-400 font-bold">Manual Paperwork</td>
               </tr>
               <tr>
                 <td className="py-2.5 font-bold text-white">Official IRS CP575 EIN</td>
                 <td className="py-2.5 text-emerald-400 font-bold">Automated Expedited</td>
                 <td className="py-2.5 text-emerald-400 font-bold">Included</td>
-                <td className="py-2.5 text-amber-400 font-bold">Direct IRS Portal ($0)</td>
+                <td className="py-2.5 text-cyan-400 font-bold">Direct IRS Portal ($0)</td>
               </tr>
               <tr>
                 <td className="py-2.5 font-bold text-white">Post-Incorporation 83(b) Election</td>

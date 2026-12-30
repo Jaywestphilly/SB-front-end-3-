@@ -596,22 +596,22 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
   return (
     <div className="w-full px-4 pt-3 pb-36 sm:pb-40 space-y-6 text-white max-w-7xl mx-auto">
       {/* 1. DYSON SWARM COMMAND DECK HERO HEADER */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#030914] via-[#071322] to-[#020610] border border-cyan-500/35 p-5 sm:p-6 shadow-2xl">
+      <div className="sb-arena-crystal-panel sb-accent-teal relative overflow-hidden p-5 sm:p-6">
         <div className="space-y-5">
           {/* Top Title & Real Provenance Strip */}
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 shrink-0">
+              <div className="p-3 bg-[#051d2e]/90 border border-[#88eeff]/40 text-[#5efce8] shrink-0">
                 <Orbit className="w-7 h-7" />
               </div>
               <div className="space-y-1">
-                <div className="text-xs font-mono text-neutral-400 flex flex-wrap items-center gap-2">
-                  <span className={isTelemetryStale ? "text-amber-300 font-semibold" : "text-emerald-300 font-semibold"}>
+                <div className="text-xs font-mono text-cyan-100/75 flex flex-wrap items-center gap-2">
+                  <span className={isTelemetryStale ? "text-sky-300 font-semibold" : "text-[#6effc8] font-semibold"}>
                     {isLoading
                       ? "Loading upstream telemetry"
                       : isTelemetryStale
-                      ? "● Cached / Stale Telemetry"
-                      : "● Live Upstream Feeds"}
+                      ? "Cached / Stale Telemetry"
+                      : "Live Upstream Feeds"}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>
@@ -625,11 +625,11 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                     UTC {new Date(currentTime).toISOString().slice(11, 19)}
                   </span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white text-balance">
-                  Dyson Swarm & Orbital Infrastructure Hub
+                <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-white text-balance">
+                  Dyson Swarm &amp; Orbital Infrastructure Hub
                 </h1>
-                <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl">
-                  Real-time Launch Library 2 flight schedule, CelesTrak Starlink SATCAT tracking, space & power equities, interactive orbital physics academy, and conceptual SBSP unit economics.
+                <p className="text-xs sm:text-sm text-cyan-50/80 max-w-3xl">
+                  Real-time Launch Library 2 flight schedule, CelesTrak Starlink SATCAT tracking, space &amp; power equities, interactive orbital physics academy, and conceptual SBSP unit economics.
                 </p>
               </div>
             </div>
@@ -638,7 +638,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
               <button
                 onClick={() => fetchAllTelemetry(true)}
                 disabled={isLoading}
-                className="px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="sb-crystal-cut sb-crystal-cut--cyan min-h-[44px] px-4 py-2 text-[#5efce8] hover:text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
                 <span>{isLoading ? "Syncing..." : "Refresh Feeds"}</span>
@@ -646,32 +646,32 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             </div>
           </div>
 
-          {/* LIVE NEXT CONFIRMED ORBITAL LAUNCH WINDOW (NO SYNTHETIC FALLBACK) */}
-          <div className="p-4 rounded-2xl bg-[#020813]/90 border border-amber-500/35">
+          {/* LIVE NEXT CONFIRMED ORBITAL LAUNCH WINDOW (CRYSTAL SLAB — ZERO AMBER) */}
+          <div className="sb-crystal-cut sb-crystal-cut--cyan p-4">
             {nextUpcomingLaunch ? (
               <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
                 <div className="space-y-1 flex-1">
-                  <div className="text-[11px] font-mono text-amber-300 flex flex-wrap items-center gap-2">
-                    <Clock className="w-3.5 h-3.5 text-amber-400" />
+                  <div className="text-[11px] font-mono text-[#5efce8] flex flex-wrap items-center gap-2">
+                    <Clock className="w-3.5 h-3.5 text-[#5efce8]" />
                     <span className="font-bold uppercase tracking-wider">Confirmed Upcoming Launch</span>
                     <span aria-hidden="true">·</span>
                     <span className="text-white font-semibold">{nextUpcomingLaunch.launch.provider}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-cyan-300">{nextUpcomingLaunch.launch.rocket}</span>
+                    <span className="text-[#6effc8]">{nextUpcomingLaunch.launch.rocket}</span>
                     <span aria-hidden="true">·</span>
                     <span>{nextUpcomingLaunch.launch.status}</span>
                   </div>
-                  <h3 className="text-base sm:text-lg font-black text-white">
+                  <h3 className="text-base sm:text-lg font-display font-black text-white">
                     {nextUpcomingLaunch.launch.missionName}
                   </h3>
-                  <p className="text-xs text-neutral-400 font-mono">
-                    Site: <span className="text-neutral-200">{nextUpcomingLaunch.launch.launchSite}</span> · NET:{" "}
-                    <span className="text-cyan-300">{formatUtcTimestamp(nextUpcomingLaunch.launch.net)}</span>
+                  <p className="text-xs text-cyan-100/75 font-mono">
+                    Site: <span className="text-white">{nextUpcomingLaunch.launch.launchSite}</span> · NET:{" "}
+                    <span className="text-[#5efce8]">{formatUtcTimestamp(nextUpcomingLaunch.launch.net)}</span>
                     {nextUpcomingLaunch.launch.orbitName ? ` · Orbit: ${nextUpcomingLaunch.launch.orbitName}` : ""}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 sm:gap-3 bg-black/70 px-3 py-2.5 rounded-xl border border-amber-500/35 justify-center font-mono tabular-nums">
+                <div className="sb-crystal-cut sb-crystal-cut--emerald flex items-center gap-2 sm:gap-3 px-3.5 py-2.5 justify-center font-mono tabular-nums">
                   {[
                     { val: nextUpcomingLaunch.remaining.days, label: "Days" },
                     { val: nextUpcomingLaunch.remaining.hours, label: "Hours" },
@@ -679,12 +679,12 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                     { val: nextUpcomingLaunch.remaining.seconds, label: "Secs" },
                   ].map((seg, idx) => (
                     <React.Fragment key={seg.label}>
-                      {idx > 0 && <span className="text-amber-500 font-bold text-lg">:</span>}
+                      {idx > 0 && <span className="text-[#5efce8] font-bold text-lg">:</span>}
                       <div className="text-center px-1.5">
-                        <div className="text-xl sm:text-2xl font-black text-amber-300">
+                        <div className="text-xl sm:text-2xl font-black text-[#6effc8]">
                           {String(seg.val).padStart(2, "0")}
                         </div>
-                        <div className="text-[10px] uppercase tracking-wider text-neutral-400">{seg.label}</div>
+                        <div className="text-[10px] uppercase tracking-wider text-cyan-100/75">{seg.label}</div>
                       </div>
                     </React.Fragment>
                   ))}
@@ -695,14 +695,14 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                     href={generateGoogleCalendarUrl(nextUpcomingLaunch.launch)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+                    className="sb-crystal-cut sb-crystal-cut--emerald min-h-[38px] px-3 py-1.5 text-[#6effc8] hover:text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
                   >
                     <Calendar className="w-3.5 h-3.5" />
                     <span>Google Cal</span>
                   </a>
                   <button
                     onClick={() => downloadIcsFile(nextUpcomingLaunch.launch)}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="sb-crystal-cut sb-crystal-cut--cyan min-h-[38px] px-3 py-1.5 text-[#5efce8] hover:text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <ArrowUpRight className="w-3.5 h-3.5" />
                     <span>Export .ics</span>
@@ -712,11 +712,11 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="text-xs font-mono text-amber-300 flex items-center gap-1.5">
-                    <AlertTriangle className="w-4 h-4" />
+                  <div className="text-xs font-mono text-[#5efce8] flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 text-sky-300" />
                     <span>Awaiting next confirmed Launch Library 2 window</span>
                   </div>
-                  <p className="text-xs text-neutral-400">
+                  <p className="text-xs text-cyan-100/75">
                     No synthetic countdown timers are generated here. Check the official SpaceX launch manifest or Launch Windows tab for the next verified NET time.
                   </p>
                 </div>
@@ -725,7 +725,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                     href="https://www.spacex.com/launches"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+                    className="sb-crystal-cut sb-crystal-cut--cyan min-h-[42px] px-3.5 py-2 text-[#5efce8] hover:text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <span>SpaceX Launches</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -736,9 +736,9 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
           </div>
 
           {/* LIVE CELESTRAK SATCAT FLEET & ORBITAL TELEMETRY STRIP */}
-          <div className="space-y-2 pt-1 border-t border-white/10">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-neutral-400">
-              <span className="text-cyan-300 font-semibold flex items-center gap-1.5">
+          <div className="space-y-2 pt-1 border-t border-[#88eeff]/18">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-cyan-100/75">
+              <span className="text-[#5efce8] font-semibold flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" />
                 CelesTrak SATCAT Starlink Telemetry
               </span>
@@ -749,52 +749,52 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 font-mono tabular-nums">
-              <div className="p-3 rounded-xl bg-black/60 border border-cyan-500/25">
-                <div className="text-[10px] uppercase text-neutral-400">Operational (+)</div>
-                <div className="text-lg font-black text-cyan-300 mt-0.5">
+              <div className="sb-crystal-cut sb-crystal-cut--cyan p-3">
+                <div className="text-[10px] uppercase text-cyan-200/75">Operational (+)</div>
+                <div className="text-lg font-black text-[#5efce8] mt-0.5">
                   {operationalSats ? operationalSats.toLocaleString() : "Unavailable"}
                 </div>
-                <div className="text-[10px] text-neutral-400">Confirmed active bus</div>
+                <div className="text-[10px] text-cyan-100/70">Confirmed active bus</div>
               </div>
 
-              <div className="p-3 rounded-xl bg-black/60 border border-white/15">
-                <div className="text-[10px] uppercase text-neutral-400">Total In Orbit</div>
+              <div className="sb-crystal-cut sb-crystal-cut--diamond p-3">
+                <div className="text-[10px] uppercase text-cyan-200/75">Total In Orbit</div>
                 <div className="text-lg font-black text-white mt-0.5">
                   {totalInOrbitSats ? totalInOrbitSats.toLocaleString() : "Unavailable"}
                 </div>
-                <div className="text-[10px] text-neutral-400">
+                <div className="text-[10px] text-cyan-100/70">
                   {raisingSats !== null ? `${raisingSats.toLocaleString()} raising / check` : "SATCAT group"}
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-black/60 border border-white/15">
-                <div className="text-[10px] uppercase text-neutral-400">51°-56° Shells</div>
-                <div className="text-lg font-black text-emerald-300 mt-0.5">
+              <div className="sb-crystal-cut sb-crystal-cut--emerald p-3">
+                <div className="text-[10px] uppercase text-cyan-200/75">51°-56° Shells</div>
+                <div className="text-lg font-black text-[#6effc8] mt-0.5">
                   {inclinationBreakdown ? inclinationBreakdown.shell53Deg.toLocaleString() : "—"}
                 </div>
-                <div className="text-[10px] text-neutral-400">Core mid-latitude</div>
+                <div className="text-[10px] text-cyan-100/70">Core mid-latitude</div>
               </div>
 
-              <div className="p-3 rounded-xl bg-black/60 border border-white/15">
-                <div className="text-[10px] uppercase text-neutral-400">40°-51° Inclined</div>
+              <div className="sb-crystal-cut sb-crystal-cut--diamond p-3">
+                <div className="text-[10px] uppercase text-cyan-200/75">40°-51° Inclined</div>
                 <div className="text-lg font-black text-white mt-0.5">
                   {inclinationBreakdown ? inclinationBreakdown.shell43Deg.toLocaleString() : "—"}
                 </div>
-                <div className="text-[10px] text-neutral-400">Gen-2 V2/V3 shells</div>
+                <div className="text-[10px] text-cyan-100/70">Gen-2 V2/V3 shells</div>
               </div>
 
-              <div className="p-3 rounded-xl bg-black/60 border border-white/15">
-                <div className="text-[10px] uppercase text-neutral-400">97° Polar SSO</div>
-                <div className="text-lg font-black text-purple-300 mt-0.5">
+              <div className="sb-crystal-cut sb-crystal-cut--sapphire p-3">
+                <div className="text-[10px] uppercase text-cyan-200/75">97° Polar SSO</div>
+                <div className="text-lg font-black text-sky-200 mt-0.5">
                   {inclinationBreakdown ? inclinationBreakdown.polarSso97Deg.toLocaleString() : "—"}
                 </div>
-                <div className="text-[10px] text-neutral-400">High-latitude mesh</div>
+                <div className="text-[10px] text-cyan-100/70">High-latitude mesh</div>
               </div>
 
-              <div className="p-3 rounded-xl bg-black/60 border border-amber-500/25">
-                <div className="text-[10px] uppercase text-amber-300">AM0 Solar Flux</div>
-                <div className="text-lg font-black text-amber-300 mt-0.5">1,361 W/m²</div>
-                <div className="text-[10px] text-neutral-400">Orbital constant</div>
+              <div className="sb-crystal-cut sb-crystal-cut--emerald p-3">
+                <div className="text-[10px] uppercase text-[#5efce8]">AM0 Solar Flux</div>
+                <div className="text-lg font-black text-[#6effc8] mt-0.5">1,361 W/m²</div>
+                <div className="text-[10px] text-cyan-100/70">Orbital constant</div>
               </div>
             </div>
           </div>
@@ -898,7 +898,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                         triggerHaptic("selection");
                         onSelectTab("satellite_map");
                       }}
-                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-white/15 hover:border-[#00f5d4]/60 bg-black/50 text-xs font-mono text-slate-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-white/15 hover:border-[#00f5d4]/60 bg-[#030f18]/72 text-xs font-mono text-slate-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <Globe className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
                       <span>3D Globe &amp; Grid Radar</span>
@@ -909,7 +909,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                         triggerHaptic("selection");
                         onSelectTab("labs_backtest");
                       }}
-                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-white/15 hover:border-[#00f5d4]/60 bg-black/50 text-xs font-mono text-slate-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-white/15 hover:border-[#00f5d4]/60 bg-[#030f18]/72 text-xs font-mono text-slate-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <Activity className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
                       <span>Backtest Space &amp; Power Basket</span>
@@ -932,7 +932,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             {showAgentApiPanel && (
               <div
                 data-testid="dyson-agent-api-panel"
-                className="rounded-2xl border border-[#00f5d4]/30 bg-[#030b16]/95 p-4 space-y-3"
+                className="sb-crystal-cut border border-[#00f5d4]/30 bg-[#030b16]/95 p-4 space-y-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="space-y-1">
@@ -958,7 +958,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-white/10 bg-black/60 p-3 space-y-2">
+                  <div className="rounded-xl border border-white/10 bg-[#030f18]/78 p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10.5px] font-mono uppercase tracking-wider text-emerald-300 font-bold">
                         1. Free Schema Sample (No Payment)
@@ -975,7 +975,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                     <pre className="text-[11px] font-mono text-cyan-200 overflow-x-auto">{DYSON_SAMPLE_CURL}</pre>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-black/60 p-3 space-y-2">
+                  <div className="rounded-xl border border-white/10 bg-[#030f18]/78 p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10.5px] font-mono uppercase tracking-wider text-cyan-300 font-bold">
                         2. Live x402 Endpoint ($0.05 USDC)
@@ -994,13 +994,13 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                 </div>
 
                 {telemetrySampleError && (
-                  <p className="text-xs font-mono text-amber-300">{telemetrySampleError}</p>
+                  <p className="text-xs font-mono text-cyan-300">{telemetrySampleError}</p>
                 )}
 
                 {telemetrySample && (
                   <pre
                     data-testid="dyson-telemetry-sample-preview"
-                    className="p-3 rounded-xl bg-black/80 border border-[#00f5d4]/20 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-64"
+                    className="p-3 rounded-xl bg-[#030f18]/85 border border-[#00f5d4]/20 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-64"
                   >
                     {JSON.stringify(telemetrySample, null, 2)}
                   </pre>
@@ -1055,7 +1055,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                         setActiveSubTab(cat.tabs[0].id);
                       }
                     }}
-                    className={`p-3.5 rounded-2xl border text-left transition-colors cursor-pointer flex flex-col justify-between ${
+                    className={`p-3.5 sb-crystal-slab border text-left transition-colors cursor-pointer flex flex-col justify-between ${
                       isCatActive
                         ? "bg-[#07192d] border-cyan-400"
                         : "bg-[#040b17]/80 hover:bg-[#071324] border-white/10"
@@ -1080,7 +1080,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
               })}
             </div>
 
-            <div className="p-2 rounded-2xl bg-[#030914]/90 border border-neutral-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="sb-crystal-cut p-2 bg-[#030914]/90 border border-neutral-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <span className="text-[11px] font-mono text-neutral-400 px-2 shrink-0 flex items-center gap-1">
                 <ChevronRight className="w-3.5 h-3.5 text-cyan-400" />
                 Bay Modules:
@@ -1172,7 +1172,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                     href={news.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-4 rounded-2xl bg-neutral-900/60 border border-white/10 hover:border-cyan-500/40 transition-colors flex flex-col justify-between"
+                    className="sb-crystal-slab p-4 bg-[#041220]/75 border border-white/10 hover:border-cyan-500/40 transition-colors flex flex-col justify-between"
                   >
                     <div>
                       <div className="text-xs text-cyan-400 font-mono mb-1.5">
@@ -1185,7 +1185,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="p-4 bg-neutral-900/80 border border-amber-500/30 text-amber-200 rounded-xl text-xs">
+              <div className="p-4 bg-[#041220]/85 border border-cyan-500/30 text-cyan-200 rounded-xl text-xs">
                 Upstream Spaceflight News API v4 returned no articles or is currently unreachable.
               </div>
             )}
@@ -1196,7 +1196,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
         {activeSubTab === "orbital_academy" && (
           <div className="space-y-6">
             {/* Academy Header */}
-            <div className="p-6 rounded-3xl bg-gradient-to-br from-[#061422] via-[#0a1c2e] to-[#040a14] border border-cyan-500/30">
+            <div className="sb-arena-crystal-panel p-6 bg-gradient-to-br from-[#061422] via-[#0a1c2e] to-[#040a14] border border-cyan-500/30">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1.5">
                   <div className="text-xs font-mono text-cyan-300">
@@ -1211,7 +1211,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/30 font-mono tabular-nums text-right min-w-[200px]">
+                <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/30 font-mono tabular-nums text-right min-w-[200px]">
                   <div className="text-[10px] uppercase text-neutral-400">Challenge Score</div>
                   <div className="text-2xl font-black text-cyan-300 mt-0.5">
                     {quizScore.correct} / {quizScore.total}
@@ -1224,7 +1224,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             </div>
 
             {/* 1. Interactive Physics & Launch Economics Challenge Simulator */}
-            <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+            <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                 <div>
                   <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300">
@@ -1236,7 +1236,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                 </div>
                 <button
                   onClick={() => setQuizAnswers({})}
-                  className="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-white/15 text-xs font-bold text-neutral-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1.5 rounded-lg bg-[#041220]/88 hover:bg-neutral-800 border border-white/15 text-xs font-bold text-neutral-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset Quiz</span>
@@ -1251,7 +1251,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                   return (
                     <div
                       key={q.id}
-                      className="p-4 rounded-2xl bg-neutral-900/80 border border-white/10 space-y-3 flex flex-col justify-between"
+                      className="sb-crystal-slab p-4 bg-[#041220]/85 border border-white/10 space-y-3 flex flex-col justify-between"
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400">
@@ -1294,8 +1294,8 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                       </div>
 
                       {isAnswered && (
-                        <div className="p-3 rounded-xl bg-black/70 border border-cyan-500/25 space-y-1 text-xs">
-                          <div className="font-mono text-[11px] text-amber-300">{q.formulaHint}</div>
+                        <div className="p-3 rounded-xl bg-[#030f18]/80 border border-cyan-500/25 space-y-1 text-xs">
+                          <div className="font-mono text-[11px] text-cyan-300">{q.formulaHint}</div>
                           <p className="text-neutral-300 leading-relaxed">{q.explanation}</p>
                         </div>
                       )}
@@ -1306,7 +1306,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             </div>
 
             {/* 2. NASA Artemis 2022–2028 Program Tracker */}
-            <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+            <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                 <div>
                   <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
@@ -1335,7 +1335,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                     <button
                       key={m.id}
                       onClick={() => setSelectedArtemisId(m.id)}
-                      className={`p-3.5 rounded-2xl border text-left transition-colors cursor-pointer ${
+                      className={`p-3.5 sb-crystal-slab border text-left transition-colors cursor-pointer ${
                         isSel
                           ? "bg-cyan-950/70 border-cyan-400"
                           : "bg-neutral-900/70 hover:bg-neutral-800/80 border-white/10"
@@ -1350,13 +1350,13 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                 })}
               </div>
 
-              <div className="p-4 rounded-2xl bg-neutral-900/80 border border-white/10 space-y-3 text-xs">
+              <div className="sb-crystal-slab p-4 bg-[#041220]/85 border border-white/10 space-y-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-base font-black text-white">{selectedArtemis.missionName}</h4>
                   <span className="font-mono text-cyan-300">{selectedArtemis.rocketAndVehicle}</span>
                 </div>
                 <p className="text-neutral-200 leading-relaxed">{selectedArtemis.objective}</p>
-                <p className="text-amber-200 bg-black/50 p-3 rounded-xl border border-amber-500/20">
+                <p className="text-cyan-200 bg-[#030f18]/72 p-3 rounded-xl border border-cyan-500/20">
                   <strong>Plain-English Summary:</strong> {selectedArtemis.highSchoolBreakdown}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
@@ -1374,7 +1374,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             </div>
 
             {/* 3. Searchable Aerospace & Orbital Mechanics Glossary */}
-            <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+            <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
                 <div>
                   <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
@@ -1393,7 +1393,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                     value={glossarySearch}
                     onChange={(e) => setGlossarySearch(e.target.value)}
                     placeholder="Filter glossary terms..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-neutral-900 border border-white/15 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-400"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#041220]/88 border border-white/15 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
               </div>
@@ -1420,12 +1420,12 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                 {filteredGlossary.map((item) => (
                   <div
                     key={item.id}
-                    className="p-4 rounded-2xl bg-neutral-900/80 border border-white/10 space-y-2 flex flex-col justify-between text-xs"
+                    className="sb-crystal-slab p-4 bg-[#041220]/85 border border-white/10 space-y-2 flex flex-col justify-between text-xs"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-neutral-400">
                         <span>{item.category}</span>
-                        {item.formulaOrMetric && <span className="text-amber-300">{item.formulaOrMetric}</span>}
+                        {item.formulaOrMetric && <span className="text-cyan-300">{item.formulaOrMetric}</span>}
                       </div>
                       <h4 className="text-sm font-black text-white">{item.term}</h4>
                       <p className="text-neutral-200 leading-relaxed">{item.plainEnglish}</p>
@@ -1448,7 +1448,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             </div>
 
             {/* 4. Copyable Aerospace & SEC Research Prompt Deck */}
-            <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+            <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
               <div className="border-b border-white/10 pb-3">
                 <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300">
                   Copyable Aerospace & SEC Research Prompt Deck
@@ -1464,7 +1464,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                   return (
                     <div
                       key={p.id}
-                      className="p-4 rounded-2xl bg-neutral-900/80 border border-white/10 space-y-3 flex flex-col justify-between text-xs"
+                      className="sb-crystal-slab p-4 bg-[#041220]/85 border border-white/10 space-y-3 flex flex-col justify-between text-xs"
                     >
                       <div className="space-y-1.5">
                         <div className="text-[11px] font-mono text-neutral-400">
@@ -1472,7 +1472,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                         </div>
                         <h4 className="text-sm font-black text-white">{p.title}</h4>
                         <p className="text-neutral-300">{p.description}</p>
-                        <pre className="p-2.5 rounded-xl bg-black/70 border border-white/10 text-[11px] font-mono text-neutral-300 whitespace-pre-wrap max-h-32 overflow-y-auto">
+                        <pre className="p-2.5 rounded-xl bg-[#030f18]/80 border border-white/10 text-[11px] font-mono text-neutral-300 whitespace-pre-wrap max-h-32 overflow-y-auto">
                           {p.promptText}
                         </pre>
                       </div>
@@ -1490,7 +1490,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             </div>
 
             {/* 5. Verified External Primary Portals */}
-            <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-3">
+            <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-3">
               <h3 className="text-sm font-black uppercase tracking-wider text-neutral-300">
                 Verified Official Aerospace & Research Links
               </h3>
@@ -1501,7 +1501,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                     href={portal.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/10 hover:border-cyan-500/40 transition-colors space-y-1 flex flex-col justify-between"
+                    className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/10 hover:border-cyan-500/40 transition-colors space-y-1 flex flex-col justify-between"
                   >
                     <div>
                       <div className="text-[10px] font-mono text-cyan-300">{portal.category} · {portal.badge}</div>
@@ -1550,7 +1550,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
         {activeSubTab === "starlink_hub" && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono tabular-nums">
-              <div className="p-4 rounded-2xl bg-[#080d1a]/90 border border-cyan-500/30">
+              <div className="sb-crystal-cut p-4 bg-[#080d1a]/90 border border-cyan-500/30">
                 <div className="text-[10px] font-extrabold uppercase text-neutral-400">
                   CelesTrak Operational (+)
                 </div>
@@ -1562,11 +1562,11 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#0d0a1a]/90 border border-amber-500/30">
+              <div className="sb-crystal-cut p-4 bg-[#0d0a1a]/90 border border-cyan-500/30">
                 <div className="text-[10px] font-extrabold uppercase text-neutral-400">
                   Orbit Raising / Checkout
                 </div>
-                <div className="text-xl font-black text-amber-300 mt-1">
+                <div className="text-xl font-black text-cyan-300 mt-1">
                   {raisingSats !== null ? `${raisingSats.toLocaleString()} Sats` : "Unavailable"}
                 </div>
                 <div className="text-[11px] text-neutral-400 mt-1">
@@ -1574,7 +1574,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#030e14]/90 border border-emerald-500/30">
+              <div className="sb-crystal-cut p-4 bg-[#030e14]/90 border border-emerald-500/30">
                 <div className="text-[10px] font-extrabold uppercase text-neutral-400">
                   Direct-to-Cell Shell
                 </div>
@@ -1582,29 +1582,29 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                 <div className="text-[11px] text-neutral-400 mt-1">1900 MHz PCS LTE/5G</div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#0f0714]/90 border border-purple-500/30">
+              <div className="sb-crystal-cut p-4 bg-[#0f0714]/90 border border-sky-500/30">
                 <div className="text-[10px] font-extrabold uppercase text-neutral-400">
                   Starship V3 Deployment
                 </div>
-                <div className="text-xl font-black text-purple-300 mt-1">26 V3 / Flight</div>
+                <div className="text-xl font-black text-sky-300 mt-1">26 V3 / Flight</div>
                 <div className="text-[11px] text-neutral-400 mt-1">Flights 14 & 15 verified</div>
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-black/60 border border-white/10 space-y-3">
+            <div className="sb-crystal-slab p-5 bg-[#030f18]/78 border border-white/10 space-y-3">
               <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-cyan-400" />
                 Starlink Generations: V2 Mini vs V3 Architecture
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="p-3.5 rounded-xl bg-neutral-900/80 border border-cyan-500/20 space-y-1.5">
+                <div className="p-3.5 rounded-xl bg-[#041220]/85 border border-cyan-500/20 space-y-1.5">
                   <div className="text-cyan-300 font-bold">Starlink V2 Mini (Falcon 9 Deployed)</div>
                   <p className="text-neutral-300 leading-relaxed">
                     E-band phased array antennas paired with optical inter-satellite laser links form the operational core across 53° and 43° shells.
                   </p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-neutral-900/80 border border-amber-500/20 space-y-1.5">
-                  <div className="text-amber-300 font-bold">Starlink V3 (Starship Flight 14 & 15 Verified)</div>
+                <div className="p-3.5 rounded-xl bg-[#041220]/85 border border-cyan-500/20 space-y-1.5">
+                  <div className="text-cyan-300 font-bold">Starlink V3 (Starship Flight 14 & 15 Verified)</div>
                   <p className="text-neutral-300 leading-relaxed">
                     Full-scale V3 broadband spacecraft deployed in batches of 26 via Starship Pez dispenser, scaling per-launch constellation throughput far beyond Falcon 9 payload fairing envelopes.
                   </p>
@@ -1617,7 +1617,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
         {/* STARSHIP HUB */}
         {activeSubTab === "starship_hub" && (
           <div className="space-y-4">
-            <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-neutral-900 to-cyan-950/40 border border-emerald-500/30 space-y-2.5">
+            <div className="sb-crystal-slab p-5 bg-gradient-to-r from-emerald-950/40 via-neutral-900 to-cyan-950/40 border border-emerald-500/30 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base font-black text-white flex items-center gap-2">
                   <Rocket className="w-5 h-5 text-emerald-400" />
@@ -1632,7 +1632,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-black/60 border border-white/10 space-y-3">
+            <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-white/10 space-y-3">
               <h3 className="text-xs font-black uppercase tracking-wider text-neutral-300">
                 Starship Orbital Flight Progression
               </h3>
@@ -1671,7 +1671,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                 ].map((item, idx) => (
                   <div
                     key={idx}
-                    className="p-3.5 rounded-xl bg-neutral-900/80 border border-white/10 flex flex-wrap items-center justify-between gap-2"
+                    className="p-3.5 rounded-xl bg-[#041220]/85 border border-white/10 flex flex-wrap items-center justify-between gap-2"
                   >
                     <div className="max-w-3xl">
                       <div className="font-bold text-white text-sm">{item.flight}</div>
@@ -1692,13 +1692,13 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
         {activeSubTab === "launch_cadence" && (
           <div className="space-y-4">
             {isLaunchesLoading ? (
-              <div className="flex items-center gap-2 text-cyan-400 p-4 bg-neutral-900/50 rounded-2xl border border-white/5">
+              <div className="sb-crystal-slab flex items-center gap-2 text-cyan-400 p-4 bg-[#041220]/88/50 border border-white/5">
                 <div className="w-4 h-4 border-2 border-cyan-400/20 border-t-cyan-400 rounded-full animate-spin" />
                 Fetching Launch Library 2 schedule...
               </div>
             ) : liveLaunches ? (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-black/60 border border-white/10 space-y-3">
+                <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-white/10 space-y-3">
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
                       <Rocket className="w-4 h-4" />
@@ -1710,7 +1710,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                   </div>
                   <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
                     {(liveLaunches.upcoming || []).slice(0, 8).map((launch) => (
-                      <div key={launch.id} className="p-3.5 rounded-xl bg-neutral-900/80 border border-white/10 space-y-1.5 text-xs">
+                      <div key={launch.id} className="p-3.5 rounded-xl bg-[#041220]/85 border border-white/10 space-y-1.5 text-xs">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="font-black text-white text-sm">{launch.name}</div>
                           <span className="font-mono text-cyan-300 text-[11px]">
@@ -1754,7 +1754,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-black/60 border border-white/10 space-y-3">
+                <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-white/10 space-y-3">
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <h3 className="text-sm font-black uppercase tracking-wider text-emerald-300 flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4" />
@@ -1766,7 +1766,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                   </div>
                   <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
                     {(liveLaunches.past || []).slice(0, 6).map((launch) => (
-                      <div key={launch.id} className="p-3.5 rounded-xl bg-neutral-900/80 border border-white/10 space-y-1 text-xs">
+                      <div key={launch.id} className="p-3.5 rounded-xl bg-[#041220]/85 border border-white/10 space-y-1 text-xs">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="font-bold text-white">{launch.name}</div>
                           <span className="font-mono text-emerald-300 text-[11px]">{launch.status}</span>
@@ -1777,7 +1777,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                       </div>
                     ))}
                     {SPACEX_LAUNCHES.map((ref) => (
-                      <div key={ref.id} className="p-3.5 rounded-xl bg-neutral-900/60 border border-white/10 space-y-1 text-xs">
+                      <div key={ref.id} className="p-3.5 rounded-xl bg-[#041220]/75 border border-white/10 space-y-1 text-xs">
                         <div className="flex items-center justify-between gap-2">
                           <div className="font-bold text-white">{ref.missionName}</div>
                           <span className="font-mono text-cyan-300 text-[11px]">{ref.launchDate}</span>
@@ -1795,8 +1795,8 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
         {/* DYSON CONCEPT GUIDE & EXPLAINER LEVELS */}
         {activeSubTab === "dyson_metaphor" && (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/40 text-xs text-amber-200 flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div className="sb-crystal-cut p-4 bg-cyan-950/30 border border-cyan-500/40 text-xs text-cyan-200 flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
               <div>
                 <strong>CONCEPT / PROJECTION — NOT LIVE INFRASTRUCTURE:</strong> A Freeman Dyson Swarm is theoretical physics/long-horizon aerospace engineering. Commercial Starlink broadband satellites do not beam electrical power to Earth today.
               </div>
@@ -1819,27 +1819,27 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
               ))}
             </div>
 
-            <div className="p-5 rounded-2xl bg-black/60 border border-cyan-500/30 space-y-3 text-xs leading-relaxed">
+            <div className="sb-crystal-slab p-5 bg-[#030f18]/78 border border-cyan-500/30 space-y-3 text-xs leading-relaxed">
               <div className="text-[11px] font-mono text-cyan-300">{selectedConcept.difficultyRating}</div>
               <h3 className="text-lg font-black text-white">{selectedConcept.title}</h3>
               <p className="text-neutral-400 font-semibold">{selectedConcept.subtitle}</p>
-              <div className="p-3.5 rounded-xl bg-neutral-900/80 border border-white/10">
-                <strong className="text-amber-300">Everyday Analogy: </strong>
+              <div className="p-3.5 rounded-xl bg-[#041220]/85 border border-white/10">
+                <strong className="text-cyan-300">Everyday Analogy: </strong>
                 <span className="text-neutral-200">{selectedConcept.simpleAnalogy}</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl bg-neutral-900/80 border border-white/10">
+                <div className="p-3.5 rounded-xl bg-[#041220]/85 border border-white/10">
                   <div className="font-bold text-rose-300 mb-1">The Physics Constraint</div>
                   <p className="text-neutral-300">{selectedConcept.theBigProblem}</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-neutral-900/80 border border-white/10">
+                <div className="p-3.5 rounded-xl bg-[#041220]/85 border border-white/10">
                   <div className="font-bold text-emerald-300 mb-1">The Engineering Path</div>
                   <p className="text-neutral-300">{selectedConcept.theEngineeringSolution}</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono tabular-nums pt-1">
                 {selectedConcept.keyStats.map((st) => (
-                  <div key={st.label} className="p-2.5 rounded-xl bg-black/60 border border-white/10">
+                  <div key={st.label} className="p-2.5 rounded-xl bg-[#030f18]/78 border border-white/10">
                     <div className="text-[10px] text-neutral-400 uppercase">{st.label}</div>
                     <div className="text-sm font-black text-cyan-300 mt-0.5">{st.value}</div>
                   </div>
@@ -1851,13 +1851,13 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
 
         {/* SPACEX ROADMAP */}
         {activeSubTab === "spacex_history" && (
-          <div className="p-4 rounded-2xl bg-black/60 border border-white/10 space-y-4">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-white/10 space-y-4">
             <h3 className="text-xs font-black uppercase tracking-wider text-neutral-300">
               SpaceX Phases 1 through 6 Master Roadmap (Updated Through Nov 2026)
             </h3>
             <div className="space-y-3">
               {SPACEX_HISTORY_ROADMAP.map((item, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-neutral-900/80 border border-white/10 space-y-2">
+                <div key={idx} className="p-4 rounded-xl bg-[#041220]/85 border border-white/10 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                     <span className="font-bold text-cyan-300">
                       {item.phase} ({item.year})
@@ -1866,8 +1866,8 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
                   </div>
                   <h4 className="text-sm font-extrabold text-white">{item.title}</h4>
                   <p className="text-xs text-neutral-300">{item.milestone}</p>
-                  <p className="text-xs text-neutral-400 bg-black/40 p-2.5 rounded border border-white/5">
-                    <strong className="text-amber-300">Intuition: </strong>
+                  <p className="text-xs text-neutral-400 bg-[#030f18]/65 p-2.5 rounded border border-white/5">
+                    <strong className="text-cyan-300">Intuition: </strong>
                     {item.highSchoolAnalogy}
                   </p>
                 </div>
@@ -1882,7 +1882,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             {SPACE_DOCUMENTARIES.map((doc) => (
               <div
                 key={doc.id}
-                className="p-4 rounded-2xl bg-black/60 border border-white/10 hover:border-cyan-500/40 transition-colors flex flex-col justify-between space-y-3"
+                className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-white/10 hover:border-cyan-500/40 transition-colors flex flex-col justify-between space-y-3"
               >
                 <div>
                   <div className="text-[10px] font-mono text-cyan-400 uppercase">
@@ -1920,7 +1920,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
             {PLANET_LABS_MISSIONS.map((mission) => (
               <div
                 key={mission.id}
-                className="p-4 rounded-2xl bg-black/60 border border-emerald-500/20 space-y-2.5 text-xs"
+                className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-emerald-500/20 space-y-2.5 text-xs"
               >
                 <div className="flex items-center justify-between text-emerald-300 font-extrabold text-sm">
                   <span>{mission.constellationName}</span>
@@ -1939,8 +1939,8 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
         {/* SOLAR METROLOGY (AM0 + CONCEPTUAL WARNINGS) */}
         {activeSubTab === "dyson_power" && (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/40 text-xs text-amber-200 flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div className="sb-crystal-cut p-4 bg-cyan-950/30 border border-cyan-500/40 text-xs text-cyan-200 flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
               <div>
                 <strong>DISTINCTION BETWEEN EMPIRICAL & CONCEPTUAL METRICS:</strong> AM0 Solar Irradiance (1,361 W/m²) and Planet Labs daily imaging (350M km²/day) are measured empirical baselines. Fleet photovoltaic sums and Dyson Type-II values below are modeled conceptual benchmarks—not live utility power infrastructure.
               </div>
@@ -1950,15 +1950,15 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
               {DYSON_POWER_METRICS.map((metric, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl bg-black/60 border border-amber-500/20 space-y-2 font-mono tabular-nums"
+                  className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/20 space-y-2 font-mono tabular-nums"
                 >
                   <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider">
-                    <span className="text-amber-400 font-bold">{metric.title}</span>
-                    <span className={metric.isConceptualProjection ? "text-amber-300" : "text-emerald-400"}>
+                    <span className="text-cyan-400 font-bold">{metric.title}</span>
+                    <span className={metric.isConceptualProjection ? "text-cyan-300" : "text-emerald-400"}>
                       {metric.isConceptualProjection ? "▲ CONCEPT / PROJECTION" : "● EMPIRICAL BASELINE"}
                     </span>
                   </div>
-                  <div className="text-2xl font-black text-amber-300">{metric.value}</div>
+                  <div className="text-2xl font-black text-cyan-300">{metric.value}</div>
                   <div className="text-[11px] text-neutral-400">{metric.unit}</div>
                   <p className="text-xs font-sans text-neutral-300 leading-relaxed mt-1">{metric.description}</p>
                   {metric.calculationNote && (
@@ -2006,7 +2006,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
       </div>
 
       {/* 5. SPACEX INTEGRATED STACK */}
-      <div className="p-5 rounded-3xl bg-[#07111e]/90 border border-cyan-500/30 space-y-3">
+      <div className="sb-arena-crystal-panel p-5 bg-[#07111e]/90 border border-cyan-500/30 space-y-3">
         <div className="flex items-center justify-between border-b border-white/10 pb-2">
           <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
             <Layers className="w-5 h-5 text-cyan-400" />
@@ -2022,7 +2022,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
               title: "Falcon 9",
               desc: "Reusable first-stage workhorse driving frequent, low-cost access to LEO.",
               icon: Flame,
-              color: "text-amber-400",
+              color: "text-cyan-400",
             },
             {
               step: "Step 2: Network Engine",
@@ -2043,14 +2043,14 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
               title: "Starshield",
               desc: "Government & defense satellite layer leveraging mass orbital manufacturing.",
               icon: Shield,
-              color: "text-purple-400",
+              color: "text-sky-400",
             },
           ].map((card) => {
             const CardIcon = card.icon;
             return (
               <div
                 key={card.title}
-                className="p-3.5 rounded-2xl bg-black/60 border border-white/15 flex flex-col justify-between space-y-2"
+                className="sb-crystal-cut p-3.5 bg-[#030f18]/78 border border-white/15 flex flex-col justify-between space-y-2"
               >
                 <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400">
                   <span>{card.step}</span>
@@ -2068,8 +2068,8 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
 
       {/* VIDEO MODAL */}
       {activeVideo && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative w-full max-w-3xl rounded-3xl bg-[#09111e] border border-cyan-500/40 p-5 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-[#030f18]/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="sb-arena-crystal-panel relative w-full max-w-3xl bg-[#09111e] border border-cyan-500/40 p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono uppercase text-cyan-300 tracking-wider">
                 Broadcast · {activeVideo.thumbnailBadge} · {activeVideo.year}
@@ -2083,7 +2083,7 @@ export const DysonSwarmHub: React.FC<DysonSwarmHubProps> = ({
               </button>
             </div>
 
-            <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
+            <div className="sb-crystal-cut relative w-full aspect-video overflow-hidden bg-black border border-white/10">
               <iframe
                 src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0`}
                 title={activeVideo.title}

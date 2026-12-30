@@ -327,23 +327,22 @@ export const MerchSection: React.FC<MerchSectionProps> = ({ className = "" }) =>
   return (
     <section
       aria-label="Stock Bloc Merch"
-      className={`relative bg-black rounded-3xl p-6 sm:p-8 border-2 border-cyan-500/40 text-white shadow-2xl overflow-hidden ${className}`}
+      className={`sb-arena-crystal-panel relative p-6 sm:p-8 border-[#c084fc]/35 text-white overflow-hidden ${className}`}
     >
-      {/* Background Cyan Radial Luminescence */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/25 via-black to-black pointer-events-none" />
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#00E5FF10_1px,transparent_1px),linear-gradient(to_bottom,#00E5FF10_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
+      {/* Subtle Shop Amethyst Rim Highlight — No Solid Purple Block */}
+      <div className="absolute inset-x-8 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#c084fc]/65 to-transparent pointer-events-none" />
 
       {/* Header */}
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-cyan-500/30 pb-4 mb-6">
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-cyan-400/25 pb-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-[#00E5FF]/50 flex items-center justify-center text-[#00E5FF] shadow-[0_0_15px_rgba(0,229,255,0.25)] shrink-0">
-            <ShoppingBag className="w-5 h-5 text-[#00E5FF]" />
+          <div className="sb-crystal-cut w-10 h-10 bg-[#051424]/90 border border-[#c084fc]/55 flex items-center justify-center text-[#00f5d4] shadow-[0_0_15px_rgba(192,132,252,0.2)] shrink-0">
+            <ShoppingBag className="w-5 h-5 text-[#00f5d4]" />
           </div>
           <div>
             <h2 className="text-xl sm:text-2xl font-black font-mono text-cyan-100 uppercase tracking-wider alien-text-glow">
               Stock Bloc Merch
             </h2>
-            <p className="text-xs text-[#00E5FF]/80 font-mono tracking-wider uppercase mt-0.5">
+            <p className="text-xs text-[#00f5d4]/85 font-mono tracking-wider uppercase mt-0.5">
               Official Tees & Apparel Collection
             </p>
           </div>
@@ -354,14 +353,14 @@ export const MerchSection: React.FC<MerchSectionProps> = ({ className = "" }) =>
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => triggerHaptic("selection")}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-cyan-950/60 hover:bg-cyan-900/60 border border-[#00E5FF]/40 text-[#00E5FF] hover:text-white rounded-xl text-xs font-mono font-bold tracking-wide transition-all shadow-sm w-fit"
+          className="sb-crystal-cut min-h-[44px] inline-flex items-center gap-2 px-4 py-2 bg-[#041424]/90 hover:bg-cyan-500/20 border border-[#c084fc]/50 hover:border-[#00f5d4] text-cyan-100 hover:text-white text-xs font-mono font-bold tracking-wide transition-all w-fit"
         >
           <span>View All</span>
-          <ExternalLink className="w-3.5 h-3.5" />
+          <ExternalLink className="w-3.5 h-3.5 text-[#00f5d4]" />
         </a>
       </div>
 
-      {/* Grid of Merch Cards */}
+      {/* Grid of Merch Crystal Slabs */}
       <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {MERCH_PRODUCTS.map((item) => {
           const resolvedImage = shopifyImages[item.handle];
@@ -370,12 +369,12 @@ export const MerchSection: React.FC<MerchSectionProps> = ({ className = "" }) =>
           return (
             <div
               key={item.id}
-              className="group relative bg-black/90 hover:bg-[#020b14] border border-[#00E5FF]/30 hover:border-[#00E5FF] rounded-2xl p-4 flex flex-col justify-between transition-all duration-200 shadow-lg hover:shadow-[0_0_20px_rgba(0,229,255,0.2)]"
+              className="sb-crystal-slab group relative border-[#c084fc]/30 hover:border-[#00f5d4] p-4 flex flex-col justify-between transition-all duration-200"
             >
               <div>
                 {/* Product Image (hidden if fetch fails or not loaded yet) */}
                 {showImage && (
-                  <div className="aspect-square w-full rounded-xl overflow-hidden bg-neutral-950 border border-cyan-500/20 mb-3.5 relative flex items-center justify-center">
+                  <div className="sb-crystal-cut aspect-square w-full overflow-hidden bg-[#030b14] border border-cyan-400/25 mb-3.5 relative flex items-center justify-center">
                     <img
                       src={resolvedImage}
                       alt={item.name}
@@ -390,26 +389,26 @@ export const MerchSection: React.FC<MerchSectionProps> = ({ className = "" }) =>
 
                 {/* Name & Price */}
                 <div className="space-y-1.5">
-                  <h3 className="font-mono font-bold text-white text-sm uppercase tracking-wide group-hover:text-[#00E5FF] transition-colors leading-snug line-clamp-2">
+                  <h3 className="font-mono font-bold text-white text-sm uppercase tracking-wide group-hover:text-[#00f5d4] transition-colors leading-snug line-clamp-2">
                     {item.name}
                   </h3>
-                  <div className="text-sm font-black font-mono text-[#00E5FF]">
+                  <div className="text-sm font-black font-mono text-[#00f5d4]">
                     {item.price}
                   </div>
                 </div>
               </div>
 
               {/* Bottom row: Shop Button */}
-              <div className="mt-4 pt-3 border-t border-cyan-500/20">
+              <div className="mt-4 pt-3 border-t border-cyan-400/20">
                 <a
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => triggerHaptic("selection")}
-                  className="w-full py-2 px-4 rounded-xl bg-black hover:bg-[#00E5FF] border border-[#00E5FF] text-[#00E5FF] hover:text-black font-mono font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
+                  className="sb-crystal-cut min-h-[44px] w-full py-2 px-4 bg-[#030f1c]/90 hover:bg-cyan-400/20 border border-[#c084fc]/55 hover:border-[#00f5d4] text-cyan-100 hover:text-white font-mono font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                 >
                   <span>Shop</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#00f5d4]" />
                 </a>
               </div>
             </div>

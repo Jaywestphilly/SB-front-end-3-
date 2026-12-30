@@ -76,9 +76,9 @@ const CRE_MATURITY_DATA = [
 const LENDER_EXPOSURE = [
   { type: "Regional & Small Banks", sharePercent: 44, riskLevel: "High", riskColor: "text-blue-400", desc: "Concentrated CRE debt exposure relative to Tier-1 capital" },
   { type: "GSEs (Fannie/Freddie)", sharePercent: 21, riskLevel: "Low", riskColor: "text-emerald-400", desc: "Multifamily guarantee books with strict underwriting" },
-  { type: "Life Insurance Companies", sharePercent: 14, riskLevel: "Moderate", riskColor: "text-amber-400", desc: "Low LTV (<55%) institutional trophy assets" },
+  { type: "Life Insurance Companies", sharePercent: 14, riskLevel: "Moderate", riskColor: "text-cyan-400", desc: "Low LTV (<55%) institutional trophy assets" },
   { type: "CMBS & CRE CLOs", sharePercent: 13, riskLevel: "Critical", riskColor: "text-blue-500", desc: "Non-recourse pooled securitizations with high office default rates" },
-  { type: "Private Debt & Mezzanine", sharePercent: 8, riskLevel: "Opportunistic", riskColor: "text-purple-400", desc: "Gap financing and distressed rescue capital (11-14% yield)" }
+  { type: "Private Debt & Mezzanine", sharePercent: 8, riskLevel: "Opportunistic", riskColor: "text-sky-400", desc: "Gap financing and distressed rescue capital (11-14% yield)" }
 ];
 
 export const CreMaturityWallRefinance: React.FC = () => {
@@ -140,16 +140,16 @@ export const CreMaturityWallRefinance: React.FC = () => {
   return (
     <div className="space-y-6 text-white animate-fadeIn">
       {/* 1. HERO BANNER */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#080d14] via-[#0e1622] to-[#05080c] border border-blue-500/30 shadow-2xl relative overflow-hidden">
+      <div className="sb-arena-crystal-panel p-6 bg-gradient-to-br from-[#080d14] via-[#0e1622] to-[#05080c] border border-blue-500/30 shadow-2xl relative overflow-hidden">
         <div className="absolute -right-10 -top-10 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
                 <AlertTriangle className="w-3 h-3 text-blue-400" />
                 Institutional Debt Risk Radar
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-black uppercase tracking-wider">
                 SOFR Refinancing Gap
               </span>
             </div>
@@ -162,14 +162,14 @@ export const CreMaturityWallRefinance: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/60 border border-blue-500/30 text-right min-w-[210px]">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-blue-500/30 text-right min-w-[210px]">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
               Total CRE Debt Maturing by 2028
             </span>
             <div className="text-3xl font-black text-blue-300 mt-0.5">
               $3.72 Trillion
             </div>
-            <span className="text-[11px] text-amber-400 font-bold flex items-center justify-end gap-1 mt-1">
+            <span className="text-[11px] text-cyan-400 font-bold flex items-center justify-end gap-1 mt-1">
               <TrendingDown className="w-3.5 h-3.5" />
               44% Held by Regional Banks
             </span>
@@ -180,7 +180,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
       {/* 2. MATURITY WATERFALL CHART & LENDER EXPOSURE */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Waterfall Chart */}
-        <div className="lg:col-span-2 p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+        <div className="sb-arena-crystal-panel lg:col-span-2 p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-blue-300 flex items-center gap-2">
@@ -216,7 +216,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
                 <Bar dataKey="office" name="Office" stackId="a" fill="#ef4444" />
                 <Bar dataKey="multifamily" name="Multifamily" stackId="a" fill="#3b82f6" />
                 <Bar dataKey="retail" name="Retail" stackId="a" fill="#f59e0b" />
-                <Bar dataKey="hotel" name="Hotel / Lodging" stackId="a" fill="#a855f7" />
+                <Bar dataKey="hotel" name="Hotel / Lodging" stackId="a" fill="#38bdf8" />
                 <Bar dataKey="industrial" name="Industrial / Logistics" stackId="a" fill="#10b981" />
               </BarChart>
             </ResponsiveContainer>
@@ -224,10 +224,10 @@ export const CreMaturityWallRefinance: React.FC = () => {
         </div>
 
         {/* Lender Class Exposure */}
-        <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-3 flex flex-col justify-between">
+        <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-3 flex flex-col justify-between">
           <div>
             <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2 border-b border-white/10 pb-2.5">
-              <Landmark className="w-4 h-4 text-amber-400" />
+              <Landmark className="w-4 h-4 text-cyan-400" />
               Lender Balance Sheet Exposure
             </h3>
             <p className="text-xs text-neutral-400 mt-1">
@@ -237,10 +237,10 @@ export const CreMaturityWallRefinance: React.FC = () => {
 
           <div className="space-y-2.5">
             {LENDER_EXPOSURE.map((lender) => (
-              <div key={lender.type} className="p-3 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-1">
+              <div key={lender.type} className="sb-crystal-cut p-3 bg-[#041220]/85 border border-white/5 space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-white">{lender.type}</span>
-                  <span className="font-mono font-black text-amber-300">{lender.sharePercent}%</span>
+                  <span className="font-mono font-black text-cyan-300">{lender.sharePercent}%</span>
                 </div>
                 <div className="flex items-center justify-between text-[10px]">
                   <span className="text-neutral-400 leading-tight">{lender.desc}</span>
@@ -255,7 +255,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
       </div>
 
       {/* 3. INTERACTIVE REFINANCING STRESS SIMULATOR */}
-      <div className="p-6 rounded-3xl bg-black/70 border border-blue-500/30 space-y-6">
+      <div className="sb-arena-crystal-panel p-6 bg-[#030f18]/80 border border-blue-500/30 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -270,7 +270,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
           </div>
 
           {/* Quick Property Preset */}
-          <div className="flex items-center gap-1.5 bg-neutral-900 p-1 rounded-xl border border-white/10 text-xs">
+          <div className="flex items-center gap-1.5 bg-[#041220]/88 p-1 rounded-xl border border-white/10 text-xs">
             {["Class-A Office", "Class-B Office", "Multifamily Garden", "Industrial Hub"].map((type) => (
               <button
                 key={type}
@@ -311,7 +311,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
         {/* Input Sliders */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {/* Original Appraised Value */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Orig. Appraised Value</span>
               <span className="font-mono font-black text-cyan-300">${originalValueM}M</span>
@@ -332,7 +332,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
           </div>
 
           {/* Value Correction % */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Asset Value Decline</span>
               <span className="font-mono font-black text-blue-400">-{currentValueDropPct}%</span>
@@ -353,7 +353,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
           </div>
 
           {/* Current Annual NOI */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Current Net Operating Income (NOI)</span>
               <span className="font-mono font-black text-emerald-400">${currentNoiM}M / yr</span>
@@ -374,7 +374,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
           </div>
 
           {/* Original Interest Rate */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Original Fixed Loan Rate</span>
               <span className="font-mono font-black text-neutral-200">{originalRatePct}%</span>
@@ -395,7 +395,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
           </div>
 
           {/* Refinanced Rate */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">New Refi Rate (SOFR + Spread)</span>
               <span className="font-mono font-black text-blue-400">{newRefiRatePct}%</span>
@@ -416,10 +416,10 @@ export const CreMaturityWallRefinance: React.FC = () => {
           </div>
 
           {/* Lender Max LTV Limit */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">New Lender Max LTV Ceiling</span>
-              <span className="font-mono font-black text-amber-300">{targetLtvLimitPct}%</span>
+              <span className="font-mono font-black text-cyan-300">{targetLtvLimitPct}%</span>
             </div>
             <input
               type="range"
@@ -428,7 +428,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
               step="1"
               value={targetLtvLimitPct}
               onChange={(e) => setTargetLtvLimitPct(Number(e.target.value))}
-              className="w-full accent-amber-400 cursor-pointer"
+              className="w-full accent-cyan-400 cursor-pointer"
             />
             <div className="text-[10px] text-neutral-400 flex justify-between">
               <span>50% (Conservative)</span>
@@ -440,7 +440,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
         {/* 4. STRESS RESULTS SCORECARD */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Maturing Debt vs New Max Loan */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <span className="text-[10px] uppercase font-bold text-neutral-400">
               Maturing Loan vs Max Refi
             </span>
@@ -453,7 +453,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
           </div>
 
           {/* Cash-in Equity Injection Needed */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-blue-500/30 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-blue-500/30 space-y-2">
             <span className="text-[10px] uppercase font-bold text-blue-400">
               Required "Cash-In" Gap
             </span>
@@ -468,7 +468,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
           </div>
 
           {/* DSCR Before vs After */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <span className="text-[10px] uppercase font-bold text-neutral-400">
               Debt Service Coverage (DSCR)
             </span>
@@ -477,7 +477,7 @@ export const CreMaturityWallRefinance: React.FC = () => {
                 {calculatedMetrics.originalDscr.toFixed(2)}x
               </span>
               <ArrowRight className="w-4 h-4 text-neutral-500" />
-              <span className={`text-xl font-black ${calculatedMetrics.newDscrSizedLoan < 1.0 ? "text-blue-400" : calculatedMetrics.newDscrSizedLoan < 1.25 ? "text-amber-400" : "text-emerald-400"}`}>
+              <span className={`text-xl font-black ${calculatedMetrics.newDscrSizedLoan < 1.0 ? "text-blue-400" : calculatedMetrics.newDscrSizedLoan < 1.25 ? "text-cyan-400" : "text-emerald-400"}`}>
                 {calculatedMetrics.newDscrSizedLoan.toFixed(2)}x
               </span>
             </div>
@@ -491,11 +491,11 @@ export const CreMaturityWallRefinance: React.FC = () => {
           </div>
 
           {/* Equity Destruction % */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <span className="text-[10px] uppercase font-bold text-neutral-400">
               Sponsor Equity Loss
             </span>
-            <div className="text-2xl font-black text-amber-300">
+            <div className="text-2xl font-black text-cyan-300">
               -{calculatedMetrics.equityLossPct}%
             </div>
             <p className="text-[11px] text-neutral-400 leading-snug">

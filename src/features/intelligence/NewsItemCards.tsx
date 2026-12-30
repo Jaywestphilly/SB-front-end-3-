@@ -42,12 +42,12 @@ export const NewsItemWireRow: React.FC<NewsItemCardProps> = ({
   const isAlexWg = item.isAlexWg;
 
   return (
-    <div className="grid grid-cols-12 gap-2 p-3 items-center hover:bg-neutral-900/60 transition-colors group text-xs font-mono">
+    <div className="grid grid-cols-12 gap-2 p-3 items-center hover:bg-[#041220]/75 transition-colors group text-xs font-mono">
       {/* Source & Catalyst */}
       <div className="col-span-3 sm:col-span-2 flex flex-col gap-1">
         <span
           className={`text-[11px] font-black line-clamp-1 ${
-            isStockBloc ? "text-blue-400" : isAlexWg ? "text-amber-400" : "text-cyan-400"
+            isStockBloc ? "text-blue-400" : isAlexWg ? "text-cyan-400" : "text-cyan-400"
           }`}
         >
           {item.channelName}
@@ -134,8 +134,8 @@ export const NewsItemWireRow: React.FC<NewsItemCardProps> = ({
           onClick={() => onToggleBookmark(itemId)}
           className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
             isBookmarked
-              ? "bg-amber-400 text-black border-amber-400"
-              : "bg-black/60 border-neutral-800 text-neutral-500 hover:text-amber-400 hover:border-amber-500/40"
+              ? "bg-cyan-400 text-black border-cyan-400"
+              : "bg-black/60 border-neutral-800 text-neutral-500 hover:text-cyan-400 hover:border-cyan-500/40"
           }`}
           title={isBookmarked ? "Remove from bookmarks" : "Save to bookmarks"}
         >
@@ -166,30 +166,30 @@ export const NewsItemDossierCard: React.FC<NewsItemCardProps> = ({
   const borderColor = isStockBloc
     ? "border-blue-500/30 hover:border-blue-500/60"
     : isAlexWg
-    ? "border-amber-500/30 hover:border-amber-500/60"
+    ? "border-cyan-500/30 hover:border-cyan-500/60"
     : "border-cyan-500/30 hover:border-cyan-500/60";
   const bgColor = isStockBloc ? "bg-[#030714]/90" : isAlexWg ? "bg-[#0c0902]/90" : "bg-[#050b14]/90";
-  const iconColor = isStockBloc ? "text-blue-500" : isAlexWg ? "text-amber-400" : "text-cyan-400";
+  const iconColor = isStockBloc ? "text-blue-500" : isAlexWg ? "text-cyan-400" : "text-cyan-400";
   const shadowColor = isStockBloc
     ? "shadow-[0_0_20px_rgba(59,130,246,0.08)]"
     : isAlexWg
     ? "shadow-[0_0_20px_rgba(245,158,11,0.08)]"
     : "shadow-[0_0_20px_rgba(6,182,212,0.08)]";
-  const accentColor = isStockBloc ? "bg-blue-600 hover:bg-blue-500" : isAlexWg ? "bg-amber-600 hover:bg-amber-500" : "bg-cyan-600 hover:bg-cyan-500";
+  const accentColor = isStockBloc ? "bg-blue-600 hover:bg-blue-500" : isAlexWg ? "bg-cyan-600 hover:bg-cyan-500" : "bg-cyan-600 hover:bg-cyan-500";
   const badgeColors = isStockBloc
     ? "bg-blue-950/40 border-blue-500/30 text-blue-300"
     : isAlexWg
-    ? "bg-amber-950/40 border-amber-500/30 text-amber-300"
+    ? "bg-cyan-950/40 border-cyan-500/30 text-cyan-300"
     : "bg-cyan-950/40 border-cyan-500/30 text-cyan-300";
 
   return (
     <article
-      className={`${bgColor} border ${borderColor} rounded-2xl p-4 sm:p-5 transition-all space-y-3 relative overflow-hidden group ${shadowColor}`}
+      className={`${bgColor} border ${borderColor} sb-crystal-slab p-4 sm:p-5 transition-all space-y-3 relative overflow-hidden group ${shadowColor}`}
     >
       {/* Card Header Bar */}
       <div
         className={`flex items-center justify-between gap-2 border-b ${
-          isStockBloc ? "border-blue-500/20" : isAlexWg ? "border-amber-500/20" : "border-cyan-500/20"
+          isStockBloc ? "border-blue-500/20" : isAlexWg ? "border-cyan-500/20" : "border-cyan-500/20"
         } pb-2`}
       >
         <div className="flex items-center gap-2 flex-wrap">
@@ -236,8 +236,8 @@ export const NewsItemDossierCard: React.FC<NewsItemCardProps> = ({
             onClick={() => onToggleBookmark(itemId)}
             className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
               isBookmarked
-                ? "bg-amber-400 text-black border-amber-400"
-                : "bg-black/60 border-neutral-800 text-neutral-400 hover:text-amber-400 hover:border-amber-500/40"
+                ? "bg-cyan-400 text-black border-cyan-400"
+                : "bg-black/60 border-neutral-800 text-neutral-400 hover:text-cyan-400 hover:border-cyan-500/40"
             }`}
             title={isBookmarked ? "Remove from bookmarks" : "Save dispatch offline"}
           >
@@ -262,7 +262,7 @@ export const NewsItemDossierCard: React.FC<NewsItemCardProps> = ({
             className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300 opacity-90"
             loading="lazy"
           />
-          <div className="absolute inset-0 bg-black/40 group-hover/thumb:bg-black/20 transition-colors flex items-center justify-center">
+          <div className="absolute inset-0 bg-[#030f18]/65 group-hover/thumb:bg-black/20 transition-colors flex items-center justify-center">
             <div
               className={`w-12 h-12 rounded-full ${accentColor} text-white flex items-center justify-center shadow-2xl group-hover/thumb:scale-110 transition-transform`}
             >
@@ -270,7 +270,7 @@ export const NewsItemDossierCard: React.FC<NewsItemCardProps> = ({
             </div>
           </div>
           {item.duration && (
-            <span className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/80 text-white font-mono text-[10px] font-black rounded border border-white/20">
+            <span className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-[#030f18]/85 text-white font-mono text-[10px] font-black rounded border border-white/20">
               {item.duration}
             </span>
           )}
@@ -288,12 +288,12 @@ export const NewsItemDossierCard: React.FC<NewsItemCardProps> = ({
                     : tag === "Biotech"
                     ? "bg-emerald-950/40 border-emerald-500/30 text-emerald-400"
                     : tag === "Robotics"
-                    ? "bg-purple-950/40 border-purple-500/30 text-purple-400"
+                    ? "bg-sky-950/40 border-sky-500/30 text-sky-400"
                     : tag === "Space"
-                    ? "bg-fuchsia-950/40 border-fuchsia-500/30 text-fuchsia-400"
+                    ? "bg-sky-950/40 border-sky-500/30 text-sky-400"
                     : tag === "Quantum"
                     ? "bg-blue-950/40 border-blue-500/30 text-blue-400"
-                    : "bg-amber-950/40 border-amber-500/30 text-amber-400";
+                    : "bg-cyan-950/40 border-cyan-500/30 text-cyan-400";
                 return (
                   <span
                     key={tag}
@@ -312,7 +312,7 @@ export const NewsItemDossierCard: React.FC<NewsItemCardProps> = ({
               onOpenModal(item);
             }}
             className={`text-sm sm:text-base font-bold text-white ${
-              isStockBloc ? "group-hover:text-blue-300" : isAlexWg ? "group-hover:text-amber-300" : "group-hover:text-cyan-300"
+              isStockBloc ? "group-hover:text-blue-300" : isAlexWg ? "group-hover:text-cyan-300" : "group-hover:text-cyan-300"
             } transition-colors cursor-pointer leading-snug`}
           >
             {renderTextWithTickers(item.title, onTickerClick)}

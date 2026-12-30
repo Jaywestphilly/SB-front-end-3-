@@ -68,16 +68,16 @@ export const WhaleConsensusMatrix: React.FC = () => {
           </div>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-[10px] font-black uppercase">
-              <span className="text-amber-300 bg-amber-500/10 px-2 py-0.5 border border-amber-500/30 inline-flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-amber-400" />
+              <span className="text-cyan-300 bg-cyan-500/10 px-2 py-0.5 border border-cyan-500/30 inline-flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-cyan-400" />
                 Source: SEC EDGAR 13F-HR Overlap (preview)
               </span>
               {updatedAt ? (
-                <span className={`px-2 py-0.5 border ${isStale ? "bg-amber-500/15 text-amber-300 border-amber-400/40" : "bg-emerald-500/15 text-emerald-300 border-emerald-400/40"}`}>
+                <span className={`px-2 py-0.5 border ${isStale ? "bg-cyan-500/15 text-cyan-300 border-cyan-400/40" : "bg-emerald-500/15 text-emerald-300 border-emerald-400/40"}`}>
                   Updated: {updatedAt}
                 </span>
               ) : (
-                <span className="px-2 py-0.5 bg-amber-500/15 text-amber-300 border border-amber-400/40">
+                <span className="px-2 py-0.5 bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
                   {loading ? "Loading..." : "Unavailable"}
                 </span>
               )}
@@ -98,22 +98,22 @@ export const WhaleConsensusMatrix: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter by issuer, ticker, or 13F manager..."
-            className="w-full bg-black/80 border border-cyan-500/40 pl-8 pr-3 py-1.5 text-xs text-white placeholder-cyan-500/50 focus:outline-none focus:border-cyan-400"
+            className="w-full bg-[#030f18]/85 border border-cyan-500/40 pl-8 pr-3 py-1.5 text-xs text-white placeholder-cyan-500/50 focus:outline-none focus:border-cyan-400"
           />
         </div>
       </div>
 
       {loading ? (
-        <div className="sb-terminal-card alien-block-cut p-6 text-center text-xs text-slate-400 border border-cyan-500/20 bg-black/60">
+        <div className="sb-terminal-card alien-block-cut p-6 text-center text-xs text-slate-400 border border-cyan-500/20 bg-[#030f18]/78">
           Loading verified SEC 13F overlap...
         </div>
       ) : error ? (
-        <div className="sb-terminal-card alien-block-cut p-4 border border-amber-500/40 bg-amber-950/30 text-xs text-amber-200 flex items-center gap-2 font-sans">
-          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+        <div className="sb-terminal-card alien-block-cut p-4 border border-cyan-500/40 bg-cyan-950/30 text-xs text-cyan-200 flex items-center gap-2 font-sans">
+          <AlertCircle className="w-4 h-4 text-cyan-400 shrink-0" />
           <span>{error}</span>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="sb-terminal-card alien-block-cut p-6 text-center text-xs text-slate-400 border border-cyan-500/20 bg-black/60 font-sans">
+        <div className="sb-terminal-card alien-block-cut p-6 text-center text-xs text-slate-400 border border-cyan-500/20 bg-[#030f18]/78 font-sans">
           13F Multi-Fund Overlap Unavailable — no overlap records returned from the live feed.
         </div>
       ) : (
@@ -139,7 +139,7 @@ export const WhaleConsensusMatrix: React.FC = () => {
                 {(item.topHolders || []).map((holderName) => (
                   <div
                     key={holderName}
-                    className="text-xs px-2 py-1 bg-black/60 border border-cyan-500/20 text-slate-200 font-sans"
+                    className="text-xs px-2 py-1 bg-[#030f18]/78 border border-cyan-500/20 text-slate-200 font-sans"
                   >
                     {holderName}
                   </div>

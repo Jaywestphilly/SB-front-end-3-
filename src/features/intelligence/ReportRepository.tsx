@@ -92,8 +92,8 @@ export const ReportRepository: React.FC = () => {
             </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
-                <span className="text-amber-300 bg-amber-500/10 px-2 py-0.5 border border-amber-500/30 inline-flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-amber-400" />
+                <span className="text-cyan-300 bg-cyan-500/10 px-2 py-0.5 border border-cyan-500/30 inline-flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3 text-cyan-400" />
                   LIVE SEC 13F PREVIEW &amp; OFFICIAL LINKS
                 </span>
                 <span className="text-slate-300 bg-[#04141d] px-2 py-0.5 border border-slate-700">
@@ -153,11 +153,11 @@ export const ReportRepository: React.FC = () => {
         <div className="space-y-6">
           {selectedCategory === "ALL" && (
             <>
-              <div className="sb-terminal-card alien-block-cut p-4 bg-[#020608]/90 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="sb-terminal-card alien-block-cut p-4 bg-[#020608]/90 border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                   <div className="text-xs font-sans text-slate-300">
-                    <span className="font-mono font-bold text-amber-300 uppercase mr-2">
+                    <span className="font-mono font-bold text-cyan-300 uppercase mr-2">
                       Static Research Dossiers: Unavailable
                     </span>
                     Hardcoded private valuations, forward ARR targets, and editorial EPS summaries are omitted. Live SEC EDGAR 13F filings appear below when connected.
@@ -182,7 +182,7 @@ export const ReportRepository: React.FC = () => {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="px-2 py-0.5 bg-cyan-950 text-cyan-300 border border-cyan-500/40 text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1">
-                        <Zap className="w-3 h-3 text-amber-400" />
+                        <Zap className="w-3 h-3 text-cyan-400" />
                         {resource.badge}
                       </span>
                       <ExternalLink className="w-4 h-4 text-cyan-400 shrink-0" />

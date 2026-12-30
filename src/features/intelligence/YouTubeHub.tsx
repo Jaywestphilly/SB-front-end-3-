@@ -170,10 +170,10 @@ export const YouTubeHub: React.FC = () => {
       </div>
 
       {/* Multi-Channel Curated Briefings Header */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#061322] via-neutral-900 to-black border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4 min-w-0">
+      <div className="sb-arena-crystal-panel bg-gradient-to-br from-[#061322] via-neutral-900 to-black border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 min-w-0">
           <div className="flex items-start gap-3.5 min-w-0">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border border-blue-500/40 bg-blue-950/60 flex items-center justify-center shrink-0">
+            <div className="sb-crystal-cut w-12 h-12 sm:w-14 sm:h-14 border border-blue-500/40 bg-blue-950/60 flex items-center justify-center shrink-0">
               <Youtube className="w-6 h-6 sm:w-7 sm:h-7 text-blue-400" />
             </div>
 
@@ -192,7 +192,7 @@ export const YouTubeHub: React.FC = () => {
               href={FEATURED_YOUTUBE_CHANNEL.channelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-black text-xs flex items-center gap-2 active:scale-95 transition-all shadow-lg shadow-blue-600/30"
+              className="px-4 py-2 sb-crystal-cut bg-blue-600 hover:bg-blue-500 text-white font-black text-xs flex items-center gap-2 active:scale-95 transition-all shadow-lg shadow-blue-600/30"
             >
               <Youtube className="w-4 h-4 text-white shrink-0" />
               <span>@StockBloc on YouTube</span>
@@ -201,7 +201,7 @@ export const YouTubeHub: React.FC = () => {
               onClick={handleManualRefresh}
               disabled={isSyncing}
               title="Refresh video feed"
-              className="px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+              className="px-3 py-2 sb-crystal-cut bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin text-blue-400" : ""}`} />
               <span>{isSyncing ? "Refreshing..." : "Refresh"}</span>
@@ -220,7 +220,7 @@ export const YouTubeHub: React.FC = () => {
               href={ch.channelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-200 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 sb-crystal-cut bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-200 transition-colors"
             >
               <span>{ch.channelName}</span>
               <span className="text-neutral-400">{ch.handle}</span>
@@ -231,7 +231,7 @@ export const YouTubeHub: React.FC = () => {
 
       {/* Featured Shorts Section (only when actual shorts are present) */}
       {realLifeShorts.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-blue-950/50 via-neutral-900 to-indigo-950/40 border border-blue-500/30 space-y-4 shadow-xl min-w-0">
+        <div className="sb-arena-crystal-panel p-4 sm:p-5 bg-gradient-to-br from-blue-950/50 via-neutral-900 to-indigo-950/40 border border-blue-500/30 space-y-4 shadow-xl min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <Film className="w-5 h-5 text-blue-400 shrink-0" />
@@ -243,7 +243,7 @@ export const YouTubeHub: React.FC = () => {
               href="https://www.youtube.com/@stockbloc/shorts"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[10px] font-extrabold uppercase bg-blue-500/20 text-blue-300 px-2.5 py-1 rounded-full border border-blue-500/30 flex items-center gap-1 hover:bg-blue-500/30 shrink-0"
+              className="text-[10px] font-extrabold uppercase bg-blue-500/20 text-blue-300 px-2.5 py-1 sb-crystal-cut border border-blue-500/30 flex items-center gap-1 hover:bg-blue-500/30 shrink-0"
             >
               <span>@StockBloc Shorts</span>
               <ExternalLink className="w-3 h-3" />
@@ -457,7 +457,7 @@ export const YouTubeHub: React.FC = () => {
       {/* VIDEO PLAYER MODAL */}
       {activeVideo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl">
-          <div className="w-full max-w-2xl bg-neutral-950 border border-white/15 rounded-3xl p-5 sm:p-6 shadow-2xl relative text-white space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="sb-arena-crystal-panel w-full max-w-2xl bg-[#030d18]/90 border border-white/15 p-5 sm:p-6 shadow-2xl relative text-white space-y-5 max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setActiveVideo(null)}
               aria-label="Close video player"
@@ -477,7 +477,7 @@ export const YouTubeHub: React.FC = () => {
             </div>
 
             <div
-              className={`relative w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-2xl ${
+              className={`relative w-full sb-crystal-slab overflow-hidden bg-black border border-white/10 shadow-2xl ${
                 activeVideo.isShort
                   ? "aspect-[9/16] max-h-[480px] mx-auto"
                   : "aspect-video"
@@ -517,7 +517,7 @@ export const YouTubeHub: React.FC = () => {
 
               {activeVideo.keyTakeaways &&
                 activeVideo.keyTakeaways.length > 0 && (
-                  <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                  <div className="sb-crystal-cut p-4 bg-white/5 border border-white/10 space-y-2">
                     <span className="text-xs font-bold text-blue-400 uppercase tracking-wider block">
                       Notes
                     </span>
@@ -537,7 +537,7 @@ export const YouTubeHub: React.FC = () => {
                   }
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:flex-1 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all shadow-lg shadow-blue-600/30"
+                  className="sb-crystal-cut w-full sm:flex-1 py-3 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all shadow-lg shadow-blue-600/30"
                 >
                   <ExternalLink className="w-4 h-4" />
                   <span>Open on YouTube</span>
@@ -545,7 +545,7 @@ export const YouTubeHub: React.FC = () => {
 
                 <button
                   onClick={() => handleShareVideo(activeVideo)}
-                  className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                  className="sb-crystal-cut w-full sm:w-auto px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {copied ? (
                     <Check className="w-4 h-4 text-emerald-400" />

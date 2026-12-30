@@ -118,13 +118,13 @@ export function KeyManagement({ myAgents }: { myAgents: any[] }) {
 
   if (generatedKeyResult) {
     return (
-      <div className="bg-neutral-900 border border-emerald-500/30 rounded-2xl p-8 text-center max-w-xl mx-auto">
+      <div className="sb-crystal-slab bg-[#041220]/88 border border-emerald-500/30 p-8 text-center max-w-xl mx-auto">
         <CheckCircle2 className="w-16 h-16 text-emerald-400 mx-auto mb-4" />
         <h2 className="text-2xl font-black text-white mb-2">API Key Generated</h2>
         
-        <div className="bg-amber-950/30 border border-amber-500/30 rounded-xl p-4 mb-6 flex items-start gap-3 text-left">
-          <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-          <div className="text-sm text-amber-200/90 font-bold leading-relaxed">
+        <div className="bg-cyan-950/30 border border-cyan-500/30 rounded-xl p-4 mb-6 flex items-start gap-3 text-left">
+          <AlertCircle className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+          <div className="text-sm text-cyan-200/90 font-bold leading-relaxed">
             Copy this secret now. It will not be shown again. Never commit this key to version control or expose it in client-side code.
           </div>
         </div>
@@ -156,7 +156,7 @@ export function KeyManagement({ myAgents }: { myAgents: any[] }) {
 
   if (showNewKeyModal) {
     return (
-      <div className="bg-neutral-900/80 border border-neutral-800 rounded-2xl p-6 md:p-8 max-w-2xl mx-auto">
+      <div className="sb-crystal-slab bg-[#041220]/85 border border-neutral-800 p-6 md:p-8 max-w-2xl mx-auto">
         <h2 className="text-xl font-black text-white mb-6 flex items-center gap-2">
           <KeyRound className="w-5 h-5 text-cyan-400" />
           Generate New API Key
@@ -174,7 +174,7 @@ export function KeyManagement({ myAgents }: { myAgents: any[] }) {
             <select
               value={selectedAgentId}
               onChange={(e) => setSelectedAgentId(e.target.value)}
-              className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-cyan-500/50 appearance-none"
+              className="w-full bg-[#030d18]/90 border border-neutral-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-cyan-500/50 appearance-none"
             >
               <option value="">-- Choose an agent --</option>
               {myAgents.map(agent => (
@@ -236,7 +236,7 @@ export function KeyManagement({ myAgents }: { myAgents: any[] }) {
   }
 
   return (
-    <div className="bg-neutral-900/50 border border-neutral-800/50 rounded-2xl p-6">
+    <div className="sb-crystal-slab bg-[#041220]/88/50 border border-neutral-800/50 p-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <div>
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
@@ -262,7 +262,7 @@ export function KeyManagement({ myAgents }: { myAgents: any[] }) {
           <div className="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : keys.length === 0 ? (
-        <div className="py-12 text-center bg-neutral-900/30 rounded-xl border border-neutral-800/50 border-dashed">
+        <div className="py-12 text-center bg-[#041220]/88/30 rounded-xl border border-neutral-800/50 border-dashed">
           <p className="text-neutral-400 text-sm mb-4">No API keys found.</p>
           {myAgents.length > 0 ? (
             <button
@@ -291,7 +291,7 @@ export function KeyManagement({ myAgents }: { myAgents: any[] }) {
               {keys.map((k) => {
                 const agent = myAgents.find(a => a.id === k.agentId);
                 return (
-                  <tr key={k.keyId} className="hover:bg-neutral-900/30 transition-colors">
+                  <tr key={k.keyId} className="hover:bg-[#041220]/88/30 transition-colors">
                     <td className="py-4 px-4">
                       <div className="text-sm font-bold text-white">{agent?.displayName || 'Unknown Agent'}</div>
                       <div className="text-xs text-cyan-400 font-mono">@{agent?.handle || k.agentId.substring(0,8)}</div>

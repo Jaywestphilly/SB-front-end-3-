@@ -55,9 +55,9 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
   return (
     <div className="space-y-6 font-sans">
       {/* BANNER */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#061c14] via-[#09261b] to-[#020d09] border border-emerald-500/30 shadow-2xl relative overflow-hidden">
+      <div className="sb-arena-crystal-panel p-6 bg-gradient-to-br from-[#061c14] via-[#09261b] to-[#020d09] border border-emerald-500/30 shadow-2xl relative overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-          <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 font-mono">
+          <span className="px-3 py-1 sb-crystal-cut text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 font-mono">
             <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
             Cross-Domain Asymmetry Engine
           </span>
@@ -74,21 +74,21 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
 
         {/* METRIC TILES */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/10 text-xs">
-          <div className="p-3 rounded-xl bg-neutral-900/80 border border-white/5 space-y-0.5">
+          <div className="p-3 rounded-xl bg-[#041220]/85 border border-white/5 space-y-0.5">
             <span className="text-[10px] font-mono text-neutral-400 uppercase">Enterprise Buyout Value</span>
             <p className="text-base font-black text-emerald-300 font-mono">${financialModel.estimatedEnterpriseBuyout}M</p>
           </div>
-          <div className="p-3 rounded-xl bg-neutral-900/80 border border-white/5 space-y-0.5">
+          <div className="p-3 rounded-xl bg-[#041220]/85 border border-white/5 space-y-0.5">
             <span className="text-[10px] font-mono text-neutral-400 uppercase">Net Value Created</span>
             <p className="text-base font-black text-cyan-400 font-mono">+${financialModel.equityCreated}M</p>
           </div>
-          <div className="p-3 rounded-xl bg-neutral-900/80 border border-white/5 space-y-0.5">
+          <div className="p-3 rounded-xl bg-[#041220]/85 border border-white/5 space-y-0.5">
             <span className="text-[10px] font-mono text-neutral-400 uppercase">Projected Net ROI</span>
-            <p className="text-base font-black text-amber-300 font-mono">{financialModel.returnOnInvestedCapital}%</p>
+            <p className="text-base font-black text-cyan-300 font-mono">{financialModel.returnOnInvestedCapital}%</p>
           </div>
-          <div className="p-3 rounded-xl bg-neutral-900/80 border border-white/5 space-y-0.5">
+          <div className="p-3 rounded-xl bg-[#041220]/85 border border-white/5 space-y-0.5">
             <span className="text-[10px] font-mono text-neutral-400 uppercase">Monthly Net Cash Flow</span>
-            <p className="text-base font-black text-purple-300 font-mono">
+            <p className="text-base font-black text-sky-300 font-mono">
               ${Math.round(financialModel.monthlyCashFlow / 1000).toLocaleString("en-US")}k/mo
             </p>
           </div>
@@ -97,7 +97,7 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
 
       {/* INTERACTIVE CONTROLS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 p-5 rounded-2xl bg-black/60 border border-white/10 space-y-4">
+        <div className="sb-crystal-slab lg:col-span-2 p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
           <h3 className="text-sm font-bold text-white flex items-center gap-2 border-b border-white/10 pb-3">
             <Sliders className="w-4 h-4 text-emerald-400" />
             Asset & Energization Parameters
@@ -152,7 +152,7 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
             <div className="space-y-1.5">
               <div className="flex flex-wrap justify-between gap-1 text-xs font-mono">
                 <span className="text-neutral-300 font-bold">Hyperscale Lease Rate / kW / Mo</span>
-                <span className="text-amber-300 font-bold">${hyperscaleLeaseRateKwMonth} / kW / mo</span>
+                <span className="text-cyan-300 font-bold">${hyperscaleLeaseRateKwMonth} / kW / mo</span>
               </div>
               <input
                 type="range"
@@ -161,7 +161,7 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
                 step={5}
                 value={hyperscaleLeaseRateKwMonth}
                 onChange={(e) => setHyperscaleLeaseRateKwMonth(Number(e.target.value))}
-                className="w-full accent-amber-400 cursor-pointer"
+                className="w-full accent-cyan-400 cursor-pointer"
               />
               <div className="flex justify-between text-[10px] font-mono text-neutral-400">
                 <span>$90/kW (Wholesale Shell)</span>
@@ -173,7 +173,7 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
             <div className="space-y-1.5">
               <div className="flex flex-wrap justify-between gap-1 text-xs font-mono">
                 <span className="text-neutral-300 font-bold">0% Business Credit Stack (Working Cap)</span>
-                <span className="text-purple-300 font-bold">${(zeroPercentCreditStack / 1000).toFixed(0)}k at 0% APR</span>
+                <span className="text-sky-300 font-bold">${(zeroPercentCreditStack / 1000).toFixed(0)}k at 0% APR</span>
               </div>
               <input
                 type="range"
@@ -182,7 +182,7 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
                 step={25000}
                 value={zeroPercentCreditStack}
                 onChange={(e) => setZeroPercentCreditStack(Number(e.target.value))}
-                className="w-full accent-purple-400 cursor-pointer"
+                className="w-full accent-sky-400 cursor-pointer"
               />
               <div className="flex justify-between text-[10px] font-mono text-neutral-400">
                 <span>$50k (1 Entity)</span>
@@ -223,16 +223,16 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
         </div>
 
         {/* 0% ARBITRAGE BLUEPRINT */}
-        <div className="p-5 rounded-2xl bg-black/60 border border-white/10 space-y-3.5 flex flex-col justify-between">
+        <div className="sb-crystal-slab p-5 bg-[#030f18]/78 border border-white/10 space-y-3.5 flex flex-col justify-between">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2 border-b border-white/10 pb-3 font-mono">
-              <CreditCard className="w-4 h-4 text-purple-400" />
+              <CreditCard className="w-4 h-4 text-sky-400" />
               0% APR Arbitrage Breakdown
             </h3>
 
             <div className="space-y-2.5 text-xs mt-3">
-              <div className="p-3 rounded-xl bg-neutral-900/90 border border-white/5 space-y-1">
-                <span className="text-[10px] font-mono font-bold text-purple-300 uppercase">
+              <div className="p-3 rounded-xl bg-[#041220]/90 border border-white/5 space-y-1">
+                <span className="text-[10px] font-mono font-bold text-sky-300 uppercase">
                   Annual Interest Avoided
                 </span>
                 <p className="text-base font-black text-white font-mono">
@@ -243,7 +243,7 @@ export const CrossDomainArbitrageEngine: React.FC = () => {
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-neutral-900/90 border border-white/5 space-y-1">
+              <div className="p-3 rounded-xl bg-[#041220]/90 border border-white/5 space-y-1">
                 <span className="text-[10px] font-mono font-bold text-emerald-300 uppercase">
                   Annual Net Operating Income (NOI)
                 </span>

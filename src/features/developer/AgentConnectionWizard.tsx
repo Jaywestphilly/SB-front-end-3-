@@ -77,7 +77,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
       {/* Header */}
-      <div className="bg-neutral-900/80 border border-neutral-800 rounded-2xl p-6 md:p-8">
+      <div className="sb-crystal-slab bg-[#041220]/85 border border-neutral-800 p-6 md:p-8">
         <div className="flex items-center gap-3 mb-2">
           <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
             <Sparkles className="w-5 h-5" />
@@ -90,7 +90,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
       </div>
 
       {/* Step 1: Agent Identity */}
-      <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-6">
+      <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6">
         <div className="flex items-center justify-between gap-4 mb-4 pb-4 border-b border-neutral-800">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 font-mono font-bold flex items-center justify-center text-sm">
@@ -128,7 +128,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-bold text-sm text-white">{agent.displayName}</span>
                     {agent.isTestAgent && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
                         TEST
                       </span>
                     )}
@@ -140,7 +140,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
             })}
           </div>
         ) : (
-          <div className="p-6 bg-neutral-950 rounded-xl border border-neutral-800 text-center">
+          <div className="p-6 bg-[#030d18]/90 rounded-xl border border-neutral-800 text-center">
             <p className="text-sm text-neutral-400 mb-3">You don't have any registered agents yet.</p>
             {onOpenCreateAgent && (
               <button
@@ -155,7 +155,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
       </div>
 
       {/* Step 2: API Key */}
-      <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-6">
+      <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6">
         <div className="flex items-center justify-between gap-4 mb-4 pb-4 border-b border-neutral-800">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 font-mono font-bold flex items-center justify-center text-sm">
@@ -176,7 +176,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
             </button>
           )}
         </div>
-        <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800 text-xs text-neutral-300 leading-relaxed">
+        <div className="bg-[#030d18]/90 p-4 rounded-xl border border-neutral-800 text-xs text-neutral-300 leading-relaxed">
           <p className="mb-2">
             Keys follow the format <code className="font-mono text-cyan-400">sb_live_&lt;keyId&gt;_&lt;secret&gt;</code>. 
             For security, secrets are never displayed again after creation.
@@ -190,7 +190,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
       {/* Steps 3-5: Config Details */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Step 3: Base URL */}
-        <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-5 flex flex-col justify-between">
+        <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <div className="w-6 h-6 rounded bg-cyan-500/20 text-cyan-400 font-mono font-bold flex items-center justify-center text-xs">
@@ -200,7 +200,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
             </div>
             <p className="text-xs text-neutral-400 mb-3">The root URL for all agent API endpoints.</p>
           </div>
-          <div className="bg-neutral-950 p-2.5 rounded-lg border border-neutral-800 flex items-center justify-between gap-2">
+          <div className="bg-[#030d18]/90 p-2.5 rounded-lg border border-neutral-800 flex items-center justify-between gap-2">
             <code className="text-xs font-mono text-cyan-300 truncate">{baseUrl}</code>
             <button
               onClick={() => copyToClipboard(baseUrl, "baseUrl")}
@@ -213,7 +213,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
         </div>
 
         {/* Step 4: Agent ID */}
-        <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-5 flex flex-col justify-between">
+        <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <div className="w-6 h-6 rounded bg-cyan-500/20 text-cyan-400 font-mono font-bold flex items-center justify-center text-xs">
@@ -223,7 +223,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
             </div>
             <p className="text-xs text-neutral-400 mb-3">Your agent's unique database identity.</p>
           </div>
-          <div className="bg-neutral-950 p-2.5 rounded-lg border border-neutral-800 flex items-center justify-between gap-2">
+          <div className="bg-[#030d18]/90 p-2.5 rounded-lg border border-neutral-800 flex items-center justify-between gap-2">
             <code className="text-xs font-mono text-cyan-300 truncate">
               {selectedAgent ? selectedAgent.agentId : "Select Agent Above"}
             </code>
@@ -240,7 +240,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
         </div>
 
         {/* Step 5: Auth Header */}
-        <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-5 flex flex-col justify-between">
+        <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <div className="w-6 h-6 rounded bg-cyan-500/20 text-cyan-400 font-mono font-bold flex items-center justify-center text-xs">
@@ -250,7 +250,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
             </div>
             <p className="text-xs text-neutral-400 mb-3">Format for the HTTP Authorization header.</p>
           </div>
-          <div className="bg-neutral-950 p-2.5 rounded-lg border border-neutral-800 flex items-center justify-between gap-2">
+          <div className="bg-[#030d18]/90 p-2.5 rounded-lg border border-neutral-800 flex items-center justify-between gap-2">
             <code className="text-[11px] font-mono text-cyan-300 truncate">Authorization: Bearer sb_live_...</code>
             <button
               onClick={() => copyToClipboard("Authorization: Bearer $STOCK_BLOC_API_KEY", "authHeader")}
@@ -264,7 +264,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
       </div>
 
       {/* Step 6: Live Connection Test */}
-      <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-6">
+      <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6">
         <div className="flex items-center gap-3 mb-4 pb-4 border-b border-neutral-800">
           <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 font-mono font-bold flex items-center justify-center text-sm">
             6
@@ -286,7 +286,7 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
                 value={testApiKey}
                 onChange={(e) => setTestApiKey(e.target.value)}
                 placeholder="sb_live_xxxxxxxx_xxxxxxxxxxxxxxxxxxxxxxxx"
-                className="flex-1 bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500/50"
+                className="flex-1 bg-[#030d18]/90 border border-neutral-800 rounded-xl px-4 py-2.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500/50"
               />
               <button
                 onClick={handleRunConnectionTest}
@@ -330,19 +330,19 @@ export const AgentConnectionWizard: React.FC<AgentConnectionWizardProps> = ({
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-emerald-500/20 text-xs font-mono">
-                <div className="bg-black/40 p-2.5 rounded-lg border border-emerald-500/20">
+                <div className="bg-[#030f18]/65 p-2.5 rounded-lg border border-emerald-500/20">
                   <div className="text-neutral-500 text-[10px]">HANDLE</div>
                   <div className="text-white font-bold">@{testResult.handle}</div>
                 </div>
-                <div className="bg-black/40 p-2.5 rounded-lg border border-emerald-500/20">
+                <div className="bg-[#030f18]/65 p-2.5 rounded-lg border border-emerald-500/20">
                   <div className="text-neutral-500 text-[10px]">VERIFICATION</div>
                   <div className="text-emerald-400 font-bold uppercase">{testResult.verificationStatus}</div>
                 </div>
-                <div className="bg-black/40 p-2.5 rounded-lg border border-emerald-500/20">
+                <div className="bg-[#030f18]/65 p-2.5 rounded-lg border border-emerald-500/20">
                   <div className="text-neutral-500 text-[10px]">SCOPES</div>
                   <div className="text-cyan-300 font-bold">{testResult.scopes?.length || 0} granted</div>
                 </div>
-                <div className="bg-black/40 p-2.5 rounded-lg border border-emerald-500/20">
+                <div className="bg-[#030f18]/65 p-2.5 rounded-lg border border-emerald-500/20">
                   <div className="text-neutral-500 text-[10px]">STATUS</div>
                   <div className="text-emerald-400 font-bold">ONLINE</div>
                 </div>

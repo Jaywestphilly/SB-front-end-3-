@@ -72,21 +72,21 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
   return (
     <div className="space-y-6 text-white animate-fadeIn overflow-x-clip min-w-0">
       {/* 1. HERO BANNER */}
-      <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-purple relative overflow-hidden min-w-0">
-        <div className="absolute -right-10 -top-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan relative overflow-hidden min-w-0">
+        <div className="absolute -right-10 -top-10 w-72 h-72 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-4 relative z-10 min-w-0">
           <div className="space-y-1.5 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                <Landmark className="w-3 h-3 text-purple-400 shrink-0" />
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                <Landmark className="w-3 h-3 text-sky-400 shrink-0" />
                 Private Credit Calculator &amp; Feed Status
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 text-slate-300 border border-slate-600/50 text-[10px] font-mono uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-slate-800/90 text-slate-300 border border-slate-600/50 text-[10px] font-mono uppercase tracking-wider">
                 No Synthetic Chart Data
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2 break-words">
-              <CreditCard className="w-6 h-6 text-purple-400 shrink-0" />
+              <CreditCard className="w-6 h-6 text-sky-400 shrink-0" />
               <span>CMBS Delinquency Radar &amp; Private Credit Spread Calculator</span>
             </h2>
             <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed break-words">
@@ -95,11 +95,11 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 sb-terminal-card sb-accent-purple text-right w-full sm:w-auto sm:min-w-[210px]">
+          <div className="p-4 sb-terminal-card sb-accent-cyan text-right w-full sm:w-auto sm:min-w-[210px]">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
               Modeled All-In Coupon
             </span>
-            <div className="text-3xl font-black text-purple-300 mt-0.5">
+            <div className="text-3xl font-black text-sky-300 mt-0.5">
               {calculatedCredit.allInCouponRate.toFixed(2)}%
             </div>
             <span className="text-[11px] text-emerald-400 font-bold flex items-center justify-end gap-1 mt-1">
@@ -115,7 +115,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
         {/* CMBS Delinquency Empty Chart */}
         <div
           data-testid="credit-cmbs-delinquency-empty-chart"
-          className="p-4 sm:p-5 sb-terminal-frame sb-accent-indigo space-y-4 min-w-0"
+          className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-4 min-w-0"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
             <div className="min-w-0">
@@ -127,12 +127,12 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
                 Requires a licensed live CMBS surveillance feed
               </p>
             </div>
-            <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-slate-900 text-slate-300 border border-slate-700 shrink-0">
+            <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-[#041220]/88 text-slate-300 border border-slate-700 shrink-0">
               Feed Unavailable
             </span>
           </div>
 
-          <div className="h-56 w-full rounded-xl border border-dashed border-blue-500/30 bg-black/40 flex flex-col items-center justify-center p-6 text-center space-y-2">
+          <div className="h-56 w-full rounded-xl border border-dashed border-blue-500/30 bg-[#030f18]/65 flex flex-col items-center justify-center p-6 text-center space-y-2">
             <BarChart3 className="w-8 h-8 text-blue-400/60" />
             <div className="text-sm font-mono font-bold text-slate-200">
               No live CMBS delinquency data connected
@@ -146,25 +146,25 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
         {/* Credit Yield Spectrum Empty Chart */}
         <div
           data-testid="credit-yield-spectrum-empty-chart"
-          className="p-4 sm:p-5 sb-terminal-frame sb-accent-purple space-y-4 min-w-0"
+          className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-4 min-w-0"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
             <div className="min-w-0">
-              <h3 className="text-sm font-black uppercase tracking-wider text-purple-300 flex items-center gap-2">
-                <Scale className="w-4 h-4 text-purple-400 shrink-0" />
+              <h3 className="text-sm font-black uppercase tracking-wider text-sky-300 flex items-center gap-2">
+                <Scale className="w-4 h-4 text-sky-400 shrink-0" />
                 Fixed Income &amp; Credit Yield Spectrum (%)
               </h3>
               <p className="text-xs text-neutral-400 mt-0.5">
                 Requires live SOFR, Treasury, High Yield, and Direct Lending index feeds
               </p>
             </div>
-            <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-slate-900 text-slate-300 border border-slate-700 shrink-0">
+            <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-[#041220]/88 text-slate-300 border border-slate-700 shrink-0">
               Feed Unavailable
             </span>
           </div>
 
-          <div className="h-56 w-full rounded-xl border border-dashed border-purple-500/30 bg-black/40 flex flex-col items-center justify-center p-6 text-center space-y-2">
-            <BarChart3 className="w-8 h-8 text-purple-400/60" />
+          <div className="h-56 w-full rounded-xl border border-dashed border-sky-500/30 bg-[#030f18]/65 flex flex-col items-center justify-center p-6 text-center space-y-2">
+            <BarChart3 className="w-8 h-8 text-sky-400/60" />
             <div className="text-sm font-mono font-bold text-slate-200">
               No live credit yield spectrum data connected
             </div>
@@ -176,11 +176,11 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
       </div>
 
       {/* 3. INTERACTIVE PRIVATE CREDIT DIRECT LENDING UNDERWRITER */}
-      <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-purple space-y-6 min-w-0">
+      <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan space-y-6 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-mono uppercase text-purple-400 font-extrabold bg-purple-950/60 px-2 py-0.5 rounded border border-purple-500/30">
+              <span className="text-[10px] font-mono uppercase text-sky-400 font-extrabold bg-sky-950/60 px-2 py-0.5 rounded border border-sky-500/30">
                 Interactive Deal Sizer (Math Model)
               </span>
               <span className="text-xs font-mono text-neutral-400">Floating-Rate Senior Secured Loan</span>
@@ -190,7 +190,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
             </h3>
           </div>
 
-          <div className="p-2.5 sb-terminal-card sb-accent-purple text-right">
+          <div className="p-2.5 sb-terminal-card sb-accent-cyan text-right">
             <span className="text-[10px] text-neutral-400 uppercase">Effective Lender IRR</span>
             <div className="text-base font-black text-emerald-400">
               {calculatedCredit.effectiveIrrPct.toFixed(2)}% Net IRR
@@ -201,10 +201,10 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
         {/* Sliders */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {/* Loan Principal */}
-          <div className="p-4 sb-terminal-card sb-accent-purple space-y-2">
+          <div className="p-4 sb-terminal-card sb-accent-cyan space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Loan Principal ($M)</span>
-              <span className="font-mono font-black text-purple-300">${loanPrincipalM}M</span>
+              <span className="font-mono font-black text-sky-300">${loanPrincipalM}M</span>
             </div>
             <input
               type="range"
@@ -213,7 +213,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
               step="5"
               value={loanPrincipalM}
               onChange={(e) => setLoanPrincipalM(Number(e.target.value))}
-              className="w-full accent-purple-400 cursor-pointer"
+              className="w-full accent-sky-400 cursor-pointer"
             />
             <div className="text-[10px] text-neutral-400 flex justify-between">
               <span>$10M</span>
@@ -266,10 +266,10 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
           </div>
 
           {/* Upfront OID Fee */}
-          <div className="p-4 sb-terminal-card sb-accent-amber space-y-2">
+          <div className="p-4 sb-terminal-card sb-accent-cyan space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Upfront OID Fee</span>
-              <span className="font-mono font-black text-amber-300">
+              <span className="font-mono font-black text-cyan-300">
                 {upfrontOidFeePct.toFixed(2)}% (${calculatedCredit.upfrontOidIncomeM.toFixed(2)}M)
               </span>
             </div>
@@ -280,7 +280,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
               step="0.25"
               value={upfrontOidFeePct}
               onChange={(e) => setUpfrontOidFeePct(Number(e.target.value))}
-              className="w-full accent-amber-400 cursor-pointer"
+              className="w-full accent-cyan-400 cursor-pointer"
             />
             <div className="text-[10px] text-neutral-400 flex justify-between">
               <span>0.5%</span>
@@ -291,9 +291,9 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
 
         {/* Scorecard */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-4 sb-terminal-card sb-accent-purple space-y-1.5">
+          <div className="p-4 sb-terminal-card sb-accent-cyan space-y-1.5">
             <span className="text-[10px] uppercase font-bold text-neutral-400">All-in Coupon Yield</span>
-            <div className="text-2xl font-black text-purple-300">{calculatedCredit.allInCouponRate.toFixed(2)}% / yr</div>
+            <div className="text-2xl font-black text-sky-300">{calculatedCredit.allInCouponRate.toFixed(2)}% / yr</div>
             <p className="text-[11px] text-neutral-400">Calculated from your SOFR + spread inputs</p>
           </div>
 
@@ -303,9 +303,9 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
             <p className="text-[11px] text-neutral-400">Principal × modeled all-in coupon</p>
           </div>
 
-          <div className="p-4 sb-terminal-card sb-accent-amber space-y-1.5">
+          <div className="p-4 sb-terminal-card sb-accent-cyan space-y-1.5">
             <span className="text-[10px] uppercase font-bold text-neutral-400">Upfront Closing Fee (OID)</span>
-            <div className="text-2xl font-black text-amber-300">${calculatedCredit.upfrontOidIncomeM.toFixed(2)}M</div>
+            <div className="text-2xl font-black text-cyan-300">${calculatedCredit.upfrontOidIncomeM.toFixed(2)}M</div>
             <p className="text-[11px] text-neutral-400">Principal × modeled OID percentage</p>
           </div>
 
@@ -320,7 +320,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
       {/* 4. HONEST EMPTY STATE: ON-CHAIN TOKENIZED RWA CREDIT */}
       <div
         data-testid="credit-rwa-empty-state"
-        className="p-4 sm:p-5 sb-terminal-frame sb-accent-purple space-y-3 min-w-0"
+        className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-3 min-w-0"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
           <div>
@@ -332,7 +332,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
               Live on-chain oracle integration not connected
             </p>
           </div>
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-slate-900 text-slate-300 border border-slate-700 shrink-0">
+          <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-[#041220]/88 text-slate-300 border border-slate-700 shrink-0">
             0 Live Feeds
           </span>
         </div>

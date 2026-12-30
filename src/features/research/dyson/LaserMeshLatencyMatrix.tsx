@@ -170,15 +170,15 @@ export const LaserMeshLatencyMatrix: React.FC = () => {
   return (
     <div className="space-y-6 text-white animate-fadeIn">
       {/* 1. HEADER HERO */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#060c18] via-[#09152b] to-[#040814] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
+      <div className="sb-arena-crystal-panel p-6 bg-gradient-to-br from-[#060c18] via-[#09152b] to-[#040814] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
         <div className="absolute -right-12 -top-12 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-black uppercase tracking-wider">
                 Inter-Satellite Laser Links (ISLL)
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-black uppercase tracking-wider">
                 Speed of Light in Vacuum: c = 299,792 km/s
               </span>
             </div>
@@ -191,7 +191,7 @@ export const LaserMeshLatencyMatrix: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/30 text-right min-w-[210px]">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/30 text-right min-w-[210px]">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
               Active Route Latency Edge
             </span>
@@ -224,7 +224,7 @@ export const LaserMeshLatencyMatrix: React.FC = () => {
               <button
                 key={route.id}
                 onClick={() => setSelectedRouteId(route.id)}
-                className={`p-3 rounded-2xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
+                className={`p-3 sb-crystal-slab text-left transition-all border cursor-pointer flex flex-col justify-between ${
                   isSelected
                     ? "bg-cyan-950/80 border-cyan-400 text-white shadow-lg shadow-cyan-500/20"
                     : "bg-neutral-900/70 hover:bg-neutral-800/80 border-white/10 text-neutral-300"
@@ -249,7 +249,7 @@ export const LaserMeshLatencyMatrix: React.FC = () => {
       </div>
 
       {/* 3. SELECTED ROUTE TELEMETRY & PHYSICAL ROUTING TRACE */}
-      <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+      <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
           <div>
             <span className="text-[10px] font-mono uppercase text-cyan-400 font-extrabold bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/30">
@@ -264,9 +264,9 @@ export const LaserMeshLatencyMatrix: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-neutral-900/90 border border-purple-500/30 text-right">
+            <div className="p-2.5 rounded-xl bg-[#041220]/90 border border-sky-500/30 text-right">
               <div className="text-[9px] text-neutral-400 uppercase">Est. Annual Quant Alpha</div>
-              <div className="text-base font-black text-purple-300">${selectedRoute.estimatedAnnualHftAlphaMillion}M / yr</div>
+              <div className="text-base font-black text-sky-300">${selectedRoute.estimatedAnnualHftAlphaMillion}M / yr</div>
             </div>
           </div>
         </div>
@@ -274,7 +274,7 @@ export const LaserMeshLatencyMatrix: React.FC = () => {
         {/* Visual Optical Packet Route Comparison */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           {/* Subsea Cable Route */}
-          <div className="p-4 rounded-2xl bg-neutral-900/80 border border-red-500/20 space-y-3">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/85 border border-red-500/20 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-red-400 bg-red-950/50 px-2 py-0.5 rounded border border-red-500/30">
                 Legacy Terrestrial / Subsea Fiber
@@ -305,7 +305,7 @@ export const LaserMeshLatencyMatrix: React.FC = () => {
           </div>
 
           {/* Starlink Laser Mesh Route */}
-          <div className="p-4 rounded-2xl bg-neutral-900/80 border border-cyan-500/30 space-y-3">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/85 border border-cyan-500/30 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/50 px-2 py-0.5 rounded border border-cyan-500/30">
                 Starlink Orbital Laser Mesh (ISLL)
@@ -338,7 +338,7 @@ export const LaserMeshLatencyMatrix: React.FC = () => {
       </div>
 
       {/* 4. CROSS-CORRIDOR LATENCY CHART */}
-      <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+      <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
             <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">

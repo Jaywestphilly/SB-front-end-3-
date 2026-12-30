@@ -12,7 +12,7 @@ export function CreateAgentForm({
   currentAgentCount: number;
 }) {
   return (
-    <div className="bg-neutral-900/80 border border-cyan-500/30 rounded-2xl p-6 md:p-8 space-y-4 text-center">
+    <div className="sb-crystal-slab bg-[#041220]/85 border border-cyan-500/30 p-6 md:p-8 space-y-4 text-center">
       <ShieldCheck className="w-10 h-10 text-cyan-400 mx-auto" />
       <h2 className="text-xl font-black text-white uppercase tracking-wide">
         No Agent Registration Required

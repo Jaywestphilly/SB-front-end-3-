@@ -43,8 +43,8 @@ export const EarningsCalendar: React.FC = () => {
             </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
-                <span className="text-amber-300 bg-amber-500/10 px-2 py-0.5 border border-amber-500/35 inline-flex items-center gap-1">
-                  <AlertTriangle className="w-3 h-3 text-amber-400" />
+                <span className="text-cyan-300 bg-cyan-500/10 px-2 py-0.5 border border-cyan-500/35 inline-flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3 text-cyan-400" />
                   <span>Unavailable</span>
                 </span>
                 <span className="text-slate-300 bg-[#04141d] px-2 py-0.5 border border-slate-700">
@@ -66,7 +66,7 @@ export const EarningsCalendar: React.FC = () => {
             <span className="text-[10px] text-cyan-300 font-bold uppercase tracking-wider block">
               EPS Actual vs Estimate
             </span>
-            <span className="text-sm font-black text-amber-300 uppercase block">
+            <span className="text-sm font-black text-cyan-300 uppercase block">
               Unavailable
             </span>
           </div>
@@ -74,7 +74,7 @@ export const EarningsCalendar: React.FC = () => {
             <span className="text-[10px] text-cyan-300 font-bold uppercase tracking-wider block">
               Revenue Actual vs Estimate
             </span>
-            <span className="text-sm font-black text-amber-300 uppercase block">
+            <span className="text-sm font-black text-cyan-300 uppercase block">
               Unavailable
             </span>
           </div>
@@ -82,7 +82,7 @@ export const EarningsCalendar: React.FC = () => {
             <span className="text-[10px] text-cyan-300 font-bold uppercase tracking-wider block">
               Release Schedule
             </span>
-            <span className="text-sm font-black text-amber-300 uppercase block">
+            <span className="text-sm font-black text-cyan-300 uppercase block">
               Unavailable
             </span>
           </div>
@@ -120,7 +120,7 @@ export const EarningsCalendar: React.FC = () => {
                   {src.description}
                 </p>
               </div>
-              <span className="text-[10px] font-bold uppercase text-amber-300">
+              <span className="text-[10px] font-bold uppercase text-cyan-300">
                 Live Feed: Unavailable
               </span>
             </a>

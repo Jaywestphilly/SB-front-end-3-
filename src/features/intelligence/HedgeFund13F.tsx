@@ -156,11 +156,11 @@ export const HedgeFund13F: React.FC<HedgeFund13FProps> = () => {
                   <span>Source: SEC EDGAR 13F (preview)</span>
                 </span>
                 {updatedAt ? (
-                  <span className={`px-2 py-0.5 border ${isStale ? "bg-amber-500/15 text-amber-300 border-amber-400/40" : "bg-emerald-500/15 text-emerald-300 border-emerald-400/40"}`}>
+                  <span className={`px-2 py-0.5 border ${isStale ? "bg-cyan-500/15 text-cyan-300 border-cyan-400/40" : "bg-emerald-500/15 text-emerald-300 border-emerald-400/40"}`}>
                     Updated: {updatedAt}
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 bg-amber-500/15 text-amber-300 border border-amber-400/40 inline-flex items-center gap-1">
+                  <span className="px-2 py-0.5 bg-cyan-500/15 text-cyan-300 border border-cyan-400/40 inline-flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3" />
                     <span>{loading ? "Syncing..." : "Unavailable"}</span>
                   </span>
@@ -180,7 +180,7 @@ export const HedgeFund13F: React.FC<HedgeFund13FProps> = () => {
               type="button"
               onClick={loadLive13F}
               disabled={loading}
-              className="px-3 py-2 alien-block-cut-sm bg-neutral-900 hover:bg-neutral-800 border border-cyan-500/40 text-cyan-300 font-bold text-xs flex items-center gap-1.5 cursor-pointer uppercase disabled:opacity-50"
+              className="px-3 py-2 alien-block-cut-sm bg-[#041220]/88 hover:bg-neutral-800 border border-cyan-500/40 text-cyan-300 font-bold text-xs flex items-center gap-1.5 cursor-pointer uppercase disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               <span>{loading ? "Loading..." : "Refresh 13F"}</span>

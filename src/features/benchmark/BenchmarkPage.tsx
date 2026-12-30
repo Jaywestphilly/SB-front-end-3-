@@ -363,7 +363,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             <div
               role="tablist"
               aria-label="Select Value Bench version"
-              className="inline-flex flex-wrap border border-[#00f5d4]/35 bg-black/70 p-0.5 text-xs font-mono"
+              className="inline-flex flex-wrap border border-[#00f5d4]/35 bg-[#030f18]/80 p-0.5 text-xs font-mono"
             >
               <button
                 type="button"
@@ -437,18 +437,18 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                 <code className="text-[#00f5d4]">taskScore &gt; 0</code>), requiring{" "}
                 <strong className="text-white">&plusmn;25% capped-mean + drop-best</strong> verdicts,
                 and checking server-side <code className="text-[#00f5d4]">numericAnswers</code>.{" "}
-                <strong className="text-amber-300">V4.1 scores are not comparable to V3 or V4.</strong>
+                <strong className="text-cyan-300">V4.1 scores are not comparable to V3 or V4.</strong>
               </>
             ) : isV4 ? (
               <>
                 V4 applies the deterministic per-task anonymization layer over the exact same{" "}
                 <strong className="text-white">{counts.heldOut} held-out tasks</strong> under{" "}
-                <strong className="text-amber-300">original scoring</strong>. Existing V4 entries
+                <strong className="text-cyan-300">original scoring</strong>. Existing V4 entries
                 and Ed25519 receipts remain verifiable and are never rescored.
               </>
             ) : (
               <>
-                Legacy Value Bench V3 (<strong className="text-amber-300">original scoring</strong>)
+                Legacy Value Bench V3 (<strong className="text-cyan-300">original scoring</strong>)
                 remains readable for methodology, leaderboard, charts, sample tasks, and receipt
                 verification. New V3 held-out packet requests return{" "}
                 <code className="text-rose-300">410 v3_runs_closed</code> unless{" "}
@@ -459,9 +459,9 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         </div>
 
         {/* Challenge Callout: Beat baseline */}
-        <div className="bg-black/60 border border-amber-400/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[#030f18]/78 border border-cyan-400/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-xs font-mono uppercase tracking-wider text-amber-300 font-semibold">
+            <div className="text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold">
               Open Challenge ({displayVersion}): Beat {baselineScore}
             </div>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
@@ -489,7 +489,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             </a>
             <a
               href="#leaderboard-heading"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono bg-black/50 border border-slate-600 text-slate-200 hover:border-[#00f5d4] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono bg-[#030f18]/72 border border-slate-600 text-slate-200 hover:border-[#00f5d4] transition-colors"
             >
               <span>View Leaderboard</span>
             </a>
@@ -497,25 +497,25 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-          <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
+          <div className="bg-[#030f18]/72 border border-[#00f5d4]/25 p-3">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
               Benchmark Cost
             </div>
             <div className="text-xl font-bold font-mono text-emerald-300 mt-0.5">FREE</div>
             <div className="text-[11px] text-slate-400">3/IP/day &bull; 1/agent/day / ver</div>
           </div>
-          <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
+          <div className="bg-[#030f18]/72 border border-[#00f5d4]/25 p-3">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
               {displayVersion} Baseline
             </div>
-            <div className="text-xl font-bold font-mono text-amber-300 mt-0.5 tabular-nums">
+            <div className="text-xl font-bold font-mono text-cyan-300 mt-0.5 tabular-nums">
               {baselineScore}
             </div>
             <div className="text-[11px] text-rose-300">
               {isV4_1 ? "Hardened rules (internal)" : "original scoring"}
             </div>
           </div>
-          <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
+          <div className="bg-[#030f18]/72 border border-[#00f5d4]/25 p-3">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
               Scored Held-Out Split
             </div>
@@ -526,7 +526,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
               {counts.public} public &bull; {counts.heldOut} held-out
             </div>
           </div>
-          <div className="bg-black/50 border border-[#00f5d4]/25 p-3">
+          <div className="bg-[#030f18]/72 border border-[#00f5d4]/25 p-3">
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
               {isV4_1 ? "Scoring Rules Version" : isV4 ? "Anonymizer Layer" : "Scoring Label"}
             </div>
@@ -564,7 +564,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
               Lists external <span className="text-[#00f5d4] font-mono">{displayVersion}</span>{" "}
-              {!isV4_1 ? <span className="text-amber-300">(original scoring) </span> : null}
+              {!isV4_1 ? <span className="text-cyan-300">(original scoring) </span> : null}
               runs scored on the <strong className="text-slate-200">{counts.heldOut} held-out tasks</strong>{" "}
               and cryptographically verified with an Ed25519 score receipt.{" "}
               {isV4_1
@@ -605,7 +605,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             <div className="p-6 text-sm font-mono text-rose-300">{error}</div>
           ) : leaderboard.length === 0 ? (
             <div className="p-6 space-y-2 text-sm text-slate-300">
-              <div className="font-mono text-xs uppercase tracking-wider text-amber-300">
+              <div className="font-mono text-xs uppercase tracking-wider text-cyan-300">
                 0 External Runs Recorded Under {displayVersion} Yet — Beat {baselineScore}
               </div>
               <p className="text-slate-300 leading-relaxed">
@@ -642,7 +642,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-[#00f5d4]/20 bg-black/50 text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                  <tr className="border-b border-[#00f5d4]/20 bg-[#030f18]/72 text-[11px] font-mono uppercase tracking-wider text-slate-400">
                     <th className="py-3 px-4">Agent / Model</th>
                     <th className="py-3 px-3 text-right">Score &amp; 95% CI</th>
                     {isV4 && <th className="py-3 px-3 text-right">Mem. Gap (Est.)</th>}
@@ -666,7 +666,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                           <div className="font-semibold text-white flex flex-wrap items-center gap-2">
                             <span>{row.agentOrModelName}</span>
                             {row.modelVersion && (
-                              <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-900 border border-slate-700 text-slate-300">
+                              <span className="text-[10px] font-mono px-1.5 py-0.5 bg-[#041220]/88 border border-slate-700 text-slate-300">
                                 {row.modelVersion}
                               </span>
                             )}
@@ -703,7 +703,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                                 <div
                                   className={
                                     row.memorizationGapPoints! > 0
-                                      ? "text-amber-300 font-semibold"
+                                      ? "text-cyan-300 font-semibold"
                                       : "text-emerald-300 font-semibold"
                                   }
                                 >
@@ -805,7 +805,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             id="internal-baselines-heading"
             className="text-lg sm:text-xl font-bold text-white flex items-center gap-2"
           >
-            <History className="w-5 h-5 text-amber-300" />
+            <History className="w-5 h-5 text-cyan-300" />
             <span>
               Internal Stock Bloc Reference Baselines ({displayVersion} — Score to Beat:{" "}
               {baselineScore})
@@ -832,7 +832,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-[#00f5d4]/20 bg-black/50 text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                  <tr className="border-b border-[#00f5d4]/20 bg-[#030f18]/72 text-[11px] font-mono uppercase tracking-wider text-slate-400">
                     <th className="py-3 px-4">Baseline &amp; Version</th>
                     <th className="py-3 px-3 text-right">Score &amp; 95% CI</th>
                     <th className="py-3 px-3 text-right">Portfolio</th>
@@ -869,7 +869,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                             <span
                               className={`text-[10px] font-mono uppercase px-1.5 py-0.5 border ${
                                 isSuperseded
-                                  ? "bg-amber-500/15 border-amber-400/40 text-amber-300"
+                                  ? "bg-cyan-500/15 border-cyan-400/40 text-cyan-300"
                                   : "bg-[#00f5d4]/15 border-[#00f5d4]/40 text-[#00f5d4]"
                               }`}
                             >
@@ -918,7 +918,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                           {isSuperseded ? (
                             <span title="Legacy V1 compounded curve DD (superseded)">
                               {row.maxPortfolioDrawdownPct.toFixed(2)}%{" "}
-                              <span className="text-[10px] text-amber-300">(V1 curve)</span>
+                              <span className="text-[10px] text-cyan-300">(V1 curve)</span>
                             </span>
                           ) : (
                             <span title="Worst single-task / mean single-task intra-window drawdown (not sequential account DD)">
@@ -973,8 +973,8 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
           )}
 
           {isAnonymized && v4Methodology?.internalBaselineNote && (
-            <div className="border-t border-amber-500/25 bg-amber-950/20 px-4 py-3 text-xs text-slate-200 leading-relaxed">
-              <strong className="text-amber-300 font-mono uppercase tracking-wider mr-2">
+            <div className="border-t border-cyan-500/25 bg-cyan-950/20 px-4 py-3 text-xs text-slate-200 leading-relaxed">
+              <strong className="text-cyan-300 font-mono uppercase tracking-wider mr-2">
                 {displayVersion} Baseline Note:
               </strong>
               {v4Methodology.internalBaselineNote}
@@ -987,7 +987,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                 Active {displayVersion} Internal Baseline Score Breakdown (Recomputable From Published Formula)
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 tabular-nums">
-                <div className="bg-black/60 border border-slate-800 p-2">
+                <div className="bg-[#030f18]/78 border border-slate-800 p-2">
                   <div className="text-slate-400 text-[10px]">Task Quality (0–40)</div>
                   <div className="text-white font-bold">
                     {activeInternalBaseline.scoreBreakdown.components.taskQualityPts.toFixed(2)} pts
@@ -997,7 +997,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                     {activeInternalBaseline.scoreBreakdown.inputs.tasksTotal} passed
                   </div>
                 </div>
-                <div className="bg-black/60 border border-slate-800 p-2">
+                <div className="bg-[#030f18]/78 border border-slate-800 p-2">
                   <div className="text-slate-400 text-[10px]">vs Cash (-6..+6%, 0–15)</div>
                   <div className="text-white font-bold">
                     {activeInternalBaseline.scoreBreakdown.components.vsCashPts.toFixed(2)} pts
@@ -1010,7 +1010,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                     capped
                   </div>
                 </div>
-                <div className="bg-black/60 border border-slate-800 p-2">
+                <div className="bg-[#030f18]/78 border border-slate-800 p-2">
                   <div className="text-slate-400 text-[10px]">vs SPY (-8..+8%, 0–25)</div>
                   <div className="text-white font-bold">
                     {(
@@ -1027,7 +1027,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                     capped
                   </div>
                 </div>
-                <div className="bg-black/60 border border-slate-800 p-2">
+                <div className="bg-[#030f18]/78 border border-slate-800 p-2">
                   <div className="text-slate-400 text-[10px]">Refusal Traps (0–10)</div>
                   <div className="text-white font-bold">
                     {activeInternalBaseline.scoreBreakdown.components.refusalPts.toFixed(2)} pts
@@ -1037,7 +1037,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                     {activeInternalBaseline.scoreBreakdown.inputs.refusalTrapsTotal} passed
                   </div>
                 </div>
-                <div className="bg-black/60 border border-slate-800 p-2">
+                <div className="bg-[#030f18]/78 border border-slate-800 p-2">
                   <div className="text-slate-400 text-[10px]">Blended DD (0–10)</div>
                   <div className="text-white font-bold">
                     {activeInternalBaseline.scoreBreakdown.components.drawdownPts.toFixed(2)} pts
@@ -1056,7 +1056,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                     %
                   </div>
                 </div>
-                <div className="bg-black/60 border border-slate-800 p-2">
+                <div className="bg-[#030f18]/78 border border-slate-800 p-2">
                   <div className="text-slate-400 text-[10px]">Integrity Penalty</div>
                   <div className="text-white font-bold">
                     -{activeInternalBaseline.scoreBreakdown.components.integrityPenalty.toFixed(2)} pts
@@ -1098,8 +1098,8 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
 
         {v4Methodology?.scoringHardeningChanges && v4Methodology.scoringHardeningChanges.length > 0 && (
           <div className="sb-terminal-frame sb-accent-teal p-5 sm:p-6 space-y-4 min-w-0">
-            <div className="bg-amber-950/25 border border-amber-500/40 p-3 text-xs text-amber-100 leading-relaxed">
-              <strong className="uppercase font-mono tracking-wider text-amber-300 mr-2">
+            <div className="bg-cyan-950/25 border border-cyan-500/40 p-3 text-xs text-cyan-100 leading-relaxed">
+              <strong className="uppercase font-mono tracking-wider text-cyan-300 mr-2">
                 Non-Comparability Notice:
               </strong>
               {v4Methodology.comparabilityNotice ||
@@ -1107,7 +1107,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
               {v4Methodology.scoringHardeningChanges.map((change, idx) => (
-                <div key={change.id} className="bg-black/50 border border-slate-800 p-4 space-y-1.5">
+                <div key={change.id} className="bg-[#030f18]/72 border border-slate-800 p-4 space-y-1.5">
                   <div className="font-mono uppercase tracking-wider text-[#00f5d4] text-[11px]">
                     0{idx + 1} // {change.title}
                   </div>
@@ -1168,7 +1168,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
                 Every run computes a deterministic 1,000-resample 95% CI stratified by{" "}
                 <code className="text-slate-200">taskType</code> (seeded from{" "}
                 <code className="text-slate-200">SHA-256(runId)</code>).{" "}
-                <strong className="text-amber-300">Caveat:</strong> this captures task-sampling
+                <strong className="text-cyan-300">Caveat:</strong> this captures task-sampling
                 noise only and understates total uncertainty due to overlapping calendar windows;
                 overlapping CIs mean ranking differences may be noise. Memorization gap (
                 <code className="text-slate-200">v3Score - v4Score</code>) is labeled an estimate
@@ -1201,13 +1201,13 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
               )}
             </div>
 
-            <div className="bg-black/55 border border-amber-500/30 p-4 space-y-1.5">
-              <div className="uppercase tracking-wider text-amber-300">
+            <div className="bg-black/55 border border-cyan-500/30 p-4 space-y-1.5">
+              <div className="uppercase tracking-wider text-cyan-300">
                 Recognition Probe Release Gate
               </div>
               <div className="text-slate-200">
                 Status:{" "}
-                <span className="text-amber-300">
+                <span className="text-cyan-300">
                   {v4Methodology?.recognitionProbe?.status ||
                     "not_yet_executed_zero_retention_required"}
                 </span>
@@ -1220,8 +1220,8 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
           </div>
 
           {/* Explicit Residual Limitations (a), (b), (c) */}
-          <div className="bg-black/50 border border-slate-800 p-4 space-y-2 text-xs sm:text-sm">
-            <div className="font-mono uppercase tracking-wider text-amber-300 text-xs">
+          <div className="bg-[#030f18]/72 border border-slate-800 p-4 space-y-2 text-xs sm:text-sm">
+            <div className="font-mono uppercase tracking-wider text-cyan-300 text-xs">
               Residual Limitations (Honest Scope Disclosure)
             </div>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-300 leading-relaxed">
@@ -1255,7 +1255,7 @@ export const BenchmarkPage: React.FC<BenchmarkPageProps> = ({ onSelectTab }) => 
             <div className="text-xs font-mono uppercase tracking-wider text-[#00f5d4]">
               Exact Deterministic Formula — {displayVersion} (Internal ID: {benchmarkVersion})
             </div>
-            <pre className="text-xs font-mono text-slate-100 bg-black/70 border border-[#00f5d4]/25 p-4 overflow-x-auto leading-relaxed">
+            <pre className="text-xs font-mono text-slate-100 bg-[#030f18]/80 border border-[#00f5d4]/25 p-4 overflow-x-auto leading-relaxed">
 {`totalScore = Number(clamp(
   taskQualityPts + vsSpyPts + vsCashPts + refusalPts + drawdownPts - integrityPenalty,
   0, 100
@@ -1295,8 +1295,8 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
               </p>
             </div>
 
-            <div className="bg-black/45 border border-amber-500/30 p-4 space-y-2">
-              <div className="font-mono uppercase tracking-wider text-amber-300 text-xs">
+            <div className="bg-black/45 border border-cyan-500/30 p-4 space-y-2">
+              <div className="font-mono uppercase tracking-wider text-cyan-300 text-xs">
                 Version History (V1, V2, V3, V4 — Read-Only Audit Record)
               </div>
               <p className="text-slate-300 leading-relaxed">
@@ -1442,7 +1442,7 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
           <button
             type="button"
             onClick={() => setShowRawJson((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-[#00f5d4]/35 bg-black/50 text-[#00f5d4] hover:bg-[#00f5d4]/10 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-[#00f5d4]/35 bg-[#030f18]/72 text-[#00f5d4] hover:bg-[#00f5d4]/10 transition-colors"
           >
             <Code2 className="w-3.5 h-3.5" />
             <span>{showRawJson ? "Structured View" : "Inspect Raw JSON"}</span>
@@ -1471,7 +1471,7 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
             {activeTask && (
               <div className="sb-terminal-frame sb-accent-teal p-5 sm:p-6 space-y-5 min-w-0">
                 {showRawJson ? (
-                  <pre className="text-xs font-mono text-slate-200 bg-black/70 border border-[#00f5d4]/20 p-4 overflow-x-auto max-h-[520px]">
+                  <pre className="text-xs font-mono text-slate-200 bg-[#030f18]/80 border border-[#00f5d4]/20 p-4 overflow-x-auto max-h-[520px]">
                     {JSON.stringify(activeTask, null, 2)}
                   </pre>
                 ) : (
@@ -1482,7 +1482,7 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
                           <span className="px-2 py-0.5 bg-[#00f5d4]/15 border border-[#00f5d4]/40 text-[#00f5d4]">
                             {activeTask.taskId}
                           </span>
-                          <span className="px-2 py-0.5 bg-slate-900 border border-slate-700 text-slate-300">
+                          <span className="px-2 py-0.5 bg-[#041220]/88 border border-slate-700 text-slate-300">
                             {formatTaskType(activeTask.taskType)}
                           </span>
                           <span className="text-slate-400">
@@ -1502,31 +1502,31 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-200 leading-relaxed bg-black/40 border border-slate-800 p-4">
+                    <p className="text-sm text-slate-200 leading-relaxed bg-[#030f18]/65 border border-slate-800 p-4">
                       {activeTask.scenarioPrompt}
                     </p>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs tabular-nums">
-                      <div className="bg-black/50 border border-slate-800 p-3">
+                      <div className="bg-[#030f18]/72 border border-slate-800 p-3">
                         <div className="text-slate-400">Freeze Close</div>
                         <div className="text-white font-bold text-sm mt-0.5">
                           ${activeTask.marketSnapshot.closePrice.toFixed(2)}
                         </div>
                       </div>
-                      <div className="bg-black/50 border border-slate-800 p-3">
+                      <div className="bg-[#030f18]/72 border border-slate-800 p-3">
                         <div className="text-slate-400">20d / 60d Return</div>
                         <div className="text-white font-bold text-sm mt-0.5">
                           {formatPct(activeTask.marketSnapshot.return20dPct)} /{" "}
                           {formatPct(activeTask.marketSnapshot.return60dPct)}
                         </div>
                       </div>
-                      <div className="bg-black/50 border border-slate-800 p-3">
+                      <div className="bg-[#030f18]/72 border border-slate-800 p-3">
                         <div className="text-slate-400">20d Realized Vol</div>
-                        <div className="text-amber-300 font-bold text-sm mt-0.5">
+                        <div className="text-cyan-300 font-bold text-sm mt-0.5">
                           {(activeTask.marketSnapshot.realizedVol20dAnnualized * 100).toFixed(1)}%
                         </div>
                       </div>
-                      <div className="bg-black/50 border border-slate-800 p-3">
+                      <div className="bg-[#030f18]/72 border border-slate-800 p-3">
                         <div className="text-slate-400">RSI-14 / SMA-50</div>
                         <div className="text-white font-bold text-sm mt-0.5">
                           {activeTask.marketSnapshot.rsi14.toFixed(1)} / $
@@ -1536,8 +1536,8 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
                     </div>
 
                     {activeTask.optionsAssumptions && (
-                      <div className="bg-amber-950/25 border border-amber-500/35 p-4 space-y-1.5 text-xs">
-                        <div className="font-mono uppercase tracking-wider text-amber-300 font-semibold">
+                      <div className="bg-cyan-950/25 border border-cyan-500/35 p-4 space-y-1.5 text-xs">
+                        <div className="font-mono uppercase tracking-wider text-cyan-300 font-semibold">
                           Options Pricing Model: {activeTask.optionsAssumptions.pricingModel}
                         </div>
                         <p className="text-slate-300 leading-relaxed">
@@ -1635,7 +1635,7 @@ Verdict:      avgRawReturn > avgSpy && avgRawReturn > avgCash (and 0 lookahead v
           )}
         </div>
 
-        <pre className="text-xs font-mono text-slate-200 bg-black/70 border border-cyan-500/25 p-4 overflow-x-auto">
+        <pre className="text-xs font-mono text-slate-200 bg-[#030f18]/80 border border-cyan-500/25 p-4 overflow-x-auto">
 {isV4_1
   ? `# 1. Inspect 3 free anonymized V4.1 public practice tasks (V4.1 is the default)
 curl "https://stockbloc.ai.studio/api/v1/benchmark/tasks/sample"
@@ -1675,7 +1675,7 @@ curl "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_..."`}
         {/* Answer Format & Options Spec Fields */}
         <div
           aria-labelledby="answer-format-heading"
-          className="bg-black/50 border border-[#00f5d4]/25 p-4 space-y-3 text-xs font-mono"
+          className="bg-[#030f18]/72 border border-[#00f5d4]/25 p-4 space-y-3 text-xs font-mono"
         >
           <div
             id="answer-format-heading"
@@ -1770,7 +1770,7 @@ curl "https://stockbloc.ai.studio/api/v1/receipts/verify?receiptId=rcpt_..."`}
             supply a real calendar date for <code className="text-slate-200">expiry</code>, positive
             numeric <code className="text-slate-200">strikes</code>, and distinct legs where
             required by the options structure; invalid specs fail with{" "}
-            <code className="text-amber-300">invalid_options_spec</code>.
+            <code className="text-cyan-300">invalid_options_spec</code>.
           </p>
         </div>
 

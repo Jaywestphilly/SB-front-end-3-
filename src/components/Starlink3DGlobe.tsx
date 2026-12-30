@@ -188,11 +188,11 @@ export const Starlink3DGlobe: React.FC<Starlink3DGlobeProps> = ({
     // Scale orbits realistic to Earth's radius
     const shells = [
       { id: "shell1", name: "Shell 1 (550km / 53°)", inc: 53.0, radius: GLOBE_RADIUS * 1.086, count: 750, color: "#22d3ee" }, // cyan
-      { id: "shell2", name: "Shell 2 (540km / 53.2°)", inc: 53.2, radius: GLOBE_RADIUS * 1.085, count: 520, color: "#38bdf8" }, // sky
-      { id: "shell3", name: "Direct-to-Cell (350km / 53°)", inc: 53.0, radius: GLOBE_RADIUS * 1.055, count: 380, color: "#fbbf24" }, // amber
+      { id: "shell2", name: "Shell 2 (540km / 53.2°)", inc: 53.2, radius: GLOBE_RADIUS * 1.085, count: 520, color: "#38bdf8" }, // sapphire
+      { id: "shell3", name: "Direct-to-Cell (350km / 53°)", inc: 53.0, radius: GLOBE_RADIUS * 1.055, count: 380, color: "#5efce8" }, // ice-cyan
       { id: "shell4", name: "Polar SSO (560km / 97.6°)", inc: 97.6, radius: GLOBE_RADIUS * 1.088, count: 320, color: "#34d399" }, // emerald
-      { id: "shell5", name: "V3 Heavy (525km / 33°)", inc: 33.0, radius: GLOBE_RADIUS * 1.082, count: 280, color: "#c084fc" }, // purple
-      { id: "dyson_ring", name: "Dyson Solar Collector Swarm (1,150km SSO)", inc: 98.2, radius: GLOBE_RADIUS * 1.22, count: 420, color: "#f59e0b" }, // solar bronze/gold
+      { id: "shell5", name: "V3 Heavy (525km / 33°)", inc: 33.0, radius: GLOBE_RADIUS * 1.082, count: 280, color: "#2dd4bf" }, // teal
+      { id: "dyson_ring", name: "Dyson Solar Collector Swarm (1,150km SSO)", inc: 98.2, radius: GLOBE_RADIUS * 1.22, count: 420, color: "#00ff9d" }, // emerald solar swarm
     ];
 
     shells.forEach((shell) => {
@@ -464,176 +464,176 @@ export const Starlink3DGlobe: React.FC<Starlink3DGlobeProps> = ({
         }}
       />
 
-      {/* Top Left HUD Badge & Live Shell Telemetry Inspector */}
-      <div className="absolute top-4 left-4 z-10 flex flex-col gap-2 max-w-[290px] sm:max-w-sm pointer-events-none">
-        <div className="bg-[#050d1a]/85 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-3 shadow-2xl space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <h2 className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-cyan-300">
-                Orbital & Conceptual Swarm 3D HUD
+      {/* Non-overlapping Top HUD Row: Shell Telemetry Crystal Slab + Map Controls Crystal Gems */}
+      <div className="absolute top-3 left-3 right-3 z-20 flex flex-col lg:flex-row lg:items-start justify-between gap-2.5 pointer-events-none">
+        <div className="flex flex-col gap-2 w-full lg:max-w-sm pointer-events-auto">
+          <div className="sb-crystal-cut sb-crystal-cut--cyan p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[11px] sm:text-xs font-display font-black uppercase tracking-wider text-[#5efce8]">
+                Orbital &amp; Conceptual Swarm 3D HUD
               </h2>
+              <span className="sb-crystal-gem-pill inline-flex items-center px-2 bg-emerald-950/90 text-[9px] font-mono font-bold text-[#6effc8]">
+                KEPLERIAN 3D
+              </span>
             </div>
-            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              KEPLERIAN 3D
-            </span>
-          </div>
 
-          <div className="text-[10px] font-bold text-white truncate">
-            {activeShellMeta.label}
-          </div>
-
-          <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-white/10 font-mono tabular-nums text-[10px]">
-            <div className="bg-black/50 px-2 py-1 rounded-lg border border-white/5">
-              <div className="text-[8px] uppercase text-neutral-400">Altitude / Vector</div>
-              <div className="text-cyan-300 font-bold truncate">{activeShellMeta.altitudeKm}</div>
+            <div className="text-[10.5px] font-bold text-white truncate">
+              {activeShellMeta.label}
             </div>
-            <div className="bg-black/50 px-2 py-1 rounded-lg border border-white/5">
-              <div className="text-[8px] uppercase text-neutral-400">Orbital Velocity</div>
-              <div className="text-white font-bold">
-                {activeShellMeta.velocityKms} · {activeShellMeta.inclinationDeg.split(" ")[0]}
+
+            <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#88eeff]/20 font-mono tabular-nums text-[10px]">
+              <div className="bg-[#030e1c]/85 px-2 py-1 border border-[#88eeff]/20">
+                <div className="text-[8px] uppercase text-cyan-200/70">Altitude / Vector</div>
+                <div className="text-[#5efce8] font-bold truncate">{activeShellMeta.altitudeKm}</div>
+              </div>
+              <div className="bg-[#030e1c]/85 px-2 py-1 border border-[#88eeff]/20">
+                <div className="text-[8px] uppercase text-cyan-200/70">Orbital Velocity</div>
+                <div className="text-white font-bold">
+                  {activeShellMeta.velocityKms} · {activeShellMeta.inclinationDeg.split(" ")[0]}
+                </div>
+              </div>
+              <div className="bg-[#030e1c]/85 px-2 py-1 border border-[#88eeff]/20">
+                <div className="text-[8px] uppercase text-cyan-200/70">Optical Laser Mesh</div>
+                <div className="text-[#6effc8] font-bold">{activeShellMeta.laserThroughputTbps}</div>
+              </div>
+              <div className="bg-[#030e1c]/85 px-2 py-1 border border-[#00f5d4]/35">
+                <div className="text-[8px] uppercase text-[#5efce8]">Solar Swarm Flux</div>
+                <div className="text-[#6effc8] font-bold">{activeShellMeta.solarCaptureGw}</div>
               </div>
             </div>
-            <div className="bg-black/50 px-2 py-1 rounded-lg border border-white/5">
-              <div className="text-[8px] uppercase text-neutral-400">Optical Laser Mesh</div>
-              <div className="text-emerald-300 font-bold">{activeShellMeta.laserThroughputTbps}</div>
-            </div>
-            <div className="bg-black/50 px-2 py-1 rounded-lg border border-amber-500/20">
-              <div className="text-[8px] uppercase text-amber-400/90">Solar Swarm Flux</div>
-              <div className="text-amber-300 font-bold">{activeShellMeta.solarCaptureGw}</div>
-            </div>
           </div>
+
+          {locationNotice && (
+            <div className="sb-crystal-cut sb-crystal-cut--sapphire text-sky-100 text-[10px] font-mono px-3 py-1.5">
+              {locationNotice}
+            </div>
+          )}
         </div>
 
-        {locationNotice && (
-          <div className="bg-amber-950/90 border border-amber-500/40 text-amber-200 text-[10px] font-mono px-3 py-1.5 rounded-xl backdrop-blur-md shadow-lg">
-            {locationNotice}
-          </div>
-        )}
-      </div>
-
-      {/* Top Right Controls Overlay */}
-      <div className="absolute top-4 right-4 z-20 flex flex-col items-end gap-2 pointer-events-auto">
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
-          <button
-            onClick={handleLocateMe}
-            disabled={locating}
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border backdrop-blur-md transition-all flex items-center gap-1.5 cursor-pointer ${
-              userLocation
-                ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                : locating
-                ? "bg-neutral-800/80 text-neutral-400 border-white/10"
-                : "bg-[#050d1a]/85 hover:bg-neutral-800 text-white border-white/15"
-            }`}
-            title="Locate Me & Check Coverage"
-          >
-            <MapPin className={`w-3.5 h-3.5 ${locating ? "animate-pulse" : "text-emerald-400"}`} />
-            <span className="hidden sm:inline">
-              {locating ? "Locating..." : userLocation ? "Ground Locked" : "Ground Lock"}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setShowDysonRing(!showDysonRing)}
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border backdrop-blur-md transition-all flex items-center gap-1.5 cursor-pointer ${
-              showDysonRing
-                ? "bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-lg shadow-amber-500/10"
-                : "bg-[#050d1a]/85 text-neutral-400 border-white/10 hover:text-white"
-            }`}
-            title="Toggle Dyson Solar Collector Ring"
-          >
-            <Sun className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">Solar Ring</span>
-          </button>
-
-          <button
-            onClick={() => setShowLaserMesh(!showLaserMesh)}
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border backdrop-blur-md transition-all flex items-center gap-1.5 cursor-pointer ${
-              showLaserMesh
-                ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/50"
-                : "bg-[#050d1a]/85 text-neutral-400 border-white/10 hover:text-white"
-            }`}
-            title="Toggle Optical Laser Mesh Links"
-          >
-            <Wifi className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="hidden sm:inline">Laser Mesh</span>
-          </button>
-
-          <button
-            onClick={() => setIsRotating(!isRotating)}
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border backdrop-blur-md transition-all flex items-center gap-1.5 cursor-pointer ${
-              isRotating
-                ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40 hover:bg-cyan-500/30"
-                : "bg-[#050d1a]/85 text-neutral-400 border-white/10 hover:text-white"
-            }`}
-            title={isRotating ? "Pause Auto Rotation" : "Start Auto Rotation"}
-          >
-            <RotateCw className={`w-3.5 h-3.5 ${isRotating ? "animate-spin" : ""}`} />
-            <span className="hidden sm:inline">{isRotating ? "Orbiting" : "Paused"}</span>
-          </button>
-
-          <button
-            onClick={() => setShowInfoPopover(!showInfoPopover)}
-            className={`p-1.5 rounded-xl text-xs font-bold border backdrop-blur-md transition-all flex items-center gap-1 cursor-pointer ${
-              showInfoPopover
-                ? "bg-cyan-400 text-black border-cyan-300 shadow-lg shadow-cyan-400/30"
-                : "bg-[#050d1a]/85 text-cyan-300 border-cyan-500/30 hover:bg-cyan-950"
-            }`}
-            title="Orbital Mechanics Guide"
-          >
-            <HelpCircle className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={toggleFullscreen}
-            className="p-1.5 rounded-xl bg-[#050d1a]/85 hover:bg-neutral-800 text-cyan-300 border border-cyan-500/30 backdrop-blur-md transition-all cursor-pointer"
-            title="Toggle Fullscreen"
-          >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-          </button>
-        </div>
-
-        {/* Orbital Propagation Speed Scrubber */}
-        <div className="flex items-center gap-1 bg-[#050d1a]/85 backdrop-blur-xl px-2.5 py-1 rounded-xl border border-white/15 text-[10px] font-mono">
-          <Gauge className="w-3 h-3 text-cyan-400 mr-1" />
-          <span className="text-neutral-400 uppercase mr-1">Sim Speed:</span>
-          {[0.5, 1, 2, 5].map((spd) => (
+        {/* Top Right Controls Overlay (Crystal Gems + Sim Speed Crystal Control) */}
+        <div className="flex flex-col items-start lg:items-end gap-2 pointer-events-auto">
+          <div className="flex flex-wrap items-center justify-start lg:justify-end gap-1.5">
             <button
-              key={spd}
-              onClick={() => setOrbitSpeedMultiplier(spd)}
-              className={`px-1.5 py-0.5 rounded font-bold cursor-pointer transition-all ${
-                orbitSpeedMultiplier === spd
-                  ? "bg-cyan-400 text-black font-black"
-                  : "text-neutral-300 hover:text-white hover:bg-white/10"
+              onClick={handleLocateMe}
+              disabled={locating}
+              className={`sb-crystal-cut min-h-[38px] px-2.5 py-1.5 text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                userLocation
+                  ? "sb-crystal-cut--emerald text-[#6effc8]"
+                  : locating
+                  ? "sb-crystal-cut--diamond text-cyan-200/60"
+                  : "sb-crystal-cut--diamond text-white hover:text-[#5efce8]"
               }`}
+              title="Locate Me & Check Coverage"
             >
-              {spd}x
+              <MapPin className={`w-3.5 h-3.5 ${locating ? "animate-pulse" : "text-[#6effc8]"}`} />
+              <span className="hidden sm:inline">
+                {locating ? "Locating..." : userLocation ? "Ground Locked" : "Ground Lock"}
+              </span>
             </button>
-          ))}
+
+            <button
+              onClick={() => setShowDysonRing(!showDysonRing)}
+              className={`sb-crystal-cut min-h-[38px] px-2.5 py-1.5 text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                showDysonRing
+                  ? "sb-crystal-cut--emerald text-[#6effc8]"
+                  : "sb-crystal-cut--diamond text-cyan-100/70 hover:text-white"
+              }`}
+              title="Toggle Dyson Solar Collector Ring"
+            >
+              <Sun className="w-3.5 h-3.5 text-[#5efce8]" />
+              <span className="hidden sm:inline">Solar Ring</span>
+            </button>
+
+            <button
+              onClick={() => setShowLaserMesh(!showLaserMesh)}
+              className={`sb-crystal-cut min-h-[38px] px-2.5 py-1.5 text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                showLaserMesh
+                  ? "sb-crystal-cut--cyan text-[#5efce8]"
+                  : "sb-crystal-cut--diamond text-cyan-100/70 hover:text-white"
+              }`}
+              title="Toggle Optical Laser Mesh Links"
+            >
+              <Wifi className="w-3.5 h-3.5 text-[#5efce8]" />
+              <span className="hidden sm:inline">Laser Mesh</span>
+            </button>
+
+            <button
+              onClick={() => setIsRotating(!isRotating)}
+              className={`sb-crystal-cut min-h-[38px] px-2.5 py-1.5 text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                isRotating
+                  ? "sb-crystal-cut--cyan text-[#5efce8]"
+                  : "sb-crystal-cut--diamond text-cyan-100/70 hover:text-white"
+              }`}
+              title={isRotating ? "Pause Auto Rotation" : "Start Auto Rotation"}
+            >
+              <RotateCw className={`w-3.5 h-3.5 ${isRotating ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">{isRotating ? "Orbiting" : "Paused"}</span>
+            </button>
+
+            <button
+              onClick={() => setShowInfoPopover(!showInfoPopover)}
+              className={`sb-crystal-cut min-h-[38px] min-w-[38px] p-1.5 text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                showInfoPopover
+                  ? "sb-crystal-cut--cyan text-white"
+                  : "sb-crystal-cut--sapphire text-[#5efce8] hover:text-white"
+              }`}
+              title="Orbital Mechanics Guide"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={toggleFullscreen}
+              className="sb-crystal-cut sb-crystal-cut--diamond min-h-[38px] min-w-[38px] p-1.5 flex items-center justify-center text-[#5efce8] hover:text-white transition-all cursor-pointer"
+              title="Toggle Fullscreen"
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+          </div>
+
+          {/* Orbital Propagation Speed Scrubber (Crystal Control) */}
+          <div className="sb-crystal-cut sb-crystal-cut--cyan flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-mono">
+            <Gauge className="w-3 h-3 text-[#5efce8] mr-1" />
+            <span className="text-cyan-100/80 uppercase mr-1">Sim Speed:</span>
+            {[0.5, 1, 2, 5].map((spd) => (
+              <button
+                key={spd}
+                onClick={() => setOrbitSpeedMultiplier(spd)}
+                className={`px-2 py-0.5 font-bold cursor-pointer transition-all ${
+                  orbitSpeedMultiplier === spd
+                    ? "bg-[#00f5d4] text-[#020a14] font-black"
+                    : "text-cyan-100/85 hover:text-white hover:bg-cyan-400/15"
+                }`}
+              >
+                {spd}x
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* ONE-CLICK INFO POPOVER MODAL */}
       {showInfoPopover && (
-        <div className="absolute top-28 right-4 z-30 max-w-sm sm:max-w-md p-4 rounded-2xl bg-[#07111e]/95 border border-cyan-400/50 backdrop-blur-xl shadow-2xl space-y-2 animate-fadeIn pointer-events-auto">
-          <div className="flex items-center justify-between text-xs font-extrabold text-cyan-300 border-b border-white/10 pb-1.5">
+        <div className="sb-arena-crystal-panel sb-accent-teal absolute top-32 right-4 z-30 max-w-sm sm:max-w-md p-4 space-y-2 animate-fadeIn pointer-events-auto">
+          <div className="flex items-center justify-between text-xs font-extrabold text-[#5efce8] border-b border-[#88eeff]/20 pb-1.5">
             <span className="flex items-center gap-1.5">
-              <Info className="w-4 h-4 text-cyan-400" />
-              Orbital Shells & Dyson Solar Collector HUD
+              <Info className="w-4 h-4 text-[#5efce8]" />
+              Orbital Shells &amp; Dyson Solar Collector HUD
             </span>
             <button
               onClick={() => setShowInfoPopover(false)}
-              className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+              className="p-1 text-cyan-200/75 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs text-neutral-200 leading-relaxed font-sans">
-            This 3D WebGL telemetry globe renders the 5 operational Starlink LEO shells (340–560 km) alongside the 1,150 km Dawn-Dusk Sun-Synchronous <strong>Dyson Solar Collector Swarm Ring</strong> (gold nodes). Use the shell selector below or the speed scrubber above to inspect inclination planes, optical laser mesh links, and continuous 1,361 W/m² AM0 solar flux.
+          <p className="text-xs text-cyan-50/90 leading-relaxed font-sans">
+            This 3D WebGL telemetry globe renders the 5 operational Starlink LEO shells (340–560 km) alongside the 1,150 km Dawn-Dusk Sun-Synchronous <strong>Dyson Solar Collector Swarm Ring</strong>. Use the shell selector below or the speed scrubber above to inspect inclination planes, optical laser mesh links, and continuous 1,361 W/m² AM0 solar flux.
           </p>
           <div className="pt-1 flex justify-end">
             <button
               onClick={() => setShowInfoPopover(false)}
-              className="px-3 py-1 rounded-lg bg-cyan-400 text-black font-extrabold text-[11px] hover:bg-cyan-300 transition-all cursor-pointer"
+              className="px-3.5 py-1.5 bg-[#00f5d4] text-[#020a14] font-extrabold text-[11px] hover:bg-[#5efce8] transition-all cursor-pointer"
             >
               Got it
             </button>
@@ -641,12 +641,12 @@ export const Starlink3DGlobe: React.FC<Starlink3DGlobeProps> = ({
         </div>
       )}
 
-      {/* Bottom Floating Filter & Metrics HUD */}
-      <div className="absolute bottom-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+      {/* Bottom Floating Shell Selector Crystal Slabs & Metrics HUD */}
+      <div className="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
         {/* Shell Filters */}
-        <div className="flex flex-wrap items-center gap-1 bg-[#050d1a]/90 backdrop-blur-xl p-1.5 rounded-2xl border border-white/15 shadow-xl">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400 px-2 flex items-center gap-1">
-            <Layers className="w-3 h-3 text-cyan-400" />
+        <div className="sb-crystal-cut sb-crystal-cut--diamond flex flex-wrap items-center gap-1 p-1.5">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-100/80 px-2 flex items-center gap-1">
+            <Layers className="w-3 h-3 text-[#5efce8]" />
             Shell:
           </span>
           {[
@@ -656,17 +656,17 @@ export const Starlink3DGlobe: React.FC<Starlink3DGlobeProps> = ({
             { id: "shell3", label: "Direct-Cell (350km)" },
             { id: "shell4", label: "Polar SSO (97°)" },
             { id: "shell5", label: "V3 Heavy (33°)" },
-            { id: "dyson_ring", label: "☀️ Dyson Solar Ring" },
+            { id: "dyson_ring", label: "Dyson Solar Ring" },
           ].map((f) => (
             <button
               key={f.id}
               onClick={() => setSelectedShellFilter(f.id)}
-              className={`px-2.5 py-1 rounded-xl text-[10px] font-bold cursor-pointer transition-all ${
+              className={`px-2.5 py-1 text-[10px] font-bold cursor-pointer transition-all ${
                 selectedShellFilter === f.id
                   ? f.id === "dyson_ring"
-                    ? "bg-amber-400 text-black shadow-lg shadow-amber-400/30 font-black"
-                    : "bg-cyan-400 text-black shadow-lg shadow-cyan-400/30 font-black"
-                  : "text-neutral-300 hover:text-white hover:bg-white/10"
+                    ? "bg-[#00ff9d] text-[#020a14] font-black"
+                    : "bg-[#00f5d4] text-[#020a14] font-black"
+                  : "text-cyan-100/85 hover:text-white hover:bg-cyan-400/15"
               }`}
             >
               {f.label}
@@ -675,14 +675,14 @@ export const Starlink3DGlobe: React.FC<Starlink3DGlobeProps> = ({
         </div>
 
         {/* Live Metric Readout */}
-        <div className="flex flex-wrap items-center gap-3 bg-[#050d1a]/90 backdrop-blur-xl px-3.5 py-1.5 rounded-2xl border border-cyan-500/30 text-[11px] font-mono tabular-nums text-cyan-300 shadow-xl">
+        <div className="sb-crystal-cut sb-crystal-cut--cyan flex flex-wrap items-center gap-3 px-3.5 py-1.5 text-[11px] font-mono tabular-nums text-[#5efce8]">
           <div className="flex items-center gap-1.5">
-            <Activity className="w-3.5 h-3.5 text-emerald-400" />
+            <Activity className="w-3.5 h-3.5 text-[#6effc8]" />
             <span className="font-bold text-white">
               {selectedShellFilter === "dyson_ring" || !isLiveCount || selectedShellFilter !== "all" ? "~" : ""}
               {displayedSatelliteCount.toLocaleString()}
             </span>
-            <span className="text-neutral-400">
+            <span className="text-cyan-100/75">
               {selectedShellFilter === "dyson_ring"
                 ? "Simulated Nodes (Concept)"
                 : isLiveCount
@@ -692,15 +692,15 @@ export const Starlink3DGlobe: React.FC<Starlink3DGlobeProps> = ({
                 : "Operational Estimate"}
             </span>
           </div>
-          <span className="text-neutral-600">|</span>
+          <span className="text-cyan-500/40">|</span>
           <div className="flex items-center gap-1">
-            <Zap className="w-3.5 h-3.5 text-amber-400" />
-            <span className="text-amber-300 font-bold">1,361 W/m² AM0</span>
+            <Zap className="w-3.5 h-3.5 text-[#6effc8]" />
+            <span className="text-[#6effc8] font-bold">1,361 W/m² AM0</span>
           </div>
           {lastUpdatedIso && (
             <>
-              <span className="text-neutral-600 hidden sm:inline">|</span>
-              <span className="hidden sm:inline text-[10px] text-neutral-400">
+              <span className="text-cyan-500/40 hidden sm:inline">|</span>
+              <span className="hidden sm:inline text-[10px] text-cyan-100/75">
                 {new Date(lastUpdatedIso).toISOString().slice(0, 10)}
               </span>
             </>

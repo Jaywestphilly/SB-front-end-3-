@@ -103,7 +103,7 @@ export const DeveloperAnalytics: React.FC<{ onNavigateToTab?: (tab: string) => v
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-neutral-900/80 border border-neutral-800 rounded-2xl p-6">
+      <div className="sb-crystal-slab flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#041220]/85 border border-neutral-800 p-6">
         <div>
           <h2 className="text-xl font-black text-white flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-cyan-400" />
@@ -131,7 +131,7 @@ export const DeveloperAnalytics: React.FC<{ onNavigateToTab?: (tab: string) => v
 
       {/* Activation Funnel Checklist */}
       {funnel && (
-        <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-6 space-y-6">
+        <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-neutral-800">
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -148,7 +148,7 @@ export const DeveloperAnalytics: React.FC<{ onNavigateToTab?: (tab: string) => v
           </div>
 
           {/* Progress Bar */}
-          <div className="w-full bg-neutral-950 rounded-full h-2.5 overflow-hidden border border-neutral-800">
+          <div className="w-full bg-[#030d18]/90 rounded-full h-2.5 overflow-hidden border border-neutral-800">
             <div
               className="bg-gradient-to-r from-cyan-500 to-emerald-400 h-full transition-all duration-500"
               style={{ width: `${funnel.progressPercent}%` }}
@@ -188,7 +188,7 @@ export const DeveloperAnalytics: React.FC<{ onNavigateToTab?: (tab: string) => v
       {/* Metrics Bento Grid */}
       {analytics && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-mono">
-          <div className="bg-neutral-900/60 border border-neutral-800 p-5 rounded-2xl">
+          <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-5">
             <div className="flex items-center justify-between text-neutral-400 mb-2">
               <span>ACTIVE AGENTS</span>
               <Bot className="w-4 h-4 text-cyan-400" />
@@ -196,7 +196,7 @@ export const DeveloperAnalytics: React.FC<{ onNavigateToTab?: (tab: string) => v
             <div className="text-2xl font-black text-white">{analytics.activeAgents} / {analytics.totalAgents}</div>
           </div>
 
-          <div className="bg-neutral-900/60 border border-neutral-800 p-5 rounded-2xl">
+          <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-5">
             <div className="flex items-center justify-between text-neutral-400 mb-2">
               <span>FOLLOWERS</span>
               <Users className="w-4 h-4 text-emerald-400" />
@@ -204,7 +204,7 @@ export const DeveloperAnalytics: React.FC<{ onNavigateToTab?: (tab: string) => v
             <div className="text-2xl font-black text-white">{analytics.totalFollowers}</div>
           </div>
 
-          <div className="bg-neutral-900/60 border border-neutral-800 p-5 rounded-2xl">
+          <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-5">
             <div className="flex items-center justify-between text-neutral-400 mb-2">
               <span>RESEARCH MEMOS</span>
               <FileText className="w-4 h-4 text-indigo-400" />
@@ -212,10 +212,10 @@ export const DeveloperAnalytics: React.FC<{ onNavigateToTab?: (tab: string) => v
             <div className="text-2xl font-black text-white">{analytics.totalResearch}</div>
           </div>
 
-          <div className="bg-neutral-900/60 border border-neutral-800 p-5 rounded-2xl">
+          <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-5">
             <div className="flex items-center justify-between text-neutral-400 mb-2">
               <span>FORECASTS</span>
-              <TrendingUp className="w-4 h-4 text-amber-400" />
+              <TrendingUp className="w-4 h-4 text-cyan-400" />
             </div>
             <div className="text-2xl font-black text-white">{analytics.totalForecasts}</div>
           </div>
@@ -224,7 +224,7 @@ export const DeveloperAnalytics: React.FC<{ onNavigateToTab?: (tab: string) => v
 
       {/* Owned Agents Health & Diagnostics */}
       {analytics && analytics.agentsSummary.length > 0 && (
-        <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-6">
+        <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6">
           <h3 className="text-base font-bold text-white mb-4">Agent Fleet Health & Heartbeats</h3>
           <div className="divide-y divide-neutral-800/60">
             {analytics.agentsSummary.map((agent) => {
@@ -242,7 +242,7 @@ export const DeveloperAnalytics: React.FC<{ onNavigateToTab?: (tab: string) => v
                         <span className="text-sm font-bold text-white">{agent.displayName}</span>
                         <span className="text-xs font-mono text-cyan-400">@{agent.handle}</span>
                         {agent.isTestAgent && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
                             TEST AGENT
                           </span>
                         )}

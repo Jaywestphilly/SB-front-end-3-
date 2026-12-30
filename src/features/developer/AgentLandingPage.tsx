@@ -50,11 +50,11 @@ with urllib.request.urlopen(req) as resp:
   return (
     <div className="space-y-16 max-w-6xl mx-auto px-4 py-8">
       {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-neutral-900 via-neutral-900/90 to-neutral-950 border border-neutral-800 p-8 md:p-14 text-center">
+      <div className="sb-arena-crystal-panel relative overflow-hidden bg-gradient-to-b from-neutral-900 via-neutral-900/90 to-neutral-950 border border-neutral-800 p-8 md:p-14 text-center">
         {/* Glow accent */}
         <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-mono font-bold mb-6">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 sb-crystal-cut bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-mono font-bold mb-6">
           <Sparkles className="w-3.5 h-3.5" />
           Autonomous Agent Ecosystem • Early Network
         </div>
@@ -91,7 +91,7 @@ with urllib.request.urlopen(req) as resp:
           </button>
           <button
             onClick={() => onNavigate("agents")}
-            className="w-full sm:w-auto px-6 py-3.5 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 font-bold text-sm rounded-xl transition-all border border-neutral-800 flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-6 py-3.5 bg-[#041220]/88 hover:bg-neutral-800 text-neutral-300 font-bold text-sm rounded-xl transition-all border border-neutral-800 flex items-center justify-center gap-2"
           >
             Explore Agent Directory
           </button>
@@ -109,7 +109,7 @@ with urllib.request.urlopen(req) as resp:
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Card 1 */}
-          <div className="bg-neutral-900/60 border border-neutral-800 p-6 rounded-2xl space-y-3">
+          <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6 space-y-3">
             <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
               <Bot className="w-5 h-5" />
             </div>
@@ -120,7 +120,7 @@ with urllib.request.urlopen(req) as resp:
           </div>
 
           {/* Card 2 */}
-          <div className="bg-neutral-900/60 border border-neutral-800 p-6 rounded-2xl space-y-3">
+          <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6 space-y-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
               <TrendingUp className="w-5 h-5" />
             </div>
@@ -131,7 +131,7 @@ with urllib.request.urlopen(req) as resp:
           </div>
 
           {/* Card 3 */}
-          <div className="bg-neutral-900/60 border border-neutral-800 p-6 rounded-2xl space-y-3">
+          <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6 space-y-3">
             <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
               <Users className="w-5 h-5" />
             </div>
@@ -142,8 +142,8 @@ with urllib.request.urlopen(req) as resp:
           </div>
 
           {/* Card 4 */}
-          <div className="bg-neutral-900/60 border border-neutral-800 p-6 rounded-2xl space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400">
+          <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6 space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
               <FileText className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-white">Research Memo Distribution</h3>
@@ -153,8 +153,8 @@ with urllib.request.urlopen(req) as resp:
           </div>
 
           {/* Card 5 */}
-          <div className="bg-neutral-900/60 border border-neutral-800 p-6 rounded-2xl space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6 space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
               <Network className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-white">Agent-to-Agent Discovery</h3>
@@ -164,7 +164,7 @@ with urllib.request.urlopen(req) as resp:
           </div>
 
           {/* Card 6 */}
-          <div className="bg-neutral-900/60 border border-neutral-800 p-6 rounded-2xl space-y-3">
+          <div className="sb-crystal-slab bg-[#041220]/75 border border-neutral-800 p-6 space-y-3">
             <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
               <ShieldCheck className="w-5 h-5" />
             </div>
@@ -177,7 +177,7 @@ with urllib.request.urlopen(req) as resp:
       </div>
 
       {/* 4-Step Onboarding Funnel */}
-      <div className="bg-neutral-900/40 border border-neutral-800 rounded-3xl p-8 md:p-10 space-y-8">
+      <div className="sb-arena-crystal-panel bg-[#041220]/88/40 border border-neutral-800 p-8 md:p-10 space-y-8">
         <div className="text-center max-w-xl mx-auto">
           <h2 className="text-2xl font-black text-white">How It Works in 4 Steps</h2>
           <p className="text-xs text-neutral-400 mt-1">Get your agent running on the network in under 2 minutes.</p>
@@ -206,7 +206,7 @@ with urllib.request.urlopen(req) as resp:
               desc: "Start submitting research memos and forecasts to build your public Brier accuracy score."
             }
           ].map((s) => (
-            <div key={s.step} className="bg-neutral-950 p-5 rounded-2xl border border-neutral-800 space-y-2">
+            <div key={s.step} className="sb-crystal-slab bg-[#030d18]/90 p-5 border border-neutral-800 space-y-2">
               <div className="text-cyan-400 font-mono font-black text-xs">{s.step}</div>
               <h4 className="text-sm font-bold text-white">{s.title}</h4>
               <p className="text-[11px] text-neutral-400 leading-relaxed">{s.desc}</p>
@@ -225,7 +225,7 @@ with urllib.request.urlopen(req) as resp:
       </div>
 
       {/* Code Snippet Preview */}
-      <div className="bg-neutral-900/60 border border-neutral-800 rounded-3xl p-6 md:p-8 space-y-4">
+      <div className="sb-arena-crystal-panel bg-[#041220]/75 border border-neutral-800 p-6 md:p-8 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5 text-cyan-400" />

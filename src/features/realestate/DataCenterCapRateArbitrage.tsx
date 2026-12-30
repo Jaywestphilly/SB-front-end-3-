@@ -172,15 +172,15 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
   return (
     <div className="space-y-6 text-white animate-fadeIn">
       {/* 1. HERO BANNER */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#05111b] via-[#091e30] to-[#030a10] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
+      <div className="sb-arena-crystal-panel p-6 bg-gradient-to-br from-[#05111b] via-[#091e30] to-[#030a10] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
         <div className="absolute -right-10 -top-10 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-black uppercase tracking-wider">
                 Digital Infrastructure Asset Class
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-black uppercase tracking-wider">
                 Power-Per-Megawatt Valuation Paradigm
               </span>
             </div>
@@ -193,7 +193,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/30 text-right min-w-[210px]">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/30 text-right min-w-[210px]">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
               Active Model Asset Value
             </span>
@@ -211,7 +211,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
       {/* 2. CAP RATE COMPARISON CHART & VALUATION METRIC SHIFT */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Cap Rate Bar Chart */}
-        <div className="lg:col-span-2 p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+        <div className="sb-arena-crystal-panel lg:col-span-2 p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
@@ -264,7 +264,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
         </div>
 
         {/* Valuation Metric Comparison Box */}
-        <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-3 flex flex-col justify-between">
+        <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-3 flex flex-col justify-between">
           <div>
             <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2 border-b border-white/10 pb-2.5">
               <Cpu className="w-4 h-4 text-cyan-400" />
@@ -276,7 +276,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
           </div>
 
           <div className="space-y-3 text-xs">
-            <div className="p-3 rounded-2xl bg-neutral-900/80 border border-blue-500/20 space-y-1">
+            <div className="sb-crystal-cut p-3 bg-[#041220]/85 border border-blue-500/20 space-y-1">
               <span className="text-[10px] uppercase font-bold text-blue-400">Legacy Real Estate Metric</span>
               <div className="font-bold text-white text-sm">Price per Square Foot ($/sq ft)</div>
               <p className="text-neutral-400 text-[11px] leading-tight">
@@ -284,7 +284,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-neutral-900/80 border border-cyan-500/30 space-y-1">
+            <div className="sb-crystal-cut p-3 bg-[#041220]/85 border border-cyan-500/30 space-y-1">
               <span className="text-[10px] uppercase font-bold text-cyan-400">Modern Digital Infrastructure Metric</span>
               <div className="font-bold text-cyan-300 text-sm">Enterprise Value per Megawatt ($M/MW)</div>
               <p className="text-neutral-300 text-[11px] leading-tight">
@@ -296,7 +296,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
       </div>
 
       {/* 3. INTERACTIVE AI DATA CENTER VALUATION CALCULATOR */}
-      <div className="p-6 rounded-3xl bg-black/70 border border-cyan-500/30 space-y-6">
+      <div className="sb-arena-crystal-panel p-6 bg-[#030f18]/80 border border-cyan-500/30 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -310,9 +310,9 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
             </h3>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-neutral-900 border border-cyan-500/30 text-right">
+          <div className="p-2.5 rounded-xl bg-[#041220]/88 border border-cyan-500/30 text-right">
             <span className="text-[10px] text-neutral-400 uppercase">Contracted Lease Backlog</span>
-            <div className="text-base font-black text-purple-300">
+            <div className="text-base font-black text-sky-300">
               ${calculatedValuation.totalContractedBacklogM.toFixed(1)}M Total
             </div>
           </div>
@@ -321,7 +321,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
         {/* Input Controls */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {/* Facility Capacity MW */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">IT Power Capacity</span>
               <span className="font-mono font-black text-cyan-300">{capacityMw} MW ({capacityMw * 1000} kW)</span>
@@ -342,7 +342,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
           </div>
 
           {/* Monthly Wholesale Rent per kW */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Wholesale Rent per kW-Month</span>
               <span className="font-mono font-black text-emerald-300">${monthlyRentPerKw} / kW-Mo</span>
@@ -363,10 +363,10 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
           </div>
 
           {/* Exit Cap Rate */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Target Capitalization Rate</span>
-              <span className="font-mono font-black text-purple-300">{exitCapRatePct}%</span>
+              <span className="font-mono font-black text-sky-300">{exitCapRatePct}%</span>
             </div>
             <input
               type="range"
@@ -375,7 +375,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
               step="0.1"
               value={exitCapRatePct}
               onChange={(e) => setExitCapRatePct(Number(e.target.value))}
-              className="w-full accent-purple-400 cursor-pointer"
+              className="w-full accent-sky-400 cursor-pointer"
             />
             <div className="text-[10px] text-neutral-400 flex justify-between">
               <span>4.0% (Trophy Hyperscaler)</span>
@@ -384,7 +384,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
           </div>
 
           {/* Lease Term */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Hyperscaler NNN Lease Term</span>
               <span className="font-mono font-black text-white">{leaseTermYears} Years</span>
@@ -405,10 +405,10 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
           </div>
 
           {/* PUE Ratio */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Power Usage Effectiveness (PUE)</span>
-              <span className="font-mono font-black text-amber-300">{pueRatio}x</span>
+              <span className="font-mono font-black text-cyan-300">{pueRatio}x</span>
             </div>
             <input
               type="range"
@@ -417,7 +417,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
               step="0.05"
               value={pueRatio}
               onChange={(e) => setPueRatio(Number(e.target.value))}
-              className="w-full accent-amber-400 cursor-pointer"
+              className="w-full accent-cyan-400 cursor-pointer"
             />
             <div className="text-[10px] text-neutral-400 flex justify-between">
               <span>1.10 (Direct Liquid Cooling)</span>
@@ -426,7 +426,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
           </div>
 
           {/* Non-Pass-Through OPEX Margin */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Facility Operating Margin</span>
               <span className="font-mono font-black text-emerald-400">{100 - opexMarginPct}% NOI Margin</span>
@@ -449,34 +449,34 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
 
         {/* 4. UNDERWRITING SCORECARD */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-1.5">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-1.5">
             <span className="text-[10px] uppercase font-bold text-neutral-400">Annual Gross Revenue</span>
             <div className="text-2xl font-black text-white">${calculatedValuation.annualGrossRevenueM.toFixed(1)}M / yr</div>
             <p className="text-[11px] text-neutral-400">From {calculatedValuation.totalKw.toLocaleString()} kW wholesale capacity</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-1.5">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-1.5">
             <span className="text-[10px] uppercase font-bold text-neutral-400">Annual Net Operating Income (NOI)</span>
             <div className="text-2xl font-black text-emerald-400">${calculatedValuation.annualNoiM.toFixed(1)}M / yr</div>
             <p className="text-[11px] text-neutral-400">After facility maintenance & reserves</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-cyan-500/30 space-y-1.5">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-cyan-500/30 space-y-1.5">
             <span className="text-[10px] uppercase font-bold text-cyan-400">Implied Enterprise Value</span>
             <div className="text-2xl font-black text-cyan-300">${calculatedValuation.impliedEnterpriseValueM.toFixed(1)}M</div>
             <p className="text-[11px] text-neutral-400">Capitalized at {exitCapRatePct}% exit cap rate</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-purple-500/30 space-y-1.5">
-            <span className="text-[10px] uppercase font-bold text-purple-400">Valuation per Megawatt</span>
-            <div className="text-2xl font-black text-purple-300">${calculatedValuation.valuePerMwM.toFixed(2)}M / MW</div>
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-sky-500/30 space-y-1.5">
+            <span className="text-[10px] uppercase font-bold text-sky-400">Valuation per Megawatt</span>
+            <div className="text-2xl font-black text-sky-300">${calculatedValuation.valuePerMwM.toFixed(2)}M / MW</div>
             <p className="text-[11px] text-neutral-400">Benchmark: $3.5M–$5.5M / MW institutional standard</p>
           </div>
         </div>
       </div>
 
       {/* 5. TOP DIGITAL INFRASTRUCTURE REITS */}
-      <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+      <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
             <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
@@ -491,7 +491,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {DIGITAL_REITS.map((reit) => (
-            <div key={reit.ticker} className="p-4 rounded-2xl bg-neutral-900/80 border border-white/10 space-y-3">
+            <div key={reit.ticker} className="sb-crystal-slab p-4 bg-[#041220]/85 border border-white/10 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
@@ -517,7 +517,7 @@ export const DataCenterCapRateArbitrage: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-neutral-500 text-[10px] block">Avg Cap Rate (Q2 2026 Est.)</span>
-                  <span className="font-bold text-purple-300">{reit.avgCapRatePct}%</span>
+                  <span className="font-bold text-sky-300">{reit.avgCapRatePct}%</span>
                 </div>
               </div>
 

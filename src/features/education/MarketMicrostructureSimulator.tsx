@@ -116,7 +116,7 @@ export const MarketMicrostructureSimulator: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-cyan-950/60 via-slate-900 to-black border border-cyan-500/30">
+      <div className="sb-crystal-slab p-6 bg-gradient-to-r from-cyan-950/60 via-slate-900 to-black border border-cyan-500/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -138,7 +138,7 @@ export const MarketMicrostructureSimulator: React.FC = () => {
       </div>
 
       {/* NBBO TICKER BAR */}
-      <div className="p-4 rounded-xl bg-black/80 border border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+      <div className="p-4 rounded-xl bg-[#030f18]/85 border border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
         <div className="flex items-center gap-4">
           <span className="text-neutral-400">NBBO Ticker: <strong className="text-white">XYZ CORP</strong></span>
           <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30">
@@ -150,14 +150,14 @@ export const MarketMicrostructureSimulator: React.FC = () => {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-neutral-400">Midpoint: <strong className="text-cyan-400">${midPrice.toFixed(2)}</strong></span>
-          <span className="text-neutral-400">Spread: <strong className="text-amber-400">$0.02 (1.3 bps)</strong></span>
+          <span className="text-neutral-400">Spread: <strong className="text-cyan-400">$0.02 (1.3 bps)</strong></span>
         </div>
       </div>
 
       {/* MAIN GRID: ORDER LADDER + EXECUTION CONTROLLER */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* ORDER BOOK DEPTH LADDER */}
-        <div className="lg:col-span-7 p-5 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-4">
+        <div className="sb-crystal-slab lg:col-span-7 p-5 bg-[#041220]/90 border border-white/10 space-y-4">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
               <Layers className="w-4 h-4 text-cyan-400" />
@@ -189,7 +189,7 @@ export const MarketMicrostructureSimulator: React.FC = () => {
           </div>
 
           {/* SPREAD DIVIDER */}
-          <div className="py-2 px-3 rounded-lg bg-neutral-950 border border-cyan-500/30 flex items-center justify-between text-xs font-mono">
+          <div className="py-2 px-3 rounded-lg bg-[#030d18]/90 border border-cyan-500/30 flex items-center justify-between text-xs font-mono">
             <span className="text-neutral-400">--- SPREAD $0.02 ---</span>
             <span className="text-cyan-400 font-bold">Consolidated SIP Mid: ${midPrice.toFixed(2)}</span>
           </div>
@@ -212,9 +212,9 @@ export const MarketMicrostructureSimulator: React.FC = () => {
         </div>
 
         {/* ORDER EXECUTION SIMULATOR PANEL */}
-        <div className="lg:col-span-5 p-5 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-4">
+        <div className="sb-crystal-slab lg:col-span-5 p-5 bg-[#041220]/90 border border-white/10 space-y-4">
           <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-            <Compass className="w-4 h-4 text-amber-400" />
+            <Compass className="w-4 h-4 text-cyan-400" />
             Smart Order Router (SOR) Terminal
           </h3>
 
@@ -277,7 +277,7 @@ export const MarketMicrostructureSimulator: React.FC = () => {
                     onClick={() => setRoutingVenue(v.id as any)}
                     className={`w-full p-2 rounded-lg text-left text-xs font-mono transition-all cursor-pointer ${
                       routingVenue === v.id
-                        ? "bg-amber-500/20 text-amber-300 border border-amber-400 font-bold"
+                        ? "bg-cyan-500/20 text-cyan-300 border border-cyan-400 font-bold"
                         : "bg-neutral-950 text-neutral-400 border border-white/5 hover:text-white"
                     }`}
                   >

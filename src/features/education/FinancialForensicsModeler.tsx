@@ -116,7 +116,7 @@ export const FinancialForensicsModeler: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-cyan-950/60 via-slate-900 to-black border border-cyan-500/30">
+      <div className="sb-crystal-slab p-6 bg-gradient-to-r from-cyan-950/60 via-slate-900 to-black border border-cyan-500/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -138,10 +138,10 @@ export const FinancialForensicsModeler: React.FC = () => {
       </div>
 
       {/* MODULE 1: 3-TIER DUPONT ANALYSIS ENGINE */}
-      <div className="p-6 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-6">
+      <div className="sb-crystal-slab p-6 bg-[#041220]/90 border border-white/10 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
           <div className="flex items-center gap-2">
-            <Scale className="w-5 h-5 text-amber-400" />
+            <Scale className="w-5 h-5 text-cyan-400" />
             <h3 className="font-black text-white text-base uppercase tracking-wider">
               1. DuPont 3-Way ROE Decomposition
             </h3>
@@ -160,7 +160,7 @@ export const FinancialForensicsModeler: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Factor 1: Net Margin */}
-          <div className="p-4 rounded-xl bg-neutral-950 border border-cyan-500/20 space-y-3">
+          <div className="p-4 rounded-xl bg-[#030d18]/90 border border-cyan-500/20 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-cyan-300 uppercase">Profitability (Net Margin)</span>
               <span className="text-sm font-mono font-black text-cyan-400">{netMargin}%</span>
@@ -184,10 +184,10 @@ export const FinancialForensicsModeler: React.FC = () => {
           </div>
 
           {/* Factor 2: Asset Turnover */}
-          <div className="p-4 rounded-xl bg-neutral-950 border border-amber-500/20 space-y-3">
+          <div className="p-4 rounded-xl bg-[#030d18]/90 border border-cyan-500/20 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-amber-300 uppercase">Efficiency (Asset Turnover)</span>
-              <span className="text-sm font-mono font-black text-amber-400">{assetTurnover.toFixed(2)}x</span>
+              <span className="text-xs font-bold text-cyan-300 uppercase">Efficiency (Asset Turnover)</span>
+              <span className="text-sm font-mono font-black text-cyan-400">{assetTurnover.toFixed(2)}x</span>
             </div>
             <input
               type="range"
@@ -199,7 +199,7 @@ export const FinancialForensicsModeler: React.FC = () => {
                 triggerHaptic("selection");
                 setAssetTurnover(parseFloat(e.target.value));
               }}
-              className="w-full accent-amber-400"
+              className="w-full accent-cyan-400"
             />
             <div className="text-[11px] text-neutral-400">
               Formula: <span className="font-mono text-neutral-300">Revenue ÷ Total Assets</span>
@@ -208,10 +208,10 @@ export const FinancialForensicsModeler: React.FC = () => {
           </div>
 
           {/* Factor 3: Equity Multiplier */}
-          <div className="p-4 rounded-xl bg-neutral-950 border border-purple-500/20 space-y-3">
+          <div className="p-4 rounded-xl bg-[#030d18]/90 border border-sky-500/20 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-purple-300 uppercase">Leverage (Equity Multiplier)</span>
-              <span className="text-sm font-mono font-black text-purple-400">{equityMultiplier.toFixed(2)}x</span>
+              <span className="text-xs font-bold text-sky-300 uppercase">Leverage (Equity Multiplier)</span>
+              <span className="text-sm font-mono font-black text-sky-400">{equityMultiplier.toFixed(2)}x</span>
             </div>
             <input
               type="range"
@@ -223,7 +223,7 @@ export const FinancialForensicsModeler: React.FC = () => {
                 triggerHaptic("selection");
                 setEquityMultiplier(parseFloat(e.target.value));
               }}
-              className="w-full accent-purple-400"
+              className="w-full accent-sky-400"
             />
             <div className="text-[11px] text-neutral-400">
               Formula: <span className="font-mono text-neutral-300">Total Assets ÷ Shareholders' Equity</span>
@@ -233,14 +233,14 @@ export const FinancialForensicsModeler: React.FC = () => {
         </div>
 
         {/* DuPont Formula Banner */}
-        <div className="p-3.5 rounded-xl bg-black/80 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+        <div className="p-3.5 rounded-xl bg-[#030f18]/85 border border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
           <span className="text-neutral-400">DuPont Equation:</span>
           <div className="flex items-center gap-2 text-white">
             <span className="text-cyan-400">{netMargin}%</span>
             <span className="text-neutral-600">×</span>
-            <span className="text-amber-400">{assetTurnover.toFixed(2)}x</span>
+            <span className="text-cyan-400">{assetTurnover.toFixed(2)}x</span>
             <span className="text-neutral-600">×</span>
-            <span className="text-purple-400">{equityMultiplier.toFixed(2)}x</span>
+            <span className="text-sky-400">{equityMultiplier.toFixed(2)}x</span>
             <span className="text-neutral-600">=</span>
             <span className="text-emerald-400 font-bold">{calculatedRoe.toFixed(2)}% ROE</span>
           </div>
@@ -248,7 +248,7 @@ export const FinancialForensicsModeler: React.FC = () => {
       </div>
 
       {/* MODULE 2: EBITDA-TO-FREE CASH FLOW WATERFALL */}
-      <div className="p-6 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-6">
+      <div className="sb-crystal-slab p-6 bg-[#041220]/90 border border-white/10 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
           <div className="flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-emerald-400" />
@@ -302,7 +302,7 @@ export const FinancialForensicsModeler: React.FC = () => {
             <div>
               <div className="flex justify-between text-xs font-bold text-neutral-300 mb-1">
                 <span>CapEx (% of Revenue)</span>
-                <span className="font-mono text-orange-400">{capexPercent}% (${capex.toFixed(0)}M)</span>
+                <span className="font-mono text-teal-400">{capexPercent}% (${capex.toFixed(0)}M)</span>
               </div>
               <input
                 type="range"
@@ -311,14 +311,14 @@ export const FinancialForensicsModeler: React.FC = () => {
                 step="0.5"
                 value={capexPercent}
                 onChange={(e) => setCapexPercent(parseFloat(e.target.value))}
-                className="w-full accent-orange-400"
+                className="w-full accent-teal-400"
               />
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-bold text-neutral-300 mb-1">
                 <span>Net Working Capital (NWC) Investment</span>
-                <span className="font-mono text-amber-400">${nwcChange}M</span>
+                <span className="font-mono text-cyan-400">${nwcChange}M</span>
               </div>
               <input
                 type="range"
@@ -327,13 +327,13 @@ export const FinancialForensicsModeler: React.FC = () => {
                 step="5"
                 value={nwcChange}
                 onChange={(e) => setNwcChange(parseFloat(e.target.value))}
-                className="w-full accent-amber-400"
+                className="w-full accent-cyan-400"
               />
             </div>
           </div>
 
           {/* Chart Column */}
-          <div className="lg:col-span-7 bg-neutral-950 p-4 rounded-xl border border-white/5 flex flex-col justify-between">
+          <div className="lg:col-span-7 bg-[#030d18]/90 p-4 rounded-xl border border-white/5 flex flex-col justify-between">
             <h4 className="text-xs font-mono text-neutral-400 uppercase mb-2">Cash Flow Conversion Waterfall ($ Millions)</h4>
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -364,7 +364,7 @@ export const FinancialForensicsModeler: React.FC = () => {
       </div>
 
       {/* MODULE 3: BENEISH M-SCORE FORENSIC FRAUD DETECTOR */}
-      <div className="p-6 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-6">
+      <div className="sb-crystal-slab p-6 bg-[#041220]/90 border border-white/10 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
           <div className="flex items-center gap-2">
             <AlertTriangle className={`w-5 h-5 ${isManipulationRisk ? "text-red-400" : "text-emerald-400"}`} />
@@ -388,14 +388,14 @@ export const FinancialForensicsModeler: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-black/60 border border-white/10 text-xs text-neutral-300 space-y-2">
+        <div className="p-4 rounded-xl bg-[#030f18]/78 border border-white/10 text-xs text-neutral-300 space-y-2">
           <p>
             <strong>Rule of Thumb:</strong> A Beneish M-Score <strong>greater than -1.78</strong> indicates a high probability that the firm is artificially inflating earnings through aggressive revenue recognition, deferred expenses, or unusual inventory capitalizations.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-3.5 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-3.5 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex justify-between text-xs font-bold">
               <span className="text-neutral-300">DSRI (Receivables Index)</span>
               <span className="font-mono text-cyan-400">{dsri}x</span>
@@ -412,10 +412,10 @@ export const FinancialForensicsModeler: React.FC = () => {
             <p className="text-[10px] text-neutral-500">DSO vs Prior Year (&gt;1.0 means receivables outpaced sales).</p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-3.5 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex justify-between text-xs font-bold">
               <span className="text-neutral-300">GMI (Gross Margin Index)</span>
-              <span className="font-mono text-amber-400">{gmi}x</span>
+              <span className="font-mono text-cyan-400">{gmi}x</span>
             </div>
             <input
               type="range"
@@ -424,15 +424,15 @@ export const FinancialForensicsModeler: React.FC = () => {
               step="0.05"
               value={gmi}
               onChange={(e) => setGmi(parseFloat(e.target.value))}
-              className="w-full accent-amber-400"
+              className="w-full accent-cyan-400"
             />
             <p className="text-[10px] text-neutral-500">Prior Margin ÷ Current Margin (&gt;1.0 means margins deteriorated).</p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-3.5 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex justify-between text-xs font-bold">
               <span className="text-neutral-300">AQI (Asset Quality Index)</span>
-              <span className="font-mono text-purple-400">{aqi}x</span>
+              <span className="font-mono text-sky-400">{aqi}x</span>
             </div>
             <input
               type="range"
@@ -441,12 +441,12 @@ export const FinancialForensicsModeler: React.FC = () => {
               step="0.05"
               value={aqi}
               onChange={(e) => setAqi(parseFloat(e.target.value))}
-              className="w-full accent-purple-400"
+              className="w-full accent-sky-400"
             />
             <p className="text-[10px] text-neutral-500">Non-current assets other than PP&E (&gt;1.0 means capitalising expenses).</p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-neutral-950 border border-white/5 space-y-2">
+          <div className="p-3.5 rounded-xl bg-[#030d18]/90 border border-white/5 space-y-2">
             <div className="flex justify-between text-xs font-bold">
               <span className="text-neutral-300">TATA (Total Accruals)</span>
               <span className="font-mono text-emerald-400">{tata}</span>

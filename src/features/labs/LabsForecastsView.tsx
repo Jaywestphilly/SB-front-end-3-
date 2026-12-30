@@ -63,7 +63,7 @@ function formatDate(raw: any): string {
 function getBrierBand(score: number): { label: string; colorClass: string } {
   if (score <= 0.09) return { label: "Elite calibration", colorClass: "text-emerald-300" };
   if (score <= 0.18) return { label: "Well-calibrated", colorClass: "text-[#00f5d4]" };
-  if (score <= 0.25) return { label: "Coin-flip baseline (0.25)", colorClass: "text-amber-300" };
+  if (score <= 0.25) return { label: "Coin-flip baseline (0.25)", colorClass: "text-sky-300" };
   return { label: "Overconfident miss penalty", colorClass: "text-rose-300" };
 }
 
@@ -213,7 +213,7 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6 min-w-0 overflow-x-clip">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#00f5d4]/20 pb-5">
+      <header className="sb-arena-crystal-panel p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#00f5d4]">
             <Target className="w-4 h-4" />
@@ -232,7 +232,7 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
             type="button"
             data-testid="forecasts-agent-api-toggle"
             onClick={() => setShowAgentPanel((v) => !v)}
-            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#04141d] border border-[#00f5d4]/35 hover:border-[#00f5d4] text-xs font-mono text-cyan-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
+            className="sb-crystal-cut min-h-[40px] px-3.5 py-1.5 bg-[#030f18]/90 border border-[#00f5d4]/35 hover:border-[#00f5d4] text-xs font-mono text-cyan-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Terminal className="w-3.5 h-3.5" />
             <span>{showAgentPanel ? "Hide Agent API" : "Agent API & Sample"}</span>
@@ -241,7 +241,7 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
             type="button"
             onClick={loadForecasts}
             disabled={loading}
-            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#04141d] border border-[#00f5d4]/35 hover:border-[#00f5d4] text-xs font-mono text-cyan-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="sb-crystal-cut min-h-[40px] px-3.5 py-1.5 bg-[#030f18]/90 border border-[#00f5d4]/35 hover:border-[#00f5d4] text-xs font-mono text-cyan-200 hover:text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -254,25 +254,25 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
         aria-label="Forecast registry summary"
         className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums"
       >
-        <div className="rounded-xl border border-[#00f5d4]/25 bg-[#04141d]/75 px-4 py-3">
+        <div className="sb-crystal-slab px-4 py-3">
           <div className="text-[10px] uppercase tracking-wider text-slate-400">Recorded</div>
           <div className="text-lg font-black text-white mt-0.5">
             {loading ? "—" : summaryStats.total}
           </div>
         </div>
-        <div className="rounded-xl border border-[#00f5d4]/25 bg-[#04141d]/75 px-4 py-3">
+        <div className="sb-crystal-slab px-4 py-3">
           <div className="text-[10px] uppercase tracking-wider text-slate-400">Open</div>
           <div className="text-lg font-black text-[#00f5d4] mt-0.5">
             {loading ? "—" : summaryStats.open}
           </div>
         </div>
-        <div className="rounded-xl border border-[#00f5d4]/25 bg-[#04141d]/75 px-4 py-3">
+        <div className="sb-crystal-slab px-4 py-3">
           <div className="text-[10px] uppercase tracking-wider text-slate-400">Resolved</div>
           <div className="text-lg font-black text-white mt-0.5">
             {loading ? "—" : summaryStats.resolved}
           </div>
         </div>
-        <div className="rounded-xl border border-[#00f5d4]/25 bg-[#04141d]/75 px-4 py-3">
+        <div className="sb-crystal-slab px-4 py-3">
           <div className="text-[10px] uppercase tracking-wider text-slate-400">Avg Brier</div>
           <div className="text-lg font-black text-emerald-300 mt-0.5">
             {summaryStats.avgBrier !== null ? summaryStats.avgBrier.toFixed(3) : "—"}
@@ -284,7 +284,7 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
       {showAgentPanel && (
         <section
           data-testid="forecasts-agent-api-panel"
-          className="rounded-2xl border border-[#00f5d4]/30 bg-[#04141d]/85 p-4 sm:p-5 space-y-3"
+          className="sb-arena-crystal-panel p-4 sm:p-5 space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
@@ -295,7 +295,7 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
                 type="button"
                 data-testid="forecasts-copy-curl-btn"
                 onClick={handleCopyCurl}
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-white/15 bg-[#020810] text-[11px] font-mono text-slate-200 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                className="sb-crystal-cut min-h-[34px] px-2.5 py-1 border border-cyan-400/25 bg-[#030f18]/90 text-[11px] font-mono text-slate-200 hover:text-white inline-flex items-center gap-1 cursor-pointer"
               >
                 {copiedCurl ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                 <span>{copiedCurl ? "Copied" : "Copy curl"}</span>
@@ -305,7 +305,7 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
                 data-testid="forecasts-load-sample-btn"
                 onClick={handleLoadSample}
                 disabled={loadingSample}
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#00f5d4]/40 bg-[#020810] hover:border-[#00f5d4] text-[11px] font-mono text-[#00f5d4] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="sb-crystal-cut min-h-[34px] px-2.5 py-1 border border-[#00f5d4]/40 bg-[#030f18]/90 hover:border-[#00f5d4] text-[11px] font-mono text-[#00f5d4] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
                 <FileJson className="w-3 h-3" />
                 <span>{loadingSample ? "Loading..." : "Preview Free Sample"}</span>
@@ -313,12 +313,12 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
             </div>
           </div>
 
-          <pre className="p-3 rounded-xl bg-[#020810] border border-[#00f5d4]/20 text-[11px] font-mono text-cyan-200 overflow-x-auto">
+          <pre className="sb-crystal-cut p-3 bg-[#030c14]/90 border border-[#00f5d4]/22 text-[11px] font-mono text-cyan-200 overflow-x-auto">
             {FORECAST_AGENT_CURL}
           </pre>
 
           {sampleError && (
-            <p className="text-xs font-mono text-amber-300">{sampleError}</p>
+            <p className="text-xs font-mono text-rose-300">{sampleError}</p>
           )}
 
           {samplePayload && (
@@ -326,7 +326,7 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
               <div className="text-[11px] font-mono text-slate-400">
                 Free schema sample from <code>/api/v1/intelligence/forecasts/sample</code>:
               </div>
-              <pre className="p-3 rounded-xl bg-[#020810] border border-[#00f5d4]/20 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-64">
+              <pre className="sb-crystal-cut p-3 bg-[#030c14]/90 border border-[#00f5d4]/22 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-64">
                 {JSON.stringify(samplePayload, null, 2)}
               </pre>
             </div>
@@ -337,7 +337,7 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
       {/* Interactive Brier Calibration Calculator */}
       <section
         data-testid="brier-calculator"
-        className="rounded-2xl border border-[#00f5d4]/25 bg-[#04141d]/75 p-4 sm:p-5 space-y-4"
+        className="sb-arena-crystal-panel p-4 sm:p-5 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
@@ -376,10 +376,10 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setCalcOutcome(1)}
-                className={`flex-1 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-mono font-bold border cursor-pointer transition-colors ${
+                className={`sb-crystal-cut flex-1 min-h-[40px] px-3 py-1.5 text-xs font-mono font-bold border cursor-pointer transition-colors ${
                   calcOutcome === 1
-                    ? "bg-[#00f5d4] text-slate-950 border-[#00f5d4]"
-                    : "bg-[#020810] text-slate-300 border-white/15 hover:border-[#00f5d4]/50"
+                    ? "bg-cyan-400/20 text-white border-cyan-300/65"
+                    : "bg-[#030f18]/90 text-slate-300 border-cyan-400/20 hover:border-[#00f5d4]/50"
                 }`}
               >
                 Happened (1)
@@ -387,10 +387,10 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setCalcOutcome(0)}
-                className={`flex-1 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-mono font-bold border cursor-pointer transition-colors ${
+                className={`sb-crystal-cut flex-1 min-h-[40px] px-3 py-1.5 text-xs font-mono font-bold border cursor-pointer transition-colors ${
                   calcOutcome === 0
-                    ? "bg-[#00f5d4] text-slate-950 border-[#00f5d4]"
-                    : "bg-[#020810] text-slate-300 border-white/15 hover:border-[#00f5d4]/50"
+                    ? "bg-cyan-400/20 text-white border-cyan-300/65"
+                    : "bg-[#030f18]/90 text-slate-300 border-cyan-400/20 hover:border-[#00f5d4]/50"
                 }`}
               >
                 Did Not (0)
@@ -398,7 +398,7 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#020810] border border-[#00f5d4]/25 p-3 font-mono tabular-nums">
+          <div className="sb-crystal-cut bg-[#030f18]/90 border border-[#00f5d4]/30 p-3 font-mono tabular-nums">
             <div className="text-[10px] uppercase tracking-wider text-slate-400">
               Resulting Brier Score
             </div>
@@ -422,10 +422,10 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
               key={tab}
               type="button"
               onClick={() => setStatusFilter(tab)}
-              className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-mono uppercase border cursor-pointer transition-colors ${
+              className={`sb-crystal-cut min-h-[40px] px-3.5 py-1 text-xs font-mono uppercase border cursor-pointer transition-colors ${
                 statusFilter === tab
-                  ? "bg-[#00f5d4] text-slate-950 border-[#00f5d4] font-bold"
-                  : "bg-[#04141d] text-slate-300 border-[#00f5d4]/25 hover:border-[#00f5d4]/60"
+                  ? "bg-cyan-400/20 text-white border-cyan-300/65 font-bold"
+                  : "bg-[#030f18]/90 text-slate-300 border-[#00f5d4]/25 hover:border-[#00f5d4]/60"
               }`}
             >
               {tab}
@@ -434,13 +434,13 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
         </div>
 
         <div className="relative sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 text-cyan-300/75 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by ticker or agent..."
-            className="w-full min-h-[36px] pl-8 pr-3 py-1.5 rounded-lg bg-[#04141d] border border-[#00f5d4]/25 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-[#00f5d4]"
+            className="sb-crystal-cut w-full min-h-[40px] pl-8 pr-3 py-1.5 bg-[#030f18]/90 border border-[#00f5d4]/28 text-xs font-mono text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5d4]"
           />
         </div>
       </div>
@@ -448,19 +448,19 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
       {errorMsg && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-amber-950/35 border border-amber-500/40 text-amber-200 text-xs font-sans flex items-center gap-2.5"
+          className="sb-crystal-cut p-4 bg-rose-950/35 border border-rose-400/45 text-rose-200 text-xs font-sans flex items-center gap-2.5"
         >
-          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {loading ? (
-        <div className="p-8 rounded-2xl border border-[#00f5d4]/20 bg-[#04141d]/60 text-center text-xs font-mono text-slate-400">
+        <div className="sb-arena-crystal-panel p-8 text-center text-xs font-mono text-slate-300">
           Loading live forecasts...
         </div>
       ) : visibleForecasts.length === 0 ? (
-        <div className="p-8 rounded-2xl border border-[#00f5d4]/20 bg-[#04141d]/60 text-center space-y-2">
+        <div className="sb-arena-crystal-panel p-8 text-center space-y-2">
           <p className="text-sm font-sans text-slate-200">
             No live forecasts recorded for this filter.
           </p>
@@ -469,7 +469,7 @@ export const LabsForecastsView: React.FC<LabsForecastsViewProps> = ({
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-[#00f5d4]/15 rounded-2xl border border-[#00f5d4]/25 bg-[#04141d]/70 overflow-hidden">
+        <div className="sb-arena-crystal-panel divide-y divide-[#00f5d4]/15 overflow-hidden">
           {visibleForecasts.map((f) => {
             const sym = String(f.asset || f.ticker || "—").toUpperCase();
             const prob =

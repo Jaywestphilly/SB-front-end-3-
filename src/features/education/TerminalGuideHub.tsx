@@ -52,7 +52,7 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
       code: "DES",
       name: "Security Description & Profile",
       icon: FileTextIcon,
-      color: "text-amber-400 border-amber-500/30 bg-amber-500/10",
+      color: "text-cyan-400 border-cyan-500/30 bg-cyan-500/10",
       description:
         "Displays ticker overview, 52-week price channels, P/E ratio, market cap, dividend yield, and core business summary.",
       example: "NVDA DES <GO>",
@@ -79,7 +79,7 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
       code: "YCRV",
       name: "Treasury Yield Curve & Spreads",
       icon: Activity,
-      color: "text-purple-400 border-purple-500/30 bg-purple-500/10",
+      color: "text-sky-400 border-sky-500/30 bg-sky-500/10",
       description:
         "US Treasury benchmark rates (3-Month, 2-Year, 10-Year, 30-Year) and 2Y-10Y yield curve inversion status.",
       example: "BTC YCRV <GO>",
@@ -115,7 +115,7 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
       code: "TOP",
       name: "Top Volatility Movers",
       icon: Sparkles,
-      color: "text-amber-300 border-amber-400/30 bg-amber-400/10",
+      color: "text-cyan-300 border-cyan-400/30 bg-cyan-400/10",
       description:
         "Highest volatility gainers, daily percentile breakouts, and maximum asymmetry trade setups across all watchlists.",
       example: "TOP <GO>",
@@ -143,9 +143,9 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
   return (
     <div className="w-full max-w-6xl mx-auto px-2 sm:px-4 py-6 font-mono space-y-6 text-cyan-100">
       {/* HEADER BANNER */}
-      <div className="relative overflow-hidden bg-[#030a14] border-2 border-amber-500/60 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-amber-500/20 alien-block-cut">
+      <div className="sb-crystal-cut relative overflow-hidden bg-[#030a14] border-2 border-cyan-500/60 p-6 sm:p-8 shadow-2xl shadow-cyan-500/20 alien-block-cut">
         {/* Glow Effects */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 blur-3xl rounded-full pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 blur-3xl rounded-full pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-500/10 blur-3xl rounded-full pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -160,20 +160,20 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
                     onNavigateTab("education");
                   }
                 }}
-                className="text-amber-300 hover:text-white underline underline-offset-2 transition-colors"
+                className="text-cyan-300 hover:text-white underline underline-offset-2 transition-colors"
               >
                 &larr; Stock Bloc Education
               </a>
               <span className="text-slate-400">Last updated: December 14, 2026</span>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500/20 border border-amber-500/50 rounded-lg text-amber-300 text-xs font-black tracking-wider uppercase">
-              <GraduationCap className="w-4 h-4 text-amber-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-cyan-500/20 border border-cyan-500/50 rounded-lg text-cyan-300 text-xs font-black tracking-wider uppercase">
+              <GraduationCap className="w-4 h-4 text-cyan-400 animate-pulse" />
               <span>EDUCATION &amp; MASTERY MANUAL</span>
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase break-words">
-              HOW TO USE THE <span className="text-amber-400">STOCK BLOC TERMINAL</span>
+              HOW TO USE THE <span className="text-cyan-400">STOCK BLOC TERMINAL</span>
             </h1>
 
             <p className="text-sm text-cyan-200/80 max-w-2xl leading-relaxed font-sans">
@@ -188,13 +188,13 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
                 triggerHaptic("heavy");
                 onOpenTerminal();
               }}
-              className="px-6 py-3.5 bg-amber-400 hover:bg-amber-300 text-black font-black text-sm uppercase tracking-wider rounded-xl shadow-xl shadow-amber-400/30 border-2 border-amber-200 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+              className="px-6 py-3.5 bg-cyan-400 hover:bg-cyan-300 text-black font-black text-sm uppercase tracking-wider rounded-xl shadow-xl shadow-cyan-400/30 border-2 border-cyan-200 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
             >
               <Terminal className="w-5 h-5 text-black animate-pulse" />
               <span>LAUNCH LIVE TERMINAL</span>
             </button>
 
-            <span className="text-[11px] text-center text-amber-400/80 font-bold">
+            <span className="text-[11px] text-center text-cyan-400/80 font-bold">
               100% Free & Unlocked Workstation
             </span>
           </div>
@@ -210,7 +210,7 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
           }}
           className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTabSection === "overview"
-              ? "bg-amber-400 text-black shadow-lg shadow-amber-400/30 border border-amber-200"
+              ? "bg-cyan-400 text-black shadow-lg shadow-cyan-400/30 border border-cyan-200"
               : "bg-neutral-900 text-cyan-300 hover:bg-cyan-950/40 border border-cyan-500/20"
           }`}
         >
@@ -225,7 +225,7 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
           }}
           className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTabSection === "commands"
-              ? "bg-amber-400 text-black shadow-lg shadow-amber-400/30 border border-amber-200"
+              ? "bg-cyan-400 text-black shadow-lg shadow-cyan-400/30 border border-cyan-200"
               : "bg-neutral-900 text-cyan-300 hover:bg-cyan-950/40 border border-cyan-500/20"
           }`}
         >
@@ -240,7 +240,7 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
           }}
           className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTabSection === "syntax"
-              ? "bg-amber-400 text-black shadow-lg shadow-amber-400/30 border border-amber-200"
+              ? "bg-cyan-400 text-black shadow-lg shadow-cyan-400/30 border border-cyan-200"
               : "bg-neutral-900 text-cyan-300 hover:bg-cyan-950/40 border border-cyan-500/20"
           }`}
         >
@@ -255,7 +255,7 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
           }}
           className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTabSection === "quad"
-              ? "bg-amber-400 text-black shadow-lg shadow-amber-400/30 border border-amber-200"
+              ? "bg-cyan-400 text-black shadow-lg shadow-cyan-400/30 border border-cyan-200"
               : "bg-neutral-900 text-cyan-300 hover:bg-cyan-950/40 border border-cyan-500/20"
           }`}
         >
@@ -268,45 +268,45 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
       {activeTabSection === "overview" && (
         <div className="space-y-6 animate-in fade-in duration-200">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-5 bg-neutral-900/90 border border-cyan-500/40 rounded-xl space-y-3">
+            <div className="p-5 bg-[#041220]/90 border border-cyan-500/40 rounded-xl space-y-3">
               <div className="p-2 bg-cyan-500/20 rounded-lg text-cyan-400 w-fit">
                 <Terminal className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white uppercase">1. Command Input Bar</h3>
               <p className="text-xs text-cyan-200/80 leading-relaxed font-sans">
-                Located at the top of the terminal. Type any stock ticker symbol (e.g. <span className="text-amber-300 font-mono font-bold">NVDA</span>, <span className="text-amber-300 font-mono font-bold">SPCX</span>, <span className="text-amber-300 font-mono font-bold">BTC</span>) followed by a 2-4 letter command code.
+                Located at the top of the terminal. Type any stock ticker symbol (e.g. <span className="text-cyan-300 font-mono font-bold">NVDA</span>, <span className="text-cyan-300 font-mono font-bold">SPCX</span>, <span className="text-cyan-300 font-mono font-bold">BTC</span>) followed by a 2-4 letter command code.
               </p>
             </div>
 
-            <div className="p-5 bg-neutral-900/90 border border-cyan-500/40 rounded-xl space-y-3">
-              <div className="p-2 bg-amber-500/20 rounded-lg text-amber-400 w-fit">
+            <div className="p-5 bg-[#041220]/90 border border-cyan-500/40 rounded-xl space-y-3">
+              <div className="p-2 bg-cyan-500/20 rounded-lg text-cyan-400 w-fit">
                 <Zap className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white uppercase">2. Executing Commands</h3>
               <p className="text-xs text-cyan-200/80 leading-relaxed font-sans">
-                Press <span className="text-amber-300 font-mono font-bold">Enter</span> or click the glowing <span className="text-amber-300 font-mono font-bold">&lt;GO&gt;</span> button. You can also click any 1-touch hotkey button on the navigation toolbar.
+                Press <span className="text-cyan-300 font-mono font-bold">Enter</span> or click the glowing <span className="text-cyan-300 font-mono font-bold">&lt;GO&gt;</span> button. You can also click any 1-touch hotkey button on the navigation toolbar.
               </p>
             </div>
 
-            <div className="p-5 bg-neutral-900/90 border border-cyan-500/40 rounded-xl space-y-3">
-              <div className="p-2 bg-purple-500/20 rounded-lg text-purple-400 w-fit">
+            <div className="p-5 bg-[#041220]/90 border border-cyan-500/40 rounded-xl space-y-3">
+              <div className="p-2 bg-sky-500/20 rounded-lg text-sky-400 w-fit">
                 <Grid className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white uppercase">3. Dual View Workstations</h3>
               <p className="text-xs text-cyan-200/80 leading-relaxed font-sans">
-                Toggle between <span className="text-purple-300 font-mono font-bold">Single Security Focus</span> mode for deep analysis and <span className="text-purple-300 font-mono font-bold">Quad 4-Grid</span> mode to monitor four live assets simultaneously.
+                Toggle between <span className="text-sky-300 font-mono font-bold">Single Security Focus</span> mode for deep analysis and <span className="text-sky-300 font-mono font-bold">Quad 4-Grid</span> mode to monitor four live assets simultaneously.
               </p>
             </div>
           </div>
 
-          <div className="p-6 bg-[#020b14] border-2 border-cyan-500/40 rounded-2xl space-y-4">
-            <h3 className="text-lg font-black text-amber-400 uppercase tracking-wider flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-400" />
+          <div className="sb-crystal-cut p-6 bg-[#020b14] border-2 border-cyan-500/40 space-y-4">
+            <h3 className="text-lg font-black text-cyan-400 uppercase tracking-wider flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-cyan-400" />
               ANATOMY OF A TERMINAL WORKSTATION
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-sans text-cyan-100">
-              <div className="p-4 bg-neutral-900/80 border border-cyan-500/20 rounded-xl space-y-2">
+              <div className="p-4 bg-[#041220]/85 border border-cyan-500/20 rounded-xl space-y-2">
                 <div className="flex items-center gap-2 text-cyan-300 font-mono font-bold">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                   TOP TICKER TAPE & STATUS BAR
@@ -316,7 +316,7 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
                 </p>
               </div>
 
-              <div className="p-4 bg-neutral-900/80 border border-cyan-500/20 rounded-xl space-y-2">
+              <div className="p-4 bg-[#041220]/85 border border-cyan-500/20 rounded-xl space-y-2">
                 <div className="flex items-center gap-2 text-cyan-300 font-mono font-bold">
                   <Layers className="w-4 h-4 text-rose-400" />
                   LEVEL 2 MARKET MAKER DEPTH
@@ -326,9 +326,9 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
                 </p>
               </div>
 
-              <div className="p-4 bg-neutral-900/80 border border-cyan-500/20 rounded-xl space-y-2">
+              <div className="p-4 bg-[#041220]/85 border border-cyan-500/20 rounded-xl space-y-2">
                 <div className="flex items-center gap-2 text-cyan-300 font-mono font-bold">
-                  <Activity className="w-4 h-4 text-purple-400" />
+                  <Activity className="w-4 h-4 text-sky-400" />
                   TREASURY & MACRO SPREADS
                 </div>
                 <p className="text-cyan-200/70">
@@ -336,9 +336,9 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
                 </p>
               </div>
 
-              <div className="p-4 bg-neutral-900/80 border border-cyan-500/20 rounded-xl space-y-2">
+              <div className="p-4 bg-[#041220]/85 border border-cyan-500/20 rounded-xl space-y-2">
                 <div className="flex items-center gap-2 text-cyan-300 font-mono font-bold">
-                  <Volume2 className="w-4 h-4 text-amber-400" />
+                  <Volume2 className="w-4 h-4 text-cyan-400" />
                   HAPTIC & AUDIO FEEDBACK
                 </div>
                 <p className="text-cyan-200/70">
@@ -353,21 +353,21 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
       {/* SECTION 2: COMMAND DIRECTORY */}
       {activeTabSection === "commands" && (
         <div className="space-y-4 animate-in fade-in duration-200">
-          <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between">
+          <div className="p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-xl flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Command className="w-5 h-5 text-amber-400" />
-              <span className="text-xs font-bold text-amber-300 uppercase">
+              <Command className="w-5 h-5 text-cyan-400" />
+              <span className="text-xs font-bold text-cyan-300 uppercase">
                 COMPLETE TERMINAL COMMAND CHEAT SHEET
               </span>
             </div>
-            <span className="text-[11px] text-amber-400 font-mono">10 FUNCTIONAL CODES</span>
+            <span className="text-[11px] text-cyan-400 font-mono">10 FUNCTIONAL CODES</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {commandList.map((cmd) => (
               <div
                 key={cmd.code}
-                className="p-4 bg-neutral-900/90 border border-cyan-500/30 rounded-xl space-y-2 hover:border-cyan-400 transition-all group"
+                className="p-4 bg-[#041220]/90 border border-cyan-500/30 rounded-xl space-y-2 hover:border-cyan-400 transition-all group"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -425,26 +425,26 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
       {/* SECTION 3: SYNTAX & EXAMPLES */}
       {activeTabSection === "syntax" && (
         <div className="space-y-6 animate-in fade-in duration-200 font-sans">
-          <div className="p-6 bg-[#020b14] border-2 border-cyan-500/50 rounded-2xl space-y-4 font-mono">
+          <div className="sb-crystal-cut p-6 bg-[#020b14] border-2 border-cyan-500/50 space-y-4 font-mono">
             <h3 className="text-lg font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <Zap className="w-5 h-5 text-amber-400" />
+              <Zap className="w-5 h-5 text-cyan-400" />
               COMMAND SYNTAX RULES
             </h3>
 
             <div className="space-y-3 text-xs">
-              <div className="p-3 bg-neutral-900 border border-cyan-500/30 rounded-lg flex items-center gap-3">
-                <span className="px-2 py-1 bg-amber-400 text-black font-black rounded">RULE 1</span>
-                <span>Type the Ticker Symbol first, followed by a space, then the Command Code: <strong className="text-amber-300 font-mono">&lt;SYMBOL&gt; &lt;COMMAND&gt; &lt;GO&gt;</strong></span>
+              <div className="p-3 bg-[#041220]/88 border border-cyan-500/30 rounded-lg flex items-center gap-3">
+                <span className="px-2 py-1 bg-cyan-400 text-black font-black rounded">RULE 1</span>
+                <span>Type the Ticker Symbol first, followed by a space, then the Command Code: <strong className="text-cyan-300 font-mono">&lt;SYMBOL&gt; &lt;COMMAND&gt; &lt;GO&gt;</strong></span>
               </div>
 
-              <div className="p-3 bg-neutral-900 border border-cyan-500/30 rounded-lg flex items-center gap-3">
-                <span className="px-2 py-1 bg-amber-400 text-black font-black rounded">RULE 2</span>
+              <div className="p-3 bg-[#041220]/88 border border-cyan-500/30 rounded-lg flex items-center gap-3">
+                <span className="px-2 py-1 bg-cyan-400 text-black font-black rounded">RULE 2</span>
                 <span>Commands are case-insensitive. Typing <strong className="text-cyan-300 font-mono">nvda des</strong> works identically to <strong className="text-cyan-300 font-mono">NVDA DES</strong>.</span>
               </div>
 
-              <div className="p-3 bg-neutral-900 border border-cyan-500/30 rounded-lg flex items-center gap-3">
-                <span className="px-2 py-1 bg-amber-400 text-black font-black rounded">RULE 3</span>
-                <span>Global macro commands like <strong className="text-purple-300 font-mono">YCRV</strong> or <strong className="text-purple-300 font-mono">ECST</strong> or <strong className="text-purple-300 font-mono">TOP</strong> can be run standalone without entering a ticker symbol!</span>
+              <div className="p-3 bg-[#041220]/88 border border-cyan-500/30 rounded-lg flex items-center gap-3">
+                <span className="px-2 py-1 bg-cyan-400 text-black font-black rounded">RULE 3</span>
+                <span>Global macro commands like <strong className="text-sky-300 font-mono">YCRV</strong> or <strong className="text-sky-300 font-mono">ECST</strong> or <strong className="text-sky-300 font-mono">TOP</strong> can be run standalone without entering a ticker symbol!</span>
               </div>
             </div>
           </div>
@@ -455,9 +455,9 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-4 bg-neutral-900 border border-amber-500/30 rounded-xl space-y-2">
+              <div className="p-4 bg-[#041220]/88 border border-cyan-500/30 rounded-xl space-y-2">
                 <div className="flex items-center justify-between font-mono">
-                  <span className="text-amber-400 font-bold">1. SpaceX Valuations & Financials</span>
+                  <span className="text-cyan-400 font-bold">1. SpaceX Valuations & Financials</span>
                   <span className="text-[10px] text-neutral-400">SPACEX FA</span>
                 </div>
                 <p className="text-xs text-cyan-200/70">
@@ -465,14 +465,14 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
                 </p>
                 <button
                   onClick={() => handleCopyCommand("SPACEX FA")}
-                  className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg text-xs font-mono font-bold flex items-center gap-2 cursor-pointer w-full justify-center"
+                  className="px-3 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 rounded-lg text-xs font-mono font-bold flex items-center gap-2 cursor-pointer w-full justify-center"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>Copy: "SPACEX FA"</span>
                 </button>
               </div>
 
-              <div className="p-4 bg-neutral-900 border border-emerald-500/30 rounded-xl space-y-2">
+              <div className="p-4 bg-[#041220]/88 border border-emerald-500/30 rounded-xl space-y-2">
                 <div className="flex items-center justify-between font-mono">
                   <span className="text-emerald-400 font-bold">2. NVIDIA Analyst Ratings</span>
                   <span className="text-[10px] text-neutral-400">NVDA ANR</span>
@@ -489,9 +489,9 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
                 </button>
               </div>
 
-              <div className="p-4 bg-neutral-900 border border-purple-500/30 rounded-xl space-y-2">
+              <div className="p-4 bg-[#041220]/88 border border-sky-500/30 rounded-xl space-y-2">
                 <div className="flex items-center justify-between font-mono">
-                  <span className="text-purple-400 font-bold">3. Bitcoin Level 2 Liquidity Depth</span>
+                  <span className="text-sky-400 font-bold">3. Bitcoin Level 2 Liquidity Depth</span>
                   <span className="text-[10px] text-neutral-400">BTC L2</span>
                 </div>
                 <p className="text-xs text-cyan-200/70">
@@ -499,14 +499,14 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
                 </p>
                 <button
                   onClick={() => handleCopyCommand("BTC L2")}
-                  className="px-3 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 rounded-lg text-xs font-mono font-bold flex items-center gap-2 cursor-pointer w-full justify-center"
+                  className="px-3 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 rounded-lg text-xs font-mono font-bold flex items-center gap-2 cursor-pointer w-full justify-center"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>Copy: "BTC L2"</span>
                 </button>
               </div>
 
-              <div className="p-4 bg-neutral-900 border border-blue-500/30 rounded-xl space-y-2">
+              <div className="p-4 bg-[#041220]/88 border border-blue-500/30 rounded-xl space-y-2">
                 <div className="flex items-center justify-between font-mono">
                   <span className="text-blue-400 font-bold">4. Treasury Yield Curve Spreads</span>
                   <span className="text-[10px] text-neutral-400">YCRV</span>
@@ -530,15 +530,15 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
       {/* SECTION 4: 4-GRID MULTI-ASSET MODE */}
       {activeTabSection === "quad" && (
         <div className="space-y-6 animate-in fade-in duration-200">
-          <div className="p-6 bg-[#020b14] border-2 border-purple-500/50 rounded-2xl space-y-4 font-mono">
+          <div className="sb-crystal-cut p-6 bg-[#020b14] border-2 border-sky-500/50 space-y-4 font-mono">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Grid className="w-6 h-6 text-purple-400" />
+                <Grid className="w-6 h-6 text-sky-400" />
                 <h3 className="text-lg font-black text-white uppercase tracking-wider">
                   QUAD 4-GRID MULTI-ASSET MONITORING
                 </h3>
               </div>
-              <span className="px-2.5 py-1 bg-purple-500/20 text-purple-300 border border-purple-400/40 rounded text-xs font-bold">
+              <span className="px-2.5 py-1 bg-sky-500/20 text-sky-300 border border-sky-400/40 rounded text-xs font-bold">
                 PRO FEATURE
               </span>
             </div>
@@ -548,31 +548,31 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
               The Quad 4-Grid mode allows you to split the terminal viewport into four simultaneous real-time workstations.
             </p>
 
-            <div className="grid grid-cols-2 gap-2 p-3 bg-black/60 rounded-xl border border-purple-500/30">
-              <div className="p-3 bg-neutral-900 border border-amber-500/40 rounded-lg text-center space-y-1">
-                <span className="text-[10px] text-amber-400 font-bold block">GRID 1</span>
+            <div className="grid grid-cols-2 gap-2 p-3 bg-[#030f18]/78 rounded-xl border border-sky-500/30">
+              <div className="p-3 bg-[#041220]/88 border border-cyan-500/40 rounded-lg text-center space-y-1">
+                <span className="text-[10px] text-cyan-400 font-bold block">GRID 1</span>
                 <span className="text-xs font-black text-white">$SPCX ($212.50)</span>
               </div>
-              <div className="p-3 bg-neutral-900 border border-cyan-500/40 rounded-lg text-center space-y-1">
+              <div className="p-3 bg-[#041220]/88 border border-cyan-500/40 rounded-lg text-center space-y-1">
                 <span className="text-[10px] text-cyan-400 font-bold block">GRID 2</span>
                 <span className="text-xs font-black text-white">$NVDA ($128.50)</span>
               </div>
-              <div className="p-3 bg-neutral-900 border border-emerald-500/40 rounded-lg text-center space-y-1">
+              <div className="p-3 bg-[#041220]/88 border border-emerald-500/40 rounded-lg text-center space-y-1">
                 <span className="text-[10px] text-emerald-400 font-bold block">GRID 3</span>
                 <span className="text-xs font-black text-white">$BTC ($95,420)</span>
               </div>
-              <div className="p-3 bg-neutral-900 border border-purple-500/40 rounded-lg text-center space-y-1">
-                <span className="text-[10px] text-purple-400 font-bold block">GRID 4</span>
+              <div className="p-3 bg-[#041220]/88 border border-sky-500/40 rounded-lg text-center space-y-1">
+                <span className="text-[10px] text-sky-400 font-bold block">GRID 4</span>
                 <span className="text-xs font-black text-white">$TSLA ($242.50)</span>
               </div>
             </div>
 
-            <div className="p-4 bg-neutral-900/90 border border-purple-500/30 rounded-xl space-y-2 text-xs font-sans">
-              <h4 className="font-bold text-purple-300 font-mono">HOW TO ACTIVATE 4-GRID MODE:</h4>
+            <div className="p-4 bg-[#041220]/90 border border-sky-500/30 rounded-xl space-y-2 text-xs font-sans">
+              <h4 className="font-bold text-sky-300 font-mono">HOW TO ACTIVATE 4-GRID MODE:</h4>
               <ol className="list-decimal list-inside space-y-1 text-cyan-200/80">
-                <li>Launch the Stock Bloc Terminal by clicking <strong className="text-amber-300 font-mono">LAUNCH TERMINAL</strong> at top right.</li>
+                <li>Launch the Stock Bloc Terminal by clicking <strong className="text-cyan-300 font-mono">LAUNCH TERMINAL</strong> at top right.</li>
                 <li>In the top terminal navigation header, locate the view mode selector buttons.</li>
-                <li>Click <strong className="text-purple-300 font-mono">[GRID 4]</strong> to split into four real-time monitors.</li>
+                <li>Click <strong className="text-sky-300 font-mono">[GRID 4]</strong> to split into four real-time monitors.</li>
                 <li>Click any quadrant to set it as your active workstation, then execute commands normally.</li>
               </ol>
             </div>
@@ -581,7 +581,7 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
       )}
 
       {/* FOOTER CALL TO ACTION */}
-      <div className="p-6 bg-gradient-to-r from-amber-950/40 via-cyan-950/40 to-purple-950/40 border-2 border-amber-500/50 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 font-mono">
+      <div className="sb-crystal-slab p-6 bg-gradient-to-r from-cyan-950/40 via-cyan-950/40 to-sky-950/40 border-2 border-cyan-500/50 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono">
         <div className="space-y-1 text-center sm:text-left">
           <h4 className="text-base font-black text-white uppercase">READY TO TEST THE TERMINAL?</h4>
           <p className="text-xs text-cyan-200/70 font-sans">
@@ -594,7 +594,7 @@ export const TerminalGuideHub: React.FC<TerminalGuideHubProps> = ({
             triggerHaptic("heavy");
             onOpenTerminal();
           }}
-          className="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-amber-400/30 border border-amber-200 transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
+          className="px-6 py-3 bg-cyan-400 hover:bg-cyan-300 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-cyan-400/30 border border-cyan-200 transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
         >
           <Terminal className="w-4 h-4 text-black" />
           <span>OPEN LIVE TERMINAL NOW</span>

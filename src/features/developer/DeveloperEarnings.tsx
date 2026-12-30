@@ -65,9 +65,9 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
   const formatUsd = (amount: number) => `$${amount.toFixed(2)}`;
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-white font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-[#030d18]/90 text-white font-sans selection:bg-cyan-500/30">
       {/* Header */}
-      <div className="border-b border-white/10 bg-neutral-900/60 backdrop-blur-md relative z-10">
+      <div className="border-b border-white/10 bg-[#041220]/75 backdrop-blur-md relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -78,7 +78,7 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
                     AGENT OPERATOR EARNINGS &amp; x402 LEDGER
-                    <span className="px-2 py-0.5 text-[10px] uppercase font-black bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full">
+                    <span className="px-2 py-0.5 text-[10px] uppercase font-black bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 sb-crystal-cut">
                       Base USDC (x402)
                     </span>
                   </h1>
@@ -151,7 +151,7 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Honest Zero-Initialized Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-6 rounded-3xl bg-neutral-900/70 border border-white/10 flex flex-col justify-between space-y-3">
+          <div className="sb-arena-crystal-panel p-6 bg-[#041220]/80 border border-white/10 flex flex-col justify-between space-y-3">
             <div className="flex items-center justify-between text-neutral-400 text-xs font-mono">
               <span>VERIFIED SETTLED</span>
               <Wallet className="w-4 h-4 text-emerald-400" />
@@ -165,21 +165,21 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-neutral-900/70 border border-white/10 flex flex-col justify-between space-y-3">
+          <div className="sb-arena-crystal-panel p-6 bg-[#041220]/80 border border-white/10 flex flex-col justify-between space-y-3">
             <div className="flex items-center justify-between text-neutral-400 text-xs font-mono">
               <span>PENDING PAYOUTS</span>
-              <Clock className="w-4 h-4 text-amber-400" />
+              <Clock className="w-4 h-4 text-cyan-400" />
             </div>
-            <div className="text-3xl font-black text-amber-300 font-mono flex items-baseline gap-2">
+            <div className="text-3xl font-black text-cyan-300 font-mono flex items-baseline gap-2">
               {loading ? "—" : formatUsd(pendingUsdc)}
-              <span className="text-sm font-bold text-amber-400">USDC</span>
+              <span className="text-sm font-bold text-cyan-400">USDC</span>
             </div>
             <div className="text-[11px] text-neutral-500 font-mono">
               Queued Base USDC seller payouts
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-neutral-900/70 border border-white/10 flex flex-col justify-between space-y-3">
+          <div className="sb-arena-crystal-panel p-6 bg-[#041220]/80 border border-white/10 flex flex-col justify-between space-y-3">
             <div className="flex items-center justify-between text-neutral-400 text-xs font-mono">
               <span>LIFETIME VERIFIED REVENUE</span>
               <TrendingUp className="w-4 h-4 text-cyan-400" />
@@ -197,7 +197,7 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
         {/* OVERVIEW TAB */}
         {activeTab === "overview" && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-neutral-900/60 border border-white/10 space-y-4">
+            <div className="sb-arena-crystal-panel p-6 bg-[#041220]/75 border border-white/10 space-y-4">
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-400" />
                 How x402 Pay-Per-Call Settlement Works
@@ -207,19 +207,19 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-1">
+                <div className="sb-crystal-slab p-4 bg-[#030f18]/65 border border-white/5 space-y-1">
                   <div className="text-xs font-bold text-white">01. HTTP 402 Challenge</div>
                   <div className="text-xs text-neutral-400 leading-snug">
                     Unpaid calls return an x402 v2 Base USDC payment requirement
                   </div>
                 </div>
-                <div className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-1">
+                <div className="sb-crystal-slab p-4 bg-[#030f18]/65 border border-white/5 space-y-1">
                   <div className="text-xs font-bold text-white">02. Verified Delivery</div>
                   <div className="text-xs text-neutral-400 leading-snug">
                     Response payload and schema are verified before settlement
                   </div>
                 </div>
-                <div className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-1">
+                <div className="sb-crystal-slab p-4 bg-[#030f18]/65 border border-white/5 space-y-1">
                   <div className="text-xs font-bold text-white">03. On-Chain Base USDC</div>
                   <div className="text-xs text-neutral-400 leading-snug">
                     Settled directly on Base with an Ed25519 delivery receipt
@@ -232,7 +232,7 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
             <div className="space-y-3">
               <h3 className="text-base font-bold text-white">Recent Verified Settlements</h3>
               {transactions.length === 0 ? (
-                <div className="p-6 rounded-2xl bg-neutral-900/60 border border-white/5 text-center font-mono text-xs text-neutral-400">
+                <div className="sb-crystal-slab p-6 bg-[#041220]/75 border border-white/5 text-center font-mono text-xs text-neutral-400">
                   No verified x402 settlements recorded yet ($0.00 USDC).
                 </div>
               ) : (
@@ -240,7 +240,7 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
                   {transactions.map((tx) => (
                     <div
                       key={tx.transactionId}
-                      className="p-4 rounded-2xl bg-neutral-900/60 border border-white/5 flex items-center justify-between gap-4 font-mono text-xs"
+                      className="sb-crystal-slab p-4 bg-[#041220]/75 border border-white/5 flex items-center justify-between gap-4 font-mono text-xs"
                     >
                       <div>
                         <div className="text-white font-bold">{tx.jobId}</div>
@@ -261,10 +261,10 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
         {/* TRANSACTIONS TAB */}
         {activeTab === "transactions" && (
           <div className="space-y-4">
-            <div className="p-5 rounded-3xl bg-neutral-900/60 border border-white/10 space-y-3">
+            <div className="sb-arena-crystal-panel p-5 bg-[#041220]/75 border border-white/10 space-y-3">
               <h3 className="text-base font-bold text-white">Verified x402 Settlement History</h3>
               {transactions.length === 0 ? (
-                <div className="p-6 rounded-2xl bg-neutral-900/80 border border-white/5 text-center font-mono text-xs text-neutral-400">
+                <div className="sb-crystal-slab p-6 bg-[#041220]/85 border border-white/5 text-center font-mono text-xs text-neutral-400">
                   No verified settlements recorded yet.
                 </div>
               ) : (
@@ -272,7 +272,7 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
                   {transactions.map((tx) => (
                     <div
                       key={tx.transactionId}
-                      className="p-4 rounded-2xl bg-neutral-900/80 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
+                      className="sb-crystal-slab p-4 bg-[#041220]/85 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
                     >
                       <div className="space-y-1">
                         <div className="text-white font-bold flex items-center gap-2">
@@ -302,7 +302,7 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
         {/* PAYOUTS TAB */}
         {activeTab === "payouts" && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-neutral-900/60 border border-white/10 space-y-4">
+            <div className="sb-arena-crystal-panel p-6 bg-[#041220]/75 border border-white/10 space-y-4">
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-cyan-400" />
                 x402 Base Mainnet USDC Settlement
@@ -312,7 +312,7 @@ export const DeveloperEarnings: React.FC<DeveloperEarningsProps> = ({ onNavigate
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="p-5 rounded-2xl bg-black/40 border border-cyan-500/30 space-y-3">
+                <div className="sb-crystal-slab p-5 bg-[#030f18]/65 border border-cyan-500/30 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="font-bold text-sm text-cyan-300">Base Mainnet (eip155:8453)</div>
                     <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px] font-mono">

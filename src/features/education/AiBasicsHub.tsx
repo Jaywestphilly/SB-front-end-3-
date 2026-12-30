@@ -361,7 +361,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
                   <dd className="text-slate-300 leading-relaxed break-words">{tool.tryFirst}</dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[11px] uppercase tracking-wider text-amber-400">
+                  <dt className="font-mono text-[11px] uppercase tracking-wider text-cyan-400">
                     What to watch out for
                   </dt>
                   <dd className="text-slate-300 leading-relaxed break-words">{tool.watchOutFor}</dd>
@@ -620,7 +620,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
             Lesson 5 of 5
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-white break-words flex items-center gap-2">
-            <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0" />
+            <ShieldAlert className="w-5 h-5 text-cyan-400 shrink-0" />
             <span>Safety and Money</span>
           </h2>
         </div>
@@ -634,7 +634,7 @@ export const AiBasicsHub: React.FC<AiBasicsHubProps> = ({ onSelectTab }) => {
               into a chat box. Redact personal details first.
             </p>
           </div>
-          <div className="sb-terminal-card sb-accent-amber p-4 space-y-1.5">
+          <div className="sb-terminal-card sb-accent-cyan p-4 space-y-1.5">
             <h3 className="font-semibold text-white">Verify every number AI gives you</h3>
             <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
               Never move money, file taxes, or place a trade based on a number an AI generated from

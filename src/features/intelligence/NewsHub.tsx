@@ -124,10 +124,10 @@ export const getCatalystBadges = (item: {
       label: "BREAKING CATALYST",
       shortLabel: "BREAKING",
       icon: Zap,
-      colorClass: "text-amber-300",
-      bgClass: "bg-amber-950/70",
-      borderClass: "border-amber-500/50",
-      dotClass: "bg-amber-400 animate-ping",
+      colorClass: "text-cyan-300",
+      bgClass: "bg-cyan-950/70",
+      borderClass: "border-cyan-500/50",
+      dotClass: "bg-cyan-400 animate-ping",
     });
   }
 
@@ -210,10 +210,10 @@ export const getCatalystBadges = (item: {
       label: "ORBITAL / DEEP TECH",
       shortLabel: "ORBITAL",
       icon: Rocket,
-      colorClass: "text-purple-300",
-      bgClass: "bg-purple-950/70",
-      borderClass: "border-purple-500/50",
-      dotClass: "bg-purple-400 animate-pulse",
+      colorClass: "text-sky-300",
+      bgClass: "bg-sky-950/70",
+      borderClass: "border-sky-500/50",
+      dotClass: "bg-sky-400 animate-pulse",
     });
   }
 
@@ -272,7 +272,7 @@ export const getContextJumpers = (item: {
       label: "SpaceX Orbital & Dyson Dossier",
       tab: "dyson_swarm",
       icon: Rocket,
-      colorClass: "bg-purple-950/50 text-purple-300 border-purple-500/40 hover:bg-purple-500 hover:text-white",
+      colorClass: "bg-sky-950/50 text-sky-300 border-sky-500/40 hover:bg-sky-500 hover:text-white",
     });
   }
 
@@ -684,7 +684,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
   return (
     <div className="w-full flex flex-col gap-5 font-mono text-neutral-300 p-3 sm:p-5 pb-32 max-w-4xl mx-auto relative z-10 select-none">
       {/* HEADER BANNER */}
-      <div className="bg-[#020b14]/95 border-2 border-cyan-500/50 p-5 rounded-2xl alien-block-cut shadow-[0_0_30px_rgba(6,182,212,0.15)] relative overflow-hidden">
+      <div className="sb-crystal-cut bg-[#020b14]/95 border-2 border-cyan-500/50 p-5 alien-block-cut shadow-[0_0_30px_rgba(6,182,212,0.15)] relative overflow-hidden">
         {/* Ambient glow backdrop */}
         <div className="absolute -right-20 -top-20 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -left-20 -bottom-20 w-64 h-64 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -696,9 +696,9 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
                 <span
                   data-testid="news-stale-badge"
                   data-feed-status={newsFeedHealth.status}
-                  className="px-2 py-0.5 bg-amber-950/90 border border-amber-400/70 text-amber-200 text-[10px] font-black rounded tracking-widest flex items-center gap-1.5"
+                  className="px-2 py-0.5 bg-cyan-950/90 border border-cyan-400/70 text-cyan-200 text-[10px] font-black rounded tracking-widest flex items-center gap-1.5"
                 >
-                  <span className="w-1.5 h-1.5 bg-amber-400 rounded-full" />
+                  <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full" />
                   STALE FEED · {newsFeedHealth.status.toUpperCase()} ({newsFeedHealth.ageText})
                 </span>
               ) : (
@@ -746,7 +746,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
             href="https://www.youtube.com/@stockbloc"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 p-2 bg-black/60 rounded-lg border border-neutral-800 hover:border-rose-500/40 transition-colors group"
+            className="flex items-center gap-2 p-2 bg-[#030f18]/78 rounded-lg border border-neutral-800 hover:border-rose-500/40 transition-colors group"
           >
             <Youtube className="w-4 h-4 text-rose-500 group-hover:scale-110 transition-transform" />
             <div>
@@ -759,7 +759,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
             href="https://x.com/TheStockBloc"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 p-2 bg-black/60 rounded-lg border border-neutral-800 hover:border-cyan-500/40 transition-colors group"
+            className="flex items-center gap-2 p-2 bg-[#030f18]/78 rounded-lg border border-neutral-800 hover:border-cyan-500/40 transition-colors group"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="w-4 h-4 fill-white shrink-0 group-hover:scale-110 transition-transform">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -770,7 +770,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
             </div>
           </a>
 
-          <div className="flex items-center gap-2 p-2 bg-black/60 rounded-lg border border-neutral-800">
+          <div className="flex items-center gap-2 p-2 bg-[#030f18]/78 rounded-lg border border-neutral-800">
             <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
             <div>
               <span className="text-emerald-300 block leading-none">{formatTimeSinceSync(lastSyncedAt)}</span>
@@ -782,11 +782,11 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
             href="https://x.com/JayWestPhilly"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 p-2 bg-black/60 rounded-lg border border-neutral-800 hover:border-amber-500/40 transition-colors group"
+            className="flex items-center gap-2 p-2 bg-[#030f18]/78 rounded-lg border border-neutral-800 hover:border-cyan-500/40 transition-colors group"
           >
-            <TrendingUp className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
+            <TrendingUp className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
             <div>
-              <span className="text-amber-300 block leading-none">@JayWestPhilly</span>
+              <span className="text-cyan-300 block leading-none">@JayWestPhilly</span>
               <span className="text-[9px] text-neutral-500">Macro Analyst</span>
             </div>
           </a>
@@ -794,7 +794,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
       </div>
 
       {/* FILTER TABS, VIEW MODE & SEARCH BAR (Non-Clipping Responsive Two-Tier Optical Bar) */}
-      <div className="liquid-glass-slab p-3 rounded-2xl flex flex-col gap-3">
+      <div className="sb-crystal-cut liquid-glass-slab p-3 flex flex-col gap-3">
         {/* Tier 1: Feed Source Tabs (Clean wrap, zero DISPATCHES clipping) */}
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -834,8 +834,8 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
             }}
             className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap border ${
               activeTab === "NEWS_VIDEOS"
-                ? "bg-[#8b5cf6] text-white border-purple-300 shadow-[0_0_16px_rgba(139,92,246,0.35)]"
-                : "bg-[#061222]/85 text-slate-300 border-white/10 hover:text-purple-300 hover:border-purple-500/40"
+                ? "bg-[#8b5cf6] text-white border-sky-300 shadow-[0_0_16px_rgba(139,92,246,0.35)]"
+                : "bg-[#061222]/85 text-slate-300 border-white/10 hover:text-sky-300 hover:border-sky-500/40"
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
@@ -849,8 +849,8 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
             }}
             className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap border ${
               activeTab === "BOOKMARKS"
-                ? "bg-amber-400 text-slate-950 border-amber-200 shadow-[0_0_16px_rgba(245,158,11,0.3)]"
-                : "bg-[#061222]/85 text-slate-300 border-white/10 hover:text-amber-300 hover:border-amber-500/40"
+                ? "bg-cyan-400 text-slate-950 border-cyan-200 shadow-[0_0_16px_rgba(245,158,11,0.3)]"
+                : "bg-[#061222]/85 text-slate-300 border-white/10 hover:text-cyan-300 hover:border-cyan-500/40"
             }`}
           >
             <Bookmark className="w-3.5 h-3.5" />
@@ -963,9 +963,9 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
           {[
             { name: "AI", colorClass: "border-cyan-500/20 text-cyan-400 bg-cyan-950/20 hover:bg-cyan-950/40 hover:border-cyan-500/40", activeClass: "bg-cyan-400 text-black border-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.3)]" },
             { name: "Biotech", colorClass: "border-emerald-500/20 text-emerald-400 bg-emerald-950/20 hover:bg-emerald-950/40 hover:border-emerald-500/40", activeClass: "bg-emerald-400 text-black border-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.3)]" },
-            { name: "Robotics", colorClass: "border-purple-500/20 text-purple-400 bg-purple-950/20 hover:bg-purple-950/40 hover:border-purple-500/40", activeClass: "bg-purple-400 text-white border-purple-400 shadow-[0_0_10px_rgba(192,132,252,0.3)]" },
-            { name: "Self-Driving", colorClass: "border-amber-500/20 text-amber-400 bg-amber-950/20 hover:bg-amber-950/40 hover:border-amber-500/40", activeClass: "bg-amber-400 text-black border-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.3)]" },
-            { name: "Space", colorClass: "border-fuchsia-500/20 text-fuchsia-400 bg-fuchsia-950/20 hover:bg-fuchsia-950/40 hover:border-fuchsia-500/40", activeClass: "bg-fuchsia-400 text-black border-fuchsia-400 shadow-[0_0_10px_rgba(232,121,249,0.3)]" },
+            { name: "Robotics", colorClass: "border-sky-500/20 text-sky-400 bg-sky-950/20 hover:bg-sky-950/40 hover:border-sky-500/40", activeClass: "bg-sky-400 text-white border-sky-400 shadow-[0_0_10px_rgba(192,132,252,0.3)]" },
+            { name: "Self-Driving", colorClass: "border-cyan-500/20 text-cyan-400 bg-cyan-950/20 hover:bg-cyan-950/40 hover:border-cyan-500/40", activeClass: "bg-cyan-400 text-black border-cyan-400 shadow-[0_0_10px_rgba(251,191,36,0.3)]" },
+            { name: "Space", colorClass: "border-sky-500/20 text-sky-400 bg-sky-950/20 hover:bg-sky-950/40 hover:border-sky-500/40", activeClass: "bg-sky-400 text-black border-sky-400 shadow-[0_0_10px_rgba(232,121,249,0.3)]" },
             { name: "Quantum", colorClass: "border-blue-500/20 text-blue-400 bg-blue-950/20 hover:bg-blue-950/40 hover:border-blue-500/40", activeClass: "bg-blue-400 text-white border-blue-400 shadow-[0_0_10px_rgba(96,165,250,0.3)]" },
           ].map((sec) => {
             const isActive = activeTags.includes(sec.name);
@@ -990,14 +990,14 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
         {/* CATALYST / EVENT TYPE BADGE SELECTOR */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-neutral-900/80">
           <span className="text-[10px] font-black uppercase tracking-widest text-neutral-500 flex items-center gap-1 mr-1">
-            <Zap className="w-3 h-3 text-amber-500" />
+            <Zap className="w-3 h-3 text-cyan-500" />
             Catalysts:
           </span>
           {[
-            { id: "BREAKING" as CatalystType, label: "⚡ Breaking Catalyst", activeClass: "bg-amber-400 text-black border-amber-400", defaultClass: "bg-amber-950/20 border-amber-500/20 text-amber-400 hover:border-amber-500/40" },
+            { id: "BREAKING" as CatalystType, label: "⚡ Breaking Catalyst", activeClass: "bg-cyan-400 text-black border-cyan-400", defaultClass: "bg-cyan-950/20 border-cyan-500/20 text-cyan-400 hover:border-cyan-500/40" },
             { id: "MACRO_FOMC" as CatalystType, label: "🏛️ Macro / FOMC", activeClass: "bg-indigo-400 text-black border-indigo-400", defaultClass: "bg-indigo-950/20 border-indigo-500/20 text-indigo-400 hover:border-indigo-500/40" },
             { id: "WHALE_13F" as CatalystType, label: "🐋 13F / Whale Flow", activeClass: "bg-emerald-400 text-black border-emerald-400", defaultClass: "bg-emerald-950/20 border-emerald-500/20 text-emerald-400 hover:border-emerald-500/40" },
-            { id: "ORBITAL_TECH" as CatalystType, label: "🚀 Orbital / Deep Tech", activeClass: "bg-purple-400 text-white border-purple-400", defaultClass: "bg-purple-950/20 border-purple-500/20 text-purple-400 hover:border-purple-500/40" },
+            { id: "ORBITAL_TECH" as CatalystType, label: "🚀 Orbital / Deep Tech", activeClass: "bg-sky-400 text-white border-sky-400", defaultClass: "bg-sky-950/20 border-sky-500/20 text-sky-400 hover:border-sky-500/40" },
           ].map((cat) => {
             const isActive = activeCatalystFilter === cat.id;
             return (
@@ -1025,7 +1025,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
                 setSearchQuery("");
                 setSortOption("OFFICIAL");
               }}
-              className="text-[9px] font-black tracking-wider uppercase text-cyan-400 hover:text-cyan-300 ml-auto px-2 py-0.5 hover:bg-neutral-900 rounded transition-colors flex items-center gap-1 cursor-pointer"
+              className="text-[9px] font-black tracking-wider uppercase text-cyan-400 hover:text-cyan-300 ml-auto px-2 py-0.5 hover:bg-[#041220]/88 rounded transition-colors flex items-center gap-1 cursor-pointer"
             >
               <span>Reset all</span>
               <RotateCcw className="w-2.5 h-2.5" />
@@ -1038,15 +1038,15 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
       <div className="space-y-4">
         {/* BOOKMARKS EMPTY STATE */}
         {activeTab === "BOOKMARKS" && totalResultsCount === 0 && (
-          <div className="p-10 text-center border border-amber-500/20 bg-[#0a0802]/90 rounded-2xl space-y-3 shadow-xl">
-            <Bookmark className="w-10 h-10 text-amber-400 mx-auto opacity-70" />
+          <div className="sb-crystal-cut p-10 text-center border border-cyan-500/20 bg-[#0a0802]/90 space-y-3 shadow-xl">
+            <Bookmark className="w-10 h-10 text-cyan-400 mx-auto opacity-70" />
             <h3 className="text-base font-black text-white uppercase tracking-wider">No Saved Dispatches Yet</h3>
             <p className="text-xs text-neutral-400 max-w-md mx-auto leading-relaxed">
               Click the bookmark icon on any dispatch card or wire row to save items offline into your personal reading vault.
             </p>
             <button
               onClick={() => setActiveTab("ALL")}
-              className="px-4 py-2 bg-amber-400 text-black font-black text-xs rounded-lg hover:bg-amber-300 transition-colors shadow-md cursor-pointer"
+              className="px-4 py-2 bg-cyan-400 text-black font-black text-xs rounded-lg hover:bg-cyan-300 transition-colors shadow-md cursor-pointer"
             >
               Explore Live Feed
             </button>
@@ -1055,9 +1055,9 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
 
         {/* BOOKMARKS ACTION HEADER */}
         {activeTab === "BOOKMARKS" && totalResultsCount > 0 && (
-          <div className="flex items-center justify-between p-3 bg-amber-950/30 border border-amber-500/30 rounded-xl text-xs text-amber-300">
+          <div className="flex items-center justify-between p-3 bg-cyan-950/30 border border-cyan-500/30 rounded-xl text-xs text-cyan-300">
             <div className="flex items-center gap-2">
-              <BookmarkCheck className="w-4 h-4 text-amber-400" />
+              <BookmarkCheck className="w-4 h-4 text-cyan-400" />
               <span className="font-black uppercase tracking-wider">
                 Saved Bookmarks Vault ({bookmarkedIds.length} items)
               </span>
@@ -1073,9 +1073,9 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
 
         {/* COMPACT TERMINAL WIRE MODE */}
         {viewMode === "COMPACT" ? (
-          <div className="bg-[#020912]/90 border border-neutral-800 rounded-2xl overflow-hidden divide-y divide-neutral-800/80 shadow-2xl">
+          <div className="sb-crystal-cut bg-[#020912]/90 border border-neutral-800 overflow-hidden divide-y divide-neutral-800/80 shadow-2xl">
             {/* Header row */}
-            <div className="grid grid-cols-12 gap-2 p-3 bg-black/60 text-[10px] font-black uppercase tracking-widest text-neutral-500 border-b border-neutral-800">
+            <div className="grid grid-cols-12 gap-2 p-3 bg-[#030f18]/78 text-[10px] font-black uppercase tracking-widest text-neutral-500 border-b border-neutral-800">
               <div className="col-span-3 sm:col-span-2">Source / Cat</div>
               <div className="col-span-7 sm:col-span-8">Dispatch & Tickers</div>
               <div className="col-span-2 text-right">Actions</div>
@@ -1154,7 +1154,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
                 setSortOption("OFFICIAL");
                 setActiveTab("ALL");
               }}
-              className="px-4 py-1.5 bg-neutral-900 border border-neutral-700 text-cyan-300 rounded text-xs hover:bg-cyan-950 cursor-pointer"
+              className="px-4 py-1.5 bg-[#041220]/88 border border-neutral-700 text-cyan-300 rounded text-xs hover:bg-cyan-950 cursor-pointer"
             >
               Clear All Filters
             </button>
@@ -1164,7 +1164,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
 
       {/* EDUCATIONAL DISCLAIMER NOTICE */}
       <div className="p-4 border border-cyan-500/20 bg-[#020912]/90 rounded-xl text-[11px] text-neutral-400 leading-relaxed flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+        <AlertTriangle className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
         <div>
           <span className="font-bold text-white block mb-0.5">Educational Intelligence Notice</span>
           Content provided across YouTube, X (Twitter), and live dispatches is for informational, quantitative research, and educational purposes only. Stock Bloc does not provide individualized financial or investment advice.
@@ -1174,11 +1174,11 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
       {/* EMBEDDED YOUTUBE VIDEO PLAYER MODAL */}
       {activeVideoModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#030f18]/90 backdrop-blur-md animate-in fade-in duration-200"
           onClick={() => setActiveVideoModal(null)}
         >
           <div
-            className="w-full max-w-3xl bg-neutral-950 border-2 border-rose-500/80 rounded-2xl p-4 sm:p-6 alien-block-cut shadow-2xl space-y-4 relative text-white max-h-[90vh] overflow-y-auto"
+            className="sb-crystal-slab w-full max-w-3xl bg-[#030d18]/90 border-2 border-rose-500/80 p-4 sm:p-6 alien-block-cut shadow-2xl space-y-4 relative text-white max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -1191,7 +1191,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
               </div>
               <button
                 onClick={() => setActiveVideoModal(null)}
-                className="p-1.5 bg-neutral-900 border border-rose-500/40 rounded-lg text-rose-400 hover:text-white cursor-pointer"
+                className="p-1.5 bg-[#041220]/88 border border-rose-500/40 rounded-lg text-rose-400 hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1215,7 +1215,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
                   alt={activeVideoModal.title}
                   className="w-full h-full object-cover opacity-70"
                 />
-                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                <div className="absolute inset-0 bg-[#030f18]/65 flex items-center justify-center">
                   <a
                     href={activeVideoModal.watchUrl || activeVideoModal.videoUrl}
                     target="_blank"
@@ -1261,7 +1261,7 @@ export const NewsHub: React.FC<NewsHubProps> = ({ onNavigateTab }) => {
 
                 <button
                   onClick={() => handleToggleAudioBriefing(activeVideoModal)}
-                  className="px-2.5 py-1 rounded bg-neutral-900 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-950 text-xs font-black flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-[#041220]/88 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-950 text-xs font-black flex items-center gap-1 cursor-pointer"
                 >
                   <Volume2 className="w-3 h-3" />
                   <span>Audio Brief</span>

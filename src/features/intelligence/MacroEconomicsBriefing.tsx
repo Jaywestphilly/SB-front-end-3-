@@ -162,8 +162,8 @@ export const MacroEconomicsBriefing: React.FC = () => {
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-black uppercase text-amber-300 bg-amber-500/10 px-2 py-0.5 border border-amber-500/35 flex items-center gap-1">
-                  <AlertTriangle className="w-3 h-3 text-amber-400" />
+                <span className="text-[10px] font-black uppercase text-cyan-300 bg-cyan-500/10 px-2 py-0.5 border border-cyan-500/35 flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3 text-cyan-400" />
                   LIVE MACRO FEED UNAVAILABLE
                 </span>
                 <span className="text-[10px] text-slate-300 font-bold bg-[#04141d] px-2 py-0.5 border border-slate-700">
@@ -190,7 +190,7 @@ export const MacroEconomicsBriefing: React.FC = () => {
               <div className="flex items-center justify-between gap-2 text-[10px] text-cyan-300 font-bold uppercase tracking-wider">
                 <span>{metric.label}</span>
               </div>
-              <div className="text-sm font-black text-amber-300 uppercase">Unavailable</div>
+              <div className="text-sm font-black text-cyan-300 uppercase">Unavailable</div>
               <div className="text-[10px] text-slate-400 font-mono truncate">{metric.formula}</div>
               <div className="text-[10px] text-slate-500 font-sans">Source: {metric.source}</div>
             </div>
@@ -236,14 +236,14 @@ export const MacroEconomicsBriefing: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
           <div className="space-y-1">
             <h2 className="text-sm sm:text-base font-black text-white uppercase flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-amber-400" />
+              <Calendar className="w-4 h-4 text-cyan-400" />
               <span>Live Series Status: Unavailable</span>
             </h2>
             <p className="text-xs text-slate-300 font-sans">
               No live FRED, U.S. Treasury, or central bank API feed is currently linked to this panel. Use the official primary sources below for verified releases.
             </p>
           </div>
-          <span className="px-2.5 py-1 text-[10px] font-mono font-bold uppercase border border-amber-400/40 bg-amber-500/10 text-amber-300 shrink-0 self-start sm:self-center">
+          <span className="px-2.5 py-1 text-[10px] font-mono font-bold uppercase border border-cyan-400/40 bg-cyan-500/10 text-cyan-300 shrink-0 self-start sm:self-center">
             No Live Timestamp
           </span>
         </div>
@@ -262,7 +262,7 @@ export const MacroEconomicsBriefing: React.FC = () => {
                   <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 bg-[#04141d] text-[#00f5d4] border border-[#00f5d4]/30">
                     {src.seriesCode}
                   </span>
-                  <span className="text-[10px] font-mono uppercase text-amber-300">
+                  <span className="text-[10px] font-mono uppercase text-cyan-300">
                     Live Value: Unavailable
                   </span>
                 </div>

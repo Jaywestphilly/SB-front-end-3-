@@ -530,12 +530,12 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
   return (
     <div className="w-full max-w-7xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-4 py-6 space-y-8 font-mono select-none">
       {/* Dashboard Top Identity Header */}
-      <div className="relative bg-black/90 rounded-3xl p-6 sm:p-8 border border-cyan-500/40 shadow-2xl shadow-cyan-950/60 overflow-hidden">
+      <div className="sb-arena-crystal-panel relative bg-[#030f18]/90 p-6 sm:p-8 border border-cyan-500/40 shadow-2xl shadow-cyan-950/60 overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-300 shadow-lg shadow-cyan-500/20">
+            <div className="sb-crystal-cut w-14 h-14 bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-300 shadow-lg shadow-cyan-500/20">
               <UserCheck className="w-7 h-7 text-cyan-400 animate-pulse" />
             </div>
             <div>
@@ -614,7 +614,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
           {/* Portfolio High-Level Valuation Banner - Gated pre-auth */}
           {!currentUser ? (
             <div className="mt-6 pt-6 border-t border-cyan-500/30">
-              <div className="p-6 rounded-2xl bg-black/80 border border-cyan-500/40 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl">
+              <div className="sb-crystal-slab p-6 bg-[#030f18]/85 border border-cyan-500/40 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl">
                 <div className="space-y-1 text-center md:text-left">
                   <div className="flex items-center justify-center md:justify-start gap-2">
                     <Lock className="w-4 h-4 text-cyan-400" />
@@ -641,7 +641,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-cyan-500/30">
-              <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/20">
+              <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/20">
                 <span className="text-[11px] text-cyan-400/80 uppercase font-mono block">
                   PORTFOLIO VALUE
                 </span>
@@ -650,7 +650,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/20">
+              <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/20">
                 <span className="text-[11px] text-cyan-400/80 uppercase font-mono block">
                   TOTAL COST BASIS
                 </span>
@@ -659,7 +659,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/20">
+              <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/20">
                 <span className="text-[11px] text-cyan-400/80 uppercase font-mono block">
                   UNREALIZED GAIN/LOSS
                 </span>
@@ -675,7 +675,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/20">
+              <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/20">
                 <span className="text-[11px] text-cyan-400/80 uppercase font-mono block">
                   TOTAL RETURN
                 </span>
@@ -699,7 +699,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
           )}
 
       {/* Manual Portfolio Holdings Table */}
-      <div className="bg-black/80 rounded-2xl p-6 border border-cyan-500/30 space-y-4">
+      <div className="sb-crystal-slab bg-[#030f18]/85 p-6 border border-cyan-500/30 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-emerald-400" />
@@ -713,8 +713,8 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
         </div>
 
         {!currentUser ? (
-          <div className="p-8 text-center bg-black/60 rounded-xl border border-dashed border-cyan-500/40 space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mx-auto text-cyan-400">
+          <div className="p-8 text-center bg-[#030f18]/78 rounded-xl border border-dashed border-cyan-500/40 space-y-4">
+            <div className="sb-crystal-cut w-12 h-12 bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mx-auto text-cyan-400">
               <Lock className="w-6 h-6" />
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
@@ -740,7 +740,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                   triggerHaptic("selection");
                   onSelectTab("investopedia");
                 }}
-                className="px-4 py-2.5 rounded-xl bg-neutral-900 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-950/40 text-xs font-bold uppercase transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2.5 rounded-xl bg-[#041220]/88 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-950/40 text-xs font-bold uppercase transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
                 <span>Investopedia Strategy Glossary</span>
@@ -748,7 +748,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
             </div>
           </div>
         ) : positions.length === 0 ? (
-          <div className="p-6 sm:p-8 bg-black/60 rounded-xl border border-cyan-500/40 space-y-6">
+          <div className="p-6 sm:p-8 bg-[#030f18]/78 rounded-xl border border-cyan-500/40 space-y-6">
             {/* Cold-Start Architecture Guide */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-b border-cyan-500/20 pb-6">
               <div className="p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/30">
@@ -762,10 +762,10 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-purple-950/20 border border-purple-500/30">
-                <span className="text-[10px] font-mono font-bold uppercase text-purple-400 block mb-1">THEMATIC CLUSTERS</span>
+              <div className="p-4 rounded-xl bg-sky-950/20 border border-sky-500/30">
+                <span className="text-[10px] font-mono font-bold uppercase text-sky-400 block mb-1">THEMATIC CLUSTERS</span>
                 <h3 className="text-sm font-bold text-white mb-1.5 flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-purple-400 shrink-0" />
+                  <Layers className="w-4 h-4 text-sky-400 shrink-0" />
                   What is a "Bloc"?
                 </h3>
                 <p className="text-xs text-neutral-300 font-sans leading-relaxed">
@@ -773,10 +773,10 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-500/30">
-                <span className="text-[10px] font-mono font-bold uppercase text-amber-400 block mb-1">FINANCIAL GLOSSARY</span>
+              <div className="p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/30">
+                <span className="text-[10px] font-mono font-bold uppercase text-cyan-400 block mb-1">FINANCIAL GLOSSARY</span>
                 <h3 className="text-sm font-bold text-white mb-1.5 flex items-center gap-1.5">
-                  <BookOpen className="w-4 h-4 text-amber-400 shrink-0" />
+                  <BookOpen className="w-4 h-4 text-cyan-400 shrink-0" />
                   Strategy & Education
                 </h3>
                 <p className="text-xs text-neutral-300 font-sans leading-relaxed">
@@ -787,7 +787,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                     triggerHaptic("selection");
                     onSelectTab("investopedia");
                   }}
-                  className="mt-2 text-[11px] font-mono text-amber-300 hover:text-amber-200 underline flex items-center gap-1 cursor-pointer"
+                  className="mt-2 text-[11px] font-mono text-cyan-300 hover:text-cyan-200 underline flex items-center gap-1 cursor-pointer"
                 >
                   <span>Open Investopedia Dictionary &rarr;</span>
                 </button>
@@ -837,7 +837,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                     triggerHaptic("selection");
                     onSelectTab("investopedia");
                   }}
-                  className="px-3.5 py-2 rounded-lg bg-neutral-900 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-950/40 text-xs font-bold uppercase flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#041220]/88 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-950/40 text-xs font-bold uppercase flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
                   <span>Investopedia Glossary</span>
@@ -890,7 +890,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                       >
                         {isUp ? "+" : ""}${pos.pnl.toFixed(2)} ({isUp ? "+" : ""}{pos.pnlPercent.toFixed(2)}%)
                       </td>
-                      <td className="py-3.5 px-3 text-amber-300 font-bold">
+                      <td className="py-3.5 px-3 text-cyan-300 font-bold">
                         {pos.targetPrice ? `$${pos.targetPrice.toFixed(2)}` : "--"}
                       </td>
                       <td className="py-3.5 px-3 text-right">
@@ -914,15 +914,15 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
       {/* Grid: RSI Extremes Alert & Saved Hub Quick Jumps */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* RSI Extremes Alert Panel */}
-        <div className="bg-black/80 rounded-2xl p-5 border border-cyan-500/30 space-y-4">
+        <div className="sb-crystal-slab bg-[#030f18]/85 p-5 border border-cyan-500/30 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Bell className="w-5 h-5 text-amber-400 animate-pulse" />
+              <Bell className="w-5 h-5 text-cyan-400 animate-pulse" />
               <h3 className="text-base font-bold font-mono text-cyan-200 uppercase tracking-wider">
                 RSI EXTREMES ALERT RADAR
               </h3>
             </div>
-            <span className="text-xs text-amber-400 font-mono font-bold">
+            <span className="text-xs text-cyan-400 font-mono font-bold">
               {rsiExtremes.length} Signals
             </span>
           </div>
@@ -936,7 +936,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
               <div
                 key={stk.symbol}
                 onClick={() => onSelectStock(stk)}
-                className="flex items-center justify-between p-3 rounded-xl bg-black/60 border border-cyan-500/20 hover:border-cyan-400 cursor-pointer transition-all"
+                className="flex items-center justify-between p-3 rounded-xl bg-[#030f18]/78 border border-cyan-500/20 hover:border-cyan-400 cursor-pointer transition-all"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -963,7 +963,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
         </div>
 
         {/* Saved Hub Quick Jumps & Preferences */}
-        <div className="bg-black/80 rounded-2xl p-5 border border-cyan-500/30 space-y-4">
+        <div className="sb-crystal-slab bg-[#030f18]/85 p-5 border border-cyan-500/30 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-5 h-5 text-cyan-400" />
@@ -975,7 +975,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
           </div>
 
           <div className="space-y-3 font-sans text-xs">
-            <div className="p-3 rounded-xl bg-black/60 border border-cyan-500/20 flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-[#030f18]/78 border border-cyan-500/20 flex items-center justify-between">
               <span className="text-neutral-300">Default Terminal Tab</span>
               <select
                 value={preferences.defaultTab}
@@ -996,7 +996,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
               </select>
             </div>
 
-            <div className="p-3 rounded-xl bg-black/60 border border-cyan-500/20 flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-[#030f18]/78 border border-cyan-500/20 flex items-center justify-between">
               <span className="text-neutral-300">Price Movement Alert (%)</span>
               <span className="font-mono text-cyan-300 font-bold">
                 &plusmn;{preferences.priceAlertThreshold}%
@@ -1015,9 +1015,9 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
 
               <button
                 onClick={() => onSelectTab("real_estate")}
-                className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 hover:border-amber-400 text-left cursor-pointer transition-all"
+                className="p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/30 hover:border-cyan-400 text-left cursor-pointer transition-all"
               >
-                <Building2 className="w-4 h-4 text-amber-400 mb-1" />
+                <Building2 className="w-4 h-4 text-cyan-400 mb-1" />
                 <span className="font-bold text-white text-xs block">REAL ESTATE DEALS</span>
                 <span className="text-[10px] text-neutral-400 block mt-0.5">DSCR & REITs</span>
               </button>
@@ -1071,7 +1071,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Active API Key Card */}
-          <div className="bg-black/80 border border-emerald-500/40 rounded-2xl p-5 space-y-4">
+          <div className="sb-crystal-slab bg-[#030f18]/85 border border-emerald-500/40 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-bold text-white font-tech uppercase">
                 <Key className="w-4 h-4 text-emerald-400" />
@@ -1093,7 +1093,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                     type="text"
                     readOnly
                     value={apiKey}
-                    className="w-full bg-neutral-950 border border-emerald-500/30 rounded-xl px-3.5 py-2.5 text-xs font-mono text-emerald-300 focus:outline-none select-all"
+                    className="w-full bg-[#030d18]/90 border border-emerald-500/30 rounded-xl px-3.5 py-2.5 text-xs font-mono text-emerald-300 focus:outline-none select-all"
                   />
                   <button
                     onClick={handleCopyKey}
@@ -1154,7 +1154,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
           </div>
 
           {/* Metered Request Credits & Active Tier Card */}
-          <div className="bg-black/80 border border-cyan-500/40 rounded-2xl p-5 space-y-4">
+          <div className="sb-crystal-slab bg-[#030f18]/85 border border-cyan-500/40 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-bold text-white font-tech uppercase">
                 <Zap className="w-4 h-4 text-cyan-400" />
@@ -1167,7 +1167,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
 
             {/* Credit Progress Bar */}
             <div className="space-y-1.5">
-              <div className="w-full h-3 bg-neutral-900 border border-neutral-800 rounded-full overflow-hidden p-0.5">
+              <div className="w-full h-3 bg-[#041220]/88 border border-neutral-800 rounded-full overflow-hidden p-0.5">
                 <div
                   className="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-500"
                   style={{
@@ -1218,7 +1218,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                 <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest bg-emerald-950/80 border border-emerald-500/40 px-2 py-0.5 rounded">
                   AUTHENTICATED PROFILE LIBRARY
                 </span>
-                <span className="text-[10px] font-mono text-amber-300 bg-amber-950/60 border border-amber-500/40 px-2 py-0.5 rounded font-bold">
+                <span className="text-[10px] font-mono text-cyan-300 bg-cyan-950/60 border border-cyan-500/40 px-2 py-0.5 rounded font-bold">
                   {purchasedItems.length} DIGITAL ASSETS UNLOCKED
                 </span>
               </div>
@@ -1236,7 +1236,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
               triggerHaptic("selection");
               onSelectTab("playbooks");
             }}
-            className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black font-tech text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-amber-400/20 shrink-0"
+            className="px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black font-black font-tech text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-cyan-400/20 shrink-0"
           >
             <Library className="w-4 h-4 text-black" />
             <span>EXPLORE STORE / E-BOOKS</span>
@@ -1247,7 +1247,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
           {purchasedItems.map((item) => (
             <div
               key={item.id}
-              className="bg-black/80 border border-emerald-500/40 hover:border-emerald-400 rounded-xl p-4 flex flex-col justify-between space-y-3 transition-all"
+              className="bg-[#030f18]/85 border border-emerald-500/40 hover:border-emerald-400 rounded-xl p-4 flex flex-col justify-between space-y-3 transition-all"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -1287,7 +1287,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                   download
                   onClick={() => triggerHaptic("selection")}
                   data-testid={`download-profile-ebook-${item.id}`}
-                  className="px-3 py-2 bg-amber-400 hover:bg-amber-300 text-black font-black font-tech text-xs uppercase tracking-wider rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md shadow-amber-400/20"
+                  className="px-3 py-2 bg-cyan-400 hover:bg-cyan-300 text-black font-black font-tech text-xs uppercase tracking-wider rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md shadow-cyan-400/20"
                 >
                   <Download className="w-3.5 h-3.5 text-black" />
                   <span>DOWNLOAD</span>
@@ -1308,7 +1308,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
       )}
         </>
       ) : (
-        <div className="bg-black/80 rounded-3xl p-6 sm:p-8 border border-cyan-500/20">
+        <div className="sb-arena-crystal-panel bg-[#030f18]/85 p-6 sm:p-8 border border-cyan-500/20">
           <div className="flex items-center gap-3 mb-6">
             <SlidersHorizontal className="w-5 h-5 text-cyan-400" />
             <h2 className="text-xl sm:text-2xl font-black font-mono text-white uppercase tracking-wider">
@@ -1318,7 +1318,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
 
           <div className="space-y-6">
             {/* Portfolio Privacy Toggle */}
-            <div className="bg-neutral-900/60 border border-neutral-700/60 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="bg-[#041220]/75 border border-neutral-700/60 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-bold text-white uppercase">Portfolio Visibility</h3>
@@ -1352,8 +1352,8 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
         </div>
       )}
       {isAddingPosition && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-[#040f18] border border-cyan-500/40 rounded-2xl p-6 space-y-4 text-neutral-100 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#030f18]/85 backdrop-blur-sm">
+          <div className="sb-crystal-cut w-full max-w-md bg-[#040f18] border border-cyan-500/40 p-6 space-y-4 text-neutral-100 shadow-2xl">
             <div className="flex items-center justify-between border-b border-cyan-500/30 pb-3">
               <h3 className="font-bold font-mono text-cyan-200 uppercase tracking-wider text-base">
                 ADD PORTFOLIO POSITION
@@ -1431,7 +1431,7 @@ export const MyBlocDashboard: React.FC<MyBlocDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsAddingPosition(false)}
-                  className="px-4 py-2 rounded-lg bg-neutral-900 text-neutral-300 font-bold uppercase"
+                  className="px-4 py-2 rounded-lg bg-[#041220]/88 text-neutral-300 font-bold uppercase"
                 >
                   Cancel
                 </button>

@@ -387,7 +387,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 bg-cyan-500/15 px-3 py-1 rounded-full border border-cyan-500/30 flex items-center gap-1.5">
+          <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 bg-cyan-500/15 px-3 py-1 sb-crystal-cut border border-cyan-500/30 flex items-center gap-1.5">
             <Rocket className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
             <span>Small Business Accelerator Hub</span>
           </span>
@@ -452,14 +452,14 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
               {
                 id: "valuation_calc",
                 label: "Valuation, Burn & Runway",
-                icon: <Calculator className="w-3.5 h-3.5 text-amber-300" />,
+                icon: <Calculator className="w-3.5 h-3.5 text-cyan-300" />,
                 colorScheme: "amber",
                 description: "EBITDA/SDE valuation multiples, net monthly burn & cash runway runway forecast",
               },
               {
                 id: "startup_roadmap",
                 label: "Startup to IPO Roadmap",
-                icon: <Rocket className="w-3.5 h-3.5 text-pink-300" />,
+                icon: <Rocket className="w-3.5 h-3.5 text-cyan-300" />,
                 colorScheme: "cyan",
                 description: "YC SAFE notes, Delaware franchise tax, 83(b) elections & investor cap tables",
               },
@@ -472,13 +472,13 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
       {activeTab === "formation" && (
         <div className="space-y-6">
           {/* FREE IRS EIN WARNING BANNER */}
-          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-amber space-y-3 min-w-0">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-3 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2.5 py-1 rounded border border-amber-500/30 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-300 bg-cyan-500/20 px-2.5 py-1 rounded border border-cyan-500/30 flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                 <span>FREE IRS GOVERNMENT PORTAL</span>
               </span>
-              <span className="text-xs font-mono font-bold text-amber-300">
+              <span className="text-xs font-mono font-bold text-cyan-300">
                 $0 Official Fee
               </span>
             </div>
@@ -486,10 +486,10 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
               Do NOT Pay $100 to $300 to Third-Party Filing Sites for an EIN!
             </h3>
             <p className="text-xs text-neutral-300 leading-relaxed break-words">
-              The U.S. Internal Revenue Service (IRS) provides Employer Identification Numbers (EINs) <strong className="text-amber-300">100% FREE</strong> online with instant download of your official CP 575 confirmation document.
+              The U.S. Internal Revenue Service (IRS) provides Employer Identification Numbers (EINs) <strong className="text-cyan-300">100% FREE</strong> online with instant download of your official CP 575 confirmation document.
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-amber-500/20">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-cyan-500/20">
               <button
                 onClick={handleCopyEinSteps}
                 className="px-3.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold text-xs flex items-center gap-1.5 border border-white/10 cursor-pointer"
@@ -497,7 +497,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 {copiedEinSteps ? (
                   <Check className="w-3.5 h-3.5 text-emerald-400" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 text-amber-400" />
+                  <Copy className="w-3.5 h-3.5 text-cyan-400" />
                 )}
                 <span>
                   {copiedEinSteps ? "EIN Guide Copied!" : "Copy EIN Step Checklist"}
@@ -508,7 +508,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 href="https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs flex items-center gap-2 shadow-lg shadow-amber-400/20 active:scale-95 transition-all cursor-pointer"
+                className="sb-crystal-cut px-5 py-2.5 bg-cyan-400 hover:bg-cyan-300 text-black font-black text-xs flex items-center gap-2 shadow-lg shadow-cyan-400/20 active:scale-95 transition-all cursor-pointer"
               >
                 <span>Official IRS.gov Free EIN Portal</span>
                 <ExternalLink className="w-4 h-4" />
@@ -584,13 +584,13 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 </div>
               </div>
 
-              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-purple space-y-3 flex flex-col justify-between min-w-0">
+              <div className="p-5 sb-terminal-card sb-terminal-card-interactive sb-accent-cyan space-y-3 flex flex-col justify-between min-w-0">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold uppercase text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded border border-purple-500/30">
+                    <span className="text-[10px] font-mono font-bold uppercase text-sky-300 bg-sky-500/20 px-2 py-0.5 rounded border border-sky-500/30">
                       Tax Savings on $60k+ Profits
                     </span>
-                    <Landmark className="w-5 h-5 text-purple-400" />
+                    <Landmark className="w-5 h-5 text-sky-400" />
                   </div>
                   <div>
                     <h4 className="text-base font-black text-white">
@@ -606,7 +606,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                     href="https://www.irs.gov/forms-pubs/about-form-2553"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-purple-400 hover:text-purple-300 font-bold flex items-center gap-1 cursor-pointer"
+                    className="text-xs text-sky-400 hover:text-sky-300 font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <span>IRS Form 2553 Instructions</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -617,7 +617,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
           </div>
 
           {/* FinCEN BOI Rule Status Card */}
-          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-indigo space-y-3 min-w-0">
+          <div className="p-4 sm:p-5 sb-terminal-frame sb-accent-cyan space-y-3 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2 break-words min-w-0">
                 <ShieldCheck className="w-5 h-5 text-indigo-400 shrink-0" />
@@ -674,7 +674,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
             </div>
 
             {/* Visual Progress Track */}
-            <div className="w-full h-3 bg-neutral-950 rounded-full overflow-hidden border border-cyan-500/30 p-0.5">
+            <div className="w-full h-3 bg-[#030d18]/90 rounded-full overflow-hidden border border-cyan-500/30 p-0.5">
               <div
                 className="h-full bg-gradient-to-r from-cyan-500 via-indigo-400 to-emerald-400 rounded-full transition-all duration-500"
                 style={{ width: `${creditProgressPercent}%` }}
@@ -753,8 +753,8 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
       {activeTab === "grants_directory" && (
         <div className="space-y-6">
           {/* Official Page Check Note */}
-          <div className="p-3.5 rounded-xl bg-amber-950/35 border border-amber-500/35 text-xs text-amber-100 flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-cyan-950/35 border border-cyan-500/35 text-xs text-cyan-100 flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
             <span>
               <strong>Check official program pages:</strong> Grant open windows, deadlines, award amounts, and eligibility rules change regularly. Always confirm current status directly on each sponsor&apos;s official page before applying.
             </span>
@@ -770,7 +770,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                   placeholder="Search grants by keyword..."
                   value={grantSearch}
                   onChange={(e) => setGrantSearch(e.target.value)}
-                  className="w-full bg-black/60 border border-white/15 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-400 font-mono"
+                  className="w-full bg-[#030f18]/78 border border-white/15 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-cyan-400 font-mono"
                 />
               </div>
 
@@ -877,17 +877,17 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
 
             {/* Controls */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
-              <div className="space-y-1.5 p-3 rounded-xl bg-black/50 border border-white/10">
+              <div className="space-y-1.5 p-3 rounded-xl bg-[#030f18]/72 border border-white/10">
                 <label className="text-neutral-400 block">Annual Gross Revenue</label>
                 <input
                   type="number"
                   value={annualRevenue}
                   onChange={(e) => setAnnualRevenue(Math.max(0, Number(e.target.value)))}
-                  className="w-full bg-neutral-900 border border-cyan-500/40 rounded-lg px-3 py-1.5 text-cyan-200 font-black focus:outline-none"
+                  className="w-full bg-[#041220]/88 border border-cyan-500/40 rounded-lg px-3 py-1.5 text-cyan-200 font-black focus:outline-none"
                 />
               </div>
 
-              <div className="space-y-1.5 p-3 rounded-xl bg-black/50 border border-white/10">
+              <div className="space-y-1.5 p-3 rounded-xl bg-[#030f18]/72 border border-white/10">
                 <label className="text-neutral-400 block">Net Profit / SDE Margin ({netMarginPercent}%)</label>
                 <input
                   type="range"
@@ -903,7 +903,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 </span>
               </div>
 
-              <div className="space-y-1.5 p-3 rounded-xl bg-black/50 border border-white/10">
+              <div className="space-y-1.5 p-3 rounded-xl bg-[#030f18]/72 border border-white/10">
                 <label className="text-neutral-400 block">Industry Sector Multiple</label>
                 <select
                   value={`${industryMultiple}-${industryName}`}
@@ -912,7 +912,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                     setIndustryMultiple(parseFloat(mult));
                     setIndustryName(name);
                   }}
-                  className="w-full bg-neutral-900 border border-cyan-500/40 rounded-lg px-2.5 py-1.5 text-cyan-200 font-bold focus:outline-none text-xs"
+                  className="w-full bg-[#041220]/88 border border-cyan-500/40 rounded-lg px-2.5 py-1.5 text-cyan-200 font-bold focus:outline-none text-xs"
                 >
                   <option value="6.5-SaaS & AI Software">SaaS & AI Software (6.5x SDE)</option>
                   <option value="4.5-E-commerce & Brand">E-commerce & Brand (4.5x SDE)</option>
@@ -924,7 +924,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
             </div>
 
             {/* Valuation Range Box */}
-            <div className="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+            <div className="sb-crystal-cut p-4 bg-cyan-950/40 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
               <div>
                 <span className="text-neutral-400 block text-[11px]">Conservative Multiple Range:</span>
                 <span className="text-emerald-300 font-black text-sm">
@@ -958,7 +958,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                     runwayMonths >= 18
                       ? "text-emerald-300"
                       : runwayMonths >= 6
-                      ? "text-amber-300"
+                      ? "text-cyan-300"
                       : "text-rose-400 animate-pulse"
                   }`}
                 >
@@ -968,55 +968,55 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs font-mono">
-              <div className="p-3 rounded-xl bg-black/50 border border-white/10 space-y-1">
+              <div className="p-3 rounded-xl bg-[#030f18]/72 border border-white/10 space-y-1">
                 <label className="text-neutral-400 block">Bank Cash Balance</label>
                 <input
                   type="number"
                   value={cashBalance}
                   onChange={(e) => setCashBalance(Math.max(0, Number(e.target.value)))}
-                  className="w-full bg-neutral-900 border border-emerald-500/40 rounded-lg px-2.5 py-1 text-emerald-300 font-bold"
+                  className="w-full bg-[#041220]/88 border border-emerald-500/40 rounded-lg px-2.5 py-1 text-emerald-300 font-bold"
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-black/50 border border-white/10 space-y-1">
+              <div className="p-3 rounded-xl bg-[#030f18]/72 border border-white/10 space-y-1">
                 <label className="text-neutral-400 block">Monthly Revenue</label>
                 <input
                   type="number"
                   value={monthlyRevenue}
                   onChange={(e) => setMonthlyRevenue(Math.max(0, Number(e.target.value)))}
-                  className="w-full bg-neutral-900 border border-emerald-500/40 rounded-lg px-2.5 py-1 text-cyan-300 font-bold"
+                  className="w-full bg-[#041220]/88 border border-emerald-500/40 rounded-lg px-2.5 py-1 text-cyan-300 font-bold"
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-black/50 border border-white/10 space-y-1">
+              <div className="p-3 rounded-xl bg-[#030f18]/72 border border-white/10 space-y-1">
                 <label className="text-neutral-400 block">Monthly Payroll</label>
                 <input
                   type="number"
                   value={monthlyPayroll}
                   onChange={(e) => setMonthlyPayroll(Math.max(0, Number(e.target.value)))}
-                  className="w-full bg-neutral-900 border border-rose-500/40 rounded-lg px-2.5 py-1 text-rose-300 font-bold"
+                  className="w-full bg-[#041220]/88 border border-rose-500/40 rounded-lg px-2.5 py-1 text-rose-300 font-bold"
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-black/50 border border-white/10 space-y-1">
+              <div className="p-3 rounded-xl bg-[#030f18]/72 border border-white/10 space-y-1">
                 <label className="text-neutral-400 block">Monthly OpEx / Cloud</label>
                 <input
                   type="number"
                   value={monthlyOpex}
                   onChange={(e) => setMonthlyOpex(Math.max(0, Number(e.target.value)))}
-                  className="w-full bg-neutral-900 border border-rose-500/40 rounded-lg px-2.5 py-1 text-rose-300 font-bold"
+                  className="w-full bg-[#041220]/88 border border-rose-500/40 rounded-lg px-2.5 py-1 text-rose-300 font-bold"
                 />
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-neutral-950 border border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs font-mono">
+            <div className="sb-crystal-slab p-4 bg-[#030d18]/90 border border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs font-mono">
               <div className="p-2 rounded-xl bg-white/5 space-y-0.5">
                 <span className="text-[10px] text-neutral-400 block">Total Monthly Expenses</span>
                 <span className="text-rose-400 font-black text-sm">${totalMonthlyBurn.toLocaleString()}/mo</span>
               </div>
               <div className="p-2 rounded-xl bg-white/5 space-y-0.5">
                 <span className="text-[10px] text-neutral-400 block">Net Monthly Burn</span>
-                <span className={`font-black text-sm ${netMonthlyBurn > 0 ? "text-amber-300" : "text-emerald-400"}`}>
+                <span className={`font-black text-sm ${netMonthlyBurn > 0 ? "text-cyan-300" : "text-emerald-400"}`}>
                   {netMonthlyBurn > 0 ? `-$${netMonthlyBurn.toLocaleString()}/mo` : `+$${Math.abs(netMonthlyBurn).toLocaleString()}/mo`}
                 </span>
               </div>
@@ -1030,10 +1030,10 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
           </div>
 
           {/* SECTION C: STARTUP CAP TABLE & SAFE ESTIMATOR */}
-          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-amber space-y-4 min-w-0">
+          <div className="p-4 sm:p-6 sb-terminal-frame sb-accent-cyan space-y-4 min-w-0">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2.5 py-1 rounded border border-amber-500/30">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-300 bg-cyan-500/20 px-2.5 py-1 rounded border border-cyan-500/30">
                   Cap Table Model
                 </span>
                 <h3 className="text-lg font-black text-white">
@@ -1044,7 +1044,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 href="https://www.ycombinator.com/documents"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-mono font-bold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-1 rounded-lg border border-amber-500/30 flex items-center gap-1"
+                className="text-xs font-mono font-bold text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 px-2.5 py-1 rounded-lg border border-cyan-500/30 flex items-center gap-1"
               >
                 <span>YC SAFE Template</span>
                 <ExternalLink className="w-3 h-3" />
@@ -1052,7 +1052,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
-              <div className="space-y-2 p-3.5 rounded-2xl bg-black/40 border border-white/10">
+              <div className="sb-crystal-cut space-y-2 p-3.5 bg-[#030f18]/65 border border-white/10">
                 <div className="flex justify-between">
                   <span className="text-neutral-400 font-medium">Pre-Money Valuation:</span>
                   <span className="font-mono font-black text-cyan-300">${preMoneyValuation.toLocaleString()}</span>
@@ -1068,7 +1068,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 />
               </div>
 
-              <div className="space-y-2 p-3.5 rounded-2xl bg-black/40 border border-white/10">
+              <div className="sb-crystal-cut space-y-2 p-3.5 bg-[#030f18]/65 border border-white/10">
                 <div className="flex justify-between">
                   <span className="text-neutral-400 font-medium">SAFE Investment Amount:</span>
                   <span className="font-mono font-black text-emerald-300">${safeInvestmentAmount.toLocaleString()}</span>
@@ -1086,21 +1086,21 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center font-mono">
-              <div className="p-3 rounded-2xl bg-cyan-950/40 border border-cyan-500/30 space-y-0.5">
+              <div className="sb-crystal-cut p-3 bg-cyan-950/40 border border-cyan-500/30 space-y-0.5">
                 <span className="text-[9px] text-cyan-300 uppercase font-bold block">Post-Money Val</span>
                 <span className="text-base font-black text-cyan-300">${postMoneyValuation.toLocaleString()}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 space-y-0.5">
+              <div className="sb-crystal-cut p-3 bg-emerald-950/40 border border-emerald-500/30 space-y-0.5">
                 <span className="text-[9px] text-emerald-300 uppercase font-bold block">Investor Equity</span>
                 <span className="text-base font-black text-emerald-300">{safeInvestorOwnership.toFixed(1)}%</span>
               </div>
-              <div className="p-3 rounded-2xl bg-indigo-950/40 border border-indigo-500/30 space-y-0.5">
+              <div className="sb-crystal-cut p-3 bg-indigo-950/40 border border-indigo-500/30 space-y-0.5">
                 <span className="text-[9px] text-indigo-300 uppercase font-bold block">Founder Equity</span>
                 <span className="text-base font-black text-indigo-300">{founderPostOwnership.toFixed(1)}%</span>
               </div>
-              <div className="p-3 rounded-2xl bg-amber-950/40 border border-amber-500/30 space-y-0.5">
-                <span className="text-[9px] text-amber-300 uppercase font-bold block">Implied PPS</span>
-                <span className="text-base font-black text-amber-300">${pricePerShare.toFixed(3)}/sh</span>
+              <div className="sb-crystal-cut p-3 bg-cyan-950/40 border border-cyan-500/30 space-y-0.5">
+                <span className="text-[9px] text-cyan-300 uppercase font-bold block">Implied PPS</span>
+                <span className="text-base font-black text-cyan-300">${pricePerShare.toFixed(3)}/sh</span>
               </div>
             </div>
           </div>
@@ -1138,7 +1138,7 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 </p>
               </div>
 
-              <div className="p-4 sb-terminal-card sb-accent-indigo space-y-2">
+              <div className="p-4 sb-terminal-card sb-accent-cyan space-y-2">
                 <span className="text-xs font-bold text-indigo-400 uppercase font-mono">Stage 3: Growth & Series B/C</span>
                 <h4 className="text-sm font-bold text-white">Market Dominance & International Expansion</h4>
                 <p className="text-xs text-neutral-300 leading-relaxed">
@@ -1146,8 +1146,8 @@ Verified at Stock Bloc Accelerator (stockbloc.app)`;
                 </p>
               </div>
 
-              <div className="p-4 sb-terminal-card sb-accent-amber space-y-2">
-                <span className="text-xs font-bold text-amber-400 uppercase font-mono">Stage 4: Liquidity Exit</span>
+              <div className="p-4 sb-terminal-card sb-accent-cyan space-y-2">
+                <span className="text-xs font-bold text-cyan-400 uppercase font-mono">Stage 4: Liquidity Exit</span>
                 <h4 className="text-sm font-bold text-white">Strategic M&A Acquisition or Nasdaq / NYSE S-1 IPO</h4>
                 <p className="text-xs text-neutral-300 leading-relaxed">
                   File SEC Form S-1 with investment banks (Goldman Sachs, Morgan Stanley) or negotiate cash/stock acquisition with Fortune 500 tech acquirers.

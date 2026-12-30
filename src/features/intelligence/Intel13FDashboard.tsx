@@ -266,7 +266,7 @@ export const Intel13FDashboard: React.FC = () => {
       </AnimatePresence>
 
       {/* Main Header Banner */}
-      <div className="p-5 sm:p-6 alien-block-cut bg-black/80 border border-cyan-500/40 relative overflow-hidden shadow-2xl space-y-4">
+      <div className="p-5 sm:p-6 alien-block-cut bg-[#030f18]/85 border border-cyan-500/40 relative overflow-hidden shadow-2xl space-y-4">
         <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -276,14 +276,14 @@ export const Intel13FDashboard: React.FC = () => {
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-black uppercase text-amber-300 bg-amber-500/10 px-2 py-0.5 border border-amber-500/30 alien-block-cut-sm flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-amber-400" />
+                <span className="text-[10px] font-black uppercase text-cyan-300 bg-cyan-500/10 px-2 py-0.5 border border-cyan-500/30 alien-block-cut-sm flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3 text-cyan-400" />
                   SEC EDGAR FORM 13F-HR AUTOMATED FEED
                 </span>
                 {secUpdatedAt ? (
                   <>
                     {secIsStale ? (
-                      <span className="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-2 py-0.5 border border-amber-500/40 alien-block-cut-sm uppercase">
+                      <span className="text-[10px] text-cyan-300 font-bold bg-cyan-500/20 px-2 py-0.5 border border-cyan-500/40 alien-block-cut-sm uppercase">
                         STALE DATA (&gt;24H)
                       </span>
                     ) : (
@@ -296,7 +296,7 @@ export const Intel13FDashboard: React.FC = () => {
                     </span>
                   </>
                 ) : (
-                  <span className="text-[10px] text-amber-300 font-bold bg-amber-500/15 px-2 py-0.5 border border-amber-500/40 alien-block-cut-sm uppercase">
+                  <span className="text-[10px] text-cyan-300 font-bold bg-cyan-500/15 px-2 py-0.5 border border-cyan-500/40 alien-block-cut-sm uppercase">
                     {loading ? "SYNCING LIVE 13F..." : "FEED UNAVAILABLE"}
                   </span>
                 )}
@@ -317,7 +317,7 @@ export const Intel13FDashboard: React.FC = () => {
             <button
               onClick={fetchFilings}
               disabled={loading}
-              className="px-3.5 py-2 alien-block-cut-sm bg-neutral-900 hover:bg-neutral-800 border border-cyan-500/40 text-cyan-300 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer uppercase"
+              className="px-3.5 py-2 alien-block-cut-sm bg-[#041220]/88 hover:bg-neutral-800 border border-cyan-500/40 text-cyan-300 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer uppercase"
             >
               <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${loading ? "animate-spin" : ""}`} />
               <span>{loading ? "Syncing API..." : "Refresh SEC Data"}</span>
@@ -336,7 +336,7 @@ export const Intel13FDashboard: React.FC = () => {
         {/* Macro AI Synthesis Header Strip */}
         {macroSummary && (
           <div className="p-3 bg-cyan-950/40 border border-cyan-500/30 alien-block-cut-sm text-xs font-sans text-cyan-200 leading-relaxed flex items-start gap-2">
-            <Zap className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <Zap className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
             <div>
               <strong className="font-mono text-[10px] uppercase text-cyan-400 block tracking-wider font-black">
                 INSTITUTIONAL WHALE MACRO CONSENSUS BRIEF:
@@ -370,11 +370,11 @@ export const Intel13FDashboard: React.FC = () => {
             }}
             className={`p-2.5 alien-block-cut-sm text-center font-bold flex items-center justify-center gap-2 transition-all cursor-pointer border uppercase ${
               activeViewMode === "WHALE_CONSENSUS"
-                ? "bg-purple-400 text-black border-purple-300 font-black shadow-lg shadow-purple-400/20"
-                : "bg-black/60 text-purple-300 border-purple-500/30 hover:border-purple-400 hover:text-white"
+                ? "bg-sky-400 text-black border-sky-300 font-black shadow-lg shadow-sky-400/20"
+                : "bg-black/60 text-sky-300 border-sky-500/30 hover:border-sky-400 hover:text-white"
             }`}
           >
-            <Users className="w-3.5 h-3.5 text-purple-400" />
+            <Users className="w-3.5 h-3.5 text-sky-400" />
             <span>Whale Overlap & 45D Drift</span>
           </button>
 
@@ -447,10 +447,10 @@ export const Intel13FDashboard: React.FC = () => {
       {activeViewMode === "FUNDS" && selectedFund && (
         <div className="space-y-6">
           {/* Fund Profile & Mandate Card */}
-          <div className="p-5 alien-block-cut bg-black/60 border border-cyan-500/30 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="p-5 alien-block-cut bg-[#030f18]/78 border border-cyan-500/30 grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2 md:col-span-2">
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 alien-block-cut-sm bg-amber-500/10 text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase">
+                <span className="px-2 py-0.5 alien-block-cut-sm bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 text-[10px] font-black uppercase">
                   CIK #{selectedFund.cik}
                 </span>
                 <span className="text-[10px] text-cyan-400">
@@ -461,9 +461,9 @@ export const Intel13FDashboard: React.FC = () => {
                 {selectedFund.fundName}
                 <span className="text-xs text-cyan-400 font-normal">({selectedFund.manager})</span>
               </h2>
-              <div className="p-3 bg-amber-500/10 border border-amber-500/30 alien-block-cut-sm text-xs font-sans text-neutral-200 leading-relaxed space-y-1">
-                <span className="font-mono text-[9px] font-black text-amber-300 uppercase tracking-wider block flex items-center gap-1">
-                  <Zap className="w-3 h-3 text-amber-400" />
+              <div className="p-3 bg-cyan-500/10 border border-cyan-500/30 alien-block-cut-sm text-xs font-sans text-neutral-200 leading-relaxed space-y-1">
+                <span className="font-mono text-[9px] font-black text-cyan-300 uppercase tracking-wider block flex items-center gap-1">
+                  <Zap className="w-3 h-3 text-cyan-400" />
                   INVESTMENT MANDATE & STRATEGIC GOALS
                 </span>
                 <p>{selectedFund.mandate}</p>
@@ -478,15 +478,15 @@ export const Intel13FDashboard: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
-                <div className="p-2 bg-black/50 border border-emerald-500/30 rounded">
+                <div className="p-2 bg-[#030f18]/72 border border-emerald-500/30 rounded">
                   <span className="text-neutral-400 block uppercase">New / Added</span>
                   <strong className="text-emerald-400 text-sm">
                     +{selectedFund.quarterFlows.newPositionsCount + selectedFund.quarterFlows.increasedCount}
                   </strong>
                 </div>
-                <div className="p-2 bg-black/50 border border-amber-500/30 rounded">
+                <div className="p-2 bg-[#030f18]/72 border border-cyan-500/30 rounded">
                   <span className="text-neutral-400 block uppercase">Trimmed / Out</span>
-                  <strong className="text-amber-400 text-sm">
+                  <strong className="text-cyan-400 text-sm">
                     -{selectedFund.quarterFlows.decreasedCount + selectedFund.quarterFlows.soldOutCount}
                   </strong>
                 </div>
@@ -494,7 +494,7 @@ export const Intel13FDashboard: React.FC = () => {
 
               <button
                 onClick={handleCopySummary}
-                className="w-full py-2 alien-block-cut-sm bg-neutral-900 hover:bg-neutral-800 border border-cyan-500/40 text-cyan-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all uppercase"
+                className="w-full py-2 alien-block-cut-sm bg-[#041220]/88 hover:bg-neutral-800 border border-cyan-500/40 text-cyan-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all uppercase"
               >
                 <Copy className="w-3.5 h-3.5 text-cyan-400" />
                 <span>{copiedStatus ? "COPIED TO CLIPBOARD" : "COPY BRIEF TEXT"}</span>
@@ -505,7 +505,7 @@ export const Intel13FDashboard: React.FC = () => {
           {/* Recharts Visual Asset Allocation Section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Donut Chart: Sector Allocation */}
-            <div className="p-5 alien-block-cut bg-black/60 border border-cyan-500/30 space-y-4">
+            <div className="p-5 alien-block-cut bg-[#030f18]/78 border border-cyan-500/30 space-y-4">
               <div className="flex items-center justify-between border-b border-cyan-500/20 pb-2">
                 <h3 className="text-xs font-black uppercase text-cyan-300 tracking-wider flex items-center gap-1.5">
                   <PieIcon className="w-4 h-4 text-cyan-400" />
@@ -536,7 +536,7 @@ export const Intel13FDashboard: React.FC = () => {
                         if (active && payload && payload.length) {
                           const data = payload[0].payload as SectorAlloc;
                           return (
-                            <div className="bg-black/90 border border-cyan-400 p-2.5 alien-block-cut-sm text-xs font-mono text-cyan-100 shadow-xl">
+                            <div className="bg-[#030f18]/90 border border-cyan-400 p-2.5 alien-block-cut-sm text-xs font-mono text-cyan-100 shadow-xl">
                               <div className="font-bold text-white uppercase">{data.sector}</div>
                               <div className="text-emerald-400 font-black">{data.percent}% Portfolio Weight</div>
                               {data.valueMillions && (
@@ -563,7 +563,7 @@ export const Intel13FDashboard: React.FC = () => {
             </div>
 
             {/* Bar Chart: Top Holdings Allocation Weight */}
-            <div className="p-5 alien-block-cut bg-black/60 border border-cyan-500/30 space-y-4">
+            <div className="p-5 alien-block-cut bg-[#030f18]/78 border border-cyan-500/30 space-y-4">
               <div className="flex items-center justify-between border-b border-cyan-500/20 pb-2">
                 <h3 className="text-xs font-black uppercase text-cyan-300 tracking-wider flex items-center gap-1.5">
                   <BarChart3 className="w-4 h-4 text-cyan-400" />
@@ -594,7 +594,7 @@ export const Intel13FDashboard: React.FC = () => {
                         if (active && payload && payload.length) {
                           const data = payload[0].payload;
                           return (
-                            <div className="bg-black/90 border border-cyan-400 p-2.5 alien-block-cut-sm text-xs font-mono text-cyan-100 shadow-xl">
+                            <div className="bg-[#030f18]/90 border border-cyan-400 p-2.5 alien-block-cut-sm text-xs font-mono text-cyan-100 shadow-xl">
                               <div className="font-bold text-white uppercase">${data.name}</div>
                               <div className="text-neutral-400 text-[10px]">{data.fullName}</div>
                               <div className="text-cyan-300 font-black">{data.weight}% Weight</div>
@@ -618,7 +618,7 @@ export const Intel13FDashboard: React.FC = () => {
 
           {/* Automated Summary Table for Selected Fund Holdings */}
           <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-black/60 p-4 alien-block-cut border border-cyan-500/30">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#030f18]/78 p-4 alien-block-cut border border-cyan-500/30">
               <div className="flex items-center gap-2">
                 <Layers className="w-5 h-5 text-cyan-400" />
                 <h3 className="text-sm font-black text-white uppercase tracking-wider">
@@ -628,7 +628,7 @@ export const Intel13FDashboard: React.FC = () => {
 
               {/* Action Filter Pills & Search */}
               <div className="flex items-center gap-2 flex-wrap">
-                <div className="flex items-center gap-1 bg-black/80 border border-cyan-500/30 alien-block-cut-sm p-1">
+                <div className="flex items-center gap-1 bg-[#030f18]/85 border border-cyan-500/30 alien-block-cut-sm p-1">
                   {[
                     { id: "ALL", label: "ALL" },
                     { id: "BUY", label: "BUYS / ADDS" },
@@ -656,14 +656,14 @@ export const Intel13FDashboard: React.FC = () => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search ticker or thesis..."
-                    className="w-full bg-black/90 border border-cyan-500/40 alien-block-cut-sm pl-7 pr-2 py-1 text-[11px] text-white placeholder-cyan-500/50 focus:outline-none focus:border-cyan-400"
+                    className="w-full bg-[#030f18]/90 border border-cyan-500/40 alien-block-cut-sm pl-7 pr-2 py-1 text-[11px] text-white placeholder-cyan-500/50 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
               </div>
             </div>
 
             {/* Holdings Table */}
-            <div className="w-full max-w-full overflow-x-auto alien-block-cut border border-cyan-500/30 bg-black/60 shadow-xl">
+            <div className="w-full max-w-full overflow-x-auto alien-block-cut border border-cyan-500/30 bg-[#030f18]/78 shadow-xl">
               {/* Desktop Table View */}
               <table className="hidden sm:table w-full text-left text-xs">
                 <thead className="bg-cyan-950/60 text-cyan-300 font-black text-[10px] uppercase border-b border-cyan-500/30 whitespace-nowrap">
@@ -690,11 +690,11 @@ export const Intel13FDashboard: React.FC = () => {
                         <span
                           className={`px-2 py-0.5 alien-block-cut-sm text-[10px] font-black border ${
                             h.changeType === "NEW"
-                              ? "bg-purple-500/20 text-purple-300 border-purple-500/40"
+                              ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
                               : h.changeType === "INCREASED"
                               ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                               : h.changeType === "DECREASED"
-                              ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                              ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
                               : "bg-cyan-500/10 text-cyan-400 border-cyan-500/30"
                           }`}
                         >
@@ -738,17 +738,17 @@ export const Intel13FDashboard: React.FC = () => {
                       <span
                         className={`px-2 py-0.5 alien-block-cut-sm text-[10px] font-black border ${
                           h.changeType === "NEW"
-                            ? "bg-purple-500/20 text-purple-300 border-purple-500/40"
+                            ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
                             : h.changeType === "INCREASED"
                             ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                             : h.changeType === "DECREASED"
-                            ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                            ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
                             : "bg-cyan-500/10 text-cyan-400 border-cyan-500/30"
                         }`}
                       >
                         {h.changeType} ({h.changePercent >= 0 ? "+" : ""}{h.changePercent}%)
                       </span>
-                      <span className="text-[10px] text-neutral-400 uppercase border border-cyan-500/30 px-2 py-0.5 bg-black/40">
+                      <span className="text-[10px] text-neutral-400 uppercase border border-cyan-500/30 px-2 py-0.5 bg-[#030f18]/65">
                         {h.sector}
                       </span>
                     </div>
@@ -771,9 +771,9 @@ export const Intel13FDashboard: React.FC = () => {
           {/* Consolidated Whales Consensus Table Across All Funds */}
           {consensus.length > 0 && (
             <div className="space-y-4 pt-4 border-t border-cyan-500/20">
-              <div className="flex items-center justify-between bg-black/60 p-4 alien-block-cut border border-cyan-500/30">
+              <div className="flex items-center justify-between bg-[#030f18]/78 p-4 alien-block-cut border border-cyan-500/30">
                 <div className="flex items-center gap-2">
-                  <Award className="w-5 h-5 text-amber-400" />
+                  <Award className="w-5 h-5 text-cyan-400" />
                   <div>
                     <h3 className="text-sm font-black text-white uppercase tracking-wider">
                       Consensus Whale Conviction Leaderboard
@@ -783,12 +783,12 @@ export const Intel13FDashboard: React.FC = () => {
                     </p>
                   </div>
                 </div>
-                <span className="text-[10px] font-black text-amber-300 uppercase bg-amber-500/10 px-2 py-0.5 border border-amber-500/30 alien-block-cut-sm">
+                <span className="text-[10px] font-black text-cyan-300 uppercase bg-cyan-500/10 px-2 py-0.5 border border-cyan-500/30 alien-block-cut-sm">
                   CROSS-FUND AGGREGATION
                 </span>
               </div>
 
-              <div className="w-full max-w-full overflow-x-auto alien-block-cut border border-cyan-500/30 bg-black/60 shadow-xl">
+              <div className="w-full max-w-full overflow-x-auto alien-block-cut border border-cyan-500/30 bg-[#030f18]/78 shadow-xl">
                 {/* Desktop Table View */}
                 <table className="hidden sm:table w-full text-left text-xs">
                   <thead className="bg-cyan-950/60 text-cyan-300 font-black text-[10px] uppercase border-b border-cyan-500/30 whitespace-nowrap">
@@ -811,7 +811,7 @@ export const Intel13FDashboard: React.FC = () => {
                         <td className="p-3 text-right font-black text-emerald-400 whitespace-nowrap">
                           ${c.totalValueMillions.toLocaleString()}M
                         </td>
-                        <td className="p-3 text-right font-bold text-amber-300 whitespace-nowrap">{c.avgPortfolioWeight}%</td>
+                        <td className="p-3 text-right font-bold text-cyan-300 whitespace-nowrap">{c.avgPortfolioWeight}%</td>
                         <td className="p-3 whitespace-nowrap">
                           <span className="px-2 py-0.5 alien-block-cut-sm text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                             {c.overallSentiment}
@@ -836,7 +836,7 @@ export const Intel13FDashboard: React.FC = () => {
                         </div>
                         <div className="text-right">
                           <div className="text-sm font-black text-emerald-400">${c.totalValueMillions.toLocaleString()}M</div>
-                          <div className="text-xs font-bold text-amber-300">{c.avgPortfolioWeight}% Avg Wgt</div>
+                          <div className="text-xs font-bold text-cyan-300">{c.avgPortfolioWeight}% Avg Wgt</div>
                         </div>
                       </div>
                       

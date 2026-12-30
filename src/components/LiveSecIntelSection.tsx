@@ -34,7 +34,7 @@ export const LiveSecIntelSection: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-cyan-400/80 font-mono uppercase tracking-widest bg-black/40 p-3 alien-block-cut border border-cyan-500/20">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-cyan-400/80 font-mono uppercase tracking-widest bg-[#030f18]/65 p-3 alien-block-cut border border-cyan-500/20">
         <div className="flex items-center gap-2">
           <Database className="w-4 h-4 text-cyan-400" />
           <span>Source: {dataSource}</span>
@@ -44,7 +44,7 @@ export const LiveSecIntelSection: React.FC = () => {
 
         <div className="flex items-center gap-2">
           {isStale ? (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase">
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 uppercase">
               STALE DATA (&gt;24H)
             </span>
           ) : (
@@ -56,7 +56,7 @@ export const LiveSecIntelSection: React.FC = () => {
       </div>
       
       {data.funds.map((fund, idx) => (
-        <div key={idx} className="p-5 alien-block-cut bg-black/60 border border-cyan-500/30">
+        <div key={idx} className="p-5 alien-block-cut bg-[#030f18]/78 border border-cyan-500/30">
           <div className="flex items-start justify-between border-b border-cyan-500/20 pb-4 mb-4">
             <div>
               <h3 className="text-lg font-black text-white uppercase tracking-wider">{fund.fund_name}</h3>

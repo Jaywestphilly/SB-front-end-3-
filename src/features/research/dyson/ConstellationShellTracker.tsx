@@ -117,7 +117,7 @@ const ORBITAL_SHELLS: OrbitalShellDetail[] = [
     coverageFocus: "Arctic Circle, Antarctica, trans-oceanic flight lanes & maritime shipping routes",
     laserMeshGen: "Long-Range Polar Optical Links",
     status: "Operational",
-    color: "#a855f7"
+    color: "#38bdf8"
   }
 ];
 
@@ -145,7 +145,7 @@ export const ConstellationShellTracker: React.FC<ConstellationShellTrackerProps>
   return (
     <div className="space-y-6 text-white animate-fadeIn">
       {/* 1. HEADER HERO */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#07131e] via-[#0b1c2b] to-[#040910] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
+      <div className="sb-arena-crystal-panel p-6 bg-gradient-to-br from-[#07131e] via-[#0b1c2b] to-[#040910] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
         <div className="absolute -right-10 -top-10 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
           <div className="space-y-1.5">
@@ -161,7 +161,7 @@ export const ConstellationShellTracker: React.FC<ConstellationShellTrackerProps>
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/30 text-right min-w-[220px] font-mono tabular-nums">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/30 text-right min-w-[220px] font-mono tabular-nums">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
               {hasLiveSatcat ? "CelesTrak Operational Fleet" : "SATCAT Operational Baseline"}
             </span>
@@ -197,7 +197,7 @@ export const ConstellationShellTracker: React.FC<ConstellationShellTrackerProps>
               <button
                 key={shell.id}
                 onClick={() => setSelectedShellId(shell.id)}
-                className={`p-4 rounded-2xl text-left transition-all border cursor-pointer flex flex-col justify-between ${
+                className={`p-4 sb-crystal-slab text-left transition-all border cursor-pointer flex flex-col justify-between ${
                   isSelected
                     ? "bg-cyan-950/80 border-cyan-400 text-white shadow-lg shadow-cyan-500/20"
                     : "bg-neutral-900/70 hover:bg-neutral-800/80 border-white/10 text-neutral-300"
@@ -227,7 +227,7 @@ export const ConstellationShellTracker: React.FC<ConstellationShellTrackerProps>
       </div>
 
       {/* 3. SELECTED SHELL DEEP DIVE */}
-      <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+      <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
           <div>
             <span className="text-[10px] font-mono uppercase text-cyan-400 font-extrabold bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/30">
@@ -248,18 +248,18 @@ export const ConstellationShellTracker: React.FC<ConstellationShellTrackerProps>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-1.5">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-1.5">
             <span className="text-neutral-400 font-bold uppercase text-[10px]">Geographic Coverage</span>
             <p className="text-neutral-200 leading-relaxed">{selectedShell.coverageFocus}</p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-1.5">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-1.5">
             <span className="text-neutral-400 font-bold uppercase text-[10px]">Laser Optical Crosslink Gen</span>
             <p className="text-cyan-300 font-bold">{selectedShell.laserMeshGen}</p>
             <p className="text-neutral-400 text-[11px]">Enables multi-gigabit mesh routing without ground station line-of-sight.</p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-neutral-900/80 border border-white/5 space-y-1.5">
+          <div className="sb-crystal-cut p-3.5 bg-[#041220]/85 border border-white/5 space-y-1.5">
             <span className="text-neutral-400 font-bold uppercase text-[10px]">Target Constellation Fill</span>
             <div className="flex justify-between items-center font-mono font-bold text-sm text-white">
               <span>{selectedShell.activeCount.toLocaleString()} / {selectedShell.targetCount.toLocaleString()}</span>
@@ -279,7 +279,7 @@ export const ConstellationShellTracker: React.FC<ConstellationShellTrackerProps>
 
       {/* 4. COMMERCIAL REVENUE VERTICALS & GLOBAL TAM */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/20 space-y-2">
+        <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/20 space-y-2">
           <div className="flex items-center gap-2 text-cyan-300 font-extrabold text-xs">
             <Home className="w-4 h-4 text-cyan-400" />
             <span>Residential & SME</span>
@@ -290,7 +290,7 @@ export const ConstellationShellTracker: React.FC<ConstellationShellTrackerProps>
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-black/60 border border-emerald-500/20 space-y-2">
+        <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-emerald-500/20 space-y-2">
           <div className="flex items-center gap-2 text-emerald-300 font-extrabold text-xs">
             <Plane className="w-4 h-4 text-emerald-400" />
             <span>Aviation In-Flight Wi-Fi</span>
@@ -301,9 +301,9 @@ export const ConstellationShellTracker: React.FC<ConstellationShellTrackerProps>
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-black/60 border border-amber-500/20 space-y-2">
-          <div className="flex items-center gap-2 text-amber-300 font-extrabold text-xs">
-            <Anchor className="w-4 h-4 text-amber-400" />
+        <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/20 space-y-2">
+          <div className="flex items-center gap-2 text-cyan-300 font-extrabold text-xs">
+            <Anchor className="w-4 h-4 text-cyan-400" />
             <span>Maritime & Offshore</span>
           </div>
           <div className="text-xl font-black text-white">$250-$5k / vessel / mo</div>
@@ -312,9 +312,9 @@ export const ConstellationShellTracker: React.FC<ConstellationShellTrackerProps>
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-black/60 border border-purple-500/20 space-y-2">
-          <div className="flex items-center gap-2 text-purple-300 font-extrabold text-xs">
-            <Smartphone className="w-4 h-4 text-purple-400" />
+        <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-sky-500/20 space-y-2">
+          <div className="flex items-center gap-2 text-sky-300 font-extrabold text-xs">
+            <Smartphone className="w-4 h-4 text-sky-400" />
             <span>Direct-to-Cell Carrier Wholesale</span>
           </div>
           <div className="text-xl font-black text-white">Revenue Share (T-Mobile)</div>

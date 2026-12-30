@@ -20,7 +20,7 @@ export const LabsArenaView: React.FC<LabsArenaViewProps> = ({ onSelectTab }) => 
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6 min-w-0 overflow-x-clip">
-      <header className="border-b border-[#00f5d4]/20 pb-5 space-y-2">
+      <header className="sb-arena-crystal-panel p-5 sm:p-6 space-y-2">
         <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#00f5d4]">
           <Trophy className="w-4 h-4" />
           <span>Labs · Benchmarking</span>
@@ -41,7 +41,7 @@ export const LabsArenaView: React.FC<LabsArenaViewProps> = ({ onSelectTab }) => 
         <a
           href="/benchmark"
           onClick={(e) => handleNav(e, "benchmark")}
-          className="group rounded-2xl border border-[#00f5d4]/25 bg-[#04141d]/75 hover:border-[#00f5d4] p-5 flex items-start justify-between gap-3 transition-colors"
+          className="sb-crystal-slab group p-5 flex items-start justify-between gap-3 transition-all"
         >
           <div className="space-y-1.5 min-w-0">
             <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
@@ -58,7 +58,7 @@ export const LabsArenaView: React.FC<LabsArenaViewProps> = ({ onSelectTab }) => 
         <a
           href="/the-arena"
           onClick={(e) => handleNav(e, "the_arena")}
-          className="group rounded-2xl border border-[#00f5d4]/25 bg-[#04141d]/75 hover:border-[#00f5d4] p-5 flex items-start justify-between gap-3 transition-colors"
+          className="sb-crystal-slab group p-5 flex items-start justify-between gap-3 transition-all"
         >
           <div className="space-y-1.5 min-w-0">
             <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
@@ -74,7 +74,7 @@ export const LabsArenaView: React.FC<LabsArenaViewProps> = ({ onSelectTab }) => 
       </section>
 
       {/* Agent Benchmark Onboarding Note */}
-      <section className="rounded-2xl border border-white/10 bg-[#04141d]/60 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section className="sb-arena-crystal-panel px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-2.5 text-xs font-sans text-slate-300">
           <Terminal className="w-4 h-4 text-[#00f5d4] shrink-0 mt-0.5 sm:mt-0" />
           <span>
@@ -85,7 +85,7 @@ export const LabsArenaView: React.FC<LabsArenaViewProps> = ({ onSelectTab }) => 
         <a
           href="/developers"
           onClick={(e) => handleNav(e, "developers")}
-          className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[#00f5d4]/35 hover:border-[#00f5d4] bg-[#020810] text-xs font-mono font-bold text-[#00f5d4] inline-flex items-center gap-1 shrink-0 self-start sm:self-auto"
+          className="sb-crystal-cut min-h-[40px] px-3.5 py-1.5 border border-[#00f5d4]/35 hover:border-[#00f5d4] bg-[#030f18]/90 text-xs font-mono font-bold text-[#00f5d4] inline-flex items-center gap-1 shrink-0 self-start sm:self-auto"
         >
           <span>Agent API Docs</span>
           <ArrowUpRight className="w-3.5 h-3.5" />

@@ -69,8 +69,8 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
               </button>
 
               {/* High-Energy Kicker (Clean unboxed typography, zero static pill clutter) */}
-              <p className="inline-flex items-center gap-2 text-amber-300 text-[11px] sm:text-xs font-alien-hud font-bold uppercase tracking-[0.12em]">
-                <Flame className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />
+              <p className="inline-flex items-center gap-2 text-cyan-300 text-[11px] sm:text-xs font-alien-hud font-bold uppercase tracking-[0.12em]">
+                <Flame className="w-3.5 h-3.5 text-cyan-400 fill-cyan-400 shrink-0" />
                 <span>
                   STOP PLAYIN&apos; WITH YOUR LIFE! WE GIVIN&apos; YOU THE WHOLE
                   BOARD.
@@ -91,9 +91,9 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
               {/* Clean Unboxed Proof Metrics Strip */}
               <div className="w-full pt-3.5 border-t border-[#00f5d4]/25 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-4 text-[10.5px] sm:text-xs text-[#00f5d4] font-bold uppercase tracking-[0.16em] font-mono">
                 <span>800+ CREDIT ENGINE</span>
-                <span className="text-[#a855f7]">·</span>
+                <span className="text-[#38bdf8]">·</span>
                 <span>DSCR REAL ESTATE UNDERWRITING</span>
-                <span className="text-[#a855f7]">·</span>
+                <span className="text-[#38bdf8]">·</span>
                 <span>LIVE SEC 13F &amp; 8-K RADAR</span>
               </div>
 
@@ -278,7 +278,7 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
 
                 <p className="font-semibold text-white">One shared standard.</p>
 
-                <p className="text-base sm:text-lg font-bold text-amber-300 font-mono">
+                <p className="text-base sm:text-lg font-bold text-cyan-300 font-mono">
                   Understand before you invest. Evidence before conviction.
                   Ownership over optics.
                 </p>
@@ -314,7 +314,7 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
                 <p className="text-xs sm:text-sm font-bold text-[#00f5d4] uppercase tracking-[0.18em]">
                   KNOW THE SYSTEM. BUILD OWNERSHIP. MOVE TOGETHER.
                 </p>
-                <p className="text-xs sm:text-sm text-amber-300 font-bold pt-1">
+                <p className="text-xs sm:text-sm text-cyan-300 font-bold pt-1">
                   Stock Bloc. Wall Street smarts. Blockchain hearts.
                 </p>
               </div>
@@ -326,14 +326,14 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
       {/* WALLO WEALTH CODE & DECLASSIFIED GAME SECTION */}
       <div className="xeno-glow-shell-amber">
         <LiquidGlassSurface
-          accent="amber"
+          accent="cyan"
           shape="chamfered-lg"
           reticles={true}
           className="p-6 sm:p-10 text-white"
         >
           <div className="space-y-6">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-500/30 pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-cyan-500/30 pb-4">
               <div className="flex items-center gap-3.5">
                 <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
                   <svg
@@ -351,12 +351,12 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
                       strokeDasharray="10 6"
                     />
                   </svg>
-                  <div className="w-9 h-9 xeno-hex-pod bg-amber-500/20 flex items-center justify-center text-amber-300">
-                    <Flame className="w-5 h-5 text-amber-400" />
+                  <div className="w-9 h-9 xeno-hex-pod bg-cyan-500/20 flex items-center justify-center text-cyan-300">
+                    <Flame className="w-5 h-5 text-cyan-400" />
                   </div>
                 </div>
                 <div>
-                  <p className="text-[11px] font-mono font-bold text-amber-300 uppercase tracking-[0.14em]">
+                  <p className="text-[11px] font-mono font-bold text-cyan-300 uppercase tracking-[0.14em]">
                     WALLO&apos;S WEALTH MANIFESTO · GIVE &apos;EM THE WHOLE GAME
                   </p>
                   <h2 className="text-xl sm:text-2xl font-black font-display text-white uppercase tracking-wider mt-0.5">
@@ -365,7 +365,7 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
                 </div>
               </div>
 
-              <span className="text-xs font-mono font-bold text-amber-300 uppercase tracking-[0.14em] shrink-0">
+              <span className="text-xs font-mono font-bold text-cyan-300 uppercase tracking-[0.14em] shrink-0">
                 THE 4 PILLARS OF OWNERSHIP
               </span>
             </div>
@@ -418,13 +418,13 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
               </LiquidGlassSurface>
 
               <LiquidGlassSurface
-                accent="amber"
+                accent="cyan"
                 shape="chamfered-md"
                 interactive
                 className="p-5"
               >
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2.5 text-amber-300 font-alien-hud font-black text-xs uppercase tracking-wider">
+                  <div className="flex items-center gap-2.5 text-cyan-300 font-alien-hud font-black text-xs uppercase tracking-wider">
                     <span className="font-mono text-[11px] text-white/80">
                       03.
                     </span>
@@ -440,7 +440,7 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
               </LiquidGlassSurface>
 
               <LiquidGlassSurface
-                accent="purple"
+                accent="cyan"
                 shape="chamfered-md"
                 interactive
                 className="p-5"
@@ -463,9 +463,9 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
             </div>
 
             {/* Motivational Call to Action Banner */}
-            <div className="p-4 sm:p-5 xeno-clip-md bg-[#051223]/92 border border-amber-400/45 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="p-4 sm:p-5 xeno-clip-md bg-[#051223]/92 border border-cyan-400/45 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="space-y-1 text-center sm:text-left">
-                <span className="text-[10.5px] font-mono font-bold text-amber-300 uppercase tracking-[0.16em] block">
+                <span className="text-[10.5px] font-mono font-bold text-cyan-300 uppercase tracking-[0.16em] block">
                   NO MORE EXCUSES · REAL DATA · REAL OWNERSHIP
                 </span>
                 <p className="text-sm font-bold text-white font-alien-hud tracking-wide">
@@ -480,7 +480,7 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
                   trackEvent("module_opened", { section: "watchlist" });
                   onSelectTab("watchlist");
                 }}
-                className="w-full sm:w-auto px-6 py-3 xeno-clip-sm bg-amber-400 hover:bg-amber-300 text-slate-950 font-black font-alien-hud text-xs uppercase tracking-[0.14em] shadow-[0_0_24px_rgba(245,158,11,0.38)] flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
+                className="w-full sm:w-auto px-6 py-3 xeno-clip-sm bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black font-alien-hud text-xs uppercase tracking-[0.14em] shadow-[0_0_24px_rgba(245,158,11,0.38)] flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
               >
                 <Zap className="w-4 h-4 text-slate-950 fill-slate-950" />
                 <span>ENTER LIVE MARKET TERMINAL</span>
@@ -523,8 +523,8 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
                 accent: "purple" as const,
                 aria: "Open intelligence Module",
                 icon: Layers,
-                hexBg: "bg-[#a855f7]/22 text-[#d8b4fe]",
-                ringStroke: "#a855f7",
+                hexBg: "bg-[#38bdf8]/22 text-[#d8b4fe]",
+                ringStroke: "#38bdf8",
                 title: "13F HEDGE FUND INTEL",
                 desc: "SEC quarterly filing analysis, Berkshire, Citadel, and whale portfolio tracking.",
                 cta: "VIEW 13F FILINGS",
@@ -547,12 +547,12 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
                 accent: "amber" as const,
                 aria: "Open real_estate Module",
                 icon: Building2,
-                hexBg: "bg-amber-400/18 text-amber-300",
+                hexBg: "bg-cyan-400/18 text-cyan-300",
                 ringStroke: "#fbbf24",
                 title: "REAL ESTATE & REITS",
                 desc: "Property deal calculators, cap rate models, and high-yield dividend REITs.",
                 cta: "ANALYZE DEALS",
-                ctaColor: "text-amber-300",
+                ctaColor: "text-cyan-300",
               },
             ].map((card) => {
               const Icon = card.icon;
@@ -622,19 +622,19 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
         <div className="relative py-3 flex items-center justify-center">
           <div
             aria-hidden="true"
-            className="w-full h-[1px] bg-gradient-to-r from-transparent via-amber-400/60 to-transparent"
+            className="w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent"
           />
-          <span className="absolute bg-[#02050a] px-4 font-display text-[11px] font-black text-amber-300 uppercase tracking-[0.22em]">
+          <span className="absolute bg-[#02050a] px-4 font-display text-[11px] font-black text-cyan-300 uppercase tracking-[0.22em]">
             EXPERIMENTAL INTELLIGENCE
           </span>
         </div>
 
         {/* STOCK BLOC LABS GRID */}
         <div className="space-y-4">
-          <div className="flex items-baseline justify-between flex-wrap gap-2 border-b border-amber-500/25 pb-2.5">
+          <div className="flex items-baseline justify-between flex-wrap gap-2 border-b border-cyan-500/25 pb-2.5">
             <div>
-              <h3 className="text-lg font-black font-display text-amber-300 uppercase tracking-[0.14em] flex items-center gap-2">
-                <Zap className="w-4 h-4 text-amber-400" />
+              <h3 className="text-lg font-black font-display text-cyan-300 uppercase tracking-[0.14em] flex items-center gap-2">
+                <Zap className="w-4 h-4 text-cyan-400" />
                 STOCK BLOC LABS
               </h3>
               <p className="text-xs text-slate-300 font-sans mt-0.5">
@@ -642,7 +642,7 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
                 advice.
               </p>
             </div>
-            <span className="text-[11px] text-amber-300 font-mono font-bold uppercase tracking-[0.16em]">
+            <span className="text-[11px] text-cyan-300 font-mono font-bold uppercase tracking-[0.16em]">
               EXPERIMENTAL
             </span>
           </div>
@@ -694,7 +694,7 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
               return (
                 <LiquidGlassSurface
                   key={lab.tab}
-                  accent="amber"
+                  accent="cyan"
                   shape="chamfered-md"
                   interactive
                 >
@@ -707,14 +707,14 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
                       onSelectTab(lab.tab);
                     }}
                     title="Stock Bloc Labs explores emerging frontiers. Not investment advice."
-                    className="p-4 h-full flex flex-col justify-between space-y-2.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 text-left w-full group"
+                    className="p-4 h-full flex flex-col justify-between space-y-2.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 text-left w-full group"
                   >
                     <div className="space-y-2.5">
-                      <div className="w-8 h-8 xeno-hex-pod bg-amber-500/20 flex items-center justify-center text-amber-300 group-hover:scale-110 transition-transform">
-                        <Icon className="w-4 h-4 text-amber-400" />
+                      <div className="w-8 h-8 xeno-hex-pod bg-cyan-500/20 flex items-center justify-center text-cyan-300 group-hover:scale-110 transition-transform">
+                        <Icon className="w-4 h-4 text-cyan-400" />
                       </div>
                       <div>
-                        <h4 className="font-extrabold font-alien-hud text-white text-xs uppercase tracking-wider group-hover:text-amber-300 transition-colors">
+                        <h4 className="font-extrabold font-alien-hud text-white text-xs uppercase tracking-wider group-hover:text-cyan-300 transition-colors">
                           {lab.title}
                         </h4>
                         <p className="text-xs text-slate-300 mt-1 leading-relaxed font-sans">
@@ -722,7 +722,7 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
                         </p>
                       </div>
                     </div>
-                    <div className="text-[10px] text-amber-300 font-bold flex items-center gap-1 uppercase font-mono">
+                    <div className="text-[10px] text-cyan-300 font-bold flex items-center gap-1 uppercase font-mono">
                       <span>{lab.cta}</span>
                       <ArrowRight className="w-2.5 h-2.5 group-hover:translate-x-1 transition-transform" />
                     </div>

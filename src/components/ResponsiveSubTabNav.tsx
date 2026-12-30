@@ -137,7 +137,7 @@ export function ResponsiveSubTabNav<T extends string>({
                   </span>
 
                   {currentTab?.badge ? (
-                    <span className="text-[9px] px-2 py-0.5 font-black tracking-wide bg-amber-400/20 text-amber-300 border border-amber-400/50">
+                    <span className="text-[9px] px-2 py-0.5 font-black tracking-wide bg-cyan-400/20 text-cyan-300 border border-cyan-400/50">
                       ★ {currentTab.badge}
                     </span>
                   ) : (
@@ -245,8 +245,8 @@ export function ResponsiveSubTabNav<T extends string>({
                   <span
                     className={`text-[9px] px-1.5 py-0.5 font-black tracking-tight shrink-0 ${
                       isSelected
-                        ? "bg-amber-400/30 text-amber-300 border border-amber-400/60"
-                        : "bg-amber-400/15 text-amber-300/80 border border-amber-400/30"
+                        ? "bg-cyan-400/30 text-cyan-300 border border-cyan-400/60"
+                        : "bg-cyan-400/15 text-cyan-300/80 border border-cyan-400/30"
                     }`}
                   >
                     {tab.badge}
@@ -262,12 +262,12 @@ export function ResponsiveSubTabNav<T extends string>({
         CYBERDECK DIRECTORY MODAL
       */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#030f18]/85 backdrop-blur-md animate-in fade-in duration-150">
           <div
             className={`sb-terminal-frame ${accentClass} relative w-full max-w-2xl overflow-hidden font-mono text-neutral-100`}
           >
             {/* Top Search Input */}
-            <div className="relative flex items-center px-4 py-3.5 border-b border-cyan-500/30 bg-black/60">
+            <div className="relative flex items-center px-4 py-3.5 border-b border-cyan-500/30 bg-[#030f18]/78">
               <Search className="w-5 h-5 text-cyan-400 shrink-0 mr-3" />
               <input
                 autoFocus
@@ -326,7 +326,7 @@ export function ResponsiveSubTabNav<T extends string>({
                       }`}
                     >
                       <div className="flex items-start sm:items-center gap-3 min-w-0 pr-2 flex-1">
-                        <div className="p-2 bg-black/60 border border-cyan-500/40 shrink-0 text-cyan-300">
+                        <div className="p-2 bg-[#030f18]/78 border border-cyan-500/40 shrink-0 text-cyan-300">
                           {tab.icon || <Layers className="w-4 h-4 text-cyan-400" />}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -335,7 +335,7 @@ export function ResponsiveSubTabNav<T extends string>({
                               {tab.label}
                             </span>
                             {tab.badge && (
-                              <span className="text-[9px] font-mono px-1.5 py-0.5 border uppercase tracking-wider bg-amber-500/20 text-amber-300 border-amber-500/40 shrink-0">
+                              <span className="text-[9px] font-mono px-1.5 py-0.5 border uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border-cyan-500/40 shrink-0">
                                 {tab.badge}
                               </span>
                             )}
@@ -360,7 +360,7 @@ export function ResponsiveSubTabNav<T extends string>({
             </div>
 
             {/* Bottom Hotkey Help Footer */}
-            <div className="px-4 py-2.5 bg-black/80 border-t border-cyan-500/30 flex items-center justify-between gap-2 text-[10px] text-cyan-400/80 font-mono flex-wrap">
+            <div className="px-4 py-2.5 bg-[#030f18]/85 border-t border-cyan-500/30 flex items-center justify-between gap-2 text-[10px] text-cyan-400/80 font-mono flex-wrap">
               <div className="flex items-center gap-3">
                 <span>
                   <kbd className="bg-cyan-950 border border-cyan-800 px-1 py-0.5 text-cyan-300">

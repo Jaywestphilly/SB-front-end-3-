@@ -760,7 +760,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
   const isGoldIdentity = stock.symbol.trim().toUpperCase() === "GLD";
 
   return (
-    <div className="sb-crystal-card-depth my-2">
+    <div className="sb-crystal-card-depth h-full flex">
     <motion.div
       initial={{ opacity: 0, y: 16, x: -10, filter: "blur(6px)" }}
       animate={{ opacity: 1, y: 0, x: 0, filter: "blur(0px)" }}
@@ -770,7 +770,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         delay: Math.min(index * 0.035, 0.4),
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="StockCard sb-crystal-card-shell relative w-full overflow-hidden select-none group/card-wrapper"
+      className="StockCard sb-crystal-card-shell relative w-full h-full overflow-hidden select-none group/card-wrapper"
     >
       {/* Hidden Swipe Actions Background - Only visible during swipe to prevent bleed-through */}
       <div 
@@ -868,7 +868,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           }
         }}
         data-testid={`stock-card-crystal-${stock.symbol}`}
-        className={`xeno-watchlist-pod sb-crystal-card sb-x-card ${!isPositive && !isQuotePending ? "sb-crystal-card--bearish" : ""} ${isGoldIdentity ? "sb-crystal-card--gold-id" : ""} relative z-10 w-full px-4 sm:px-7 py-3.5 sm:py-4 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
+        className={`xeno-watchlist-pod sb-crystal-card sb-x-card ${!isPositive && !isQuotePending ? "sb-crystal-card--bearish" : ""} ${isGoldIdentity ? "sb-crystal-card--gold-id" : ""} relative z-10 w-full h-full px-4 sm:px-5 lg:px-4 xl:px-5 py-3.5 sm:py-3.5 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
           stock.isPinned ? "ring-1 ring-[#00f5d4]/65" : ""
         } ${
           isShaking ? "ring-2 ring-cyan-300 bg-cyan-950/20 animate-shake-card" : ""
@@ -916,9 +916,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           </div>
         )}
 
-        <div className="relative z-10 flex items-center justify-between w-full gap-2 sm:gap-3 min-h-[68px] sm:min-h-0">
+        <div className="relative z-10 flex items-center justify-between w-full gap-2 sm:gap-2.5 min-h-[68px] sm:min-h-[82px]">
           {/* Region 1: Left Ticker Shard (Ticker, Live Beacon, SB Score Gem & Company Subtitle) */}
-          <div className="flex flex-col flex-1 min-w-0 sm:flex-initial sm:w-[28.5%] pr-1 sm:pr-3">
+          <div className="flex flex-col flex-1 min-w-0 sm:flex-initial sm:w-[35%] lg:w-[37%] pr-1 sm:pr-2">
             <div className="flex items-center gap-1 min-[400px]:gap-1.5 flex-wrap">
               <button
                 onClick={(e) => {
@@ -964,7 +964,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               </span>
 
               <span
-                className={`font-display font-extrabold text-[17px] min-[380px]:text-[19px] sm:text-[21px] tracking-wide leading-none truncate ${
+                className={`font-display font-extrabold text-[17px] min-[380px]:text-[18px] sm:text-[18px] xl:text-[19px] tracking-wide leading-tight truncate ${
                   isSyncing
                     ? "glitch-text-refresh text-[#00f5d4]"
                     : "text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)]"
@@ -1022,12 +1022,12 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           </div>
 
           {/* Region 2: Center Volumetric Laser Sparkline Pane — shown on >=640px (tablet/desktop) */}
-          <div className="hidden sm:flex flex-1 min-w-0 items-center justify-center px-4 sm:px-6 overflow-visible">
+          <div className="hidden sm:flex flex-1 min-w-[96px] items-center justify-center px-2 lg:px-2.5 overflow-visible">
             {renderSparkline("inline")}
           </div>
 
           {/* Region 3: Right Price Shard (Live Price, Carved 1D Gemstone Pill, Quote Session) */}
-          <div className="flex flex-col items-end justify-center shrink-0 pl-1 sm:pl-2 tabular-nums-strict whitespace-nowrap sm:w-[28.5%]">
+          <div className="flex flex-col items-end justify-center shrink-0 pl-1 sm:pl-1.5 tabular-nums-strict whitespace-nowrap sm:w-[32%] lg:w-[33%]">
             {isQuotePending ? (
               <>
                 <span className="font-mono font-bold text-[12px] min-[380px]:text-[13px] tracking-wide text-sky-200 leading-tight whitespace-nowrap">
@@ -1042,7 +1042,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             ) : (
               <>
                 <span
-                  className={`font-mono tabular-nums-strict font-bold text-[18px] min-[380px]:text-[20px] sm:text-[22px] tracking-tight leading-tight whitespace-nowrap ${
+                  className={`font-mono tabular-nums-strict font-bold text-[18px] min-[380px]:text-[19px] sm:text-[19px] xl:text-[20px] tracking-tight leading-tight whitespace-nowrap ${
                     isSyncing ? "glitch-text-refresh text-[#00f5d4]" : "text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)]"
                   }`}
                 >

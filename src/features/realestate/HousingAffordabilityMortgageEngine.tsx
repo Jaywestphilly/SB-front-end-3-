@@ -142,15 +142,15 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
   return (
     <div className="space-y-6 text-white animate-fadeIn">
       {/* 1. HERO BANNER */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#07131e] via-[#092233] to-[#040c14] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
+      <div className="sb-arena-crystal-panel p-6 bg-gradient-to-br from-[#07131e] via-[#092233] to-[#040c14] border border-cyan-500/30 shadow-2xl relative overflow-hidden">
         <div className="absolute -right-10 -top-10 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-black uppercase tracking-wider">
                 MBS Spread & Housing Affordability
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-black uppercase tracking-wider">
                 Golden Handcuffs Sub-4%
               </span>
             </div>
@@ -163,7 +163,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-black/60 border border-cyan-500/30 text-right min-w-[210px]">
+          <div className="sb-crystal-slab p-4 bg-[#030f18]/78 border border-cyan-500/30 text-right min-w-[210px]">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
               Monthly Buyer Savings via Buydown
             </span>
@@ -181,7 +181,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
       {/* 2. THE LOCK-IN EFFECT & MORTGAGE SPREAD BREAKDOWN */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Mortgage Rate Distribution Bar Chart */}
-        <div className="lg:col-span-2 p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+        <div className="sb-arena-crystal-panel lg:col-span-2 p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
@@ -227,7 +227,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
         </div>
 
         {/* Mortgage vs 10Y UST Spread Explainer */}
-        <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-3 flex flex-col justify-between">
+        <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-3 flex flex-col justify-between">
           <div>
             <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2 border-b border-white/10 pb-2.5">
               <Percent className="w-4 h-4 text-emerald-400" />
@@ -239,19 +239,19 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="flex justify-between p-2.5 rounded-xl bg-neutral-900/80 border border-white/5">
+            <div className="flex justify-between p-2.5 rounded-xl bg-[#041220]/85 border border-white/5">
               <span className="text-neutral-400">10-Year US Treasury (Aug 2026 snapshot):</span>
               <span className="font-mono font-bold text-white">4.20%</span>
             </div>
-            <div className="flex justify-between p-2.5 rounded-xl bg-neutral-900/80 border border-white/5">
+            <div className="flex justify-between p-2.5 rounded-xl bg-[#041220]/85 border border-white/5">
               <span className="text-neutral-400">Historical Primary Spread (1990-2021):</span>
               <span className="font-mono text-neutral-300">~170 bps</span>
             </div>
-            <div className="flex justify-between p-2.5 rounded-xl bg-neutral-900/80 border border-cyan-500/30">
+            <div className="flex justify-between p-2.5 rounded-xl bg-[#041220]/85 border border-cyan-500/30">
               <span className="text-neutral-400">Reference Spread (Aug 2026 snapshot):</span>
               <span className="font-mono font-bold text-cyan-300">~265 bps</span>
             </div>
-            <div className="flex justify-between p-2.5 rounded-xl bg-neutral-900/80 border border-white/5">
+            <div className="flex justify-between p-2.5 rounded-xl bg-[#041220]/85 border border-white/5">
               <span className="text-neutral-400">30-Year Conforming (Aug 2026 PMMS):</span>
               <span className="font-mono font-black text-emerald-400">6.85%</span>
             </div>
@@ -264,7 +264,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
       </div>
 
       {/* 3. HOMEBUILDER RATE BUYDOWN SIMULATOR */}
-      <div className="p-6 rounded-3xl bg-black/70 border border-emerald-500/30 space-y-6">
+      <div className="sb-arena-crystal-panel p-6 bg-[#030f18]/80 border border-emerald-500/30 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -278,7 +278,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
             </h3>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-neutral-900 border border-emerald-500/30 text-right">
+          <div className="p-2.5 rounded-xl bg-[#041220]/88 border border-emerald-500/30 text-right">
             <span className="text-[10px] text-neutral-400 uppercase">Implied Sticker Discount Equiv.</span>
             <div className="text-base font-black text-emerald-400">
               -${Math.round(buydownMetrics.impliedPriceDiscount).toLocaleString()} (-{buydownMetrics.impliedPriceDiscountPct}%)
@@ -289,7 +289,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
         {/* Input Sliders */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {/* Home Purchase Price */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Home Purchase Price</span>
               <span className="font-mono font-black text-cyan-300">${homePrice.toLocaleString()}</span>
@@ -310,7 +310,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
           </div>
 
           {/* Down Payment % */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Down Payment</span>
               <span className="font-mono font-black text-white">{downPaymentPct}% (${((homePrice * downPaymentPct) / 100).toLocaleString()})</span>
@@ -331,7 +331,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
           </div>
 
           {/* Resale Market Mortgage Rate */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-white/10 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-white/10 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Resale Market Rate</span>
               <span className="font-mono font-black text-blue-400">{marketRatePct}%</span>
@@ -352,7 +352,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
           </div>
 
           {/* Builder Buydown Rate */}
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-emerald-500/30 space-y-2">
+          <div className="sb-crystal-slab p-4 bg-[#041220]/90 border border-emerald-500/30 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-neutral-300 font-bold">Builder Buydown Rate</span>
               <span className="font-mono font-black text-emerald-400">{builderBuydownRatePct}%</span>
@@ -376,7 +376,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
         {/* 4. COMPARISON SCORECARD */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           {/* Option A: Resale Home at Market Rate */}
-          <div className="p-5 rounded-2xl bg-neutral-900/80 border border-blue-500/20 space-y-3">
+          <div className="sb-crystal-slab p-5 bg-[#041220]/85 border border-blue-500/20 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-blue-400 bg-blue-950/50 px-2 py-0.5 rounded border border-blue-500/30">
                 Existing Resale Home (No Builder Incentive)
@@ -405,7 +405,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
           </div>
 
           {/* Option B: New Construction with Builder Buydown */}
-          <div className="p-5 rounded-2xl bg-neutral-900/80 border border-emerald-500/30 space-y-3">
+          <div className="sb-crystal-slab p-5 bg-[#041220]/85 border border-emerald-500/30 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-500/30">
                 New Home with Builder 4.99% Buydown
@@ -433,13 +433,13 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
         </div>
 
         {/* Why Builders Win Callout */}
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/50 to-neutral-900 border border-emerald-500/30 text-xs text-neutral-300 leading-relaxed">
+        <div className="sb-crystal-slab p-4 bg-gradient-to-r from-emerald-950/50 to-neutral-900 border border-emerald-500/30 text-xs text-neutral-300 leading-relaxed">
           <strong className="text-emerald-300">The Homebuilder Economic Moat:</strong> Why do D.R. Horton and Lennar buy down rates instead of cutting prices? A <strong>${Math.round(buydownMetrics.estimatedBuilderCost).toLocaleString()} buydown cost</strong> gives the homebuyer the exact same monthly payment reduction as an <strong>${Math.round(buydownMetrics.impliedPriceDiscount).toLocaleString()} sticker price slash</strong>. The builder protects community appraisal comps while delivering massive affordability.
         </div>
       </div>
 
       {/* 5. TOP PUBLIC HOMEBUILDERS */}
-      <div className="p-5 rounded-3xl bg-black/60 border border-white/10 space-y-4">
+      <div className="sb-arena-crystal-panel p-5 bg-[#030f18]/78 border border-white/10 space-y-4">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
             <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
@@ -457,7 +457,7 @@ export const HousingAffordabilityMortgageEngine: React.FC = () => {
             const liveQuote = stocks.find((s) => s.symbol.toUpperCase() === stock.ticker.toUpperCase());
             const hasLivePrice = Boolean(liveQuote && !liveQuote.quotePending && Number.isFinite(liveQuote.price) && liveQuote.price > 0);
             return (
-              <div key={stock.ticker} className="p-4 rounded-2xl bg-neutral-900/80 border border-white/10 space-y-3">
+              <div key={stock.ticker} className="sb-crystal-slab p-4 bg-[#041220]/85 border border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2">
