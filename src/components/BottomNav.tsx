@@ -339,21 +339,101 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         >
           <svg
             aria-hidden="true"
+            data-testid="dock-hologram-projector"
             className="sb-crystal-dock-plinth"
-            viewBox="0 0 440 64"
+            viewBox="0 0 460 112"
             preserveAspectRatio="none"
           >
-            <path
-              d="M28 32C28 14 86 6 220 6C354 6 412 14 412 32C412 50 354 58 220 58C86 58 28 50 28 32Z"
-              fill="rgba(186,230,253,0.045)"
-              stroke="rgba(224,248,255,0.42)"
+            <defs>
+              <radialGradient id="sb-dock-holo-core" cx="50%" cy="76%" r="50%">
+                <stop offset="0%" stopColor="#e0fcff" stopOpacity="0.5" />
+                <stop offset="28%" stopColor="#00f5d4" stopOpacity="0.34" />
+                <stop offset="64%" stopColor="#0ea5e9" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#030a14" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id="sb-dock-beam-fan" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#00f5d4" stopOpacity="0.29" />
+                <stop offset="48%" stopColor="#38bdf8" stopOpacity="0.11" />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="sb-dock-beam-emerald" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#10b981" stopOpacity="0.26" />
+                <stop offset="56%" stopColor="#10b981" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="sb-dock-beam-sapphire" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.25" />
+                <stop offset="56%" stopColor="#38bdf8" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="sb-dock-ring-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.24" />
+                <stop offset="24%" stopColor="#00f5d4" stopOpacity="0.72" />
+                <stop offset="50%" stopColor="#e0fcff" stopOpacity="0.94" />
+                <stop offset="76%" stopColor="#00f5d4" stopOpacity="0.72" />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.24" />
+              </linearGradient>
+            </defs>
+
+            {/* Faint upward volumetric hologram light-beam fan illuminating floating crystal gems */}
+            <polygon points="74,86 386,86 434,4 26,4" fill="url(#sb-dock-beam-fan)" />
+            <polygon points="96,86 184,86 192,14 112,14" fill="url(#sb-dock-beam-emerald)" />
+            <polygon points="276,86 364,86 352,14 270,14" fill="url(#sb-dock-beam-sapphire)" />
+
+            {/* Soft central emitter core bloom */}
+            <ellipse cx="230" cy="86" rx="192" ry="20" fill="url(#sb-dock-holo-core)" />
+
+            {/* Concentric perspective hologram projector rings (pure geometry, zero text) */}
+            <ellipse
+              cx="230"
+              cy="87"
+              rx="212"
+              ry="19"
+              fill="none"
+              stroke="rgba(56, 189, 248, 0.34)"
+              strokeWidth="0.95"
+              strokeDasharray="3 7"
+            />
+            <ellipse
+              cx="230"
+              cy="86"
+              rx="184"
+              ry="15.5"
+              fill="rgba(4, 24, 38, 0.16)"
+              stroke="url(#sb-dock-ring-grad)"
+              strokeWidth="1.55"
+            />
+            <ellipse
+              cx="230"
+              cy="86"
+              rx="142"
+              ry="11"
+              fill="none"
+              stroke="rgba(0, 245, 212, 0.6)"
+              strokeWidth="1.2"
+              strokeDasharray="16 6 4 6"
+            />
+            <ellipse
+              cx="230"
+              cy="86"
+              rx="92"
+              ry="6.6"
+              fill="none"
+              stroke="rgba(224, 252, 255, 0.76)"
               strokeWidth="1.15"
             />
+            {/* Crisp projector pedestal rim highlight segments */}
             <path
-              d="M64 24C110 16 330 16 376 24"
+              d="M68 86C110 77 350 77 392 86"
               fill="none"
-              stroke="rgba(255,255,255,0.48)"
-              strokeWidth="0.95"
+              stroke="rgba(255, 255, 255, 0.56)"
+              strokeWidth="1"
+            />
+            <path
+              d="M84 96C136 104 324 104 376 96"
+              fill="none"
+              stroke="rgba(0, 245, 212, 0.42)"
+              strokeWidth="1.2"
             />
           </svg>
           <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">

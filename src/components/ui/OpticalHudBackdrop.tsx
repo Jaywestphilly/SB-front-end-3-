@@ -206,32 +206,32 @@ export const OpticalHudBackdrop: React.FC<OpticalHudBackdropProps> = ({
           </radialGradient>
 
           {/* Subtle recessed command-space outer vignette */}
-          <radialGradient id={`${idPrefix}-vignette`} cx="50%" cy="46%" r="66%">
+          <radialGradient id={`${idPrefix}-vignette`} cx="50%" cy="46%" r="64%">
             <stop offset="0%" stopColor="#020710" stopOpacity="0" />
-            <stop offset="58%" stopColor="#020710" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="#010409" stopOpacity="0.72" />
+            <stop offset="54%" stopColor="#020710" stopOpacity="0.26" />
+            <stop offset="100%" stopColor="#010409" stopOpacity="0.82" />
           </radialGradient>
 
           {/* Distant diagonal laser tendril gradients */}
           <linearGradient id={`${idPrefix}-tendril-cyan`} x1="0%" y1="12%" x2="100%" y2="88%">
             <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
-            <stop offset="30%" stopColor="#67e8f9" stopOpacity="0.07" />
-            <stop offset="52%" stopColor="#00f5d4" stopOpacity="0.11" />
-            <stop offset="76%" stopColor="#10b981" stopOpacity="0.055" />
+            <stop offset="30%" stopColor="#67e8f9" stopOpacity="0.055" />
+            <stop offset="52%" stopColor="#00f5d4" stopOpacity="0.085" />
+            <stop offset="76%" stopColor="#10b981" stopOpacity="0.045" />
             <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0" />
           </linearGradient>
 
           <linearGradient id={`${idPrefix}-tendril-emerald`} x1="100%" y1="14%" x2="0%" y2="86%">
             <stop offset="0%" stopColor="#10b981" stopOpacity="0" />
-            <stop offset="30%" stopColor="#2dd4bf" stopOpacity="0.065" />
-            <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.09" />
-            <stop offset="82%" stopColor="#00f5d4" stopOpacity="0.045" />
+            <stop offset="30%" stopColor="#2dd4bf" stopOpacity="0.05" />
+            <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.07" />
+            <stop offset="82%" stopColor="#00f5d4" stopOpacity="0.036" />
             <stop offset="100%" stopColor="#06b6d4" stopOpacity="0" />
           </linearGradient>
 
           <linearGradient id={`${idPrefix}-tendril-veil`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#00f5d4" stopOpacity="0" />
-            <stop offset="50%" stopColor="#2dd4bf" stopOpacity="0.038" />
+            <stop offset="50%" stopColor="#2dd4bf" stopOpacity="0.03" />
             <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -246,57 +246,57 @@ export const OpticalHudBackdrop: React.FC<OpticalHudBackdropProps> = ({
           <path
             d="M -40 165 C 210 265, 360 390, 520 468 C 680 546, 825 655, 1040 835"
             stroke={`url(#${idPrefix}-tendril-veil)`}
-            strokeWidth="18"
+            strokeWidth="16"
             strokeLinecap="round"
           />
           <path
             d="M 1040 185 C 805 290, 650 405, 488 478 C 326 551, 185 675, -40 845"
             stroke={`url(#${idPrefix}-tendril-veil)`}
-            strokeWidth="14"
+            strokeWidth="12"
             strokeLinecap="round"
           />
           <path
             d="M -20 155 C 205 255, 355 385, 515 462 C 675 539, 820 648, 1020 825"
             stroke={`url(#${idPrefix}-tendril-cyan)`}
-            strokeWidth="1.2"
+            strokeWidth="1.0"
           />
           <path
             d="M -20 182 C 215 292, 375 415, 535 486 C 695 557, 835 668, 1020 855"
             stroke={`url(#${idPrefix}-tendril-cyan)`}
-            strokeWidth="0.75"
-            strokeOpacity="0.55"
+            strokeWidth="0.65"
+            strokeOpacity="0.48"
           />
           <path
             d="M 1020 175 C 795 282, 645 398, 482 472 C 319 546, 178 668, -20 835"
             stroke={`url(#${idPrefix}-tendril-emerald)`}
-            strokeWidth="1.05"
+            strokeWidth="0.9"
           />
           <path
             d="M 1020 205 C 785 310, 625 426, 464 496 C 303 566, 165 690, -20 865"
             stroke={`url(#${idPrefix}-tendril-emerald)`}
-            strokeWidth="0.7"
-            strokeOpacity="0.48"
+            strokeWidth="0.6"
+            strokeOpacity="0.42"
           />
         </g>
 
-        {/* Smaller, Dimmer Distant Concentric Optical Calibration Rings */}
-        <g data-hud-layer="calibration-rings" fill="none">
+        {/* Smaller, Dimmer Distant Concentric Optical Calibration Rings (recessed deep plane) */}
+        <g data-hud-layer="calibration-rings" fill="none" transform="translate(500 470) scale(0.92) translate(-500 -470)">
           <circle
             cx="500"
             cy="470"
             r="108"
-            stroke="rgba(103, 232, 249, 0.11)"
-            strokeWidth="0.75"
+            stroke="rgba(103, 232, 249, 0.085)"
+            strokeWidth="0.7"
             strokeDasharray="2 7"
           />
           <circle
             cx="500"
             cy="470"
             r="168"
-            stroke="rgba(0, 245, 212, 0.12)"
-            strokeWidth="0.8"
+            stroke="rgba(0, 245, 212, 0.095)"
+            strokeWidth="0.75"
           />
-          <g stroke="rgba(103, 232, 249, 0.13)">
+          <g stroke="rgba(103, 232, 249, 0.105)">
             {RADIAL_DEGREE_TICKS.map((t) => (
               <line
                 key={t.key}
@@ -304,8 +304,8 @@ export const OpticalHudBackdrop: React.FC<OpticalHudBackdropProps> = ({
                 y1={t.y1}
                 x2={t.x2}
                 y2={t.y2}
-                strokeWidth={t.isMajor ? "0.9" : "0.55"}
-                strokeOpacity={t.isMajor ? "0.82" : "0.42"}
+                strokeWidth={t.isMajor ? "0.85" : "0.5"}
+                strokeOpacity={t.isMajor ? "0.75" : "0.38"}
               />
             ))}
           </g>
@@ -313,23 +313,23 @@ export const OpticalHudBackdrop: React.FC<OpticalHudBackdropProps> = ({
             cx="500"
             cy="470"
             r="214"
-            stroke="rgba(56, 189, 248, 0.105)"
-            strokeWidth="0.75"
+            stroke="rgba(56, 189, 248, 0.085)"
+            strokeWidth="0.7"
             strokeDasharray="5 12"
           />
           <circle
             cx="500"
             cy="470"
             r="278"
-            stroke="rgba(20, 184, 166, 0.11)"
-            strokeWidth="0.8"
+            stroke="rgba(20, 184, 166, 0.09)"
+            strokeWidth="0.75"
           />
           <circle
             cx="500"
             cy="470"
             r="354"
-            stroke="rgba(186, 230, 253, 0.085)"
-            strokeWidth="0.7"
+            stroke="rgba(186, 230, 253, 0.068)"
+            strokeWidth="0.65"
             strokeDasharray="2 14"
           />
           <line
@@ -337,16 +337,16 @@ export const OpticalHudBackdrop: React.FC<OpticalHudBackdropProps> = ({
             y1="470"
             x2="880"
             y2="470"
-            stroke="rgba(56, 189, 248, 0.065)"
-            strokeWidth="0.65"
+            stroke="rgba(56, 189, 248, 0.05)"
+            strokeWidth="0.6"
           />
           <line
             x1="500"
             y1="100"
             x2="500"
             y2="840"
-            stroke="rgba(56, 189, 248, 0.06)"
-            strokeWidth="0.65"
+            stroke="rgba(56, 189, 248, 0.048)"
+            strokeWidth="0.6"
           />
         </g>
 

@@ -24,7 +24,7 @@ const SAMPLE_LRCX: StockTicker = {
   quotePending: false,
 };
 
-describe("StockCard portrait (<420px) and inline (>=420px) sparklines", () => {
+describe("StockCard portrait (<640px phones) and inline (>=640px tablet/desktop) sparklines", () => {
   it("renders a portrait-only full-width sparkline strip alongside the inline sparkline with strictly unique SVG defs IDs", () => {
     const onSelect = vi.fn();
     const { container } = render(
@@ -39,7 +39,7 @@ describe("StockCard portrait (<420px) and inline (>=420px) sparklines", () => {
 
     const portraitStrip = screen.getByTestId("stock-card-portrait-sparkline-strip");
     expect(portraitStrip.className).toContain("flex");
-    expect(portraitStrip.className).toContain("min-[420px]:hidden");
+    expect(portraitStrip.className).toContain("sm:hidden");
 
     const portraitSpark = screen.getByTestId("stock-card-sparkline-portrait");
     const inlineSpark = screen.getByTestId("stock-card-sparkline-inline");

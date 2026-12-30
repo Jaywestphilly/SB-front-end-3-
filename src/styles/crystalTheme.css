@@ -85,7 +85,7 @@
 }
 
 .sb-optical-hud-backdrop {
-  opacity: 0.74;
+  opacity: 0.6;
   min-height: 100lvh;
 }
 
@@ -112,7 +112,7 @@
       rgba(6, 182, 212, 0.01) 56%,
       transparent 74%
     );
-  opacity: 0.85;
+  opacity: 0.8;
 }
 
 .sb-hero-caustic-aura {
@@ -131,19 +131,27 @@
     );
 }
 
-/* Frosted command-space header bar (translucent teal-navy crystal gradient, no solid black band) */
+/* Transparent floating crystal header (no solid or opaque dark band; gems float cleanly above command space) */
 .liquid-glass-header {
-  background: linear-gradient(
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(
     180deg,
-    rgba(4, 17, 30, 0.92) 0%,
-    rgba(4, 15, 27, 0.86) 86%,
-    rgba(4, 15, 27, 0.68) 100%
+    rgba(1, 6, 13, 0.62) 0%,
+    rgba(1, 6, 13, 0.26) 58%,
+    transparent 100%
   ) !important;
-  border-bottom: 1px solid rgba(186, 230, 253, 0.2) !important;
-  box-shadow: 0 8px 22px -12px rgba(2, 10, 20, 0.72) !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
   padding-top: env(safe-area-inset-top, 0px);
-  backdrop-filter: blur(20px) saturate(155%);
-  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.liquid-glass-header .sb-crystal-slab {
+  filter:
+    drop-shadow(0 10px 20px rgba(1, 5, 12, 0.88))
+    drop-shadow(0 0 11px var(--crystal-edge-aura));
 }
 
 /* ==========================================================================
@@ -359,15 +367,31 @@
 }
 
 /* ==========================================================================
-   PHOTOREALISTIC BROKEN-STONE WATCHLIST CARD (.sb-crystal-card)
-   Uses /assets/crystal/card-mobile.webp (<420px: 2 stacked broken shards with
-   real physical horizontal fracture gap) and /assets/crystal/card-wide.webp
-   (>=420px: 3 side-by-side jagged broken shards with cyan->violet->amber rims).
+   PHOTOREALISTIC CRACKED OBSIDIAN WATCHLIST CARD (.sb-crystal-card)
+   Optical stacked-slab foreground depth: subtle perspective elevation,
+   thick quartz fracture ridge & cleavage planes inside ONE connected slab.
+   <640px phones (390, 412, 430, 440px): card-single.webp
+   >=640px tablet & desktop (1440px): card-wide.webp
    ========================================================================== */
+[data-testid="watchlist-crystal-stage"] {
+  perspective: 1200px;
+}
+
+.sb-crystal-card-depth {
+  transform: perspective(1150px) rotateX(1.6deg);
+  transform-origin: center 62%;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sb-crystal-card-depth:hover {
+  transform: perspective(1150px) rotateX(0deg) translateY(-2px);
+}
+
 .sb-crystal-card-shell {
   position: relative;
   filter:
-    drop-shadow(0 16px 28px rgba(1, 5, 14, 0.9))
+    drop-shadow(0 18px 30px rgba(1, 5, 14, 0.94))
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72))
     drop-shadow(0 0 18px rgba(56, 208, 248, 0.24));
 }
 
@@ -381,6 +405,10 @@
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   animation: none !important;
+}
+
+.sb-crystal-card:hover {
+  filter: brightness(1.06);
 }
 
 .sb-crystal-card.holo-card-surge,
@@ -398,36 +426,39 @@
 }
 
 .sb-crystal-card-frame {
-  filter: brightness(1) contrast(1.16) saturate(0.92);
+  filter: brightness(1.02) contrast(1.18) saturate(0.96);
 }
 
 .sb-crystal-card--bearish .sb-crystal-card-frame {
-  filter: brightness(0.96) contrast(1.16) saturate(0.8);
+  filter: brightness(0.96) contrast(1.18) saturate(0.84);
 }
 
-.sb-crystal-card:hover {
-  filter: brightness(1.06);
+/* Restrained gold prism identity rim strictly for $GLD ONLY (never solid amber blocks) */
+.sb-crystal-card--gold-id {
+  filter:
+    drop-shadow(0 0 2px rgba(254, 240, 138, 0.65))
+    drop-shadow(0 0 14px rgba(234, 179, 8, 0.34));
 }
 
-/* Phone (<420px): ONE connected photorealistic thick-fractured smoked obsidian quartz slab (forged from card-mobile.webp with gap closed) */
+/* Phone (<640px — covers 390, 412, 430, 440px phones): ONE connected thick-fractured smoked obsidian quartz slab */
 .sb-crystal-card-stone-single {
   display: block;
-  filter: brightness(1.06) contrast(1.22) saturate(1.05);
+  filter: brightness(1.07) contrast(1.24) saturate(1.06);
 }
 
 .sb-crystal-card-stone-wide {
   display: none;
 }
 
-/* Desktop & landscape (>=420px): authentic wider 3-zone thick-fractured smoked quartz stone (card-wide.webp) */
-@media (min-width: 420px) {
+/* Tablet & Desktop (>=640px): authentic wider 3-zone thick-fractured smoked quartz stone (card-wide.webp) */
+@media (min-width: 640px) {
   .sb-crystal-card-stone-single {
     display: none;
   }
 
   .sb-crystal-card-stone-wide {
     display: block;
-    filter: brightness(1.06) contrast(1.2) saturate(1.04);
+    filter: brightness(1.07) contrast(1.22) saturate(1.05);
   }
 }
 
@@ -547,7 +578,17 @@ html.day-mode .sb-command-space-bg {
 }
 
 html.day-mode .sb-optical-hud-backdrop {
-  opacity: 0.56;
+  opacity: 0.48;
+}
+
+html.day-mode .liquid-glass-header {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html.day-mode .sb-crystal-dock-plinth {
+  opacity: 0.62;
 }
 
 html.day-mode [data-testid="crystal-mobile-menu"],
@@ -667,18 +708,18 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
     0 16px 28px -18px rgba(1, 6, 14, 0.8) !important;
 }
 
-/* Ultra-clear translucent curved crystal plinth floating under the 5 gems (command space shows cleanly through) */
+/* Subtle circular hologram projector ring/base + faint upward light beams behind the 5 floating dock gems */
 .sb-crystal-dock-plinth {
   display: block;
   position: absolute;
-  left: -6px;
-  right: -6px;
-  bottom: -6px;
-  width: calc(100% + 12px);
-  height: 40px;
+  left: -14px;
+  right: -14px;
+  bottom: -8px;
+  width: calc(100% + 28px);
+  height: 98px;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.8;
+  opacity: 1;
 }
 
 [data-testid="crystal-dock-tray"] .sb-glass-tile-tray {
@@ -713,6 +754,7 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .sb-crystal-slab,
+  .sb-crystal-card-depth,
   .sb-crystal-card,
   .sb-crystal-cut,
   .sb-crystal-dock-keycap,

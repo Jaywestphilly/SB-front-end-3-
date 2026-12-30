@@ -236,14 +236,43 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
   const auraFilterId = `laserAura-${idSuffix}`;
 
   // Positive: electric cyan -> luminous teal -> emerald crystal dispersion (zero purple/pink).
-  // Negative: vivid crimson/rose beam with pure red-crimson refraction filaments.
-  const startColor = isPositive ? "#38bdf8" : "#f43f5e";
-  const midColor = isPositive ? "#00f5d4" : "#fb7185";
-  const endColor = isPositive ? "#00ff9d" : "#e11d48";
-  const coreColor = isPositive ? "#f8ffff" : "#fff1f2";
-  const prismAccentA = isPositive ? "#38bdf8" : "#f43f5e";
-  const prismAccentMid = isPositive ? "#2dd4bf" : "#fb7185";
-  const prismAccentB = isPositive ? "#34d399" : "#fda4af";
+  // Gold identity ONLY for positive $GLD (never amber blocks elsewhere); negative always renders true red (#f43f5e).
+  const isGoldIdentity = symbol.trim().toUpperCase() === "GLD" && isPositive;
+  const startColor = !isPositive
+    ? "#f43f5e"
+    : isGoldIdentity
+      ? "#fde047"
+      : "#38bdf8";
+  const midColor = !isPositive
+    ? "#fb7185"
+    : isGoldIdentity
+      ? "#facc15"
+      : "#00f5d4";
+  const endColor = !isPositive
+    ? "#e11d48"
+    : isGoldIdentity
+      ? "#eab308"
+      : "#00ff9d";
+  const coreColor = !isPositive
+    ? "#fff1f2"
+    : isGoldIdentity
+      ? "#fefce8"
+      : "#f8ffff";
+  const prismAccentA = !isPositive
+    ? "#f43f5e"
+    : isGoldIdentity
+      ? "#fef08a"
+      : "#38bdf8";
+  const prismAccentMid = !isPositive
+    ? "#fb7185"
+    : isGoldIdentity
+      ? "#facc15"
+      : "#2dd4bf";
+  const prismAccentB = !isPositive
+    ? "#fda4af"
+    : isGoldIdentity
+      ? "#fde68a"
+      : "#34d399";
 
   return (
     <div
@@ -270,23 +299,23 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
             <stop offset="100%" stopColor={endColor} />
           </linearGradient>
           <linearGradient id={areaGradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={midColor} stopOpacity="0.2" />
+            <stop offset="0%" stopColor={midColor} stopOpacity="0.22" />
             <stop offset="55%" stopColor={startColor} stopOpacity="0.06" />
             <stop offset="100%" stopColor={startColor} stopOpacity="0" />
           </linearGradient>
           <linearGradient id={veilGrad1Id} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor={startColor} stopOpacity="0.3" />
-            <stop offset="46%" stopColor={prismAccentA} stopOpacity="0.28" />
-            <stop offset="100%" stopColor={endColor} stopOpacity="0.32" />
+            <stop offset="0%" stopColor={startColor} stopOpacity="0.24" />
+            <stop offset="46%" stopColor={prismAccentA} stopOpacity="0.22" />
+            <stop offset="100%" stopColor={endColor} stopOpacity="0.26" />
           </linearGradient>
           <linearGradient id={veilGrad2Id} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor={prismAccentA} stopOpacity="0.26" />
-            <stop offset="50%" stopColor={prismAccentMid} stopOpacity="0.24" />
-            <stop offset="100%" stopColor={prismAccentB} stopOpacity="0.24" />
+            <stop offset="0%" stopColor={prismAccentA} stopOpacity="0.2" />
+            <stop offset="50%" stopColor={prismAccentMid} stopOpacity="0.18" />
+            <stop offset="100%" stopColor={prismAccentB} stopOpacity="0.18" />
           </linearGradient>
           <linearGradient id={fil1GradId} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor={startColor} />
-            <stop offset="52%" stopColor="#67e8f9" />
+            <stop offset="52%" stopColor={isGoldIdentity ? "#fef08a" : "#67e8f9"} />
             <stop offset="100%" stopColor={endColor} />
           </linearGradient>
           <linearGradient id={fil2GradId} x1="0" y1="0" x2="1" y2="0">
@@ -295,7 +324,7 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
             <stop offset="100%" stopColor={prismAccentB} />
           </linearGradient>
           <filter id={auraFilterId} x="-15%" y="-60%" width="130%" height="220%">
-            <feGaussianBlur stdDeviation="2.4" result="laserBlur" />
+            <feGaussianBlur stdDeviation="2.6" result="laserBlur" />
             <feMerge>
               <feMergeNode in="laserBlur" />
               <feMergeNode in="SourceGraphic" />
@@ -310,7 +339,7 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           y1={refY.toFixed(1)}
           x2={chartWidth - padX}
           y2={refY.toFixed(1)}
-          stroke="rgba(186, 230, 253, 0.36)"
+          stroke="rgba(186, 230, 253, 0.34)"
           strokeWidth="0.95"
           strokeDasharray="3.5 5"
         />
@@ -333,7 +362,7 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           fill={`url(#${veilGrad2Id})`}
         />
 
-        {/* Decorative refraction filament 1: sweeping ice-cyan -> emerald silk strand */}
+        {/* Decorative refraction filament 1 (strictly dimmer & thinner than real beam) */}
         <path
           data-testid="laser-sparkline-filament-1"
           data-decorative="true"
@@ -341,12 +370,12 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           d={filament1D}
           fill="none"
           stroke={`url(#${fil1GradId})`}
-          strokeWidth="1.4"
-          strokeOpacity="0.72"
+          strokeWidth="1.25"
+          strokeOpacity="0.56"
           strokeLinecap="round"
         />
 
-        {/* Decorative refraction filament 2: deep-dipping lavender-magenta-violet crystal dispersion strand */}
+        {/* Decorative refraction filament 2 (strictly dimmer & thinner than real beam) */}
         <path
           data-testid="laser-sparkline-filament-2"
           data-decorative="true"
@@ -354,8 +383,8 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           d={filament2D}
           fill="none"
           stroke={`url(#${fil2GradId})`}
-          strokeWidth="1.2"
-          strokeOpacity="0.64"
+          strokeWidth="1.05"
+          strokeOpacity="0.48"
           strokeLinecap="round"
         />
 
@@ -366,8 +395,8 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           d={filament3D}
           fill="none"
           stroke="#e0f2fe"
-          strokeWidth="0.85"
-          strokeOpacity="0.44"
+          strokeWidth="0.75"
+          strokeOpacity="0.34"
           strokeLinecap="round"
         />
 
@@ -377,8 +406,8 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           d={realPathD}
           fill="none"
           stroke={`url(#${beamGradId})`}
-          strokeWidth="5.0"
-          strokeOpacity="0.38"
+          strokeWidth="5.4"
+          strokeOpacity="0.44"
           strokeLinecap="round"
           strokeLinejoin="round"
           filter={`url(#${auraFilterId})`}
@@ -390,7 +419,7 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           d={realPathD}
           fill="none"
           stroke={`url(#${beamGradId})`}
-          strokeWidth="2.5"
+          strokeWidth="2.7"
           strokeOpacity="1.0"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -402,8 +431,8 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           d={realPathD}
           fill="none"
           stroke={coreColor}
-          strokeWidth="1.3"
-          strokeOpacity="0.98"
+          strokeWidth="1.45"
+          strokeOpacity="1.0"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -413,7 +442,7 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           aria-hidden="true"
           cx={lastPt.x}
           cy={lastPt.y}
-          r="8.0"
+          r="9.2"
           fill={endColor}
           fillOpacity="0.28"
         />
@@ -421,18 +450,18 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
           aria-hidden="true"
           cx={lastPt.x}
           cy={lastPt.y}
-          r="4.8"
+          r="5.4"
           fill={midColor}
-          fillOpacity="0.46"
+          fillOpacity="0.54"
         />
         <circle
           data-testid="laser-sparkline-end-orb"
           cx={lastPt.x}
           cy={lastPt.y}
-          r="2.8"
+          r="3.1"
           fill={coreColor}
           stroke={endColor}
-          strokeWidth="1.4"
+          strokeWidth="1.45"
         />
       </svg>
     </div>
