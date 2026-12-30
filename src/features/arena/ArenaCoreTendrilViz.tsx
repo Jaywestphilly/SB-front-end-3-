@@ -778,16 +778,17 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       ctx.clearRect(0, 0, layout.width, layout.height);
 
       const currentState = stateRef.current;
-      const baseOpacity = layout.isCompact ? 0.56 : 0.64;
+      const baseOpacity = layout.isCompact ? 0.72 : 0.82;
       const origin = layout.origin;
 
-      // Mode-tinted crystal highlight keeps BUY green, trap amber, liquidation red, and cyan IDLE vivid without milky whiteout
+      // Mode-tinted crystal highlight keeps BUY emerald, danger rose, and cyan IDLE bright & transparent without milky whiteout
       const highlightRgb =
         currentState.mode === "BUY" || currentState.mode === "TAKE_PROFIT"
           ? "210, 255, 236"
-          : currentState.mode === "TRAP_WARNING" || currentState.mode === "DISCIPLINE_CAP"
-          ? "255, 242, 200"
-          : currentState.mode === "LIQUIDATION" || currentState.mode === "SELL"
+          : currentState.mode === "TRAP_WARNING" ||
+            currentState.mode === "DISCIPLINE_CAP" ||
+            currentState.mode === "LIQUIDATION" ||
+            currentState.mode === "SELL"
           ? "255, 218, 228"
           : "218, 255, 255";
 
@@ -1108,11 +1109,12 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
         ctx.beginPath();
         ctx.arc(origin.x, origin.y, waveR, 0, Math.PI * 2);
         ctx.strokeStyle =
-          currentState.shockwaveKind === "LIQUIDATION_RED"
+          currentState.shockwaveKind === "LIQUIDATION_RED" ||
+          currentState.shockwaveKind === "DISCIPLINE_CAP_LOCK"
             ? `rgba(244, 63, 94, ${waveAlpha})`
             : currentState.shockwaveKind === "TAKE_PROFIT_GREEN"
             ? `rgba(16, 185, 129, ${waveAlpha})`
-            : `rgba(245, 158, 11, ${waveAlpha})`;
+            : `rgba(0, 245, 212, ${waveAlpha})`;
         ctx.lineWidth = currentState.shockwaveKind === "DISCIPLINE_CAP_LOCK" ? 2.8 : 3.8;
         if (currentState.shockwaveKind === "DISCIPLINE_CAP_LOCK") {
           ctx.setLineDash([8, 6]);

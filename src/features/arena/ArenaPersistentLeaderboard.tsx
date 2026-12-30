@@ -22,6 +22,7 @@ import type {
   ArenaLeaderboardRow,
   ArenaProfileSummary,
 } from "./arenaLeaderboardApi";
+import { CrystalFacetsOverlay } from "../../components/ui/CrystalSlab";
 
 export interface ArenaPersistentLeaderboardProps {
   activeBoard: ArenaBoardType;
@@ -62,16 +63,16 @@ function shortReceiptId(receiptId: string): string {
 function gradeBadgeClasses(grade: ArenaLeaderboardRow["grade"]): string {
   switch (grade) {
     case "S":
-      return "border-[#00f5d4]/70 bg-[#052a2b] text-[#00f5d4]";
+      return "bg-[#052a2b] text-[#00f5d4]";
     case "A":
-      return "border-emerald-400/60 bg-[#06241d] text-emerald-300";
+      return "bg-[#06241d] text-emerald-300";
     case "B":
-      return "border-sky-400/60 bg-[#061d31] text-sky-300";
+      return "bg-[#061d31] text-sky-300";
     case "C":
-      return "border-amber-400/60 bg-[#251907] text-amber-300";
+      return "bg-[#0b1b2e] text-slate-100";
     case "D":
     default:
-      return "border-rose-500/60 bg-[#270912] text-rose-300";
+      return "bg-[#270912] text-rose-300";
   }
 }
 
@@ -143,7 +144,7 @@ export const ArenaPersistentLeaderboard: React.FC<
 
   return (
     <section
-      className="sb-terminal-card sb-arena-frame sb-accent-cyan p-3.5 sm:p-5 mb-5 scroll-mt-24 text-white"
+      className="sb-terminal-card sb-arena-frame sb-arena-crystal-panel sb-accent-cyan p-3.5 sm:p-5 mb-4 scroll-mt-24 text-white"
       aria-label="Global Verified Arena Leaderboard"
       data-testid="arena-persistent-leaderboard"
     >
@@ -156,7 +157,7 @@ export const ArenaPersistentLeaderboard: React.FC<
             <span className="text-slate-600">·</span>
             <span className="text-sky-300">Server Replay + Ed25519 Signed</span>
             <span className="text-slate-600">·</span>
-            <span className="text-amber-300">Real Players (Separate from Simulated Rivals)</span>
+            <span className="text-cyan-200">Real Players (Separate from Simulated Rivals)</span>
           </div>
           <h2 className="text-base sm:text-xl font-bold text-white leading-tight">
             {activeBoard === "human"
@@ -170,14 +171,16 @@ export const ArenaPersistentLeaderboard: React.FC<
             type="button"
             onClick={() => onSelectBoard("human")}
             aria-pressed={activeBoard === "human"}
+            data-crystal-tone={activeBoard === "human" ? "cyan" : "sapphire"}
             data-testid="leaderboard-tab-human"
-            className={`sb-hologlass-btn ${
+            className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
               activeBoard === "human"
-                ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
-                : "sb-hologlass-btn--blue"
-            } min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-mono font-extrabold text-white inline-flex items-center gap-1.5 cursor-pointer`}
+                ? "sb-crystal-slab--cyan sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                : "sb-crystal-slab--sapphire sb-hologlass-btn--blue"
+            } min-h-[48px] px-4 py-2 text-xs sm:text-sm font-mono font-extrabold text-white inline-flex items-center gap-1.5 cursor-pointer`}
           >
-            <Users className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
+            <CrystalFacetsOverlay />
+            <Users className="h-4 w-4 text-[#5efce8] shrink-0" aria-hidden="true" />
             <span>Humans</span>
           </button>
 
@@ -185,14 +188,16 @@ export const ArenaPersistentLeaderboard: React.FC<
             type="button"
             onClick={() => onSelectBoard("agent")}
             aria-pressed={activeBoard === "agent"}
+            data-crystal-tone={activeBoard === "agent" ? "cyan" : "sapphire"}
             data-testid="leaderboard-tab-agent"
-            className={`sb-hologlass-btn ${
+            className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
               activeBoard === "agent"
-                ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
-                : "sb-hologlass-btn--blue"
-            } min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-mono font-extrabold text-white inline-flex items-center gap-1.5 cursor-pointer`}
+                ? "sb-crystal-slab--cyan sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                : "sb-crystal-slab--sapphire sb-hologlass-btn--blue"
+            } min-h-[48px] px-4 py-2 text-xs sm:text-sm font-mono font-extrabold text-white inline-flex items-center gap-1.5 cursor-pointer`}
           >
-            <Bot className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
+            <CrystalFacetsOverlay />
+            <Bot className="h-4 w-4 text-sky-200 shrink-0" aria-hidden="true" />
             <span>AI Agents</span>
           </button>
 
@@ -200,9 +205,11 @@ export const ArenaPersistentLeaderboard: React.FC<
             type="button"
             onClick={onRefresh}
             aria-label="Refresh Leaderboard"
+            data-crystal-tone="diamond"
             data-testid="leaderboard-refresh-btn"
-            className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] min-w-[44px] px-2.5 py-2 rounded-lg text-white inline-flex items-center justify-center cursor-pointer"
+            className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive min-h-[48px] min-w-[48px] px-3 py-2 text-white inline-flex items-center justify-center cursor-pointer"
           >
+            <CrystalFacetsOverlay />
             <RefreshCw
               className={`h-4 w-4 text-white ${loading ? "animate-spin" : ""}`}
               aria-hidden="true"
@@ -214,7 +221,7 @@ export const ArenaPersistentLeaderboard: React.FC<
       {/* Explicit SB IQ Ranking Policy Banner (NOT Raw Fake Equity) */}
       <div
         data-testid="sbiq-ranking-explainer"
-        className="rounded-xl border border-cyan-400/35 bg-[#04111f]/95 px-3 py-2.5 mb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+        className="sb-crystal-cut sb-crystal-cut--cyan px-3 py-2.5 mb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
       >
         <div className="flex items-start gap-2.5 min-w-0">
           <ShieldCheck
@@ -232,7 +239,7 @@ export const ArenaPersistentLeaderboard: React.FC<
             AI Agents compete on strictly separate boards.
           </p>
         </div>
-        <span className="shrink-0 self-start sm:self-center px-2 py-1 rounded-md border border-[#00f5d4]/35 bg-[#06202b] text-[10.5px] font-mono font-bold text-[#00f5d4] whitespace-nowrap">
+        <span className="sb-crystal-gem-pill shrink-0 self-start sm:self-center inline-flex items-center px-3 bg-[#062430] text-[10.5px] font-mono font-bold text-[#00f5d4] whitespace-nowrap">
           {totalParticipants} verified {activeBoard === "human" ? "humans" : "agents"}
         </span>
       </div>
@@ -240,7 +247,9 @@ export const ArenaPersistentLeaderboard: React.FC<
       {/* Optional Login / Signed-In Profile, Handle & Guest Run Migration Bar */}
       <div
         data-testid="arena-identity-bar"
-        className="rounded-xl border border-white/12 bg-[#040b17]/95 p-3 mb-3.5 space-y-2.5"
+        className={`sb-crystal-cut ${
+          isSignedIn ? "sb-crystal-cut--emerald" : "sb-crystal-cut--diamond"
+        } p-3 mb-3.5 space-y-2.5`}
       >
         {!isSignedIn ? (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -250,11 +259,11 @@ export const ArenaPersistentLeaderboard: React.FC<
                   Guest Play 100% Open
                 </span>
                 <span className="text-slate-600">·</span>
-                <span className="text-slate-300">
+                <span className="text-slate-200">
                   Login optional — only to save permanent rank &amp; @handle
                 </span>
               </div>
-              <p className="text-xs text-slate-300 leading-snug">
+              <p className="text-xs text-slate-200 leading-snug">
                 {unclaimedGuestRunsCount > 0 ? (
                   <>
                     You have{" "}
@@ -273,10 +282,12 @@ export const ArenaPersistentLeaderboard: React.FC<
             <button
               type="button"
               onClick={onOpenAuth}
+              data-crystal-tone="cyan"
               data-testid="arena-signin-cta"
-              className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] px-4 py-2 text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
             >
-              <LogIn className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
+              <CrystalFacetsOverlay />
+              <LogIn className="h-4 w-4 text-[#5efce8] shrink-0" aria-hidden="true" />
               <span>
                 {unclaimedGuestRunsCount > 0
                   ? `Sign In & Claim (${unclaimedGuestRunsCount})`
@@ -348,9 +359,11 @@ export const ArenaPersistentLeaderboard: React.FC<
                 <button
                   type="submit"
                   disabled={savingHandle}
+                  data-crystal-tone="sapphire"
                   data-testid="arena-handle-save-btn"
-                  className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-3 py-2 rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-50 cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive min-h-[48px] px-3.5 py-2 text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-50 cursor-pointer"
                 >
+                  <CrystalFacetsOverlay />
                   <span className="relative z-[2] text-white">
                     {savingHandle ? "Saving..." : "Save @Handle"}
                   </span>
@@ -362,10 +375,10 @@ export const ArenaPersistentLeaderboard: React.FC<
               <div
                 role="status"
                 data-testid="arena-handle-status"
-                className={`text-xs font-mono px-2.5 py-1.5 rounded-md border ${
+                className={`text-xs font-mono px-2.5 py-1.5 sb-crystal-cut ${
                   handleStatus.tone === "success"
-                    ? "border-emerald-400/45 bg-[#06211c] text-emerald-200"
-                    : "border-rose-500/45 bg-[#230911] text-rose-200"
+                    ? "sb-crystal-cut--emerald text-emerald-200"
+                    : "sb-crystal-cut--crimson text-rose-200"
                 }`}
               >
                 {handleStatus.text}
@@ -376,7 +389,7 @@ export const ArenaPersistentLeaderboard: React.FC<
             {unclaimedGuestRunsCount > 0 && (
               <div
                 data-testid="arena-guest-claim-banner"
-                className="rounded-lg border border-cyan-400/40 bg-[#051828] px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                className="sb-crystal-cut sb-crystal-cut--cyan px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-2 text-xs text-slate-100">
                   <UploadCloud
@@ -396,9 +409,11 @@ export const ArenaPersistentLeaderboard: React.FC<
                   type="button"
                   onClick={onClaimGuestRuns}
                   disabled={claimingGuestRuns}
+                  data-crystal-tone="cyan"
                   data-testid="arena-claim-guest-runs-btn"
-                  className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-50 shrink-0 cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] px-3.5 py-1.5 text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-50 shrink-0 cursor-pointer"
                 >
+                  <CrystalFacetsOverlay />
                   <span className="relative z-[2] text-white">
                     {claimingGuestRuns
                       ? "Verifying Tapes..."
@@ -414,12 +429,12 @@ export const ArenaPersistentLeaderboard: React.FC<
               <div
                 role="status"
                 data-testid="arena-claim-feedback"
-                className={`text-xs font-mono px-2.5 py-1.5 rounded-md border ${
+                className={`text-xs font-mono px-2.5 py-1.5 sb-crystal-cut ${
                   claimFeedback.tone === "success"
-                    ? "border-emerald-400/45 bg-[#06211c] text-emerald-200"
+                    ? "sb-crystal-cut--emerald text-emerald-200"
                     : claimFeedback.tone === "warn"
-                    ? "border-amber-400/45 bg-[#241706] text-amber-200"
-                    : "border-rose-500/45 bg-[#230911] text-rose-200"
+                    ? "sb-crystal-cut--sapphire text-sky-200"
+                    : "sb-crystal-cut--crimson text-rose-200"
                 }`}
               >
                 {claimFeedback.text}
@@ -436,13 +451,15 @@ export const ArenaPersistentLeaderboard: React.FC<
             type="button"
             onClick={() => onSelectScenarioFilter("all")}
             aria-pressed={scenarioFilter === "all"}
+            data-crystal-tone={scenarioFilter === "all" ? "teal" : "diamond"}
             data-testid="leaderboard-filter-all"
-            className={`sb-hologlass-btn ${
+            className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
               scenarioFilter === "all"
-                ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
-                : "sb-hologlass-btn--blue"
-            } min-h-[38px] px-2.5 py-1 rounded-md text-[11px] font-mono font-bold text-white inline-flex items-center justify-center cursor-pointer`}
+                ? "sb-crystal-slab--teal sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                : "sb-crystal-slab--diamond sb-hologlass-btn--blue"
+            } min-h-[44px] px-3 py-1 text-[11px] font-mono font-bold text-white inline-flex items-center justify-center cursor-pointer`}
           >
+            <CrystalFacetsOverlay />
             <span className="relative z-[2] text-white">All Traps</span>
           </button>
           {ARENA_SCENARIOS.map((sc) => (
@@ -451,13 +468,15 @@ export const ArenaPersistentLeaderboard: React.FC<
               type="button"
               onClick={() => onSelectScenarioFilter(sc.id)}
               aria-pressed={scenarioFilter === sc.id}
+              data-crystal-tone={scenarioFilter === sc.id ? "teal" : "diamond"}
               data-testid={`leaderboard-filter-${sc.id}`}
-              className={`sb-hologlass-btn ${
+              className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
                 scenarioFilter === sc.id
-                  ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
-                  : "sb-hologlass-btn--blue"
-              } min-h-[38px] px-2.5 py-1 rounded-md text-[11px] font-mono font-bold text-white inline-flex items-center justify-center cursor-pointer`}
+                  ? "sb-crystal-slab--teal sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                  : "sb-crystal-slab--diamond sb-hologlass-btn--blue"
+              } min-h-[44px] px-3 py-1 text-[11px] font-mono font-bold text-white inline-flex items-center justify-center cursor-pointer`}
             >
+              <CrystalFacetsOverlay />
               <span className="relative z-[2] text-white">
                 {SCENARIO_SHORT_LABELS[sc.id]}
               </span>
@@ -469,9 +488,11 @@ export const ArenaPersistentLeaderboard: React.FC<
           <button
             type="button"
             onClick={() => setShowAgentApiSnippet((v) => !v)}
+            data-crystal-tone="sapphire"
             data-testid="agent-api-guide-toggle"
-            className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[38px] px-3 py-1 rounded-md text-[11px] font-mono font-bold text-white inline-flex items-center gap-1.5 cursor-pointer"
+            className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive min-h-[44px] px-3.5 py-1 text-[11px] font-mono font-bold text-white inline-flex items-center gap-1.5 cursor-pointer"
           >
+            <CrystalFacetsOverlay />
             <Terminal className="h-3.5 w-3.5 text-[#00f5d4]" aria-hidden="true" />
             <span>
               Agent API · Free ({agentDailyFreeLimit}/day)
@@ -484,15 +505,15 @@ export const ArenaPersistentLeaderboard: React.FC<
       {activeBoard === "agent" && showAgentApiSnippet && (
         <div
           data-testid="agent-api-guide-panel"
-          className="rounded-xl border border-cyan-400/35 bg-[#030a16] p-3 mb-3 text-xs font-mono space-y-1.5"
+          className="sb-crystal-cut sb-crystal-cut--sapphire p-3 mb-3 text-xs font-mono space-y-1.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 text-[#00f5d4] font-bold">
             <span>POST /api/v1/arena/agent/runs</span>
-            <span className="text-slate-300">
+            <span className="text-slate-200">
               Free daily cap: {agentDailyFreeLimit} runs/agent/UTC day · No x402 fee
             </span>
           </div>
-          <p className="font-sans text-slate-300">
+          <p className="font-sans text-slate-200">
             Submit a deterministic Action Tape (<code>scenarioId</code>,{" "}
             <code>endTick</code>, <code>endReason</code>, <code>events</code>).
             The server replays every tick from scratch, rejects tampered scores
@@ -502,11 +523,11 @@ export const ArenaPersistentLeaderboard: React.FC<
         </div>
       )}
 
-      {/* Error State */}
+      {/* Error State (true negative crimson, zero amber) */}
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-amber-400/40 bg-[#211507] px-3 py-2 mb-3 text-xs font-mono text-amber-200"
+          className="sb-crystal-cut sb-crystal-cut--crimson px-3 py-2 mb-3 text-xs font-mono text-rose-200"
         >
           {error}
         </div>
@@ -514,15 +535,15 @@ export const ArenaPersistentLeaderboard: React.FC<
 
       {/* Leaderboard Entries or Honest Empty State */}
       {loading && entries.length === 0 ? (
-        <div className="rounded-xl border border-white/10 bg-[#040a15] px-4 py-6 text-center text-xs font-mono text-slate-300">
+        <div className="sb-crystal-cut sb-crystal-cut--diamond px-4 py-6 text-center text-xs font-mono text-slate-200">
           Loading verified {activeBoard === "human" ? "Human" : "AI Agent"} board...
         </div>
       ) : entries.length === 0 ? (
         <div
           data-testid="leaderboard-empty-state"
-          className="rounded-xl border border-white/10 bg-[#040a15] px-4 py-6 text-center space-y-2"
+          className="sb-crystal-cut sb-crystal-cut--diamond px-4 py-6 text-center space-y-2"
         >
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-cyan-400/30 bg-[#061826] text-[11px] font-mono uppercase tracking-wider text-[#00f5d4]">
+          <div className="sb-crystal-gem-pill inline-flex items-center gap-1.5 px-3 bg-[#06202e] text-[11px] font-mono uppercase tracking-wider text-[#00f5d4]">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Honest Empty Board · Zero Synthetic Entries</span>
           </div>
@@ -531,7 +552,7 @@ export const ArenaPersistentLeaderboard: React.FC<
               ? "No verified human runs recorded yet."
               : "No verified AI agent runs recorded yet."}
           </p>
-          <p className="text-xs text-slate-300 max-w-xl mx-auto leading-relaxed">
+          <p className="text-xs text-slate-200 max-w-xl mx-auto leading-relaxed">
             {activeBoard === "human"
               ? "Complete any 90-second simulation above as a guest, then sign in with Google or Email to verify your Action Tape on our server and claim Rank #1."
               : `Autonomous agents can post Action Tapes directly to POST /api/v1/arena/agent/runs (free up to ${agentDailyFreeLimit} verified runs per agent per UTC day — no registration or x402 fee).`}
@@ -548,20 +569,23 @@ export const ArenaPersistentLeaderboard: React.FC<
               <div
                 key={`${row.participantType}-${row.participantId}`}
                 data-testid={`leaderboard-row-${row.participantType}-${row.rank}`}
-                className={`rounded-xl border px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                data-is-me={isMe ? "true" : "false"}
+                className={`sb-crystal-cut ${
                   isMe
-                    ? "border-[#00f5d4]/70 bg-[#06202d]"
-                    : "border-white/10 bg-[#040b16]"
-                }`}
+                    ? "sb-crystal-cut--cyan ring-1 ring-[#00f5d4]/65"
+                    : row.rank === 1
+                    ? "sb-crystal-cut--teal"
+                    : "sb-crystal-cut--diamond"
+                } px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`h-8 w-8 rounded-lg border font-mono text-xs font-extrabold flex items-center justify-center shrink-0 ${
+                    className={`h-9 w-9 sb-crystal-cut font-mono text-xs font-extrabold flex items-center justify-center shrink-0 ${
                       row.rank === 1
-                        ? "border-[#00f5d4] bg-[#06292d] text-[#00f5d4]"
+                        ? "sb-crystal-cut--cyan text-[#00f5d4]"
                         : row.rank <= 3
-                        ? "border-sky-400/60 bg-[#071b30] text-sky-300"
-                        : "border-white/15 bg-[#050d1a] text-slate-300"
+                        ? "sb-crystal-cut--sapphire text-sky-300"
+                        : "sb-crystal-cut--diamond text-slate-200"
                     }`}
                   >
                     #{row.rank}
@@ -572,31 +596,31 @@ export const ArenaPersistentLeaderboard: React.FC<
                         @{row.handle}
                       </span>
                       {isMe && (
-                        <span className="px-1.5 py-0.5 rounded bg-[#00f5d4]/20 border border-[#00f5d4]/50 text-[10px] font-mono font-bold text-[#00f5d4]">
+                        <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#062f34] text-[10px] font-mono font-extrabold text-[#00f5d4]">
                           YOU
                         </span>
                       )}
                       {row.participantType === "agent" && (
-                        <span className="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-[10px] font-mono font-bold text-sky-200">
+                        <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#08223d] text-[10px] font-mono font-bold text-sky-200">
                           {row.modelLabel || "AI AGENT"}
                         </span>
                       )}
                       <span
-                        className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-extrabold ${gradeBadgeClasses(
+                        className={`sb-crystal-gem-pill inline-flex items-center px-2.5 text-[10px] font-mono font-extrabold ${gradeBadgeClasses(
                           row.grade
                         )}`}
                       >
                         Grade {row.grade}
                       </span>
                     </div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-mono text-slate-300 tabular-nums">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-mono text-slate-200 tabular-nums">
                       <span>SL {row.stopUsagePct}%</span>
                       <span>DD {row.maxDrawdownPct.toFixed(1)}%</span>
                       <span>
-                        {row.verifiedRunsCount} run
+                        {row.verifiedRunsCount} verified run
                         {row.verifiedRunsCount === 1 ? "" : "s"}
                       </span>
-                      <span className="text-slate-400">
+                      <span className="text-slate-300">
                         Sim ${Math.round(row.endingEquity).toLocaleString("en-US")}{" "}
                         ({row.netPnlPct >= 0 ? "+" : ""}
                         {row.netPnlPct.toFixed(1)}%)
@@ -613,7 +637,7 @@ export const ArenaPersistentLeaderboard: React.FC<
                     target="_blank"
                     rel="noreferrer"
                     title={`Verify Ed25519 receipt ${row.receiptId}`}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-emerald-400/35 bg-[#051d1a] text-[10.5px] font-mono text-emerald-200 hover:border-emerald-300 transition-colors"
+                    className="sb-crystal-cut sb-crystal-cut--emerald inline-flex items-center gap-1 px-2.5 py-1 text-[10.5px] font-mono text-emerald-200 hover:brightness-110 transition-all"
                   >
                     <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span>{shortReceiptId(row.receiptId)}</span>
@@ -621,8 +645,8 @@ export const ArenaPersistentLeaderboard: React.FC<
                   </a>
 
                   <div className="text-right">
-                    <div className="text-[9.5px] font-mono uppercase tracking-wider text-slate-400">
-                      SB IQ
+                    <div className="text-[9.5px] font-mono uppercase tracking-wider text-slate-300">
+                      Verified SB IQ
                     </div>
                     <div className="text-lg font-mono font-extrabold tabular-nums text-[#00f5d4] leading-none">
                       {row.verifiedSbIq}

@@ -37,6 +37,7 @@ import {
   AccountMenuChip,
   resolveAccountDisplayIdentity,
 } from "../../components/AccountMenuChip";
+import { CrystalFacetsOverlay } from "../../components/ui/CrystalSlab";
 import {
   ARENA_MISSION_DURATION_SECONDS,
   ARENA_SCENARIOS,
@@ -192,9 +193,9 @@ function getGradeAccent(grade: AfterActionReport["grade"]) {
       };
     case "C":
       return {
-        border: "border-amber-400",
-        glow: "shadow-[0_0_26px_-6px_rgba(245,158,11,0.55)]",
-        text: "text-amber-300",
+        border: "border-slate-300/75",
+        glow: "shadow-[0_0_26px_-6px_rgba(186,230,253,0.45)]",
+        text: "text-slate-100",
       };
     case "D":
     default:
@@ -631,7 +632,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       return {
         mode: "placement" as const,
         label: "PLACEMENT TRIAL · TIER SKIP",
-        accentClass: "border-amber-400/75 bg-[#241606] text-amber-200",
+        accentClass: "border-[#00f5d4]/75 bg-[#05232b] text-[#5efce8]",
       };
     }
     if (activeParsedScenario.mode === "daily") {
@@ -1470,14 +1471,19 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       )}
 
       {/* Always-Visible Risk Presets right above BUY / HOLD / SELL + Tune pill for custom Size / SL / TP */}
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <div
-          className="grid grid-cols-[minmax(0,0.96fr)_minmax(0,1.2fr)_minmax(0,1.12fr)_minmax(58px,auto)] gap-1.5"
+          className="grid grid-cols-[minmax(0,0.92fr)_minmax(0,1.16fr)_minmax(0,1.22fr)_minmax(54px,auto)] sm:grid-cols-[minmax(0,0.96fr)_minmax(0,1.2fr)_minmax(0,1.14fr)_minmax(62px,auto)] gap-1.5"
           data-testid="risk-presets-bar"
         >
           {RISK_PRESETS.map((preset) => {
             const isSelected = activePresetId === preset.id;
             const isYolo = preset.id === "YOLO";
+            const crystalTone = isYolo
+              ? "crimson"
+              : isSelected
+              ? "teal"
+              : "sapphire";
             return (
               <button
                 key={preset.id}
@@ -1485,24 +1491,28 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 onClick={() => handleApplyPreset(preset)}
                 disabled={mission.status === "COMPLETED"}
                 aria-pressed={isSelected}
+                data-crystal-tone={crystalTone}
                 data-testid={`preset-${preset.id.toLowerCase()}`}
-                className={`min-w-0 sb-hologlass-btn ${
+                className={`min-w-0 sb-hologlass-btn sb-crystal-slab sb-crystal-slab--${crystalTone} sb-crystal-slab--interactive ${
+                  isSelected ? "sb-crystal-slab--active" : ""
+                } ${
                   isYolo
                     ? isSelected
-                      ? "sb-hologlass-btn--amber sb-hologlass-btn--selected"
-                      : "sb-hologlass-btn--amber"
+                      ? "sb-hologlass-btn--red sb-hologlass-btn--selected"
+                      : "sb-hologlass-btn--red"
                     : isSelected
                     ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                     : "sb-hologlass-btn--blue"
-                } min-h-[44px] lg:min-h-[38px] px-1 sm:px-1.5 py-1 rounded-lg text-white flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer`}
+                } min-h-[48px] px-1.5 sm:px-2 py-1 text-white flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer`}
               >
-                <span className="text-[10.5px] sm:text-xs font-mono font-extrabold tracking-wide inline-flex items-center gap-0.5 sm:gap-1 whitespace-nowrap">
+                <CrystalFacetsOverlay />
+                <span className="text-[10px] sm:text-xs font-mono font-extrabold tracking-wide inline-flex items-center gap-0.5 sm:gap-1 whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
                   {isYolo && (
-                    <AlertTriangle className="h-3 w-3 text-amber-300 shrink-0" aria-hidden="true" />
+                    <AlertTriangle className="h-3 w-3 text-rose-300 shrink-0" aria-hidden="true" />
                   )}
                   <span>{preset.label}</span>
                 </span>
-                <span className="text-[8.5px] sm:text-[10px] font-mono text-slate-100 tabular-nums whitespace-nowrap">
+                <span className="text-[8px] sm:text-[10px] font-mono tracking-tight sm:tracking-normal text-slate-100 tabular-nums whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
                   {preset.compactSub}
                 </span>
               </button>
@@ -1513,30 +1523,32 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             type="button"
             onClick={() => setIsTuneOpen((v) => !v)}
             aria-expanded={showCustomRiskGrid}
+            data-crystal-tone={isTuneOpen || activePresetId === "CUSTOM" ? "cyan" : "diamond"}
             data-testid="risk-tune-btn"
-            className={`min-w-[58px] sb-hologlass-btn ${
+            className={`min-w-[54px] sm:min-w-[62px] sb-hologlass-btn sb-crystal-slab ${
               isTuneOpen || activePresetId === "CUSTOM"
-                ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
-                : "sb-hologlass-btn--blue"
-            } min-h-[44px] lg:min-h-[38px] px-1.5 py-1 rounded-lg text-white flex flex-col items-center justify-center leading-tight cursor-pointer`}
+                ? "sb-crystal-slab--cyan sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                : "sb-crystal-slab--diamond sb-hologlass-btn--blue"
+            } sb-crystal-slab--interactive min-h-[48px] px-1.5 sm:px-2 py-1 text-white flex flex-col items-center justify-center leading-tight cursor-pointer`}
           >
+            <CrystalFacetsOverlay />
             <SlidersHorizontal className="h-3.5 w-3.5 text-white shrink-0" aria-hidden="true" />
-            <span className="text-[9.5px] font-mono font-extrabold uppercase tracking-wider mt-0.5 whitespace-nowrap">
+            <span className="text-[9.5px] font-mono font-extrabold uppercase tracking-wider mt-0.5 whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
               Tune
             </span>
           </button>
         </div>
 
-        {/* YOLO / Unprotected Discipline Cap Teaching Warning (never celebrates reckless bets) */}
+        {/* YOLO / Unprotected Discipline Cap Teaching Warning (true negative crimson, never amber) */}
         {(isUnprotectedSelection || isOversizedSelection) && (
           <div
             role="status"
             data-testid="yolo-discipline-warning"
-            className="rounded-md border border-amber-400/60 bg-[#261606]/95 px-2 py-1 text-[10px] sm:text-[10.5px] font-mono text-amber-100 flex items-center gap-1.5 leading-snug"
+            className="sb-crystal-cut sb-crystal-cut--crimson px-2.5 py-1.5 text-[10px] sm:text-[10.5px] font-mono text-rose-100 flex items-center gap-1.5 leading-snug"
           >
-            <ShieldAlert className="h-3.5 w-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+            <ShieldAlert className="h-3.5 w-3.5 text-rose-300 shrink-0" aria-hidden="true" />
             <span className="truncate">
-              <strong className="text-amber-200">Discipline Cap:</strong>{" "}
+              <strong className="text-rose-200">Discipline Cap:</strong>{" "}
               {isUnprotectedSelection
                 ? isPortaledMobileDeck
                   ? "No safety net — SB IQ max 62."
@@ -1561,7 +1573,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <span className="text-slate-200">Size</span>
               <span
                 className={`font-bold tabular-nums ${
-                  isOversizedSelection ? "text-amber-300" : "text-[#00f5d4]"
+                  isOversizedSelection ? "text-rose-300" : "text-[#00f5d4]"
                 }`}
               >
                 {mission.selectedSizePct}%
@@ -1570,20 +1582,23 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             <div className="grid grid-cols-5 gap-1">
               {SIZE_OPTIONS.map((sz) => {
                 const active = mission.selectedSizePct === sz;
+                const tone = active ? (sz >= 75 ? "crimson" : "teal") : "sapphire";
                 return (
                   <button
                     key={sz}
                     type="button"
                     onClick={() => handleSelectSize(sz)}
                     aria-pressed={active}
-                    className={`sb-hologlass-btn ${
+                    data-crystal-tone={tone}
+                    className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--${tone} sb-crystal-slab--interactive ${
                       active
                         ? sz >= 75
-                          ? "sb-hologlass-btn--amber sb-hologlass-btn--selected"
-                          : "sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                          ? "sb-hologlass-btn--red sb-hologlass-btn--selected sb-crystal-slab--active"
+                          : "sb-hologlass-btn--teal sb-hologlass-btn--selected sb-crystal-slab--active"
                         : "sb-hologlass-btn--blue"
-                    } min-h-[30px] lg:min-h-[32px] px-0.5 rounded-md text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
+                    } min-h-[34px] px-0.5 text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
                   >
+                    <CrystalFacetsOverlay />
                     <span className="relative z-[2] text-white">{sz}%</span>
                   </button>
                 );
@@ -1608,20 +1623,23 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             <div className="grid grid-cols-5 gap-1">
               {STOP_LOSS_OPTIONS.map((sl) => {
                 const active = mission.selectedStopLossPct === sl;
+                const tone = active ? (sl === null ? "crimson" : "teal") : "sapphire";
                 return (
                   <button
                     key={String(sl)}
                     type="button"
                     onClick={() => handleSelectStopLoss(sl)}
                     aria-pressed={active}
-                    className={`sb-hologlass-btn ${
+                    data-crystal-tone={tone}
+                    className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--${tone} sb-crystal-slab--interactive ${
                       active
                         ? sl === null
-                          ? "sb-hologlass-btn--red sb-hologlass-btn--selected"
-                          : "sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                          ? "sb-hologlass-btn--red sb-hologlass-btn--selected sb-crystal-slab--active"
+                          : "sb-hologlass-btn--teal sb-hologlass-btn--selected sb-crystal-slab--active"
                         : "sb-hologlass-btn--blue"
-                    } min-h-[30px] lg:min-h-[32px] px-0.5 rounded-md text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
+                    } min-h-[34px] px-0.5 text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
                   >
+                    <CrystalFacetsOverlay />
                     <span className="relative z-[2] text-white">
                       {sl === null ? "Off" : `${sl}%`}
                     </span>
@@ -1644,18 +1662,21 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             <div className="grid grid-cols-5 gap-1">
               {TAKE_PROFIT_OPTIONS.map((tp) => {
                 const active = mission.selectedTakeProfitPct === tp;
+                const tone = active ? "teal" : "sapphire";
                 return (
                   <button
                     key={String(tp)}
                     type="button"
                     onClick={() => handleSelectTakeProfit(tp)}
                     aria-pressed={active}
-                    className={`sb-hologlass-btn ${
+                    data-crystal-tone={tone}
+                    className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--${tone} sb-crystal-slab--interactive ${
                       active
-                        ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                        ? "sb-hologlass-btn--teal sb-hologlass-btn--selected sb-crystal-slab--active"
                         : "sb-hologlass-btn--blue"
-                    } min-h-[30px] lg:min-h-[32px] px-0.5 rounded-md text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
+                    } min-h-[34px] px-0.5 text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer`}
                   >
+                    <CrystalFacetsOverlay />
                     <span className="relative z-[2] text-white">
                       {tp === null ? "Off" : `${tp}%`}
                     </span>
@@ -1667,46 +1688,52 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </div>
       )}
 
-      {/* In-Trade CASH OUT Button directly under thumb with live simulated paper PnL */}
+      {/* In-Trade CASH OUT Crystal Slab directly under thumb with live simulated paper PnL */}
       {mission.position && (
         <button
           type="button"
           onClick={() => handleOrder("CLOSE")}
           disabled={mission.status === "COMPLETED"}
+          data-crystal-tone={unrealizedPnl >= 0 ? "emerald" : "crimson"}
           data-testid="cash-out-btn"
-          className={`sb-hologlass-btn ${
-            unrealizedPnl >= 0 ? "sb-hologlass-btn--teal" : "sb-hologlass-btn--amber"
-          } sb-arena-action-btn w-full min-h-[46px] lg:min-h-[38px] px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-between gap-2 disabled:opacity-45 cursor-pointer`}
+          className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
+            unrealizedPnl >= 0
+              ? "sb-crystal-slab--emerald sb-hologlass-btn--teal"
+              : "sb-crystal-slab--crimson sb-hologlass-btn--red"
+          } sb-arena-action-btn w-full min-h-[48px] px-3.5 py-1.5 text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-between gap-2 disabled:opacity-45 cursor-pointer`}
         >
-          <span className="inline-flex items-center gap-1.5">
+          <CrystalFacetsOverlay />
+          <span className="inline-flex items-center gap-1.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
             <Zap className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
             <span>CASH OUT</span>
-            <span className="text-[11px] font-mono font-bold text-slate-200">
+            <span className="text-[11px] font-mono font-bold text-slate-100">
               ({mission.position.side} {mission.position.sizePct}%)
             </span>
           </span>
-          <span className="font-mono font-extrabold tabular-nums">
+          <span className="font-mono font-extrabold tabular-nums drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
             {formattedUnrealizedDollar} ({openPositionPnlPct >= 0 ? "+" : ""}
             {openPositionPnlPct.toFixed(1)}%)
           </span>
         </button>
       )}
 
-      {/* Primary Arcade Row: BUY (Up · green) / HOLD (Wait · blue) / SELL (Down · red) */}
+      {/* Primary Arcade Row: BUY (Up · emerald crystal) / HOLD (Wait · sapphire crystal) / SELL (Down · crimson crystal) */}
       <div className="grid grid-cols-3 gap-2">
         <button
           type="button"
           onClick={() => handleOrder("BUY")}
           disabled={mission.status === "COMPLETED"}
-          className="sb-hologlass-btn sb-hologlass-btn--green sb-arena-action-btn min-h-[52px] lg:min-h-[44px] px-2 lg:px-3 py-1 rounded-xl text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
+          data-crystal-tone="emerald"
+          className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive sb-arena-action-btn min-h-[52px] px-2 lg:px-3 py-1.5 text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
         >
-          <span className="inline-flex items-center gap-1 text-sm lg:text-base font-extrabold tracking-wide">
-            <TrendingUp className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
+          <CrystalFacetsOverlay />
+          <span className="inline-flex items-center gap-1 text-sm lg:text-base font-extrabold tracking-wide drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
+            <TrendingUp className="h-4 w-4 text-emerald-200 shrink-0" aria-hidden="true" />
             <span>BUY</span>
           </span>
           <span
             aria-hidden="true"
-            className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-100/90"
+            className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-100"
           >
             Up
           </span>
@@ -1716,12 +1743,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           type="button"
           onClick={() => handleOrder("HOLD")}
           disabled={mission.status === "COMPLETED"}
-          className="sb-hologlass-btn sb-hologlass-btn--blue sb-arena-action-btn min-h-[52px] lg:min-h-[44px] px-2 lg:px-3 py-1 rounded-xl text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
+          data-crystal-tone="sapphire"
+          className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive sb-arena-action-btn min-h-[52px] px-2 lg:px-3 py-1.5 text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
         >
-          <span className="text-sm lg:text-base font-extrabold tracking-wide">
+          <CrystalFacetsOverlay />
+          <span className="text-sm lg:text-base font-extrabold tracking-wide drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
             HOLD
           </span>
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-100/90">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-100">
             Wait
           </span>
         </button>
@@ -1730,15 +1759,17 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           type="button"
           onClick={() => handleOrder("SELL")}
           disabled={mission.status === "COMPLETED"}
-          className="sb-hologlass-btn sb-hologlass-btn--red sb-arena-action-btn min-h-[52px] lg:min-h-[44px] px-2 lg:px-3 py-1 rounded-xl text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
+          data-crystal-tone="crimson"
+          className="sb-hologlass-btn sb-hologlass-btn--red sb-crystal-slab sb-crystal-slab--crimson sb-crystal-slab--interactive sb-arena-action-btn min-h-[52px] px-2 lg:px-3 py-1.5 text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
         >
-          <span className="inline-flex items-center gap-1 text-sm lg:text-base font-extrabold tracking-wide">
-            <TrendingDown className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
+          <CrystalFacetsOverlay />
+          <span className="inline-flex items-center gap-1 text-sm lg:text-base font-extrabold tracking-wide drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
+            <TrendingDown className="h-4 w-4 text-rose-200 shrink-0" aria-hidden="true" />
             <span>SELL</span>
           </span>
           <span
             aria-hidden="true"
-            className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-100/90"
+            className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-100"
           >
             Down
           </span>
@@ -1842,7 +1873,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 <span>
                   <strong className="text-white">Your 4 Rivals:</strong>{" "}
                   <span className="text-rose-300">FOMO</span> chases ·{" "}
-                  <span className="text-amber-300">Paper Hands</span> panics ·{" "}
+                  <span className="text-cyan-200">Paper Hands</span> panics ·{" "}
                   <span className="text-sky-300">Diamond Hands</span> never stops ·{" "}
                   <span className="text-[#00f5d4]">Aegis</span> waits &amp; sizes small.
                 </span>
@@ -1888,7 +1919,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       )}
       {howToPlayModalNode}
 
-      {/* INSTRUCTIONS FIRST: Plain 3-step strip + HOW TO PLAY + Dark Crystal Scenario Cards + Mobile Start CTA
+      {/* INSTRUCTIONS FIRST: Plain 3-step strip + Placement Test Explainer + HOW TO PLAY + Crystal Scenario Cards + Mobile Start CTA
           (Hidden during live mission on all viewports so 390px phone & 1440x900 desktop fit ONE viewport; hidden on <1024px end report so Replay sits above fold) */}
       <section
         className={`${
@@ -1896,24 +1927,25 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             ? "hidden"
             : Boolean(afterActionReport)
             ? "hidden lg:block"
-            : "flex flex-col justify-between min-h-[calc(100dvh-156px)] lg:min-h-0 lg:block"
-        } sb-terminal-frame sb-arena-frame sb-accent-cyan px-3.5 py-3 sm:p-4 mb-6 lg:mb-3 scroll-mt-32`}
+            : "block"
+        } sb-terminal-frame sb-arena-frame sb-arena-crystal-panel sb-accent-cyan px-3.5 py-3 sm:p-4 mb-3 scroll-mt-32`}
         data-testid="arena-instructions-first"
       >
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3">
-          {/* Left: Plain-English 3 Steps + HOW TO PLAY */}
-          <div className="space-y-1.5 sm:space-y-2 flex-1 min-w-0">
+        <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-2.5 sm:gap-3">
+          {/* Left: Plain-English 3 Steps + Placement Test Explainer + HOW TO PLAY */}
+          <div className="space-y-2 flex-1 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5 min-w-0">
                 <div
                   role="status"
                   className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[10.5px] font-mono uppercase tracking-[0.14em]"
                 >
-                  <span className="font-extrabold text-[#00f5d4]">SIMULATION</span>
+                  <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#052933] text-[#00f5d4] font-extrabold text-[10px] tracking-[0.12em]">
+                    SIMULATION
+                  </span>
+                  <span className="text-slate-100">Paper money only ($0 real money)</span>
                   <span className="text-slate-600">·</span>
-                  <span className="text-slate-200">Fake money only</span>
-                  <span className="text-slate-600">·</span>
-                  <span className="text-slate-400">No real trading · No signup</span>
+                  <span className="text-cyan-200/90">Guest play open</span>
                 </div>
                 <h1 className="text-base sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-tight">
                   Stock Bloc: The Arena
@@ -1949,10 +1981,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsHowToPlayOpen(true)}
+                  data-crystal-tone="sapphire"
                   data-testid="how-to-play-btn"
-                  className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-3 sm:px-3.5 py-2 rounded-lg text-xs font-mono font-extrabold uppercase tracking-wider text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive min-h-[48px] px-3.5 py-2 text-xs font-mono font-extrabold uppercase tracking-wider text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                 >
-                  <HelpCircle className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
+                  <CrystalFacetsOverlay />
+                  <HelpCircle className="h-4 w-4 text-sky-200 shrink-0" aria-hidden="true" />
                   <span>HOW TO PLAY</span>
                 </button>
               </div>
@@ -1961,11 +1995,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             {/* First-Screen Auth Visibility Strip: Playing as @handle when signed in; Sign In to Save Rank ONLY when signed out */}
             <div
               data-testid="arena-first-screen-auth-bar"
-              className={`rounded-xl border px-3 py-2 flex flex-wrap items-center justify-between gap-2 ${
-                effectiveAuthUser
-                  ? "border-emerald-400/40 bg-emerald-950/25"
-                  : "border-cyan-400/30 bg-[#050e1c]/90"
-              }`}
+              className={`sb-crystal-cut ${
+                effectiveAuthUser ? "sb-crystal-cut--emerald" : "sb-crystal-cut--cyan"
+              } px-3 py-2 flex flex-wrap items-center justify-between gap-2`}
             >
               {effectiveAuthUser ? (
                 <>
@@ -1997,7 +2029,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       {myRank ? (
                         <>
                           {" "}
-                          · Rank <strong className="text-amber-300">#{myRank}</strong>
+                          · Rank <strong className="text-[#00f5d4]">#{myRank}</strong>
                         </>
                       ) : null}
                     </span>
@@ -2009,16 +2041,18 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 </>
               ) : (
                 <>
-                  <div className="text-xs text-slate-200 min-w-0">
+                  <div className="text-xs text-slate-100 min-w-0">
                     <strong className="text-white font-bold">Guest Play Open:</strong>{" "}
-                    Progress saves on this device automatically.
+                    Progress saves on this device automatically. Sign in anytime to save permanent rank.
                   </div>
                   <button
                     type="button"
                     onClick={handleOpenAuthModal}
+                    data-crystal-tone="cyan"
                     data-testid="arena-first-screen-signin-save-rank"
-                    className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] px-3.5 py-1.5 text-xs font-extrabold text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
+                    <CrystalFacetsOverlay />
                     <LogIn className="h-3.5 w-3.5 text-[#00f5d4] shrink-0" aria-hidden="true" />
                     <span>Sign In to Save Rank</span>
                   </button>
@@ -2028,25 +2062,25 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
             {/* Plain 3-Step Strip (Understood in 5 Seconds) */}
             <ol
-              className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-1.5 text-xs"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs"
               data-testid="arena-three-steps"
             >
-              <li className="rounded-lg border border-cyan-400/25 bg-[#050e1c]/90 px-2.5 py-1 sm:py-1.5 flex items-center gap-2">
-                <span className="h-5 w-5 rounded-full bg-[#00f5d4]/20 border border-[#00f5d4]/70 text-[#00f5d4] font-mono text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">
+              <li className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1.5 flex items-center gap-2">
+                <span className="sb-crystal-gem-pill inline-flex items-center justify-center px-2 bg-[#062834] text-[#00f5d4] font-mono text-[11px] font-extrabold shrink-0">
                   1
                 </span>
                 <span className="font-semibold text-white">Pick a trap.</span>
               </li>
-              <li className="rounded-lg border border-cyan-400/25 bg-[#050e1c]/90 px-2.5 py-1 sm:py-1.5 flex items-center gap-2">
-                <span className="h-5 w-5 rounded-full bg-[#00f5d4]/20 border border-[#00f5d4]/70 text-[#00f5d4] font-mono text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">
+              <li className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1.5 flex items-center gap-2">
+                <span className="sb-crystal-gem-pill inline-flex items-center justify-center px-2 bg-[#062834] text-[#00f5d4] font-mono text-[11px] font-extrabold shrink-0">
                   2
                 </span>
                 <span className="font-semibold text-white">
                   You get $100,000 fake money for 90 seconds.
                 </span>
               </li>
-              <li className="rounded-lg border border-cyan-400/25 bg-[#050e1c]/90 px-2.5 py-1 sm:py-1.5 flex items-center gap-2">
-                <span className="h-5 w-5 rounded-full bg-[#00f5d4]/20 border border-[#00f5d4]/70 text-[#00f5d4] font-mono text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">
+              <li className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1.5 flex items-center gap-2">
+                <span className="sb-crystal-gem-pill inline-flex items-center justify-center px-2 bg-[#062834] text-[#00f5d4] font-mono text-[11px] font-extrabold shrink-0">
                   3
                 </span>
                 <span className="font-semibold text-white">
@@ -2060,14 +2094,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               data-testid="arena-plain-intro"
             >
               Beat <span className="text-rose-300 font-bold">FOMO</span>,{" "}
-              <span className="text-amber-300 font-bold">Paper Hands</span>,{" "}
+              <span className="text-cyan-200 font-bold">Paper Hands</span>,{" "}
               <span className="text-sky-300 font-bold">Diamond Hands</span>, and{" "}
               <span className="text-[#00f5d4] font-bold">Aegis</span>.
             </p>
           </div>
 
-          {/* Right: Scenario Selector — Dark Clear HoloGlass Crystal Cards with Selected Laser Ring */}
-          <div className="space-y-2 w-full xl:w-auto xl:min-w-[600px]">
+          {/* Right: Scenario Selector + Placement Test Explanation Before Start + Mobile Start Gem CTA */}
+          <div className="space-y-2 w-full xl:w-[624px] xl:shrink-0">
             <div
               className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2 w-full"
               data-testid="arena-scenario-picker"
@@ -2075,6 +2109,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               {ARENA_SCENARIOS.map((sc) => {
                 const isSelected = sc.id === mission.scenarioId;
                 const shortTitle = sc.name.replace(/^Scenario\s+/i, "");
+                const tone = isSelected ? "cyan" : "sapphire";
                 return (
                   <button
                     key={sc.id}
@@ -2082,14 +2117,16 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     title={sc.name}
                     onClick={() => handleSelectScenario(sc.id)}
                     aria-pressed={isSelected}
+                    data-crystal-tone={tone}
                     data-testid={`scenario-card-${sc.id}`}
-                    className={`sb-hologlass-btn ${
+                    className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--${tone} sb-crystal-slab--interactive ${
                       isSelected
-                        ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                        ? "sb-hologlass-btn--teal sb-hologlass-btn--selected sb-crystal-slab--active"
                         : "sb-hologlass-btn--blue"
-                    } min-h-[46px] sm:min-h-[54px] px-2.5 sm:px-3 py-1.5 sm:py-2 text-left flex flex-col justify-center gap-0.5 rounded-xl text-white cursor-pointer`}
+                    } min-h-[54px] px-2.5 sm:px-3 py-2 text-left flex flex-col justify-center gap-0.5 text-white cursor-pointer`}
                   >
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.12em] text-cyan-200/90 flex items-center justify-between gap-1.5 w-full">
+                    <CrystalFacetsOverlay />
+                    <span className="text-[9.5px] sm:text-[10px] font-mono font-bold uppercase tracking-[0.1em] text-cyan-200/95 flex items-center justify-between gap-1 w-full">
                       <span className="truncate">
                         {sc.symbol} · {sc.difficulty}
                       </span>
@@ -2099,7 +2136,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         </span>
                       )}
                     </span>
-                    <span className="text-xs sm:text-[13px] font-extrabold text-white whitespace-nowrap">
+                    <span className="text-xs font-extrabold text-white truncate w-full drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
                       {shortTitle}
                     </span>
                   </button>
@@ -2107,40 +2144,55 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               })}
             </div>
 
-            {/* Mobile Pre-Game Start CTA — sits immediately under scenario picker, cleanly above BottomNav at 390x844 */}
+            {/* Plain-English Placement Test Explanation BEFORE Start */}
+            <div
+              data-testid="arena-placement-explainer"
+              className="sb-crystal-cut sb-crystal-cut--teal px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+            >
+              <div className="space-y-0.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-mono font-extrabold uppercase tracking-[0.12em] text-[#00f5d4]">
+                  <Target className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Placement Test · Before You Start</span>
+                </div>
+                <p className="text-xs text-slate-100 leading-snug">
+                  Your <strong className="text-white">first scored run</strong> sets your starting{" "}
+                  <strong className="text-[#00f5d4]">SB IQ (0–100)</strong> and places your Arena level tier.{" "}
+                  <strong className="text-white">Paper simulation only — no real money.</strong>{" "}
+                  Guest play is open; sign in anytime to save rank.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSelectLevelMapScenario("placement-trial", true)}
+                data-crystal-tone="teal"
+                data-testid="hero-start-placement-btn"
+                className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--interactive min-h-[48px] px-3.5 py-1.5 text-xs font-mono font-extrabold text-white inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+              >
+                <CrystalFacetsOverlay />
+                <Zap className="h-3.5 w-3.5 text-[#5efce8] shrink-0" aria-hidden="true" />
+                <span>
+                  {levelProgress.placement.completed ? "Retake Placement" : "Run Placement Test"}
+                </span>
+              </button>
+            </div>
+
+            {/* Mobile Pre-Game Start Crystal Gem CTA — sits immediately under Placement explainer */}
             {mission.status === "READY" && (
               <button
                 type="button"
                 onClick={handleToggleRun}
+                data-crystal-tone="cyan"
                 data-testid="mobile-pregame-start-btn"
-                className="lg:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-arena-action-btn w-full min-h-[48px] px-4 py-2 rounded-xl text-sm font-extrabold tracking-wide text-white inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="lg:hidden sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive sb-arena-action-btn w-full min-h-[52px] px-4 py-2.5 text-sm font-extrabold tracking-wide text-white inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Play className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
+                <CrystalFacetsOverlay />
+                <Play className="h-4 w-4 text-[#5efce8] shrink-0" aria-hidden="true" />
                 <span>Start 90s Mission</span>
               </button>
             )}
           </div>
         </div>
       </section>
-
-      {/* PHASE 1: 400-LEVEL CAMPAIGN MAP, 1-ROUND PLACEMENT TRIAL & DAILY CHALLENGE
-          Hidden during live mission so mobile 390px zero-scroll cockpit & desktop command center stay clean;
-          revealed on mobile debrief whenever user taps the debrief 'Levels' button */}
-      {!isLiveMission &&
-        (!(Boolean(afterActionReport) && isMobileViewport) || showLevelsFromDebrief) && (
-          <div ref={levelMapSectionRef} className="scroll-mt-24">
-            <ArenaLevelMap
-              activeScenarioId={mission.scenarioId}
-              progress={levelProgress}
-              isSignedIn={Boolean(effectiveAuthUser)}
-              unclaimedGuestRunsCount={unclaimedGuestRuns.length}
-              claimingGuestRuns={claimingGuestRuns}
-              onSelectScenario={handleSelectLevelMapScenario}
-              onOpenAuth={handleOpenAuthModal}
-              onClaimGuestRuns={() => void handleClaimGuestRuns()}
-            />
-          </div>
-        )}
 
       {/* AFTER-ACTION SB IQ REPORT (Truthful Passed vs Failed Debrief + Retry/Levels/Home + Actual Duration + Explained Denominators) */}
       {afterActionReport &&
@@ -2263,7 +2315,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             >
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5 lg:gap-5 pb-4 border-b border-white/10">
                 <div className="order-2 lg:order-1 space-y-2.5 sm:space-y-3 flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em] text-[#d49a6a]">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em] text-[#00f5d4]">
                     <Award className="h-4 w-4 text-[#00f5d4]" aria-hidden="true" />
                     <span
                       data-testid="debrief-mode-badge"
@@ -2319,9 +2371,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
                     <div
                       data-testid="debrief-try-next"
-                      className="rounded-lg border border-amber-400/45 bg-[#1b1206] p-3 space-y-1"
+                      className="sb-crystal-cut sb-crystal-cut--teal p-3 space-y-1"
                     >
-                      <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-amber-300 flex items-center gap-1">
+                      <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-[#5efce8] flex items-center gap-1">
                         <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
                         <span>
                           {isPassedRun
@@ -2329,7 +2381,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                             : "What To Fix On Retry"}
                         </span>
                       </div>
-                      <p className="text-xs sm:text-[13px] text-amber-50 leading-relaxed">
+                      <p className="text-xs sm:text-[13px] text-slate-100 leading-relaxed">
                         {afterActionReport.debrief.tryNextRun}
                       </p>
                     </div>
@@ -2378,7 +2430,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       className={`rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                         afterActionStarEval.passed
                           ? "border-[#00f5d4]/60 bg-[#05212a]"
-                          : "border-amber-400/55 bg-[#221506]"
+                          : "border-rose-400/55 bg-[#230b13]"
                       }`}
                     >
                       <div className="space-y-1 min-w-0">
@@ -2387,7 +2439,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                             className={
                               afterActionStarEval.passed
                                 ? "text-[#00f5d4]"
-                                : "text-amber-300"
+                                : "text-rose-300"
                             }
                           >
                             {afterActionStarEval.mode === "placement"
@@ -2433,7 +2485,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                             key={sIdx}
                             className={`h-5 w-5 ${
                               afterActionStarEval.stars >= sIdx
-                                ? "text-amber-300 fill-amber-300"
+                                ? "text-[#00f5d4] fill-[#00f5d4]"
                                 : "text-slate-600"
                             }`}
                           />
@@ -2443,9 +2495,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   )}
 
                   {afterActionReport.recklessProfitWarning && (
-                    <div className="rounded-lg border border-[#c8925a]/60 bg-[#24140a]/85 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-start gap-2.5">
+                    <div className="sb-crystal-cut sb-crystal-cut--crimson px-3.5 py-2.5 text-xs sm:text-sm text-rose-100 flex items-start gap-2.5">
                       <ShieldAlert
-                        className="h-4 w-4 mt-0.5 shrink-0 text-[#d49a6a]"
+                        className="h-4 w-4 mt-0.5 shrink-0 text-rose-300"
                         aria-hidden="true"
                       />
                       <span>
@@ -2735,7 +2787,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       Each pillar shows points earned out of its weight (28 + 24 + 18 +
                       18 + 12 = 100 max SB IQ points).
                       {isScoreCapped && (
-                        <span className="text-amber-300 font-semibold">
+                        <span className="text-cyan-200 font-semibold">
                           {" "}
                           Raw pillar sum: {rawPillarSum}/100 → Capped at{" "}
                           {afterActionReport.sbIqScore}/100 by risk or duration rules.
@@ -2819,7 +2871,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           Phone 390x844 Live Round (ZERO SCROLL, ZERO DUPLICATES): [Unified Top Strip: Mini Core + Timer + Cash/PnL + SB IQ + Pause/End] -> [Plain Callout + 268px Zoomed Rolling Chart] -> [Slim 1-Row Rival Bar] -> [Sticky Thumb Deck: Presets + CASH OUT + BUY/HOLD/SELL cleanly above BottomNav] */}
       <section
         ref={cockpitSectionRef}
-        className={`relative isolate overflow-hidden sb-terminal-frame sb-arena-frame sb-accent-blue ${
+        className={`relative isolate overflow-hidden sb-terminal-frame sb-arena-frame sb-arena-crystal-panel sb-accent-blue ${
           isLiveMission ? "p-1.5 sm:p-2 lg:p-2 mb-1 lg:mb-2" : "p-3 sm:p-4 mb-4"
         } scroll-mt-24 ${
           activeFlash === "LIQUIDATION" ? "arena-shake" : ""
@@ -2940,11 +2992,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   </>
                 )}
                 <span className="text-slate-600">·</span>
-                <span className="text-[#d49a6a]">SIMULATION</span>
+                <span className="text-[#00f5d4] font-bold">SIMULATION</span>
               </div>
 
               <div
-                className={`rounded-lg border border-cyan-400/25 bg-[#081224]/92 ${
+                className={`sb-crystal-cut sb-crystal-cut--cyan ${
                   isLiveMission ? "px-2.5 py-1" : "px-3 py-1.5"
                 } space-y-0.5`}
               >
@@ -2976,22 +3028,22 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               </div>
             </div>
 
-            {/* 90-Second Timer & Pure Clear Dark Crystal Controls */}
+            {/* 90-Second Timer & Smoked-Obsidian Crystal Slab Controls */}
             <div
               className={`flex ${
                 isLiveMission ? "flex-nowrap items-center gap-1.5" : "flex-wrap items-center gap-2"
               } shrink-0`}
             >
               <div
-                className={`rounded-lg border ${
+                className={`sb-crystal-cut ${
+                  isFinalTenSeconds
+                    ? "sb-crystal-cut--crimson arena-heartbeat"
+                    : "sb-crystal-cut--cyan"
+                } ${
                   isLiveMission
                     ? "px-2.5 py-0.5 min-w-[82px]"
                     : "px-3.5 py-1.5 min-w-[106px]"
-                } text-center transition-colors shrink-0 ${
-                  isFinalTenSeconds
-                    ? "border-rose-500 bg-[#2b0913] arena-heartbeat"
-                    : "border-cyan-400/35 bg-[#030916]/90"
-                }`}
+                } text-center transition-colors shrink-0`}
                 data-testid="mission-timer"
               >
                 <div className="text-[9px] font-mono uppercase tracking-[0.12em] text-slate-300 leading-none">
@@ -3013,12 +3065,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <button
                 type="button"
                 onClick={handleToggleRun}
-                className={`sb-hologlass-btn sb-hologlass-btn--teal ${
+                data-crystal-tone="cyan"
+                data-testid="cockpit-start-mission-btn"
+                className={`sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive ${
                   isLiveMission
-                    ? "min-h-[40px] px-3 text-xs lg:text-sm py-1"
+                    ? "min-h-[44px] px-3 text-xs lg:text-sm py-1"
                     : "min-h-[48px] px-4 text-sm py-2"
-                } rounded-lg font-extrabold text-white inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer`}
+                } font-extrabold text-white inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer`}
               >
+                <CrystalFacetsOverlay />
                 {mission.status === "RUNNING" ? (
                   <>
                     <Pause className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-white" aria-hidden="true" />
@@ -3026,17 +3081,17 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   </>
                 ) : mission.status === "PAUSED" ? (
                   <>
-                    <Play className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-white" aria-hidden="true" />
+                    <Play className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-[#5efce8]" aria-hidden="true" />
                     <span>Resume</span>
                   </>
                 ) : mission.status === "COMPLETED" ? (
                   <>
-                    <RotateCcw className="h-4 w-4 text-white" aria-hidden="true" />
+                    <RotateCcw className="h-4 w-4 text-[#5efce8]" aria-hidden="true" />
                     <span>Restart 90s</span>
                   </>
                 ) : (
                   <>
-                    <Play className="h-4 w-4 text-white" aria-hidden="true" />
+                    <Play className="h-4 w-4 text-[#5efce8]" aria-hidden="true" />
                     <span>Start Mission</span>
                   </>
                 )}
@@ -3045,19 +3100,21 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <button
                 type="button"
                 onClick={() => setPlaybackSpeed((s) => (s === 1 ? 2 : 1))}
-                className={`sb-hologlass-btn ${
+                data-crystal-tone={playbackSpeed === 2 ? "teal" : "sapphire"}
+                className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
                   playbackSpeed === 2
-                    ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
-                    : "sb-hologlass-btn--blue"
+                    ? "sb-crystal-slab--teal sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                    : "sb-crystal-slab--sapphire sb-hologlass-btn--blue"
                 } ${
                   isLiveMission
-                    ? "min-h-[40px] px-2.5 py-1"
+                    ? "min-h-[44px] px-2.5 py-1"
                     : "min-h-[48px] px-3.5 py-2"
-                } rounded-lg text-xs font-mono font-extrabold text-white shrink-0 cursor-pointer`}
+                } text-xs font-mono font-extrabold text-white shrink-0 cursor-pointer`}
                 aria-label="Toggle simulation speed"
                 aria-pressed={playbackSpeed === 2}
                 data-testid="speed-toggle-btn"
               >
+                <CrystalFacetsOverlay />
                 <span>
                   {playbackSpeed}x{" "}
                   <span className={isLiveMission ? "sr-only sm:not-sr-only" : ""}>Speed</span>
@@ -3069,12 +3126,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 onClick={handleFastForward}
                 disabled={mission.status === "COMPLETED"}
                 aria-label="+10s Step"
-                className={`sb-hologlass-btn sb-hologlass-btn--blue ${
+                data-crystal-tone="sapphire"
+                className={`sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive ${
                   isLiveMission
-                    ? "min-h-[40px] px-2.5 py-1"
+                    ? "min-h-[44px] px-2.5 py-1"
                     : "min-h-[48px] px-3.5 py-2"
-                } rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer`}
+                } text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer`}
               >
+                <CrystalFacetsOverlay />
                 <span className="relative z-[2] text-white">
                   +10s{" "}
                   <span className={isLiveMission ? "sr-only sm:not-sr-only" : ""}>Step</span>
@@ -3086,12 +3145,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 onClick={handleFinishEarly}
                 disabled={mission.status === "COMPLETED"}
                 aria-label="End & Score"
-                className={`sb-hologlass-btn sb-hologlass-btn--blue ${
+                data-crystal-tone="diamond"
+                className={`sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive ${
                   isLiveMission
-                    ? "min-h-[40px] px-2.5 py-1"
+                    ? "min-h-[44px] px-2.5 py-1"
                     : "min-h-[48px] px-3.5 py-2"
-                } rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer`}
+                } text-xs font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer`}
               >
+                <CrystalFacetsOverlay />
                 <span className="relative z-[2] text-white">
                   End{" "}
                   <span className={isLiveMission ? "sr-only sm:not-sr-only" : ""}>&amp; Score</span>
@@ -3145,7 +3206,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 : activeFlash === "STOP_LOSS"
                 ? "border-rose-500 bg-[#340a16]/95 text-rose-100"
                 : activeFlash === "TAKE_PROFIT_RECKLESS"
-                ? "border-amber-400 bg-[#2b1a06]/95 text-amber-100"
+                ? "border-rose-400 bg-[#270914]/95 text-rose-100"
                 : "border-emerald-400 bg-[#042c24]/95 text-emerald-50"
             }`}
           >
@@ -3155,7 +3216,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               ) : activeFlash === "STOP_LOSS" ? (
                 <ShieldAlert className="h-4 w-4 text-rose-400 shrink-0" aria-hidden="true" />
               ) : activeFlash === "TAKE_PROFIT_RECKLESS" ? (
-                <ShieldAlert className="h-4 w-4 text-amber-300 shrink-0" aria-hidden="true" />
+                <ShieldAlert className="h-4 w-4 text-rose-300 shrink-0" aria-hidden="true" />
               ) : (
                 <Zap className="h-4 w-4 text-emerald-300 shrink-0" aria-hidden="true" />
               )}
@@ -3258,7 +3319,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                           st.isLiquidated
                             ? "bg-rose-500/25 text-rose-300 border border-rose-500/60"
                             : st.status === "PANIC_OUT"
-                            ? "bg-amber-500/20 text-amber-300 border border-amber-400/50"
+                            ? "bg-rose-500/20 text-rose-200 border border-rose-400/50"
                             : st.status === "PROFIT_TAKEN"
                             ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/50"
                             : "bg-slate-800 text-slate-200 border border-white/10"
@@ -3869,7 +3930,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         : ev.tone === "emerald"
                         ? "border-emerald-400/40 bg-[#06211c]"
                         : ev.tone === "amber"
-                        ? "border-amber-400/40 bg-[#221607]"
+                        ? "border-rose-400/45 bg-[#230912]"
                         : ev.isHuman
                         ? "border-[#00f5d4]/45 bg-[#061c26]"
                         : "border-white/10 bg-[#06101f]"
@@ -3888,7 +3949,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                             : ev.tone === "emerald"
                             ? "bg-emerald-500/25 text-emerald-200"
                             : ev.tone === "amber"
-                            ? "bg-amber-500/25 text-amber-200"
+                            ? "bg-rose-500/25 text-rose-200"
                             : "bg-cyan-500/20 text-[#00f5d4]"
                         }`}
                       >
@@ -3908,6 +3969,55 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           </div>
         </div>
       </section>
+
+      {/* GLOBAL VERIFIED LEADERBOARD (Surfaced directly beneath Cockpit — zero hunting past 400 levels) */}
+      {!isLiveMission && !isPortaledMobileDeck && (
+        <ArenaPersistentLeaderboard
+          activeBoard={activeBoard}
+          onSelectBoard={(b) => setActiveBoard(b)}
+          scenarioFilter={boardScenarioFilter}
+          onSelectScenarioFilter={(sc) => setBoardScenarioFilter(sc)}
+          entries={leaderboardEntries}
+          totalParticipants={leaderboardTotal}
+          loading={leaderboardLoading}
+          error={leaderboardError}
+          onRefresh={() => void refreshPersistentLeaderboard(activeBoard, boardScenarioFilter)}
+          agentDailyFreeLimit={agentDailyFreeLimit}
+          isSignedIn={Boolean(effectiveAuthUser)}
+          authDisplayLabel={
+            effectiveAuthUser?.displayName ||
+            effectiveAuthUser?.email?.split("@")[0] ||
+            null
+          }
+          myProfile={myProfile}
+          myRank={myRank}
+          onOpenAuth={handleOpenAuthModal}
+          onSaveHandle={handleSaveArenaHandle}
+          unclaimedGuestRunsCount={unclaimedGuestRuns.length}
+          claimingGuestRuns={claimingGuestRuns}
+          claimFeedback={claimFeedback}
+          onClaimGuestRuns={() => void handleClaimGuestRuns()}
+        />
+      )}
+
+      {/* PHASE 1: 400-LEVEL CAMPAIGN MAP, 1-ROUND PLACEMENT TRIAL & DAILY CHALLENGE
+          Hidden during live mission so mobile 390px zero-scroll cockpit & desktop command center stay clean;
+          revealed on mobile debrief whenever user taps the debrief 'Levels' button */}
+      {!isLiveMission &&
+        (!(Boolean(afterActionReport) && isMobileViewport) || showLevelsFromDebrief) && (
+          <div ref={levelMapSectionRef} className="scroll-mt-24">
+            <ArenaLevelMap
+              activeScenarioId={mission.scenarioId}
+              progress={levelProgress}
+              isSignedIn={Boolean(effectiveAuthUser)}
+              unclaimedGuestRunsCount={unclaimedGuestRuns.length}
+              claimingGuestRuns={claimingGuestRuns}
+              onSelectScenario={handleSelectLevelMapScenario}
+              onOpenAuth={handleOpenAuthModal}
+              onClaimGuestRuns={() => void handleClaimGuestRuns()}
+            />
+          </div>
+        )}
 
       {/* PRO DESK ONLY: Simulated Market Telemetry Strip (bps, depth, flow skew hidden in beginner Simple Arcade default) */}
       {isProDesk && !isPortaledMobileDeck && (
@@ -4004,37 +4114,10 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </section>
       )}
 
-      {/* GLOBAL VERIFIED LEADERBOARD + BATTLEFIELD + OPERATORS + TRUST LEDGER (hidden during zero-scroll mobile live round) */}
+      {/* BATTLEFIELD + OPERATORS + TRUST LEDGER (hidden during zero-scroll mobile live round) */}
       {!isPortaledMobileDeck && (
         <>
-        <ArenaPersistentLeaderboard
-          activeBoard={activeBoard}
-          onSelectBoard={(b) => setActiveBoard(b)}
-          scenarioFilter={boardScenarioFilter}
-          onSelectScenarioFilter={(sc) => setBoardScenarioFilter(sc)}
-          entries={leaderboardEntries}
-          totalParticipants={leaderboardTotal}
-          loading={leaderboardLoading}
-          error={leaderboardError}
-          onRefresh={() => void refreshPersistentLeaderboard(activeBoard, boardScenarioFilter)}
-          agentDailyFreeLimit={agentDailyFreeLimit}
-          isSignedIn={Boolean(effectiveAuthUser)}
-          authDisplayLabel={
-            effectiveAuthUser?.displayName ||
-            effectiveAuthUser?.email?.split("@")[0] ||
-            null
-          }
-          myProfile={myProfile}
-          myRank={myRank}
-          onOpenAuth={handleOpenAuthModal}
-          onSaveHandle={handleSaveArenaHandle}
-          unclaimedGuestRunsCount={unclaimedGuestRuns.length}
-          claimingGuestRuns={claimingGuestRuns}
-          claimFeedback={claimFeedback}
-          onClaimGuestRuns={() => void handleClaimGuestRuns()}
-        />
-
-        <section className="sb-terminal-card sb-arena-frame sb-accent-cyan p-4 sm:p-5 mb-5">
+        <section className="sb-terminal-card sb-arena-frame sb-arena-crystal-panel sb-accent-cyan p-4 sm:p-5 mb-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
           <div>
             <div className="text-xs font-mono uppercase tracking-[0.16em] text-[#00f5d4]">

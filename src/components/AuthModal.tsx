@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { useAuth } from "../contexts/AuthContext";
+import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -359,6 +360,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           ? "Email"
           : "Firebase";
 
+  const userInitial = (
+    currentUser?.displayName ||
+    currentUser?.email ||
+    "S"
+  )
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+
   const modalNode = (
     <div
       data-testid="auth-modal-dialog"
@@ -370,24 +380,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           onClose();
         }
       }}
-      className="fixed inset-0 z-[115] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200 font-sans"
+      className="fixed inset-0 z-[115] flex items-center justify-center p-3 sm:p-4 bg-[#020710]/85 backdrop-blur-xl animate-in fade-in duration-200 font-sans"
     >
-      <div className="sb-liquid-glass-modal w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl p-5 sm:p-6 relative text-white space-y-5">
-        {/* Header with non-overlapping Close button */}
+      <div className="sb-liquid-glass-modal sb-x-sheet sb-arena-crystal-panel w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:p-6 relative text-white space-y-5">
+        {/* Header with non-overlapping Close crystal button */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="p-2.5 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">
-              <Database className="w-5 h-5 text-amber-400" />
+            <div className="sb-crystal-cut sb-crystal-cut--cyan p-2.5 text-[#00f5d4] shrink-0">
+              <Database className="w-5 h-5 text-[#00f5d4]" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <span className="block text-[10px] font-black uppercase tracking-wider text-amber-400 font-mono leading-snug">
+              <span className="block text-[10px] font-black uppercase tracking-wider text-[#00f5d4] font-mono leading-snug">
                 Firebase Auth &amp; Cloud Firestore
               </span>
               <h3
                 id="auth-modal-title"
                 className="text-base sm:text-lg font-black text-white leading-tight mt-0.5 break-words"
               >
-                Stock Bloc User Account
+                Stock Bloc Account
               </h3>
             </div>
           </div>
@@ -395,53 +405,61 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             type="button"
             onClick={onClose}
             aria-label="Close sign in"
-            className="sb-hologlass-btn sb-hologlass-btn--teal min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-white shrink-0 cursor-pointer"
+            data-crystal-tone="diamond"
+            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive min-w-[48px] min-h-[48px] flex items-center justify-center text-white shrink-0 cursor-pointer"
           >
+            <CrystalFacetsOverlay variant="keycap" />
             <X className="w-5 h-5 text-white" aria-hidden="true" />
           </button>
         </div>
 
         {currentUser ? (
           <div className="space-y-4">
-            {/* User Profile Card */}
-            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-              <img
-                src={
-                  currentUser.photoURL ||
-                  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
-                }
-                alt="Profile"
-                className="w-12 h-12 rounded-full object-cover border-2 border-amber-400"
-              />
+            {/* User Profile Crystal Card */}
+            <div className="sb-crystal-cut sb-crystal-cut--emerald p-4 flex items-center gap-3">
+              {currentUser.photoURL ? (
+                <img
+                  src={currentUser.photoURL}
+                  alt="Profile"
+                  className="w-12 h-12 rounded-lg object-cover border border-[#00f5d4]/70 shrink-0"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="w-12 h-12 sb-crystal-cut sb-crystal-cut--cyan flex items-center justify-center text-base font-mono font-extrabold text-[#00f5d4] shrink-0"
+                >
+                  {userInitial}
+                </div>
+              )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-extrabold text-white truncate">
                     {currentUser.displayName || "Stock Bloc Member"}
                   </h4>
-                  <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-[9.5px] font-mono font-bold text-[#00f5d4] shrink-0">
+                  <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#062834] text-[9.5px] font-mono font-bold text-[#00f5d4] shrink-0">
                     {providerBadge}
                   </span>
                 </div>
-                <p className="text-xs text-neutral-300 truncate font-mono">
+                <p className="text-xs text-slate-200 truncate font-mono">
                   {currentUser.email || "Synced Firebase Account"}
                 </p>
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400 mt-1">
-                  <Check className="w-3 h-3" />
+                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-300 mt-1">
+                  <Check className="w-3 h-3" aria-hidden="true" />
                   <span>Unified Firebase Session Active (Site &amp; Arena)</span>
                 </span>
               </div>
             </div>
 
             {/* Saved Records Summary */}
-            <div className="space-y-2 p-3.5 rounded-2xl bg-amber-950/30 border border-amber-500/30">
-              <h5 className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
-                <Save className="w-3.5 h-3.5 text-amber-400" />
+            <div className="space-y-2 p-3.5 sb-crystal-cut sb-crystal-cut--teal">
+              <h5 className="text-xs font-extrabold text-[#5efce8] flex items-center gap-1.5">
+                <Save className="w-3.5 h-3.5 text-[#00f5d4]" aria-hidden="true" />
                 <span>Synced Personal Data Collections</span>
               </h5>
-              <ul className="space-y-1 text-xs text-neutral-300 font-mono">
+              <ul className="space-y-1 text-xs text-slate-200 font-mono">
                 {savedRecords.map((rec, idx) => (
                   <li key={idx} className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#00f5d4]" aria-hidden="true" />
                     <span>{rec}</span>
                   </li>
                 ))}
@@ -449,12 +467,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             </div>
 
             {/* Privacy Toggle */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10">
+            <div className="flex items-center justify-between p-3.5 sb-crystal-cut sb-crystal-cut--diamond">
               <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-cyan-400" />
+                <Eye className="w-4 h-4 text-[#00f5d4]" aria-hidden="true" />
                 <div>
                   <h5 className="text-xs font-bold text-white leading-none">Public Profile</h5>
-                  <p className="text-[10px] text-neutral-400 font-mono mt-1">
+                  <p className="text-[10px] text-slate-300 font-mono mt-1">
                     Show stats on leaderboards
                   </p>
                 </div>
@@ -462,13 +480,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={handleTogglePrivacy}
-                className={`w-10 h-6 rounded-full relative transition-colors cursor-pointer ${
-                  isProfilePublic ? "bg-cyan-500" : "bg-neutral-600"
+                aria-label="Toggle public profile"
+                aria-pressed={isProfilePublic}
+                className={`w-11 h-6 rounded-full relative transition-colors cursor-pointer ${
+                  isProfilePublic ? "bg-emerald-500" : "bg-slate-700"
                 }`}
               >
                 <div
                   className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${
-                    isProfilePublic ? "translate-x-4" : "translate-x-0"
+                    isProfilePublic ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
               </button>
@@ -477,7 +497,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             {confirmSignOut ? (
               <div
                 data-testid="auth-modal-logout-confirm"
-                className="rounded-2xl border border-rose-400/45 bg-rose-950/35 p-3.5 space-y-2.5"
+                className="sb-crystal-cut sb-crystal-cut--crimson p-3.5 space-y-2.5"
               >
                 <p className="text-xs text-slate-100 leading-snug">
                   Sign out across the site and The Arena? Local guest Arena progress stays preserved on this device.
@@ -486,17 +506,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   <button
                     type="button"
                     onClick={() => setConfirmSignOut(false)}
-                    className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] py-2 rounded-xl text-white font-extrabold text-xs cursor-pointer"
+                    data-crystal-tone="diamond"
+                    className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive min-h-[48px] py-2 text-white font-extrabold text-xs cursor-pointer"
                   >
-                    Cancel
+                    <CrystalFacetsOverlay />
+                    <span>Cancel</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleSignOut()}
+                    data-crystal-tone="crimson"
                     data-testid="auth-modal-confirm-signout-btn"
-                    className="sb-hologlass-btn sb-hologlass-btn--rose min-h-[44px] py-2 rounded-xl text-white font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="sb-hologlass-btn sb-hologlass-btn--rose sb-crystal-slab sb-crystal-slab--crimson sb-crystal-slab--interactive min-h-[48px] py-2 text-white font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <LogOut className="w-4 h-4 text-rose-200" />
+                    <CrystalFacetsOverlay />
+                    <LogOut className="w-4 h-4 text-rose-200" aria-hidden="true" />
                     <span>Confirm Sign Out</span>
                   </button>
                 </div>
@@ -508,31 +532,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   triggerHaptic("light");
                   setConfirmSignOut(true);
                 }}
+                data-crystal-tone="crimson"
                 data-testid="auth-modal-signout-btn"
-                className="sb-hologlass-btn sb-hologlass-btn--rose min-h-[44px] w-full py-3 rounded-2xl text-white font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--rose sb-crystal-slab sb-crystal-slab--crimson sb-crystal-slab--interactive min-h-[48px] w-full py-3 text-white font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer"
               >
-                <LogOut className="w-4 h-4 text-rose-300" />
+                <CrystalFacetsOverlay />
+                <LogOut className="w-4 h-4 text-rose-200" aria-hidden="true" />
                 <span>Sign Out Account</span>
               </button>
             )}
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-xs text-neutral-200 leading-relaxed">
+            <p className="text-xs text-slate-200 leading-relaxed">
               Sign in with one unified Stock Bloc Firebase account to save your Arena rank, claim guest runs, reserve your @handle, and sync watchlists across devices.
             </p>
 
-            {/* OAuth Buttons */}
+            {/* OAuth Providers (Honest Status — Google Enabled, Apple Unavailable Until Configured, Zero Fake QR) */}
             <div className="space-y-2.5">
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
+                data-crystal-tone="cyan"
                 data-testid="auth-google-btn"
-                className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] w-full py-3 rounded-2xl text-white font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] w-full px-4 py-3 text-white font-extrabold text-xs flex items-center justify-between gap-2 cursor-pointer"
               >
-                <LogIn className="w-4 h-4 text-[#00f5d4]" />
-                <span>{loading ? "Authenticating..." : "Sign In with Google"}</span>
+                <CrystalFacetsOverlay />
+                <span className="inline-flex items-center gap-2">
+                  <LogIn className="w-4 h-4 text-[#00f5d4]" aria-hidden="true" />
+                  <span>{loading ? "Authenticating..." : "Sign In with Google"}</span>
+                </span>
+                <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#062925] text-[9.5px] font-mono font-extrabold text-emerald-300">
+                  ENABLED
+                </span>
               </button>
 
               {APPLE_AUTH_ENABLED ? (
@@ -540,35 +573,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   type="button"
                   onClick={handleAppleSignIn}
                   disabled={loading}
+                  data-crystal-tone="diamond"
                   data-testid="auth-apple-btn"
-                  className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] w-full py-3 rounded-2xl text-white font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive min-h-[48px] w-full px-4 py-3 text-white font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
+                  <CrystalFacetsOverlay />
                   <svg
                     className="w-4 h-4 fill-white"
                     viewBox="0 0 384 512"
                     xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
                   >
                     <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
                   </svg>
                   <span>{loading ? "Authenticating..." : "Sign In with Apple"}</span>
                 </button>
               ) : (
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <button
                     type="button"
                     disabled
                     aria-disabled="true"
+                    data-crystal-tone="diamond"
                     data-testid="auth-apple-disabled-btn"
-                    className="min-h-[44px] w-full py-2.5 px-3 rounded-2xl border border-white/15 bg-white/5 text-slate-300 font-bold text-xs flex items-center justify-center gap-2 opacity-65 cursor-not-allowed"
+                    className="sb-crystal-cut sb-crystal-cut--diamond min-h-[48px] w-full py-2.5 px-3.5 text-slate-300 font-bold text-xs flex items-center justify-between gap-2 opacity-75 cursor-not-allowed"
                   >
-                    <svg
-                      className="w-4 h-4 fill-slate-300"
-                      viewBox="0 0 384 512"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
-                    </svg>
-                    <span>Sign In with Apple · Unavailable</span>
+                    <span className="inline-flex items-center gap-2">
+                      <svg
+                        className="w-4 h-4 fill-slate-300"
+                        viewBox="0 0 384 512"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                      >
+                        <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
+                      </svg>
+                      <span>Sign In with Apple · Unavailable</span>
+                    </span>
+                    <span className="text-[9.5px] font-mono uppercase tracking-wider text-slate-400">
+                      Not Configured
+                    </span>
                   </button>
                   <p
                     data-testid="auth-apple-disabled-note"
@@ -581,15 +624,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             </div>
 
             <div className="flex items-center gap-2 my-2">
-              <div className="h-px bg-white/10 flex-1" />
-              <span className="text-[10px] text-neutral-300 font-mono uppercase">
-                or use email
+              <div className="h-px bg-cyan-400/25 flex-1" />
+              <span className="text-[10px] text-cyan-200 font-mono uppercase tracking-wider">
+                Firebase Email / Password
               </span>
-              <div className="h-px bg-white/10 flex-1" />
+              <div className="h-px bg-cyan-400/25 flex-1" />
             </div>
 
             {/* Sign In / Sign Up Form Toggle */}
-            <div className="flex gap-1.5 rounded-xl bg-white/5 p-1 border border-white/10 text-xs font-bold">
+            <div className="grid grid-cols-2 gap-1.5 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => {
@@ -597,10 +640,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   setAuthError(null);
                 }}
                 aria-pressed={authMode === "signin"}
-                className={`sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] flex-1 py-1.5 rounded-lg inline-flex items-center justify-center cursor-pointer text-white ${
-                  authMode === "signin" ? "sb-hologlass-btn--active font-extrabold" : ""
+                data-crystal-tone={authMode === "signin" ? "teal" : "diamond"}
+                className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive min-h-[48px] py-1.5 inline-flex items-center justify-center cursor-pointer text-white ${
+                  authMode === "signin"
+                    ? "sb-crystal-slab--teal sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--active font-extrabold"
+                    : "sb-crystal-slab--diamond sb-hologlass-btn--blue"
                 }`}
               >
+                <CrystalFacetsOverlay />
                 <span className="relative z-[2] text-white">Sign In</span>
               </button>
               <button
@@ -610,37 +657,48 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   setAuthError(null);
                 }}
                 aria-pressed={authMode === "signup"}
-                className={`sb-hologlass-btn sb-hologlass-btn--amber min-h-[44px] flex-1 py-1.5 rounded-lg inline-flex items-center justify-center cursor-pointer text-white ${
-                  authMode === "signup" ? "sb-hologlass-btn--active font-extrabold" : ""
+                data-crystal-tone={authMode === "signup" ? "teal" : "diamond"}
+                className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive min-h-[48px] py-1.5 inline-flex items-center justify-center cursor-pointer text-white ${
+                  authMode === "signup"
+                    ? "sb-crystal-slab--teal sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--active font-extrabold"
+                    : "sb-crystal-slab--diamond sb-hologlass-btn--blue"
                 }`}
               >
+                <CrystalFacetsOverlay />
                 <span className="relative z-[2] text-white">Register</span>
               </button>
             </div>
 
+            <p
+              data-testid="auth-email-provider-note"
+              className="text-[10.5px] text-slate-300 font-mono leading-snug px-1"
+            >
+              Authenticates directly with Firebase Email/Password when enabled in Firebase Console (never creates a fake local account).
+            </p>
+
             {/* Email / Password Form */}
             <form onSubmit={handleEmailAuth} className="space-y-3">
               <div className="relative">
-                <Mail className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
+                <Mail className="w-4 h-4 text-cyan-300/80 absolute left-3.5 top-3.5" aria-hidden="true" />
                 <input
                   type="email"
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="name@company.com"
                   data-testid="auth-email-input"
-                  className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-amber-400"
+                  className="min-h-[48px] w-full pl-10 pr-3 py-2.5 rounded-lg bg-[#030a16]/90 border border-cyan-400/35 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5d4]"
                 />
               </div>
 
               <div className="relative">
-                <Lock className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
+                <Lock className="w-4 h-4 text-cyan-300/80 absolute left-3.5 top-3.5" aria-hidden="true" />
                 <input
                   type="password"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                   placeholder="••••••••••••"
                   data-testid="auth-password-input"
-                  className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-amber-400"
+                  className="min-h-[48px] w-full pl-10 pr-3 py-2.5 rounded-lg bg-[#030a16]/90 border border-cyan-400/35 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5d4]"
                 />
               </div>
 
@@ -648,9 +706,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 <div
                   role="alert"
                   data-testid="auth-error-banner"
-                  className="rounded-xl border border-rose-500/45 bg-rose-950/50 px-3 py-2 text-[11px] text-rose-200 font-mono flex items-start gap-2 leading-snug"
+                  className="sb-crystal-cut sb-crystal-cut--crimson px-3 py-2 text-[11px] text-rose-200 font-mono flex items-start gap-2 leading-snug"
                 >
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{authError}</span>
                 </div>
               )}
@@ -658,9 +716,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               <button
                 type="submit"
                 disabled={loading}
+                data-crystal-tone="sapphire"
                 data-testid="auth-email-submit-btn"
-                className="sb-hologlass-btn sb-hologlass-btn--amber sb-hologlass-btn--active min-h-[44px] w-full py-3 rounded-2xl inline-flex items-center justify-center text-white font-black text-xs cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive sb-hologlass-btn--active min-h-[48px] w-full py-3 inline-flex items-center justify-center text-white font-black text-xs cursor-pointer"
               >
+                <CrystalFacetsOverlay />
                 <span className="relative z-[2] text-white">
                   {loading
                     ? "Processing..."

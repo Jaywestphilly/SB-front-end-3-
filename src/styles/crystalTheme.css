@@ -345,6 +345,13 @@
     drop-shadow(0 0 9px rgba(168, 85, 247, 0.76));
 }
 
+/* True Negative Red / Crimson (strictly SELL Down, negative CASH OUT, danger caps, destructive sign-out) */
+.sb-crystal-slab--crimson {
+  --crystal-img-filter: hue-rotate(155deg) saturate(1.55) brightness(0.84) contrast(1.26);
+  --crystal-glow: rgba(244, 63, 94, 0.64);
+  --crystal-edge-aura: rgba(244, 63, 94, 0.42);
+}
+
 /* Topaz token preserved for test contracts (mapped to glacial teal to prevent orange/amber blocks) */
 .sb-crystal-slab--topaz {
   --crystal-img-filter: hue-rotate(-14deg) saturate(1.06) brightness(0.92) contrast(1.2);
@@ -626,10 +633,21 @@ html.day-mode [data-testid="crystal-mobile-menu"] .sb-crystal-slab,
 html.day-mode [data-testid="crystal-mobile-menu"] .sb-hologlass-btn,
 html.day-mode [data-testid="floating-glass-pill-nav"] [data-testid="crystal-dock-tray"] .sb-crystal-slab,
 html.day-mode .sb-crystal-card-shell .sb-crystal-card,
-html.day-mode [data-testid="the-arena-root"] .sb-crystal-slab {
+html.day-mode [data-testid="the-arena-root"] .sb-crystal-slab,
+html.day-mode > body > [data-testid="arena-execution-deck"] .sb-crystal-slab,
+html.day-mode [data-testid="auth-modal-dialog"] .sb-crystal-slab,
+html.day-mode [data-testid="how-to-play-modal"] .sb-crystal-slab {
   filter:
     drop-shadow(0 6px 14px rgba(1, 5, 12, 0.72))
     drop-shadow(0 0 8px var(--crystal-edge-aura));
+  color: #ffffff !important;
+}
+
+html.day-mode [data-testid="the-arena-root"] .sb-crystal-cut,
+html.day-mode > body > [data-testid="arena-execution-deck"] .sb-crystal-cut,
+html.day-mode [data-testid="auth-modal-dialog"] .sb-crystal-cut,
+html.day-mode [data-testid="how-to-play-modal"] .sb-crystal-cut {
+  filter: none;
   color: #ffffff !important;
 }
 
@@ -646,6 +664,10 @@ html.day-mode .sb-crystal-card-shell > .sb-crystal-card {
 }
 
 html.day-mode .sb-crystal-slab img,
+html.day-mode [data-testid="the-arena-root"] .sb-crystal-slab img,
+html.day-mode > body > [data-testid="arena-execution-deck"] .sb-crystal-slab img,
+html.day-mode [data-testid="auth-modal-dialog"] .sb-crystal-slab img,
+html.day-mode [data-testid="how-to-play-modal"] .sb-crystal-slab img,
 html.day-mode [data-testid="crystal-mobile-menu"] img,
 html.day-mode .sb-crystal-card img,
 html.day-mode .sb-crystal-video-card img,
@@ -700,6 +722,38 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   --cut-edge: rgba(192, 132, 252, 0.9);
   --cut-glow: rgba(192, 132, 252, 0.28);
   --cut-fill-a: rgba(12, 24, 40, 0.72);
+}
+.sb-crystal-cut--crimson {
+  --cut-edge: rgba(244, 63, 94, 0.85);
+  --cut-glow: rgba(244, 63, 94, 0.32);
+  --cut-fill-a: rgba(42, 8, 20, 0.84);
+  --cut-fill-b: rgba(22, 4, 12, 0.92);
+}
+
+/* Smoked-Obsidian Emerald-Cut Arena & Modal Crystal Container */
+.sb-arena-crystal-panel {
+  background:
+    radial-gradient(ellipse 78% 48% at 22% 8%, rgba(0, 245, 212, 0.09) 0%, transparent 66%),
+    radial-gradient(ellipse 64% 44% at 86% 88%, rgba(56, 189, 248, 0.08) 0%, transparent 68%),
+    linear-gradient(166deg, rgba(6, 18, 34, 0.9) 0%, rgba(3, 10, 21, 0.95) 56%, rgba(2, 7, 16, 0.98) 100%) !important;
+  border: 1px solid rgba(140, 232, 252, 0.32) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(240, 252, 255, 0.38),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.18),
+    0 20px 38px -14px rgba(1, 5, 14, 0.88) !important;
+}
+
+/* Tighter inset on compact Arena crystal controls so bar-base.webp bevel edges frame text cleanly */
+[data-testid="the-arena-root"] .sb-crystal-slab .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
+[data-testid="arena-execution-deck"] .sb-crystal-slab .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
+[data-testid="auth-modal-dialog"] .sb-crystal-slab .sb-crystal-facets[data-crystal-frame-variant="slab"]::before {
+  inset: 3px 6px;
+}
+
+[data-testid="the-arena-root"] .sb-crystal-slab--crimson .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
+[data-testid="arena-execution-deck"] .sb-crystal-slab--crimson .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
+[data-testid="auth-modal-dialog"] .sb-crystal-slab--crimson .sb-crystal-facets[data-crystal-frame-variant="slab"]::before {
+  background: linear-gradient(162deg, rgba(66, 12, 28, 0.56) 0%, rgba(32, 6, 15, 0.9) 54%, rgba(18, 3, 9, 0.95) 100%);
 }
 
 .sb-crystal-menu-tray {

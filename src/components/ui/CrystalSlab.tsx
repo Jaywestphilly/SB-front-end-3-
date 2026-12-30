@@ -6,6 +6,7 @@ export type CrystalTone =
   | "teal"
   | "emerald"
   | "sapphire"
+  | "crimson"
   | "amethyst"
   | "topaz"
   | "amethyst-edge";

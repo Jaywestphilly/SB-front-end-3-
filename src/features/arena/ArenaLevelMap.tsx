@@ -33,6 +33,7 @@ import {
   type ArenaTierId,
 } from "./arenaLevels";
 import type { ArenaScenarioId } from "./arenaSimulationEngine";
+import { CrystalFacetsOverlay } from "../../components/ui/CrystalSlab";
 
 export interface ArenaLevelMapProps {
   activeScenarioId: ArenaScenarioId;
@@ -59,25 +60,25 @@ const TIER_STYLES: Record<
   }
 > = {
   beginner: {
+    borderActive: "border-emerald-400/80",
+    bgActive: "bg-[#05241e]",
+    textAccent: "text-emerald-300",
+    starColor: "text-[#00f5d4] fill-[#00f5d4]",
+    btnVariant: "sb-hologlass-btn--teal",
+  },
+  easy: {
     borderActive: "border-[#00f5d4]/80",
     bgActive: "bg-[#06222c]",
     textAccent: "text-[#00f5d4]",
     starColor: "text-[#00f5d4] fill-[#00f5d4]",
     btnVariant: "sb-hologlass-btn--teal",
   },
-  easy: {
+  intermediate: {
     borderActive: "border-sky-400/80",
     bgActive: "bg-[#071b31]",
     textAccent: "text-sky-300",
-    starColor: "text-sky-300 fill-sky-300",
+    starColor: "text-[#00f5d4] fill-[#00f5d4]",
     btnVariant: "sb-hologlass-btn--blue",
-  },
-  intermediate: {
-    borderActive: "border-amber-400/80",
-    bgActive: "bg-[#241606]",
-    textAccent: "text-amber-300",
-    starColor: "text-amber-300 fill-amber-300",
-    btnVariant: "sb-hologlass-btn--amber",
   },
   hard: {
     borderActive: "border-rose-400/80",
@@ -155,7 +156,7 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
 
   return (
     <section
-      className="sb-terminal-frame sb-arena-frame sb-accent-cyan p-3 sm:p-4 mb-4 space-y-3 scroll-mt-28"
+      className="sb-terminal-frame sb-arena-frame sb-arena-crystal-panel sb-accent-cyan p-3 sm:p-4 mb-4 space-y-3 scroll-mt-28"
       aria-label="400-Level Arena Campaign, Placement Trial, and Daily Challenge"
       data-testid="arena-level-map"
     >
@@ -177,7 +178,7 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <div
             data-testid="level-progress-summary"
-            className="rounded-lg border border-cyan-400/30 bg-[#040c18] px-2.5 py-1.5 flex items-center gap-3 font-mono text-xs tabular-nums"
+            className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1.5 flex items-center gap-3 font-mono text-xs tabular-nums"
           >
             <div>
               <span className="text-slate-400">Unlocked </span>
@@ -189,7 +190,7 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
             <span className="text-slate-700">|</span>
             <div className="inline-flex items-center gap-1">
               <Star
-                className="h-3.5 w-3.5 text-amber-300 fill-amber-300 shrink-0"
+                className="h-3.5 w-3.5 text-[#00f5d4] fill-[#00f5d4] shrink-0"
                 aria-hidden="true"
               />
               <strong className="text-white" data-testid="total-stars-earned">
@@ -202,10 +203,12 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
           <button
             type="button"
             onClick={handleJumpToCurrent}
+            data-crystal-tone="cyan"
             data-testid="jump-current-level-btn"
-            className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center gap-1.5 cursor-pointer"
+            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] px-3.5 py-1.5 text-xs font-mono font-extrabold text-white inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Play className="h-3.5 w-3.5 text-white shrink-0" aria-hidden="true" />
+            <CrystalFacetsOverlay />
+            <Play className="h-3.5 w-3.5 text-[#5efce8] shrink-0" aria-hidden="true" />
             <span>Play Lv {progress.highestUnlockedLevel}</span>
           </button>
         </div>
@@ -216,27 +219,27 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
         {/* 1-Round Placement Trial */}
         <div
           data-testid="placement-trial-card"
-          className={`rounded-xl border p-3 flex flex-col justify-between gap-2.5 transition-colors ${
+          className={`sb-crystal-cut ${
             isPlacementActive
-              ? "border-[#00f5d4] bg-[#06202b] ring-1 ring-[#00f5d4]/50"
-              : "border-cyan-400/30 bg-[#050d1b]/95"
-          }`}
+              ? "sb-crystal-cut--cyan ring-1 ring-[#00f5d4]/50"
+              : "sb-crystal-cut--teal"
+          } p-3 flex flex-col justify-between gap-2.5 transition-colors`}
         >
           <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-extrabold uppercase tracking-[0.12em] text-amber-300">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-extrabold uppercase tracking-[0.12em] text-[#00f5d4]">
                 <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>1-Round Placement Trial · Skip Tiers</span>
               </span>
-              <span className="text-[10px] font-mono text-slate-400 tabular-nums">
+              <span className="text-[10px] font-mono text-slate-300 tabular-nums">
                 Seed #{PLACEMENT_TRIAL_SEED}
               </span>
             </div>
             <p className="text-xs text-slate-200 leading-relaxed">
               One 90-second skill check to skip tiers (requires ≥1 sized BUY/SELL with Stop Loss &amp; ≥30s — HOLD-only 0 entries cannot skip):{" "}
-              <strong className="text-sky-300">1★ 64+ → Easy (Lv 101)</strong>,{" "}
-              <strong className="text-amber-300">2★ 76+ → Int (Lv 201)</strong>, or{" "}
-              <strong className="text-rose-300">3★ 88+ → Hard (Lv 301)</strong>.
+              <strong className="text-emerald-300">1★ 64+ → Easy (Lv 101)</strong>,{" "}
+              <strong className="text-[#00f5d4]">2★ 76+ → Int (Lv 201)</strong>, or{" "}
+              <strong className="text-sky-300">3★ 88+ → Hard (Lv 301)</strong>.
             </p>
           </div>
 
@@ -258,15 +261,17 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
             <button
               type="button"
               onClick={() => onSelectScenario(PLACEMENT_TRIAL_SCENARIO_ID, true)}
+              data-crystal-tone={isPlacementActive ? "cyan" : "teal"}
               data-testid="start-placement-trial-btn"
               aria-pressed={isPlacementActive}
-              className={`sb-hologlass-btn ${
+              className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
                 isPlacementActive
-                  ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
-                  : "sb-hologlass-btn--amber"
-              } min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer`}
+                  ? "sb-crystal-slab--cyan sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                  : "sb-crystal-slab--teal sb-hologlass-btn--teal"
+              } min-h-[48px] px-3.5 py-1.5 text-xs font-mono font-extrabold text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer`}
             >
-              <Target className="h-3.5 w-3.5 text-white shrink-0" aria-hidden="true" />
+              <CrystalFacetsOverlay />
+              <Target className="h-3.5 w-3.5 text-[#5efce8] shrink-0" aria-hidden="true" />
               <span>
                 {isPlacementActive
                   ? "Placement Armed"
@@ -334,15 +339,17 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
             <button
               type="button"
               onClick={() => onSelectScenario(dailyScenarioId, true)}
+              data-crystal-tone={isDailyActive ? "cyan" : "sapphire"}
               data-testid="play-daily-challenge-btn"
               aria-pressed={isDailyActive}
-              className={`sb-hologlass-btn ${
+              className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
                 isDailyActive
-                  ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
-                  : "sb-hologlass-btn--blue"
-              } min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer`}
+                  ? "sb-crystal-slab--cyan sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                  : "sb-crystal-slab--sapphire sb-hologlass-btn--blue"
+              } min-h-[48px] px-3.5 py-1.5 text-xs font-mono font-extrabold text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer`}
             >
-              <Sparkles className="h-3.5 w-3.5 text-white shrink-0" aria-hidden="true" />
+              <CrystalFacetsOverlay />
+              <Sparkles className="h-3.5 w-3.5 text-sky-200 shrink-0" aria-hidden="true" />
               <span>{isDailyActive ? "Daily Armed" : "Play Daily Challenge"}</span>
             </button>
           </div>
@@ -361,6 +368,14 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
           const isTierUnlocked = progress.highestUnlockedLevel >= tier.startLevel;
           const tStats = stats.tierStars[tier.id];
           const st = TIER_STYLES[tier.id];
+          const tierTone =
+            tier.id === "beginner"
+              ? "emerald"
+              : tier.id === "easy"
+              ? "cyan"
+              : tier.id === "intermediate"
+              ? "sapphire"
+              : "crimson";
           return (
             <button
               key={tier.id}
@@ -368,13 +383,15 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
               role="tab"
               aria-selected={isSelected}
               onClick={() => handleSelectTier(tier.id)}
+              data-crystal-tone={isSelected ? tierTone : "diamond"}
               data-testid={`tier-tab-${tier.id}`}
-              className={`sb-hologlass-btn ${
+              className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
                 isSelected
-                  ? `${st.btnVariant} sb-hologlass-btn--selected`
-                  : "sb-hologlass-btn--blue"
-              } min-h-[54px] px-2 sm:px-3 py-2 rounded-xl text-left flex flex-col justify-between gap-1 text-white cursor-pointer`}
+                  ? `sb-crystal-slab--${tierTone} sb-crystal-slab--active ${st.btnVariant} sb-hologlass-btn--selected`
+                  : "sb-crystal-slab--diamond sb-hologlass-btn--blue"
+              } min-h-[56px] px-2.5 sm:px-3 py-2 text-left flex flex-col justify-between gap-1 text-white cursor-pointer`}
             >
+              <CrystalFacetsOverlay />
               <div className="flex items-center justify-between gap-1 w-full">
                 <span className="text-[11px] sm:text-sm font-extrabold text-white whitespace-nowrap">
                   {tier.label}
@@ -395,7 +412,7 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
               <div className="flex items-center justify-between gap-1 text-[10px] sm:text-[10.5px] font-mono text-slate-200 tabular-nums w-full">
                 <span>{tStats.cleared}/100 cleared</span>
                 <span className="inline-flex items-center gap-0.5">
-                  <Star className="h-3 w-3 text-amber-300 fill-amber-300 shrink-0" aria-hidden="true" />
+                  <Star className="h-3 w-3 text-[#00f5d4] fill-[#00f5d4] shrink-0" aria-hidden="true" />
                   <span>
                     {tStats.earned}/{tStats.max}
                   </span>
@@ -545,7 +562,7 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
                       key={sIdx}
                       className={`h-3 w-3 ${
                         earned
-                          ? "text-amber-300 fill-amber-300"
+                          ? "text-[#00f5d4] fill-[#00f5d4]"
                           : isUnlocked
                           ? "text-slate-600"
                           : "text-slate-700"

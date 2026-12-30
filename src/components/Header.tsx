@@ -900,10 +900,11 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">BOOKS &amp; STORE</span>
             </a>
 
-            {/* ABOUT — Warm Golden Topaz Crystal */}
+            {/* ABOUT — Clear Diamond Crystal (Full-Width balancing primary grid) */}
             <a
               href={TAB_TO_ROUTE.brand}
               data-crystal-tone="diamond"
+              data-testid="menu-about-slab"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
@@ -911,7 +912,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setIsMobileMenuOpen(false);
                 if (onSelectTab) onSelectTab("brand");
               }}
-              className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive min-h-[52px] px-3.5 py-2.5 xeno-cmd-btn text-white text-[12.5px] font-alien-hud font-bold tracking-[0.07em] flex items-center gap-2.5 cursor-pointer"
+              className="col-span-2 sb-hologlass-btn sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive min-h-[52px] px-4 py-2.5 xeno-cmd-btn text-white text-[12.5px] font-alien-hud font-bold tracking-[0.07em] flex items-center justify-center gap-2.5 cursor-pointer"
             >
               <CrystalFacetsOverlay />
               <Info className="w-4.5 h-4.5 text-white shrink-0" aria-hidden="true" />
