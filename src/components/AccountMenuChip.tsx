@@ -259,7 +259,7 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
         data-testid={`${testIdPrefix}-signin-btn`}
         data-crystal-tone="cyan"
         className={`relative z-[2] touch-manipulation sb-x-account sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive ${
-          variant === "header" ? "px-2 sm:px-2.5" : "px-3.5"
+          variant === "header" ? "px-3 sm:px-3.5" : "px-3.5"
         } text-white text-[11px] sm:text-xs font-extrabold tracking-wide inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap`}
       >
         <CrystalFacetsOverlay />
@@ -486,9 +486,9 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
         data-crystal-tone="emerald"
         className={`relative z-[2] touch-manipulation sb-x-account sb-x-head sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--cut-sm sb-crystal-slab--interactive ${
           variant === "header"
-            ? "px-2 sm:px-2.5 max-w-[132px] sm:max-w-[220px]"
-            : "px-2.5 sm:px-3 max-w-[210px] sm:max-w-[260px]"
-        } text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer`}
+            ? "px-2.5 sm:px-3 min-w-0 max-w-[162px] sm:max-w-[220px] shrink sm:shrink-0"
+            : "px-2.5 sm:px-3 max-w-[210px] sm:max-w-[260px] shrink-0"
+        } text-white inline-flex items-center gap-1.5 cursor-pointer`}
       >
         <CrystalFacetsOverlay />
         <span
@@ -499,10 +499,10 @@ export const AccountMenuChip: React.FC<AccountMenuChipProps> = ({
           {identity.avatarInitial}
         </span>
 
-        <span className="flex flex-col items-start text-left min-w-0 leading-tight">
+        <span className="flex flex-col items-start text-left flex-1 min-w-0 overflow-hidden pr-0.5 leading-tight">
           <span
             data-testid={`${testIdPrefix}-identity`}
-            className="text-[11px] sm:text-xs font-extrabold text-white truncate max-w-[96px] sm:max-w-[148px]"
+            className="block w-full text-[11px] sm:text-xs font-extrabold text-white truncate"
           >
             {identity.chipLabel}
           </span>

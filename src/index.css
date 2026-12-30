@@ -37,6 +37,11 @@
 }
 
 @layer base {
+  html {
+    background-color: var(--sb-bg);
+    min-height: 100%;
+  }
+
   body {
     margin: 0;
     padding: 0;
@@ -47,7 +52,7 @@
     line-height: 1.6;
     letter-spacing: 0.01em;
     overflow-x: clip;
-    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   /* Big headings and logo strictly use Orbitron */

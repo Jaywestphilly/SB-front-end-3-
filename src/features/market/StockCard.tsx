@@ -997,8 +997,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               )}
 
               {stock.symbol.toUpperCase() === "SPCX" && (
-                <span className="sb-x-chip px-1.5 bg-cyan-950/85 text-cyan-100 border border-cyan-400/45 text-[9px] font-alien-hud flex items-center gap-1">
-                  <Star className="w-2.5 h-2.5 fill-[#00f5d4] text-[#00f5d4]" />
+                <span className="sb-crystal-gem-pill sb-x-chip px-2 bg-emerald-950/85 text-emerald-200 border border-emerald-400/50 text-[9px] font-alien-hud flex items-center gap-1">
+                  <Star className="w-2.5 h-2.5 fill-emerald-300 text-emerald-300" />
                   TOP CONVICTION
                 </span>
               )}
@@ -1080,7 +1080,11 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   );
                 })()}
                 {stock.volume && stock.volume !== "N/A" && stock.volume !== "—" && (
-                  <span className="text-[9.5px] font-mono font-semibold text-white/90 mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                  <span
+                    className={`${
+                      watchlistDataDensity === "detailed" ? "hidden min-[420px]:inline" : "inline"
+                    } text-[9.5px] font-mono font-semibold text-white/90 mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]`}
+                  >
                     VOL {stock.volume}
                   </span>
                 )}

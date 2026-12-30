@@ -21,7 +21,7 @@ import { GlobalDisclaimerBar } from "../components/GlobalDisclaimerBar";
 import { NotFinancialAdviceTag } from "../components/NotFinancialAdviceTag";
 import { WatchlistNewsTicker } from "../components/WatchlistNewsTicker";
 import { BottomNav } from "../components/BottomNav";
-import { TopNavbar } from "../components/TopNavbar";
+import { CrystalFacetsOverlay } from "../components/ui/CrystalSlab";
 import { CommandPalette } from "../components/CommandPalette";
 import { TsunamiVolatilityTicker } from "../components/TsunamiVolatilityTicker";
 import { Footer } from "../components/Footer";
@@ -1313,14 +1313,6 @@ export function App() {
         hideDataStatus={isArenaRoute}
       />
 
-      {/* Desktop Top Navigation Bar */}
-      <TopNavbar
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        onOpenTerminal={handleOpenBloombergTerminal}
-        onOpenMissionHub={() => setIsMissionHubOpen(true)}
-      />
-
       {/* Slim Optical Ticker Tape Ribbon with Pause-on-Hover - Hidden on default What Changed screen, agent routes, and The Arena simulation */}
       {!isAgentRoute && activeTab !== "what_changed" && activeTab !== "the_arena" && activeTab !== "build_hire" && (
         <div
@@ -1449,7 +1441,7 @@ export function App() {
             />
 
             {/* Single Unified Carved Crystal Watchlist Sorting Bar */}
-            <div data-testid="watchlist-sort-bar" className="sb-x-chip-bar mx-2 sm:mx-4 px-2 py-2 border border-cyan-300/24 bg-[#061628]/40 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
+            <div data-testid="watchlist-sort-bar" className="sb-x-chip-bar sb-crystal-cut sb-crystal-cut--diamond mx-2 sm:mx-4 px-2.5 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
               <div className="flex items-center gap-1.5 shrink-0 text-xs font-mono font-black text-[#5efce8]">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-[#5efce8]" />
                 <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#5efce8]">
@@ -1464,10 +1456,11 @@ export function App() {
                     triggerHaptic("selection");
                     setSortDirection(sortDirection === "desc" ? "asc" : "desc");
                   }}
-                  className="xeno-cmd-btn px-2.5 py-1 text-[#00f5d4] text-[10px] font-black font-mono flex items-center gap-1 cursor-pointer"
+                  className="sb-x-chip sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white text-[10px] font-black font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap"
                   title="Toggle Sort Direction (High-to-Low or Low-to-High)"
                 >
-                  <ArrowUpDown className="w-3 h-3 text-[#00f5d4]" />
+                  <CrystalFacetsOverlay />
+                  <ArrowUpDown className="w-3 h-3 text-[#5efce8]" />
                   <span>{sortDirection === "desc" ? "HIGH → LOW" : "LOW → HIGH"}</span>
                 </button>
 
@@ -1482,16 +1475,15 @@ export function App() {
                       setSortDirection("desc");
                     }
                   }}
-                  className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+                  className={`sb-x-chip sb-crystal-slab ${
                     sortField === "signal"
-                      ? "xeno-cmd-btn-active font-bold"
-                      : "text-[#00ff9d] border-[#00ff9d]/35"
-                  }`}
+                      ? "sb-crystal-slab--cyan sb-crystal-slab--active"
+                      : "sb-crystal-slab--diamond"
+                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1.5 cursor-pointer whitespace-nowrap`}
                   title="Sort by Stock Bloc Quant Score (0-100 Rating)"
                 >
-                  <Sparkles
-                    className={`w-3.5 h-3.5 ${sortField === "signal" ? "text-slate-950 fill-current" : "text-[#00ff9d] fill-[#00ff9d]/30"}`}
-                  />
+                  <CrystalFacetsOverlay />
+                  <Sparkles className="w-3.5 h-3.5 text-[#5efce8]" />
                   <span>SB Score</span>
                 </button>
 
@@ -1505,16 +1497,15 @@ export function App() {
                       setSortField("marketCap");
                     }
                   }}
-                  className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`sb-x-chip sb-crystal-slab ${
                     sortField === "marketCap"
-                      ? "xeno-cmd-btn-active font-bold"
-                      : "text-cyan-200"
-                  }`}
+                      ? "sb-crystal-slab--cyan sb-crystal-slab--active"
+                      : "sb-crystal-slab--diamond"
+                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
                   title="Sort by Market Capitalization (High/Low)"
                 >
-                  <DollarSign
-                    className={`w-3.5 h-3.5 ${sortField === "marketCap" ? "text-slate-950" : "text-[#00e5ff]"}`}
-                  />
+                  <CrystalFacetsOverlay />
+                  <DollarSign className="w-3.5 h-3.5 text-[#5efce8]" />
                   <span>Market Cap</span>
                 </button>
 
@@ -1525,16 +1516,15 @@ export function App() {
                     setSortField("changePercent");
                     setSortDirection("desc");
                   }}
-                  className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`sb-x-chip sb-crystal-slab ${
                     sortField === "changePercent" && sortDirection === "desc"
-                      ? "xeno-cmd-btn-emerald font-bold"
-                      : "text-[#00ff9d] border-[#00ff9d]/30"
-                  }`}
+                      ? "sb-crystal-slab--emerald sb-crystal-slab--active"
+                      : "sb-crystal-slab--diamond"
+                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
                   title="Sort by Top Gainers (% Change High to Low)"
                 >
-                  <TrendingUp
-                    className={`w-3.5 h-3.5 ${sortField === "changePercent" && sortDirection === "desc" ? "text-slate-950" : "text-[#00ff9d]"}`}
-                  />
+                  <CrystalFacetsOverlay />
+                  <TrendingUp className="w-3.5 h-3.5 text-emerald-300" />
                   <span>Gainers</span>
                 </button>
 
@@ -1545,16 +1535,15 @@ export function App() {
                     setSortField("changePercent");
                     setSortDirection("asc");
                   }}
-                  className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`sb-x-chip sb-crystal-slab ${
                     sortField === "changePercent" && sortDirection === "asc"
-                      ? "xeno-cmd-btn-rose font-bold"
-                      : "text-rose-300 border-rose-500/35"
-                  }`}
+                      ? "sb-crystal-slab--rose sb-crystal-slab--active"
+                      : "sb-crystal-slab--diamond"
+                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
                   title="Sort by Top Losers (% Change Low to High)"
                 >
-                  <TrendingUp
-                    className={`w-3.5 h-3.5 rotate-180 ${sortField === "changePercent" && sortDirection === "asc" ? "text-slate-950" : "text-rose-400"}`}
-                  />
+                  <CrystalFacetsOverlay />
+                  <TrendingUp className="w-3.5 h-3.5 rotate-180 text-rose-400" />
                   <span>Losers</span>
                 </button>
 
@@ -1568,16 +1557,15 @@ export function App() {
                       setSortField("volume");
                     }
                   }}
-                  className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`sb-x-chip sb-crystal-slab ${
                     sortField === "volume"
-                      ? "xeno-cmd-btn-active font-bold"
-                      : "text-cyan-200"
-                  }`}
+                      ? "sb-crystal-slab--cyan sb-crystal-slab--active"
+                      : "sb-crystal-slab--diamond"
+                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
                   title="Sort by Trading Volume"
                 >
-                  <BarChart3
-                    className={`w-3.5 h-3.5 ${sortField === "volume" ? "text-slate-950" : "text-[#00e5ff]"}`}
-                  />
+                  <CrystalFacetsOverlay />
+                  <BarChart3 className="w-3.5 h-3.5 text-[#5efce8]" />
                   <span>Volume</span>
                 </button>
 
@@ -1591,16 +1579,15 @@ export function App() {
                       setSortField("rsi");
                     }
                   }}
-                  className={`xeno-cmd-btn px-2.5 font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer ${
+                  className={`sb-x-chip sb-crystal-slab ${
                     sortField === "rsi"
-                      ? "xeno-cmd-btn-active font-bold"
-                      : "text-sky-200 border-sky-400/40"
-                  }`}
+                      ? "sb-crystal-slab--sapphire sb-crystal-slab--active"
+                      : "sb-crystal-slab--diamond"
+                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
                   title="Sort by RSI Momentum"
                 >
-                  <Activity
-                    className={`w-3.5 h-3.5 ${sortField === "rsi" ? "text-slate-950" : "text-sky-300"}`}
-                  />
+                  <CrystalFacetsOverlay />
+                  <Activity className="w-3.5 h-3.5 text-sky-300" />
                   <span>RSI</span>
                 </button>
 
@@ -1614,16 +1601,15 @@ export function App() {
                       setSortField("volatility");
                     }
                   }}
-                  className={`xeno-cmd-btn px-2.5 font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer ${
+                  className={`sb-x-chip sb-crystal-slab ${
                     sortField === "volatility"
-                      ? "xeno-cmd-btn-emerald font-bold"
-                      : "text-teal-200 border-teal-300/40"
-                  }`}
+                      ? "sb-crystal-slab--teal sb-crystal-slab--active"
+                      : "sb-crystal-slab--diamond"
+                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
                   title="Sort by Volatility"
                 >
-                  <Zap
-                    className={`w-3.5 h-3.5 ${sortField === "volatility" ? "text-slate-950" : "text-teal-200"}`}
-                  />
+                  <CrystalFacetsOverlay />
+                  <Zap className="w-3.5 h-3.5 text-teal-300" />
                   <span>Volatility</span>
                 </button>
 
@@ -1637,16 +1623,15 @@ export function App() {
                       setSortField("price");
                     }
                   }}
-                  className={`xeno-cmd-btn px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`sb-x-chip sb-crystal-slab ${
                     sortField === "price"
-                      ? "xeno-cmd-btn-active font-bold"
-                      : "text-cyan-200"
-                  }`}
+                      ? "sb-crystal-slab--cyan sb-crystal-slab--active"
+                      : "sb-crystal-slab--diamond"
+                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
                   title="Sort by Share Price"
                 >
-                  <DollarSign
-                    className={`w-3.5 h-3.5 ${sortField === "price" ? "text-slate-950" : "text-[#00e5ff]"}`}
-                  />
+                  <CrystalFacetsOverlay />
+                  <DollarSign className="w-3.5 h-3.5 text-[#5efce8]" />
                   <span>Price</span>
                 </button>
 
@@ -1654,10 +1639,11 @@ export function App() {
                 <button
                   onClick={handleExportWatchlistCsv}
                   data-testid="export-watchlist-csv"
-                  className="xeno-cmd-btn xeno-cmd-btn-emerald px-2.5 py-1 font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+                  className="sb-x-chip sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap active:scale-95"
                   title="Export Watchlist to CSV File"
                 >
-                  <Download className="w-3.5 h-3.5 text-slate-950" />
+                  <CrystalFacetsOverlay />
+                  <Download className="w-3.5 h-3.5 text-emerald-300" />
                   <span>CSV</span>
                 </button>
               </div>
@@ -1666,7 +1652,7 @@ export function App() {
             {/* Open Command-Space Watchlist Stage (no opaque black box behind crystal slabs) */}
             <div
               data-testid="watchlist-crystal-stage"
-              className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 pt-1 pb-24 sm:pb-24 transition-all duration-300"
+              className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 pt-1 pb-32 sm:pb-32 transition-all duration-300"
             >
               <div className="relative z-10 w-full space-y-2.5">
 

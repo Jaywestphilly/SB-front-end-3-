@@ -116,9 +116,9 @@
   );
 
   /* Crystal size system — one height family, phone then desktop */
-  --sb-x-header: 36px;
+  --sb-x-header: 40px;
   --sb-x-header-lg: 40px;
-  --sb-x-gem: 36px;
+  --sb-x-gem: 40px;
   --sb-x-gem-lg: 40px;
   --sb-x-cut: 8px;
   --sb-x-pad: 10px;
@@ -132,8 +132,8 @@
   --sb-x-play: 40px;
   --sb-x-chip: 32px;
   --sb-x-card: 128px;
-  --sb-x-menu-top: 92px;
-  --sb-x-dock-clear: calc(var(--sb-x-dock) + 28px + env(safe-area-inset-bottom, 0px));
+  --sb-x-menu-top: 86px;
+  --sb-x-dock-clear: calc(var(--sb-x-dock) + 32px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ==========================================================================

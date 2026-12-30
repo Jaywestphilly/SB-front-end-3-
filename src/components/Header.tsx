@@ -507,8 +507,11 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               {/* Mobile stacked 2-line emblem matching mockup so row 1 stays strictly single-row at 390px */}
-              <span className="sm:hidden font-display text-[10px] font-black tracking-[0.08em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors leading-none xeno-neon-text whitespace-nowrap">
-                STOCK BLOC<span className="text-[#00f5d4]">.</span>
+              <span className="sm:hidden font-display text-[9.5px] font-black tracking-[0.07em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors leading-[1.06] xeno-neon-text flex flex-col">
+                <span>STOCK</span>
+                <span>
+                  BLOC<span className="text-[#00f5d4]">.</span>
+                </span>
               </span>
               {/* Desktop horizontal emblem */}
               <span className="hidden sm:flex font-display text-[14px] lg:text-base font-black tracking-[0.12em] lg:tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors items-center gap-1 leading-none xeno-neon-text">
@@ -536,7 +539,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Live Data Status Button — hidden on compact/minimalMobile/hideDataStatus routes */}
         {!compact && !minimalMobile && !hideDataStatus && (
-          <div className="order-3 sm:order-2 w-auto max-w-full sm:mr-auto md:mr-0 flex items-center sm:pl-1 min-w-0">
+          <div className="order-3 sm:order-2 w-full sm:w-auto max-w-full sm:mr-auto md:mr-0 flex items-center sm:pl-1 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -596,7 +599,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right: Persistent Account Chip + Brilliant-Cut Mobile Jewels + Desktop Gemstone Actions */}
-        <div className="order-2 sm:order-4 flex items-center gap-1.5 lg:gap-2 shrink-0 ml-auto sm:ml-0">
+        <div className="order-2 sm:order-4 flex-1 sm:flex-initial min-w-0 flex items-center justify-end gap-1.5 lg:gap-2 sm:shrink-0">
           {/* Mobile Search Brilliant-Cut Octagonal Jewel (< 640px) */}
           <button
             type="button"
@@ -716,7 +719,7 @@ export const Header: React.FC<HeaderProps> = ({
             testIdPrefix="header-account"
           />
 
-          {/* Mobile Hamburger Menu Brilliant-Cut Sapphire Jewel (< 640px) */}
+          {/* Hamburger Menu Brilliant-Cut Sapphire Jewel (Phone & Desktop Drawer) */}
           <button
             type="button"
             onClick={() => {
@@ -724,7 +727,7 @@ export const Header: React.FC<HeaderProps> = ({
               setIsMobileMenuOpen((prev) => !prev);
             }}
             data-crystal-tone="sapphire"
-            className="sm:hidden sb-x-gem sb-x-head sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-jewel-btn sb-crystal-slab--interactive xeno-cmd-btn text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            className="flex sb-x-gem sb-x-head sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-jewel-btn sb-crystal-slab--interactive xeno-cmd-btn text-white items-center justify-center cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             aria-label={isMobileMenuOpen ? "Close menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
           >
@@ -739,12 +742,12 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
     </header>
 
-      {/* Full-Screen Carved Crystal Navigation Menu (< 640px) — sibling outside backdrop-filter header so fixed fills full viewport cleanly behind floating dock gems */}
+      {/* Full-Screen Carved Crystal Navigation Menu (Phone & Desktop) — sibling outside backdrop-filter header so fixed fills full viewport cleanly behind floating dock gems */}
       {isMobileMenuOpen && (
         <div
           data-testid="crystal-mobile-menu"
           style={{ position: "fixed" }}
-          className="sm:hidden fixed inset-x-0 bottom-0 z-[55] sb-x-menu sb-command-space-menu border-t border-cyan-300/20 px-3 pt-2 pb-28 overflow-y-auto"
+          className="fixed inset-x-0 bottom-0 z-[55] sb-x-menu sb-command-space-menu border-t border-cyan-300/20 px-3 pt-2 pb-28 overflow-y-auto"
         >
           {/* Full Command-Space Optical HUD Backdrop inside the Crystal Menu (rings, depth ticks, laser tendrils, caustics, vignette) */}
           <OpticalHudBackdrop
@@ -783,7 +786,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
 
           {/* Primary Crystal Navigation Grid */}
-          <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid">
+          <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid max-w-xl mx-auto w-full">
             {/* Full-Width WHAT CHANGED Ice-Cyan Crystal Bar with Glowing Waveform */}
             <a
               href={TAB_TO_ROUTE.what_changed}
@@ -913,7 +916,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Optical MORE Divider with glowing laser endpoint dots */}
-          <div className="relative z-10 flex items-center gap-2.5 pt-1" role="separator">
+          <div className="relative z-10 flex items-center gap-2.5 pt-1 max-w-xl mx-auto w-full" role="separator">
             <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-cyan-300/50 to-[#00f5d4]/80" />
             <span className="w-1.5 h-1.5 rounded-full bg-[#00f5d4] shadow-[0_0_8px_#00f5d4]" aria-hidden="true" />
             <span className="text-[11px] font-mono font-extrabold uppercase tracking-[0.22em] text-cyan-200">
@@ -924,7 +927,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Secondary Crystal Grid: Full-Width THE ARENA (90s SIM) + 6 Crystal Bars */}
-          <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid">
+          <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid max-w-xl mx-auto w-full">
             <a
               href={TAB_TO_ROUTE.the_arena}
               data-crystal-tone="cyan"

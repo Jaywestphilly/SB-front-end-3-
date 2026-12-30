@@ -345,15 +345,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           >
             <path
               d="M28 32C28 14 86 6 220 6C354 6 412 14 412 32C412 50 354 58 220 58C86 58 28 50 28 32Z"
-              fill="rgba(186,230,253,0.07)"
-              stroke="rgba(186,230,253,0.55)"
-              strokeWidth="1.25"
+              fill="rgba(186,230,253,0.045)"
+              stroke="rgba(224,248,255,0.42)"
+              strokeWidth="1.15"
             />
             <path
               d="M64 24C110 16 330 16 376 24"
               fill="none"
-              stroke="rgba(255,255,255,0.55)"
-              strokeWidth="1"
+              stroke="rgba(255,255,255,0.48)"
+              strokeWidth="0.95"
             />
           </svg>
           <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">

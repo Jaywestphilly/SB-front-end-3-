@@ -50,10 +50,10 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
 
   return (
     <div className="w-full px-2 sm:px-4 pt-2.5 pb-1 font-martian">
-      <div className="rounded-xl border border-cyan-300/24 bg-[#061628]/56 backdrop-blur-md shadow-[0_8px_24px_rgba(1,6,14,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] p-2.5 sm:p-3.5 space-y-2.5">
-        {/* Primary Command Row: Telemetry Pills + Chart Mode & Sync Controls */}
+      <div className="sb-crystal-cut sb-crystal-cut--diamond p-2.5 sm:p-3.5 space-y-2.5">
+        {/* Primary Command Row: Telemetry Badges + Crystal Toolbar Chips */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Left: Market Status, Data Freshness, Asset Count & Feed Source */}
+          {/* Left: Market Status, Data Freshness, Asset Count & SB Score Chips */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {/* Market Open Status */}
             <span
@@ -87,14 +87,15 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                 triggerHaptic("selection");
                 setShowScoreLegend((prev) => !prev);
               }}
-              className={`px-2.5 py-1 alien-block-cut-sm text-[10px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+              className={`sb-x-chip sb-crystal-slab ${
                 showScoreLegend
-                  ? "bg-cyan-400/25 text-white border border-cyan-300/75"
-                  : "obsidian-pill-btn text-cyan-100 hover:text-white border border-cyan-300/35"
-              }`}
+                  ? "sb-crystal-slab--cyan sb-crystal-slab--active"
+                  : "sb-crystal-slab--diamond"
+              } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white text-[10px] font-mono font-bold flex items-center gap-1.5 cursor-pointer`}
               title="Toggle 5-Factor SB Score Quant Legend (0-100)"
             >
-              <Target className="w-3 h-3 text-cyan-400 shrink-0" />
+              <CrystalFacetsOverlay />
+              <Target className="w-3 h-3 text-[#5efce8] shrink-0" />
               <span>SB SCORE 0-100</span>
               <span className="hidden sm:inline-flex items-center gap-1 ml-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -104,7 +105,7 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
               </span>
               <ChevronDown
                 className={`w-3 h-3 transition-transform duration-200 ${
-                  showScoreLegend ? "rotate-180 text-cyan-300" : "opacity-70"
+                  showScoreLegend ? "rotate-180 text-[#5efce8]" : "opacity-80"
                 }`}
               />
             </button>
@@ -116,17 +117,17 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                 triggerHaptic("selection");
                 setIsSBGuideOpen(true);
               }}
-              className="px-2 py-1 rounded-lg obsidian-pill-btn text-cyan-300 hover:text-white text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
+              className="sb-x-chip sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
               title="Open comprehensive SB Score methodology explainer"
             >
-              <HelpCircle className="w-3 h-3 text-cyan-400" />
-              <span className="hidden sm:inline">GUIDE</span>
+              <CrystalFacetsOverlay />
+              <HelpCircle className="w-3 h-3 text-cyan-300" />
+              <span>GUIDE</span>
             </button>
           </div>
 
-          {/* Right: Quick Hub Shortcuts, Chart Style Switcher & Sync Live */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {/* Streamlined Quick-Access Pills (Consolidated from former separate rows) */}
+          {/* Right: Quick Hub Shortcuts & Sync Live */}
+          <div className="flex flex-wrap items-center gap-1.5">
             {onSelectTab && (
               <div className="hidden xl:flex items-center gap-1.5 pr-1.5 border-r border-cyan-500/20">
                 <button
@@ -134,10 +135,11 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                     triggerHaptic("selection");
                     onSelectTab("intelligence");
                   }}
-                  className="px-2.5 py-1 rounded-lg obsidian-pill-btn text-cyan-200 hover:text-white text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
+                  className="sb-x-chip sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
                   title="Open 13F Hedge Fund & SEC Filings Matrix"
                 >
-                  <Database className="w-3 h-3 text-cyan-400" />
+                  <CrystalFacetsOverlay />
+                  <Database className="w-3 h-3 text-cyan-300" />
                   <span>13F Intel</span>
                 </button>
                 <button
@@ -145,9 +147,10 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                     triggerHaptic("selection");
                     onSelectTab("dyson_swarm");
                   }}
-                  className="px-2.5 py-1 rounded-lg obsidian-pill-btn text-teal-200 hover:text-white border-teal-400/35 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
+                  className="sb-x-chip sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
                   title="Open Dyson Swarm & Orbital Compute Hub"
                 >
+                  <CrystalFacetsOverlay />
                   <Orbit className="w-3 h-3 text-teal-300 animate-spin-slow" />
                   <span>Dyson Swarm</span>
                 </button>
@@ -156,9 +159,10 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                     triggerHaptic("selection");
                     onSelectTab("war_gov_ufo");
                   }}
-                  className="px-2.5 py-1 rounded-lg obsidian-pill-btn text-sky-200 hover:text-white border-sky-400/35 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
+                  className="sb-x-chip sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
                   title="Open Defense Tech, Aerospace & Gov Contracts Matrix"
                 >
+                  <CrystalFacetsOverlay />
                   <ShieldAlert className="w-3 h-3 text-sky-300" />
                   <span>Defense / Gov</span>
                 </button>
@@ -171,10 +175,11 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                   triggerHaptic("selection");
                   onOpenAuth();
                 }}
-                className="hidden md:flex px-2.5 py-1 rounded-lg obsidian-pill-btn text-emerald-200 hover:text-emerald-100 border-emerald-500/35 text-[10px] font-mono font-bold items-center gap-1 cursor-pointer"
+                className="hidden md:flex sb-x-chip sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white text-[10px] font-mono font-bold items-center gap-1 cursor-pointer"
                 title="Cloud Sync Watchlist & Portfolio"
               >
-                <Database className="w-3 h-3 text-emerald-400" />
+                <CrystalFacetsOverlay />
+                <Database className="w-3 h-3 text-emerald-300" />
                 <span>Cloud Sync</span>
               </button>
             )}
@@ -184,11 +189,12 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => triggerHaptic("selection")}
-              className="hidden sm:flex px-2.5 py-1 rounded-lg obsidian-pill-btn text-cyan-200 hover:text-white text-[10px] font-mono font-bold items-center gap-1 cursor-pointer"
+              className="hidden sm:flex sb-x-chip sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white text-[10px] font-mono font-bold items-center gap-1 cursor-pointer"
               title="Open Brokerage Account (Partner)"
             >
+              <CrystalFacetsOverlay />
               <span>Trade</span>
-              <ExternalLink className="w-2.5 h-2.5 text-cyan-400" />
+              <ExternalLink className="w-2.5 h-2.5 text-cyan-300" />
             </a>
 
             {/* Manual Live Sync Button */}
@@ -198,7 +204,7 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                 onRefresh();
               }}
               disabled={isSyncing}
-              className="sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-3 py-1.5 text-white font-alien-hud font-bold text-[10px] flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+              className="sb-x-chip sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-alien-hud font-bold text-[10px] flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
             >
               <CrystalFacetsOverlay />
               <RefreshCw

@@ -118,16 +118,19 @@
     );
 }
 
-/* Translucent deep command-space header bar (no heavy opaque black bar) */
+/* Frosted command-space header bar (no solid black top band; cleanly masks scrolled chips) */
 .liquid-glass-header {
   background: linear-gradient(
     180deg,
-    rgba(6, 18, 34, 0.72) 0%,
-    rgba(4, 13, 26, 0.78) 50%,
-    rgba(3, 10, 21, 0.84) 100%
-  );
-  backdrop-filter: blur(14px) saturate(185%);
-  -webkit-backdrop-filter: blur(14px) saturate(185%);
+    rgba(4, 14, 26, 0.88) 0%,
+    rgba(4, 12, 22, 0.76) 80%,
+    rgba(4, 12, 22, 0.18) 100%
+  ) !important;
+  border-bottom: 1px solid rgba(186, 230, 253, 0.18) !important;
+  box-shadow: none !important;
+  padding-top: env(safe-area-inset-top, 0px);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
 }
 
 /* ==========================================================================
@@ -145,7 +148,11 @@
   border-radius: 0 !important;
   border: none !important;
   background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
   box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   color: #ffffff;
   filter:
     drop-shadow(0 8px 16px rgba(1, 5, 12, 0.78))
@@ -202,17 +209,27 @@
     inset 0 -1px 0 rgba(0, 0, 0, 0.55);
 }
 
-/* Subtle smoked center depth on chunky gem-base.webp keycaps so white icons/labels stay ultra-crisp */
+/* Subtle smoked center depth clipped to octagon inside gem-base.webp so zero dark square bleeds outside corners */
 .sb-crystal-facets[data-crystal-frame-variant="keycap"]::before {
   content: "";
   position: absolute;
   inset: 5px;
   pointer-events: none;
   z-index: 1;
+  clip-path: polygon(
+    28% 8%,
+    72% 8%,
+    92% 28%,
+    92% 72%,
+    72% 92%,
+    28% 92%,
+    8% 72%,
+    8% 28%
+  );
   background: radial-gradient(
-    ellipse 78% 72% at 50% 52%,
-    rgba(3, 11, 22, 0.68) 0%,
-    rgba(4, 15, 30, 0.42) 64%,
+    ellipse 76% 70% at 50% 52%,
+    rgba(3, 11, 22, 0.64) 0%,
+    rgba(4, 15, 30, 0.36) 64%,
     transparent 100%
   );
 }
@@ -369,6 +386,7 @@
 /* Phone (<420px): ONE dark smoked crystal slab per card (bar-base bevel wall + smoked obsidian interior) */
 .sb-crystal-card-stone-single {
   display: block;
+  filter: brightness(1.06) contrast(1.16) saturate(0.92);
 }
 
 .sb-crystal-card-stone-wide {
@@ -470,7 +488,11 @@
   border-radius: 0 !important;
   border: none !important;
   background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
   box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   transform: translateY(0) translateZ(0);
   filter:
     drop-shadow(0 8px 14px rgba(1, 5, 12, 0.9))
@@ -527,6 +549,7 @@ html.day-mode [data-testid="crystal-mobile-menu"],
 html.day-mode .sb-crystal-card-shell,
 html.day-mode .sb-crystal-card,
 html.day-mode .sb-crystal-slab,
+html.day-mode .sb-crystal-cut,
 html.day-mode .sb-x-sheet,
 html.day-mode .sb-x-chip-bar,
 html.day-mode .sb-crystal-video-card,
@@ -536,7 +559,9 @@ html.day-mode .sb-fold-modal-dialog {
 }
 
 html.day-mode .sb-x-sheet .sb-crystal-slab,
+html.day-mode .sb-x-chip-bar .sb-crystal-slab,
 html.day-mode .sb-x-chip-bar .xeno-cmd-btn,
+html.day-mode .sb-crystal-cut .sb-crystal-slab,
 html.day-mode .sb-crystal-video-card .sb-crystal-slab,
 html.day-mode .sb-fold-modal-dialog .sb-crystal-slab {
   filter:
@@ -653,23 +678,39 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
     0 16px 28px -18px rgba(1, 6, 14, 0.8) !important;
 }
 
-/* Remove oval/bar plinth behind floating crystal gems so gems float cleanly over command space */
+/* Ultra-clear translucent curved crystal plinth floating under the 5 gems (command space shows cleanly through) */
 .sb-crystal-dock-plinth {
-  display: none !important;
+  display: block;
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: -6px;
+  width: calc(100% + 12px);
+  height: 40px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.8;
 }
 
 [data-testid="crystal-dock-tray"] .sb-glass-tile-tray {
   position: relative;
   z-index: 1;
   background: transparent !important;
+  background-image: none !important;
   border: 0 !important;
   box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 [data-testid="crystal-dock-tray"] .sb-crystal-dock-keycap {
   background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 [data-testid="crystal-dock-tray"] .sb-hologlass-btn::before,
@@ -763,16 +804,16 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
 @media (max-width: 639px) {
   .sb-fold-header-inner {
     flex-wrap: wrap;
-    row-gap: 6px !important;
+    row-gap: 5px !important;
     padding-top: 6px !important;
     padding-bottom: 6px !important;
     min-height: 0 !important;
   }
 
   .sb-x-status {
-    height: 30px !important;
-    min-height: 30px !important;
-    max-height: 30px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
   }
 }
 
@@ -878,6 +919,15 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.62),
     inset 0 -2px 0 rgba(0, 245, 212, 0.22);
+}
+
+/* Preserve natural crystal bar bevels when a chip uses .sb-crystal-slab */
+.sb-x-chip.sb-crystal-slab,
+.sb-x-chip-bar button.sb-crystal-slab {
+  clip-path: none !important;
+  box-shadow: none !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
 }
 
 .sb-x-sheet {
@@ -1010,15 +1060,10 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   }
 }
 
-/* Day Mode contrast polish for Matrix Sort bar */
-html.day-mode [data-testid="watchlist-sort-bar"] {
-  background: rgba(232, 244, 252, 0.92) !important;
-  border-color: rgba(14, 116, 144, 0.28) !important;
-}
-
+/* Day Mode contrast polish for Matrix Sort bar (already re-inverted to dark crystal via .sb-x-chip-bar) */
 html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child,
 html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child span,
 html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
-  color: #0b4a5e !important;
+  color: #5efce8 !important;
 }
 
