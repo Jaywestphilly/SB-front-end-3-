@@ -144,7 +144,7 @@ export const ArenaPersistentLeaderboard: React.FC<
 
   return (
     <section
-      className="sb-terminal-card sb-arena-frame sb-arena-crystal-panel sb-accent-cyan p-3.5 sm:p-5 mb-4 scroll-mt-24 text-white"
+      className="sb-terminal-card sb-arena-frame sb-arena-crystal-panel sb-accent-cyan p-3.5 sm:p-5 mb-6 scroll-mt-28 sm:scroll-mt-32 text-white"
       aria-label="Global Verified Arena Leaderboard"
       data-testid="arena-persistent-leaderboard"
     >

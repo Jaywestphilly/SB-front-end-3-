@@ -60,6 +60,39 @@ function isRealMetricValue(val?: string | number | null): boolean {
   );
 }
 
+function getCrystalTierBadgeClass(score: number | null): string {
+  if (score === null) return "border-sky-300/45 bg-sky-500/15 text-sky-200";
+  if (score >= 75) return "border-[#00ff9d]/55 bg-[#00ff9d]/16 text-[#00ff9d]";
+  if (score >= 60) return "border-[#00f5d4]/55 bg-[#00f5d4]/16 text-[#00f5d4]";
+  if (score >= 40) return "border-sky-300/50 bg-sky-500/16 text-sky-200";
+  return "border-rose-400/55 bg-rose-500/16 text-rose-300";
+}
+
+function getCrystalBarFillStyle(
+  label: FactorBarItem["label"],
+  pct: number | null
+): string {
+  if (pct === null) {
+    return "linear-gradient(90deg, rgba(148,163,184,0.28), rgba(148,163,184,0.45))";
+  }
+  if (label === "RSI") {
+    if (pct >= 70) {
+      return "linear-gradient(90deg, #9f1239 0%, #f43f5e 68%, #fda4af 100%)";
+    }
+    if (pct <= 30) {
+      return "linear-gradient(90deg, #0369a1 0%, #38bdf8 70%, #e0f2fe 100%)";
+    }
+    return "linear-gradient(90deg, #047857 0%, #00f5d4 62%, #00ff9d 100%)";
+  }
+  if (pct >= 65) {
+    return "linear-gradient(90deg, #047857 0%, #00f5d4 58%, #00ff9d 100%)";
+  }
+  if (pct >= 40) {
+    return "linear-gradient(90deg, #0e7490 0%, #00f5d4 68%, #a5f3fc 100%)";
+  }
+  return "linear-gradient(90deg, #1d4ed8 0%, #38bdf8 72%, #bae6fd 100%)";
+}
+
 export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
   stock,
   sbScoreData,
@@ -246,35 +279,36 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
   ]);
 
   const showScore = !isQuotePending && !dossierUnavailable && totalScore !== null;
+  const tierBadgeClass = getCrystalTierBadgeClass(totalScore);
 
   return (
     <section
       aria-labelledby="dossier-sb-score-heading"
-      className="sb-terminal-card sb-accent-teal border border-[#00f5d4]/25 bg-[#04141d]/70 p-5 space-y-5"
+      className="sb-arena-crystal-panel sb-accent-teal relative p-4 sm:p-5 space-y-5"
     >
-      <div className="flex items-start justify-between gap-4 flex-wrap border-b border-[#00f5d4]/15 pb-4">
+      <div className="flex items-start justify-between gap-4 flex-wrap border-b border-[#88eeff]/18 pb-4">
         <div className="space-y-1">
           <h3
             id="dossier-sb-score-heading"
-            className="text-sm font-display font-bold uppercase tracking-wider text-[#e6fbff]"
+            className="text-sm font-display font-bold uppercase tracking-wider text-[#ecfdff]"
           >
             SB Score
           </h3>
           {asOfEt && showScore && (
-            <p className="text-[11px] font-mono text-slate-400">
+            <p className="text-[11px] font-mono text-cyan-100/70">
               As of {asOfEt}
             </p>
           )}
         </div>
 
         {showScore ? (
-          <div className="flex items-baseline gap-3">
-            <span className="text-3xl font-black font-mono tabular-nums-strict text-white">
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-3xl font-black font-mono tabular-nums-strict text-white drop-shadow-[0_0_12px_rgba(0,245,212,0.22)]">
               {totalScore}
-              <span className="text-sm font-normal text-slate-400">/100</span>
+              <span className="text-sm font-normal text-cyan-200/70">/100</span>
             </span>
             <span
-              className={`px-2 py-0.5 text-[11px] font-mono font-bold uppercase border ${sbStyle.badgeClass}`}
+              className={`sb-crystal-gem-pill px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase border ${tierBadgeClass}`}
             >
               {sbScoreData?.signalLabel || sbStyle.tier}
             </span>
@@ -282,7 +316,7 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
         ) : (
           <span
             data-testid="sb-score-unavailable"
-            className="text-xs font-mono text-sky-300"
+            className="sb-crystal-gem-pill px-2.5 py-1 text-xs font-mono text-sky-200 border border-sky-300/40 bg-sky-500/14"
           >
             {dossierUnavailable
               ? "Unavailable — ticker not found"
@@ -291,45 +325,39 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
         )}
       </div>
 
-      {/* 5-Factor Breakdown Bars: Momentum, Trend, RSI, Volume, Volatility */}
+      {/* 5-Factor Crystal Breakdown Bars: Momentum, Trend, RSI, Volume, Volatility */}
       {showScore && (
-        <div className="space-y-3">
+        <div className="space-y-3.5" data-testid="dossier-sb-score-bars">
           {factors.map((factor) => {
             const pct = factor.percent;
-            const barColor =
-              pct === null
-                ? "bg-slate-700"
-                : factor.label === "RSI"
-                  ? pct >= 70
-                    ? "bg-rose-400"
-                    : pct <= 30
-                      ? "bg-cyan-400"
-                      : "bg-[#00ff9d]"
-                  : pct >= 65
-                    ? "bg-[#00ff9d]"
-                    : pct >= 40
-                      ? "bg-[#00f5d4]"
-                      : "bg-sky-400";
+            const fillBackground = getCrystalBarFillStyle(factor.label, pct);
 
             return (
-              <div key={factor.label} className="space-y-1">
+              <div key={factor.label} className="space-y-1.5">
                 <div className="flex items-center justify-between gap-3 text-xs font-mono">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-bold text-slate-100 w-24 shrink-0">
+                    <span className="font-bold text-white w-24 shrink-0">
                       {factor.label}
                     </span>
-                    <span className="text-slate-400 font-sans truncate">
+                    <span className="text-cyan-100/75 font-sans truncate">
                       {factor.detail}
                     </span>
                   </div>
-                  <span className={`font-bold tabular-nums-strict shrink-0 ${pct !== null ? "text-cyan-200" : "text-slate-500"}`}>
+                  <span
+                    className={`font-bold tabular-nums-strict shrink-0 ${
+                      pct !== null ? "text-cyan-100" : "text-slate-400"
+                    }`}
+                  >
                     {factor.valueLabel}
                   </span>
                 </div>
-                <div className="h-1.5 w-full bg-[#020810] border border-[#00f5d4]/15 overflow-hidden">
+                <div className="sb-crystal-score-track">
                   <div
-                    className={`h-full ${barColor} transition-all duration-300`}
-                    style={{ width: pct !== null ? `${Math.max(2, Math.min(100, pct))}%` : "0%" }}
+                    className="sb-crystal-score-fill"
+                    style={{
+                      width: pct !== null ? `${Math.max(3, Math.min(100, pct))}%` : "0%",
+                      background: fillBackground,
+                    }}
                   />
                 </div>
               </div>
@@ -338,18 +366,21 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
         </div>
       )}
 
-      {/* Compact Key Metrics & Analyst Consensus Strip (real values only, never N/A) */}
+      {/* Compact Key Metrics & Analyst Consensus Crystal Cells (real values only, never N/A) */}
       {keyMetrics.length > 0 && (
         <div
           aria-label="Key metrics"
-          className="pt-3 border-t border-[#00f5d4]/15 flex flex-wrap gap-x-6 gap-y-2.5"
+          className="pt-3.5 border-t border-[#88eeff]/18 grid grid-cols-2 sm:grid-cols-4 gap-2"
         >
           {keyMetrics.map((metric) => (
-            <div key={metric.label} className="flex flex-col">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+            <div
+              key={metric.label}
+              className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-2 flex flex-col gap-0.5 min-w-0"
+            >
+              <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-200/70 truncate">
                 {metric.label}
               </span>
-              <span className="text-xs font-mono font-bold text-slate-100 tabular-nums-strict">
+              <span className="text-xs font-mono font-bold text-white tabular-nums-strict truncate">
                 {metric.value}
               </span>
             </div>

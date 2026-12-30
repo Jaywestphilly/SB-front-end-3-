@@ -38,6 +38,20 @@ import {
   resolveAccountDisplayIdentity,
 } from "../../components/AccountMenuChip";
 import { CrystalFacetsOverlay } from "../../components/ui/CrystalSlab";
+
+function resolveRivalCrystalColor(idOrName: string, fallbackColor: string): string {
+  const key = idOrName.toLowerCase();
+  const hex = fallbackColor.toLowerCase();
+  if (
+    key.includes("paper") ||
+    hex === "#f59e0b" ||
+    hex === "#fbbf24" ||
+    hex === "#d97706"
+  ) {
+    return "#67e8f9";
+  }
+  return fallbackColor;
+}
 import {
   ARENA_MISSION_DURATION_SECONDS,
   ARENA_SCENARIOS,
@@ -1398,10 +1412,10 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       data-testid="arena-execution-deck"
       className={`flex flex-col ${
         isPortaledMobileDeck
-          ? "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] inset-x-2 z-[55] rounded-xl border border-cyan-400/50 bg-[#040c18]/94 backdrop-blur-xl shadow-[0_-12px_32px_rgba(0,0,0,0.88)] p-2 gap-1.5"
+          ? "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] inset-x-2 z-[55] sb-crystal-cut sb-crystal-cut--cyan backdrop-blur-xl shadow-[0_-12px_32px_rgba(0,0,0,0.88)] p-2 gap-1.5"
           : isLiveMission
-          ? "relative z-[4] rounded-lg border border-cyan-400/25 bg-[#050c18]/92 p-2 gap-1.5"
-          : "relative z-[4] rounded-lg border border-cyan-400/25 bg-[#050c18]/92 p-2.5 lg:p-3 gap-2"
+          ? "relative z-[4] sb-crystal-cut sb-crystal-cut--cyan p-2 gap-1.5"
+          : "relative z-[4] sb-crystal-cut sb-crystal-cut--cyan p-2.5 lg:p-3 gap-2"
       }`}
     >
       {/* Portaled mobile deck quiet top-left corner tendril docking socket (away from preset labels) */}
@@ -2101,9 +2115,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           </div>
 
           {/* Right: Scenario Selector + Placement Test Explanation Before Start + Mobile Start Gem CTA */}
-          <div className="space-y-2 w-full xl:w-[624px] xl:shrink-0">
+          <div className="space-y-2 w-full xl:w-[688px] xl:shrink-0">
             <div
-              className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2 w-full"
+              className="grid grid-cols-1 sm:grid-cols-[minmax(0,0.94fr)_minmax(0,0.96fr)_minmax(0,1.24fr)] gap-1.5 sm:gap-2 w-full"
               data-testid="arena-scenario-picker"
             >
               {ARENA_SCENARIOS.map((sc) => {
@@ -2123,20 +2137,26 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       isSelected
                         ? "sb-hologlass-btn--teal sb-hologlass-btn--selected sb-crystal-slab--active"
                         : "sb-hologlass-btn--blue"
-                    } min-h-[54px] px-2.5 sm:px-3 py-2 text-left flex flex-col justify-center gap-0.5 text-white cursor-pointer`}
+                    } min-h-[54px] px-2.5 py-2 text-left flex flex-col justify-center gap-0.5 text-white cursor-pointer`}
                   >
                     <CrystalFacetsOverlay />
-                    <span className="text-[9.5px] sm:text-[10px] font-mono font-bold uppercase tracking-[0.1em] text-cyan-200/95 flex items-center justify-between gap-1 w-full">
-                      <span className="truncate">
+                    <span className="text-[9.5px] font-mono font-bold uppercase tracking-[0.03em] text-cyan-100/95 flex items-center justify-between gap-1 w-full">
+                      <span
+                        data-testid={`scenario-meta-${sc.id}`}
+                        className="whitespace-nowrap"
+                      >
                         {sc.symbol} · {sc.difficulty}
                       </span>
                       {isSelected && (
-                        <span className="text-[9px] text-[#00f5d4] font-extrabold shrink-0">
+                        <span className="text-[8.5px] text-[#00f5d4] font-extrabold shrink-0">
                           ARMED
                         </span>
                       )}
                     </span>
-                    <span className="text-xs font-extrabold text-white truncate w-full drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                    <span
+                      data-testid={`scenario-title-${sc.id}`}
+                      className="text-[11.5px] xl:text-xs font-extrabold text-white whitespace-nowrap w-full drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]"
+                    >
                       {shortTitle}
                     </span>
                   </button>
@@ -2720,15 +2740,17 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     </p>
                   </div>
                   <div className="space-y-1.5">
-                    {afterActionReport.finalStandings.map((row) => (
+                    {afterActionReport.finalStandings.map((row) => {
+                      const rowCrystalColor = resolveRivalCrystalColor(row.id, row.accentColor);
+                      return (
                       <div
                         key={row.id}
-                        className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-2 ${
+                        className={`sb-crystal-cut px-3 py-2 flex items-center justify-between gap-2 ${
                           row.isHuman
-                            ? "border-[#00f5d4]/70 bg-[#07202b]"
+                            ? "sb-crystal-cut--cyan"
                             : row.isLiquidated
-                            ? "border-rose-500/50 bg-[#210810]"
-                            : "border-white/10 bg-[#050c18]"
+                            ? "sb-crystal-cut--crimson"
+                            : "sb-crystal-cut--diamond"
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -2736,12 +2758,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                             #{row.rank}
                           </span>
                           <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 flex-wrap">
                               <span
                                 className="h-2 w-2 rounded-full shrink-0"
-                                style={{ backgroundColor: row.accentColor }}
+                                style={{
+                                  backgroundColor: rowCrystalColor,
+                                  boxShadow: `0 0 8px ${rowCrystalColor}`,
+                                }}
                               />
-                              <span className="text-sm font-bold text-white truncate">
+                              <span className="text-sm font-bold text-white whitespace-nowrap">
                                 {row.name}
                               </span>
                               <span
@@ -2770,7 +2795,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                           </div>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -2873,7 +2899,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         ref={cockpitSectionRef}
         className={`relative isolate overflow-hidden sb-terminal-frame sb-arena-frame sb-arena-crystal-panel sb-accent-blue ${
           isLiveMission ? "p-1.5 sm:p-2 lg:p-2 mb-1 lg:mb-2" : "p-3 sm:p-4 mb-4"
-        } scroll-mt-24 ${
+        } scroll-mt-28 sm:scroll-mt-32 ${
           activeFlash === "LIQUIDATION" ? "arena-shake" : ""
         }`}
         aria-label="Solo Ops Cockpit"
@@ -3273,13 +3299,21 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             </div>
 
             <div
-              className={`grid grid-cols-2 ${
-                isLiveMission ? "lg:grid-cols-2 gap-1.5" : "lg:grid-cols-1 gap-2"
+              className={`grid ${
+                isLiveMission
+                  ? "grid-cols-2 lg:grid-cols-2 gap-1.5"
+                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2"
               }`}
             >
               {agentStations.map((st) => {
                 const isSelected = st.id === selectedStation.id;
                 const equityPctBar = Math.max(8, Math.min(100, Math.round((st.simulatedEquity / 115_000) * 100)));
+                const botCrystalColor = resolveRivalCrystalColor(st.id, st.accentColor);
+                const cutToneClass = st.isLiquidated
+                  ? "sb-crystal-cut--crimson shadow-[0_0_20px_-6px_rgba(244,63,94,0.55)]"
+                  : isSelected
+                  ? "sb-crystal-cut--cyan ring-1 ring-[#00f5d4]/55"
+                  : "sb-crystal-cut--diamond hover:brightness-110";
                 return (
                   <button
                     key={st.id}
@@ -3287,42 +3321,39 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     onClick={() => setSelectedStationId(st.id)}
                     aria-pressed={isSelected}
                     data-testid={`character-card-${st.id}`}
-                    className={`w-full min-w-0 overflow-hidden text-left rounded-lg border ${
-                      isLiveMission ? "p-1.5" : "p-2.5"
-                    } transition-all cursor-pointer ${
-                      st.isLiquidated
-                        ? "border-rose-500/80 bg-[#250711]/92 shadow-[0_0_20px_-6px_rgba(244,63,94,0.55)]"
-                        : isSelected
-                        ? "border-[#00f5d4]/85 bg-[#081c2c]/90 ring-1 ring-[#00f5d4]/50"
-                        : "border-white/12 bg-[#050c18]/86 hover:border-sky-400/45"
-                    }`}
+                    data-crystal-color={botCrystalColor}
+                    className={`sb-crystal-cut ${cutToneClass} w-full min-w-0 text-left ${
+                      isLiveMission ? "p-1.5" : "p-2.5 sm:p-3"
+                    } transition-all cursor-pointer`}
                   >
-                    <div className="relative z-[4] flex items-center justify-between gap-1 min-w-0">
-                      <div className="flex items-center gap-1 min-w-0">
+                    <div className="relative z-[4] flex items-center justify-between gap-1.5 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         <span
+                          data-testid={`character-dot-${st.id}`}
                           className="h-2 w-2 rounded-full shrink-0"
                           style={{
-                            backgroundColor: st.accentColor,
-                            boxShadow: `0 0 8px ${st.accentColor}`,
+                            backgroundColor: botCrystalColor,
+                            boxShadow: `0 0 8px ${botCrystalColor}`,
                           }}
                         />
                         <span
+                          data-testid={`character-name-${st.id}`}
                           className={`${
-                            isLiveMission ? "text-[11px]" : "text-xs sm:text-sm"
-                          } font-bold text-white truncate`}
+                            isLiveMission ? "text-[11px]" : "text-xs sm:text-[13px]"
+                          } font-bold text-white whitespace-nowrap`}
                         >
                           {st.name}
                         </span>
                       </div>
                       <span
-                        className={`text-[8.5px] sm:text-[9.5px] font-mono font-extrabold uppercase px-1 py-0.5 rounded shrink-0 ${
+                        className={`sb-crystal-gem-pill text-[8.5px] sm:text-[9.5px] font-mono font-extrabold uppercase px-2 py-0.5 shrink-0 ${
                           st.isLiquidated
-                            ? "bg-rose-500/25 text-rose-300 border border-rose-500/60"
+                            ? "bg-rose-500/25 text-rose-200 border border-rose-400/65"
                             : st.status === "PANIC_OUT"
-                            ? "bg-rose-500/20 text-rose-200 border border-rose-400/50"
+                            ? "bg-rose-500/20 text-rose-200 border border-rose-400/55"
                             : st.status === "PROFIT_TAKEN"
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/50"
-                            : "bg-slate-800 text-slate-200 border border-white/10"
+                            ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/55"
+                            : "bg-[#081c2b]/90 text-cyan-100 border border-[#88eeff]/30"
                         }`}
                       >
                         {st.isLiquidated
@@ -3341,26 +3372,29 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       className={`relative z-[4] ${
                         isLiveMission
                           ? "mt-0.5 text-[10px] lg:line-clamp-2"
-                          : "mt-1 text-[11px]"
-                      } font-semibold text-slate-100 leading-snug break-words`}
+                          : "mt-1.5 text-[11.5px]"
+                      } font-semibold text-cyan-50/90 leading-snug break-words`}
                     >
                       {st.currentLesson}
                     </p>
 
-                    <div className={`relative z-[4] ${isLiveMission ? "mt-1" : "mt-1.5"} h-1 w-full rounded-full bg-slate-900 overflow-hidden`}>
+                    <div className={`relative z-[4] ${isLiveMission ? "mt-1" : "mt-2"} sb-crystal-score-track !h-1.5`}>
                       <div
-                        className="h-full rounded-full transition-all duration-300"
+                        data-testid={`character-bar-${st.id}`}
+                        className="sb-crystal-score-fill"
                         style={{
                           width: `${equityPctBar}%`,
-                          backgroundColor: st.isLiquidated ? "#f43f5e" : st.accentColor,
+                          background: st.isLiquidated
+                            ? "linear-gradient(90deg, #9f1239 0%, #f43f5e 75%, #fda4af 100%)"
+                            : `linear-gradient(90deg, ${botCrystalColor}88 0%, ${botCrystalColor} 82%, #ffffff 100%)`,
                         }}
                       />
                     </div>
 
                     <div
                       className={`relative z-[4] ${
-                        isLiveMission ? "mt-1 pt-1 text-[9.5px]" : "mt-1.5 pt-1 text-[10.5px]"
-                      } border-t border-white/10 flex flex-wrap items-center justify-between gap-1 font-mono tabular-nums`}
+                        isLiveMission ? "mt-1 pt-1 text-[9.5px]" : "mt-2 pt-1.5 text-[10.5px]"
+                      } border-t border-[#88eeff]/15 flex flex-wrap items-center justify-between gap-1 font-mono tabular-nums`}
                     >
                       <span
                         className={
@@ -3370,7 +3404,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         ${Math.round(st.simulatedEquity / 1000)}k ({st.simulatedPnlPct >= 0 ? "+" : ""}
                         {st.simulatedPnlPct.toFixed(0)}%)
                       </span>
-                      <span className="text-slate-300">
+                      <span className="text-cyan-100/80">
                         IQ <strong className="text-white">{st.simulatedSbIq}</strong>
                       </span>
                     </div>
@@ -3416,7 +3450,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             {isLiveMission && (
               <div
                 ref={mobileLeaderboardAnchorRef}
-                className="lg:hidden rounded-lg border border-cyan-400/30 bg-[#050c18]/90 px-1.5 py-1 flex items-center gap-1 overflow-x-auto no-scrollbar"
+                className="lg:hidden sb-crystal-cut sb-crystal-cut--cyan px-1.5 py-1 flex items-center gap-1 overflow-x-auto no-scrollbar"
                 data-testid="mobile-top3-leaderboard"
               >
                 <span className="relative z-[4] inline-flex items-center gap-1 text-[9px] font-mono font-extrabold uppercase tracking-wider text-[#00f5d4] shrink-0">
@@ -3427,6 +3461,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 </span>
                 <div className="flex items-center gap-1 flex-1 min-w-0 justify-between">
                   {liveLeaderboard.slice(0, 3).map((entry) => {
+                    const entryColor = resolveRivalCrystalColor(entry.id, entry.accentColor);
                     const shortName =
                       entry.name === "Diamond Hands"
                         ? "Dmnd"
@@ -3436,18 +3471,18 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     return (
                       <div
                         key={`m3-${entry.id}`}
-                        className={`rounded border px-1.5 py-0.5 flex items-center gap-1 text-[10px] font-mono tabular-nums whitespace-nowrap ${
+                        className={`sb-crystal-gem-pill border px-2 py-0.5 flex items-center gap-1 text-[10px] font-mono tabular-nums whitespace-nowrap ${
                           entry.isHuman
                             ? "border-[#00f5d4]/80 bg-[#072330] text-white font-extrabold"
                             : entry.isLiquidated
                             ? "border-rose-500/60 bg-[#250811] text-rose-200"
-                            : "border-white/12 bg-[#030812] text-slate-200"
+                            : "border-white/15 bg-[#030812] text-slate-200"
                         }`}
                       >
                         <span className="relative z-[4] text-slate-300 font-bold">#{entry.rank}</span>
                         <span
                           className="relative z-[4] h-1.5 w-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: entry.accentColor }}
+                          style={{ backgroundColor: entryColor }}
                         />
                         <span className="relative z-[4] font-bold text-white">{shortName}</span>
                         <span className="relative z-[4] text-[#00f5d4] font-extrabold">{entry.sbIq}</span>
@@ -3455,7 +3490,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     );
                   })}
                   {fomoStation.isLiquidated && (
-                    <span className="relative z-[4] rounded border border-rose-500/70 bg-[#2b0812] px-1 py-0.5 text-[9px] font-mono font-extrabold text-rose-300 shrink-0">
+                    <span className="relative z-[4] sb-crystal-gem-pill border border-rose-500/70 bg-[#2b0812] px-1.5 py-0.5 text-[9px] font-mono font-extrabold text-rose-300 shrink-0">
                       LIQ
                     </span>
                   )}
@@ -3560,15 +3595,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               isLiveMission ? "hidden lg:block space-y-2" : "order-2 lg:order-3 space-y-2.5"
             } lg:order-3 lg:col-span-3 min-w-0`}
           >
-            {/* Live Ranking Leaderboard (You vs 4 Characters) */}
+            {/* Live Ranking Leaderboard (You vs 4 Characters) — Carved Smoked-Obsidian Crystal Slabs */}
             <div
               ref={leaderboardAnchorRef}
-              className={`rounded-lg border border-cyan-400/25 bg-[#050c18]/86 ${
-                isLiveMission ? "p-2 space-y-1.5" : "p-2.5 space-y-2"
+              className={`sb-crystal-cut sb-crystal-cut--cyan ${
+                isLiveMission ? "p-2 space-y-1.5" : "p-2.5 sm:p-3 space-y-2"
               }`}
               data-testid="live-leaderboard"
             >
-              <div className="relative z-[4] flex items-center justify-between border-b border-white/10 pb-1">
+              <div className="relative z-[4] flex items-center justify-between border-b border-[#88eeff]/18 pb-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-[0.12em] text-white">
                   <Trophy className="h-3.5 w-3.5 text-[#00f5d4]" aria-hidden="true" />
                   Simulated Rivals
@@ -3579,6 +3614,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <div className={isLiveMission ? "space-y-1" : "space-y-1.5"}>
                 {liveLeaderboard.map((entry) => {
                   const delta = rankDeltaMap[entry.id] ?? 0;
+                  const entryColor = resolveRivalCrystalColor(entry.id, entry.accentColor);
                   const slamClass =
                     delta > 0
                       ? "arena-rank-slam-up"
@@ -3591,14 +3627,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       layout
                       transition={rankTransition}
                       data-testid={`leaderboard-row-${entry.id}`}
-                      className={`rounded-md border ${
+                      className={`sb-crystal-cut ${
                         isLiveMission ? "px-2 py-1" : "px-2.5 py-1.5"
                       } flex items-center justify-between gap-2 ${slamClass} ${
                         entry.isHuman
-                          ? "border-[#00f5d4]/80 bg-[#072330]"
+                          ? "sb-crystal-cut--cyan"
                           : entry.isLiquidated
-                          ? "border-rose-500/60 bg-[#250811]"
-                          : "border-white/10 bg-[#030812]"
+                          ? "sb-crystal-cut--crimson"
+                          : "sb-crystal-cut--diamond"
                       }`}
                     >
                       <div className="relative z-[4] flex items-center gap-2 min-w-0">
@@ -3608,7 +3644,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                               ? "text-[#00f5d4]"
                               : entry.isLiquidated
                               ? "text-rose-400"
-                              : "text-slate-400"
+                              : "text-cyan-100/75"
                           }`}
                         >
                           #{entry.rank}
@@ -3617,9 +3653,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                           <div className="flex items-center gap-1.5">
                             <span
                               className="h-2 w-2 rounded-full shrink-0"
-                              style={{ backgroundColor: entry.accentColor }}
+                              style={{
+                                backgroundColor: entryColor,
+                                boxShadow: `0 0 8px ${entryColor}`,
+                              }}
                             />
-                            <span className="text-xs font-bold text-white truncate">
+                            <span
+                              data-testid={`leaderboard-name-${entry.id}`}
+                              className="text-xs font-bold text-white whitespace-nowrap"
+                            >
                               {entry.name}
                             </span>
                             {delta !== 0 && (
@@ -3632,7 +3674,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                               </span>
                             )}
                           </div>
-                          <div className="text-[10px] font-mono text-slate-300 tabular-nums truncate">
+                          <div className="text-[10px] font-mono text-cyan-100/80 tabular-nums whitespace-nowrap">
                             ${entry.equity.toLocaleString()}{" "}
                             <span
                               className={
@@ -3652,7 +3694,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         </div>
                         <div
                           className={`text-[9.5px] font-mono uppercase mt-0.5 ${
-                            entry.isLiquidated ? "text-rose-400 font-bold" : "text-slate-400"
+                            entry.isLiquidated ? "text-rose-400 font-bold" : "text-cyan-100/70"
                           }`}
                         >
                           {entry.statusLabel}
@@ -3669,21 +3711,21 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <div
                 ref={orderBookAnchorRef}
                 data-testid="arcade-shield-card"
-                className="rounded-lg border border-sky-400/25 bg-[#050c18]/90 p-2.5 space-y-2"
+                className="sb-crystal-cut sb-crystal-cut--sapphire p-2.5 sm:p-3 space-y-2"
               >
-                <div className="relative z-[4] flex items-center justify-between border-b border-white/10 pb-1">
+                <div className="relative z-[4] flex items-center justify-between border-b border-[#88eeff]/18 pb-1.5">
                   <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#00f5d4]">
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Your Game Plan</span>
                   </span>
-                  <span className="text-[10px] font-mono font-bold uppercase text-slate-300">
+                  <span className="sb-crystal-gem-pill px-2 py-0.5 text-[10px] font-mono font-bold uppercase text-cyan-100 border border-[#88eeff]/30 bg-[#061826]/85">
                     {activePresetId}
                   </span>
                 </div>
 
                 <div className="space-y-1.5 text-xs font-mono">
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-white/10 bg-[#030812] px-2.5 py-1.5">
-                    <span className="relative z-[4] text-slate-300">Position</span>
+                  <div className="sb-crystal-cut sb-crystal-cut--diamond flex items-center justify-between gap-2 px-2.5 py-1.5">
+                    <span className="relative z-[4] text-cyan-100/80">Position</span>
                     <span
                       data-testid="active-position-side"
                       className={`relative z-[4] font-extrabold tabular-nums ${
@@ -3700,8 +3742,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-white/10 bg-[#030812] px-2.5 py-1.5">
-                    <span className="relative z-[4] text-slate-300">Bet Size</span>
+                  <div className="sb-crystal-cut sb-crystal-cut--diamond flex items-center justify-between gap-2 px-2.5 py-1.5">
+                    <span className="relative z-[4] text-cyan-100/80">Bet Size</span>
                     <span className="relative z-[4] font-bold text-white tabular-nums">
                       ${Math.round(
                         mission.position
@@ -3712,11 +3754,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-rose-500/30 bg-[#1a070e]/90 px-2.5 py-1.5">
+                  <div className="sb-crystal-cut sb-crystal-cut--crimson flex items-center justify-between gap-2 px-2.5 py-1.5">
                     <span className="relative z-[4] text-rose-200">Safety Net</span>
                     <span
                       data-testid="game-plan-safety-net"
-                      className="relative z-[4] font-bold text-rose-300 tabular-nums text-right"
+                      className="relative z-[4] font-bold text-rose-200 tabular-nums text-right"
                     >
                       {mission.position
                         ? mission.position.stopLossPct !== null &&
@@ -3729,11 +3771,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-400/30 bg-[#051d17]/90 px-2.5 py-1.5">
+                  <div className="sb-crystal-cut sb-crystal-cut--emerald flex items-center justify-between gap-2 px-2.5 py-1.5">
                     <span className="relative z-[4] text-emerald-200">Win Goal</span>
                     <span
                       data-testid="game-plan-win-goal"
-                      className="relative z-[4] font-bold text-emerald-300 tabular-nums text-right"
+                      className="relative z-[4] font-bold text-emerald-200 tabular-nums text-right"
                     >
                       {mission.position
                         ? mission.position.takeProfitPct !== null &&
@@ -3881,29 +3923,29 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           <div
             ref={feedAnchorRef}
             className={`${
-              isLiveMission ? "hidden lg:block px-2 py-1" : "order-3 p-3"
-            } lg:order-4 lg:col-span-12 rounded-lg border border-cyan-400/20 bg-[#040a15]/86`}
+              isLiveMission ? "hidden lg:block px-2 py-1" : "order-3 p-3 sm:p-3.5"
+            } lg:order-4 lg:col-span-12 sb-crystal-cut sb-crystal-cut--cyan scroll-mt-28`}
             data-testid="arena-action-feed"
           >
             <div
               className={`relative z-[4] flex flex-wrap items-center justify-between gap-2 ${
                 isLiveMission ? "pb-0.5 mb-0.5" : "pb-1.5 mb-2"
-              } border-b border-white/10`}
+              } border-b border-[#88eeff]/18`}
             >
               <div className="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-white">
                 <Radio className="h-3.5 w-3.5 text-[#00f5d4]" aria-hidden="true" />
                 <span>Live Action &amp; Lesson Feed</span>
-                <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-[9.5px] text-[#00f5d4]">
+                <span className="sb-crystal-gem-pill px-2 py-0.5 bg-cyan-500/15 border border-cyan-400/35 text-[9.5px] text-[#00f5d4]">
                   {scenario.conceptName}
                 </span>
               </div>
-              <span className="text-[10.5px] font-mono text-slate-400">
+              <span className="text-[10.5px] font-mono text-cyan-100/70">
                 {actionFeed.length} logged events · Concepts named in plain words as they happen
               </span>
             </div>
 
             {actionFeed.length === 0 ? (
-              <div className="relative z-[4] text-xs sm:text-sm text-slate-300 py-1">
+              <div className="relative z-[4] text-xs sm:text-sm text-cyan-50/90 py-1">
                 Press <strong className="text-white">Start Mission</strong>,{" "}
                 <strong className="text-white">HOLD</strong>, or{" "}
                 <strong className="text-white">+10s Step</strong> to watch{" "}
@@ -3913,53 +3955,49 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             ) : (
               <div
                 className={`${
-                  isLiveMission ? "max-h-[30px]" : "max-h-[145px]"
-                } overflow-y-auto space-y-1 pr-1`}
+                  isLiveMission ? "max-h-[30px]" : "max-h-[155px]"
+                } overflow-y-auto space-y-1.5 pr-1`}
               >
                 {actionFeed.map((ev) => (
                   <div
                     key={ev.id}
                     data-concept-event={ev.isConcept ? "true" : "false"}
-                    className={`arena-feed-pop rounded-md border px-2.5 ${
+                    className={`arena-feed-pop sb-crystal-cut px-2.5 ${
                       isLiveMission ? "py-0.5" : "py-1.5"
                     } flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs ${
                       ev.isConcept
-                        ? "border-cyan-400/55 bg-[#061c2a]"
-                        : ev.tone === "rose"
-                        ? "border-rose-500/45 bg-[#230911]"
+                        ? "sb-crystal-cut--cyan"
+                        : ev.tone === "rose" || ev.tone === "amber"
+                        ? "sb-crystal-cut--crimson"
                         : ev.tone === "emerald"
-                        ? "border-emerald-400/40 bg-[#06211c]"
-                        : ev.tone === "amber"
-                        ? "border-rose-400/45 bg-[#230912]"
+                        ? "sb-crystal-cut--emerald"
                         : ev.isHuman
-                        ? "border-[#00f5d4]/45 bg-[#061c26]"
-                        : "border-white/10 bg-[#06101f]"
+                        ? "sb-crystal-cut--cyan"
+                        : "sb-crystal-cut--diamond"
                     }`}
                   >
                     <div className="relative z-[4] flex flex-wrap items-center gap-2 min-w-0">
-                      <span className="font-mono text-[10.5px] text-slate-400 tabular-nums shrink-0">
+                      <span className="font-mono text-[10.5px] text-cyan-100/70 tabular-nums shrink-0">
                         {ev.timeLabel}
                       </span>
                       <span
-                        className={`font-mono text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 ${
+                        className={`sb-crystal-gem-pill font-mono text-[10px] font-extrabold uppercase px-2 py-0.5 shrink-0 ${
                           ev.isConcept
-                            ? "bg-cyan-500/25 text-[#00f5d4] border border-[#00f5d4]/50"
-                            : ev.tone === "rose"
-                            ? "bg-rose-500/25 text-rose-200"
+                            ? "bg-cyan-500/22 text-[#00f5d4] border border-[#00f5d4]/50"
+                            : ev.tone === "rose" || ev.tone === "amber"
+                            ? "bg-rose-500/22 text-rose-200 border border-rose-400/45"
                             : ev.tone === "emerald"
-                            ? "bg-emerald-500/25 text-emerald-200"
-                            : ev.tone === "amber"
-                            ? "bg-rose-500/25 text-rose-200"
-                            : "bg-cyan-500/20 text-[#00f5d4]"
+                            ? "bg-emerald-500/22 text-emerald-200 border border-emerald-400/45"
+                            : "bg-cyan-500/18 text-[#00f5d4] border border-[#00f5d4]/40"
                         }`}
                       >
                         {ev.isConcept ? `CONCEPT · ${ev.actor} · ${ev.badge}` : `${ev.actor} · ${ev.badge}`}
                       </span>
-                      <span className="text-slate-100 font-medium leading-snug">
+                      <span className="text-white font-medium leading-snug">
                         {ev.lesson}
                       </span>
                     </div>
-                    <span className="relative z-[4] font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
+                    <span className="relative z-[4] font-mono text-[11px] text-cyan-100/80 tabular-nums shrink-0">
                       ${ev.price.toFixed(2)}
                     </span>
                   </div>

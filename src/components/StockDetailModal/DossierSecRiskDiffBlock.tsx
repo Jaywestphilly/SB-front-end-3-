@@ -1,5 +1,6 @@
 import React from "react";
 import { ExternalLink } from "lucide-react";
+import { CrystalFacetsOverlay } from "../ui/CrystalSlab";
 
 export type SecDiffStatus = "computed" | "unchanged" | "unavailable";
 
@@ -91,18 +92,18 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
   return (
     <section
       aria-labelledby="dossier-sec-diff-heading"
-      className="border border-[#00f5d4]/25 bg-[#04141d]/70 p-5 space-y-4"
+      className="sb-arena-crystal-panel sb-accent-teal relative p-4 sm:p-5 space-y-4"
     >
-      <div className="flex items-start justify-between gap-4 flex-wrap border-b border-[#00f5d4]/15 pb-3.5">
-        <div className="space-y-1">
+      <div className="flex items-start justify-between gap-3 flex-wrap border-b border-[#88eeff]/18 pb-3.5">
+        <div className="space-y-1 min-w-0">
           <h3
             id="dossier-sec-diff-heading"
-            className="text-sm font-display font-bold uppercase tracking-wider text-[#e6fbff]"
+            className="text-sm font-display font-bold uppercase tracking-wider text-[#ecfdff]"
           >
             SEC Risk Diff
           </h3>
           {data?.riskDelta?.headline && diffStatus !== "unavailable" && (
-            <p className="text-xs font-sans text-slate-300">
+            <p className="text-xs font-sans text-cyan-100/80">
               {data.riskDelta.headline}
             </p>
           )}
@@ -113,13 +114,14 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
             href={filingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00f5d4] hover:text-white transition-colors shrink-0"
+            className="sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive relative inline-flex items-center gap-1.5 min-h-[42px] px-4 py-1.5 text-xs font-mono font-bold text-[#c7ffff] hover:text-white shrink-0"
           >
-            <span>
+            <CrystalFacetsOverlay />
+            <span className="relative z-10">
               {filingForm}
               {filingDateLabel ? ` · ${filingDateLabel}` : ""}
             </span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="relative z-10 w-3.5 h-3.5" />
           </a>
         )}
       </div>
@@ -129,8 +131,8 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
           aria-label="Loading SEC risk diff"
           className="space-y-2.5 animate-pulse py-2"
         >
-          <div className="h-4 w-2/3 bg-slate-700/40" />
-          <div className="h-4 w-1/2 bg-slate-800/50" />
+          <div className="h-4 w-2/3 bg-cyan-950/70" />
+          <div className="h-4 w-1/2 bg-cyan-950/50" />
         </div>
       ) : (
         <div className="space-y-4">
@@ -138,22 +140,22 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
           {hasRiskDelta && data?.riskDelta && (
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums-strict">
               {typeof data.riskDelta.added === "number" && (
-                <span className="px-2 py-0.5 border border-rose-500/40 bg-rose-500/12 text-rose-300 font-bold">
+                <span className="sb-crystal-gem-pill px-2.5 py-0.5 border border-rose-400/50 bg-rose-500/15 text-rose-200 font-bold">
                   +{data.riskDelta.added} Added
                 </span>
               )}
               {typeof data.riskDelta.removed === "number" && (
-                <span className="px-2 py-0.5 border border-[#00ff9d]/40 bg-[#00ff9d]/12 text-[#00ff9d] font-bold">
+                <span className="sb-crystal-gem-pill px-2.5 py-0.5 border border-[#00ff9d]/50 bg-[#00ff9d]/15 text-[#00ff9d] font-bold">
                   -{data.riskDelta.removed} Removed
                 </span>
               )}
               {typeof data.riskDelta.changed === "number" && (
-                <span className="px-2 py-0.5 border border-cyan-400/40 bg-cyan-500/12 text-cyan-200 font-bold">
+                <span className="sb-crystal-gem-pill px-2.5 py-0.5 border border-cyan-300/50 bg-cyan-500/15 text-cyan-100 font-bold">
                   ~{data.riskDelta.changed} Changed
                 </span>
               )}
               {typeof data.riskDelta.netNewRisks === "number" && (
-                <span className="text-slate-400 ml-1">
+                <span className="text-cyan-100/70 ml-1">
                   Net{" "}
                   {data.riskDelta.netNewRisks > 0
                     ? `+${data.riskDelta.netNewRisks}`
@@ -168,24 +170,24 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
           )}
 
           {diffStatus === "unavailable" ? (
-            <div className="py-3 space-y-1.5">
-              <p className="text-sm font-sans text-slate-200">
+            <div className="sb-crystal-cut sb-crystal-cut--diamond px-3.5 py-3 space-y-1.5">
+              <p className="text-sm font-sans text-white">
                 Risk diff unavailable for the latest filing.
               </p>
               {filingUrl && (
-                <p className="text-xs font-sans text-slate-400">
+                <p className="text-xs font-sans text-cyan-100/75">
                   Review the latest {filingForm}
                   {filingDateLabel ? ` (${filingDateLabel})` : ""} directly on SEC EDGAR above.
                 </p>
               )}
             </div>
           ) : diffStatus === "unchanged" ? (
-            <div className="py-3 space-y-1.5">
-              <p className="text-sm font-sans text-slate-200">
+            <div className="sb-crystal-cut sb-crystal-cut--diamond px-3.5 py-3 space-y-1.5">
+              <p className="text-sm font-sans text-white">
                 Risk factors unchanged vs prior filing.
               </p>
               {data?.priorFiledDate && (
-                <p className="text-xs font-sans text-slate-400">
+                <p className="text-xs font-sans text-cyan-100/75">
                   Compared latest {filingForm}
                   {filingDateLabel ? ` (${filingDateLabel})` : ""} against prior{" "}
                   {data.priorFilingType || filingForm} ({formatFilingDate(data.priorFiledDate)}).
@@ -204,13 +206,13 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
                     {added.map((item, idx) => (
                       <li
                         key={`added-${ticker}-${idx}`}
-                        className="p-3 bg-[#020810]/85 border-l-2 border-rose-400 space-y-1"
+                        className="sb-crystal-cut sb-crystal-cut--crimson p-3 space-y-1"
                       >
                         <p className="text-xs font-sans font-semibold text-white">
                           {item.title}
                         </p>
                         {(item.snippet || item.text) && (
-                          <p className="text-xs font-sans text-slate-300 leading-relaxed">
+                          <p className="text-xs font-sans text-slate-200/90 leading-relaxed">
                             {item.snippet || item.text}
                           </p>
                         )}
@@ -223,20 +225,20 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
               {/* Changed Risk Factors */}
               {changed.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-300">
+                  <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-200">
                     Changed Risk Factors ({changed.length})
                   </h4>
                   <ul className="space-y-2">
                     {changed.map((item, idx) => (
                       <li
                         key={`changed-${ticker}-${idx}`}
-                        className="p-3 bg-[#020810]/85 border-l-2 border-cyan-400 space-y-1"
+                        className="sb-crystal-cut sb-crystal-cut--cyan p-3 space-y-1"
                       >
                         <p className="text-xs font-sans font-semibold text-white">
                           {item.title}
                         </p>
                         {(item.snippet || item.text) && (
-                          <p className="text-xs font-sans text-slate-300 leading-relaxed">
+                          <p className="text-xs font-sans text-slate-200/90 leading-relaxed">
                             {item.snippet || item.text}
                           </p>
                         )}
@@ -256,13 +258,13 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
                     {removed.map((item, idx) => (
                       <li
                         key={`removed-${ticker}-${idx}`}
-                        className="p-3 bg-[#020810]/85 border-l-2 border-[#00ff9d] space-y-1"
+                        className="sb-crystal-cut sb-crystal-cut--emerald p-3 space-y-1"
                       >
                         <p className="text-xs font-sans font-semibold text-white">
                           {item.title}
                         </p>
                         {(item.snippet || item.text) && (
-                          <p className="text-xs font-sans text-slate-300 leading-relaxed">
+                          <p className="text-xs font-sans text-slate-200/90 leading-relaxed">
                             {item.snippet || item.text}
                           </p>
                         )}

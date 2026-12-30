@@ -708,25 +708,25 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
             </div>
           </div>
 
-          {/* Right Pane: Latest @stockbloc Video Stage inside Credit Hub Frame */}
+          {/* Right Pane: Latest @stockbloc Video Floating Crystal Slab */}
           <div className="sb-fold-pane-right">
             <div
               data-testid="hero-latest-video-frame"
-              className="sb-crystal-video-card p-2.5 sm:p-4 space-y-2 sm:space-y-3.5"
+              className="sb-crystal-video-card overflow-hidden flex flex-col"
             >
               {videosLoading ? (
                 <div
                   aria-label="Loading latest @stockbloc video"
-                  className="space-y-3"
+                  className="p-3 sm:p-4 space-y-3"
                 >
-                  <div className="aspect-video w-full bg-[#040d18] glass-skeleton-shimmer" />
+                  <div className="sb-crystal-video-stage aspect-video w-full bg-[#040d18] glass-skeleton-shimmer" />
                   <div className="h-5 w-4/5 bg-[#00f5d4]/15 animate-pulse" />
                   <div className="h-3.5 w-1/3 bg-slate-700/50 animate-pulse" />
                 </div>
               ) : videosError || !latestVideo ? (
                 <div
                   data-testid="hero-video-empty-state"
-                  className="aspect-video w-full bg-[#040a14] border border-[#00f5d4]/25 p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-4"
+                  className="aspect-video w-full bg-[#04101e]/90 p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-4"
                 >
                   <div className="space-y-1.5 max-w-sm">
                     <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#00f5d4]">
@@ -747,10 +747,12 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                       href={STOCK_BLOC_YOUTUBE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="sb-hologlass-btn sb-hologlass-btn--green xeno-cmd-btn-emerald min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white"
+                      data-crystal-tone="emerald"
+                      className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive min-h-[48px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white"
                     >
+                      <CrystalFacetsOverlay />
                       <span>Open @stockbloc</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <ExternalLink className="w-3.5 h-3.5 text-emerald-200" />
                     </a>
                     <button
                       type="button"
@@ -758,8 +760,10 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                         triggerHaptic("light");
                         loadYouTubeFeed();
                       }}
-                      className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-h-[44px] px-4 py-2.5 inline-flex items-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider cursor-pointer"
+                      data-crystal-tone="cyan"
+                      className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] px-4 py-2.5 inline-flex items-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider cursor-pointer"
                     >
+                      <CrystalFacetsOverlay />
                       <RefreshCw className="w-3.5 h-3.5 text-[#00f5d4]" />
                       <span>Retry</span>
                     </button>
@@ -767,100 +771,125 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 </div>
               ) : (
                 <>
-                  {/* 16:9 Stage: Thumbnail + Large Play Button or Live Embed */}
-                  <div className="relative aspect-video w-full bg-[#030812] border border-[#00f5d4]/30 overflow-hidden">
-                    {isPlayingHero && latestVideoId ? (
-                      <iframe
-                        src={`https://www.youtube-nocookie.com/embed/${latestVideoId}?autoplay=1&rel=0`}
-                        title={latestVideo.title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        className="w-full h-full border-0"
-                      />
-                    ) : (
-                      <div className="relative w-full h-full group">
-                        {latestThumbUrl && !failedThumbs[latestVideo.id] ? (
-                          <img
-                            src={latestThumbUrl}
-                            alt={latestVideo.title}
-                            referrerPolicy="no-referrer"
-                            onError={() =>
-                              setFailedThumbs((prev) => ({
-                                ...prev,
-                                [latestVideo.id]: true,
-                              }))
-                            }
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-[#061829] via-[#030b16] to-[#02050a] flex flex-col items-center justify-center p-6 text-center">
-                            <Youtube className="w-10 h-10 text-[#00f5d4]/60 mb-2" />
-                            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#00f5d4]/80">
-                              @stockbloc
+                  {/* 16:9 Crystal Frame Stage: Thumbnail + Normal-Size Play Gem or Live Embed */}
+                  <div className="p-2.5 sm:p-3.5 pb-2 sm:pb-2.5">
+                    <div className="sb-crystal-video-stage aspect-video w-full bg-[#04101e]">
+                      {isPlayingHero && latestVideoId ? (
+                        <iframe
+                          src={`https://www.youtube-nocookie.com/embed/${latestVideoId}?autoplay=1&rel=0`}
+                          title={latestVideo.title}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          className="w-full h-full border-0"
+                        />
+                      ) : (
+                        <div className="relative w-full h-full group">
+                          {latestThumbUrl && !failedThumbs[latestVideo.id] ? (
+                            <img
+                              src={latestThumbUrl}
+                              alt={latestVideo.title}
+                              referrerPolicy="no-referrer"
+                              onError={() =>
+                                setFailedThumbs((prev) => ({
+                                  ...prev,
+                                  [latestVideo.id]: true,
+                                }))
+                              }
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-[#061829] via-[#041122] to-[#030b16] flex flex-col items-center justify-center p-6 text-center">
+                              <Youtube className="w-10 h-10 text-[#00f5d4]/60 mb-2" />
+                              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#00f5d4]/80">
+                                @stockbloc
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#041122]/65 via-transparent to-transparent pointer-events-none" />
+
+                          {/* Normal-Size Crystal Play Gem */}
+                          {latestVideoId ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                triggerHaptic("selection");
+                                setIsPlayingHero(true);
+                              }}
+                              aria-label={`Play ${latestVideo.title}`}
+                              className="absolute inset-0 w-full h-full flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                            >
+                              <span
+                                data-testid="hero-video-play-gem"
+                                className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn"
+                              >
+                                <CrystalFacetsOverlay variant="keycap" />
+                                <Play
+                                  className="relative z-[2] w-5 h-5 fill-white text-white ml-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]"
+                                  aria-hidden="true"
+                                />
+                              </span>
+                            </button>
+                          ) : (
+                            <a
+                              href={getVideoWatchUrl(latestVideo)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Watch ${latestVideo.title} on YouTube`}
+                              className="absolute inset-0 w-full h-full flex items-center justify-center"
+                            >
+                              <span
+                                data-testid="hero-video-play-gem"
+                                className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn"
+                              >
+                                <CrystalFacetsOverlay variant="keycap" />
+                                <Play
+                                  className="relative z-[2] w-5 h-5 fill-white text-white ml-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]"
+                                  aria-hidden="true"
+                                />
+                              </span>
+                            </a>
+                          )}
+
+                          {/* Pointed Crystal Lozenge Latest Upload Badge */}
+                          <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none">
+                            <span
+                              data-testid="latest-upload-badge"
+                              className="sb-crystal-gem-pill inline-flex items-center px-3 bg-[#042333]/95 text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-[#5efce8] shadow-[0_6px_16px_rgba(0,0,0,0.75)]"
+                            >
+                              Latest Upload
                             </span>
                           </div>
-                        )}
-
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#02050a]/85 via-[#02050a]/25 to-transparent pointer-events-none" />
-
-                        {/* Large Play Button */}
-                        {latestVideoId ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              triggerHaptic("selection");
-                              setIsPlayingHero(true);
-                            }}
-                            aria-label={`Play ${latestVideo.title}`}
-                            className="absolute inset-0 w-full h-full flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
-                          >
-                            <span className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn">
-                              <CrystalFacetsOverlay variant="keycap" />
-                              <Play
-                                className="relative z-[2] w-4 h-4 fill-white text-white ml-0.5"
-                                aria-hidden="true"
-                              />
-                            </span>
-                          </button>
-                        ) : (
-                          <a
-                            href={getVideoWatchUrl(latestVideo)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Watch ${latestVideo.title} on YouTube`}
-                            className="absolute inset-0 w-full h-full flex items-center justify-center"
-                          >
-                            <span className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn">
-                              <CrystalFacetsOverlay variant="keycap" />
-                              <Play
-                                className="relative z-[2] w-4 h-4 fill-white text-white ml-0.5"
-                                aria-hidden="true"
-                              />
-                            </span>
-                          </a>
-                        )}
-
-                        <div className="absolute top-3 left-3 px-2.5 py-1 bg-[#020814]/90 border border-[#00f5d4]/50 text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#00f5d4]">
-                          Latest Upload
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
 
-                  {/* Latest Video Metadata (Honest live fields only — omitted when absent) */}
-                  <div className="sb-crystal-video-facet -mx-2.5 -mb-2.5 sm:-mx-4 sm:-mb-4 px-3 py-3 sm:px-4 sm:py-3.5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                    <div className="space-y-1.5 min-w-0">
-                      <h2 className="text-base sm:text-lg font-sans font-bold text-[#f2faff] leading-snug line-clamp-2">
+                  {/* Clear Crystal Lower Facet: Title, Date & Watch on YouTube Crystal Button (no black bar) */}
+                  <div className="sb-crystal-video-facet px-3.5 py-3 sm:px-4 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <h2 className="text-sm sm:text-base font-sans font-bold text-white leading-snug line-clamp-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
                         {latestVideo.title}
                       </h2>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-[#8fb2c9]">
-                        <span className="text-[#00f5d4]">@stockbloc</span>
-                        {latestDateLabel && <span>{latestDateLabel}</span>}
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-mono text-cyan-100/85">
+                        <span className="text-[#5efce8] font-bold">@stockbloc</span>
+                        {latestDateLabel && (
+                          <>
+                            <span aria-hidden="true" className="text-cyan-300/40">·</span>
+                            <span>{latestDateLabel}</span>
+                          </>
+                        )}
                         {latestDuration && (
-                          <span className="tabular-nums-strict">{latestDuration}</span>
+                          <>
+                            <span aria-hidden="true" className="text-cyan-300/40">·</span>
+                            <span className="tabular-nums-strict">{latestDuration}</span>
+                          </>
                         )}
                         {latestViews && (
-                          <span className="tabular-nums-strict">{latestViews}</span>
+                          <>
+                            <span aria-hidden="true" className="text-cyan-300/40">·</span>
+                            <span className="tabular-nums-strict">{latestViews}</span>
+                          </>
                         )}
                       </div>
                     </div>
@@ -870,10 +899,13 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => triggerHaptic("light")}
-                      className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-white shrink-0"
+                      data-crystal-tone="cyan"
+                      data-testid="hero-watch-youtube-btn"
+                      className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] px-4 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-mono font-extrabold uppercase tracking-wider text-white shrink-0"
                     >
+                      <CrystalFacetsOverlay />
                       <span>Watch on YouTube</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#00f5d4]" aria-hidden="true" />
+                      <ExternalLink className="w-3.5 h-3.5 text-[#5efce8]" aria-hidden="true" />
                     </a>
                   </div>
                 </>
@@ -890,9 +922,9 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
             data-testid="recent-stockbloc-videos"
             className="space-y-4 pt-2"
           >
-            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#00f5d4]/20 pb-3">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-cyan-300/20 pb-3">
               <div className="space-y-0.5">
-                <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#00f5d4]/80">
+                <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#00f5d4]/85">
                   @stockbloc Channel Feed
                 </div>
                 <h2 className="text-lg sm:text-xl font-black font-display text-[#f2faff] tracking-wide">
@@ -904,14 +936,16 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 href={STOCK_BLOC_YOUTUBE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#00f5d4] hover:text-[#00ff9d] transition-colors min-h-[44px]"
+                data-crystal-tone="diamond"
+                className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-mono font-bold uppercase tracking-wider text-white min-h-[48px]"
               >
+                <CrystalFacetsOverlay />
                 <span>All @stockbloc Videos</span>
-                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <ExternalLink className="w-3.5 h-3.5 text-[#5efce8]" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
               {recentVideos.map((video) => {
                 const thumbUrl = getVideoThumbnailUrl(video);
                 const dateLabel = formatPublishedLabel(video);
@@ -928,48 +962,52 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => triggerHaptic("light")}
-                    className="sb-crystal-video-card sb-terminal-card-interactive group flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                    data-testid={`recent-video-slab-${video.id}`}
+                    className="sb-crystal-video-card group flex flex-col h-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                   >
-                    <div className="relative aspect-video w-full bg-[#04101a] overflow-hidden">
-                      {thumbUrl && !failedThumbs[video.id] ? (
-                        <img
-                          src={thumbUrl}
-                          alt={video.title}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedThumbs((prev) => ({
-                              ...prev,
-                              [video.id]: true,
-                            }))
-                          }
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-[#061829] to-[#02050a] flex items-center justify-center">
-                          <Youtube className="w-8 h-8 text-[#00f5d4]/50" />
+                    <div className="p-2.5 sm:p-3 pb-2">
+                      <div className="sb-crystal-video-stage aspect-video w-full bg-[#04101e]">
+                        {thumbUrl && !failedThumbs[video.id] ? (
+                          <img
+                            src={thumbUrl}
+                            alt={video.title}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedThumbs((prev) => ({
+                                ...prev,
+                                [video.id]: true,
+                              }))
+                            }
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-[#061829] to-[#030b16] flex items-center justify-center">
+                            <Youtube className="w-8 h-8 text-[#00f5d4]/50" />
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#041122]/55 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <span className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn">
+                            <CrystalFacetsOverlay variant="keycap" />
+                            <Play className="relative z-[2] w-5 h-5 fill-white text-white ml-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]" aria-hidden="true" />
+                          </span>
                         </div>
-                      )}
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <span className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn">
-                          <CrystalFacetsOverlay variant="keycap" />
-                          <Play className="relative z-[2] w-4 h-4 fill-white text-white ml-0.5" aria-hidden="true" />
-                        </span>
                       </div>
                     </div>
 
-                    <div className="sb-crystal-video-facet p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 flex-1">
-                      <h3 className="text-sm font-sans font-bold text-[#f2faff] group-hover:text-[#00f5d4] transition-colors leading-snug line-clamp-2">
+                    <div className="sb-crystal-video-facet px-3.5 py-3 sm:px-4 sm:py-3.5 flex flex-col justify-between gap-2.5 flex-1">
+                      <h3 className="text-sm font-sans font-bold text-white group-hover:text-[#5efce8] transition-colors leading-snug line-clamp-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
                         {video.title}
                       </h3>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#8fb2c9] pt-1 border-t border-[#00f5d4]/15">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-cyan-100/85 pt-2 border-t border-cyan-300/20">
                         <span className="truncate">
                           {dateLabel || "@stockbloc"}
                           {videoViews ? ` · ${videoViews}` : ""}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[#00f5d4] shrink-0">
-                          <span>YouTube</span>
+                        <span className="inline-flex items-center gap-1 text-[#5efce8] font-bold shrink-0">
+                          <span>Watch on YouTube</span>
                           <ExternalLink className="w-3 h-3" aria-hidden="true" />
                         </span>
                       </div>

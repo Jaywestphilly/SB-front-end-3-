@@ -211,8 +211,29 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
     };
   }, [validPoints, isLogActive, plotWidth, plotBottom, plotHeight, timeframe]);
 
-  const strokeColor = isPositive ? "#00ff9d" : "#fb7185";
+  const isGoldIdentity = stock.symbol.toUpperCase() === "GLD";
+  const strokeColor = isPositive
+    ? isGoldIdentity
+      ? "#f6d365"
+      : "#00ff9d"
+    : "#f43f5e";
+  const laserGlowColor = isPositive
+    ? isGoldIdentity
+      ? "#facc15"
+      : "#00f5d4"
+    : "#fb7185";
   const gradientId = `dossier-area-${stock.symbol.replace(/[^a-zA-Z0-9]/g, "")}`;
+  const laserFilterId = `dossier-laser-glow-${stock.symbol.replace(/[^a-zA-Z0-9]/g, "")}`;
+
+  const lastPointCoords = useMemo(() => {
+    if (validPoints.length < 2) return null;
+    const lastIdx = validPoints.length - 1;
+    const lastPt = validPoints[lastIdx];
+    return {
+      x: (lastIdx / Math.max(1, validPoints.length - 1)) * plotWidth,
+      y: projectY(lastPt.price),
+    };
+  }, [validPoints, plotWidth, projectY]);
 
   const activeIdx =
     hoverIndex !== null && hoverIndex >= 0 && hoverIndex < validPoints.length
@@ -362,14 +383,14 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
   return (
     <section
       aria-label={`${stock.symbol} price chart`}
-      className="sb-terminal-card sb-accent-teal border border-[#00f5d4]/25 bg-[#04141d]/65 p-3.5 sm:p-4 space-y-3"
+      className="sb-arena-crystal-panel sb-accent-teal relative p-3.5 sm:p-4 space-y-3"
     >
       {/* Top Toolbar: 9 Ranges + ET Timezone + Scale Toggle + Stale Badge */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div
           role="tablist"
           aria-label="Chart range"
-          className="inline-flex items-center gap-0.5 sm:gap-1 bg-[#020810] border border-[#00f5d4]/25 p-0.5 overflow-x-auto max-w-full"
+          className="sb-crystal-cut sb-crystal-cut--diamond inline-flex items-center gap-0.5 sm:gap-1 p-1 overflow-x-auto max-w-full"
         >
           {TIMEFRAMES.map((tf) => {
             const active = timeframe === tf;
@@ -383,10 +404,10 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
                   setHoverIndex(null);
                   setTimeframe(tf);
                 }}
-                className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-mono font-bold transition-colors cursor-pointer shrink-0 ${
+                className={`min-h-[36px] px-2.5 sm:px-2.5 py-1 text-[11px] sm:text-xs font-mono font-bold transition-all cursor-pointer shrink-0 ${
                   active
-                    ? "bg-[#00f5d4] text-slate-950"
-                    : "text-slate-300 hover:text-white hover:bg-[#00f5d4]/10"
+                    ? "sb-crystal-gem-pill bg-[#00f5d4]/90 text-slate-950 shadow-[0_0_16px_rgba(0,245,212,0.45)]"
+                    : "text-cyan-100/80 hover:text-white hover:bg-[#00f5d4]/14"
                 }`}
               >
                 {tf}
@@ -398,7 +419,7 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
         <div className="flex items-center gap-2 flex-wrap">
           <span
             data-testid="chart-timezone-badge"
-            className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider border border-[#00f5d4]/30 bg-[#020810] text-cyan-200"
+            className="sb-crystal-gem-pill px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider border border-[#88eeff]/35 bg-[#051824]/85 text-cyan-100"
           >
             {chartMeta?.timezoneLabel || "ET"}
           </span>
@@ -408,10 +429,10 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
             data-testid="chart-scale-toggle"
             aria-pressed={isLogActive}
             onClick={() => setScaleMode((prev) => (prev === "log" ? "linear" : "log"))}
-            className={`px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
+            className={`sb-crystal-gem-pill min-h-[32px] px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider border transition-all cursor-pointer ${
               isLogActive
-                ? "border-[#00ff9d]/60 bg-[#00ff9d]/15 text-[#00ff9d]"
-                : "border-slate-700 bg-[#020810] text-slate-300 hover:border-[#00f5d4]/50 hover:text-white"
+                ? "border-[#00ff9d]/65 bg-[#00ff9d]/18 text-[#00ff9d] shadow-[0_0_12px_rgba(0,255,157,0.28)]"
+                : "border-[#88eeff]/30 bg-[#051824]/85 text-cyan-100/85 hover:border-[#00f5d4]/60 hover:text-white"
             }`}
           >
             {isLogActive ? "LOG SCALE" : "LINEAR"}
@@ -420,7 +441,7 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
           {chartMeta?.isStale && (
             <span
               data-testid="chart-stale-badge"
-              className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider border border-amber-400/50 bg-amber-500/15 text-amber-300"
+              className="sb-crystal-gem-pill px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider border border-sky-300/55 bg-sky-500/18 text-sky-100"
               title={staleAsOfLabel ? `Last verified bar: ${staleAsOfLabel}` : "Historical feed delayed"}
             >
               STALE{staleAsOfLabel ? ` · ${staleAsOfLabel}` : ""}
@@ -433,13 +454,13 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
       {!isUnavailable && !isQuotePending && (
         <div
           data-testid="chart-header-stats"
-          className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 border border-[#00f5d4]/15 bg-[#020810]/85 px-3 py-2 text-[11px] font-mono tabular-nums-strict"
+          className="sb-crystal-cut sb-crystal-cut--diamond grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 px-3 py-2.5 text-[11px] font-mono tabular-nums-strict"
         >
           <div>
-            <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
+            <span className="text-[10px] uppercase tracking-wider text-cyan-200/65 block">
               Start – End (ET)
             </span>
-            <span className="text-slate-100 font-semibold">
+            <span className="text-white font-semibold">
               {headerStats.startDate && headerStats.endDate
                 ? `${headerStats.startDate} – ${headerStats.endDate}`
                 : "Unavailable"}
@@ -500,17 +521,17 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
       {activePoint && !isQuotePending && !isUnavailable && (
         <div
           data-testid="chart-hover-tooltip"
-          className="flex items-center justify-between gap-2 flex-wrap px-3 py-1.5 border border-[#00f5d4]/35 bg-[#021018] text-xs font-mono tabular-nums-strict"
+          className="sb-crystal-cut sb-crystal-cut--cyan flex items-center justify-between gap-2 flex-wrap px-3 py-2 text-xs font-mono tabular-nums-strict"
         >
-          <span className="text-cyan-200 font-bold">
+          <span className="text-cyan-100 font-bold">
             {formatChartTooltipDateEt(activePoint, timeframe)}
           </span>
-          <div className="flex items-center gap-3 text-slate-200">
+          <div className="flex items-center gap-3 text-slate-100">
             <span className="text-white font-black">
               {formatPriceUsd(activePoint.price)}
             </span>
             {typeof activePoint.volume === "number" && activePoint.volume > 0 && (
-              <span className="text-slate-400">
+              <span className="text-cyan-200/75">
                 Bar Vol {formatCompactVolume(activePoint.volume)}
               </span>
             )}
@@ -520,31 +541,31 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
 
       {/* Main Chart Body or Honest Unavailable State */}
       {chartLoading && validPoints.length < 2 ? (
-        <div className="h-[220px] flex flex-col items-center justify-center text-center px-4 border border-[#00f5d4]/15 bg-[#020608]/80 space-y-2">
+        <div className="sb-crystal-cut sb-crystal-cut--diamond h-[220px] flex flex-col items-center justify-center text-center px-4 space-y-2">
           <div className="w-32 h-3 bg-cyan-950/80 animate-pulse" />
-          <p className="text-xs font-mono text-cyan-300/80">
+          <p className="text-xs font-mono text-cyan-200/85">
             Loading {timeframe} historical series (ET)…
           </p>
         </div>
       ) : isQuotePending || isUnavailable ? (
         <div
           data-testid="chart-unavailable-state"
-          className="h-[220px] flex flex-col items-center justify-center text-center px-4 border border-[#00f5d4]/15 bg-[#020608]/80 space-y-1.5"
+          className="sb-crystal-cut sb-crystal-cut--sapphire h-[220px] flex flex-col items-center justify-center text-center px-4 space-y-1.5"
         >
-          <p className="text-sm font-mono font-bold text-amber-300">
+          <p className="text-sm font-mono font-bold text-sky-200">
             Chart unavailable
           </p>
-          <p className="text-xs font-mono text-slate-300">
+          <p className="text-xs font-mono text-slate-200">
             {chartMeta?.error || formatQuoteDelayedLabel(stock.lastUpdatedIso)}
           </p>
-          <p className="text-xs font-sans text-slate-400 max-w-md">
+          <p className="text-xs font-sans text-slate-300/90 max-w-md">
             Verified {timeframe} historical market data is not available for {stock.symbol}. Stock Bloc never fabricates fallback curves or synthetic timestamps.
           </p>
         </div>
       ) : (
         <div
           data-testid="chart-interactive-surface"
-          className="relative w-full h-[235px] select-none cursor-crosshair"
+          className="sb-crystal-cut sb-crystal-cut--diamond relative w-full h-[240px] p-2 sm:p-2.5 select-none cursor-crosshair"
           onMouseMove={(e) =>
             handlePointerMove(e.clientX, e.currentTarget.getBoundingClientRect())
           }
@@ -569,9 +590,17 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={strokeColor} stopOpacity="0.22" />
+                <stop offset="0%" stopColor={laserGlowColor} stopOpacity="0.26" />
+                <stop offset="62%" stopColor={strokeColor} stopOpacity="0.08" />
                 <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
               </linearGradient>
+              <filter id={laserFilterId} x="-15%" y="-35%" width="130%" height="170%">
+                <feGaussianBlur stdDeviation="2.6" result="laserBlur" />
+                <feMerge>
+                  <feMergeNode in="laserBlur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
             </defs>
 
             {/* Horizontal gridlines + fitted right Y-axis labels */}
@@ -585,14 +614,14 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
                     y1={y}
                     x2={plotWidth}
                     y2={y}
-                    stroke="rgba(148, 163, 184, 0.14)"
+                    stroke="rgba(136, 238, 255, 0.14)"
                     strokeWidth="1"
                     strokeDasharray="3 4"
                   />
                   <text
                     x={plotWidth + 8}
                     y={y + 3.5}
-                    fill="#94a3b8"
+                    fill="#b8dce8"
                     fontSize="10"
                     fontFamily="monospace"
                   >
@@ -602,16 +631,64 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
               );
             })}
 
-            {/* Area fill & price line */}
+            {/* Area fill & real laser sparkline (outer glow + beam + white-hot core + end orb) */}
             <path d={areaPath} fill={`url(#${gradientId})`} />
             <path
               d={linePath}
               fill="none"
-              stroke={strokeColor}
-              strokeWidth="2"
+              stroke={laserGlowColor}
+              strokeWidth="7.5"
+              strokeOpacity="0.22"
               strokeLinejoin="round"
               strokeLinecap="round"
             />
+            <path
+              data-testid="dossier-laser-beam"
+              d={linePath}
+              fill="none"
+              stroke={strokeColor}
+              strokeWidth="2.8"
+              strokeOpacity="0.96"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              filter={`url(#${laserFilterId})`}
+            />
+            <path
+              data-testid="dossier-laser-core"
+              d={linePath}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="1.25"
+              strokeOpacity="0.98"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+
+            {/* Glowing photonic end orb on latest real data point */}
+            {lastPointCoords && !activePoint && (
+              <g data-testid="dossier-laser-end-orb">
+                <circle
+                  cx={lastPointCoords.x}
+                  cy={lastPointCoords.y}
+                  r="8"
+                  fill={laserGlowColor}
+                  fillOpacity="0.24"
+                />
+                <circle
+                  cx={lastPointCoords.x}
+                  cy={lastPointCoords.y}
+                  r="4"
+                  fill={strokeColor}
+                  fillOpacity="0.92"
+                />
+                <circle
+                  cx={lastPointCoords.x}
+                  cy={lastPointCoords.y}
+                  r="1.9"
+                  fill="#ffffff"
+                />
+              </g>
+            )}
 
             {/* Interactive crosshair */}
             {activePoint && (
@@ -621,17 +698,24 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
                   y1={plotTop}
                   x2={activeX}
                   y2={plotBottom}
-                  stroke="rgba(0, 245, 212, 0.45)"
+                  stroke="rgba(136, 238, 255, 0.55)"
                   strokeWidth="1"
                   strokeDasharray="3 3"
                 />
                 <circle
                   cx={activeX}
                   cy={activeY}
-                  r="4.5"
+                  r="7.5"
+                  fill={laserGlowColor}
+                  fillOpacity="0.28"
+                />
+                <circle
+                  cx={activeX}
+                  cy={activeY}
+                  r="4.2"
                   fill={strokeColor}
-                  stroke="#020608"
-                  strokeWidth="2"
+                  stroke="#ffffff"
+                  strokeWidth="1.4"
                 />
               </g>
             )}

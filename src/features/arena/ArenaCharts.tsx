@@ -34,14 +34,28 @@ const EXPLOSION_SHARDS: ReadonlyArray<{ sx: string; sy: string; color: string }>
   { sx: "28px", sy: "0px", color: "#fb7185" },
   { sx: "20px", sy: "-20px", color: "#fda4af" },
   { sx: "0px", sy: "-28px", color: "#f43f5e" },
-  { sx: "-20px", sy: "-20px", color: "#fbbf24" },
+  { sx: "-20px", sy: "-20px", color: "#fecdd3" },
   { sx: "-28px", sy: "0px", color: "#fb7185" },
   { sx: "-20px", sy: "20px", color: "#fda4af" },
   { sx: "0px", sy: "28px", color: "#f43f5e" },
-  { sx: "20px", sy: "20px", color: "#fbbf24" },
+  { sx: "20px", sy: "20px", color: "#ffffff" },
 ];
 
 const ROLLING_WINDOW_SECONDS = 28;
+
+function resolveRivalCrystalColor(idOrName: string, fallbackColor: string): string {
+  const key = idOrName.toLowerCase();
+  const hex = fallbackColor.toLowerCase();
+  if (
+    key.includes("paper") ||
+    hex === "#f59e0b" ||
+    hex === "#fbbf24" ||
+    hex === "#d97706"
+  ) {
+    return "#67e8f9";
+  }
+  return fallbackColor;
+}
 
 function formatCompactEquity(equity: number): string {
   const k = equity / 1000;
@@ -77,9 +91,9 @@ function getRegimeVisuals(regime: ArenaScenario["bars"][number]["regime"]) {
     case "Mean Revert":
       return {
         frameClass: "arena-regime-mean",
-        lineColor: "#f59e0b",
-        fillTop: "#f59e0b",
-        labelClass: "text-amber-300",
+        lineColor: "#67e8f9",
+        fillTop: "#67e8f9",
+        labelClass: "text-cyan-200",
         tag: "MEAN REVERT",
       };
     case "Compression":
@@ -431,6 +445,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       Math.min(isMobileViewport ? 156 : 196, Math.ceil(label.length * charScale + 16))
     );
     const desiredY = isLiq ? ey - 40 : ey + 16;
+    const evCrystalColor = resolveRivalCrystalColor(ev.characterId, ev.accentColor);
     chartCallouts.push({
       id: ev.id,
       kind: "event",
@@ -441,9 +456,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       boxW,
       boxH: pillH,
       label,
-      accentColor: ev.accentColor,
+      accentColor: evCrystalColor,
       bgFill: isLiq ? "#4c0519" : "#071426",
-      textFill: isLiq ? "#ffe4e6" : ev.accentColor,
+      textFill: isLiq ? "#ffe4e6" : evCrystalColor,
       isLiq,
     });
   }
@@ -479,6 +494,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       Math.max(marginTop + 4, cy + off.dy),
       marginTop + plotH - pillH - 4
     );
+    const chCrystalColor = resolveRivalCrystalColor(ch.id, ch.accentColor);
     chartCallouts.push({
       id: `race-${ch.id}`,
       kind: "racing",
@@ -489,9 +505,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       boxW,
       boxH: pillH,
       label,
-      accentColor: ch.accentColor,
+      accentColor: chCrystalColor,
       bgFill: "rgba(4, 10, 20, 0.94)",
-      textFill: ch.accentColor,
+      textFill: chCrystalColor,
       isLiq: false,
     });
   }
@@ -590,7 +606,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       : flashEvent === "TAKE_PROFIT"
       ? "arena-flash-tp"
       : flashEvent === "TAKE_PROFIT_RECKLESS"
-      ? "border-amber-400/90 shadow-[0_0_24px_-6px_rgba(245,158,11,0.65)]"
+      ? "border-rose-400/90 shadow-[0_0_24px_-6px_rgba(244,63,94,0.65)]"
       : isFinalTenSeconds
       ? "arena-heartbeat-frame"
       : "";
@@ -601,6 +617,10 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       ? latestConceptEvent?.id
       : latestCharEvent?.id) ??
     "intro";
+
+  const latestCharCrystalColor = latestCharEvent
+    ? resolveRivalCrystalColor(latestCharEvent.characterId, latestCharEvent.accentColor)
+    : "#00f5d4";
 
   return (
     <div className="space-y-1.5">
@@ -637,7 +657,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         </div>
 
         <div className="flex items-center gap-x-1.5 text-[11px] font-mono text-slate-300 shrink-0">
-          <span className="px-1.5 py-0.5 rounded border border-cyan-400/35 bg-[#061826] text-[10px] font-bold uppercase tracking-wider text-[#00f5d4] whitespace-nowrap">
+          <span className="sb-crystal-gem-pill px-2 py-0.5 border border-cyan-400/35 bg-[#061826] text-[10px] font-bold uppercase tracking-wider text-[#00f5d4] whitespace-nowrap">
             {scenario.conceptName}
           </span>
           {!simpleMode && (
@@ -661,7 +681,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 isFollowZoom
                   ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
                   : "sb-hologlass-btn--blue"
-              } min-h-[28px] px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold uppercase tracking-wider text-white inline-flex items-center justify-center whitespace-nowrap cursor-pointer`}
+              } min-h-[28px] px-2 py-0.5 text-[10px] font-mono font-extrabold uppercase tracking-wider text-white inline-flex items-center justify-center whitespace-nowrap cursor-pointer`}
             >
               <span className="relative z-[2] text-white">
                 {isFollowZoom ? "28s Zoom" : "Full 90s"}
@@ -671,36 +691,31 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         </div>
       </div>
 
-      {/* Live Plain-English Concept & Character Lesson Callout Bar */}
+      {/* Live Plain-English Concept & Character Lesson Callout Bar (strict crystal cut, zero amber) */}
       <div
         key={`callout-${calloutKey}`}
-        className={`relative z-[4] arena-feed-pop rounded-lg border px-2.5 py-1 lg:px-3 lg:py-1.5 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs transition-colors duration-300 ${
+        className={`relative z-[4] arena-feed-pop sb-crystal-cut px-2.5 py-1.5 lg:px-3 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs transition-colors duration-300 ${
           flashEvent === "LIQUIDATION" ||
           flashEvent === "STOP_LOSS" ||
-          (!showConceptCallout && latestCharEvent?.type === "LIQUIDATED")
-            ? "border-rose-500/80 bg-[#2a0912] text-rose-100"
-            : flashEvent === "TAKE_PROFIT"
-            ? "border-emerald-400/85 bg-[#042c24] text-emerald-50"
-            : flashEvent === "TAKE_PROFIT_RECKLESS"
-            ? "border-amber-400/85 bg-[#291906] text-amber-50"
-            : showConceptCallout && latestConceptEvent?.tone === "rose"
-            ? "border-rose-500/75 bg-[#290913] text-rose-100"
-            : showConceptCallout && latestConceptEvent?.tone === "emerald"
-            ? "border-emerald-400/65 bg-[#052620] text-emerald-50"
-            : showConceptCallout && latestConceptEvent?.tone === "amber"
-            ? "border-amber-400/65 bg-[#241707] text-amber-100"
-            : !showConceptCallout && latestCharEvent?.type === "PANIC_SELL"
-            ? "border-amber-400/60 bg-[#241707] text-amber-100"
+          flashEvent === "TAKE_PROFIT_RECKLESS" ||
+          (!showConceptCallout &&
+            (latestCharEvent?.type === "LIQUIDATED" || latestCharEvent?.type === "PANIC_SELL")) ||
+          (showConceptCallout &&
+            (latestConceptEvent?.tone === "rose" || latestConceptEvent?.tone === "amber"))
+            ? "sb-crystal-cut--crimson text-rose-100"
+            : flashEvent === "TAKE_PROFIT" ||
+              (showConceptCallout && latestConceptEvent?.tone === "emerald")
+            ? "sb-crystal-cut--emerald text-emerald-50"
             : !showConceptCallout &&
               (latestCharEvent?.type === "TAKE_PROFIT" || latestCharEvent?.type === "HOLD")
-            ? "border-[#00f5d4]/50 bg-[#052026] text-cyan-50"
-            : "border-sky-400/35 bg-[#061224] text-slate-100"
+            ? "sb-crystal-cut--cyan text-cyan-50"
+            : "sb-crystal-cut--sapphire text-slate-100"
         }`}
         data-testid="chart-lesson-callout"
       >
         {flashEvent === "STOP_LOSS" ? (
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-rose-500/30 text-rose-200 border border-rose-500/70">
+            <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-rose-500/25 text-rose-200 border border-rose-400/70">
               STOP HIT
             </span>
             <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
@@ -709,7 +724,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           </div>
         ) : flashEvent === "TAKE_PROFIT" ? (
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-emerald-500/30 text-emerald-200 border border-emerald-400/70">
+            <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-emerald-500/25 text-emerald-200 border border-emerald-400/70">
               GOAL HIT
             </span>
             <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
@@ -718,17 +733,17 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           </div>
         ) : flashEvent === "TAKE_PROFIT_RECKLESS" ? (
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-amber-500/30 text-amber-200 border border-amber-400/75">
+            <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-rose-500/25 text-rose-200 border border-rose-400/75">
               LUCKY TP · CAP ACTIVE
             </span>
-            <span className="font-semibold text-amber-50 leading-tight line-clamp-2 sm:truncate">
+            <span className="font-semibold text-rose-50 leading-tight line-clamp-2 sm:truncate">
               Lucky TP hit without a safety net or oversized bet — Discipline Cap active.
             </span>
           </div>
         ) : showConceptCallout && latestConceptEvent ? (
           <>
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <span className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 bg-cyan-500/20 text-[#00f5d4] border border-[#00f5d4]/55">
+              <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-cyan-500/20 text-[#00f5d4] border border-[#00f5d4]/55">
                 {latestConceptEvent.conceptName}
               </span>
               <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
@@ -743,11 +758,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           <>
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span
-                className="font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0"
+                className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0"
                 style={{
-                  backgroundColor: `${latestCharEvent.accentColor}26`,
-                  color: latestCharEvent.accentColor,
-                  border: `1px solid ${latestCharEvent.accentColor}66`,
+                  backgroundColor: `${latestCharCrystalColor}26`,
+                  color: latestCharCrystalColor,
+                  border: `1px solid ${latestCharCrystalColor}66`,
                 }}
               >
                 {latestCharEvent.characterName}
@@ -772,7 +787,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
 
       {/* HERO Crystal SVG Chart Surface (282-296px phone, 344-348px desktop, live 28s follow camera + bold TP/SL bands) */}
       <div
-        className={`relative w-full overflow-hidden rounded-lg border bg-[#030711]/95 transition-colors duration-300 ${regimeVis.frameClass} ${flashClass}`}
+        className={`sb-crystal-cut sb-crystal-cut--diamond relative w-full overflow-hidden transition-colors duration-300 ${regimeVis.frameClass} ${flashClass}`}
         data-testid="arena-chart-surface"
         data-zoom-mode={zoomMode}
       >
@@ -1027,14 +1042,14 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 width={isMobileViewport ? 186 : 232}
                 height={18}
                 rx={4}
-                fill="rgba(45, 24, 5, 0.94)"
-                stroke="#f59e0b"
+                fill="rgba(45, 7, 18, 0.94)"
+                stroke="#f43f5e"
                 strokeWidth="1.1"
               />
               <text
                 x={Math.max(marginLeft + 15, width - marginRight - (isMobileViewport ? 187 : 233))}
                 y={marginTop + plotH - 10}
-                fill="#fcd34d"
+                fill="#ffe4e6"
                 fontSize={isMobileViewport ? "9" : "10"}
                 fontFamily="monospace"
                 fontWeight="bold"
@@ -1292,7 +1307,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                         cy={exitY}
                         r="13"
                         fill="none"
-                        stroke="#f59e0b"
+                        stroke="#f43f5e"
                         strokeWidth="2.8"
                         className="arena-tp-ring"
                       />
@@ -1340,26 +1355,26 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         </svg>
       </div>
 
-      {/* Clean Legend Footer (hidden on mobile during live mission so Top Strip + Hero Chart + Slim Rival Bar + Thumb Deck fit 390x844 with zero scroll) */}
+      {/* Clean Legend Footer (strict cyan/crimson palette — zero amber; full bot names unclipped) */}
       <div
         className={`relative z-[4] ${
           compactMobile ? "hidden lg:flex" : "flex"
         } flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400`}
       >
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-          <span className="inline-flex items-center gap-1.5 text-[#00f5d4]">
+          <span className="inline-flex items-center gap-1.5 text-[#00f5d4] whitespace-nowrap">
             <span className="inline-block h-2 w-2 rounded-full bg-[#00f5d4]" />
             Aegis
           </span>
-          <span className="inline-flex items-center gap-1.5 text-sky-300">
+          <span className="inline-flex items-center gap-1.5 text-sky-300 whitespace-nowrap">
             <span className="inline-block h-2 w-2 rounded-full bg-[#38bdf8]" />
             Diamond Hands
           </span>
-          <span className="inline-flex items-center gap-1.5 text-amber-300">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#f59e0b]" />
+          <span className="inline-flex items-center gap-1.5 text-cyan-200 whitespace-nowrap">
+            <span className="inline-block h-2 w-2 rounded-full bg-[#67e8f9]" />
             Paper Hands
           </span>
-          <span className="inline-flex items-center gap-1.5 text-rose-400">
+          <span className="inline-flex items-center gap-1.5 text-rose-400 whitespace-nowrap">
             <span className="inline-block h-2 w-2 rounded-full bg-[#f43f5e]" />
             FOMO
           </span>

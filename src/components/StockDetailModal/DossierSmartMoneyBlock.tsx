@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { ExternalLink, AlertCircle } from "lucide-react";
+import { CrystalFacetsOverlay } from "../ui/CrystalSlab";
 
 export type SmartMoneySource = "13f" | "insider" | "congress";
 
@@ -187,15 +188,15 @@ function getActionBadgeClasses(action: SmartMoneyAction): string {
     case "BUY":
     case "ADD":
     case "NEW":
-      return "bg-[#00ff9d]/12 text-[#00ff9d] border-[#00ff9d]/40";
+      return "bg-[#00ff9d]/15 text-[#00ff9d] border-[#00ff9d]/50";
     case "SELL":
     case "TRIM":
     case "EXITED":
-      return "bg-rose-500/12 text-rose-300 border-rose-500/40";
+      return "bg-rose-500/15 text-rose-200 border-rose-400/50";
     case "UNCHANGED":
     case "HELD":
     default:
-      return "bg-slate-800/70 text-slate-300 border-slate-600/50";
+      return "bg-[#071c2b]/80 text-cyan-100/85 border-[#88eeff]/30";
   }
 }
 
@@ -323,29 +324,29 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
   return (
     <section
       aria-labelledby="dossier-smart-money-heading"
-      className="border border-[#00f5d4]/25 bg-[#04141d]/70 p-5 space-y-4"
+      className="sb-arena-crystal-panel sb-accent-teal relative p-4 sm:p-5 space-y-4"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#00f5d4]/15 pb-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#88eeff]/18 pb-3.5">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2.5 flex-wrap">
             <h3
               id="dossier-smart-money-heading"
-              className="text-sm font-display font-bold uppercase tracking-wider text-[#e6fbff]"
+              className="text-sm font-display font-bold uppercase tracking-wider text-[#ecfdff]"
             >
               Smart Money
             </h3>
             {trackedHolderSummary && (
-              <span className="text-[11px] font-mono text-cyan-300/90">
+              <span className="inline-flex items-center px-2.5 py-0.5 text-[10px] font-mono leading-snug text-cyan-100 border border-[#88eeff]/30 bg-[#061a28]/85">
                 {trackedHolderSummary}
               </span>
             )}
           </div>
-          <p className="text-xs font-sans text-slate-400">
+          <p className="text-xs font-sans text-cyan-100/75">
             Unified ledger of institutional, insider, and congressional activity, newest first.
           </p>
         </div>
 
-        {/* Filter Pills */}
+        {/* Filter Crystal Controls */}
         <div
           role="group"
           aria-label="Filter Smart Money sources"
@@ -355,13 +356,14 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
             type="button"
             aria-pressed={filter === "all"}
             onClick={() => setFilter("all")}
-            className={`px-2.5 py-1 text-[11px] font-mono font-bold border transition-colors cursor-pointer ${
+            className={`sb-crystal-slab sb-crystal-slab--interactive relative min-h-[40px] px-3.5 py-1 text-[11px] font-mono font-bold transition-all cursor-pointer ${
               filter === "all"
-                ? "bg-[#00f5d4] text-slate-950 border-[#00f5d4]"
-                : "bg-[#020810] text-slate-300 border-[#00f5d4]/25 hover:border-[#00f5d4]/60 hover:text-white"
+                ? "sb-crystal-slab--cyan text-white"
+                : "sb-crystal-slab--diamond text-cyan-100/80 hover:text-white"
             }`}
           >
-            All ({counts.all})
+            <CrystalFacetsOverlay />
+            <span className="relative z-10">All ({counts.all})</span>
           </button>
           {filterPills.map((pill) => {
             const active = filter === pill.id;
@@ -371,26 +373,27 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
                 type="button"
                 aria-pressed={active}
                 onClick={() => handleTogglePill(pill.id)}
-                className={`px-2.5 py-1 text-[11px] font-mono font-bold border transition-colors cursor-pointer ${
+                className={`sb-crystal-slab sb-crystal-slab--interactive relative min-h-[40px] px-3.5 py-1 text-[11px] font-mono font-bold transition-all cursor-pointer ${
                   active
-                    ? "bg-[#00f5d4] text-slate-950 border-[#00f5d4]"
-                    : "bg-[#020810] text-slate-300 border-[#00f5d4]/25 hover:border-[#00f5d4]/60 hover:text-white"
+                    ? "sb-crystal-slab--cyan text-white"
+                    : "sb-crystal-slab--diamond text-cyan-100/80 hover:text-white"
                 }`}
               >
-                {pill.label}
+                <CrystalFacetsOverlay />
+                <span className="relative z-10">{pill.label}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Plain chamberStatus / real source-failure notices */}
+      {/* Plain chamberStatus / real source-failure notices (strict sapphire crystal, zero amber) */}
       {!loading && activeNotices.length > 0 && (
         <div
           role="status"
-          className="px-3.5 py-2.5 bg-amber-950/35 border border-amber-500/35 flex items-start gap-2 text-xs font-sans text-amber-200"
+          className="sb-crystal-cut sb-crystal-cut--sapphire px-3.5 py-2.5 flex items-start gap-2 text-xs font-sans text-sky-100"
         >
-          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <AlertCircle className="w-4 h-4 text-sky-300 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             {activeNotices.map((msg, i) => (
               <p key={i}>{msg}</p>
@@ -402,30 +405,30 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
       {loading ? (
         <div
           aria-label="Loading Smart Money ledger"
-          className="divide-y divide-[#00f5d4]/12 animate-pulse"
+          className="space-y-2 animate-pulse"
         >
           {[0, 1, 2].map((i) => (
-            <div key={i} className="py-3 flex items-center justify-between gap-4">
-              <div className="h-4 w-48 bg-slate-700/40" />
-              <div className="h-4 w-24 bg-slate-800/50" />
+            <div key={i} className="sb-crystal-cut sb-crystal-cut--diamond p-3 flex items-center justify-between gap-4">
+              <div className="h-4 w-48 bg-cyan-950/70" />
+              <div className="h-4 w-24 bg-cyan-950/50" />
             </div>
           ))}
         </div>
       ) : visibleRows.length === 0 ? (
-        <div className="py-5 text-center space-y-1.5">
-          <p className="text-sm font-sans text-slate-300">No recent trades</p>
+        <div className="sb-crystal-cut sb-crystal-cut--diamond py-5 px-4 text-center space-y-1.5">
+          <p className="text-sm font-sans text-white">No recent trades</p>
           {activeNotices.length > 0 && (
-            <p className="text-xs font-mono text-amber-300/90">
+            <p className="text-xs font-mono text-sky-200">
               Source status: {activeNotices.join(" ")}
             </p>
           )}
         </div>
       ) : (
-        <ul className="divide-y divide-[#00f5d4]/14">
+        <ul className="space-y-2">
           {visibleRows.map((row) => (
             <li
               key={row.id}
-              className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4"
+              className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4"
             >
               {/* Who + source tag */}
               <div className="min-w-0 flex-1">
@@ -433,30 +436,30 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
                   <span className="text-xs sm:text-sm font-sans font-semibold text-white truncate">
                     {row.who}
                   </span>
-                  <span className="px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-[#020810] border border-[#00f5d4]/25 text-cyan-300 shrink-0">
+                  <span className="sb-crystal-gem-pill px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-[#051a27]/90 border border-[#88eeff]/35 text-cyan-200 shrink-0">
                     {SOURCE_BADGE_LABELS[row.source]}
                   </span>
                 </div>
                 {(row.roleOrChamber || row.changeLabel) && (
-                  <p className="text-[11px] font-sans text-slate-400 truncate mt-0.5">
+                  <p className="text-[11px] font-sans text-cyan-100/70 truncate mt-0.5">
                     {[row.roleOrChamber, row.changeLabel].filter(Boolean).join(" · ")}
                   </p>
                 )}
               </div>
 
               {/* Action, Size / Disclosed Range, Date */}
-              <div className="flex items-center gap-3 sm:gap-4 shrink-0 text-xs font-mono tabular-nums-strict flex-wrap">
+              <div className="flex items-center gap-3 sm:gap-3.5 shrink-0 text-xs font-mono tabular-nums-strict flex-wrap">
                 <span
-                  className={`px-2 py-0.5 text-[11px] font-bold uppercase border ${getActionBadgeClasses(row.action)}`}
+                  className={`sb-crystal-gem-pill px-2.5 py-0.5 text-[10px] font-bold uppercase border ${getActionBadgeClasses(row.action)}`}
                 >
                   {row.action}
                 </span>
 
-                <span className="text-slate-100 font-semibold min-w-[110px] sm:text-right">
+                <span className="text-white font-semibold min-w-[110px] sm:text-right">
                   {row.sizeDisplay}
                 </span>
 
-                <span className="text-slate-400 min-w-[84px] sm:text-right">
+                <span className="text-cyan-100/70 min-w-[84px] sm:text-right">
                   {formatRowDate(row.dateIso)}
                 </span>
 
@@ -466,7 +469,7 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`View filing for ${row.who}`}
-                    className="text-cyan-400 hover:text-white transition-colors"
+                    className="inline-flex items-center justify-center w-8 h-8 border border-[#88eeff]/30 bg-[#051a27]/80 text-cyan-200 hover:text-white hover:border-[#00f5d4]/70 transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>

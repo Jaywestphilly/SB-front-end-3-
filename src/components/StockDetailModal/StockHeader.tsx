@@ -13,6 +13,47 @@ import {
 import { triggerHaptic } from "../../utils/haptics";
 import { computeDeterministicSignal, getSBScoreColor } from "../../utils/signalCalculator";
 import { formatChartTooltipDateEt } from "../../utils/chartFormatters";
+import { CrystalFacetsOverlay } from "../ui/CrystalSlab";
+
+function getCrystalScoreLozengeTone(score: number | null): {
+  pillClass: string;
+  dotClass: string;
+  textClass: string;
+} {
+  if (score === null) {
+    return {
+      pillClass: "border-sky-300/45 bg-sky-500/15 text-sky-200",
+      dotClass: "bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.8)]",
+      textClass: "text-sky-100",
+    };
+  }
+  if (score >= 75) {
+    return {
+      pillClass: "border-[#00ff9d]/55 bg-[#00ff9d]/16 text-[#c7ffe7]",
+      dotClass: "bg-[#00ff9d] shadow-[0_0_8px_rgba(0,255,157,0.85)]",
+      textClass: "text-[#00ff9d]",
+    };
+  }
+  if (score >= 60) {
+    return {
+      pillClass: "border-[#00f5d4]/55 bg-[#00f5d4]/15 text-[#d9ffff]",
+      dotClass: "bg-[#00f5d4] shadow-[0_0_8px_rgba(0,245,212,0.85)]",
+      textClass: "text-[#00f5d4]",
+    };
+  }
+  if (score >= 40) {
+    return {
+      pillClass: "border-sky-300/50 bg-sky-500/16 text-sky-100",
+      dotClass: "bg-sky-300 shadow-[0_0_8px_rgba(56,189,248,0.8)]",
+      textClass: "text-sky-200",
+    };
+  }
+  return {
+    pillClass: "border-rose-400/55 bg-rose-500/16 text-rose-200",
+    dotClass: "bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.85)]",
+    textClass: "text-rose-300",
+  };
+}
 
 export interface StockHeaderProps {
   stock: StockTicker;
@@ -101,11 +142,12 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
         : computeDeterministicSignal(stock).score;
 
   const sbStyle = getSBScoreColor(displayScore);
+  const scoreTone = getCrystalScoreLozengeTone(displayScore);
 
   return (
     <>
-      {/* Modal Top Header (Symbol, Name, Actions) */}
-      <div className="flex items-center justify-between p-4 sm:p-6 pb-4 border-b border-[#00f5d4]/20 relative z-10 bg-[#020608]/95 backdrop-blur-xl">
+      {/* Modal Top Header (Symbol, Name, Crystal Jewel Actions) */}
+      <div className="flex items-center justify-between gap-3 p-3.5 sm:p-5 pb-3.5 border-b border-[#88eeff]/20 relative z-10 bg-gradient-to-b from-[#071824]/92 via-[#04101a]/88 to-[#030b14]/82 backdrop-blur-xl">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -115,13 +157,16 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
               toggleStarredTicker(stock.symbol);
               triggerHaptic("light");
             }}
-            className="group p-1.5 -ml-1.5 rounded-full hover:bg-[#00f5d4]/10 transition-colors cursor-pointer"
+            className={`sb-crystal-slab ${
+              isStarred ? "sb-crystal-slab--cyan" : "sb-crystal-slab--diamond"
+            } group relative inline-flex items-center justify-center min-h-[48px] min-w-[48px] p-0 shrink-0 cursor-pointer`}
           >
+            <CrystalFacetsOverlay variant="keycap" />
             <Star
-              className={`w-5 h-5 transition-all duration-300 ${
+              className={`relative z-10 w-5 h-5 transition-all duration-300 ${
                 isStarred
-                  ? "fill-[#00f5d4] text-[#00f5d4] scale-110"
-                  : "text-slate-400 group-hover:text-[#00f5d4]"
+                  ? "fill-[#00f5d4] text-[#00f5d4] drop-shadow-[0_0_8px_rgba(0,245,212,0.85)] scale-105"
+                  : "text-cyan-100/80 group-hover:text-[#00f5d4]"
               }`}
             />
           </button>
@@ -142,35 +187,35 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
                 <span
                   className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
                     dossierUnavailable
-                      ? "bg-rose-400"
+                      ? "bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.8)]"
                       : isQuotePending
-                        ? "bg-sky-400"
-                        : "bg-[#00ff9d]"
+                        ? "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"
+                        : "bg-[#00ff9d] shadow-[0_0_8px_rgba(0,255,157,0.85)]"
                   }`}
                 />
               </span>
-              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-none font-display">
+              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-none font-display drop-shadow-[0_2px_10px_rgba(0,245,212,0.22)]">
                 {stock.symbol}
               </h2>
               {!isQuotePending && displayScore !== null ? (
                 <div
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 border transition-all ${sbStyle.badgeClass}`}
+                  className={`sb-crystal-gem-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 border transition-all ${scoreTone.pillClass}`}
                   title={`Stock Bloc Rating: ${displayScore}/100 (${sbStyle.tier})`}
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${sbStyle.dotClass}`} />
-                  <span className={`text-[10px] font-mono font-black tracking-tight ${sbStyle.textClass}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${scoreTone.dotClass}`} />
+                  <span className={`text-[10px] font-mono font-black tracking-tight ${scoreTone.textClass}`}>
                     SB {displayScore}
                   </span>
                 </div>
               ) : dossierUnavailable ? (
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-rose-400/45 bg-rose-500/12 text-rose-300">
+                <div className="sb-crystal-gem-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-rose-400/50 bg-rose-500/15 text-rose-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
                   <span className="text-[10px] font-mono font-bold tracking-wider">
                     Unavailable
                   </span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-sky-400/45 bg-sky-500/12 text-sky-300">
+                <div className="sb-crystal-gem-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-sky-400/50 bg-sky-500/15 text-sky-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
                   <span className="text-[10px] font-mono font-bold tracking-wider">
                     {isQuotePending ? "Quote delayed" : "Score unavailable"}
@@ -178,7 +223,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
                 </div>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-cyan-200/75 font-medium mt-1 truncate">
+            <p className="text-xs sm:text-sm text-cyan-100/80 font-medium mt-1 truncate">
               {stock.name}
             </p>
           </div>
@@ -189,17 +234,19 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
             type="button"
             aria-label={`Share ${stock.symbol}`}
             onClick={() => onShare(stock)}
-            className="p-2 sm:p-2.5 bg-[#04141d]/90 border border-[#00f5d4]/25 text-cyan-200 hover:border-[#00f5d4]/60 hover:text-white transition-colors cursor-pointer"
+            className="sb-crystal-slab sb-crystal-slab--cyan relative inline-flex items-center justify-center min-h-[48px] min-w-[48px] p-0 text-cyan-100 hover:text-white cursor-pointer"
           >
-            <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
+            <CrystalFacetsOverlay variant="keycap" />
+            <Share2 className="relative z-10 w-4 h-4 sm:w-5 sm:h-5" />
           </button>
           <button
             type="button"
             aria-label="Close ticker dossier"
             onClick={onClose}
-            className="p-2 sm:p-2.5 bg-[#04141d]/90 border border-[#00f5d4]/25 text-cyan-200 hover:border-[#00f5d4]/60 hover:text-white transition-colors cursor-pointer"
+            className="sb-crystal-slab sb-crystal-slab--diamond relative inline-flex items-center justify-center min-h-[48px] min-w-[48px] p-0 text-cyan-100 hover:text-white cursor-pointer"
           >
-            <X className="w-4 h-4 sm:w-5 sm:h-5" />
+            <CrystalFacetsOverlay variant="keycap" />
+            <X className="relative z-10 w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
       </div>
@@ -284,13 +331,13 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
                       : `Past ${timeframe}`}
                 </span>
                 {isHovered && hoveredPoint && (
-                  <span className="text-xs text-[#00f5d4] font-mono bg-[#04141d] px-2.5 py-0.5 border border-[#00f5d4]/40">
+                  <span className="sb-crystal-gem-pill text-xs text-[#c7ffff] font-mono bg-[#051a26]/90 px-2.5 py-0.5 border border-[#00f5d4]/45">
                     {formatChartTooltipDateEt(hoveredPoint, timeframe)}
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 mt-1.5 text-[11px] font-mono text-slate-400">
-                <Clock className="w-3 h-3 text-cyan-400/75 shrink-0" />
+              <div className="flex items-center gap-1.5 mt-1.5 text-[11px] font-mono text-cyan-100/70">
+                <Clock className="w-3 h-3 text-cyan-300/80 shrink-0" />
                 <span>
                   {quoteSession.asOfEt
                     ? `As of ${quoteSession.asOfEt}`
@@ -303,11 +350,11 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
 
         {/* Sector / Category Tags */}
         {stock.tags && stock.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 sm:justify-end max-w-[280px]">
+          <div className="flex flex-wrap gap-1.5 sm:justify-end max-w-[300px]">
             {stock.tags.slice(0, 4).map((tag, idx) => (
               <span
                 key={idx}
-                className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 bg-[#04141d]/90 border border-[#00f5d4]/25 text-cyan-200/90"
+                className="sb-crystal-gem-pill text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 bg-[#061824]/85 border border-[#88eeff]/30 text-cyan-100/95"
               >
                 {tag}
               </span>

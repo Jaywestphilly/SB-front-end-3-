@@ -12,6 +12,19 @@
   --crystal-cut-lg: 18px;
 }
 
+/* Keep anchored/scrolled headings, leaderboard rows, and lesson feed clear of floating header & dock */
+html {
+  scroll-padding-top: 84px;
+  scroll-padding-bottom: 112px;
+}
+
+@media (min-width: 1024px) {
+  html {
+    scroll-padding-top: 76px;
+    scroll-padding-bottom: 40px;
+  }
+}
+
 /* ==========================================================================
    DEEP DARK COMMAND-SPACE SITE & MENU BACKGROUNDS (Slice 1)
    Rich, calm deep navy-teal command space — never flat #000000 void.
@@ -646,7 +659,9 @@ html.day-mode [data-testid="how-to-play-modal"] .sb-crystal-slab {
 html.day-mode [data-testid="the-arena-root"] .sb-crystal-cut,
 html.day-mode > body > [data-testid="arena-execution-deck"] .sb-crystal-cut,
 html.day-mode [data-testid="auth-modal-dialog"] .sb-crystal-cut,
-html.day-mode [data-testid="how-to-play-modal"] .sb-crystal-cut {
+html.day-mode [data-testid="how-to-play-modal"] .sb-crystal-cut,
+html.day-mode .sb-fold-modal-dialog .sb-crystal-cut,
+html.day-mode .sb-crystal-video-card .sb-crystal-cut {
   filter: none;
   color: #ffffff !important;
 }
@@ -664,6 +679,7 @@ html.day-mode .sb-crystal-card-shell > .sb-crystal-card {
 }
 
 html.day-mode .sb-crystal-slab img,
+html.day-mode .sb-fold-modal-dialog .sb-crystal-slab img,
 html.day-mode [data-testid="the-arena-root"] .sb-crystal-slab img,
 html.day-mode > body > [data-testid="arena-execution-deck"] .sb-crystal-slab img,
 html.day-mode [data-testid="auth-modal-dialog"] .sb-crystal-slab img,
@@ -671,6 +687,8 @@ html.day-mode [data-testid="how-to-play-modal"] .sb-crystal-slab img,
 html.day-mode [data-testid="crystal-mobile-menu"] img,
 html.day-mode .sb-crystal-card img,
 html.day-mode .sb-crystal-video-card img,
+html.day-mode .sb-crystal-video-card iframe,
+html.day-mode .sb-fold-modal-dialog img,
 html.day-mode [data-testid="home-hero-arena-cta"] img,
 html.day-mode [data-testid="home-hero-subscribe-cta"] img,
 html.day-mode [data-testid="home-hero-shop-cta"] img,
@@ -743,16 +761,19 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
     0 20px 38px -14px rgba(1, 5, 14, 0.88) !important;
 }
 
-/* Tighter inset on compact Arena crystal controls so bar-base.webp bevel edges frame text cleanly */
+/* Tighter inset on compact Arena, Dossier, Video & Modal crystal controls so bar-base.webp bevel edges frame text cleanly */
 [data-testid="the-arena-root"] .sb-crystal-slab .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
 [data-testid="arena-execution-deck"] .sb-crystal-slab .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
-[data-testid="auth-modal-dialog"] .sb-crystal-slab .sb-crystal-facets[data-crystal-frame-variant="slab"]::before {
+[data-testid="auth-modal-dialog"] .sb-crystal-slab .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
+.sb-fold-modal-dialog .sb-crystal-slab .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
+.sb-crystal-video-card .sb-crystal-slab .sb-crystal-facets[data-crystal-frame-variant="slab"]::before {
   inset: 3px 6px;
 }
 
 [data-testid="the-arena-root"] .sb-crystal-slab--crimson .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
 [data-testid="arena-execution-deck"] .sb-crystal-slab--crimson .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
-[data-testid="auth-modal-dialog"] .sb-crystal-slab--crimson .sb-crystal-facets[data-crystal-frame-variant="slab"]::before {
+[data-testid="auth-modal-dialog"] .sb-crystal-slab--crimson .sb-crystal-facets[data-crystal-frame-variant="slab"]::before,
+.sb-fold-modal-dialog .sb-crystal-slab--crimson .sb-crystal-facets[data-crystal-frame-variant="slab"]::before {
   background: linear-gradient(162deg, rgba(66, 12, 28, 0.56) 0%, rgba(32, 6, 15, 0.9) 54%, rgba(18, 3, 9, 0.95) 100%);
 }
 
@@ -816,6 +837,7 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   .sb-crystal-card-depth,
   .sb-crystal-card,
   .sb-crystal-cut,
+  .sb-crystal-video-card,
   .sb-crystal-dock-keycap,
   .sb-crystal-dock-plinth,
   .sb-x-menu a.sb-crystal-slab,
@@ -1019,15 +1041,23 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   }
 }
 
+/* Normal-size floating crystal play gem (48px) */
 .sb-x-play {
-  width: var(--sb-x-play) !important;
-  height: var(--sb-x-play) !important;
-  min-width: var(--sb-x-play) !important;
-  min-height: var(--sb-x-play) !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
   padding: 0 !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), filter 200ms ease;
+}
+
+.group:hover .sb-x-play,
+.group:focus-visible .sb-x-play {
+  transform: scale(1.06);
+  filter: brightness(1.12) drop-shadow(0 0 14px rgba(0, 245, 212, 0.65));
 }
 
 .sb-x-chip,
@@ -1198,13 +1228,15 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
     0 12px 24px -10px rgba(1, 5, 12, 0.86) !important;
 }
 
-/* YouTube Crystal Video Card Frame & Dark Crystal Lower Facet (no flat black title bar) */
+/* YouTube Floating Crystal Video Slab & Clear Crystal Lower Facet (zero flat black title bar) */
 .sb-crystal-video-card {
   position: relative;
   isolation: isolate;
   background:
-    linear-gradient(164deg, rgba(12, 34, 56, 0.72) 0%, rgba(4, 14, 28, 0.88) 100%);
-  border: 1px solid rgba(186, 230, 253, 0.34);
+    radial-gradient(ellipse 84% 48% at 18% 6%, rgba(165, 243, 252, 0.16) 0%, transparent 64%),
+    radial-gradient(ellipse 72% 48% at 88% 92%, rgba(0, 245, 212, 0.13) 0%, transparent 68%),
+    linear-gradient(164deg, rgba(14, 38, 62, 0.78) 0%, rgba(5, 16, 32, 0.92) 55%, rgba(3, 11, 22, 0.96) 100%);
+  border: 1px solid rgba(186, 230, 253, 0.42);
   clip-path: polygon(
     14px 0,
     calc(100% - 14px) 0,
@@ -1216,17 +1248,100 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
     0 14px
   );
   box-shadow:
-    inset 0 1px 0 rgba(240, 252, 255, 0.45),
-    inset 0 -1px 0 rgba(0, 245, 212, 0.22),
-    0 14px 28px rgba(1, 6, 14, 0.68);
+    inset 0 1px 0 rgba(245, 253, 255, 0.58),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.28),
+    inset 1px 0 0 rgba(186, 230, 253, 0.22),
+    inset -1px 0 0 rgba(56, 189, 248, 0.22),
+    0 18px 34px -10px rgba(1, 5, 14, 0.86);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.sb-crystal-video-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 11%),
+    linear-gradient(135deg, rgba(165, 243, 252, 0.12) 0%, transparent 28%, transparent 72%, rgba(0, 245, 212, 0.1) 100%);
+}
+
+.sb-crystal-video-card:hover {
+  border-color: rgba(0, 245, 212, 0.62);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 253, 255, 0.7),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.42),
+    0 22px 40px -10px rgba(1, 5, 14, 0.94),
+    0 0 22px -10px rgba(0, 245, 212, 0.45);
+}
+
+.sb-crystal-video-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(186, 230, 253, 0.36);
+  clip-path: polygon(
+    9px 0,
+    calc(100% - 9px) 0,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0 calc(100% - 9px),
+    0 9px
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 18px rgba(1, 5, 14, 0.55);
 }
 
 .sb-crystal-video-facet {
+  position: relative;
+  z-index: 3;
   background:
-    linear-gradient(180deg, rgba(11, 32, 54, 0.62) 0%, rgba(5, 18, 34, 0.76) 100%);
-  border-top: 1px solid rgba(186, 230, 253, 0.24);
-  backdrop-filter: blur(12px) saturate(145%);
-  -webkit-backdrop-filter: blur(12px) saturate(145%);
+    linear-gradient(176deg, rgba(18, 48, 76, 0.52) 0%, rgba(9, 28, 48, 0.66) 52%, rgba(5, 18, 34, 0.76) 100%);
+  border-top: 1px solid rgba(186, 230, 253, 0.34);
+  box-shadow: inset 0 1px 0 rgba(240, 252, 255, 0.24);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* SB Score Crystal Factor Bar Track & Energy Fill */
+.sb-crystal-score-track {
+  position: relative;
+  height: 10px;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(3, 10, 20, 0.94) 0%, rgba(7, 20, 36, 0.88) 100%);
+  border: 1px solid rgba(165, 243, 252, 0.28);
+  clip-path: polygon(
+    4px 0,
+    calc(100% - 4px) 0,
+    100% 50%,
+    calc(100% - 4px) 100%,
+    4px 100%,
+    0 50%
+  );
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.72);
+}
+
+.sb-crystal-score-fill {
+  position: relative;
+  height: 100%;
+  transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+.sb-crystal-score-fill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 5px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
 }
 
 @media (max-width: 639px) {

@@ -663,7 +663,8 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="sb-terminal-frame sb-accent-teal sb-fold-modal-panel sb-liquid-glass-modal w-full max-w-4xl max-h-[92vh] overflow-y-auto custom-scrollbar shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+        data-testid="dossier-crystal-modal"
+        className="sb-terminal-frame sb-arena-crystal-panel sb-x-sheet sb-accent-teal sb-fold-modal-panel sb-liquid-glass-modal w-full max-w-4xl max-h-[92dvh] overflow-y-auto custom-scrollbar shadow-[0_28px_88px_rgba(0,0,0,0.88)]"
         onClick={(e) => e.stopPropagation()}
       >
         <StockHeader
@@ -680,7 +681,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
           dossierUnavailable={dossierUnavailable}
         />
 
-        <div className="p-4 sm:p-6">
+        <div className="p-3.5 sm:p-6 pb-6 sm:pb-7">
           <div data-testid="dossier-two-pane" className="sb-fold-two-pane">
             {/* Left Pane (wide / unfolded / 2 segments): Price Chart + SB Score & Verdict */}
             <div data-testid="dossier-pane-left" className="sb-fold-pane-left space-y-5">
