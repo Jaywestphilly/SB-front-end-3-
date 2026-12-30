@@ -59,7 +59,7 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     // Card variant renders BOTH active mobile (<420px 2-shard) and desktop (>=420px 3-shard) shared WebP broken-stone frames
     const singleFrame = container.querySelector('[data-testid="crystal-card-single-frame"]') as HTMLImageElement | null;
     expect(singleFrame).not.toBeNull();
-    expect(singleFrame!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.barBase);
+    expect(singleFrame!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.cardSingle);
     expect(container.querySelector('[data-testid="crystal-card-mobile-seams"]')).toBeNull();
     expect(container.querySelector('[data-testid="crystal-card-desktop-seams"]')).toBeNull();
 

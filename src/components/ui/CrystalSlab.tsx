@@ -26,14 +26,15 @@ export interface CrystalSlabProps extends React.HTMLAttributes<HTMLDivElement> {
 export const CRYSTAL_FRAME_ASSETS = {
   cardWide: "/assets/crystal/card-wide.webp",
   cardMobile: "/assets/crystal/card-mobile.webp",
+  cardSingle: "/assets/crystal/card-single.webp",
   barBase: "/assets/crystal/bar-base.webp",
   gemBase: "/assets/crystal/gem-base.webp",
 } as const;
 
 /**
  * Shared photorealistic quartz crystal frame overlay.
- * Renders one of the 4 shared lightweight transparent WebP crystal frames:
- * - "card": one faceted quartz slab for the whole watchlist card (no split shards)
+ * Renders one of the shared lightweight transparent WebP crystal frames:
+ * - "card": one faceted smoked quartz slab on phone (card-single.webp, zero crack) and 3-zone slab on desktop (card-wide.webp)
  * - "slab": tapered faceted quartz crystal bar frame (Menu bars, Home CTAs, Search prism, Brand)
  * - "keycap": brilliant-cut 3D floating gemstone frame (Bottom Dock gems, COPILOT, MY BLOC, Search/Menu jewels)
  * Strictly decorative (aria-hidden, pointer-events-none) so it never blocks taps or scrolling.
@@ -58,7 +59,7 @@ export const CrystalFacetsOverlay: React.FC<{
         className={`sb-crystal-facets pointer-events-none absolute inset-0 w-full h-full z-[1] ${className}`}
       >
         <img
-          src={CRYSTAL_FRAME_ASSETS.barBase}
+          src={CRYSTAL_FRAME_ASSETS.cardSingle}
           alt=""
           aria-hidden="true"
           decoding="async"

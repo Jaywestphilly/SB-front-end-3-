@@ -118,19 +118,19 @@
     );
 }
 
-/* Frosted command-space header bar (no solid black top band; cleanly masks scrolled chips) */
+/* Frosted command-space header bar (translucent teal-navy crystal gradient, no solid black band) */
 .liquid-glass-header {
   background: linear-gradient(
     180deg,
-    rgba(4, 14, 26, 0.88) 0%,
-    rgba(4, 12, 22, 0.76) 80%,
-    rgba(4, 12, 22, 0.18) 100%
+    rgba(4, 17, 30, 0.92) 0%,
+    rgba(4, 15, 27, 0.86) 86%,
+    rgba(4, 15, 27, 0.68) 100%
   ) !important;
-  border-bottom: 1px solid rgba(186, 230, 253, 0.18) !important;
-  box-shadow: none !important;
+  border-bottom: 1px solid rgba(186, 230, 253, 0.2) !important;
+  box-shadow: 0 8px 22px -12px rgba(2, 10, 20, 0.72) !important;
   padding-top: env(safe-area-inset-top, 0px);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
 }
 
 /* ==========================================================================
@@ -273,58 +273,62 @@
 
 /* Clear Ice Diamond (Secondary menu bars, Search prism, More dock gem, neutral surfaces) */
 .sb-crystal-slab--diamond {
-  --crystal-img-filter: saturate(0.14) brightness(1.04) contrast(1.16);
-  --crystal-glow: rgba(206, 238, 255, 0.42);
-  --crystal-edge-aura: rgba(186, 230, 253, 0.28);
+  --crystal-img-filter: saturate(0.14) brightness(0.92) contrast(1.22);
+  --crystal-glow: rgba(206, 238, 255, 0.44);
+  --crystal-edge-aura: rgba(186, 230, 253, 0.3);
 }
 
 /* Luminous Ice Cyan (STOCK BLOC, WHAT CHANGED, THE ARENA, ARENA gem) */
 .sb-crystal-slab--cyan {
-  --crystal-img-filter: hue-rotate(0deg) saturate(0.95) brightness(0.98) contrast(1.16);
-  --crystal-glow: rgba(56, 218, 248, 0.56);
-  --crystal-edge-aura: rgba(0, 245, 212, 0.3);
+  --crystal-img-filter: hue-rotate(0deg) saturate(1.1) brightness(0.94) contrast(1.22);
+  --crystal-glow: rgba(56, 218, 248, 0.58);
+  --crystal-edge-aura: rgba(0, 245, 212, 0.32);
 }
 
 /* Glacial Oceanic Teal (MY BLOC, Live Status, neutral highlights) */
 .sb-crystal-slab--teal {
-  --crystal-img-filter: hue-rotate(-14deg) saturate(0.92) brightness(0.95) contrast(1.15);
-  --crystal-glow: rgba(45, 212, 191, 0.52);
-  --crystal-edge-aura: rgba(20, 184, 166, 0.28);
+  --crystal-img-filter: hue-rotate(-14deg) saturate(1.06) brightness(0.92) contrast(1.2);
+  --crystal-glow: rgba(45, 212, 191, 0.54);
+  --crystal-edge-aura: rgba(20, 184, 166, 0.3);
 }
 
 /* Cut Emerald (MARKETS, SUBSCRIBE ON YOUTUBE, Signed-In Chip — smoked mineral, NOT neon green) */
 .sb-crystal-slab--emerald {
-  --crystal-img-filter: hue-rotate(-44deg) saturate(1.08) brightness(0.9) contrast(1.18);
-  --crystal-glow: rgba(16, 224, 140, 0.56);
-  --crystal-edge-aura: rgba(16, 185, 129, 0.32);
+  --crystal-img-filter: hue-rotate(-44deg) saturate(1.18) brightness(0.88) contrast(1.24);
+  --crystal-glow: rgba(16, 224, 140, 0.58);
+  --crystal-edge-aura: rgba(16, 185, 129, 0.34);
 }
 
 /* Cut Cobalt Sapphire (COPILOT, DEVELOPERS, DEVS gem, Menu jewel) */
 .sb-crystal-slab--sapphire {
-  --crystal-img-filter: hue-rotate(36deg) saturate(1.22) brightness(0.96) contrast(1.18);
-  --crystal-glow: rgba(59, 130, 246, 0.58);
-  --crystal-edge-aura: rgba(59, 130, 246, 0.32);
+  --crystal-img-filter: hue-rotate(36deg) saturate(1.32) brightness(0.92) contrast(1.24);
+  --crystal-glow: rgba(59, 130, 246, 0.62);
+  --crystal-edge-aura: rgba(59, 130, 246, 0.36);
 }
 
 /* Luminous Amethyst token preserved for test contracts (not used as purple fill) */
 .sb-crystal-slab--amethyst {
-  --crystal-img-filter: saturate(0.14) brightness(1.02) contrast(1.16);
-  --crystal-glow: rgba(192, 132, 252, 0.58);
-  --crystal-edge-aura: rgba(192, 132, 252, 0.68);
+  --crystal-img-filter: saturate(0.16) brightness(0.86) contrast(1.24);
+  --crystal-glow: rgba(192, 132, 252, 0.78);
+  --crystal-edge-aura: rgba(192, 132, 252, 0.85);
 }
 
-/* Shop only: clear dark smoked diamond body + amethyst outer edge light ONLY (zero purple fill) */
+/* Shop only: dark smoked diamond body + crisp luminous amethyst outer rim ONLY (zero solid purple fill) */
 .sb-crystal-slab--amethyst-edge {
-  --crystal-img-filter: saturate(0.14) brightness(1.02) contrast(1.16);
-  --crystal-glow: rgba(192, 132, 252, 0.62);
-  --crystal-edge-aura: rgba(192, 132, 252, 0.72);
+  --crystal-img-filter: saturate(0.16) brightness(0.84) contrast(1.24);
+  --crystal-glow: rgba(192, 132, 252, 0.86);
+  --crystal-edge-aura: rgba(192, 132, 252, 0.92);
+  filter:
+    drop-shadow(0 8px 16px rgba(1, 5, 12, 0.82))
+    drop-shadow(0 0 2px rgba(216, 180, 254, 0.95))
+    drop-shadow(0 0 9px rgba(168, 85, 247, 0.76));
 }
 
 /* Topaz token preserved for test contracts (mapped to glacial teal to prevent orange/amber blocks) */
 .sb-crystal-slab--topaz {
-  --crystal-img-filter: hue-rotate(-14deg) saturate(0.92) brightness(0.95) contrast(1.15);
-  --crystal-glow: rgba(45, 212, 191, 0.52);
-  --crystal-edge-aura: rgba(20, 184, 166, 0.28);
+  --crystal-img-filter: hue-rotate(-14deg) saturate(1.06) brightness(0.92) contrast(1.2);
+  --crystal-glow: rgba(45, 212, 191, 0.54);
+  --crystal-edge-aura: rgba(20, 184, 166, 0.3);
 }
 
 .sb-crystal-slab--interactive:hover {
@@ -383,38 +387,14 @@
   filter: brightness(1.06);
 }
 
-/* Phone (<420px): ONE dark smoked crystal slab per card (bar-base bevel wall + smoked obsidian interior) */
+/* Phone (<420px): ONE photorealistic emerald-cut smoked obsidian slab (card-single.webp, zero crack, zero muddy wash) */
 .sb-crystal-card-stone-single {
   display: block;
-  filter: brightness(1.06) contrast(1.16) saturate(0.92);
+  filter: brightness(1.01) contrast(1.14) saturate(0.94);
 }
 
 .sb-crystal-card-stone-wide {
   display: none;
-}
-
-/* Dark smoked mineral crystal interior inside phone single-slab watchlist cards so white text & sparkline pop */
-.sb-crystal-facets[data-crystal-frame-variant="card"]::before {
-  content: "";
-  position: absolute;
-  inset: 5px 6px;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    linear-gradient(155deg, rgba(16, 44, 68, 0.36) 0%, rgba(4, 13, 25, 0.9) 46%, rgba(3, 9, 19, 0.95) 100%);
-  clip-path: polygon(
-    9px 0,
-    calc(100% - 9px) 0,
-    100% 9px,
-    100% calc(100% - 9px),
-    calc(100% - 9px) 100%,
-    9px 100%,
-    0 calc(100% - 9px),
-    0 9px
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(220, 246, 255, 0.28),
-    inset 0 -1px 0 rgba(0, 245, 212, 0.16);
 }
 
 /* Desktop & landscape (>=420px): authentic wider 3-zone dark smoked crystal stone from reference */
@@ -426,10 +406,6 @@
   .sb-crystal-card-stone-wide {
     display: block;
     filter: brightness(1.02) contrast(1.12) saturate(0.88);
-  }
-
-  .sb-crystal-facets[data-crystal-frame-variant="card"]::before {
-    display: none;
   }
 }
 
@@ -515,6 +491,13 @@
     brightness(1.12)
     drop-shadow(0 8px 14px rgba(1, 5, 12, 0.9))
     drop-shadow(0 0 12px var(--crystal-glow));
+}
+
+.sb-crystal-dock-keycap.sb-crystal-slab--amethyst-edge {
+  filter:
+    drop-shadow(0 8px 14px rgba(1, 5, 12, 0.9))
+    drop-shadow(0 0 2px rgba(216, 180, 254, 0.98))
+    drop-shadow(0 0 10px rgba(168, 85, 247, 0.85));
 }
 
 /* ==========================================================================
@@ -615,45 +598,29 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
    edge, lifted shadow. CSS only. Kills rounded teal bubbles on touched rows.
    ========================================================================== */
 .sb-crystal-cut {
-  --cut: 12px;
-  --cut-edge: rgba(186, 230, 253, 0.72);
-  --cut-glow: rgba(186, 230, 253, 0.28);
-  --cut-fill-a: rgba(10, 28, 48, 0.72);
-  --cut-fill-b: rgba(5, 16, 30, 0.78);
+  --cut: 10px;
+  --cut-edge: rgba(165, 235, 252, 0.36);
+  --cut-glow: rgba(186, 230, 253, 0.22);
+  --cut-fill-a: rgba(6, 18, 34, 0.78);
+  --cut-fill-b: rgba(3, 10, 20, 0.86);
   position: relative;
   isolation: isolate;
-  border: none !important;
-  border-radius: 0 !important;
+  border: 1px solid var(--cut-edge) !important;
+  border-radius: 8px !important;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 2px),
-    linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, transparent 28%),
-    linear-gradient(245deg, transparent 62%, rgba(255, 255, 255, 0.08) 100%),
     linear-gradient(168deg, var(--cut-fill-a) 0%, var(--cut-fill-b) 100%) !important;
-  clip-path: polygon(
-    var(--cut) 0,
-    calc(100% - var(--cut)) 0,
-    100% 10px,
-    100% calc(100% - 10px),
-    calc(100% - var(--cut)) 100%,
-    var(--cut) 100%,
-    0 calc(100% - 10px),
-    0 10px
-  );
-  box-shadow: none !important;
-  filter: drop-shadow(0 8px 12px rgba(1, 6, 14, 0.62));
+  clip-path: none;
+  box-shadow:
+    inset 0 1px 0 rgba(235, 250, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.14),
+    0 10px 22px -12px rgba(1, 6, 14, 0.78) !important;
+  filter: none;
   color: #ffffff;
 }
 
 .sb-crystal-cut::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent 8%, rgba(255, 255, 255, 0.8) 50%, transparent 92%) top 1px center / 72% 1px no-repeat,
-    linear-gradient(90deg, var(--cut-edge), transparent 5%, transparent 95%, var(--cut-edge));
-  opacity: 0.72;
-  clip-path: inherit;
+  content: none;
+  display: none;
 }
 
 .sb-crystal-cut--diamond { --cut-edge: rgba(226, 242, 255, 0.8); --cut-glow: rgba(186, 230, 253, 0.3); }
@@ -772,7 +739,7 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   display: block;
 }
 
-.sb-x-emblem img,
+.sb-x-emblem img:not(.sb-crystal-frame-img),
 .sb-x-emblem svg:not(.sb-x-emblem-spikes) {
   max-height: 26px;
   max-width: 26px;
@@ -781,8 +748,13 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
 .sb-x-status {
   width: auto !important;
   max-width: 100%;
-  padding-left: 10px !important;
-  padding-right: 10px !important;
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+.sb-x-status .sb-crystal-facets[data-crystal-frame-variant="slab"]::before {
+  inset: 3px 8px;
+  background: linear-gradient(162deg, rgba(8, 24, 42, 0.62) 0%, rgba(3, 10, 22, 0.92) 100%);
 }
 
 .sb-x-status .tabular-nums-strict {
@@ -930,6 +902,28 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   padding-right: 12px !important;
 }
 
+/* Keep in-card SB Score & 1D +% pointed diamond-lozenge gems sleek (22px), overriding .sb-x-chip 32px height */
+.sb-crystal-gem-pill.sb-x-chip {
+  --gem-cut: 6px;
+  height: 22px !important;
+  min-height: 22px !important;
+  max-height: 22px !important;
+  padding-left: 9px !important;
+  padding-right: 9px !important;
+  clip-path: polygon(
+    var(--gem-cut) 0,
+    calc(100% - var(--gem-cut)) 0,
+    100% 50%,
+    calc(100% - var(--gem-cut)) 100%,
+    var(--gem-cut) 100%,
+    0 50%
+  ) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.62),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.48),
+    inset 0 -4px 8px -2px currentColor !important;
+}
+
 .sb-x-sheet {
   position: relative;
   background:
@@ -1047,7 +1041,7 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
     max-height: var(--sb-x-header-lg) !important;
   }
 
-  .sb-x-emblem img,
+  .sb-x-emblem img:not(.sb-crystal-frame-img),
   .sb-x-emblem svg:not(.sb-x-emblem-spikes) {
     max-height: 30px;
     max-width: 30px;
