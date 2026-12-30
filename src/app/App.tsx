@@ -1267,7 +1267,7 @@ export function App() {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={`min-h-screen sb-command-space-bg text-cyan-100 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-[calc(6rem+env(safe-area-inset-bottom,0px))] font-mono select-none antialiased relative overflow-x-clip`}
+      className={`min-h-screen sb-command-space-bg text-cyan-100 pb-[calc(9.5rem+env(safe-area-inset-bottom,24px))] md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))] font-mono select-none antialiased relative overflow-x-clip`}
     >
       {/* Subtle Optical HUD Backdrop (pure SVG rings, depth ticks, laser tendrils & caustics — zero fake telemetry) */}
       <OpticalHudBackdrop />
@@ -1392,7 +1392,7 @@ export function App() {
       )}
 
       {/* Main Tab Views */}
-      <main className="sb-fold-main max-w-3xl md:max-w-6xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full px-2 sm:px-4 pb-[calc(7rem+env(safe-area-inset-bottom,16px))] sm:pb-28 transition-all duration-300">
+      <main className="sb-fold-main max-w-3xl md:max-w-6xl xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full px-2 sm:px-4 pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))] sm:pb-36 transition-all duration-300">
         {activeTab === "not_found" && (
           <NotFoundPage
             requestedPath={typeof window !== "undefined" ? window.location.pathname : "/"}
@@ -1652,7 +1652,7 @@ export function App() {
             {/* Open Command-Space Watchlist Stage (no opaque black box behind crystal slabs) */}
             <div
               data-testid="watchlist-crystal-stage"
-              className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 pt-1 pb-32 sm:pb-32 transition-all duration-300"
+              className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 pt-1 pb-[calc(10rem+env(safe-area-inset-bottom,24px))] sm:pb-44 transition-all duration-300"
             >
               <div className="relative z-10 w-full space-y-2.5">
 

@@ -18,7 +18,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenDataStatus,
 }) => {
   return (
-    <footer className="w-full bg-[#020608] border-t border-cyan-500/25 text-neutral-300 font-mono text-xs pt-8 pb-10 md:pb-12 px-4 mt-12 select-none">
+    <footer className="w-full bg-[#030b14]/65 backdrop-blur-md border-t border-cyan-500/25 text-neutral-300 font-mono text-xs pt-8 pb-12 md:pb-14 px-4 mt-12 select-none">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Educational Disclaimer Banner */}
         <div className="p-4 bg-[#04141d]/70 border border-cyan-400/25 text-slate-200 font-sans text-xs sm:text-sm leading-relaxed flex items-start gap-3">

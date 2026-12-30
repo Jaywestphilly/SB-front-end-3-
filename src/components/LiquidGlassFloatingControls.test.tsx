@@ -404,10 +404,10 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     // App mounts shared HoloGlass controller & keeps safe-area clearance
     const appSrc = fs.readFileSync(path.join(REPO_ROOT, "src", "app", "App.tsx"), "utf8");
     expect(appSrc).toContain("initHoloGlassController");
-    expect(appSrc).toContain("pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))]");
-    expect(appSrc).toContain("md:pb-[calc(6rem+env(safe-area-inset-bottom,0px))]");
+    expect(appSrc).toContain("pb-[calc(9.5rem+env(safe-area-inset-bottom,24px))]");
+    expect(appSrc).toContain("md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))]");
 
     const footerSrc = fs.readFileSync(path.join(REPO_ROOT, "src", "components", "Footer.tsx"), "utf8");
-    expect(footerSrc).toContain("pb-10 md:pb-12");
+    expect(footerSrc).toContain("pb-12 md:pb-14");
   });
 });
