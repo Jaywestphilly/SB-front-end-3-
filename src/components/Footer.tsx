@@ -21,10 +21,10 @@ export const Footer: React.FC<FooterProps> = ({
     <footer className="w-full bg-[#020608] border-t border-cyan-500/25 text-neutral-300 font-mono text-xs pt-8 pb-10 md:pb-12 px-4 mt-12 select-none">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Educational Disclaimer Banner */}
-        <div className="p-4 bg-[#04141d]/70 border border-amber-500/35 text-amber-200/90 font-sans text-xs sm:text-sm leading-relaxed flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+        <div className="p-4 bg-[#04141d]/70 border border-cyan-400/25 text-slate-200 font-sans text-xs sm:text-sm leading-relaxed flex items-start gap-3">
+          <ShieldAlert className="w-5 h-5 text-[#00f5d4] shrink-0 mt-0.5" />
           <div>
-            <strong className="text-amber-400 font-mono font-bold uppercase tracking-wider block mb-1">
+            <strong className="text-[#00f5d4] font-mono font-bold uppercase tracking-wider block mb-1">
               Educational Intelligence &amp; Legal Disclaimer
             </strong>
             For educational and informational purposes only. Content is not financial, investment, or legal advice. All investments carry risk of capital loss. Past performance does not indicate future results. Verify independent SEC filings before executing trades.
@@ -214,10 +214,10 @@ export const Footer: React.FC<FooterProps> = ({
                   triggerHaptic("selection");
                   trackEvent("social_clicked");
                 }}
-                className="sb-hologlass-btn sb-hologlass-btn--rose flex-1 min-h-[44px] py-2 text-white flex items-center justify-center cursor-pointer"
+                className="sb-hologlass-btn sb-hologlass-btn--teal flex-1 min-h-[44px] py-2 text-white flex items-center justify-center cursor-pointer"
                 title="Subscribe on YouTube"
               >
-                <Youtube className="w-4 h-4 text-rose-300" />
+                <Youtube className="w-4 h-4 text-cyan-200" />
               </a>
               <a
                 href="https://linktr.ee/stockbloc"

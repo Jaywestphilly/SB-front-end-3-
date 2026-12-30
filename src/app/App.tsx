@@ -1666,7 +1666,7 @@ export function App() {
             {/* Open Command-Space Watchlist Stage (no opaque black box behind crystal slabs) */}
             <div
               data-testid="watchlist-crystal-stage"
-              className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 py-1 transition-all duration-300"
+              className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 pt-1 pb-24 sm:pb-24 transition-all duration-300"
             >
               <div className="relative z-10 w-full space-y-2.5">
 

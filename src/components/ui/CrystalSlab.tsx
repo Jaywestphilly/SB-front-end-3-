@@ -65,6 +65,14 @@ export const CrystalFacetsOverlay: React.FC<{
           data-testid="crystal-card-single-frame"
           className="sb-crystal-frame-img sb-crystal-card-frame sb-crystal-card-stone-single"
         />
+        <img
+          src={CRYSTAL_FRAME_ASSETS.cardWide}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          data-testid="crystal-card-wide-frame"
+          className="sb-crystal-frame-img sb-crystal-card-frame sb-crystal-card-stone-wide"
+        />
       </div>
     );
   }

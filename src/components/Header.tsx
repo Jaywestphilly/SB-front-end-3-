@@ -473,7 +473,7 @@ export const Header: React.FC<HeaderProps> = ({
           href="/"
           data-testid="crystal-brand-emblem"
           data-crystal-tone="cyan"
-          className="order-1 sb-x-emblem sb-x-head sb-crystal-slab sb-crystal-slab--cyan sb-crystal-emblem-blade sb-crystal-slab--interactive pl-2 pr-2.5 flex items-center gap-1.5 shrink-0 group cursor-pointer"
+          className="order-1 sb-x-emblem sb-x-head sb-crystal-slab sb-crystal-slab--cyan sb-crystal-emblem-blade sb-crystal-slab--interactive pl-2.5 pr-3.5 flex items-center gap-1.5 shrink-0 group cursor-pointer"
           onClick={(e) => {
             if (!isPlainLeftClick(e)) return;
             e.preventDefault();
@@ -493,7 +493,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <polygon points="27,1 32,16 22,16" fill="rgba(165,243,252,0.52)" stroke="rgba(240,253,255,0.85)" strokeWidth="0.7" />
               <polygon points="6,10 20,20 14,27" fill="rgba(103,232,249,0.44)" stroke="rgba(224,248,255,0.75)" strokeWidth="0.65" />
-              <polygon points="48,10 34,20 40,27" fill="rgba(192,132,252,0.38)" stroke="rgba(240,232,255,0.75)" strokeWidth="0.65" />
+              <polygon points="48,10 34,20 40,27" fill="rgba(125,211,252,0.42)" stroke="rgba(224,248,255,0.75)" strokeWidth="0.65" />
               <polygon points="3,36 17,30 19,38" fill="rgba(56,189,248,0.44)" stroke="rgba(206,242,255,0.72)" strokeWidth="0.65" />
               <polygon points="10,50 22,38 28,44" fill="rgba(45,212,191,0.44)" stroke="rgba(204,251,241,0.72)" strokeWidth="0.65" />
               <polygon points="44,49 32,37 38,32" fill="rgba(125,211,252,0.4)" stroke="rgba(224,248,255,0.7)" strokeWidth="0.65" />
@@ -536,7 +536,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Live Data Status Button — hidden on compact/minimalMobile/hideDataStatus routes */}
         {!compact && !minimalMobile && !hideDataStatus && (
-          <div className="order-3 sm:order-2 w-full sm:w-auto sm:mr-auto md:mr-0 flex items-center sm:pl-1 min-w-0">
+          <div className="order-3 sm:order-2 w-auto max-w-full sm:mr-auto md:mr-0 flex items-center sm:pl-1 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -545,7 +545,7 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               aria-label={`Data feed status: ${liveStatus.label}`}
               data-status-severity={liveStatus.severity}
-              className={`sb-x-status sb-x-head sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2.5 text-[10px] lg:text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap w-full sm:w-auto max-w-full lg:max-w-[280px] min-w-0 text-white ${
+              className={`sb-x-status sb-x-head sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2.5 text-[10px] lg:text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap w-auto max-w-full lg:max-w-[280px] min-w-0 text-white ${
                 liveStatus.severity === "fresh"
                   ? "sb-hologlass-btn--green sb-crystal-slab--teal"
                   : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"

@@ -99,7 +99,7 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
               <span className="hidden sm:inline-flex items-center gap-1 ml-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
               </span>
               <ChevronDown
@@ -145,10 +145,10 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                     triggerHaptic("selection");
                     onSelectTab("dyson_swarm");
                   }}
-                  className="px-2.5 py-1 rounded-lg obsidian-pill-btn text-amber-200 hover:text-amber-100 border-amber-500/35 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg obsidian-pill-btn text-teal-200 hover:text-white border-teal-400/35 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
                   title="Open Dyson Swarm & Orbital Compute Hub"
                 >
-                  <Orbit className="w-3 h-3 text-amber-400 animate-spin-slow" />
+                  <Orbit className="w-3 h-3 text-teal-300 animate-spin-slow" />
                   <span>Dyson Swarm</span>
                 </button>
                 <button
@@ -156,10 +156,10 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                     triggerHaptic("selection");
                     onSelectTab("war_gov_ufo");
                   }}
-                  className="px-2.5 py-1 rounded-lg obsidian-pill-btn text-amber-200 hover:text-amber-100 border-amber-500/35 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg obsidian-pill-btn text-sky-200 hover:text-white border-sky-400/35 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer"
                   title="Open Defense Tech, Aerospace & Gov Contracts Matrix"
                 >
-                  <ShieldAlert className="w-3 h-3 text-amber-400" />
+                  <ShieldAlert className="w-3 h-3 text-sky-300" />
                   <span>Defense / Gov</span>
                 </button>
               </div>
@@ -228,12 +228,12 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                 </span>
                 <span className="text-[9px] text-cyan-400 font-bold">MODERATE</span>
               </div>
-              <div className="px-2.5 py-1 bg-amber-950/60 border border-amber-400/50 rounded-lg flex items-center justify-between">
-                <span className="text-amber-300 font-black flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+              <div className="px-2.5 py-1 bg-teal-950/60 border border-teal-400/50 rounded-lg flex items-center justify-between">
+                <span className="text-teal-200 font-black flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-teal-300" />
                   40-59
                 </span>
-                <span className="text-[9px] text-amber-400 font-bold">NEUTRAL</span>
+                <span className="text-[9px] text-teal-300 font-bold">NEUTRAL</span>
               </div>
               <div className="px-2.5 py-1 bg-rose-950/60 border border-rose-400/50 rounded-lg flex items-center justify-between">
                 <span className="text-rose-300 font-black flex items-center gap-1.5">
@@ -252,19 +252,19 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
                 MOM 25%
               </span>
               <span className="px-2 py-0.5 bg-black/50 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
-                <TrendingUp className="w-2.5 h-2.5 text-blue-400" />
+                <TrendingUp className="w-2.5 h-2.5 text-sky-400" />
                 TREND 25%
               </span>
               <span className="px-2 py-0.5 bg-black/50 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
-                <Target className="w-2.5 h-2.5 text-purple-400" />
+                <Target className="w-2.5 h-2.5 text-emerald-400" />
                 52W 20%
               </span>
               <span className="px-2 py-0.5 bg-black/50 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
-                <BarChart3 className="w-2.5 h-2.5 text-amber-400" />
+                <BarChart3 className="w-2.5 h-2.5 text-teal-300" />
                 VOL 15%
               </span>
               <span className="px-2 py-0.5 bg-black/50 border border-cyan-500/25 rounded-md flex items-center gap-1 text-cyan-200">
-                <Zap className="w-2.5 h-2.5 text-yellow-400" />
+                <Zap className="w-2.5 h-2.5 text-cyan-300" />
                 STAB 15%
               </span>
             </div>
@@ -273,8 +273,8 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
 
         {/* Error / Stale Warning Banners */}
         {marketDataIsStale && (
-          <div className="p-2 rounded-xl bg-amber-950/70 border border-amber-500/40 text-amber-200 text-xs flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="p-2 rounded-xl bg-sky-950/70 border border-sky-400/40 text-sky-100 text-xs flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-sky-300 shrink-0" />
             <span>
               <strong>Market Data Stale:</strong> Showing last verified snapshot ({freshness.minutesAgo} min ago). Live market pipeline active.
             </span>
@@ -282,8 +282,8 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
         )}
 
         {totalStocks === 0 && (
-          <div className="p-2.5 rounded-xl bg-slate-900/85 border border-amber-500/35 text-amber-200 text-xs flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="p-2.5 rounded-xl bg-slate-900/85 border border-cyan-400/35 text-cyan-100 text-xs flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-cyan-300 shrink-0" />
             <span>
               Market feed syncing. Click <strong>Sync Live</strong> to refresh verified quotes.
             </span>

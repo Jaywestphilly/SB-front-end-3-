@@ -542,167 +542,30 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
     stock.symbol.toUpperCase() === "IBIT" ||
     (typeof stock.name === "string" && (stock.name.toLowerCase().includes("bitcoin") || stock.name.toLowerCase().includes("btc")));
 
-  // Determine vibrant, high-contrast Metallic / Purple / Orange (Bitcoin) / Green / Red card styling with Dark Matter Translucency
+  // Unified dark smoked crystal card theme (strict palette: cyan/teal/emerald positive, crimson red true negative only)
   const cardTheme = useMemo(() => {
     const isLiveUpFlash = priceFlashState === "up";
     const isLiveDownFlash = priceFlashState === "down";
 
-    if (isOrange) {
-      // CUSTOM BITCOIN ORANGE CARD THEME (e.g. Bitcoin BTC-USD) - Dark Matter Gravitational Lens
-      const baseRgb = "247, 147, 26"; // iconic bitcoin orange (#f7931a)
-      const glowRgb = "255, 170, 51"; // amber-orange (#ffaa33)
-      const deepRgb = "154, 52, 18"; // orange-900 (#9a3412)
-      const darkOrangeRgb = "194, 65, 12"; // orange-700 (#c2410c)
-
-      return {
-        isPositive: isPositive,
-        isCustom: true,
-        baseRgb,
-        glowRgb,
-        background: `linear-gradient(145deg, rgba(14, 6, 2, 0.74) 0%, rgba(3, 1, 1, 0.82) 100%), radial-gradient(120% 120% at 30% -10%, rgba(${baseRgb}, 0.16) 0%, rgba(${deepRgb}, 0.05) 45%, rgba(0, 0, 0, 0.5) 100%)`,
-        borderColor: isLiveUpFlash || isLiveDownFlash
-          ? "rgba(255, 170, 51, 0.95)"
-          : stock.isPinned
-            ? "rgba(255, 170, 51, 0.75)"
-            : "rgba(247, 147, 26, 0.35)",
-        boxShadow: stock.isPinned
-          ? `0 16px 44px -4px rgba(0, 0, 0, 0.85), inset 0 1px 1.5px 0 rgba(255, 170, 51, 0.35), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.95), inset 0 0 28px rgba(0, 0, 0, 0.85), 0 0 20px rgba(${glowRgb}, 0.25)`
-          : isLiveUpFlash || isLiveDownFlash
-            ? `0 16px 44px -4px rgba(0, 0, 0, 0.85), inset 0 1px 2px 0 rgba(255, 170, 51, 0.5), inset 0 0 24px rgba(0, 0, 0, 0.85), 0 0 28px rgba(${glowRgb}, 0.45)`
-            : `0 10px 30px -4px rgba(0, 0, 0, 0.75), inset 0 1px 1px 0 rgba(255, 170, 51, 0.18), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.9), inset 0 0 24px rgba(0, 0, 0, 0.8), 0 0 14px rgba(${baseRgb}, 0.08)`,
-        cornerColor: "rgba(255, 170, 51, 0.85)",
-      };
-    }
-
-    if (isGold) {
-      // CUSTOM GOLD / GOLDEN CARD THEME (e.g. SPDR Gold Shares GLD) - Dark Matter Gravitational Lens
-      const baseRgb = "245, 158, 11"; // amber-500 (#f59e0b)
-      const glowRgb = "251, 191, 36"; // amber-400 (#fbbf24)
-      const deepRgb = "120, 53, 15"; // amber-900 (#78350f)
-      const darkGoldRgb = "180, 83, 9"; // amber-700
-
-      return {
-        isPositive: isPositive,
-        isCustom: true,
-        baseRgb,
-        glowRgb,
-        background: `linear-gradient(145deg, rgba(14, 10, 2, 0.74) 0%, rgba(3, 2, 1, 0.82) 100%), radial-gradient(120% 120% at 30% -10%, rgba(${baseRgb}, 0.16) 0%, rgba(${deepRgb}, 0.05) 45%, rgba(0, 0, 0, 0.5) 100%)`,
-        borderColor: isLiveUpFlash || isLiveDownFlash
-          ? "rgba(252, 211, 77, 0.95)"
-          : stock.isPinned
-            ? "rgba(251, 191, 36, 0.75)"
-            : "rgba(245, 158, 11, 0.35)",
-        boxShadow: stock.isPinned
-          ? `0 16px 44px -4px rgba(0, 0, 0, 0.85), inset 0 1px 1.5px 0 rgba(251, 191, 36, 0.35), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.95), inset 0 0 28px rgba(0, 0, 0, 0.85), 0 0 20px rgba(${glowRgb}, 0.25)`
-          : isLiveUpFlash || isLiveDownFlash
-            ? `0 16px 44px -4px rgba(0, 0, 0, 0.85), inset 0 1px 2px 0 rgba(251, 191, 36, 0.5), inset 0 0 24px rgba(0, 0, 0, 0.85), 0 0 28px rgba(${glowRgb}, 0.45)`
-            : `0 10px 30px -4px rgba(0, 0, 0, 0.75), inset 0 1px 1px 0 rgba(251, 191, 36, 0.18), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.9), inset 0 0 24px rgba(0, 0, 0, 0.8), 0 0 14px rgba(${baseRgb}, 0.08)`,
-        cornerColor: "rgba(251, 191, 36, 0.85)",
-      };
-    }
-
-    if (isSilver) {
-      // CUSTOM SILVER / PLATINUM CARD THEME (e.g. iShares Silver Trust SLV) - Dark Matter Gravitational Lens
-      const baseRgb = "203, 213, 225"; // slate-300 (#cbd5e1)
-      const glowRgb = "248, 250, 252"; // slate-50 (#f8fafc)
-      const deepRgb = "51, 65, 85"; // slate-700 (#334155)
-      const darkSilverRgb = "100, 116, 139"; // slate-500
-
-      return {
-        isPositive: isPositive,
-        isCustom: true,
-        baseRgb,
-        glowRgb,
-        background: `linear-gradient(145deg, rgba(8, 12, 22, 0.74) 0%, rgba(2, 4, 10, 0.82) 100%), radial-gradient(120% 120% at 30% -10%, rgba(${baseRgb}, 0.14) 0%, rgba(${deepRgb}, 0.05) 45%, rgba(0, 0, 0, 0.5) 100%)`,
-        borderColor: isLiveUpFlash || isLiveDownFlash
-          ? "rgba(255, 255, 255, 0.95)"
-          : stock.isPinned
-            ? "rgba(248, 250, 252, 0.75)"
-            : "rgba(203, 213, 225, 0.32)",
-        boxShadow: stock.isPinned
-          ? `0 16px 44px -4px rgba(0, 0, 0, 0.85), inset 0 1px 1.5px 0 rgba(248, 250, 252, 0.32), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.95), inset 0 0 28px rgba(0, 0, 0, 0.85), 0 0 20px rgba(${glowRgb}, 0.22)`
-          : isLiveUpFlash || isLiveDownFlash
-            ? `0 16px 44px -4px rgba(0, 0, 0, 0.85), inset 0 1px 2px 0 rgba(255, 255, 255, 0.5), inset 0 0 24px rgba(0, 0, 0, 0.85), 0 0 28px rgba(255, 255, 255, 0.45)`
-            : `0 10px 30px -4px rgba(0, 0, 0, 0.75), inset 0 1px 1px 0 rgba(248, 250, 252, 0.16), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.9), inset 0 0 24px rgba(0, 0, 0, 0.8), 0 0 14px rgba(${baseRgb}, 0.08)`,
-        cornerColor: "rgba(226, 232, 240, 0.85)",
-      };
-    }
-
-    if (isCopper) {
-      // CUSTOM COPPER / BRONZE CARD THEME (e.g. United States Copper Fund CPER) - Dark Matter Gravitational Lens
-      const baseRgb = "234, 88, 12"; // orange-600 (#ea580c)
-      const glowRgb = "251, 146, 60"; // orange-400 (#fb923c)
-      const deepRgb = "124, 45, 18"; // orange-900 (#7c2d12)
-      const darkCopperRgb = "194, 65, 12"; // orange-700
-
-      return {
-        isPositive: isPositive,
-        isCustom: true,
-        baseRgb,
-        glowRgb,
-        background: `linear-gradient(145deg, rgba(16, 7, 2, 0.74) 0%, rgba(3, 1, 1, 0.82) 100%), radial-gradient(120% 120% at 30% -10%, rgba(${baseRgb}, 0.16) 0%, rgba(${deepRgb}, 0.05) 45%, rgba(0, 0, 0, 0.5) 100%)`,
-        borderColor: isLiveUpFlash || isLiveDownFlash
-          ? "rgba(253, 186, 116, 0.95)"
-          : stock.isPinned
-            ? "rgba(251, 146, 60, 0.75)"
-            : "rgba(234, 88, 12, 0.35)",
-        boxShadow: stock.isPinned
-          ? `0 16px 44px -4px rgba(0, 0, 0, 0.85), inset 0 1px 1.5px 0 rgba(251, 146, 60, 0.35), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.95), inset 0 0 28px rgba(0, 0, 0, 0.85), 0 0 20px rgba(${glowRgb}, 0.25)`
-          : isLiveUpFlash || isLiveDownFlash
-            ? `0 16px 44px -4px rgba(0, 0, 0, 0.85), inset 0 1px 2px 0 rgba(251, 146, 60, 0.5), inset 0 0 24px rgba(0, 0, 0, 0.85), 0 0 28px rgba(${glowRgb}, 0.45)`
-            : `0 10px 30px -4px rgba(0, 0, 0, 0.75), inset 0 1px 1px 0 rgba(251, 146, 60, 0.18), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.9), inset 0 0 24px rgba(0, 0, 0, 0.8), 0 0 14px rgba(${baseRgb}, 0.08)`,
-        cornerColor: "rgba(251, 146, 60, 0.85)",
-      };
-    }
-
-    if (isPurple) {
-      // CUSTOM PURPLE CARD THEME (e.g. Polkadot DOT) - Dark Matter Gravitational Lens
-      const baseRgb = "168, 85, 247"; // purple-500 (#a855f7)
-      const glowRgb = "217, 70, 239"; // fuchsia-500 (#d946ef)
-      const deepRgb = "88, 28, 135"; // purple-900 (#581c87)
-      const darkVioletRgb = "147, 51, 234"; // purple-600 (#9333ea)
-
-      return {
-        isPositive: isPositive,
-        isCustom: true,
-        baseRgb,
-        glowRgb,
-        background: `linear-gradient(145deg, rgba(12, 4, 22, 0.74) 0%, rgba(3, 1, 8, 0.82) 100%), radial-gradient(120% 120% at 30% -10%, rgba(${baseRgb}, 0.16) 0%, rgba(${deepRgb}, 0.05) 45%, rgba(0, 0, 0, 0.5) 100%)`,
-        borderColor: isLiveUpFlash || isLiveDownFlash
-          ? "rgba(232, 121, 249, 0.95)"
-          : stock.isPinned
-            ? "rgba(217, 70, 239, 0.75)"
-            : "rgba(168, 85, 247, 0.35)",
-        boxShadow: stock.isPinned
-          ? `0 16px 44px -4px rgba(0, 0, 0, 0.85), inset 0 1px 1.5px 0 rgba(217, 70, 239, 0.35), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.95), inset 0 0 28px rgba(0, 0, 0, 0.85), 0 0 20px rgba(${glowRgb}, 0.25)`
-          : isLiveUpFlash || isLiveDownFlash
-            ? `0 16px 44px -4px rgba(0, 0, 0, 0.85), inset 0 1px 2px 0 rgba(217, 70, 239, 0.5), inset 0 0 24px rgba(0, 0, 0, 0.85), 0 0 28px rgba(${glowRgb}, 0.45)`
-            : `0 10px 30px -4px rgba(0, 0, 0, 0.75), inset 0 1px 1px 0 rgba(217, 70, 239, 0.18), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.9), inset 0 0 24px rgba(0, 0, 0, 0.8), 0 0 14px rgba(${baseRgb}, 0.08)`,
-        cornerColor: "rgba(217, 70, 239, 0.85)",
-      };
-    }
-
     if (isQuotePending) {
-      // PENDING LIVE QUOTE POD - Obsidian #020608 + Dark Teal Liquid Glass + Amber/Cyan Telemetry
-      const baseRgb = "245, 158, 11"; // amber-500 (#f59e0b)
-      const glowRgb = "0, 245, 212"; // cyan (#00f5d4)
+      const baseRgb = "56, 189, 248";
+      const glowRgb = "0, 245, 212";
       return {
         isPositive: true,
-        isCustom: true,
+        isCustom: false,
         baseRgb,
         glowRgb,
-        background: `linear-gradient(145deg, rgba(4, 24, 34, 0.88) 0%, rgba(2, 6, 8, 0.96) 100%), radial-gradient(120% 110% at 18% -15%, rgba(245, 158, 11, 0.14) 0%, rgba(0, 245, 212, 0.06) 45%, rgba(2, 6, 8, 0.75) 100%)`,
-        borderColor: "rgba(245, 158, 11, 0.42)",
-        boxShadow: `0 12px 32px -8px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(0, 245, 212, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.9), 0 0 20px -6px rgba(245, 158, 11, 0.2)`,
-        cornerColor: "#f59e0b",
+        background: `linear-gradient(145deg, rgba(4, 24, 36, 0.88) 0%, rgba(2, 6, 8, 0.96) 100%)`,
+        borderColor: "rgba(56, 189, 248, 0.42)",
+        boxShadow: `0 12px 32px -8px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(0, 245, 212, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.9)`,
+        cornerColor: "#38bdf8",
       };
     }
 
     if (isPositive) {
-      // POSITIVE GAINER - Alien Obsidian #020608 + Dark Teal Liquid Glass + Cyan/Mint Bioluminescence
-      const baseRgb = "0, 245, 212"; // bioluminescent cyan (#00f5d4)
-      const glowRgb = "0, 255, 157"; // plasma mint (#00ff9d)
-      const deepRgb = "6, 78, 89"; // dark teal depth
+      const baseRgb = "0, 245, 212";
+      const glowRgb = "0, 255, 157";
+      const deepRgb = "6, 78, 89";
 
       return {
         isPositive: true,
@@ -723,17 +586,16 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         cornerColor: stock.isPinned ? "#00ff9d" : "#00f5d4",
       };
     } else {
-      // NEGATIVE LOSER - Alien Obsidian #020608 + Dark Teal/Violet Glass + Crimson/Violet Bioluminescence
-      const baseRgb = "244, 63, 94"; // rose-500 (#f43f5e)
-      const glowRgb = "168, 85, 247"; // violet accent (#a855f7)
-      const deepRgb = "88, 28, 135"; // deep violet
+      const baseRgb = "244, 63, 94";
+      const glowRgb = "251, 113, 133";
+      const deepRgb = "127, 29, 29";
 
       return {
         isPositive: false,
         isCustom: false,
         baseRgb,
         glowRgb,
-        background: `linear-gradient(145deg, rgba(16, 12, 24, 0.88) 0%, rgba(2, 6, 8, 0.96) 100%), radial-gradient(120% 120% at 24% -12%, rgba(${baseRgb}, 0.14) 0%, rgba(${deepRgb}, 0.1) 48%, rgba(2, 6, 8, 0.72) 100%)`,
+        background: `linear-gradient(145deg, rgba(16, 12, 20, 0.88) 0%, rgba(2, 6, 8, 0.96) 100%), radial-gradient(120% 120% at 24% -12%, rgba(${baseRgb}, 0.14) 0%, rgba(${deepRgb}, 0.1) 48%, rgba(2, 6, 8, 0.72) 100%)`,
         borderColor: isLiveDownFlash
           ? "rgba(251, 113, 133, 0.95)"
           : stock.isPinned
@@ -743,11 +605,11 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           ? `0 16px 44px -6px rgba(0, 0, 0, 0.9), inset 0 1px 1.5px 0 rgba(251, 113, 133, 0.36), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.95), 0 0 24px -4px rgba(${baseRgb}, 0.28)`
           : isLiveDownFlash
             ? `0 16px 44px -6px rgba(0, 0, 0, 0.9), inset 0 1px 2px 0 rgba(251, 113, 133, 0.5), 0 0 30px -2px rgba(${baseRgb}, 0.42)`
-            : `0 12px 32px -6px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(168, 85, 247, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.92), 0 0 18px -6px rgba(${baseRgb}, 0.12)`,
-        cornerColor: stock.isPinned ? "#fb7185" : "#a855f7",
+            : `0 12px 32px -6px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(244, 63, 94, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.92), 0 0 18px -6px rgba(${baseRgb}, 0.12)`,
+        cornerColor: "#fb7185",
       };
     }
-  }, [isPositive, isQuotePending, isGold, isSilver, isCopper, isPurple, isOrange, stock.changePercent, stock.isPinned, priceFlashState]);
+  }, [isPositive, isQuotePending, stock.isPinned, priceFlashState]);
 
   // Real relative volume only — never synthesize 1.0x when average volume is unavailable
   const volatilityOverlay = useMemo(() => {
@@ -775,10 +637,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
     let textColor = "text-cyan-400/80";
     if (ratio >= 1.5) {
       text = `${ratio.toFixed(1)}x (High)`;
-      textColor = "text-blue-400";
+      textColor = "text-sky-300";
     } else if (ratio >= 1.15) {
       text = `${ratio.toFixed(1)}x (Elevated)`;
-      textColor = "text-amber-400";
+      textColor = "text-cyan-300";
     } else if (ratio <= 0.75) {
       text = `${ratio.toFixed(1)}x (Light)`;
       textColor = "text-emerald-400";
@@ -880,23 +742,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
     }
   };
 
-  // Determine performance category for dynamic holographic border glow (gold, silver, copper, purple, orange/bitcoin, surge, bullish, bearish)
+  // Determine performance category for crystal glow (strictly bullish/surge/bearish — zero orange/gold/copper/purple)
   const getPerformanceHoloClass = (changePct: number, category?: string) => {
-    if (isOrange) {
-      return "holo-card-orange";
-    }
-    if (isGold) {
-      return "holo-card-gold";
-    }
-    if (isSilver) {
-      return "holo-card-silver";
-    }
-    if (isCopper) {
-      return "holo-card-copper";
-    }
-    if (isPurple) {
-      return "holo-card-purple";
-    }
     if (changePct >= 3.0 || category === "tsunami") {
       return "holo-card-surge";
     }
@@ -959,7 +806,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           }}
           className={`w-9 h-9 border flex items-center justify-center active:scale-95 transition-all ${
             stock.isPinned
-              ? "bg-amber-500/20 text-amber-300 border-amber-400/50"
+              ? "bg-cyan-500/20 text-[#00f5d4] border-cyan-400/50"
               : "bg-[#04141d] text-slate-300 border-[#00f5d4]/25"
           }`}
           title="Pin Stock"
@@ -980,7 +827,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               onRemove(stock.symbol);
               setDragOffset(0);
             }}
-            className="h-9 px-3 bg-gradient-to-r from-rose-600 to-purple-700 hover:from-rose-500 hover:to-purple-600 text-white font-extrabold text-xs border border-rose-400/45 flex items-center gap-1.5 active:scale-95 transition-all shadow-lg cursor-pointer"
+            className="h-9 px-3 bg-rose-700 hover:bg-rose-600 text-white font-extrabold text-xs border border-rose-400/45 flex items-center gap-1.5 active:scale-95 transition-all shadow-lg cursor-pointer"
             title="Remove from Watchlist"
           >
             <Trash2 className="w-3.5 h-3.5 text-white" />
@@ -1019,10 +866,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           }
         }}
         data-testid={`stock-card-crystal-${stock.symbol}`}
-        className={`xeno-watchlist-pod sb-crystal-card sb-x-card ${!isPositive && !isQuotePending ? "sb-crystal-card--bearish" : ""} relative z-10 w-full px-3 sm:px-5 py-3 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
+        className={`xeno-watchlist-pod sb-crystal-card sb-x-card ${!isPositive && !isQuotePending ? "sb-crystal-card--bearish" : ""} relative z-10 w-full px-4 sm:px-7 py-3.5 sm:py-4 StockCard-pad transition-all duration-200 cursor-pointer overflow-hidden ${holoGlowClass} ${
           stock.isPinned ? "ring-1 ring-[#00f5d4]/65" : ""
         } ${
-          isShaking ? "ring-2 ring-amber-400 bg-amber-950/20 animate-shake-card" : ""
+          isShaking ? "ring-2 ring-cyan-300 bg-cyan-950/20 animate-shake-card" : ""
         } ${
           priceFlashState === "up"
             ? "price-flash-up"
@@ -1036,7 +883,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           boxShadow: cardTheme.boxShadow,
         }}
       >
-        {/* Carved 3D Mineral-Crystal Bevel Walls & Tri-Faceted Diagonal Seams (>=420px) */}
+        {/* Carved 3D Mineral-Crystal Frame: Single smoked slab (<420px) / 3-zone crystal stone (>=420px) */}
         <CrystalFacetsOverlay variant="card" />
 
         {/* Subtle Live Price Update Background Flash Animation Overlay */}
@@ -1051,7 +898,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               className={`absolute inset-0 pointer-events-none z-0 rounded-[inherit] ${
                 priceFlashState === "up"
                   ? "bg-gradient-to-r from-[#00f5d4]/30 via-[#00ff9d]/20 to-cyan-500/30 price-flash-bg-green"
-                  : "bg-gradient-to-r from-rose-500/30 via-purple-500/20 to-rose-600/30 price-flash-bg-red"
+                  : "bg-gradient-to-r from-rose-500/30 via-rose-600/20 to-rose-700/30 price-flash-bg-red"
               }`}
             />
           )}
@@ -1079,12 +926,12 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 }}
                 className={`flex items-center justify-center transition-all hover:scale-110 active:scale-95 ${
                   isStarred
-                    ? "text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.85)]"
-                    : "text-slate-400 hover:text-[#00f5d4]"
+                    ? "text-[#00f5d4] drop-shadow-[0_0_8px_rgba(0,245,212,0.85)]"
+                    : "text-slate-300 hover:text-[#00f5d4]"
                 }`}
                 title={isStarred ? "Remove from My Bloc" : "Add to My Bloc"}
               >
-                <Star className={`w-3.5 h-3.5 ${isStarred ? "fill-amber-400" : ""}`} />
+                <Star className={`w-3.5 h-3.5 ${isStarred ? "fill-[#00f5d4]" : ""}`} />
               </button>
 
               {/* Pulsing Live-Node Telemetry Beacon */}
@@ -1106,7 +953,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 <span
                   className={`relative inline-flex rounded-full h-2 w-2 ${
                     isQuotePending
-                      ? "bg-amber-400 shadow-[0_0_8px_#f59e0b]"
+                      ? "bg-sky-400 shadow-[0_0_8px_#38bdf8]"
                       : isPositive
                         ? "bg-[#00ff9d] shadow-[0_0_8px_#00f5d4]"
                         : "bg-rose-400 shadow-[0_0_8px_#fb7185]"
@@ -1118,19 +965,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 className={`font-display font-extrabold text-[17px] min-[380px]:text-[19px] sm:text-[21px] tracking-wide leading-none truncate ${
                   isSyncing
                     ? "glitch-text-refresh text-[#00f5d4]"
-                    : isQuotePending
-                      ? "text-amber-200 drop-shadow-[0_0_8px_rgba(245,158,11,0.4)]"
-                      : isOrange
-                        ? "text-orange-100 drop-shadow-[0_0_8px_rgba(247,147,26,0.5)]"
-                        : isGold
-                          ? "text-amber-100"
-                          : isSilver
-                            ? "text-slate-100"
-                            : isCopper
-                              ? "text-orange-100"
-                              : isPurple
-                                ? "text-fuchsia-100"
-                                : "text-[#a5f8ff] drop-shadow-[0_0_12px_rgba(56,228,248,0.48)]"
+                    : "text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)]"
                 }`}
               >
                 ${stock.symbol}
@@ -1162,8 +997,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               )}
 
               {stock.symbol.toUpperCase() === "SPCX" && (
-                <span className="sb-x-chip px-1.5 bg-cyan-950/80 text-cyan-100 border border-cyan-400/45 text-[9px] font-alien-hud flex items-center gap-1">
-                  <Star className="w-2.5 h-2.5 fill-amber-300" />
+                <span className="sb-x-chip px-1.5 bg-cyan-950/85 text-cyan-100 border border-cyan-400/45 text-[9px] font-alien-hud flex items-center gap-1">
+                  <Star className="w-2.5 h-2.5 fill-[#00f5d4] text-[#00f5d4]" />
                   TOP CONVICTION
                 </span>
               )}
@@ -1172,27 +1007,11 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   title="High Volatility (>3% movement)"
                   className="sb-crystal-gem-pill sb-x-chip text-[9px] text-cyan-100 font-black bg-cyan-950/85 px-1.5 border border-cyan-400/55 flex items-center justify-center"
                 >
-                  <Zap className="w-2.5 h-2.5 text-amber-300 fill-current" />
+                  <Zap className="w-2.5 h-2.5 text-[#00f5d4] fill-current" />
                 </span>
               )}
             </div>
-            <span
-              className={`text-[11px] font-normal font-sans truncate mt-1 ${
-                isQuotePending
-                  ? "text-cyan-200/80"
-                  : isOrange
-                    ? "text-orange-200/85"
-                    : isGold
-                      ? "text-amber-200/85"
-                      : isSilver
-                        ? "text-slate-300/90"
-                        : isCopper
-                          ? "text-orange-200/85"
-                          : isPurple
-                            ? "text-purple-200/85"
-                            : "text-cyan-100/75"
-              }`}
-            >
+            <span className="text-[11px] font-normal font-sans truncate mt-1 text-slate-200/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
               {stock.name}
               {isQuotePending && stock.symbol.toUpperCase() === "ANT"
                 ? " · Nasdaq"
@@ -1209,10 +1028,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           <div className="flex flex-col items-end justify-center shrink-0 pl-1 sm:pl-2 tabular-nums-strict whitespace-nowrap min-[420px]:w-[28.5%]">
             {isQuotePending ? (
               <>
-                <span className="font-mono font-bold text-[12px] min-[380px]:text-[13px] tracking-wide text-amber-300 leading-tight whitespace-nowrap">
+                <span className="font-mono font-bold text-[12px] min-[380px]:text-[13px] tracking-wide text-sky-200 leading-tight whitespace-nowrap">
                   Quote delayed
                 </span>
-                <div className="shrink-0 px-2 py-0.5 mt-1 font-mono text-[10px] bg-[#04141d]/90 text-slate-300 border border-amber-400/30 whitespace-nowrap">
+                <div className="shrink-0 px-2 py-0.5 mt-1 font-mono text-[10px] bg-[#04141d]/90 text-slate-200 border border-sky-400/35 whitespace-nowrap">
                   {stock.lastUpdatedIso
                     ? formatQuoteDelayedLabel(stock.lastUpdatedIso).replace(/^Quote delayed\s*·\s*/i, "")
                     : "No recent quote"}
@@ -1222,7 +1041,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               <>
                 <span
                   className={`font-mono tabular-nums-strict font-bold text-[18px] min-[380px]:text-[20px] sm:text-[22px] tracking-tight leading-tight whitespace-nowrap ${
-                    isSyncing ? "glitch-text-refresh text-[#00f5d4]" : "text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)]"
+                    isSyncing ? "glitch-text-refresh text-[#00f5d4]" : "text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)]"
                   }`}
                 >
                   $
@@ -1234,14 +1053,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     : stock.price.toFixed(2)}
                 </span>
                 <div
-                  className={`sb-crystal-gem-pill sb-x-chip shrink-0 px-2.5 font-mono tabular-nums-strict font-bold text-[11px] tracking-tight transition-all flex items-center justify-center gap-1 whitespace-nowrap ${
-                    isPurple
-                      ? "bg-blue-950/90 text-sky-100 border border-sky-400/70"
-                      : isOrange || isGold || isSilver || isCopper
-                        ? "bg-teal-950/90 text-teal-100 border border-teal-300/70"
-                        : isPositive
-                          ? "bg-emerald-950/90 text-[#6effc8] border border-emerald-400/75 shadow-[0_0_14px_rgba(16,185,129,0.34)]"
-                          : "bg-rose-950/90 text-rose-200 border border-rose-400/75 shadow-[0_0_14px_rgba(244,63,94,0.3)]"
+                  className={`sb-crystal-gem-pill sb-x-chip shrink-0 px-2.5 mt-1 font-mono tabular-nums-strict font-bold text-[11px] tracking-tight transition-all flex items-center justify-center gap-1 whitespace-nowrap ${
+                    isPositive
+                      ? "bg-emerald-950/92 text-[#6effc8] shadow-[0_0_14px_rgba(16,185,129,0.34)]"
+                      : "bg-rose-950/92 text-rose-200 shadow-[0_0_14px_rgba(244,63,94,0.32)]"
                   } ${isSyncing ? "glitch-text-refresh" : ""}`}
                 >
                   <span className="text-[9px] font-bold text-current/80 mr-0.5">1D</span>
@@ -1258,14 +1073,14 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   return (
                     <span
                       data-testid="stock-card-quote-session"
-                      className="text-[9px] font-mono text-slate-300/85 mt-1 text-right leading-tight whitespace-nowrap"
+                      className="text-[9px] font-mono text-slate-200/85 mt-1 text-right leading-tight whitespace-nowrap"
                     >
                       {sessionInfo.isTodayEt ? "Live" : "Last Close"} · {sessionInfo.asOfEt}
                     </span>
                   );
                 })()}
                 {stock.volume && stock.volume !== "N/A" && stock.volume !== "—" && (
-                  <span className="text-[9px] font-mono text-cyan-100/80 mt-1">
+                  <span className="text-[9.5px] font-mono font-semibold text-white/90 mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
                     VOL {stock.volume}
                   </span>
                 )}
@@ -1291,7 +1106,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   <span className="text-[8.5px] text-cyan-400/70 uppercase font-bold tracking-wider">
                     STATUS
                   </span>
-                  <span className="text-amber-300 font-bold">
+                  <span className="text-sky-200 font-bold">
                     Awaiting Live Quote Tick
                   </span>
                 </div>
@@ -1381,7 +1196,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     <span className="text-[8.5px] text-cyan-400/65 font-sans uppercase font-bold tracking-wider">
                       P/E
                     </span>
-                    <span className="text-amber-300 font-bold">{stock.peRatio}</span>
+                    <span className="text-cyan-200 font-bold">{stock.peRatio}</span>
                   </div>
                 )}
 
@@ -1415,7 +1230,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                           ? "text-rose-400"
                           : cardRsi <= 30
                             ? "text-[#00ff9d]"
-                            : "text-amber-300"
+                            : "text-cyan-200"
                       }`}
                     >
                       {cardRsi}

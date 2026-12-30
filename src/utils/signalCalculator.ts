@@ -691,7 +691,7 @@ export function getStockDataFreshness(lastUpdatedIso?: string | null): {
     return {
       status: "DELAYED",
       label: "DELAYED",
-      badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+      badgeClass: "bg-sky-500/20 text-sky-200 border-sky-400/45",
       ageText: `Delayed · ${minutesAgo} min ago`,
       minutesAgo
     };
@@ -748,13 +748,13 @@ export function getMarketOpenStatus(): {
     return {
       isOpen: false,
       statusText: "PRE-MARKET (Early Session)",
-      colorClass: "bg-amber-500/20 text-amber-300 border-amber-500/40"
+      colorClass: "bg-cyan-500/20 text-cyan-200 border-cyan-400/45"
     };
   } else if (timeInMinutes >= marketCloseMins && timeInMinutes < afterHoursCloseMins) {
     return {
       isOpen: false,
       statusText: "AFTER-HOURS (Extended Session)",
-      colorClass: "bg-purple-500/20 text-purple-300 border-purple-500/40"
+      colorClass: "bg-sky-500/20 text-sky-200 border-sky-400/45"
     };
   } else {
     return {

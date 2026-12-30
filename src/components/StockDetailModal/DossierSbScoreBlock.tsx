@@ -282,7 +282,7 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
         ) : (
           <span
             data-testid="sb-score-unavailable"
-            className="text-xs font-mono text-amber-300"
+            className="text-xs font-mono text-sky-300"
           >
             {dossierUnavailable
               ? "Unavailable — ticker not found"
@@ -301,7 +301,7 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
                 ? "bg-slate-700"
                 : factor.label === "RSI"
                   ? pct >= 70
-                    ? "bg-amber-400"
+                    ? "bg-rose-400"
                     : pct <= 30
                       ? "bg-cyan-400"
                       : "bg-[#00ff9d]"
@@ -309,7 +309,7 @@ export const DossierSbScoreBlock: React.FC<DossierSbScoreBlockProps> = ({
                     ? "bg-[#00ff9d]"
                     : pct >= 40
                       ? "bg-[#00f5d4]"
-                      : "bg-amber-400";
+                      : "bg-sky-400";
 
             return (
               <div key={factor.label} className="space-y-1">

@@ -148,7 +148,7 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
                 </span>
               )}
               {typeof data.riskDelta.changed === "number" && (
-                <span className="px-2 py-0.5 border border-amber-400/40 bg-amber-500/12 text-amber-300 font-bold">
+                <span className="px-2 py-0.5 border border-cyan-400/40 bg-cyan-500/12 text-cyan-200 font-bold">
                   ~{data.riskDelta.changed} Changed
                 </span>
               )}
@@ -223,14 +223,14 @@ export const DossierSecRiskDiffBlock: React.FC<DossierSecRiskDiffBlockProps> = (
               {/* Changed Risk Factors */}
               {changed.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-300">
+                  <h4 className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-300">
                     Changed Risk Factors ({changed.length})
                   </h4>
                   <ul className="space-y-2">
                     {changed.map((item, idx) => (
                       <li
                         key={`changed-${ticker}-${idx}`}
-                        className="p-3 bg-[#020810]/85 border-l-2 border-amber-400 space-y-1"
+                        className="p-3 bg-[#020810]/85 border-l-2 border-cyan-400 space-y-1"
                       >
                         <p className="text-xs font-sans font-semibold text-white">
                           {item.title}

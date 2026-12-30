@@ -92,7 +92,7 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
                   triggerHaptic("selection");
                   onSelectCategory(cat.id);
                 }}
-                className={`sb-x-chip sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive flex items-center gap-1.5 px-3 font-bold whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`sb-x-chip sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive flex items-center gap-1.5 px-4 font-bold whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? "sb-crystal-slab--cyan sb-crystal-slab--active text-white font-black"
                     : "sb-crystal-slab--diamond text-slate-100 hover:text-white"

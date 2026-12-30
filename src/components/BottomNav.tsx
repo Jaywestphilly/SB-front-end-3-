@@ -463,13 +463,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   type="button"
                   onClick={() => setActiveSheet(null)}
                   aria-label={`Close ${currentSheet.title}`}
-                  className="sb-crystal-cut sb-crystal-cut--diamond sb-hologlass-btn min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                  data-crystal-tone="diamond"
+                  className="sb-x-sheet-close sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive sb-hologlass-btn min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                 >
-                  <X className="w-4 h-4 text-white" aria-hidden="true" />
+                  <CrystalFacetsOverlay variant="keycap" />
+                  <X className="w-4 h-4 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto p-0.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60vh] overflow-y-auto p-1">
                 {currentSheet.items.map((item) => {
                   const Icon = item.icon;
                   const rowTone =
@@ -478,7 +480,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       : currentSheet.id === "developers"
                         ? "sapphire"
                         : "diamond";
-                  const rowClass = `sb-x-sheet-row sb-crystal-slab sb-crystal-slab--${rowTone} sb-crystal-slab--interactive p-3 text-left flex items-start gap-3 text-white relative`;
+                  const iconColor =
+                    currentSheet.id === "markets"
+                      ? "text-emerald-300"
+                      : currentSheet.id === "developers"
+                        ? "text-sky-300"
+                        : "text-cyan-200";
+                  const rowClass = `sb-x-sheet-row sb-crystal-slab sb-crystal-slab--${rowTone} sb-crystal-slab--interactive text-left flex items-start gap-3 text-white relative`;
                   if (item.href) {
                     return (
                       <a
@@ -490,15 +498,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         className={rowClass}
                       >
                         <CrystalFacetsOverlay />
-                        <Icon className="w-4 h-4 text-[#00f5d4] shrink-0 mt-0.5" />
+                        <Icon className={`w-4 h-4 ${iconColor} shrink-0 mt-0.5`} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-sans font-bold text-xs text-white">
+                            <span className="font-sans font-bold text-[12.5px] leading-snug text-white">
                               {item.title}
                             </span>
-                            <ExternalLink className="w-3.5 h-3.5 text-[#00f5d4]/80 shrink-0" />
+                            <ExternalLink className={`w-3.5 h-3.5 ${iconColor} opacity-85 shrink-0`} />
                           </div>
-                          <p className="text-[11px] text-slate-200 font-sans mt-0.5">
+                          <p className="text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
                             {item.desc}
                           </p>
                         </div>
@@ -522,15 +530,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       }`}
                     >
                       <CrystalFacetsOverlay />
-                      <Icon className="w-4 h-4 text-[#00f5d4] shrink-0 mt-0.5" />
+                      <Icon className={`w-4 h-4 ${iconColor} shrink-0 mt-0.5`} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-sans font-bold text-xs text-white">
+                          <span className="font-sans font-bold text-[12.5px] leading-snug text-white">
                             {item.title}
                           </span>
-                          <ChevronRight className="w-3.5 h-3.5 text-[#00f5d4]/80 shrink-0" />
+                          <ChevronRight className={`w-3.5 h-3.5 ${iconColor} opacity-85 shrink-0`} />
                         </div>
-                        <p className="text-[11px] text-slate-200 font-sans mt-0.5">
+                        <p className="text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
                           {item.desc}
                         </p>
                       </div>
@@ -548,20 +556,20 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       e.preventDefault();
                       handleNavigate("labs");
                     }}
-                    className={`sb-x-sheet-row sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive p-3 text-left flex items-start gap-3 text-white relative ${
+                    className={`sb-x-sheet-row sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive text-left flex items-start gap-3 text-white relative ${
                       LABS_TABS.includes(activeTab) ? "sb-crystal-slab--active" : ""
                     }`}
                   >
                     <CrystalFacetsOverlay />
-                    <FlaskConical className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
+                    <FlaskConical className="w-4 h-4 text-cyan-200 shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-sans font-bold text-xs text-white">
+                        <span className="font-sans font-bold text-[12.5px] leading-snug text-white">
                           Labs
                         </span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#00f5d4]/80 shrink-0" />
+                        <ChevronRight className="w-3.5 h-3.5 text-cyan-200 opacity-85 shrink-0" />
                       </div>
-                      <p className="text-[11px] text-slate-200 font-sans mt-0.5 leading-snug">
+                      <p className="text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
                         {LABS_NOTE}
                       </p>
                     </div>

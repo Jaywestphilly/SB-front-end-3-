@@ -21,6 +21,7 @@ import {
 import { triggerHaptic } from "../../utils/haptics";
 import { appendUTM } from "../../utils/utm";
 import { trackEvent } from "../../utils/analytics";
+import { CrystalFacetsOverlay } from "../../components/ui/CrystalSlab";
 
 export function extractYouTubeId(urlOrId: string): string | null {
   if (!urlOrId) return null;
@@ -257,36 +258,37 @@ export const YouTubeHub: React.FC = () => {
                   trackEvent("video_watched", { videoId: short.youtubeId });
                   setActiveVideo(short);
                 }}
-                className="group relative rounded-2xl bg-neutral-950 border border-blue-500/20 p-3 space-y-2.5 cursor-pointer hover:border-blue-500/60 transition-all min-w-0"
+                className="sb-crystal-video-card group relative flex flex-col overflow-hidden cursor-pointer transition-all min-w-0"
               >
-                <div className="relative aspect-[9/16] max-h-64 w-full rounded-xl overflow-hidden bg-black mx-auto">
+                <div className="relative aspect-[9/16] max-h-64 w-full overflow-hidden bg-[#04101a] mx-auto">
                   <img
                     src={short.thumbnailUrl}
                     alt={short.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                   />
-                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                    <div className="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
-                      <Play className="w-5 h-5 fill-current ml-0.5" />
-                    </div>
+                  <div className="absolute inset-0 bg-[#020914]/35 flex items-center justify-center">
+                    <span className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn">
+                      <CrystalFacetsOverlay variant="keycap" />
+                      <Play className="relative z-[2] w-4 h-4 fill-white text-white ml-0.5" aria-hidden="true" />
+                    </span>
                   </div>
-                  <span className="absolute top-2 left-2 bg-blue-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full">
+                  <span className="absolute top-2 left-2 bg-[#041626]/90 border border-cyan-400/50 text-cyan-100 text-[9px] font-black px-2 py-0.5">
                     SHORT
                   </span>
                   {short.duration && (
-                    <span className="absolute bottom-2 right-2 bg-black/80 text-white text-[9px] font-mono px-2 py-0.5 rounded-md">
+                    <span className="absolute bottom-2 right-2 bg-[#041220]/85 border border-cyan-300/30 text-white text-[9px] font-mono px-2 py-0.5">
                       {short.duration}
                     </span>
                   )}
                 </div>
 
-                <div className="min-w-0">
-                  <h3 className="text-xs font-black text-white line-clamp-2 leading-snug group-hover:text-blue-400 transition-colors break-words">
+                <div className="sb-crystal-video-facet p-3 min-w-0 flex-1 flex flex-col justify-between gap-1.5">
+                  <h3 className="text-xs font-black text-white line-clamp-2 leading-snug group-hover:text-cyan-200 transition-colors break-words">
                     {short.title}
                   </h3>
-                  <div className="flex items-center justify-between text-[10px] text-neutral-400 font-mono mt-1 gap-2">
+                  <div className="flex items-center justify-between text-[10px] text-slate-300 font-mono gap-2">
                     <span className="truncate">{short.channelName}</span>
-                    <span className="text-blue-400 font-bold flex items-center gap-1 shrink-0">
+                    <span className="text-[#00f5d4] font-bold flex items-center gap-1 shrink-0">
                       <Play className="w-3 h-3 fill-current" /> Watch
                     </span>
                   </div>
@@ -331,119 +333,122 @@ export const YouTubeHub: React.FC = () => {
         {filteredVideos.map((video) => (
           <article
             key={video.id}
-            className="group p-4 rounded-3xl bg-neutral-900/90 border border-white/10 space-y-3 hover:border-blue-500/40 transition-all relative flex flex-col justify-between min-w-0"
+            className="sb-crystal-video-card group overflow-hidden transition-all relative flex flex-col justify-between min-w-0"
           >
-            <div className="space-y-3 min-w-0">
+            <div className="min-w-0 flex-1 flex flex-col">
               {/* Video Thumbnail with Play Button Overlay */}
               <div
                 onClick={() => {
                   trackEvent("video_watched", { videoId: video.youtubeId });
                   setActiveVideo(video);
                 }}
-                className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black cursor-pointer group-hover:scale-[1.01] transition-transform"
+                className="relative aspect-video w-full overflow-hidden bg-[#04101a] cursor-pointer"
               >
                 <img
                   src={video.thumbnailUrl}
                   alt={video.title}
-                  className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity"
+                  className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300"
                 />
-                <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
-                  <div className="w-14 h-14 rounded-full bg-blue-600/90 text-white flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
-                    <Play className="w-6 h-6 fill-current ml-1" />
-                  </div>
+                <div className="absolute inset-0 bg-[#020914]/30 flex items-center justify-center">
+                  <span className="sb-x-play sb-crystal-slab sb-crystal-slab--cyan sb-crystal-jewel-btn">
+                    <CrystalFacetsOverlay variant="keycap" />
+                    <Play className="relative z-[2] w-4 h-4 fill-white text-white ml-0.5" aria-hidden="true" />
+                  </span>
                 </div>
 
                 {/* Duration Pill (only rendered when a real duration is available) */}
                 {video.duration && (
-                  <span className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold text-white flex items-center gap-1 border border-white/10">
-                    <Clock className="w-3 h-3 text-blue-400" />
+                  <span className="absolute bottom-3 right-3 bg-[#041220]/85 backdrop-blur-md px-2.5 py-1 text-[10px] font-mono font-bold text-white flex items-center gap-1 border border-cyan-300/30">
+                    <Clock className="w-3 h-3 text-[#00f5d4]" />
                     {video.duration}
                   </span>
                 )}
 
                 {/* Source Channel Badge */}
-                <span className="absolute top-3 left-3 bg-black/80 text-blue-300 border border-blue-500/40 font-extrabold text-[10px] px-2.5 py-1 rounded-full shadow-md max-w-[80%] truncate">
+                <span className="absolute top-3 left-3 bg-[#041220]/85 text-cyan-200 border border-cyan-400/40 font-extrabold text-[10px] px-2.5 py-1 shadow-md max-w-[80%] truncate">
                   {video.channelName}
                 </span>
               </div>
 
-              {/* Video Info */}
-              <div className="space-y-2 min-w-0">
-                <h3
-                  onClick={() => {
-                    trackEvent("video_watched", { videoId: video.youtubeId });
-                    setActiveVideo(video);
-                  }}
-                  className="font-extrabold text-sm sm:text-base text-white leading-snug cursor-pointer hover:text-blue-400 transition-colors break-words"
-                >
-                  {video.title}
-                </h3>
+              {/* Video Info & Actions inside Dark Crystal Lower Facet */}
+              <div className="sb-crystal-video-facet p-4 flex-1 flex flex-col justify-between gap-3 min-w-0">
+                <div className="space-y-2 min-w-0">
+                  <h3
+                    onClick={() => {
+                      trackEvent("video_watched", { videoId: video.youtubeId });
+                      setActiveVideo(video);
+                    }}
+                    className="font-extrabold text-sm sm:text-base text-white leading-snug cursor-pointer hover:text-[#00f5d4] transition-colors break-words"
+                  >
+                    {video.title}
+                  </h3>
 
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-neutral-400 font-mono">
-                  <span className="text-blue-400 font-semibold">
-                    {video.channelName}
-                  </span>
-                  {video.views && (
-                    <>
-                      <span>&bull;</span>
-                      <span className="flex items-center gap-1">
-                        <Eye className="w-3 h-3" />
-                        {video.views}
-                      </span>
-                    </>
-                  )}
-                  {video.publishedDate && (
-                    <>
-                      <span>&bull;</span>
-                      <span>{video.publishedDate}</span>
-                    </>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-300 font-mono">
+                    <span className="text-[#00f5d4] font-semibold">
+                      {video.channelName}
+                    </span>
+                    {video.views && (
+                      <>
+                        <span>&bull;</span>
+                        <span className="flex items-center gap-1">
+                          <Eye className="w-3 h-3" />
+                          {video.views}
+                        </span>
+                      </>
+                    )}
+                    {video.publishedDate && (
+                      <>
+                        <span>&bull;</span>
+                        <span>{video.publishedDate}</span>
+                      </>
+                    )}
+                  </div>
+
+                  {video.description && (
+                    <p className="text-xs text-slate-300 font-sans line-clamp-2 leading-relaxed break-words">
+                      {video.description}
+                    </p>
                   )}
                 </div>
 
-                {video.description && (
-                  <p className="text-xs text-neutral-300 font-sans line-clamp-2 leading-relaxed break-words">
-                    {video.description}
-                  </p>
-                )}
+                {/* Action Buttons */}
+                <div className="pt-2.5 border-t border-cyan-300/15 flex items-center justify-between text-xs flex-wrap gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => {
+                        trackEvent("video_watched", { videoId: video.youtubeId });
+                        setActiveVideo(video);
+                      }}
+                      className="px-3 py-1.5 bg-cyan-500/15 text-cyan-100 hover:bg-cyan-500/25 border border-cyan-400/35 font-bold flex items-center gap-1 active:scale-95 cursor-pointer text-xs"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current text-[#00f5d4]" />
+                      <span>Play</span>
+                    </button>
+
+                    <a
+                      href={appendUTM(
+                        video.videoUrl ||
+                          `https://www.youtube.com/watch?v=${video.youtubeId}`,
+                        `youtube_card_${video.youtubeId}`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 bg-sky-600/80 hover:bg-sky-500 text-white font-black flex items-center gap-1 active:scale-95 transition-all text-xs border border-sky-300/35"
+                    >
+                      <span>YouTube</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+
+                  <button
+                    onClick={() => handleShareVideo(video)}
+                    className="text-slate-300 hover:text-white flex items-center gap-1 text-xs cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Share</span>
+                  </button>
+                </div>
               </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs flex-wrap gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  onClick={() => {
-                    trackEvent("video_watched", { videoId: video.youtubeId });
-                    setActiveVideo(video);
-                  }}
-                  className="px-3 py-1.5 rounded-xl bg-blue-600/20 text-blue-300 hover:bg-blue-600/30 border border-blue-500/30 font-bold flex items-center gap-1 active:scale-95 cursor-pointer text-xs"
-                >
-                  <Play className="w-3.5 h-3.5 fill-current text-blue-400" />
-                  <span>Play</span>
-                </button>
-
-                <a
-                  href={appendUTM(
-                    video.videoUrl ||
-                      `https://www.youtube.com/watch?v=${video.youtubeId}`,
-                    `youtube_card_${video.youtubeId}`,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black flex items-center gap-1 active:scale-95 transition-all text-xs shadow-md shadow-blue-600/20"
-                >
-                  <span>YouTube</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              <button
-                onClick={() => handleShareVideo(video)}
-                className="text-neutral-400 hover:text-white flex items-center gap-1 text-xs cursor-pointer"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Share</span>
-              </button>
             </div>
           </article>
         ))}

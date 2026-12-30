@@ -2029,9 +2029,9 @@ html.day-mode [data-testid="logout-confirm-dialog"] img {
   pointer-events: none;
   border-radius: 0 !important;
   background:
-    linear-gradient(90deg, transparent 8%, rgba(255, 255, 255, 0.85) 50%, transparent 92%) top 1px center / 72% 1px no-repeat,
-    linear-gradient(90deg, var(--cut-edge, rgba(186, 230, 253, 0.72)), transparent 18%, transparent 82%, var(--cut-edge, rgba(186, 230, 253, 0.72))) !important;
-  opacity: 0.9;
+    linear-gradient(90deg, transparent 8%, rgba(255, 255, 255, 0.8) 50%, transparent 92%) top 1px center / 72% 1px no-repeat,
+    linear-gradient(90deg, var(--cut-edge, rgba(186, 230, 253, 0.72)), transparent 5%, transparent 95%, var(--cut-edge, rgba(186, 230, 253, 0.72))) !important;
+  opacity: 0.72;
   transform: none !important;
   animation: none !important;
 }

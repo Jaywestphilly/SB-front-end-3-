@@ -120,7 +120,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
             <Star
               className={`w-5 h-5 transition-all duration-300 ${
                 isStarred
-                  ? "fill-amber-400 text-amber-400 scale-110"
+                  ? "fill-[#00f5d4] text-[#00f5d4] scale-110"
                   : "text-slate-400 group-hover:text-[#00f5d4]"
               }`}
             />
@@ -144,7 +144,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
                     dossierUnavailable
                       ? "bg-rose-400"
                       : isQuotePending
-                        ? "bg-amber-400"
+                        ? "bg-sky-400"
                         : "bg-[#00ff9d]"
                   }`}
                 />
@@ -170,8 +170,8 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
                   </span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-amber-400/45 bg-amber-500/12 text-amber-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-sky-400/45 bg-sky-500/12 text-sky-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
                   <span className="text-[10px] font-mono font-bold tracking-wider">
                     {isQuotePending ? "Quote delayed" : "Score unavailable"}
                   </span>
@@ -218,7 +218,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
             </>
           ) : isQuotePending ? (
             <>
-              <div className="text-2xl sm:text-3xl font-bold tracking-tight font-mono text-amber-300">
+              <div className="text-2xl sm:text-3xl font-bold tracking-tight font-mono text-sky-300">
                 Quote delayed
               </div>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap text-xs font-mono text-cyan-200/80">
@@ -236,7 +236,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
             <>
               <div className="flex items-baseline gap-2.5 flex-wrap">
                 {!isHovered && quoteSession.pricePrefix && (
-                  <span className="text-sm sm:text-base font-mono font-bold text-amber-300 tracking-tight">
+                  <span className="text-sm sm:text-base font-mono font-bold text-cyan-300 tracking-tight">
                     {quoteSession.pricePrefix}
                   </span>
                 )}

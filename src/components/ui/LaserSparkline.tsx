@@ -235,15 +235,15 @@ export const LaserSparkline: React.FC<LaserSparklineProps> = ({
   const fil2GradId = `laserFil2-${idSuffix}`;
   const auraFilterId = `laserAura-${idSuffix}`;
 
-  // Positive: electric cyan -> luminous teal -> emerald with lavender-violet-magenta crystal dispersion.
-  // Negative: vivid crimson/rose beam with iridescent amethyst-rose refraction filaments.
+  // Positive: electric cyan -> luminous teal -> emerald crystal dispersion (zero purple/pink).
+  // Negative: vivid crimson/rose beam with pure red-crimson refraction filaments.
   const startColor = isPositive ? "#38bdf8" : "#f43f5e";
   const midColor = isPositive ? "#00f5d4" : "#fb7185";
   const endColor = isPositive ? "#00ff9d" : "#e11d48";
   const coreColor = isPositive ? "#f8ffff" : "#fff1f2";
-  const prismAccentA = isPositive ? "#818cf8" : "#c084fc";
-  const prismAccentMid = isPositive ? "#e879f9" : "#f472b6";
-  const prismAccentB = isPositive ? "#34d399" : "#fb7185";
+  const prismAccentA = isPositive ? "#38bdf8" : "#f43f5e";
+  const prismAccentMid = isPositive ? "#2dd4bf" : "#fb7185";
+  const prismAccentB = isPositive ? "#34d399" : "#fda4af";
 
   return (
     <div

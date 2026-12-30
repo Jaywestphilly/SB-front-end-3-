@@ -700,10 +700,10 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
               >
                 <CrystalFacetsOverlay />
                 <span className="inline-flex items-center gap-2.5">
-                  <ShoppingBag className="w-4 h-4 shrink-0 text-fuchsia-200 drop-shadow-[0_0_8px_rgba(192,132,252,0.85)]" aria-hidden="true" />
+                  <ShoppingBag className="w-4 h-4 shrink-0 text-white drop-shadow-[0_0_8px_rgba(168,85,247,0.55)]" aria-hidden="true" />
                   <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">Shop Bloc Picks</span>
                 </span>
-                <ArrowRight className="w-4 h-4 shrink-0 text-fuchsia-200 sm:hidden" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0 text-white sm:hidden" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -712,7 +712,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
           <div className="sb-fold-pane-right">
             <div
               data-testid="hero-latest-video-frame"
-              className="sb-terminal-frame sb-accent-teal p-2.5 sm:p-4 space-y-2 sm:space-y-3.5"
+              className="sb-crystal-video-card p-2.5 sm:p-4 space-y-2 sm:space-y-3.5"
             >
               {videosLoading ? (
                 <div
@@ -848,7 +848,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                   </div>
 
                   {/* Latest Video Metadata (Honest live fields only — omitted when absent) */}
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-0.5">
+                  <div className="sb-crystal-video-facet -mx-2.5 -mb-2.5 sm:-mx-4 sm:-mb-4 px-3 py-3 sm:px-4 sm:py-3.5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div className="space-y-1.5 min-w-0">
                       <h2 className="text-base sm:text-lg font-sans font-bold text-[#f2faff] leading-snug line-clamp-2">
                         {latestVideo.title}
@@ -928,9 +928,9 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => triggerHaptic("light")}
-                    className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal group flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+                    className="sb-crystal-video-card sb-terminal-card-interactive group flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                   >
-                    <div className="relative aspect-video w-full bg-[#030812] overflow-hidden border-b border-[#00f5d4]/20">
+                    <div className="relative aspect-video w-full bg-[#04101a] overflow-hidden">
                       {thumbUrl && !failedThumbs[video.id] ? (
                         <img
                           src={thumbUrl}
@@ -958,7 +958,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 flex-1">
+                    <div className="sb-crystal-video-facet p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 flex-1">
                       <h3 className="text-sm font-sans font-bold text-[#f2faff] group-hover:text-[#00f5d4] transition-colors leading-snug line-clamp-2">
                         {video.title}
                       </h3>
@@ -1030,9 +1030,11 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 href={SHOPIFY_COLLECTION_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-crystal-tone="amethyst-edge"
                 onClick={() => triggerHaptic("selection")}
-                className="sb-hologlass-btn sb-hologlass-btn--purple xeno-cmd-btn-emerald min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white"
+                className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white"
               >
+                <CrystalFacetsOverlay />
                 <span>Shop Bloc Picks</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
@@ -1102,9 +1104,11 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-crystal-tone="amethyst-edge"
                     onClick={() => triggerHaptic("selection")}
-                    className="sb-hologlass-btn sb-hologlass-btn--purple xeno-cmd-btn min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
+                    className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
                   >
+                    <CrystalFacetsOverlay />
                     <span>Shop</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
@@ -1197,9 +1201,11 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-crystal-tone="amethyst-edge"
                     onClick={() => triggerHaptic("selection")}
-                    className="sb-hologlass-btn sb-hologlass-btn--purple xeno-cmd-btn min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
+                    className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
                   >
+                    <CrystalFacetsOverlay />
                     <span>Shop</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
@@ -1238,7 +1244,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
             <p className="text-sm sm:text-base font-sans text-[#cde2f0] max-w-2xl leading-relaxed">
               Learn trading discipline in 90 seconds without risking real money. Watch{" "}
               <span className="text-rose-300 font-semibold">FOMO</span> get liquidated,{" "}
-              <span className="text-amber-300 font-semibold">Paper Hands</span> panic-sell bottoms,{" "}
+              <span className="text-sky-200 font-semibold">Paper Hands</span> panic-sell bottoms,{" "}
               <span className="text-sky-300 font-semibold">Diamond Hands</span> ride every drop, and{" "}
               <span className="text-[#00f5d4] font-semibold">Aegis</span> survive with stops and patience.
             </p>
