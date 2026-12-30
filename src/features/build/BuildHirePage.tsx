@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { ArrowUpRight, Check, Mail, PhoneCall, Send } from "lucide-react";
-import type { ViewTab } from "../../types";
+import { ViewTab } from "../../types";
 
 export const BUILD_CONTACT_EMAIL = "Thestockbloc@gmail.com";
 export const BUILD_PAGE_TITLE = "Hire Stock Bloc to build it.";
 
-export interface BuildInquiryFields {
+export interface BuildInquiryInput {
   name: string;
   business: string;
   email: string;
@@ -13,28 +13,23 @@ export interface BuildInquiryFields {
   need: string;
 }
 
-export function buildInquiryMailto(fields: BuildInquiryFields): string {
-  const cleanName = fields.name.trim();
-  const cleanBusiness = fields.business.trim();
-  const cleanEmail = fields.email.trim();
-  const cleanPhone = fields.phone.trim();
-  const cleanNeed = fields.need.trim();
-
-  const senderLabel = cleanBusiness || cleanName || "local business";
-  const subject = `Build inquiry from ${senderLabel}`;
+export function buildInquiryMailto(input: BuildInquiryInput): string {
+  const name = input.name.trim();
+  const business = input.business.trim();
+  const email = input.email.trim();
+  const phone = input.phone.trim();
+  const need = input.need.trim();
+  const subject = `Build inquiry from ${business || name || "local business"}`;
   const body = [
-    `Name: ${cleanName}`,
-    `Business: ${cleanBusiness}`,
-    `Email: ${cleanEmail}`,
-    `Phone: ${cleanPhone}`,
+    `Name: ${name}`,
+    `Business: ${business}`,
+    `Email: ${email}`,
+    `Phone: ${phone}`,
     "",
     "What do you need?",
-    cleanNeed,
+    need,
   ].join("\n");
-
-  return `mailto:${BUILD_CONTACT_EMAIL}?subject=${encodeURIComponent(
-    subject
-  )}&body=${encodeURIComponent(body)}`;
+  return `mailto:${BUILD_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export function buildBookCallMailto(): string {
@@ -49,15 +44,12 @@ export function buildBookCallMailto(): string {
     "Phone: ",
     "Best time to call: ",
   ].join("\n");
-
-  return `mailto:${BUILD_CONTACT_EMAIL}?subject=${encodeURIComponent(
-    subject
-  )}&body=${encodeURIComponent(body)}`;
+  return `mailto:${BUILD_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export const BOOK_A_CALL_MAILTO = buildBookCallMailto();
 
-interface BuiltWorkCard {
+interface WorkCardItem {
   id: string;
   title: string;
   href: string;
@@ -66,7 +58,7 @@ interface BuiltWorkCard {
   description: string;
 }
 
-const WHAT_I_HAVE_BUILT: BuiltWorkCard[] = [
+const WORK_CARDS: WorkCardItem[] = [
   {
     id: "ticker-verdict",
     title: "Ticker Verdict",
@@ -96,19 +88,18 @@ const WHAT_I_HAVE_BUILT: BuiltWorkCard[] = [
   },
 ];
 
-const WHAT_I_CAN_BUILD: string[] = [
+const OFFERINGS: string[] = [
   "A modern website",
   "An AI assistant that answers customer questions",
   "A lead capture form that emails you new leads",
 ];
 
-const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
+const isPlainLeftClick = (e: React.MouseEvent): boolean =>
   !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
 
 export interface BuildHirePageProps {
   onSelectTab?: (tab: ViewTab) => void;
-  /** Optional hook for tests to inspect mailto launches without triggering browser navigation */
-  onOpenMailto?: (mailtoUrl: string) => void;
+  onOpenMailto?: (href: string) => void;
 }
 
 export const BuildHirePage: React.FC<BuildHirePageProps> = ({
@@ -120,12 +111,9 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [need, setNeed] = useState("");
-  const [submittedMailto, setSubmittedMailto] = useState<string | null>(null);
+  const [preparedMailto, setPreparedMailto] = useState<string | null>(null);
 
-  const handleNavigateCard = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    tab: ViewTab
-  ) => {
+  const handleWorkLinkClick = (e: React.MouseEvent, tab: ViewTab) => {
     if (!onSelectTab || !isPlainLeftClick(e)) return;
     e.preventDefault();
     onSelectTab(tab);
@@ -133,18 +121,18 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const mailtoUrl = buildInquiryMailto({
+    const mailtoHref = buildInquiryMailto({
       name,
       business,
       email,
       phone,
       need,
     });
-    setSubmittedMailto(mailtoUrl);
+    setPreparedMailto(mailtoHref);
     if (onOpenMailto) {
-      onOpenMailto(mailtoUrl);
+      onOpenMailto(mailtoHref);
     } else if (typeof window !== "undefined") {
-      window.location.href = mailtoUrl;
+      window.location.href = mailtoHref;
     }
   };
 
@@ -154,7 +142,6 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({
       aria-labelledby="build-hire-headline"
       className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 font-sans text-white overflow-x-clip space-y-8 sm:space-y-10"
     >
-      {/* Hero */}
       <header className="rounded-2xl border border-[#00f5d4]/30 bg-[#060f1c]/85 backdrop-blur-md p-6 sm:p-8 space-y-5">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#00f5d4]">
           {BUILD_PAGE_TITLE}
@@ -179,14 +166,19 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({
             data-testid="build-book-call-btn"
             className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 hover:bg-[#00f5d4]/25 text-white font-mono text-xs sm:text-sm font-bold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
           >
-            <PhoneCall className="w-4 h-4 text-[#00f5d4] shrink-0" aria-hidden="true" />
+            <PhoneCall
+              className="w-4 h-4 text-[#00f5d4] shrink-0"
+              aria-hidden="true"
+            />
             <span>Book a call</span>
           </a>
         </div>
       </header>
 
-      {/* What I have built */}
-      <section aria-labelledby="what-i-have-built-heading" className="space-y-4">
+      <section
+        aria-labelledby="what-i-have-built-heading"
+        className="space-y-4"
+      >
         <div className="space-y-1">
           <h2
             id="what-i-have-built-heading"
@@ -200,39 +192,38 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {WHAT_I_HAVE_BUILT.map((item) => (
+          {WORK_CARDS.map((card) => (
             <a
-              key={item.id}
-              href={item.href}
-              data-testid={`build-work-card-${item.id}`}
-              onClick={(e) => handleNavigateCard(e, item.tab)}
+              key={card.id}
+              href={card.href}
+              data-testid={`build-work-card-${card.id}`}
+              onClick={(e) => handleWorkLinkClick(e, card.tab)}
               className="group rounded-2xl border border-[#00f5d4]/25 hover:border-[#00f5d4]/60 bg-[#060f1c]/80 backdrop-blur-md p-5 flex flex-col justify-between gap-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             >
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#00f5d4]">
-                    {item.tag}
+                    {card.tag}
                   </span>
                   <ArrowUpRight
                     className="w-4 h-4 text-[#00f5d4] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </div>
-                <h3 className="text-base font-bold text-white">{item.title}</h3>
+                <h3 className="text-base font-bold text-white">{card.title}</h3>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {item.description}
+                  {card.description}
                 </p>
               </div>
 
               <span className="inline-flex items-center min-h-[32px] font-mono text-xs font-semibold text-[#00f5d4]">
-                Open {item.title} →
+                Open {card.title} →
               </span>
             </a>
           ))}
         </div>
       </section>
 
-      {/* What I can build for you */}
       <section
         aria-labelledby="what-i-can-build-heading"
         className="rounded-2xl border border-[#00f5d4]/25 bg-[#060f1c]/80 backdrop-blur-md p-6 sm:p-7 space-y-4"
@@ -243,9 +234,8 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({
         >
           What I can build for you
         </h2>
-
         <ul className="space-y-3" data-testid="build-offerings-list">
-          {WHAT_I_CAN_BUILD.map((item) => (
+          {OFFERINGS.map((item) => (
             <li
               key={item}
               className="flex items-start gap-3 text-sm sm:text-base text-slate-100 leading-snug"
@@ -262,7 +252,6 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({
         </ul>
       </section>
 
-      {/* Simple Inquiry Form */}
       <section
         aria-labelledby="build-inquiry-heading"
         className="rounded-2xl border border-[#00f5d4]/30 bg-[#060f1c]/85 backdrop-blur-md p-6 sm:p-8 space-y-5"
@@ -277,8 +266,10 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             Fill out the form below to open your email app with a draft
             addressed to{" "}
-            <span className="font-mono text-[#00f5d4]">{BUILD_CONTACT_EMAIL}</span>.
-            Nothing is stored or tracked on this site.
+            <span className="font-mono text-[#00f5d4]">
+              {BUILD_CONTACT_EMAIL}
+            </span>
+            . Nothing is stored or tracked on this site.
           </p>
         </div>
 
@@ -388,25 +379,30 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({
               data-testid="build-inquiry-submit-btn"
               className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 hover:bg-[#00f5d4]/25 text-white font-mono text-xs sm:text-sm font-bold tracking-wide cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             >
-              <Send className="w-4 h-4 text-[#00f5d4] shrink-0" aria-hidden="true" />
+              <Send
+                className="w-4 h-4 text-[#00f5d4] shrink-0"
+                aria-hidden="true"
+              />
               <span>Open Email Inquiry</span>
             </button>
-
             <span className="text-xs text-slate-400">
               Opens your email app—no account or form storage.
             </span>
           </div>
 
-          {submittedMailto && (
+          {preparedMailto && (
             <div
               role="status"
               data-testid="build-inquiry-mailto-fallback"
               className="rounded-xl border border-[#00f5d4]/30 bg-[#030914] px-4 py-3 text-xs text-slate-200 flex flex-wrap items-center gap-2"
             >
-              <Mail className="w-4 h-4 text-[#00f5d4] shrink-0" aria-hidden="true" />
+              <Mail
+                className="w-4 h-4 text-[#00f5d4] shrink-0"
+                aria-hidden="true"
+              />
               <span>Email draft prepared.</span>
               <a
-                href={submittedMailto}
+                href={preparedMailto}
                 className="font-mono font-semibold text-[#00f5d4] underline"
               >
                 Click here if your email app did not open
@@ -418,3 +414,5 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({
     </section>
   );
 };
+
+export default BuildHirePage;
