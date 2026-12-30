@@ -60,6 +60,8 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     const singleFrame = container.querySelector('[data-testid="crystal-card-single-frame"]') as HTMLImageElement | null;
     expect(singleFrame).not.toBeNull();
     expect(singleFrame!.getAttribute("src")).toBe(CRYSTAL_FRAME_ASSETS.cardSingle);
+    expect(container.querySelector('[data-testid="crystal-card-fracture-mobile"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="crystal-card-fracture-wide"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="crystal-card-mobile-seams"]')).toBeNull();
     expect(container.querySelector('[data-testid="crystal-card-desktop-seams"]')).toBeNull();
 

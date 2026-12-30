@@ -354,8 +354,8 @@
 .sb-crystal-card-shell {
   position: relative;
   filter:
-    drop-shadow(0 14px 24px rgba(1, 6, 14, 0.84))
-    drop-shadow(0 0 16px rgba(56, 208, 248, 0.22));
+    drop-shadow(0 16px 28px rgba(1, 5, 14, 0.9))
+    drop-shadow(0 0 18px rgba(56, 208, 248, 0.24));
 }
 
 .sb-crystal-card {
@@ -367,6 +367,15 @@
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  animation: none !important;
+}
+
+.sb-crystal-card.holo-card-surge,
+.sb-crystal-card.holo-card-bullish,
+.sb-crystal-card.holo-card-neutral,
+.sb-crystal-card.holo-card-bearish {
+  animation: none !important;
+  box-shadow: none !important;
 }
 
 .sb-crystal-card::before,
@@ -376,36 +385,75 @@
 }
 
 .sb-crystal-card-frame {
-  filter: brightness(0.98) contrast(1.14) saturate(0.82);
+  filter: brightness(1) contrast(1.16) saturate(0.92);
 }
 
 .sb-crystal-card--bearish .sb-crystal-card-frame {
-  filter: brightness(0.95) contrast(1.14) saturate(0.74);
+  filter: brightness(0.96) contrast(1.16) saturate(0.8);
 }
 
 .sb-crystal-card:hover {
   filter: brightness(1.06);
 }
 
-/* Phone (<420px): ONE photorealistic emerald-cut smoked obsidian slab (card-single.webp, zero crack, zero muddy wash) */
+/* Phone (<420px): ONE photorealistic emerald-cut smoked obsidian slab with internal cracked crystal planes (zero split gap) */
 .sb-crystal-card-stone-single {
   display: block;
-  filter: brightness(1.01) contrast(1.14) saturate(0.94);
+  filter: brightness(1.02) contrast(1.16) saturate(0.96);
 }
 
 .sb-crystal-card-stone-wide {
   display: none;
 }
 
-/* Desktop & landscape (>=420px): authentic wider 3-zone dark smoked crystal stone from reference */
+/* Internal cracked crystal fracture SVG layer (strictly Watchlist cards only; stays below text & laser sparkline) */
+.sb-crystal-card-fracture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: screen;
+  opacity: 0.94;
+  clip-path: polygon(
+    14px 3px,
+    calc(100% - 14px) 3px,
+    calc(100% - 3px) 14px,
+    calc(100% - 3px) calc(100% - 14px),
+    calc(100% - 14px) calc(100% - 3px),
+    14px calc(100% - 3px),
+    3px calc(100% - 14px),
+    3px 14px
+  );
+}
+
+.sb-crystal-card--bearish .sb-crystal-card-fracture {
+  opacity: 0.84;
+}
+
+.sb-crystal-card-fracture--mobile {
+  display: block;
+}
+
+.sb-crystal-card-fracture--wide {
+  display: none;
+}
+
+/* Desktop & landscape (>=420px): authentic wider 3-zone dark smoked crystal stone + matching internal fracture planes */
 @media (min-width: 420px) {
-  .sb-crystal-card-stone-single {
+  .sb-crystal-card-stone-single,
+  .sb-crystal-card-fracture--mobile {
     display: none;
   }
 
   .sb-crystal-card-stone-wide {
     display: block;
-    filter: brightness(1.02) contrast(1.12) saturate(0.88);
+    filter: brightness(1.03) contrast(1.14) saturate(0.92);
+  }
+
+  .sb-crystal-card-fracture--wide {
+    display: block;
   }
 }
 
