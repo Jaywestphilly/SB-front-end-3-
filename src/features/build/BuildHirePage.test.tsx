@@ -1,26 +1,31 @@
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { BuildHirePage } from "./BuildHirePage";
+import BuildHirePage from "./BuildHirePage";
 
-describe("BuildHirePage", () => {
+describe("BuildHirePage (/build)", () => {
   it("renders contact email and links to live Arena, Value Bench, and Developers routes", () => {
     const onSelectTab = vi.fn();
     render(<BuildHirePage onSelectTab={onSelectTab} />);
 
-    expect(screen.getByTestId("build-hire-page")).toBeTruthy();
+    const mailLink = screen.getByRole("link", {
+      name: /thestockbloc@gmail\.com/i,
+    });
+    expect(mailLink).toHaveAttribute("href", "mailto:Thestockbloc@gmail.com");
 
-    const mailLink = screen.getByRole("link", { name: /Thestockbloc@gmail\.com/i });
-    expect(mailLink.getAttribute("href")).toContain("mailto:Thestockbloc@gmail.com");
-
-    const arenaLink = screen.getByRole("link", { name: /The Arena/i });
-    expect(arenaLink.getAttribute("href")).toBe("/the-arena");
+    const arenaLink = screen.getByRole("link", { name: /the arena/i });
+    expect(arenaLink).toHaveAttribute("href", "/the-arena");
     fireEvent.click(arenaLink);
     expect(onSelectTab).toHaveBeenCalledWith("the_arena");
 
-    const benchLink = screen.getByRole("link", { name: /Value Bench/i });
-    expect(benchLink.getAttribute("href")).toBe("/benchmark");
+    const benchLink = screen.getByRole("link", { name: /value bench/i });
+    expect(benchLink).toHaveAttribute("href", "/benchmark");
     fireEvent.click(benchLink);
     expect(onSelectTab).toHaveBeenCalledWith("benchmark");
+
+    const devsLink = screen.getByRole("link", { name: /developers/i });
+    expect(devsLink).toHaveAttribute("href", "/developers");
+    fireEvent.click(devsLink);
+    expect(onSelectTab).toHaveBeenCalledWith("developers");
   });
 });

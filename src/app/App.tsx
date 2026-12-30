@@ -1267,7 +1267,7 @@ export function App() {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={`min-h-screen sb-command-space-bg text-cyan-100 pb-[calc(9.5rem+env(safe-area-inset-bottom,24px))] md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))] font-mono select-none antialiased relative overflow-x-clip`}
+      className={`min-h-[100dvh] w-full flex-1 sb-command-space-bg text-cyan-100 pb-[calc(9.5rem+env(safe-area-inset-bottom,24px))] md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))] font-mono select-none antialiased relative overflow-x-clip`}
     >
       {/* Subtle Optical HUD Backdrop (pure SVG rings, depth ticks, laser tendrils & caustics — zero fake telemetry) */}
       <OpticalHudBackdrop />

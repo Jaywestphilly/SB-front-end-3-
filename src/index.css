@@ -38,14 +38,18 @@
 
 @layer base {
   html {
-    background-color: var(--sb-bg);
+    background-color: #030a14;
+    background-image: linear-gradient(180deg, #030b16 0%, #051322 45%, #030b16 100%);
     min-height: 100%;
+    min-height: 100dvh;
+    width: 100%;
   }
 
   body {
     margin: 0;
     padding: 0;
-    background-color: var(--sb-bg);
+    background-color: #030a14;
+    background-image: linear-gradient(180deg, #030b16 0%, #051322 45%, #030b16 100%);
     color: #e2f1f8;
     font-family: var(--font-primary);
     font-size: 15px;
@@ -53,6 +57,14 @@
     letter-spacing: 0.01em;
     overflow-x: clip;
     min-height: 100dvh;
+    width: 100%;
+  }
+
+  #root {
+    min-height: 100dvh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
   }
 
   /* Big headings and logo strictly use Orbitron */

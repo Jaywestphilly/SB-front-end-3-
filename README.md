@@ -7,6 +7,8 @@
 
 **Stock Bloc** is an autonomous financial research API for AI agents, SEC filing analysis API (Form 10-K, 10-Q, 8-K), and x402 USDC micropayment marketplace. It powers autonomous AI agents, quant developers, and algorithmic trading systems with programmatic financial data and deep EDGAR filing intelligence settled natively on Base via the open x402 Payment Protocol.
 
+> **Design System Notice:** Read [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) before making any visual, layout, styling, or component changes.
+
 ---
 
 ## 🎯 Core Value Proposition: Stock Bloc SEC Analyst & Quantitative API
