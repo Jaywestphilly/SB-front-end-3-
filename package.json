@@ -24,8 +24,8 @@
   },
   "scripts": {
     "dev": "tsx server.js",
-    "build": "vite build && esbuild server.impl.ts --bundle --platform=node --format=cjs --minify --external:firebase-admin --external:firebase-admin/* --external:pdfkit --external:unpdf --external:ajv --external:ajv/* --external:vite --outfile=dist/server.cjs",
-    "gcp-build": "npm run build",
+    "build": "vite build && esbuild server.impl.ts --bundle --platform=node --format=cjs --minify --external:firebase-admin --external:firebase-admin/* --external:pdfkit --external:unpdf --external:ajv --external:ajv/* --external:vite --outfile=dist/server.cjs && node -e \"const fs=require('fs'),cp=require('child_process');if(process.env.NODE_ENV==='production'&&!process.env.GITHUB_ACTIONS&&!String(process.env.K_SERVICE||'').startsWith('ais-dev-')){cp.execSync('npm prune --omit=dev',{stdio:'inherit'});fs.rmSync('node_modules/.vite',{recursive:true,force:true});fs.rmSync('node_modules/.cache',{recursive:true,force:true});}\"",
+    "gcp-build": "npm run build && npm prune --omit=dev && rm -rf node_modules/.vite node_modules/.cache .aistudio",
     "start": "NODE_ENV=production node server.js",
     "lint": "tsc --noEmit",
     "test": "vitest run",
