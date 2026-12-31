@@ -53,14 +53,14 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
 
     const nav = screen.getByTestId("floating-glass-pill-nav");
     expect(nav.className).toContain("fixed");
-    expect(nav.className).toContain("bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))]");
+    expect(nav.className).toContain("bottom-[calc(env(safe-area-inset-bottom,0px)+14px)]");
     expect(nav.className).toContain("left-1/2");
     expect(nav.className).toContain("-translate-x-1/2");
     expect(nav.className).not.toContain("md:hidden");
     expect(nav.className).toContain("md:left-auto");
     expect(nav.className).toContain("md:translate-x-0");
     expect(nav.className).toContain("md:right-6");
-    expect(nav.className).toContain("md:bottom-[max(1.25rem,env(safe-area-inset-bottom,1.25rem))]");
+    expect(nav.className).toContain("md:bottom-[calc(env(safe-area-inset-bottom,0px)+20px)]");
 
     // 390px fit: calc(100%-24px) = 366px minus 4*8px gaps = 334px -> 66.8px per tile
     expect(nav.className).toContain("w-[calc(100%-24px)]");
@@ -408,6 +408,6 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     expect(appSrc).toContain("md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))]");
 
     const footerSrc = fs.readFileSync(path.join(REPO_ROOT, "src", "components", "Footer.tsx"), "utf8");
-    expect(footerSrc).toContain("pb-[calc(var(--sb-x-dock)+env(safe-area-inset-bottom,0px)+84px)]");
+    expect(footerSrc).toContain("pb-[calc(var(--sb-x-dock-total)+env(safe-area-inset-bottom,0px)+72px)]");
   });
 });

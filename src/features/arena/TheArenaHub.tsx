@@ -1918,7 +1918,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   return (
     <div
       className={`w-full max-w-[1840px] mx-auto px-2 sm:px-4 lg:px-5 ${
-        isLiveMission ? "pt-1 pb-1 lg:pt-1 lg:pb-6" : "pt-2 sm:pt-3.5 pb-56 lg:pb-32"
+        isLiveMission ? "pt-1 pb-1 lg:pt-1 lg:pb-6" : "pt-3 sm:pt-4 pb-[calc(var(--sb-x-dock-clear)+48px)] lg:pb-32"
       } text-white overflow-x-hidden relative z-[10]`}
       data-testid="the-arena-root"
       data-live-mission={isLiveMission ? "true" : "false"}

@@ -123,7 +123,7 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(menu.className).toContain("bottom-0");
     expect(menu.className).not.toContain("bg-[#020810]");
     expect(menu.className).toContain("sb-command-space-menu");
-    expect(menu.className).toContain("pb-28");
+    expect(menu.className).toContain("pb-[calc(var(--sb-x-dock-clear)+16px)]");
     const menuHud = screen.getByTestId("optical-hud-menu-backdrop");
     expect(menuHud).toHaveAttribute("aria-hidden", "true");
     expect(menuHud.className).toContain("pointer-events-none");

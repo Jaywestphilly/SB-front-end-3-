@@ -1392,7 +1392,7 @@ export function App() {
       )}
 
       {/* Main Tab Views */}
-      <main className="sb-fold-main max-w-3xl md:max-w-5xl lg:max-w-[1240px] xl:max-w-[1400px] min-[1600px]:max-w-[1560px] mx-auto w-full px-2 sm:px-4 lg:px-6 pb-[calc(var(--sb-x-dock)+env(safe-area-inset-bottom,0px)+56px)] sm:pb-32 transition-all duration-300">
+      <main className="sb-fold-main max-w-3xl md:max-w-5xl lg:max-w-[1240px] xl:max-w-[1400px] min-[1600px]:max-w-[1560px] mx-auto w-full px-2 sm:px-4 lg:px-6 pt-2 sm:pt-3 pb-[calc(var(--sb-x-dock-total)+env(safe-area-inset-bottom,0px)+64px)] sm:pb-[calc(var(--sb-x-dock-total-lg)+env(safe-area-inset-bottom,0px)+72px)] transition-all duration-300">
         {activeTab === "not_found" && (
           <NotFoundPage
             requestedPath={typeof window !== "undefined" ? window.location.pathname : "/"}

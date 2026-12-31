@@ -751,7 +751,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div
           data-testid="crystal-mobile-menu"
           style={{ position: "fixed" }}
-          className="fixed inset-x-0 bottom-0 z-[55] sb-x-menu sb-command-space-menu px-3 pt-2.5 pb-28 overflow-y-auto"
+          className="fixed inset-x-0 bottom-0 z-[55] sb-x-menu sb-command-space-menu px-3 pt-3 pb-[calc(var(--sb-x-dock-clear)+16px)] overflow-y-auto"
         >
           {/* Full Command-Space Optical HUD Backdrop inside the Crystal Menu (rings, depth ticks, laser tendrils, caustics, vignette) */}
           <OpticalHudBackdrop
