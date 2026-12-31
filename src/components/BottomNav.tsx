@@ -375,18 +375,18 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           tone: "cyan",
         },
         {
-          tab: "brand",
-          icon: Info,
-          title: "About",
-          desc: "Stock Bloc Manifesto, pillars & brand mission.",
-          tone: "diamond",
-        },
-        {
           tab: "build_hire",
           icon: Wrench,
           title: "Build",
           desc: "Websites, AI assistants & local business tools.",
           tone: "teal",
+        },
+        {
+          tab: "brand",
+          icon: Info,
+          title: "About",
+          desc: "Stock Bloc Manifesto, pillars & brand mission.",
+          tone: "diamond",
           fullWidth: true,
         },
       ],
@@ -400,7 +400,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       <nav
         aria-label="Mobile Bottom Navigation"
         data-testid="floating-glass-pill-nav"
-        className={`sb-fold-bottom-nav fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] md:bottom-[max(1.25rem,env(safe-area-inset-bottom,1.25rem))] left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-24px)] max-w-[440px] md:w-auto md:max-w-[468px] font-mono select-none ${
+        className={`sb-fold-bottom-nav fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] md:bottom-[max(1.25rem,env(safe-area-inset-bottom,1.25rem))] left-1/2 -translate-x-1/2 md:right-6 z-[60] w-[calc(100%-24px)] max-w-[440px] md:w-auto md:max-w-[468px] font-mono select-none ${
           demoted ? "opacity-95" : ""
         } ${hideOnDesktop ? "lg:hidden" : ""}`}
       >
@@ -412,99 +412,169 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             aria-hidden="true"
             data-testid="dock-hologram-projector"
             className="sb-crystal-dock-plinth"
-            viewBox="0 0 460 112"
+            viewBox="0 0 480 128"
             preserveAspectRatio="none"
           >
             <defs>
-              <radialGradient id="sb-dock-holo-core" cx="50%" cy="76%" r="50%">
-                <stop offset="0%" stopColor="#e0fcff" stopOpacity="0.5" />
-                <stop offset="28%" stopColor="#00f5d4" stopOpacity="0.34" />
-                <stop offset="64%" stopColor="#0ea5e9" stopOpacity="0.14" />
+              <radialGradient id="sb-dock-holo-core" cx="50%" cy="78%" r="50%">
+                <stop offset="0%" stopColor="#f0fdff" stopOpacity="0.88" />
+                <stop offset="22%" stopColor="#38bdf8" stopOpacity="0.58" />
+                <stop offset="52%" stopColor="#00f5d4" stopOpacity="0.28" />
+                <stop offset="78%" stopColor="#0284c7" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="#030a14" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="sb-dock-caustic-pool" cx="50%" cy="84%" r="52%">
+                <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.46" />
+                <stop offset="48%" stopColor="#0ea5e9" stopOpacity="0.18" />
                 <stop offset="100%" stopColor="#030a14" stopOpacity="0" />
               </radialGradient>
               <linearGradient id="sb-dock-beam-fan" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#00f5d4" stopOpacity="0.29" />
-                <stop offset="48%" stopColor="#38bdf8" stopOpacity="0.11" />
+                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.4" />
+                <stop offset="38%" stopColor="#00f5d4" stopOpacity="0.19" />
+                <stop offset="78%" stopColor="#7dd3fc" stopOpacity="0.06" />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="sb-dock-beam-cyan" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#00f5d4" stopOpacity="0.44" />
+                <stop offset="54%" stopColor="#38bdf8" stopOpacity="0.14" />
                 <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="sb-dock-beam-emerald" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.26" />
-                <stop offset="56%" stopColor="#10b981" stopOpacity="0.08" />
+                <stop offset="0%" stopColor="#10b981" stopOpacity="0.4" />
+                <stop offset="54%" stopColor="#34d399" stopOpacity="0.12" />
                 <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="sb-dock-beam-sapphire" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.25" />
-                <stop offset="56%" stopColor="#38bdf8" stopOpacity="0.08" />
+                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.42" />
+                <stop offset="54%" stopColor="#60a5fa" stopOpacity="0.12" />
                 <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
               </linearGradient>
+              <linearGradient id="sb-dock-beam-diamond" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.34" />
+                <stop offset="54%" stopColor="#bae6fd" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="#e0f2fe" stopOpacity="0" />
+              </linearGradient>
               <linearGradient id="sb-dock-ring-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.24" />
-                <stop offset="24%" stopColor="#00f5d4" stopOpacity="0.72" />
-                <stop offset="50%" stopColor="#e0fcff" stopOpacity="0.94" />
-                <stop offset="76%" stopColor="#00f5d4" stopOpacity="0.72" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.24" />
+                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.28" />
+                <stop offset="22%" stopColor="#00f5d4" stopOpacity="0.82" />
+                <stop offset="50%" stopColor="#f0fdff" stopOpacity="0.98" />
+                <stop offset="78%" stopColor="#00f5d4" stopOpacity="0.82" />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.28" />
+              </linearGradient>
+              <linearGradient id="sb-dock-pedestal-metal" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#0d2a44" stopOpacity="0.72" />
+                <stop offset="55%" stopColor="#051324" stopOpacity="0.84" />
+                <stop offset="100%" stopColor="#020914" stopOpacity="0.9" />
               </linearGradient>
             </defs>
 
-            {/* Faint upward volumetric hologram light-beam fan illuminating floating crystal gems */}
-            <polygon points="74,86 386,86 434,4 26,4" fill="url(#sb-dock-beam-fan)" />
-            <polygon points="96,86 184,86 192,14 112,14" fill="url(#sb-dock-beam-emerald)" />
-            <polygon points="276,86 364,86 352,14 270,14" fill="url(#sb-dock-beam-sapphire)" />
+            {/* Broad upward volumetric hologram fan + 5 targeted gem projection shafts */}
+            <g className="sb-dock-holo-beams">
+              <polygon points="78,96 402,96 456,2 24,2" fill="url(#sb-dock-beam-fan)" />
+              <polygon points="84,96 154,96 122,10 38,10" fill="url(#sb-dock-beam-cyan)" />
+              <polygon points="142,96 218,96 208,8 128,8" fill="url(#sb-dock-beam-emerald)" />
+              <polygon points="204,96 276,96 286,8 194,8" fill="url(#sb-dock-beam-diamond)" />
+              <polygon points="262,96 338,96 352,8 272,8" fill="url(#sb-dock-beam-sapphire)" />
+              <polygon points="326,96 396,96 442,10 358,10" fill="url(#sb-dock-beam-diamond)" />
+            </g>
 
-            {/* Soft central emitter core bloom */}
-            <ellipse cx="230" cy="86" rx="192" ry="20" fill="url(#sb-dock-holo-core)" />
+            {/* Grounded caustic glow pool under projector ring */}
+            <ellipse cx="240" cy="102" rx="228" ry="22" fill="url(#sb-dock-caustic-pool)" />
 
-            {/* Concentric perspective hologram projector rings (pure geometry, zero text) */}
+            {/* Outer distant holographic calibration halo */}
             <ellipse
-              cx="230"
-              cy="87"
-              rx="212"
-              ry="19"
+              cx="240"
+              cy="99"
+              rx="224"
+              ry="22"
               fill="none"
               stroke="rgba(56, 189, 248, 0.34)"
-              strokeWidth="0.95"
+              strokeWidth="1"
               strokeDasharray="3 7"
             />
+
+            {/* Stepped beveled obsidian-metallic circular projector pedestal */}
             <ellipse
-              cx="230"
-              cy="86"
-              rx="184"
-              ry="15.5"
-              fill="rgba(4, 24, 38, 0.16)"
+              cx="240"
+              cy="101"
+              rx="202"
+              ry="19"
+              fill="url(#sb-dock-pedestal-metal)"
+              stroke="rgba(125, 211, 252, 0.58)"
+              strokeWidth="1.4"
+            />
+            <ellipse
+              cx="240"
+              cy="97"
+              rx="192"
+              ry="16.5"
+              fill="rgba(5, 24, 42, 0.58)"
               stroke="url(#sb-dock-ring-grad)"
-              strokeWidth="1.55"
+              strokeWidth="2.1"
+            />
+
+            {/* Segmented glowing emitter ring segments (matches circular hologram disc) */}
+            <ellipse
+              cx="240"
+              cy="97"
+              rx="160"
+              ry="13"
+              fill="none"
+              stroke="rgba(0, 245, 212, 0.86)"
+              strokeWidth="1.5"
+              strokeDasharray="18 7 5 7"
             />
             <ellipse
-              cx="230"
-              cy="86"
-              rx="142"
-              ry="11"
+              cx="240"
+              cy="97"
+              rx="124"
+              ry="9.6"
               fill="none"
-              stroke="rgba(0, 245, 212, 0.6)"
-              strokeWidth="1.2"
-              strokeDasharray="16 6 4 6"
+              stroke="rgba(186, 230, 253, 0.88)"
+              strokeWidth="1.3"
+              strokeDasharray="4 4"
             />
             <ellipse
-              cx="230"
-              cy="86"
-              rx="92"
-              ry="6.6"
+              cx="240"
+              cy="97"
+              rx="86"
+              ry="6.4"
               fill="none"
-              stroke="rgba(224, 252, 255, 0.76)"
-              strokeWidth="1.15"
+              stroke="rgba(240, 253, 255, 0.96)"
+              strokeWidth="1.5"
             />
-            {/* Crisp projector pedestal rim highlight segments */}
+
+            {/* Radiant central hologram emitter core bloom */}
+            <ellipse
+              className="sb-dock-holo-core"
+              cx="240"
+              cy="96"
+              rx="148"
+              ry="15"
+              fill="url(#sb-dock-holo-core)"
+            />
+
+            {/* Front beveled emitter pad nodes along lower projector rim */}
+            <g fill="rgba(125, 240, 255, 0.9)" stroke="rgba(240, 253, 255, 0.92)" strokeWidth="0.7">
+              <rect x="116" y="108" width="16" height="3.4" rx="1" />
+              <rect x="172" y="113" width="18" height="3.6" rx="1" />
+              <rect x="230" y="115" width="20" height="3.8" rx="1" />
+              <rect x="290" y="113" width="18" height="3.6" rx="1" />
+              <rect x="348" y="108" width="16" height="3.4" rx="1" />
+            </g>
+
+            {/* Crisp white specular projector rim arc */}
             <path
-              d="M68 86C110 77 350 77 392 86"
+              d="M66 97C114 86 366 86 414 97"
               fill="none"
-              stroke="rgba(255, 255, 255, 0.56)"
-              strokeWidth="1"
+              stroke="rgba(255, 255, 255, 0.84)"
+              strokeWidth="1.25"
             />
             <path
-              d="M84 96C136 104 324 104 376 96"
+              d="M84 109C144 119 336 119 396 109"
               fill="none"
-              stroke="rgba(0, 245, 212, 0.42)"
-              strokeWidth="1.2"
+              stroke="rgba(0, 245, 212, 0.72)"
+              strokeWidth="1.45"
             />
           </svg>
           <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">
@@ -519,8 +589,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               const tileContent = (
                 <>
                   <CrystalFacetsOverlay variant="keycap" />
-                  <Icon className="w-4 h-4 shrink-0 text-white drop-shadow-[0_1px_5px_rgba(0,0,0,0.75)]" />
-                  <span className="font-tech font-bold uppercase tracking-[0.04em] whitespace-nowrap leading-none text-white drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
+                  <Icon className="w-4 h-4 shrink-0 text-[#F2F8FF] drop-shadow-[0_1px_4px_rgba(1,6,14,0.9)]" />
+                  <span className="font-tech font-bold uppercase tracking-[0.05em] whitespace-nowrap leading-none text-white drop-shadow-[0_1px_4px_rgba(1,6,14,0.95)]">
                     {item.label}
                   </span>
                 </>
@@ -587,7 +657,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           aria-modal="true"
           aria-label={currentSheet.title}
           data-testid="bottom-nav-sheet-dialog"
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#040c16]/42 backdrop-blur-sm p-3 sm:p-4 font-mono"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#020814]/54 backdrop-blur-md p-3 sm:p-4 font-mono"
           onClick={() => setActiveSheet(null)}
         >
           <div
@@ -601,12 +671,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               reticles={true}
               className="p-4 sm:p-5 sb-crystal-menu-tray"
             >
-              <div className="flex items-start justify-between gap-3 border-b border-white/15 pb-3 mb-4">
+              <div className="flex items-start justify-between gap-3 border-b border-sky-200/18 pb-3 mb-4">
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-sm font-black uppercase tracking-[0.14em] text-white">
+                  <h3 className="font-display text-sm font-black uppercase tracking-[0.14em] text-[#EFF8FF]">
                     {currentSheet.title}
                   </h3>
-                  <p className="text-xs text-slate-200 font-sans mt-1">
+                  <p className="text-xs text-[#B6D2EE] font-sans mt-1 leading-snug">
                     {currentSheet.subtitle}
                   </p>
                 </div>
@@ -618,7 +688,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   className="sb-x-sheet-close sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive sb-hologlass-btn min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                 >
                   <CrystalFacetsOverlay variant="keycap" />
-                  <X className="w-4 h-4 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]" aria-hidden="true" />
+                  <X className="w-4 h-4 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]" aria-hidden="true" />
                 </button>
               </div>
 
@@ -634,15 +704,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         : "diamond");
                   const iconColor =
                     rowTone === "emerald"
-                      ? "text-emerald-200"
+                      ? "text-[#67f8c3]"
                       : rowTone === "sapphire"
-                        ? "text-sky-200"
+                        ? "text-[#7dd3fc]"
                         : rowTone === "teal"
-                          ? "text-teal-200"
+                          ? "text-[#5eead4]"
                           : rowTone === "cyan"
-                            ? "text-[#5efce8]"
-                            : "text-cyan-100";
-                  const rowClass = `sb-x-sheet-row sb-crystal-slab sb-crystal-slab--${rowTone} sb-crystal-slab--interactive text-left flex items-start gap-2 sm:gap-2.5 text-white relative ${
+                            ? "text-[#67e8f9]"
+                            : "text-[#DCEBFF]";
+                  const rowClass = `sb-x-sheet-row sb-crystal-slab sb-crystal-slab--${rowTone} sb-crystal-slab--interactive text-left flex items-start gap-2 sm:gap-2.5 text-[#EFF8FF] relative ${
                     item.fullWidth ? "col-span-2" : ""
                   }`;
                   if (item.href) {
@@ -657,15 +727,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         className={rowClass}
                       >
                         <CrystalFacetsOverlay />
-                        <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${iconColor} shrink-0 mt-0.5`} aria-hidden="true" />
+                        <Icon className={`w-4 h-4 ${iconColor} shrink-0 mt-0.5`} aria-hidden="true" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-1">
-                            <span className="font-alien-hud font-bold text-[10.5px] min-[420px]:text-[11.5px] sm:text-[12.5px] tracking-[0.02em] sm:tracking-[0.04em] leading-tight text-white">
+                            <span className="font-alien-hud font-bold text-[11px] min-[420px]:text-[11.5px] sm:text-[12.5px] tracking-[0.03em] sm:tracking-[0.05em] leading-tight text-white">
                               {item.title}
                             </span>
                             <ExternalLink className={`w-3.5 h-3.5 ${iconColor} opacity-85 shrink-0 mt-0.5`} aria-hidden="true" />
                           </div>
-                          <p className="text-[10.5px] sm:text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
+                          <p className="text-[10.5px] sm:text-[11px] text-[#C0DAF4] font-sans mt-1 leading-snug">
                             {item.desc}
                           </p>
                         </div>
@@ -699,15 +769,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       }`}
                     >
                       <CrystalFacetsOverlay />
-                      <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${iconColor} shrink-0 mt-0.5`} aria-hidden="true" />
+                      <Icon className={`w-4 h-4 ${iconColor} shrink-0 mt-0.5`} aria-hidden="true" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-1">
-                          <span className="font-alien-hud font-bold text-[10.5px] min-[420px]:text-[11.5px] sm:text-[12.5px] tracking-[0.02em] sm:tracking-[0.04em] leading-tight text-white">
+                          <span className="font-alien-hud font-bold text-[11px] min-[420px]:text-[11.5px] sm:text-[12.5px] tracking-[0.03em] sm:tracking-[0.05em] leading-tight text-white">
                             {item.title}
                           </span>
                           <ChevronRight className={`hidden min-[420px]:block w-3.5 h-3.5 ${iconColor} opacity-85 shrink-0 mt-0.5`} aria-hidden="true" />
                         </div>
-                        <p className="text-[10.5px] sm:text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
+                        <p className="text-[10.5px] sm:text-[11px] text-[#C0DAF4] font-sans mt-1 leading-snug">
                           {item.desc}
                         </p>
                       </div>
@@ -717,7 +787,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               </div>
 
               {currentSheet.id === "more" && (
-                <div className="mt-2.5 pt-2.5 border-t border-[#00f5d4]/20 sb-x-sheet-grid">
+                <div className="mt-2.5 pt-2.5 border-t border-sky-300/20 sb-x-sheet-grid">
                   <a
                     href="/labs"
                     data-crystal-tone="diamond"
@@ -731,15 +801,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     }`}
                   >
                     <CrystalFacetsOverlay />
-                    <FlaskConical className="w-4 h-4 text-[#5efce8] shrink-0 mt-0.5" aria-hidden="true" />
+                    <FlaskConical className="w-4 h-4 text-[#67e8f9] shrink-0 mt-0.5" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-alien-hud font-bold text-[12px] tracking-[0.05em] leading-snug text-white">
                           Labs
                         </span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#5efce8] opacity-85 shrink-0" aria-hidden="true" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[#67e8f9] opacity-85 shrink-0" aria-hidden="true" />
                       </div>
-                      <p className="text-[10.5px] sm:text-[11px] text-slate-200/95 font-sans mt-1 leading-snug">
+                      <p className="text-[10.5px] sm:text-[11px] text-[#C0DAF4] font-sans mt-1 leading-snug">
                         {LABS_NOTE}
                       </p>
                     </div>

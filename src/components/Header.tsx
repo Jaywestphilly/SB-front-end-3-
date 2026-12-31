@@ -508,28 +508,28 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               {/* Mobile stacked 2-line emblem matching mockup so row 1 stays strictly single-row at 390px */}
-              <span className="sm:hidden font-display text-[9.5px] font-black tracking-[0.07em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors leading-[1.06] xeno-neon-text flex flex-col">
+              <span className="sm:hidden font-display text-[9.5px] font-black tracking-[0.07em] text-[#F2F8FF] uppercase group-hover:text-[#7dd3fc] transition-colors leading-[1.06] drop-shadow-[0_1px_3px_rgba(2,6,14,0.9)] flex flex-col">
                 <span>STOCK</span>
                 <span>
-                  BLOC<span className="text-[#00f5d4]">.</span>
+                  BLOC<span className="text-[#38bdf8]">.</span>
                 </span>
               </span>
               {/* Desktop horizontal emblem */}
-              <span className="hidden sm:flex font-display text-[14px] lg:text-base font-black tracking-[0.12em] lg:tracking-[0.16em] text-[#f2faff] uppercase group-hover:text-[#00f5d4] transition-colors items-center gap-1 leading-none xeno-neon-text">
-                STOCK BLOC<span className="text-[#00f5d4]">.</span>
+              <span className="hidden sm:flex font-display text-[14px] lg:text-base font-black tracking-[0.12em] lg:tracking-[0.16em] text-[#F2F8FF] uppercase group-hover:text-[#7dd3fc] transition-colors items-center gap-1 leading-none drop-shadow-[0_1px_3px_rgba(2,6,14,0.9)]">
+                STOCK BLOC<span className="text-[#38bdf8]">.</span>
               </span>
               {minimalMobile && (
-                <span className="sm:hidden text-[8.5px] font-mono font-extrabold uppercase tracking-[0.1em] text-[#00f5d4]">
+                <span className="sm:hidden text-[8.5px] font-mono font-extrabold uppercase tracking-[0.1em] text-[#67e8f9]">
                   SIM
                 </span>
               )}
             </div>
-            <p className="sb-fold-header-sub hidden sm:flex text-[8.5px] lg:text-[9px] text-[#00e5ff]/85 font-martian tracking-[0.12em] lg:tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
+            <p className="sb-fold-header-sub hidden sm:flex text-[8.5px] lg:text-[9px] text-[#7dd3fc] font-martian tracking-[0.12em] lg:tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
               <span>QUANT TERMINAL</span>
               {!compact && timeStr && (
                 <span className="hidden lg:inline-flex items-center gap-1.5">
-                  <span className="text-cyan-600">·</span>
-                  <span className="text-cyan-200/90 tabular-nums-strict">
+                  <span className="text-sky-500">·</span>
+                  <span className="text-[#DCEBFF] tabular-nums-strict">
                     {timeStr}
                   </span>
                 </span>
@@ -549,7 +549,7 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               aria-label={`Data feed status: ${liveStatus.label}`}
               data-status-severity={liveStatus.severity}
-              className={`sb-x-status sb-x-head sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2.5 text-[10px] lg:text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap w-auto max-w-full lg:max-w-[280px] min-w-0 text-white ${
+              className={`sb-x-status sb-x-head sb-hologlass-btn sb-crystal-slab sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-2.5 text-[10px] lg:text-[11px] font-mono font-bold tracking-normal flex items-center gap-1.5 cursor-pointer whitespace-nowrap w-auto max-w-full lg:max-w-[280px] min-w-0 text-[#EFF7FF] ${
                 liveStatus.severity === "fresh"
                   ? "sb-hologlass-btn--green sb-crystal-slab--teal"
                   : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"
@@ -565,11 +565,11 @@ export const Header: React.FC<HeaderProps> = ({
                   liveStatus.severity === "fresh"
                     ? "bg-[#00f5d4] shadow-[0_0_8px_#00f5d4]"
                     : liveStatus.severity === "delayed" || liveStatus.severity === "unavailable"
-                      ? "bg-sky-400"
+                      ? "bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]"
                       : "bg-cyan-300"
                 }`}
               />
-              <span className="tabular-nums-strict truncate text-white">{liveStatus.label}</span>
+              <span className="tabular-nums-strict truncate text-[#EFF7FF]">{liveStatus.label}</span>
             </button>
           </div>
         )}
@@ -582,18 +582,18 @@ export const Header: React.FC<HeaderProps> = ({
               triggerHaptic("light");
               onOpenSearch();
             }}
-            data-crystal-tone="diamond"
-            className="sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive w-full px-4 text-left flex items-center justify-between gap-2 text-xs text-white group cursor-pointer"
+            data-crystal-tone="sapphire"
+            className="sb-x-head sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive w-full px-4 text-left flex items-center justify-between gap-2 text-xs text-[#EFF7FF] group cursor-pointer"
             title="Search tickers, filings, or views (⌘K)"
           >
             <CrystalFacetsOverlay />
             <span className="flex items-center gap-2 truncate">
-              <Search className="w-3.5 h-3.5 text-[#00f5d4] shrink-0" />
-              <span className="font-mono text-[11px] font-semibold text-white/95 truncate">
+              <Search className="w-3.5 h-3.5 text-[#7dd3fc] shrink-0" />
+              <span className="font-mono text-[11px] font-semibold text-[#DCEBFF] truncate">
                 Search tickers or jump to any section...
               </span>
             </span>
-            <kbd className="px-1.5 py-0.5 text-[9.5px] font-martian font-bold text-cyan-100 bg-white/10 border border-white/30 rounded shrink-0">
+            <kbd className="px-1.5 py-0.5 text-[9.5px] font-martian font-bold text-[#DCEBFF] bg-sky-400/15 border border-sky-300/35 shrink-0">
               ⌘K
             </kbd>
           </button>

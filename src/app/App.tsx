@@ -246,7 +246,7 @@ const BenchmarkPage = safeLazy(
   "BenchmarkPage"
 );
 const BuildHirePage = safeLazy(
-  () => import("../features/build/BuildHirePage"),
+  () => import("../features/hire/BuildHirePage"),
   "BuildHirePage"
 );
 const AgentDirectory = safeLazy(
