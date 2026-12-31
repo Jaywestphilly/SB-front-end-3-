@@ -19,5 +19,7 @@ server/data/
 scripts/data/
 playwright-report/
 test-results/
+tmp_shots/
+public/assets/aistudio/
 *.pdf
 bun.lock

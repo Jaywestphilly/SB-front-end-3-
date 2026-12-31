@@ -1,11 +1,22 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import { defineConfig } from 'vite';
 
+const excludeAiStudioUploads = () => ({
+  name: 'exclude-aistudio-uploads',
+  closeBundle() {
+    const dir = path.resolve(__dirname, 'dist', 'assets', 'aistudio');
+    if (fs.existsSync(dir)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  },
+});
+
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), excludeAiStudioUploads()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

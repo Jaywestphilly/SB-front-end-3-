@@ -10,6 +10,8 @@ bun.lock
 
 # AI Studio local artifacts & verification screenshots
 .aistudio/
+public/assets/aistudio/
+tmp_shots/
 
 # Build & test outputs (rebuilt cleanly during Cloud Build)
 dist/
@@ -20,6 +22,7 @@ test-results/
 # Local VCS, CI, docs & one-off maintenance scripts
 .git/
 .github/
+docs/
 scripts/
 tests/
 README.md
