@@ -1,18 +1,18 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import {
   ArrowRight,
-  Code2,
-  Cpu,
-  Database,
-  ExternalLink,
+  Bot,
+  Globe,
   Layers,
   Mail,
   Send,
   Terminal,
+  Wrench,
 } from "lucide-react";
 import type { ViewTab } from "../../types";
 import { TAB_TO_ROUTE } from "../../app/router";
 import { CrystalFacetsOverlay } from "../../components/ui/CrystalSlab";
+import { triggerHaptic } from "../../utils/haptics";
 
 export interface BuildHirePageProps {
   onSelectTab?: (tab: ViewTab) => void;
@@ -20,216 +20,186 @@ export interface BuildHirePageProps {
 
 const CONTACT_EMAIL = "thestockbloc@gmail.com";
 
-interface ServiceItem {
-  id: string;
-  title: string;
-  description: string;
-  tone: "cyan" | "emerald" | "teal" | "sapphire";
-  icon: React.ElementType;
-}
-
-const SERVICES: ServiceItem[] = [
+const SERVICE_SLABS = [
   {
-    id: "web-apps",
-    title: "Web Apps & Interactive Terminals",
+    id: "websites",
+    icon: Globe,
+    tone: "cyan" as const,
+    title: "Business Websites & Web Apps",
     description:
-      "React, TypeScript, and Vite interfaces engineered for fast charting, structured data exploration, and mobile-to-desktop responsiveness.",
-    tone: "cyan",
-    icon: Layers,
+      "Fast, mobile-ready websites and interactive web applications built to load cleanly on phones and desktops.",
   },
   {
-    id: "data-pipelines",
-    title: "Market Data & SEC Filing Pipelines",
+    id: "assistants",
+    icon: Bot,
+    tone: "teal" as const,
+    title: "AI Assistants & Workflows",
     description:
-      "Structured EDGAR ingestion, Form 13F / Form 4 parsing, real-time quote relays, and transparent data freshness tracking.",
-    tone: "emerald",
-    icon: Database,
+      "Practical AI tools, customer intake helpers, and internal workflows tailored to real day-to-day operations.",
   },
   {
-    id: "simulations",
-    title: "Simulations & Interactive Engines",
+    id: "lead-tools",
+    icon: Wrench,
+    tone: "emerald" as const,
+    title: "Lead Capture & Local Tools",
     description:
-      "Deterministic browser simulations, scoring engines, replayable telemetry charts, and custom visual systems built in SVG and Canvas.",
-    tone: "teal",
-    icon: Cpu,
+      "Quote calculators, booking flows, inquiry routing, and custom utilities designed for local service businesses.",
   },
   {
-    id: "api-agents",
-    title: "API Endpoints & Agent Integrations",
-    description:
-      "Machine-readable endpoints, verifiable receipts, x402 pay-per-request flows, and clean developer documentation.",
-    tone: "sapphire",
+    id: "data-apis",
     icon: Terminal,
+    tone: "diamond" as const,
+    title: "Data Dashboards & Agent APIs",
+    description:
+      "Structured dashboards, public data integrations, and clean machine-readable API or MCP endpoints.",
   },
-];
+] as const;
 
-interface LiveWorkItem {
+const LIVE_WORK_LINKS: Array<{
   id: string;
-  title: string;
-  subtitle: string;
+  label: string;
+  detail: string;
   tab: ViewTab;
-  href: string;
-  tone: "emerald" | "cyan" | "sapphire" | "teal";
-}
-
-const LIVE_WORK: LiveWorkItem[] = [
+}> = [
   {
     id: "watchlist",
-    title: "Stock Bloc Watchlist",
-    subtitle: "Live market grid, SB Scores, laser sparklines, and Ticker Dossiers.",
+    label: "Live Market Watchlist",
+    detail: "Real-time equity tracking, sparklines, and ticker dossiers.",
     tab: "watchlist",
-    href: TAB_TO_ROUTE.watchlist,
-    tone: "emerald",
   },
   {
     id: "arena",
-    title: "The Arena",
-    subtitle: "Paper-trading simulation engine with verifiable runs and leaderboard.",
+    label: "The Arena Simulation",
+    detail: "90-second interactive paper trading simulation with replay scoring.",
     tab: "the_arena",
-    href: TAB_TO_ROUTE.the_arena,
-    tone: "cyan",
-  },
-  {
-    id: "developers",
-    title: "Developer & x402 API Portal",
-    subtitle: "Live programmatic market, filing, and receipt attestation endpoints.",
-    tab: "developers",
-    href: TAB_TO_ROUTE.developers,
-    tone: "sapphire",
   },
   {
     id: "benchmark",
-    title: "Stock Bloc Benchmark",
-    subtitle: "Deterministic scoring harness and verifiable evaluation ledger.",
+    label: "Value Bench",
+    detail: "Public AI financial reasoning benchmark with verifiable score receipts.",
     tab: "benchmark",
-    href: TAB_TO_ROUTE.benchmark,
-    tone: "teal",
+  },
+  {
+    id: "developers",
+    label: "Developers & x402 API",
+    detail: "Pay-per-call HTTP and MCP data endpoints settled on Base.",
+    tab: "developers",
   },
 ];
 
+const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
+  e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
 export const BuildHirePage: React.FC<BuildHirePageProps> = ({ onSelectTab }) => {
-  const [senderName, setSenderName] = useState("");
-  const [senderEmail, setSenderEmail] = useState("");
-  const [projectScope, setProjectScope] = useState("Web App / Terminal");
-  const [projectNotes, setProjectNotes] = useState("");
-  const [submittedNotice, setSubmittedNotice] = useState(false);
+  const [name, setName] = useState("");
+  const [business, setBusiness] = useState("");
+  const [projectType, setProjectType] = useState("Business Website or Web App");
+  const [details, setDetails] = useState("");
+  const [preparedMailto, setPreparedMailto] = useState<string | null>(null);
 
-  const mailtoHref = useMemo(() => {
-    const subjectParts = ["Build Inquiry", projectScope.trim() || "Stock Bloc"];
-    if (senderName.trim()) {
-      subjectParts.push(`(${senderName.trim()})`);
-    }
-    const subject = subjectParts.join(" — ");
+  const buildMailtoHref = () => {
+    const subject = encodeURIComponent(
+      `[Build with Stock Bloc] ${projectType}${business.trim() ? ` — ${business.trim()}` : ""}`
+    );
     const bodyLines = [
-      "Hi Jay,",
+      `Name: ${name.trim() || "(not provided)"}`,
+      `Business / Project: ${business.trim() || "(not provided)"}`,
+      `Need: ${projectType}`,
       "",
-      `Name: ${senderName.trim() || "(not provided)"}`,
-      `Reply Email: ${senderEmail.trim() || "(not provided)"}`,
-      `Scope: ${projectScope.trim() || "General build inquiry"}`,
-      "",
-      "Project Details:",
-      projectNotes.trim() || "(Describe what you want to build here.)",
+      "Project details:",
+      details.trim() || "(describe what you want to build)",
     ];
-    return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
-  }, [senderName, senderEmail, projectScope, projectNotes]);
-
-  const directMailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-    "Build with Stock Bloc — Project Inquiry"
-  )}`;
+    return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
+  };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmittedNotice(true);
-    if (typeof window !== "undefined") {
-      window.location.href = mailtoHref;
-    }
+    triggerHaptic("selection");
+    const href = buildMailtoHref();
+    setPreparedMailto(href);
+    window.location.href = href;
+  };
+
+  const handleNavigate = (e: React.MouseEvent<HTMLAnchorElement>, tab: ViewTab) => {
+    if (!onSelectTab || !isPlainLeftClick(e)) return;
+    e.preventDefault();
+    triggerHaptic("selection");
+    onSelectTab(tab);
   };
 
   return (
     <div
       data-testid="build-hire-page"
-      className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6 pb-10"
+      className="w-full max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-10 pb-36 space-y-8 min-w-0"
     >
       {/* Hero Crystal Slab */}
-      <section className="sb-arena-crystal-panel sb-accent-teal relative p-5 sm:p-8 space-y-5">
+      <section className="sb-arena-crystal-panel relative p-5 sm:p-8 space-y-5 overflow-hidden">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="sb-crystal-gem-pill inline-flex items-center px-3 bg-[#052334]/95 text-[10.5px] font-mono font-bold uppercase tracking-[0.16em] text-[#5efce8]">
-            Stock Bloc Engineering
+          <span className="sb-crystal-cut inline-flex items-center gap-1.5 px-3 py-1 bg-cyan-500/15 border border-cyan-400/40 text-[11px] font-mono font-bold uppercase tracking-wider text-[#00f5d4]">
+            <Wrench className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Build with Stock Bloc</span>
           </span>
-          <span className="text-xs font-mono text-cyan-200/80">
-            /build · Direct inquiry
+          <span className="sb-crystal-cut inline-flex items-center gap-1.5 px-3 py-1 bg-teal-500/12 border border-teal-400/35 text-[11px] font-mono text-teal-200">
+            <span>/build</span>
           </span>
         </div>
 
         <div className="space-y-3 max-w-3xl">
           <h1 className="text-2xl sm:text-4xl font-display font-black tracking-tight text-white leading-tight">
-            Build with Stock Bloc
+            Hire Stock Bloc to build it.
           </h1>
-          <p className="text-sm sm:text-base font-sans text-cyan-50/85 leading-relaxed">
-            Custom web applications, market data pipelines, interactive simulations, and
-            developer tooling built with the same engineering stack powering Stock Bloc.
-            Send a direct note with your project scope and goals.
+          <p className="text-sm sm:text-base font-sans text-slate-200 leading-relaxed">
+            Websites, AI assistants, and lead tools for local businesses, built fast by Jay, the
+            builder behind Stock Bloc. Tell me what you need and we can scope it directly over
+            email.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <a
-            href={directMailtoHref}
-            data-testid="build-direct-mailto-cta"
-            data-crystal-tone="cyan"
-            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] px-5 py-2.5 inline-flex items-center justify-center gap-2 text-xs font-mono font-extrabold uppercase tracking-wider text-white"
+            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Build inquiry — Stock Bloc")}`}
+            data-testid="build-direct-mailto"
+            onClick={() => triggerHaptic("selection")}
+            className="sb-crystal-cut min-h-[48px] px-5 py-3 bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/65 text-white font-mono font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 transition-all"
           >
-            <CrystalFacetsOverlay />
-            <Mail className="w-4 h-4 text-[#5efce8]" aria-hidden="true" />
+            <Mail className="w-4 h-4 text-[#00f5d4] shrink-0" aria-hidden="true" />
             <span>Email {CONTACT_EMAIL}</span>
           </a>
-
           <a
             href="#build-inquiry-form"
-            data-crystal-tone="diamond"
-            className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive min-h-[48px] px-5 py-2.5 inline-flex items-center justify-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-white"
+            className="sb-crystal-cut min-h-[48px] px-5 py-3 bg-[#030f18]/90 hover:bg-cyan-950/60 border border-cyan-400/35 hover:border-cyan-300 text-cyan-200 hover:text-white font-mono font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 transition-all"
           >
-            <CrystalFacetsOverlay />
-            <Code2 className="w-4 h-4 text-cyan-200" aria-hidden="true" />
-            <span>Draft Inquiry</span>
+            <span>Send Project Scope</span>
+            <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </a>
         </div>
       </section>
 
-      {/* Capabilities / Service Crystal Slabs */}
+      {/* What Can Be Built — Crystal Service Slabs */}
       <section aria-labelledby="build-services-heading" className="space-y-4">
-        <div className="flex items-baseline justify-between gap-3 flex-wrap px-1">
-          <h2
-            id="build-services-heading"
-            className="text-base sm:text-lg font-display font-bold uppercase tracking-wider text-white"
-          >
-            What We Build
-          </h2>
-          <span className="text-xs font-mono text-cyan-200/75">
-            Direct technical collaboration
-          </span>
+        <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#00f5d4]">
+          <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <h2 id="build-services-heading">What Jay Builds</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {SERVICES.map((service) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {SERVICE_SLABS.map((service) => {
             const Icon = service.icon;
             return (
               <article
                 key={service.id}
-                data-testid={`build-service-${service.id}`}
-                className={`sb-crystal-cut sb-crystal-cut--${service.tone} p-5 space-y-2.5`}
+                className={`sb-crystal-slab sb-crystal-slab--${service.tone} relative p-5 space-y-2.5 overflow-hidden`}
               >
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex items-center justify-center w-9 h-9 border border-[#88eeff]/35 bg-[#051a2a]/90 text-[#5efce8] shrink-0">
+                <CrystalFacetsOverlay />
+                <div className="relative z-10 flex items-center gap-2.5">
+                  <div className="sb-crystal-cut w-9 h-9 bg-[#03101d]/90 border border-cyan-400/40 flex items-center justify-center text-[#00f5d4] shrink-0">
                     <Icon className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                  <h3 className="text-sm sm:text-base font-display font-bold text-white leading-snug">
+                  </div>
+                  <h3 className="text-base font-display font-bold text-white leading-snug">
                     {service.title}
                   </h3>
                 </div>
-                <p className="text-xs sm:text-sm font-sans text-cyan-50/80 leading-relaxed">
+                <p className="relative z-10 text-xs sm:text-sm font-sans text-slate-200 leading-relaxed">
                   {service.description}
                 </p>
               </article>
@@ -238,47 +208,39 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({ onSelectTab }) => 
         </div>
       </section>
 
-      {/* Live Work Links (Inspectable Directly on Stock Bloc) */}
-      <section
-        aria-labelledby="build-live-work-heading"
-        className="sb-arena-crystal-panel sb-accent-teal p-5 sm:p-6 space-y-4"
-      >
+      {/* Live Work You Can Inspect Right Now */}
+      <section aria-labelledby="build-live-work-heading" className="space-y-4">
         <div className="space-y-1">
           <h2
             id="build-live-work-heading"
-            className="text-base sm:text-lg font-display font-bold uppercase tracking-wider text-white"
+            className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#00f5d4]"
           >
-            Live Work on Stock Bloc
+            Live Work Inside Stock Bloc
           </h2>
-          <p className="text-xs sm:text-sm font-sans text-cyan-100/80">
-            Inspect running production systems directly inside this platform.
+          <p className="text-xs sm:text-sm font-sans text-slate-300">
+            Inspect working production features running live on this site right now.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {LIVE_WORK.map((work) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {LIVE_WORK_LINKS.map((item) => (
             <a
-              key={work.id}
-              href={work.href}
-              data-testid={`build-live-work-${work.id}`}
-              onClick={(e) => {
-                if (onSelectTab && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
-                  e.preventDefault();
-                  onSelectTab(work.tab);
-                }
-              }}
-              className={`sb-crystal-cut sb-crystal-cut--${work.tone} group p-4 flex items-center justify-between gap-3 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]`}
+              key={item.id}
+              href={TAB_TO_ROUTE[item.tab]}
+              onClick={(e) => handleNavigate(e, item.tab)}
+              className="sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--interactive group relative p-4 flex items-center justify-between gap-3 overflow-hidden"
             >
-              <div className="space-y-1 min-w-0">
-                <div className="text-sm font-display font-bold text-white group-hover:text-[#5efce8] transition-colors">
-                  {work.title}
+              <CrystalFacetsOverlay />
+              <div className="relative z-10 min-w-0 space-y-1">
+                <div className="text-sm font-mono font-bold text-white group-hover:text-[#00f5d4] transition-colors">
+                  {item.label}
                 </div>
-                <p className="text-xs font-sans text-cyan-100/75 leading-snug">
-                  {work.subtitle}
+                <p className="text-xs font-sans text-slate-300 leading-relaxed">
+                  {item.detail}
                 </p>
               </div>
               <ArrowRight
-                className="w-4 h-4 text-[#5efce8] shrink-0 transition-transform group-hover:translate-x-0.5"
+                className="relative z-10 w-4 h-4 text-cyan-300 group-hover:translate-x-0.5 transition-transform shrink-0"
                 aria-hidden="true"
               />
             </a>
@@ -286,123 +248,110 @@ export const BuildHirePage: React.FC<BuildHirePageProps> = ({ onSelectTab }) => 
         </div>
       </section>
 
-      {/* Hire Inquiry Crystal Form (mailto preserved) */}
+      {/* Direct Email Inquiry Form */}
       <section
         id="build-inquiry-form"
         aria-labelledby="build-form-heading"
-        className="sb-arena-crystal-panel sb-accent-teal p-5 sm:p-7 space-y-5 scroll-mt-28"
+        className="sb-arena-crystal-panel p-5 sm:p-7 space-y-5"
       >
         <div className="space-y-1">
           <h2
             id="build-form-heading"
-            className="text-base sm:text-lg font-display font-bold uppercase tracking-wider text-white"
+            className="text-lg sm:text-xl font-display font-black text-white"
           >
-            Start a Conversation
+            Start a Project Inquiry
           </h2>
-          <p className="text-xs sm:text-sm font-sans text-cyan-100/80">
-            Fill out the brief below to open a pre-addressed email to{" "}
+          <p className="text-xs sm:text-sm font-sans text-slate-300">
+            Fill out the brief below to open a pre-filled email directly to{" "}
             <a
-              href={directMailtoHref}
-              className="text-[#5efce8] underline underline-offset-4 hover:text-white"
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="text-[#00f5d4] underline underline-offset-2 hover:text-white font-mono"
             >
               {CONTACT_EMAIL}
-            </a>{" "}
-            in your mail client.
+            </a>
+            .
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block space-y-1.5">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-100/85">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-200">
                 Your Name
               </span>
               <input
                 type="text"
-                value={senderName}
-                onChange={(e) => setSenderName(e.target.value)}
-                placeholder="Jane Doe"
-                className="w-full min-h-[48px] px-3.5 py-2.5 bg-[#04111f]/90 border border-[#88eeff]/30 text-sm text-white placeholder:text-cyan-200/40 focus:outline-none focus:border-[#00f5d4]"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                className="sb-crystal-cut w-full min-h-[44px] px-3.5 py-2 bg-[#030f18]/90 border border-cyan-400/30 text-sm font-sans text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5d4]"
               />
             </label>
 
             <label className="block space-y-1.5">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-100/85">
-                Your Email
+              <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-200">
+                Business or Project
               </span>
               <input
-                type="email"
-                value={senderEmail}
-                onChange={(e) => setSenderEmail(e.target.value)}
-                placeholder="you@domain.com"
-                className="w-full min-h-[48px] px-3.5 py-2.5 bg-[#04111f]/90 border border-[#88eeff]/30 text-sm text-white placeholder:text-cyan-200/40 focus:outline-none focus:border-[#00f5d4]"
+                type="text"
+                value={business}
+                onChange={(e) => setBusiness(e.target.value)}
+                placeholder="Business name or idea"
+                className="sb-crystal-cut w-full min-h-[44px] px-3.5 py-2 bg-[#030f18]/90 border border-cyan-400/30 text-sm font-sans text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5d4]"
               />
             </label>
           </div>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-100/85">
-              Project Area
+            <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-200">
+              What You Need
             </span>
             <select
-              value={projectScope}
-              onChange={(e) => setProjectScope(e.target.value)}
-              className="w-full min-h-[48px] px-3.5 py-2.5 bg-[#04111f]/95 border border-[#88eeff]/30 text-sm text-white focus:outline-none focus:border-[#00f5d4]"
+              value={projectType}
+              onChange={(e) => setProjectType(e.target.value)}
+              className="sb-crystal-cut w-full min-h-[44px] px-3.5 py-2 bg-[#030f18]/90 border border-cyan-400/30 text-sm font-sans text-white focus:outline-none focus:border-[#00f5d4]"
             >
-              <option value="Web App / Terminal">Web App / Terminal</option>
-              <option value="Market Data / SEC Pipeline">Market Data / SEC Pipeline</option>
-              <option value="Interactive Simulation / Engine">
-                Interactive Simulation / Engine
+              <option value="Business Website or Web App">Business Website or Web App</option>
+              <option value="AI Assistant or Workflow">AI Assistant or Workflow</option>
+              <option value="Lead Capture or Local Business Tool">
+                Lead Capture or Local Business Tool
               </option>
-              <option value="API / Agent Integration">API / Agent Integration</option>
-              <option value="Other Technical Build">Other Technical Build</option>
+              <option value="Data Dashboard or Agent API">Data Dashboard or Agent API</option>
+              <option value="Other Custom Build">Other Custom Build</option>
             </select>
           </label>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-100/85">
-              What Are You Building?
+            <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-200">
+              Project Summary
             </span>
             <textarea
               rows={4}
-              value={projectNotes}
-              onChange={(e) => setProjectNotes(e.target.value)}
-              placeholder="Share key goals, target users, data sources, or links to existing specs..."
-              className="w-full px-3.5 py-2.5 bg-[#04111f]/90 border border-[#88eeff]/30 text-sm text-white placeholder:text-cyan-200/40 focus:outline-none focus:border-[#00f5d4]"
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              placeholder="Share what you want to build, your goals, and any links to existing pages or tools."
+              className="sb-crystal-cut w-full px-3.5 py-2.5 bg-[#030f18]/90 border border-cyan-400/30 text-sm font-sans text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5d4]"
             />
           </label>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="submit"
-              data-testid="build-inquiry-submit-btn"
-              data-crystal-tone="emerald"
-              className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive min-h-[48px] px-5 py-2.5 inline-flex items-center justify-center gap-2 text-xs font-mono font-extrabold uppercase tracking-wider text-white cursor-pointer"
+              className="sb-crystal-cut min-h-[48px] px-6 py-3 bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/65 text-white font-mono font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer transition-all"
             >
-              <CrystalFacetsOverlay />
-              <Send className="w-4 h-4 text-emerald-200" aria-hidden="true" />
+              <Send className="w-4 h-4 text-[#00f5d4]" aria-hidden="true" />
               <span>Open Email Draft</span>
             </button>
 
-            <a
-              href={mailtoHref}
-              data-testid="build-inquiry-mailto-link"
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#5efce8] hover:text-white underline underline-offset-4"
-            >
-              <span>Direct mailto link</span>
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
+            {preparedMailto && (
+              <a
+                href={preparedMailto}
+                className="text-xs font-mono text-[#00f5d4] underline underline-offset-2 hover:text-white"
+              >
+                Click here if your mail client did not open
+              </a>
+            )}
           </div>
-
-          {submittedNotice && (
-            <div
-              role="status"
-              className="sb-crystal-cut sb-crystal-cut--cyan px-4 py-3 text-xs font-sans text-cyan-100"
-            >
-              Your email draft for <strong>{CONTACT_EMAIL}</strong> has been prepared. If
-              your mail app did not open automatically, use the direct mailto link above.
-            </div>
-          )}
         </form>
       </section>
     </div>
