@@ -457,10 +457,10 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
     <header className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip">
-      {/* Top Plasma Conduit Line */}
+      {/* Top Plasma Conduit Line (desktop only — keeps iOS status bar seamless on phones) */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-[2px] xeno-conduit-rail pointer-events-none"
+        className="hidden sm:block absolute inset-x-0 top-0 h-[2px] xeno-conduit-rail pointer-events-none"
       />
 
       <div

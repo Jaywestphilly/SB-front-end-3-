@@ -53,7 +53,7 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
 
     const nav = screen.getByTestId("floating-glass-pill-nav");
     expect(nav.className).toContain("fixed");
-    expect(nav.className).toContain("bottom-[calc(env(safe-area-inset-bottom,0px)+14px)]");
+    expect(nav.className).toContain("bottom-[calc(env(safe-area-inset-bottom,0px)+22px)]");
     expect(nav.className).toContain("left-1/2");
     expect(nav.className).toContain("-translate-x-1/2");
     expect(nav.className).not.toContain("md:hidden");

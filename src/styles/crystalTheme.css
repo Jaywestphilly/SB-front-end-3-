@@ -13,11 +13,11 @@
   --sb-x-dock: 54px;
   --sb-x-dock-base: 22px;
   --sb-x-dock-total: calc(var(--sb-x-dock) + var(--sb-x-dock-base));
-  --sb-x-dock-offset: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  --sb-x-dock-offset: calc(env(safe-area-inset-bottom, 0px) + 22px);
   --sb-x-dock-lg: 50px;
   --sb-x-dock-total-lg: calc(var(--sb-x-dock-lg) + 20px);
-  --sb-x-dock-clear: calc(var(--sb-x-dock-total) + var(--sb-x-dock-offset) + 48px);
-  --sb-x-dock-clear-lg: calc(var(--sb-x-dock-total-lg) + env(safe-area-inset-bottom, 0px) + 68px);
+  --sb-x-dock-clear: calc(var(--sb-x-dock-total) + var(--sb-x-dock-offset) + 52px);
+  --sb-x-dock-clear-lg: calc(var(--sb-x-dock-total-lg) + env(safe-area-inset-bottom, 0px) + 72px);
 }
 
 /* Keep anchored/scrolled headings, step cards, leaderboard rows, and lesson feed clear of floating header & dock */
@@ -256,7 +256,7 @@ svg.laser-sparkline-svg,
   background-image: none !important;
   border-bottom: none !important;
   box-shadow: none !important;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 4px);
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   isolation: isolate;
@@ -265,28 +265,28 @@ svg.laser-sparkline-svg,
 .liquid-glass-header::before {
   content: "";
   position: absolute;
-  inset: 0 0 -6px 0;
+  inset: 0 0 0 0;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    #04101e 0%,
-    rgba(4, 17, 32, 0.99) 72%,
-    rgba(4, 17, 32, 0.9) 86%,
+    #041120 0%,
+    rgba(4, 17, 32, 0.96) 58%,
+    rgba(4, 17, 32, 0.72) 82%,
     rgba(4, 17, 32, 0) 100%
   );
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 88%, transparent 100%);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass-header::before {
     background: linear-gradient(
       180deg,
-      #04101e 0%,
-      rgba(4, 17, 32, 0.98) 76%,
+      #041120 0%,
+      rgba(4, 17, 32, 0.94) 68%,
       rgba(4, 17, 32, 0) 100%
     );
   }
@@ -776,23 +776,45 @@ html.day-mode .sb-header-light-beams {
   -webkit-backdrop-filter: none;
 }
 
-/* Soft transparent cyan-teal glow bridging the gap beneath the projector ring above Safari chrome (zero black/navy tray) */
+/* Soft transparent cyan-teal glow bridging the gap beneath the projector ring above Safari chrome (stays inside +22px cushion, zero hard clip) */
 .sb-crystal-dock-tray::after {
   content: "";
   position: absolute;
-  left: -12px;
-  right: -12px;
-  bottom: -14px;
-  height: 36px;
+  left: -10px;
+  right: -10px;
+  bottom: -10px;
+  height: 28px;
   pointer-events: none;
   z-index: -1;
   background: radial-gradient(
-    ellipse 62% 74% at 50% 42%,
-    rgba(0, 245, 212, 0.28) 0%,
-    rgba(56, 189, 248, 0.16) 44%,
-    rgba(14, 116, 144, 0.06) 72%,
+    ellipse 60% 70% at 50% 38%,
+    rgba(0, 245, 212, 0.26) 0%,
+    rgba(56, 189, 248, 0.14) 46%,
+    rgba(14, 116, 144, 0.04) 74%,
     transparent 100%
   );
+}
+
+/* Seamless bottom atmospheric feather behind floating dock so scrolling cards dissolve smoothly above iOS Safari chrome instead of hard-slicing */
+.sb-bottom-edge-feather {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  z-index: 54;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 17, 32, 0) 0%,
+    rgba(4, 17, 32, 0.56) 46%,
+    rgba(4, 17, 32, 0.92) 78%,
+    #041120 100%
+  );
+}
+
+html.day-mode .sb-bottom-edge-feather {
+  opacity: 0.4;
 }
 
 .sb-crystal-dock-keycap {
