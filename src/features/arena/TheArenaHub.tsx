@@ -1886,7 +1886,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <div className="rounded-lg border border-white/10 bg-[#040a16]/90 px-3 py-2.5 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
                 <span>
                   <strong className="text-white">Your 4 Rivals:</strong>{" "}
-                  <span className="text-rose-300">FOMO</span> chases ·{" "}
+                  <span className="text-[#DCEBFF] font-semibold">FOMO</span> chases ·{" "}
                   <span className="text-cyan-200">Paper Hands</span> panics ·{" "}
                   <span className="text-sky-300">Diamond Hands</span> never stops ·{" "}
                   <span className="text-[#00f5d4]">Aegis</span> waits &amp; sizes small.
@@ -2107,7 +2107,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               className="text-xs sm:text-[13px] font-semibold text-slate-200 leading-snug"
               data-testid="arena-plain-intro"
             >
-              Beat <span className="text-rose-300 font-bold">FOMO</span>,{" "}
+              Beat <span className="text-[#DCEBFF] font-bold">FOMO</span>,{" "}
               <span className="text-cyan-200 font-bold">Paper Hands</span>,{" "}
               <span className="text-sky-300 font-bold">Diamond Hands</span>, and{" "}
               <span className="text-[#00f5d4] font-bold">Aegis</span>.

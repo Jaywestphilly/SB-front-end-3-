@@ -12,16 +12,22 @@
   --crystal-cut-lg: 18px;
   --sb-x-dock: 54px;
   --sb-x-dock-lg: 50px;
-  --sb-x-dock-clear: calc(var(--sb-x-dock) + 46px + env(safe-area-inset-bottom, 0px));
+  --sb-x-dock-clear: calc(var(--sb-x-dock) + 64px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Keep anchored/scrolled headings, leaderboard rows, and lesson feed clear of floating header & dock */
 html {
-  scroll-padding-top: 88px;
-  scroll-padding-bottom: 116px;
+  scroll-padding-top: 96px;
+  scroll-padding-bottom: calc(var(--sb-x-dock) + env(safe-area-inset-bottom, 0px) + 64px);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+section,
+article,
+[id] {
+  scroll-margin-bottom: calc(var(--sb-x-dock) + env(safe-area-inset-bottom, 0px) + 64px);
 }
 
 svg.laser-sparkline-svg,
@@ -31,86 +37,153 @@ svg.laser-sparkline-svg,
 
 @media (min-width: 1024px) {
   html {
-    scroll-padding-top: 80px;
-    scroll-padding-bottom: 120px;
+    scroll-padding-top: 84px;
+    scroll-padding-bottom: calc(var(--sb-x-dock-lg) + env(safe-area-inset-bottom, 0px) + 72px);
   }
 }
 
 /* ==========================================================================
-   DEEP DARK COMMAND-SPACE SITE & MENU BACKGROUNDS (Slice 1)
-   Rich, calm deep navy-teal command space — never flat #000000 void.
-   Darker & calmer than crystal slabs so white specular ridges & colored
-   gemstone edge lights stand out cleanly without washing out labels.
+   CRISP FUTURISTIC SAPPHIRE ICE FONT GLOW UTILITIES
+   Every neon glow is layered over a tight dark micro-outline shadow so letters
+   stay razor-sharp and readable on OLED phones and desktop displays (never blurry).
+   ========================================================================== */
+.sb-glow-sapphire {
+  color: #DCEBFF;
+  text-shadow:
+    0 1px 2px rgba(1, 5, 14, 0.96),
+    0 0 8px rgba(56, 189, 248, 0.36);
+}
+
+.sb-glow-ticker {
+  color: #F4FAFF;
+  text-shadow:
+    0 1px 2px rgba(1, 5, 14, 0.98),
+    0 0 6px rgba(96, 165, 250, 0.34);
+}
+
+.sb-glow-gold {
+  color: #FEF9C3;
+  text-shadow:
+    0 1px 2px rgba(1, 5, 14, 0.98),
+    0 0 9px rgba(250, 204, 21, 0.44);
+}
+
+.sb-glow-price {
+  font-family: "Oxanium", "Orbitron", sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+  color: #FFFFFF;
+  text-shadow:
+    0 1px 2.5px rgba(1, 5, 14, 0.98),
+    0 0 10px rgba(186, 230, 253, 0.44);
+}
+
+.sb-glow-cyan {
+  color: #7dd3fc;
+  text-shadow:
+    0 1px 2px rgba(1, 5, 14, 0.96),
+    0 0 9px rgba(56, 189, 248, 0.44);
+}
+
+.sb-glow-emerald {
+  color: #67f8c3;
+  text-shadow:
+    0 1px 2px rgba(1, 5, 14, 0.96),
+    0 0 8px rgba(16, 185, 129, 0.46);
+}
+
+.sb-glow-crimson {
+  color: #fda4af;
+  text-shadow:
+    0 1px 2px rgba(1, 5, 14, 0.96),
+    0 0 8px rgba(244, 63, 94, 0.46);
+}
+
+.sb-glow-dock-label {
+  font-family: "Oxanium", "Orbitron", sans-serif !important;
+  color: #FFFFFF;
+  text-shadow:
+    0 1px 2px rgba(1, 5, 14, 0.98),
+    0 0 7px rgba(103, 232, 249, 0.46);
+}
+
+.sb-ink-secondary {
+  color: #A6C3E0;
+  text-shadow: 0 1px 1.5px rgba(1, 5, 14, 0.88);
+}
+
+/* ==========================================================================
+   DEEP DARK COMMAND-SPACE SITE & MENU BACKGROUNDS (Full-Bleed 100lvh/100dvh)
+   Rich, calm deep navy-teal command space — never flat #000000 void or bottom black bar.
    ========================================================================== */
 .sb-command-space-bg {
   min-height: 100dvh;
+  min-height: 100lvh;
   width: 100%;
-  background-color: #030a14;
+  background-color: #041120;
   background-image:
     radial-gradient(
       ellipse 72% 48% at 50% 16%,
-      rgba(0, 245, 212, 0.085) 0%,
-      rgba(20, 184, 166, 0.045) 38%,
-      rgba(14, 116, 144, 0.018) 64%,
+      rgba(0, 245, 212, 0.09) 0%,
+      rgba(20, 184, 166, 0.048) 38%,
+      rgba(14, 116, 144, 0.02) 64%,
       transparent 82%
     ),
     radial-gradient(
-      ellipse 54% 40% at 16% 68%,
-      rgba(16, 185, 129, 0.06) 0%,
-      rgba(13, 148, 136, 0.024) 48%,
+      ellipse 60% 42% at 16% 68%,
+      rgba(16, 185, 129, 0.065) 0%,
+      rgba(13, 148, 136, 0.028) 48%,
       transparent 76%
     ),
     radial-gradient(
-      ellipse 50% 38% at 86% 32%,
-      rgba(56, 189, 248, 0.065) 0%,
-      rgba(6, 182, 212, 0.024) 48%,
+      ellipse 56% 40% at 86% 32%,
+      rgba(56, 189, 248, 0.07) 0%,
+      rgba(6, 182, 212, 0.028) 48%,
       transparent 76%
     ),
     radial-gradient(
-      ellipse 102% 94% at 50% 45%,
-      transparent 40%,
-      rgba(1, 4, 10, 0.68) 100%
+      ellipse 88% 36% at 50% 100%,
+      rgba(14, 116, 144, 0.14) 0%,
+      rgba(7, 36, 62, 0.09) 48%,
+      transparent 84%
     ),
     linear-gradient(
       180deg,
-      #030b16 0%,
-      #051322 30%,
-      #030e1c 66%,
-      #020812 100%
+      #04101e 0%,
+      #06182c 34%,
+      #041426 70%,
+      #041120 100%
     );
 }
 
 .sb-command-space-menu {
-  background-color: #030a14 !important;
+  background-color: #041120 !important;
   background-image:
     radial-gradient(
       ellipse 84% 50% at 50% 34%,
-      rgba(0, 245, 212, 0.095) 0%,
+      rgba(0, 245, 212, 0.1) 0%,
       rgba(20, 184, 166, 0.05) 38%,
       rgba(16, 185, 129, 0.024) 62%,
       transparent 84%
     ),
     radial-gradient(
-      ellipse 68% 44% at 50% 82%,
-      rgba(56, 189, 248, 0.065) 0%,
-      transparent 74%
-    ),
-    radial-gradient(
-      ellipse 102% 96% at 50% 48%,
-      transparent 40%,
-      rgba(1, 4, 10, 0.72) 100%
+      ellipse 78% 42% at 50% 94%,
+      rgba(56, 189, 248, 0.1) 0%,
+      rgba(14, 116, 144, 0.05) 48%,
+      transparent 78%
     ),
     linear-gradient(
       180deg,
-      #030b16 0%,
-      #051424 44%,
-      #020914 100%
+      #04101e 0%,
+      #06192d 44%,
+      #041120 100%
     );
 }
 
 .sb-optical-hud-backdrop {
-  opacity: 0.42;
-  min-height: 100lvh;
+  opacity: 0.34;
+  height: 100lvh;
+  min-height: 100dvh;
 }
 
 .sb-hud-caustics-layer {
@@ -171,40 +244,61 @@ svg.laser-sparkline-svg,
 .liquid-glass-header::before {
   content: "";
   position: absolute;
-  inset: 0 0 -14px 0;
+  inset: 0 0 -10px 0;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(3, 10, 20, 0.9) 0%,
-    rgba(4, 14, 28, 0.78) 54%,
-    rgba(3, 10, 20, 0.34) 82%,
-    rgba(3, 10, 20, 0) 100%
+    rgba(4, 15, 29, 0.96) 0%,
+    rgba(4, 17, 32, 0.9) 68%,
+    rgba(4, 16, 30, 0.46) 88%,
+    rgba(4, 16, 30, 0) 100%
   );
-  backdrop-filter: blur(12px) saturate(145%);
-  -webkit-backdrop-filter: blur(12px) saturate(145%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 100%);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass-header::before {
     background: linear-gradient(
       180deg,
-      rgba(3, 10, 20, 0.96) 0%,
-      rgba(4, 14, 28, 0.88) 58%,
-      rgba(3, 10, 20, 0) 100%
+      rgba(4, 15, 29, 0.98) 0%,
+      rgba(4, 17, 32, 0.92) 72%,
+      rgba(4, 16, 30, 0) 100%
     );
   }
+}
+
+/* Subtle downward volumetric cyan/emerald/sapphire light beams beneath floating Header gems */
+.sb-header-light-beams {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22px;
+  height: 54px;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 18% 92% at 15% 18%, rgba(0, 245, 212, 0.2) 0%, rgba(56, 189, 248, 0.08) 46%, transparent 80%),
+    radial-gradient(ellipse 11% 86% at 39% 16%, rgba(56, 189, 248, 0.17) 0%, transparent 78%),
+    radial-gradient(ellipse 22% 90% at 64% 18%, rgba(16, 185, 129, 0.18) 0%, rgba(0, 245, 212, 0.07) 48%, transparent 80%),
+    radial-gradient(ellipse 12% 88% at 91% 16%, rgba(59, 130, 246, 0.22) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 80%);
+  opacity: 0.9;
 }
 
 html.day-mode .liquid-glass-header::before {
   background: linear-gradient(
     180deg,
-    rgba(6, 16, 30, 0.76) 0%,
-    rgba(6, 16, 30, 0.42) 60%,
+    rgba(6, 16, 30, 0.82) 0%,
+    rgba(6, 16, 30, 0.54) 68%,
     rgba(6, 16, 30, 0) 100%
   );
+}
+
+html.day-mode .sb-header-light-beams {
+  opacity: 0.35;
 }
 
 .liquid-glass-header .sb-crystal-slab {
@@ -414,26 +508,19 @@ html.day-mode .liquid-glass-header::before {
   --crystal-rim-bottom: rgba(56, 189, 248, 0.9);
 }
 
-/* Luminous Amethyst token preserved for test contracts (not used as purple fill) */
-.sb-crystal-slab--amethyst {
-  --crystal-img-filter: saturate(0.16) brightness(0.88) contrast(1.25);
-  --crystal-glow: rgba(192, 132, 252, 0.78);
-  --crystal-edge-aura: rgba(192, 132, 252, 0.85);
-  --crystal-rim-stroke: rgba(216, 180, 254, 0.82);
-  --crystal-rim-bottom: rgba(192, 132, 252, 0.88);
-}
-
-/* Shop only: dark smoked diamond body + crisp luminous amethyst outer rim ONLY (zero solid purple fill) */
-.sb-crystal-slab--amethyst-edge {
-  --crystal-img-filter: saturate(0.14) brightness(0.88) contrast(1.26);
-  --crystal-glow: rgba(192, 132, 252, 0.88);
-  --crystal-edge-aura: rgba(192, 132, 252, 0.92);
-  --crystal-rim-stroke: rgba(216, 180, 254, 0.88);
-  --crystal-rim-bottom: rgba(192, 132, 252, 0.92);
+/* Legacy amethyst tokens remapped strictly to clear diamond + luminous sapphire edge (ZERO purple/pink) */
+.sb-crystal-slab--amethyst,
+.sb-crystal-slab--amethyst-edge,
+.sb-crystal-slab--shop-sapphire {
+  --crystal-img-filter: saturate(0.16) brightness(0.96) contrast(1.26);
+  --crystal-glow: rgba(56, 189, 248, 0.78);
+  --crystal-edge-aura: rgba(56, 189, 248, 0.56);
+  --crystal-rim-stroke: rgba(147, 197, 253, 0.88);
+  --crystal-rim-bottom: rgba(56, 189, 248, 0.94);
   filter:
-    drop-shadow(0 9px 17px rgba(1, 5, 12, 0.86))
-    drop-shadow(0 0 2px rgba(216, 180, 254, 0.96))
-    drop-shadow(0 0 10px rgba(168, 85, 247, 0.8));
+    drop-shadow(0 9px 17px rgba(1, 5, 12, 0.88))
+    drop-shadow(0 0 2px rgba(186, 230, 253, 0.94))
+    drop-shadow(0 0 11px rgba(56, 189, 248, 0.68));
 }
 
 /* True Negative Red / Crimson (strictly SELL Down, negative CASH OUT, danger caps, destructive sign-out) */
@@ -476,29 +563,35 @@ html.day-mode .liquid-glass-header::before {
    >=640px tablet & desktop (1440px): card-wide.webp
    ========================================================================== */
 [data-testid="watchlist-crystal-stage"] {
-  perspective: 1200px;
+  perspective: 1150px;
 }
 
 .sb-crystal-card-depth {
-  transform: perspective(1150px) rotateX(1.8deg);
-  transform-origin: center 64%;
+  transform: perspective(1200px) rotateX(0.8deg);
+  transform-origin: center 68%;
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@media (min-width: 640px) {
+  .sb-crystal-card-depth {
+    transform: perspective(1100px) rotateX(2.4deg);
+  }
+}
+
 .sb-crystal-card-depth:hover {
-  transform: perspective(1150px) rotateX(0deg) translateY(-2px);
+  transform: perspective(1100px) rotateX(0deg) translateY(-2.5px);
 }
 
 .sb-crystal-card-shell {
-  --sb-card-bevel-outer: rgba(112, 200, 255, 0.78);
-  --sb-card-bevel-inner: rgba(186, 230, 253, 0.28);
-  --sb-card-caustic-rim: rgba(56, 196, 252, 0.88);
-  --sb-card-caustic-pool: rgba(56, 189, 248, 0.34);
+  --sb-card-bevel-outer: rgba(112, 200, 255, 0.82);
+  --sb-card-bevel-inner: rgba(186, 230, 253, 0.32);
+  --sb-card-caustic-rim: rgba(56, 196, 252, 0.92);
+  --sb-card-caustic-pool: rgba(56, 189, 248, 0.42);
   position: relative;
   filter:
-    drop-shadow(0 20px 32px rgba(1, 5, 14, 0.96))
-    drop-shadow(0 5px 12px rgba(0, 0, 0, 0.78))
-    drop-shadow(0 0 20px rgba(56, 208, 248, 0.26));
+    drop-shadow(0 24px 36px rgba(1, 5, 14, 0.96))
+    drop-shadow(0 7px 14px rgba(0, 0, 0, 0.82))
+    drop-shadow(0 0 22px rgba(56, 208, 248, 0.3));
 }
 
 .sb-crystal-card {
@@ -695,11 +788,12 @@ html.day-mode .liquid-glass-header::before {
     drop-shadow(0 0 12px var(--crystal-glow));
 }
 
-.sb-crystal-dock-keycap.sb-crystal-slab--amethyst-edge {
+.sb-crystal-dock-keycap.sb-crystal-slab--amethyst-edge,
+.sb-crystal-dock-keycap.sb-crystal-slab--shop-sapphire {
   filter:
     drop-shadow(0 8px 14px rgba(1, 5, 12, 0.9))
-    drop-shadow(0 0 2px rgba(216, 180, 254, 0.98))
-    drop-shadow(0 0 10px rgba(168, 85, 247, 0.85));
+    drop-shadow(0 0 2px rgba(186, 230, 253, 0.96))
+    drop-shadow(0 0 11px rgba(56, 189, 248, 0.78));
 }
 
 /* ==========================================================================
@@ -886,9 +980,9 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
 .sb-crystal-cut--emerald { --cut-edge: rgba(52, 211, 153, 0.88); --cut-glow: rgba(16, 224, 140, 0.32); --cut-fill-a: rgba(4, 42, 28, 0.74); }
 .sb-crystal-cut--sapphire { --cut-edge: rgba(96, 165, 250, 0.9); --cut-glow: rgba(59, 130, 246, 0.34); --cut-fill-a: rgba(8, 24, 52, 0.76); }
 .sb-crystal-cut--amethyst-edge {
-  --cut-edge: rgba(192, 132, 252, 0.9);
-  --cut-glow: rgba(192, 132, 252, 0.28);
-  --cut-fill-a: rgba(12, 24, 40, 0.72);
+  --cut-edge: rgba(125, 211, 252, 0.88);
+  --cut-glow: rgba(56, 189, 248, 0.32);
+  --cut-fill-a: rgba(8, 24, 48, 0.76);
 }
 .sb-crystal-cut--crimson {
   --cut-edge: rgba(244, 63, 94, 0.85);
@@ -1066,7 +1160,7 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
 
 .sb-x-status .sb-crystal-facets[data-crystal-frame-variant="slab"]::before {
   inset: 3px 8px;
-  background: linear-gradient(162deg, rgba(8, 24, 42, 0.62) 0%, rgba(3, 10, 22, 0.92) 100%);
+  background: linear-gradient(162deg, rgba(6, 20, 38, 0.86) 0%, rgba(3, 11, 24, 0.96) 100%);
 }
 
 .sb-x-status .tabular-nums-strict {
@@ -1145,18 +1239,26 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   padding-bottom: 0 !important;
   padding-left: var(--sb-x-pad) !important;
   padding-right: var(--sb-x-pad) !important;
-  transform: perspective(1050px) rotateX(2.4deg) translateZ(0);
+  transform: perspective(1050px) rotateX(2.3deg) translateZ(0);
   transform-origin: center top;
   filter:
     drop-shadow(0 12px 18px rgba(1, 5, 12, 0.88))
     drop-shadow(0 0 11px var(--crystal-edge-aura));
 }
 
+.sb-x-menu-grid > .sb-crystal-slab:not(.col-span-2):nth-child(odd) {
+  transform: perspective(1050px) rotateX(2.3deg) rotateY(1.1deg) translateZ(0);
+}
+
+.sb-x-menu-grid > .sb-crystal-slab:not(.col-span-2):nth-child(even) {
+  transform: perspective(1050px) rotateX(2.3deg) rotateY(-1.1deg) translateZ(0);
+}
+
 .sb-x-menu a.sb-crystal-slab:hover,
 .sb-x-menu a.sb-crystal-slab:focus-visible,
 .sb-x-menu button.sb-crystal-slab:hover,
 .sb-x-menu button.sb-crystal-slab:focus-visible {
-  transform: perspective(1050px) rotateX(0deg) translateY(-2px);
+  transform: perspective(1050px) rotateX(0deg) rotateY(0deg) translateY(-2px);
   filter:
     brightness(1.08)
     drop-shadow(0 14px 22px rgba(1, 5, 12, 0.94))
@@ -1371,16 +1473,24 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   overflow: visible !important;
   align-items: flex-start !important;
   padding: 10px 11px !important;
-  transform: perspective(1050px) rotateX(1.8deg) translateZ(0);
+  transform: perspective(1050px) rotateX(2deg) translateZ(0);
   transform-origin: center top;
   filter:
     drop-shadow(0 11px 18px rgba(1, 5, 14, 0.88))
     drop-shadow(0 0 11px var(--crystal-edge-aura));
 }
 
+.sb-x-sheet-grid > .sb-x-sheet-row:not(.col-span-2):nth-child(odd) {
+  transform: perspective(1050px) rotateX(2deg) rotateY(1deg) translateZ(0);
+}
+
+.sb-x-sheet-grid > .sb-x-sheet-row:not(.col-span-2):nth-child(even) {
+  transform: perspective(1050px) rotateX(2deg) rotateY(-1deg) translateZ(0);
+}
+
 .sb-x-sheet-row:hover,
 .sb-x-sheet-row:focus-visible {
-  transform: perspective(1050px) rotateX(0deg) translateY(-2px);
+  transform: perspective(1050px) rotateX(0deg) rotateY(0deg) translateY(-2px);
   filter:
     brightness(1.09)
     drop-shadow(0 14px 22px rgba(1, 5, 14, 0.94))
@@ -1546,7 +1656,7 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   }
 
   .sb-optical-hud-backdrop {
-    opacity: 0.28;
+    opacity: 0.24;
   }
 
   .sb-x-head,

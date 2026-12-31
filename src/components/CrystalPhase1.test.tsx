@@ -134,7 +134,7 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
       { name: /what changed/i, href: TAB_TO_ROUTE.what_changed, tone: "cyan" },
       { name: /^markets$/i, href: TAB_TO_ROUTE.watchlist, tone: "emerald" },
       { name: /^developers$/i, href: TAB_TO_ROUTE.developers, tone: "sapphire" },
-      { name: /^shop$/i, href: "https://thestockbloc.myshopify.com/collections/all", tone: "amethyst-edge" },
+      { name: /^shop$/i, href: "https://thestockbloc.myshopify.com/collections/all", tone: "sapphire" },
       { name: /books & store/i, href: TAB_TO_ROUTE.pricing, tone: "cyan" },
       { name: /^about$/i, href: TAB_TO_ROUTE.brand, tone: "diamond" },
       { name: /the arena.*90s sim.*simulation/i, href: TAB_TO_ROUTE.the_arena, tone: "cyan" },
@@ -177,7 +177,7 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
 
     expect(arena).toHaveAttribute("data-crystal-tone", "cyan");
     expect(markets).toHaveAttribute("data-crystal-tone", "emerald");
-    expect(shop).toHaveAttribute("data-crystal-tone", "amethyst-edge");
+    expect(shop).toHaveAttribute("data-crystal-tone", "sapphire");
     expect(devs).toHaveAttribute("data-crystal-tone", "sapphire");
     expect(more).toHaveAttribute("data-crystal-tone", "diamond");
 
@@ -413,6 +413,6 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(homeSource).toContain("sb-hero-caustic-aura");
     expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--cyan");
     expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--emerald");
-    expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--amethyst");
+    expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--sapphire");
   });
 });

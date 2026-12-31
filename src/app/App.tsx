@@ -1392,7 +1392,7 @@ export function App() {
       )}
 
       {/* Main Tab Views */}
-      <main className="sb-fold-main max-w-3xl md:max-w-5xl lg:max-w-[1240px] xl:max-w-[1400px] min-[1600px]:max-w-[1560px] mx-auto w-full px-2 sm:px-4 lg:px-6 pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))] sm:pb-36 transition-all duration-300">
+      <main className="sb-fold-main max-w-3xl md:max-w-5xl lg:max-w-[1240px] xl:max-w-[1400px] min-[1600px]:max-w-[1560px] mx-auto w-full px-2 sm:px-4 lg:px-6 pb-[calc(var(--sb-x-dock)+env(safe-area-inset-bottom,0px)+56px)] sm:pb-32 transition-all duration-300">
         {activeTab === "not_found" && (
           <NotFoundPage
             requestedPath={typeof window !== "undefined" ? window.location.pathname : "/"}
@@ -1444,12 +1444,12 @@ export function App() {
             <div data-testid="watchlist-sort-bar" className="sb-x-chip-bar sb-crystal-cut sb-crystal-cut--diamond mx-2 sm:mx-4 px-2.5 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
               <div className="flex items-center gap-1.5 shrink-0 text-xs font-mono font-black text-[#5efce8]">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-[#5efce8]" />
-                <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#5efce8]">
+                <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#5efce8] sb-glow-cyan">
                   MATRIX SORT
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0 pr-2">
                 {/* Single High / Low Direction Toggle */}
                 <button
                   onClick={() => {
@@ -1537,7 +1537,7 @@ export function App() {
                   }}
                   className={`sb-x-chip sb-crystal-slab ${
                     sortField === "changePercent" && sortDirection === "asc"
-                      ? "sb-crystal-slab--rose sb-crystal-slab--active"
+                      ? "sb-crystal-slab--crimson sb-crystal-slab--active"
                       : "sb-crystal-slab--diamond"
                   } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
                   title="Sort by Top Losers (% Change Low to High)"
@@ -1969,6 +1969,11 @@ export function App() {
         </Suspense>
       </main>
 
+      {/* Global Disclaimer Bar above Footer so scroll-end clears the floating dock cleanly */}
+      {!isReducedChromeRoute && activeTab !== "what_changed" && !(isArenaRoute && isArenaLiveMission) && (
+        <GlobalDisclaimerBar onOpenDisclaimerModal={() => setIsDisclaimerOpen(true)} />
+      )}
+
       {/* Institutional Footer */}
       <Footer
         onSelectTab={handleSelectTab}
@@ -2152,9 +2157,6 @@ export function App() {
       </Suspense>
 
       {/* Floating Bottom Navigation - Demoted on agents, agent_feed, and pricing */}
-      {!isReducedChromeRoute && activeTab !== "what_changed" && !(isArenaRoute && isArenaLiveMission) && (
-        <GlobalDisclaimerBar onOpenDisclaimerModal={() => setIsDisclaimerOpen(true)} />
-      )}
       <BottomNav
         activeTab={activeTab}
         onSelectTab={handleSelectTab}

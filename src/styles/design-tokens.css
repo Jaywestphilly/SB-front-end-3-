@@ -106,7 +106,7 @@
   --sb-hg-crystal-blur: blur(7px) saturate(210%);
   --sb-hg-edge-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
   --sb-hg-rgb-cyan: rgba(0, 245, 212, 0.54);
-  --sb-hg-rgb-magenta: rgba(255, 46, 147, 0.14);
+  --sb-hg-rgb-magenta: rgba(56, 189, 248, 0.24);
   --sb-hg-scanlines: repeating-linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.02) 0px,
@@ -133,7 +133,7 @@
   --sb-x-chip: 32px;
   --sb-x-card: 128px;
   --sb-x-menu-top: 84px;
-  --sb-x-dock-clear: calc(var(--sb-x-dock) + 32px + env(safe-area-inset-bottom, 0px));
+  --sb-x-dock-clear: calc(var(--sb-x-dock) + 56px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 640px) {
@@ -196,7 +196,7 @@
 }
 
 .xeno-glow-shell-purple {
-  filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.28))
+  filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.28))
     drop-shadow(0 18px 42px rgba(0, 0, 0, 0.88));
 }
 
@@ -206,7 +206,7 @@
 }
 
 .xeno-glow-shell-amber {
-  filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.22))
+  filter: drop-shadow(0 0 18px rgba(0, 245, 212, 0.24))
     drop-shadow(0 18px 42px rgba(0, 0, 0, 0.85));
 }
 
@@ -219,7 +219,7 @@
       rgba(0, 229, 255, 0.03) 25%,
       transparent 25%,
       transparent 75%,
-      rgba(168, 85, 247, 0.03) 75%
+      rgba(56, 189, 248, 0.03) 75%
     );
   background-size: 20px 20px, 40px 40px;
 }
@@ -302,7 +302,7 @@
     transparent 0%,
     rgba(0, 245, 212, 0.2) 15%,
     rgba(0, 245, 212, 0.95) 45%,
-    rgba(168, 85, 247, 0.85) 58%,
+    rgba(56, 189, 248, 0.88) 58%,
     rgba(0, 229, 255, 0.2) 85%,
     transparent 100%
   );
@@ -313,14 +313,16 @@
 /* Crisp Sci-Fi Neon Text Bloom */
 .xeno-neon-text {
   text-shadow:
-    0 0 12px rgba(0, 245, 212, 0.45),
-    0 0 28px rgba(0, 229, 255, 0.22);
+    0 1px 2px rgba(1, 5, 14, 0.96),
+    0 0 10px rgba(0, 245, 212, 0.44),
+    0 0 22px rgba(56, 189, 248, 0.22);
 }
 
 .xeno-neon-text-purple {
   text-shadow:
-    0 0 12px rgba(168, 85, 247, 0.55),
-    0 0 26px rgba(139, 92, 246, 0.28);
+    0 1px 2px rgba(1, 5, 14, 0.96),
+    0 0 10px rgba(56, 189, 248, 0.48),
+    0 0 22px rgba(14, 165, 233, 0.26);
 }
 
 /* ==========================================================================
@@ -342,7 +344,7 @@
     0 20px 48px -18px rgba(0, 0, 0, 0.9),
     0 0 24px -10px rgba(0, 245, 212, 0.16),
     inset 0 1px 0 0 rgba(0, 245, 212, 0.22),
-    inset 0 -1px 0 0 rgba(168, 85, 247, 0.14);
+    inset 0 -1px 0 0 rgba(56, 189, 248, 0.18);
   transform-style: preserve-3d;
   transition:
     border-color 220ms var(--ease-glass-glide),
@@ -378,9 +380,9 @@
   background: linear-gradient(
     135deg,
     var(--lg-rim-start, rgba(0, 245, 212, 0.52)) 0%,
-    rgba(0, 229, 255, 0.16) 38%,
-    rgba(168, 85, 247, 0.14) 70%,
-    var(--lg-rim-end, rgba(168, 85, 247, 0.36)) 100%
+    rgba(0, 229, 255, 0.18) 38%,
+    rgba(56, 189, 248, 0.18) 70%,
+    var(--lg-rim-end, rgba(56, 189, 248, 0.36)) 100%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -438,7 +440,7 @@
   );
   box-shadow:
     inset 0 1px 0 rgba(0, 245, 212, 0.45),
-    inset 0 -1px 0 rgba(168, 85, 247, 0.32);
+    inset 0 -1px 0 rgba(56, 189, 248, 0.32);
 }
 
 .xeno-dock-wrap {
@@ -506,7 +508,7 @@
     box-shadow:
       var(--hg-shadow-x, 0px) var(--hg-shadow-y, 22px) 54px -10px rgba(0, 0, 0, 0.88),
       2px -1px 0 rgba(0, 245, 212, 0.72),
-      -2px 1px 0 rgba(255, 46, 147, 0.28),
+      -2px 1px 0 rgba(56, 189, 248, 0.42),
       var(--sb-hg-edge-ring),
       inset 0 1.5px 0 0 var(--sb-lg-specular-bright),
       inset 0 -14px 30px -10px rgba(var(--sb-tile-rgb), 0.68);
@@ -711,8 +713,7 @@
       rgba(0, 245, 212, 0.92) 0%,
       rgba(16, 185, 129, 0.84) 34%,
       rgba(56, 189, 248, 0.92) 70%,
-      rgba(168, 85, 247, 0.3) 89%,
-      rgba(245, 158, 11, 0.24) 100%
+      rgba(186, 230, 253, 0.72) 100%
     );
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
@@ -768,8 +769,8 @@
 
 .sb-hologlass-btn--purple,
 .sb-glass-tile--purple {
-  --sb-tile-rgb: 168, 85, 247;
-  background-color: #190c2a;
+  --sb-tile-rgb: 56, 189, 248;
+  background-color: #05162d;
   color: #ffffff;
 }
 
@@ -782,8 +783,8 @@
 
 .sb-hologlass-btn--amber,
 .sb-glass-tile--amber {
-  --sb-tile-rgb: 245, 158, 11;
-  background-color: #241605;
+  --sb-tile-rgb: 45, 212, 191;
+  background-color: #041e24;
   color: #ffffff;
 }
 
@@ -1133,17 +1134,17 @@
 }
 
 .xeno-cmd-btn-purple {
-  --sb-tile-rgb: 168, 85, 247;
-  background-color: #190c2a;
+  --sb-tile-rgb: 56, 189, 248;
+  background-color: #05162d;
   color: #ffffff;
-  border-color: rgba(168, 85, 247, 0.76);
+  border-color: rgba(56, 189, 248, 0.76);
 }
 
 .xeno-cmd-btn-amber {
-  --sb-tile-rgb: 245, 158, 11;
-  background-color: #241605;
+  --sb-tile-rgb: 45, 212, 191;
+  background-color: #041e24;
   color: #ffffff;
-  border-color: rgba(245, 158, 11, 0.78);
+  border-color: rgba(45, 212, 191, 0.78);
 }
 
 /* ==========================================================================

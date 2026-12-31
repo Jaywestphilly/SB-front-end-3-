@@ -976,12 +976,12 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               </span>
 
               <span
-                className={`font-display font-extrabold text-[18px] min-[380px]:text-[19px] sm:text-[18.5px] xl:text-[20px] tracking-[0.04em] leading-tight truncate ${
+                className={`font-display font-extrabold text-[18px] min-[380px]:text-[19px] sm:text-[18.5px] xl:text-[20px] tracking-[0.05em] leading-tight truncate ${
                   isSyncing
                     ? "glitch-text-refresh text-[#7dd3fc]"
                     : isGoldIdentity
-                      ? "text-[#FEFCE8] drop-shadow-[0_1px_3px_rgba(2,6,14,0.92)]"
-                      : "text-[#EFF7FF] drop-shadow-[0_1px_3px_rgba(2,6,14,0.92)]"
+                      ? "sb-glow-gold"
+                      : "sb-glow-ticker"
                 }`}
               >
                 ${stock.symbol}
@@ -1027,7 +1027,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 </span>
               )}
             </div>
-            <span className="text-[11.5px] font-medium font-sans truncate mt-1 text-[#C2DCF5] drop-shadow-[0_1px_3px_rgba(2,6,14,0.88)]">
+            <span className="text-[11.5px] font-medium font-sans truncate mt-1 sb-ink-secondary">
               {stock.name}
               {isQuotePending && stock.symbol.toUpperCase() === "ANT"
                 ? " · Nasdaq"
@@ -1056,8 +1056,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             ) : (
               <>
                 <span
-                  className={`font-mono tabular-nums-strict font-extrabold text-[20px] min-[380px]:text-[21px] sm:text-[20.5px] xl:text-[22px] tracking-tight leading-tight whitespace-nowrap ${
-                    isSyncing ? "glitch-text-refresh text-[#67e8f9]" : "text-white drop-shadow-[0_1px_4px_rgba(2,6,14,0.94)]"
+                  className={`sb-glow-price font-extrabold text-[21px] min-[380px]:text-[22px] sm:text-[21.5px] xl:text-[23px] tracking-[0.01em] leading-tight whitespace-nowrap ${
+                    isSyncing ? "glitch-text-refresh text-[#67e8f9]" : "text-white"
                   }`}
                 >
                   $
@@ -1071,8 +1071,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 <div
                   className={`sb-crystal-gem-pill sb-x-chip shrink-0 px-2.5 mt-1 font-mono tabular-nums-strict font-extrabold text-[11px] tracking-tight transition-all flex items-center justify-center gap-1 whitespace-nowrap ${
                     isPositive
-                      ? "bg-[#052c22]/95 text-[#67f8c3] shadow-[0_0_12px_rgba(16,185,129,0.34)]"
-                      : "bg-[#380b19]/95 text-[#fda4af] shadow-[0_0_12px_rgba(244,63,94,0.36)]"
+                      ? "bg-[#052c22]/95 sb-glow-emerald shadow-[0_0_12px_rgba(16,185,129,0.34)]"
+                      : "bg-[#380b19]/95 sb-glow-crimson shadow-[0_0_12px_rgba(244,63,94,0.36)]"
                   } ${isSyncing ? "glitch-text-refresh" : ""}`}
                 >
                   <span className="text-[9px] font-bold text-current/80 mr-0.5">1D</span>
@@ -1089,7 +1089,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   return (
                     <span
                       data-testid="stock-card-quote-session"
-                      className="text-[9.5px] font-mono text-[#A6C3E0] mt-1 text-right leading-tight whitespace-nowrap drop-shadow-[0_1px_2px_rgba(2,6,14,0.85)]"
+                      className="text-[9.5px] font-mono sb-ink-secondary mt-1 text-right leading-tight whitespace-nowrap"
                     >
                       {sessionInfo.isTodayEt ? "Live" : "Last Close"} · {sessionInfo.asOfEt}
                     </span>

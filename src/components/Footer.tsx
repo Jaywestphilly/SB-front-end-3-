@@ -18,10 +18,10 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenDataStatus,
 }) => {
   return (
-    <footer className="w-full bg-[#030b14]/65 backdrop-blur-md border-t border-cyan-500/25 text-neutral-300 font-mono text-xs pt-8 pb-12 md:pb-14 px-4 mt-12 select-none">
+    <footer className="w-full bg-[#041426]/42 backdrop-blur-md border-t border-cyan-500/25 text-neutral-300 font-mono text-xs pt-8 pb-[calc(var(--sb-x-dock)+env(safe-area-inset-bottom,0px)+84px)] md:pb-[calc(var(--sb-x-dock-lg)+env(safe-area-inset-bottom,0px)+88px)] px-4 mt-8 select-none">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Educational Disclaimer Banner */}
-        <div className="p-4 bg-[#04141d]/70 border border-cyan-400/25 text-slate-200 font-sans text-xs sm:text-sm leading-relaxed flex items-start gap-3">
+        <div className="p-4 sb-crystal-cut sb-crystal-cut--cyan text-[#DCEBFF] font-sans text-xs sm:text-sm leading-relaxed flex items-start gap-3">
           <ShieldAlert className="w-5 h-5 text-[#00f5d4] shrink-0 mt-0.5" />
           <div>
             <strong className="text-[#00f5d4] font-mono font-bold uppercase tracking-wider block mb-1">

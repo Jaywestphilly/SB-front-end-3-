@@ -560,7 +560,7 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(css).toContain("background-color: #042118;");
     expect(css).toContain("background-color: #260711;");
     expect(css).toContain("background-color: #05162d;");
-    expect(css).toContain("background-color: #241605;");
+    expect(css).toContain("background-color: #041e24;");
     expect(css).toContain("-webkit-appearance: none;");
     expect(css).toContain("background: transparent;");
     expect(css).not.toMatch(/rgba\([^)]*calc\(/);

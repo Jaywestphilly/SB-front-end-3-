@@ -184,7 +184,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       id: "shop",
       label: "SHOP",
       glow: "ice",
-      crystalTone: "amethyst-edge",
+      crystalTone: "sapphire",
       icon: ShoppingBag,
       isActive: false,
       href: "https://thestockbloc.myshopify.com/collections/all",
@@ -400,7 +400,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       <nav
         aria-label="Mobile Bottom Navigation"
         data-testid="floating-glass-pill-nav"
-        className={`sb-fold-bottom-nav fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] md:bottom-[max(1.25rem,env(safe-area-inset-bottom,1.25rem))] left-1/2 -translate-x-1/2 md:right-6 z-[60] w-[calc(100%-24px)] max-w-[440px] md:w-auto md:max-w-[468px] font-mono select-none ${
+        className={`sb-fold-bottom-nav fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] md:bottom-[max(1.25rem,env(safe-area-inset-bottom,1.25rem))] left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-6 z-[60] w-[calc(100%-24px)] max-w-[440px] md:w-auto md:max-w-[468px] font-mono select-none ${
           demoted ? "opacity-95" : ""
         } ${hideOnDesktop ? "lg:hidden" : ""}`}
       >
@@ -582,15 +582,16 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               const Icon = item.icon;
               const hologlassModifier = `sb-hologlass-btn--${item.glow}`;
               const glassTileModifier = `sb-glass-tile--${item.glow}`;
-              const sharedTileClass = `sb-fold-dock-btn sb-hologlass-btn ${hologlassModifier} sb-glass-tile ${glassTileModifier} sb-crystal-slab sb-crystal-slab--${item.crystalTone} sb-crystal-slab--interactive sb-crystal-dock-keycap min-h-[52px] md:min-h-[48px] min-w-[44px] px-1 flex flex-col md:flex-row items-center justify-center gap-1 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#040a14] ${
+              const shopDiamondSapphire = item.id === "shop" ? "sb-crystal-slab--shop-sapphire" : "";
+              const sharedTileClass = `sb-fold-dock-btn sb-hologlass-btn ${hologlassModifier} sb-glass-tile ${glassTileModifier} sb-crystal-slab sb-crystal-slab--${item.crystalTone} ${shopDiamondSapphire} sb-crystal-slab--interactive sb-crystal-dock-keycap min-h-[52px] md:min-h-[48px] min-w-[44px] px-1 flex flex-col md:flex-row items-center justify-center gap-1 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#041120] ${
                 item.isActive ? "sb-hologlass-btn--active sb-glass-tile--active sb-crystal-slab--active" : ""
               }`;
 
               const tileContent = (
                 <>
                   <CrystalFacetsOverlay variant="keycap" />
-                  <Icon className="w-4 h-4 shrink-0 text-[#F2F8FF] drop-shadow-[0_1px_4px_rgba(1,6,14,0.9)]" />
-                  <span className="font-tech font-bold uppercase tracking-[0.05em] whitespace-nowrap leading-none text-white drop-shadow-[0_1px_4px_rgba(1,6,14,0.95)]">
+                  <Icon className="w-4 h-4 shrink-0 text-[#F2F8FF] drop-shadow-[0_1px_4px_rgba(1,6,14,0.92)]" />
+                  <span className="sb-glow-dock-label font-tech font-bold uppercase tracking-[0.06em] whitespace-nowrap leading-none text-white">
                     {item.label}
                   </span>
                 </>
@@ -673,10 +674,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             >
               <div className="flex items-start justify-between gap-3 border-b border-sky-200/18 pb-3 mb-4">
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-sm font-black uppercase tracking-[0.14em] text-[#EFF8FF]">
+                  <h3 className="font-display text-sm font-black uppercase tracking-[0.14em] sb-glow-cyan">
                     {currentSheet.title}
                   </h3>
-                  <p className="text-xs text-[#B6D2EE] font-sans mt-1 leading-snug">
+                  <p className="text-xs sb-ink-secondary font-sans mt-1 leading-snug">
                     {currentSheet.subtitle}
                   </p>
                 </div>
@@ -712,7 +713,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                           : rowTone === "cyan"
                             ? "text-[#67e8f9]"
                             : "text-[#DCEBFF]";
-                  const rowClass = `sb-x-sheet-row sb-crystal-slab sb-crystal-slab--${rowTone} sb-crystal-slab--interactive text-left flex items-start gap-2 sm:gap-2.5 text-[#EFF8FF] relative ${
+                  const rowClass = `sb-x-sheet-row sb-crystal-slab sb-crystal-slab--${rowTone} sb-crystal-slab--interactive text-left flex items-start gap-2 sm:gap-2.5 text-white relative ${
                     item.fullWidth ? "col-span-2" : ""
                   }`;
                   if (item.href) {
@@ -730,12 +731,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                         <Icon className={`w-4 h-4 ${iconColor} shrink-0 mt-0.5`} aria-hidden="true" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-1">
-                            <span className="font-alien-hud font-bold text-[11px] min-[420px]:text-[11.5px] sm:text-[12.5px] tracking-[0.03em] sm:tracking-[0.05em] leading-tight text-white">
+                            <span className="font-alien-hud font-bold text-[11px] min-[420px]:text-[11.5px] sm:text-[12.5px] tracking-[0.03em] sm:tracking-[0.05em] leading-tight sb-glow-sapphire">
                               {item.title}
                             </span>
                             <ExternalLink className={`w-3.5 h-3.5 ${iconColor} opacity-85 shrink-0 mt-0.5`} aria-hidden="true" />
                           </div>
-                          <p className="text-[10.5px] sm:text-[11px] text-[#C0DAF4] font-sans mt-1 leading-snug">
+                          <p className="text-[10.5px] sm:text-[11px] sb-ink-secondary font-sans mt-1 leading-snug">
                             {item.desc}
                           </p>
                         </div>
@@ -772,12 +773,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       <Icon className={`w-4 h-4 ${iconColor} shrink-0 mt-0.5`} aria-hidden="true" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-1">
-                          <span className="font-alien-hud font-bold text-[11px] min-[420px]:text-[11.5px] sm:text-[12.5px] tracking-[0.03em] sm:tracking-[0.05em] leading-tight text-white">
+                          <span className="font-alien-hud font-bold text-[11px] min-[420px]:text-[11.5px] sm:text-[12.5px] tracking-[0.03em] sm:tracking-[0.05em] leading-tight sb-glow-sapphire">
                             {item.title}
                           </span>
                           <ChevronRight className={`hidden min-[420px]:block w-3.5 h-3.5 ${iconColor} opacity-85 shrink-0 mt-0.5`} aria-hidden="true" />
                         </div>
-                        <p className="text-[10.5px] sm:text-[11px] text-[#C0DAF4] font-sans mt-1 leading-snug">
+                        <p className="text-[10.5px] sm:text-[11px] sb-ink-secondary font-sans mt-1 leading-snug">
                           {item.desc}
                         </p>
                       </div>
@@ -804,12 +805,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     <FlaskConical className="w-4 h-4 text-[#67e8f9] shrink-0 mt-0.5" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-alien-hud font-bold text-[12px] tracking-[0.05em] leading-snug text-white">
+                        <span className="font-alien-hud font-bold text-[12px] tracking-[0.05em] leading-snug sb-glow-sapphire">
                           Labs
                         </span>
                         <ChevronRight className="w-3.5 h-3.5 text-[#67e8f9] opacity-85 shrink-0" aria-hidden="true" />
                       </div>
-                      <p className="text-[10.5px] sm:text-[11px] text-[#C0DAF4] font-sans mt-1 leading-snug">
+                      <p className="text-[10.5px] sm:text-[11px] sb-ink-secondary font-sans mt-1 leading-snug">
                         {LABS_NOTE}
                       </p>
                     </div>

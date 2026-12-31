@@ -102,7 +102,7 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
 
     expect(shop).toHaveAttribute("href", "https://thestockbloc.myshopify.com/collections/all");
     expect(shop).toHaveAttribute("data-tile-glow", "ice");
-    expect(shop.className).toContain("sb-crystal-slab--amethyst-edge");
+    expect(shop.className).toContain("sb-crystal-slab--sapphire");
     expect(shop.className).not.toContain("sb-hologlass-btn--purple");
 
     expect(devs).toHaveAttribute("data-tile-glow", "blue");
@@ -408,6 +408,6 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     expect(appSrc).toContain("md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))]");
 
     const footerSrc = fs.readFileSync(path.join(REPO_ROOT, "src", "components", "Footer.tsx"), "utf8");
-    expect(footerSrc).toContain("pb-12 md:pb-14");
+    expect(footerSrc).toContain("pb-[calc(var(--sb-x-dock)+env(safe-area-inset-bottom,0px)+84px)]");
   });
 });

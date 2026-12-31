@@ -50,11 +50,11 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
 
   return (
     <div className="w-full px-2 sm:px-4 pt-2.5 pb-1 font-martian">
-      <div className="sb-crystal-cut sb-crystal-cut--diamond p-2.5 sm:p-3.5 space-y-2.5">
+      <div className="sb-crystal-cut sb-crystal-cut--diamond p-2.5 sm:p-3.5 space-y-2.5 min-w-0">
         {/* Primary Command Row: Telemetry Badges + Crystal Toolbar Chips */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
           {/* Left: Market Status, Data Freshness, Asset Count & SB Score Chips */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0 max-w-full">
             {/* Market Open Status */}
             <span
               className={`px-2.5 py-1 alien-block-cut-sm border text-[10px] font-alien-hud flex items-center gap-1.5 ${marketOpen.colorClass}`}

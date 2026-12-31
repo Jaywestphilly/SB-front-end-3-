@@ -378,8 +378,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             aria-expanded={activeDropdown === "shop"}
             aria-haspopup="menu"
             onClick={() => triggerHaptic("selection")}
-            data-crystal-tone="amethyst-edge"
-            className="sb-x-nav sb-crystal-cut sb-crystal-cut--amethyst-edge sb-hologlass-btn px-3 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
+            data-crystal-tone="sapphire"
+            className="sb-x-nav sb-crystal-cut sb-crystal-cut--sapphire sb-hologlass-btn px-3 font-alien-hud text-[10.5px] tracking-wider flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
             title="Stock Bloc Merch & Books Store"
           >
             <ShoppingBag
@@ -415,7 +415,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       triggerHaptic("selection");
                       setActiveDropdown(null);
                     }}
-                    className="sb-crystal-cut sb-crystal-cut--amethyst-edge sb-hologlass-btn w-full min-h-[44px] px-3 py-2 text-left font-mono text-[11.5px] flex items-center justify-between gap-3 cursor-pointer whitespace-nowrap text-white"
+                    className="sb-crystal-cut sb-crystal-cut--sapphire sb-hologlass-btn w-full min-h-[44px] px-3 py-2 text-left font-mono text-[11.5px] flex items-center justify-between gap-3 cursor-pointer whitespace-nowrap text-white"
                   >
                     <span className="flex items-center gap-2.5">
                       <span className="w-6 h-6 flex items-center justify-center shrink-0">

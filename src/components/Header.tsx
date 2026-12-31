@@ -469,6 +469,9 @@ export const Header: React.FC<HeaderProps> = ({
           minimalMobile ? "py-1.5 min-h-[50px] sm:py-0 sm:h-[62px]" : "py-2 sm:py-0 sm:h-[62px]"
         } flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-1.5 gap-y-1.5 sm:gap-2 lg:gap-2.5 relative`}
       >
+        {/* Subtle downward cyan/emerald/sapphire light-beam aura cast beneath floating header gems */}
+        <div aria-hidden="true" className="sb-header-light-beams" />
+
         {/* Brand Identity — Sculpted Quartz Crystal Cluster + Pointed STOCK BLOC Blade */}
         <a
           href="/"
@@ -508,14 +511,14 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               {/* Mobile stacked 2-line emblem matching mockup so row 1 stays strictly single-row at 390px */}
-              <span className="sm:hidden font-display text-[9.5px] font-black tracking-[0.07em] text-[#F2F8FF] uppercase group-hover:text-[#7dd3fc] transition-colors leading-[1.06] drop-shadow-[0_1px_3px_rgba(2,6,14,0.9)] flex flex-col">
+              <span className="sm:hidden font-display text-[9.5px] font-black tracking-[0.07em] sb-glow-sapphire uppercase group-hover:text-[#7dd3fc] transition-colors leading-[1.06] flex flex-col">
                 <span>STOCK</span>
                 <span>
                   BLOC<span className="text-[#38bdf8]">.</span>
                 </span>
               </span>
               {/* Desktop horizontal emblem */}
-              <span className="hidden sm:flex font-display text-[14px] lg:text-base font-black tracking-[0.12em] lg:tracking-[0.16em] text-[#F2F8FF] uppercase group-hover:text-[#7dd3fc] transition-colors items-center gap-1 leading-none drop-shadow-[0_1px_3px_rgba(2,6,14,0.9)]">
+              <span className="hidden sm:flex font-display text-[14px] lg:text-base font-black tracking-[0.12em] lg:tracking-[0.16em] sb-glow-sapphire uppercase group-hover:text-[#7dd3fc] transition-colors items-center gap-1 leading-none">
                 STOCK BLOC<span className="text-[#38bdf8]">.</span>
               </span>
               {minimalMobile && (
@@ -864,22 +867,22 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">DEVELOPERS</span>
             </a>
 
-            {/* SHOP — Luminous Amethyst Crystal */}
+            {/* SHOP — Clear Diamond with Crisp Sapphire Rim (zero purple fill) */}
             <a
               href="https://thestockbloc.myshopify.com/collections/all"
               target="_blank"
               rel="noopener noreferrer"
-              data-crystal-tone="amethyst-edge"
+              data-crystal-tone="sapphire"
               onClick={() => {
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
               }}
-              className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[52px] px-3.5 py-2.5 xeno-cmd-btn text-white text-[12.5px] font-alien-hud font-bold tracking-[0.07em] flex items-center gap-2.5 cursor-pointer"
+              className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--shop-sapphire sb-crystal-slab--interactive min-h-[52px] px-3.5 py-2.5 xeno-cmd-btn text-white text-[12.5px] font-alien-hud font-bold tracking-[0.07em] flex items-center gap-2.5 cursor-pointer"
             >
               <CrystalFacetsOverlay />
-              <ShoppingBag className="w-4.5 h-4.5 text-white shrink-0" aria-hidden="true" />
-              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">SHOP</span>
-              <ExternalLink className="w-3.5 h-3.5 text-white ml-auto shrink-0" aria-hidden="true" />
+              <ShoppingBag className="w-4.5 h-4.5 text-[#93c5fd] shrink-0 drop-shadow-[0_0_8px_rgba(56,189,248,0.75)]" aria-hidden="true" />
+              <span className="truncate sb-glow-sapphire">SHOP</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#bae6fd] ml-auto shrink-0" aria-hidden="true" />
             </a>
 
             {/* BOOKS & STORE — Ice Cyan Crystal */}

@@ -116,7 +116,7 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
       {/* Clean Sector Context Header (Unboxed Tabular Asset Count) */}
       <div className="flex items-center justify-between pt-0.5 pb-2 border-b border-[#00f5d4]/25">
         <div className="flex items-baseline gap-3 flex-wrap">
-          <h2 className="text-base sm:text-lg font-black font-display tracking-[0.1em] text-[#f2faff] uppercase leading-tight xeno-neon-text">
+          <h2 className="text-base sm:text-lg font-black font-display tracking-[0.1em] sb-glow-cyan uppercase leading-tight">
             {getCategoryTitle()}
           </h2>
           <span className="text-xs text-[#00f5d4] font-mono font-bold tabular-nums-strict">

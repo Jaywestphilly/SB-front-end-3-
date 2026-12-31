@@ -694,16 +694,16 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
               <a
                 href="#bloc-picks"
                 data-testid="home-hero-shop-cta"
-                data-crystal-tone="amethyst-edge"
+                data-crystal-tone="sapphire"
                 onClick={() => triggerHaptic("light")}
-                className="sb-x-cta sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive inline-flex items-center justify-center gap-2 xeno-cmd-btn text-white font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] cursor-pointer"
+                className="sb-x-cta sb-hologlass-btn sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--shop-sapphire sb-crystal-slab--interactive inline-flex items-center justify-center gap-2 xeno-cmd-btn text-white font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] cursor-pointer"
               >
                 <CrystalFacetsOverlay />
                 <span className="inline-flex items-center gap-2.5">
-                  <ShoppingBag className="w-4 h-4 shrink-0 text-white drop-shadow-[0_0_8px_rgba(168,85,247,0.55)]" aria-hidden="true" />
-                  <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">Shop Bloc Picks</span>
+                  <ShoppingBag className="w-4 h-4 shrink-0 text-[#93c5fd] drop-shadow-[0_0_8px_rgba(56,189,248,0.65)]" aria-hidden="true" />
+                  <span className="sb-glow-sapphire">Shop Bloc Picks</span>
                 </span>
-                <ArrowRight className="w-4 h-4 shrink-0 text-white sm:hidden" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0 text-[#bae6fd] sm:hidden" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -1068,13 +1068,13 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 href={SHOPIFY_COLLECTION_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-crystal-tone="amethyst-edge"
+                data-crystal-tone="sapphire"
                 onClick={() => triggerHaptic("selection")}
-                className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white"
+                className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--shop-sapphire sb-crystal-slab--interactive min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white"
               >
                 <CrystalFacetsOverlay />
-                <span>Shop Bloc Picks</span>
-                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="sb-glow-sapphire">Shop Bloc Picks</span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#93c5fd]" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -1142,13 +1142,13 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    data-crystal-tone="amethyst-edge"
+                    data-crystal-tone="sapphire"
                     onClick={() => triggerHaptic("selection")}
-                    className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
+                    className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--shop-sapphire sb-crystal-slab--interactive min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
                   >
                     <CrystalFacetsOverlay />
-                    <span>Shop</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="sb-glow-sapphire">Shop</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#93c5fd]" aria-hidden="true" />
                   </a>
                 </article>
               );
@@ -1239,13 +1239,13 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    data-crystal-tone="amethyst-edge"
+                    data-crystal-tone="sapphire"
                     onClick={() => triggerHaptic("selection")}
-                    className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--amethyst-edge sb-crystal-slab--interactive min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
+                    className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--shop-sapphire sb-crystal-slab--interactive min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
                   >
                     <CrystalFacetsOverlay />
-                    <span>Shop</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="sb-glow-sapphire">Shop</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#93c5fd]" aria-hidden="true" />
                   </a>
                 </article>
               );
@@ -1281,7 +1281,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
 
             <p className="text-sm sm:text-base font-sans text-[#cde2f0] max-w-2xl leading-relaxed">
               Learn trading discipline in 90 seconds without risking real money. Watch{" "}
-              <span className="text-rose-300 font-semibold">FOMO</span> get liquidated,{" "}
+              <span className="text-[#DCEBFF] font-semibold">FOMO</span> get liquidated,{" "}
               <span className="text-sky-200 font-semibold">Paper Hands</span> panic-sell bottoms,{" "}
               <span className="text-sky-300 font-semibold">Diamond Hands</span> ride every drop, and{" "}
               <span className="text-[#00f5d4] font-semibold">Aegis</span> survive with stops and patience.
