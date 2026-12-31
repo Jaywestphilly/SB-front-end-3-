@@ -10,6 +10,8 @@
   --crystal-cut-sm: 10px;
   --crystal-cut-md: 15px;
   --crystal-cut-lg: 18px;
+  --sb-header-height: calc(96px + env(safe-area-inset-top, 0px));
+  --sb-x-menu-top: var(--sb-header-height);
   --sb-x-dock: 54px;
   --sb-x-dock-base: 22px;
   --sb-x-dock-total: calc(var(--sb-x-dock) + var(--sb-x-dock-base));
@@ -20,9 +22,20 @@
   --sb-x-dock-clear-lg: calc(var(--sb-x-dock-total-lg) + env(safe-area-inset-bottom, 0px) + 72px);
 }
 
-/* Keep anchored/scrolled headings, step cards, leaderboard rows, and lesson feed clear of floating header & dock */
+@media (min-width: 640px) {
+  :root {
+    --sb-header-height: calc(66px + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* System-wide content shell starts cleanly below measured fixed header + 16px breathing room */
+.sb-page-shell {
+  padding-top: calc(var(--sb-header-height) + 16px);
+}
+
+/* Keep anchored/scrolled headings, step cards, leaderboard rows, and lesson feed clear of fixed header & dock */
 html {
-  scroll-padding-top: calc(108px + env(safe-area-inset-top, 0px));
+  scroll-padding-top: calc(var(--sb-header-height) + 16px);
   scroll-padding-bottom: var(--sb-x-dock-clear);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -36,7 +49,7 @@ section,
 article,
 [id],
 [data-testid="arena-three-steps"] > li {
-  scroll-margin-top: calc(108px + env(safe-area-inset-top, 0px));
+  scroll-margin-top: calc(var(--sb-header-height) + 16px);
   scroll-margin-bottom: var(--sb-x-dock-clear);
 }
 
@@ -47,7 +60,7 @@ svg.laser-sparkline-svg,
 
 @media (min-width: 1024px) {
   html {
-    scroll-padding-top: calc(92px + env(safe-area-inset-top, 0px));
+    scroll-padding-top: calc(var(--sb-header-height) + 16px);
     scroll-padding-bottom: var(--sb-x-dock-clear-lg);
   }
 
@@ -58,7 +71,7 @@ svg.laser-sparkline-svg,
   article,
   [id],
   [data-testid="arena-three-steps"] > li {
-    scroll-margin-top: calc(92px + env(safe-area-inset-top, 0px));
+    scroll-margin-top: calc(var(--sb-header-height) + 16px);
     scroll-margin-bottom: var(--sb-x-dock-clear-lg);
   }
 }
@@ -249,7 +262,7 @@ svg.laser-sparkline-svg,
     );
 }
 
-/* Floating crystal header with soft smoked-crystal scroll fade band behind gems (zero opaque black bar; scrolled text softens cleanly beneath) */
+/* Fixed crystal header with full opaque deep command-space shield behind gems & status row (zero ghost text bleed) + subtle fade strictly below header */
 .liquid-glass-header {
   background: transparent !important;
   background-color: transparent !important;
@@ -265,31 +278,33 @@ svg.laser-sparkline-svg,
 .liquid-glass-header::before {
   content: "";
   position: absolute;
-  inset: 0 0 0 0;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    #041120 0%,
-    rgba(4, 17, 32, 0.96) 58%,
-    rgba(4, 17, 32, 0.72) 82%,
-    rgba(4, 17, 32, 0) 100%
+    #04101e 0%,
+    #041222 72%,
+    #051527 100%
   );
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .liquid-glass-header::before {
-    background: linear-gradient(
-      180deg,
-      #041120 0%,
-      rgba(4, 17, 32, 0.94) 68%,
-      rgba(4, 17, 32, 0) 100%
-    );
-  }
+.liquid-glass-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 17, 32, 0.88) 0%,
+    rgba(4, 17, 32, 0.34) 55%,
+    rgba(4, 17, 32, 0) 100%
+  );
 }
 
 /* Subtle downward volumetric cyan/emerald/sapphire light beams beneath floating Header gems */
@@ -297,24 +312,32 @@ svg.laser-sparkline-svg,
   position: absolute;
   left: 0;
   right: 0;
-  top: 22px;
-  height: 54px;
+  top: 18px;
+  height: 46px;
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(ellipse 18% 92% at 15% 18%, rgba(0, 245, 212, 0.2) 0%, rgba(56, 189, 248, 0.08) 46%, transparent 80%),
-    radial-gradient(ellipse 11% 86% at 39% 16%, rgba(56, 189, 248, 0.17) 0%, transparent 78%),
-    radial-gradient(ellipse 22% 90% at 64% 18%, rgba(16, 185, 129, 0.18) 0%, rgba(0, 245, 212, 0.07) 48%, transparent 80%),
-    radial-gradient(ellipse 12% 88% at 91% 16%, rgba(59, 130, 246, 0.22) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 80%);
-  opacity: 0.9;
+    radial-gradient(ellipse 18% 92% at 15% 18%, rgba(0, 245, 212, 0.18) 0%, rgba(56, 189, 248, 0.07) 46%, transparent 80%),
+    radial-gradient(ellipse 11% 86% at 39% 16%, rgba(56, 189, 248, 0.15) 0%, transparent 78%),
+    radial-gradient(ellipse 22% 90% at 64% 18%, rgba(16, 185, 129, 0.16) 0%, rgba(0, 245, 212, 0.06) 48%, transparent 80%),
+    radial-gradient(ellipse 12% 88% at 91% 16%, rgba(59, 130, 246, 0.2) 0%, rgba(56, 189, 248, 0.07) 48%, transparent 80%);
+  opacity: 0.85;
 }
 
 html.day-mode .liquid-glass-header::before {
   background: linear-gradient(
     180deg,
-    rgba(6, 16, 30, 0.82) 0%,
-    rgba(6, 16, 30, 0.54) 68%,
-    rgba(6, 16, 30, 0) 100%
+    rgba(11, 22, 36, 0.98) 0%,
+    rgba(14, 28, 46, 0.96) 100%
+  );
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+html.day-mode .liquid-glass-header::after {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 22, 36, 0.6) 0%,
+    rgba(11, 22, 36, 0) 100%
   );
 }
 
@@ -782,35 +805,42 @@ html.day-mode .sb-header-light-beams {
   position: absolute;
   left: -10px;
   right: -10px;
-  bottom: -10px;
-  height: 28px;
+  bottom: -14px;
+  height: 34px;
   pointer-events: none;
   z-index: -1;
   background: radial-gradient(
-    ellipse 60% 70% at 50% 38%,
-    rgba(0, 245, 212, 0.26) 0%,
-    rgba(56, 189, 248, 0.14) 46%,
-    rgba(14, 116, 144, 0.04) 74%,
+    ellipse 64% 72% at 50% 34%,
+    rgba(0, 245, 212, 0.32) 0%,
+    rgba(56, 189, 248, 0.18) 46%,
+    rgba(14, 116, 144, 0.06) 76%,
     transparent 100%
   );
 }
 
-/* Seamless bottom atmospheric feather behind floating dock so scrolling cards dissolve smoothly above iOS Safari chrome instead of hard-slicing */
+/* Seamless bottom cyan-tinted atmospheric glow behind transparent floating dock (zero black tray or dark band above Safari chrome) */
 .sb-bottom-edge-feather {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  height: calc(54px + env(safe-area-inset-bottom, 0px));
   z-index: 54;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(4, 17, 32, 0) 0%,
-    rgba(4, 17, 32, 0.56) 46%,
-    rgba(4, 17, 32, 0.92) 78%,
-    #041120 100%
-  );
+  background:
+    radial-gradient(
+      ellipse 72% 88% at 50% 96%,
+      rgba(0, 245, 212, 0.16) 0%,
+      rgba(14, 116, 144, 0.09) 48%,
+      transparent 84%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(4, 17, 32, 0) 0%,
+      rgba(4, 21, 38, 0.38) 52%,
+      rgba(4, 18, 34, 0.78) 88%,
+      rgba(4, 17, 32, 0.9) 100%
+    );
 }
 
 html.day-mode .sb-bottom-edge-feather {
@@ -1222,7 +1252,7 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
 
 .sb-x-status .sb-crystal-facets[data-crystal-frame-variant="slab"]::before {
   inset: 3px 8px;
-  background: linear-gradient(162deg, rgba(6, 20, 38, 0.86) 0%, rgba(3, 11, 24, 0.96) 100%);
+  background: linear-gradient(162deg, rgba(6, 22, 42, 0.96) 0%, rgba(4, 14, 28, 0.99) 100%);
 }
 
 .sb-x-status .tabular-nums-strict {
@@ -1894,5 +1924,79 @@ html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child span,
 html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
   color: #5efce8 !important;
 }
+
+/* Horizontal chip scroll rows: scroll snap, 24px end padding, right-edge fade hint only (clears when scrolled to end) */
+.sb-chip-scroll-wrap {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 calc(100% - 36px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 calc(100% - 36px),
+    transparent 100%
+  );
+}
+
+.sb-chip-scroll-wrap[data-scroll-end="true"] {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.sb-chip-scroll-wrap[data-scroll-start="false"]:not([data-scroll-end="true"]) {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0px,
+    #000 18px,
+    #000 calc(100% - 36px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0px,
+    #000 18px,
+    #000 calc(100% - 36px),
+    transparent 100%
+  );
+}
+
+.sb-chip-scroll-wrap[data-scroll-start="false"][data-scroll-end="true"] {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0px,
+    #000 16px,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0px,
+    #000 16px,
+    #000 100%
+  );
+}
+
+.sb-chip-scroll-track {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 4px;
+  scroll-padding-right: 24px;
+  padding-right: 24px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sb-chip-scroll-track > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
 
 

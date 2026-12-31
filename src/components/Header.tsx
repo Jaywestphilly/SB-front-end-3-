@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import { StockBlocLogo } from "./StockBlocLogo";
 import {
   Sparkles,
@@ -453,10 +453,48 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   const liveStatus = formatLiveStatusButton(dataStatus, statusError, statusLoading);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return;
+    const el = headerRef.current;
+    if (!el) return;
+
+    const syncHeaderHeight = () => {
+      const rect = el.getBoundingClientRect();
+      const measured = Math.ceil(rect.height);
+      if (measured > 0) {
+        document.documentElement.style.setProperty("--sb-header-height", `${measured}px`);
+      }
+    };
+
+    syncHeaderHeight();
+    const rafId = window.requestAnimationFrame(syncHeaderHeight);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(syncHeaderHeight);
+      observer.observe(el);
+    }
+
+    window.addEventListener("resize", syncHeaderHeight, { passive: true });
+    window.visualViewport?.addEventListener("resize", syncHeaderHeight);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener("resize", syncHeaderHeight);
+      window.visualViewport?.removeEventListener("resize", syncHeaderHeight);
+    };
+  }, [compact, minimalMobile, hideDataStatus, liveStatus.label]);
 
   return (
     <>
-    <header className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip">
+    <header
+      ref={headerRef}
+      data-testid="app-fixed-header"
+      className="sb-fold-header fixed top-0 inset-x-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip"
+    >
       {/* Top Plasma Conduit Line (desktop only — keeps iOS status bar seamless on phones) */}
       <div
         aria-hidden="true"

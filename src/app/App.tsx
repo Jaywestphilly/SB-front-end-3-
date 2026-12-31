@@ -1262,6 +1262,36 @@ export function App() {
     ...restStocks,
   ];
 
+  const sortTrackRef = useRef<HTMLDivElement | null>(null);
+  const [sortScrollState, setSortScrollState] = useState({ atStart: true, atEnd: false });
+
+  const syncSortScrollEdges = useCallback(() => {
+    const el = sortTrackRef.current;
+    if (!el) return;
+    const atStart = el.scrollLeft <= 2;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    setSortScrollState((prev) =>
+      prev.atStart === atStart && prev.atEnd === atEnd ? prev : { atStart, atEnd }
+    );
+  }, []);
+
+  useEffect(() => {
+    if (activeTab !== "watchlist") return;
+    syncSortScrollEdges();
+    const el = sortTrackRef.current;
+    if (!el) return;
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(syncSortScrollEdges);
+      observer.observe(el);
+    }
+    window.addEventListener("resize", syncSortScrollEdges, { passive: true });
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", syncSortScrollEdges);
+    };
+  }, [activeTab, syncSortScrollEdges]);
+
   return (
     <div
       onTouchStart={handleTouchStart}
@@ -1313,6 +1343,8 @@ export function App() {
         hideDataStatus={isArenaRoute}
       />
 
+      {/* System-wide page shell: starts cleanly below measured fixed Header + 16px on every route */}
+      <div data-testid="app-page-shell" className="sb-page-shell w-full flex-1 flex flex-col">
       {/* Slim Optical Ticker Tape Ribbon with Pause-on-Hover - Hidden on default What Changed screen, agent routes, and The Arena simulation */}
       {!isAgentRoute && activeTab !== "what_changed" && activeTab !== "the_arena" && activeTab !== "build_hire" && (
         <div
@@ -1441,7 +1473,10 @@ export function App() {
             />
 
             {/* Single Unified Carved Crystal Watchlist Sorting Bar */}
-            <div data-testid="watchlist-sort-bar" className="sb-x-chip-bar sb-crystal-cut sb-crystal-cut--diamond mx-2 sm:mx-4 px-2.5 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar my-2">
+            <div
+              data-testid="watchlist-sort-bar"
+              className="sb-x-chip-bar sb-crystal-cut sb-crystal-cut--diamond mx-2 sm:mx-4 px-2.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 my-2"
+            >
               <div className="flex items-center gap-1.5 shrink-0 text-xs font-mono font-black text-[#5efce8]">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-[#5efce8]" />
                 <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#5efce8] sb-glow-cyan">
@@ -1449,7 +1484,18 @@ export function App() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0 pr-2">
+              <div
+                data-testid="watchlist-sort-scroll-wrap"
+                data-scroll-start={sortScrollState.atStart ? "true" : "false"}
+                data-scroll-end={sortScrollState.atEnd ? "true" : "false"}
+                className="sb-chip-scroll-wrap w-full sm:w-auto"
+              >
+                <div
+                  ref={sortTrackRef}
+                  onScroll={syncSortScrollEdges}
+                  data-testid="watchlist-sort-scroll-track"
+                  className="sb-chip-scroll-track gap-1.5 no-scrollbar py-0.5 pl-0.5"
+                >
                 {/* Single High / Low Direction Toggle */}
                 <button
                   onClick={() => {
@@ -1646,6 +1692,7 @@ export function App() {
                   <Download className="w-3.5 h-3.5 text-emerald-300" />
                   <span>CSV</span>
                 </button>
+                </div>
               </div>
             </div>
 
@@ -1981,6 +2028,7 @@ export function App() {
         onOpenDataStatus={() => setIsDataStatusOpen(true)}
         onOpenAiCopilot={() => setIsAiCopilotOpen(true)}
       />
+      </div>
 
       <Suspense fallback={null}>
         {/* Full Disclaimer Modal */}

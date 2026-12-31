@@ -484,16 +484,16 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             </g>
 
             {/* Grounded caustic glow pool under projector ring */}
-            <ellipse cx="240" cy="102" rx="228" ry="22" fill="url(#sb-dock-caustic-pool)" />
+            <ellipse cx="240" cy="97" rx="224" ry="20" fill="url(#sb-dock-caustic-pool)" />
 
             {/* Outer distant holographic calibration halo */}
             <ellipse
               cx="240"
-              cy="99"
-              rx="224"
-              ry="22"
+              cy="94"
+              rx="220"
+              ry="20"
               fill="none"
-              stroke="rgba(56, 189, 248, 0.34)"
+              stroke="rgba(56, 189, 248, 0.36)"
               strokeWidth="1"
               strokeDasharray="3 7"
             />
@@ -501,19 +501,19 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             {/* Stepped beveled obsidian-metallic circular projector pedestal */}
             <ellipse
               cx="240"
-              cy="101"
-              rx="202"
-              ry="19"
+              cy="96"
+              rx="200"
+              ry="18"
               fill="url(#sb-dock-pedestal-metal)"
-              stroke="rgba(125, 211, 252, 0.58)"
+              stroke="rgba(125, 211, 252, 0.62)"
               strokeWidth="1.4"
             />
             <ellipse
               cx="240"
-              cy="97"
-              rx="192"
-              ry="16.5"
-              fill="rgba(5, 24, 42, 0.58)"
+              cy="92"
+              rx="190"
+              ry="15.5"
+              fill="rgba(5, 24, 42, 0.6)"
               stroke="url(#sb-dock-ring-grad)"
               strokeWidth="2.1"
             />
@@ -521,21 +521,21 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             {/* Segmented glowing emitter ring segments (matches circular hologram disc) */}
             <ellipse
               cx="240"
-              cy="97"
-              rx="160"
-              ry="13"
+              cy="92"
+              rx="158"
+              ry="12.5"
               fill="none"
-              stroke="rgba(0, 245, 212, 0.86)"
+              stroke="rgba(0, 245, 212, 0.88)"
               strokeWidth="1.5"
               strokeDasharray="18 7 5 7"
             />
             <ellipse
               cx="240"
-              cy="97"
-              rx="124"
-              ry="9.6"
+              cy="92"
+              rx="122"
+              ry="9.2"
               fill="none"
-              stroke="rgba(186, 230, 253, 0.88)"
+              stroke="rgba(186, 230, 253, 0.9)"
               strokeWidth="1.3"
               strokeDasharray="4 4"
             />
