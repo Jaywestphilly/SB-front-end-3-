@@ -13,11 +13,11 @@
   --sb-header-height: calc(96px + env(safe-area-inset-top, 0px));
   --sb-x-menu-top: var(--sb-header-height);
   --sb-x-dock: 54px;
-  --sb-x-dock-base: 22px;
+  --sb-x-dock-base: 0px;
   --sb-x-dock-total: calc(var(--sb-x-dock) + var(--sb-x-dock-base));
   --sb-x-dock-offset: calc(env(safe-area-inset-bottom, 0px) + 22px);
   --sb-x-dock-lg: 50px;
-  --sb-x-dock-total-lg: calc(var(--sb-x-dock-lg) + 20px);
+  --sb-x-dock-total-lg: var(--sb-x-dock-lg);
   --sb-x-dock-clear: calc(var(--sb-x-dock-total) + var(--sb-x-dock-offset) + 52px);
   --sb-x-dock-clear-lg: calc(var(--sb-x-dock-total-lg) + env(safe-area-inset-bottom, 0px) + 72px);
 }
@@ -262,10 +262,10 @@ svg.laser-sparkline-svg,
     );
 }
 
-/* Fixed crystal header with full opaque deep command-space shield behind gems & status row (zero ghost text bleed) + subtle fade strictly below header */
+/* Fixed crystal header: solid #041120 matching html/body background seamlessly under iOS status bar */
 .liquid-glass-header {
-  background: transparent !important;
-  background-color: transparent !important;
+  background: #041120 !important;
+  background-color: #041120 !important;
   background-image: none !important;
   border-bottom: none !important;
   box-shadow: none !important;
@@ -275,74 +275,14 @@ svg.laser-sparkline-svg,
   isolation: isolate;
 }
 
-.liquid-glass-header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    #04101e 0%,
-    #041222 72%,
-    #051527 100%
-  );
-  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
-}
-
-.liquid-glass-header::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 14px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(4, 17, 32, 0.88) 0%,
-    rgba(4, 17, 32, 0.34) 55%,
-    rgba(4, 17, 32, 0) 100%
-  );
-}
-
-/* Subtle downward volumetric cyan/emerald/sapphire light beams beneath floating Header gems */
 .sb-header-light-beams {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 18px;
-  height: 46px;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 18% 92% at 15% 18%, rgba(0, 245, 212, 0.18) 0%, rgba(56, 189, 248, 0.07) 46%, transparent 80%),
-    radial-gradient(ellipse 11% 86% at 39% 16%, rgba(56, 189, 248, 0.15) 0%, transparent 78%),
-    radial-gradient(ellipse 22% 90% at 64% 18%, rgba(16, 185, 129, 0.16) 0%, rgba(0, 245, 212, 0.06) 48%, transparent 80%),
-    radial-gradient(ellipse 12% 88% at 91% 16%, rgba(59, 130, 246, 0.2) 0%, rgba(56, 189, 248, 0.07) 48%, transparent 80%);
-  opacity: 0.85;
+  display: none;
 }
 
-html.day-mode .liquid-glass-header::before {
-  background: linear-gradient(
-    180deg,
-    rgba(11, 22, 36, 0.98) 0%,
-    rgba(14, 28, 46, 0.96) 100%
-  );
-  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
-}
-
-html.day-mode .liquid-glass-header::after {
-  background: linear-gradient(
-    180deg,
-    rgba(11, 22, 36, 0.6) 0%,
-    rgba(11, 22, 36, 0) 100%
-  );
-}
-
-html.day-mode .sb-header-light-beams {
-  opacity: 0.35;
+html.day-mode .liquid-glass-header {
+  background: #0b1624 !important;
+  background-color: #0b1624 !important;
+  background-image: none !important;
 }
 
 .liquid-glass-header .sb-crystal-slab {
@@ -785,66 +725,19 @@ html.day-mode .sb-header-light-beams {
 }
 
 /* ==========================================================================
-   FLOATING PHOTOREALISTIC CUT GEMSTONE BOTTOM DOCK (NO OUTER CAPSULE)
-   5 isolated photorealistic brilliant-cut gemstones floating cleanly above content.
+   FLOATING PHOTOREALISTIC CUT GEMSTONE BOTTOM DOCK (NO OUTER CAPSULE / NO BOTTOM BAND)
+   5 isolated photorealistic brilliant-cut gemstones floating with zero background/glow/platform
+   so page content scrolls continuously behind both the gems and iOS Safari's floating toolbar.
    ========================================================================== */
 .sb-crystal-dock-tray {
   position: relative;
-  padding: 0 0 var(--sb-x-dock-base) 0;
+  padding: 0;
   border-radius: 0;
   background: transparent;
   border: none;
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-}
-
-/* Soft transparent cyan-teal glow bridging the gap beneath the projector ring above Safari chrome (stays inside +22px cushion, zero hard clip) */
-.sb-crystal-dock-tray::after {
-  content: "";
-  position: absolute;
-  left: -10px;
-  right: -10px;
-  bottom: -14px;
-  height: 34px;
-  pointer-events: none;
-  z-index: -1;
-  background: radial-gradient(
-    ellipse 64% 72% at 50% 34%,
-    rgba(0, 245, 212, 0.32) 0%,
-    rgba(56, 189, 248, 0.18) 46%,
-    rgba(14, 116, 144, 0.06) 76%,
-    transparent 100%
-  );
-}
-
-/* Seamless bottom cyan-tinted atmospheric glow behind transparent floating dock (zero black tray or dark band above Safari chrome) */
-.sb-bottom-edge-feather {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: calc(54px + env(safe-area-inset-bottom, 0px));
-  z-index: 54;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse 72% 88% at 50% 96%,
-      rgba(0, 245, 212, 0.16) 0%,
-      rgba(14, 116, 144, 0.09) 48%,
-      transparent 84%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(4, 17, 32, 0) 0%,
-      rgba(4, 21, 38, 0.38) 52%,
-      rgba(4, 18, 34, 0.78) 88%,
-      rgba(4, 17, 32, 0.9) 100%
-    );
-}
-
-html.day-mode .sb-bottom-edge-feather {
-  opacity: 0.4;
 }
 
 .sb-crystal-dock-keycap {
@@ -1371,15 +1264,7 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   }
 
   .sb-crystal-dock-tray {
-    padding-bottom: 20px;
-  }
-
-  .sb-crystal-dock-plinth {
-    left: -16px;
-    right: -16px;
-    bottom: 0;
-    width: calc(100% + 32px);
-    height: 120px;
+    padding-bottom: 0;
   }
 
   .sb-crystal-dock-keycap,

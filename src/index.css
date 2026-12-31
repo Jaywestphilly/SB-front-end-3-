@@ -39,7 +39,7 @@
 @layer base {
   html {
     background-color: #041120;
-    background-image: linear-gradient(180deg, #04101e 0%, #06182c 48%, #041120 100%);
+    background-image: none;
     min-height: 100%;
     min-height: 100dvh;
     min-height: 100lvh;
@@ -50,13 +50,12 @@
     margin: 0;
     padding: 0;
     background-color: #041120;
-    background-image: linear-gradient(180deg, #04101e 0%, #06182c 48%, #041120 100%);
+    background-image: none;
     color: #DCEBFF;
     font-family: var(--font-primary);
     font-size: 15px;
     line-height: 1.6;
     letter-spacing: 0.01em;
-    overflow-x: clip;
     min-height: 100dvh;
     min-height: 100lvh;
     width: 100%;

@@ -397,198 +397,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   return (
     <>
-      <div
-        aria-hidden="true"
-        data-testid="bottom-edge-feather"
-        className={`sb-bottom-edge-feather ${hideOnDesktop ? "lg:hidden" : ""}`}
-      />
       <nav
         aria-label="Mobile Bottom Navigation"
         data-testid="floating-glass-pill-nav"
-        className={`sb-fold-bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0px)+22px)] md:bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-6 z-[60] w-[calc(100%-24px)] max-w-[440px] md:w-auto md:max-w-[468px] font-mono select-none ${
+        className={`sb-fold-bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0px)+22px)] md:bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-6 z-[60] w-[calc(100%-24px)] max-w-[440px] md:w-auto md:max-w-[468px] font-mono select-none pointer-events-none ${
           demoted ? "opacity-95" : ""
         } ${hideOnDesktop ? "lg:hidden" : ""}`}
       >
         <div
           data-testid="crystal-dock-tray"
-          className="sb-crystal-dock-tray"
+          className="sb-crystal-dock-tray pointer-events-none"
         >
-          <svg
-            aria-hidden="true"
-            data-testid="dock-hologram-projector"
-            className="sb-crystal-dock-plinth"
-            viewBox="0 0 480 128"
-            preserveAspectRatio="none"
-          >
-            <defs>
-              <radialGradient id="sb-dock-holo-core" cx="50%" cy="78%" r="50%">
-                <stop offset="0%" stopColor="#f0fdff" stopOpacity="0.88" />
-                <stop offset="22%" stopColor="#38bdf8" stopOpacity="0.58" />
-                <stop offset="52%" stopColor="#00f5d4" stopOpacity="0.28" />
-                <stop offset="78%" stopColor="#0284c7" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#030a14" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="sb-dock-caustic-pool" cx="50%" cy="84%" r="52%">
-                <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.46" />
-                <stop offset="48%" stopColor="#0ea5e9" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#030a14" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id="sb-dock-beam-fan" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.4" />
-                <stop offset="38%" stopColor="#00f5d4" stopOpacity="0.19" />
-                <stop offset="78%" stopColor="#7dd3fc" stopOpacity="0.06" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="sb-dock-beam-cyan" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#00f5d4" stopOpacity="0.44" />
-                <stop offset="54%" stopColor="#38bdf8" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="sb-dock-beam-emerald" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.4" />
-                <stop offset="54%" stopColor="#34d399" stopOpacity="0.12" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="sb-dock-beam-sapphire" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.42" />
-                <stop offset="54%" stopColor="#60a5fa" stopOpacity="0.12" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="sb-dock-beam-diamond" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.34" />
-                <stop offset="54%" stopColor="#bae6fd" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#e0f2fe" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="sb-dock-ring-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.28" />
-                <stop offset="22%" stopColor="#00f5d4" stopOpacity="0.82" />
-                <stop offset="50%" stopColor="#f0fdff" stopOpacity="0.98" />
-                <stop offset="78%" stopColor="#00f5d4" stopOpacity="0.82" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.28" />
-              </linearGradient>
-              <linearGradient id="sb-dock-pedestal-metal" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#0d2a44" stopOpacity="0.72" />
-                <stop offset="55%" stopColor="#051324" stopOpacity="0.84" />
-                <stop offset="100%" stopColor="#020914" stopOpacity="0.9" />
-              </linearGradient>
-            </defs>
-
-            {/* Broad upward volumetric hologram fan + 5 targeted gem projection shafts */}
-            <g className="sb-dock-holo-beams">
-              <polygon points="78,96 402,96 456,2 24,2" fill="url(#sb-dock-beam-fan)" />
-              <polygon points="84,96 154,96 122,10 38,10" fill="url(#sb-dock-beam-cyan)" />
-              <polygon points="142,96 218,96 208,8 128,8" fill="url(#sb-dock-beam-emerald)" />
-              <polygon points="204,96 276,96 286,8 194,8" fill="url(#sb-dock-beam-diamond)" />
-              <polygon points="262,96 338,96 352,8 272,8" fill="url(#sb-dock-beam-sapphire)" />
-              <polygon points="326,96 396,96 442,10 358,10" fill="url(#sb-dock-beam-diamond)" />
-            </g>
-
-            {/* Grounded caustic glow pool under projector ring */}
-            <ellipse cx="240" cy="97" rx="224" ry="20" fill="url(#sb-dock-caustic-pool)" />
-
-            {/* Outer distant holographic calibration halo */}
-            <ellipse
-              cx="240"
-              cy="94"
-              rx="220"
-              ry="20"
-              fill="none"
-              stroke="rgba(56, 189, 248, 0.36)"
-              strokeWidth="1"
-              strokeDasharray="3 7"
-            />
-
-            {/* Stepped beveled obsidian-metallic circular projector pedestal */}
-            <ellipse
-              cx="240"
-              cy="96"
-              rx="200"
-              ry="18"
-              fill="url(#sb-dock-pedestal-metal)"
-              stroke="rgba(125, 211, 252, 0.62)"
-              strokeWidth="1.4"
-            />
-            <ellipse
-              cx="240"
-              cy="92"
-              rx="190"
-              ry="15.5"
-              fill="rgba(5, 24, 42, 0.6)"
-              stroke="url(#sb-dock-ring-grad)"
-              strokeWidth="2.1"
-            />
-
-            {/* Segmented glowing emitter ring segments (matches circular hologram disc) */}
-            <ellipse
-              cx="240"
-              cy="92"
-              rx="158"
-              ry="12.5"
-              fill="none"
-              stroke="rgba(0, 245, 212, 0.88)"
-              strokeWidth="1.5"
-              strokeDasharray="18 7 5 7"
-            />
-            <ellipse
-              cx="240"
-              cy="92"
-              rx="122"
-              ry="9.2"
-              fill="none"
-              stroke="rgba(186, 230, 253, 0.9)"
-              strokeWidth="1.3"
-              strokeDasharray="4 4"
-            />
-            <ellipse
-              cx="240"
-              cy="97"
-              rx="86"
-              ry="6.4"
-              fill="none"
-              stroke="rgba(240, 253, 255, 0.96)"
-              strokeWidth="1.5"
-            />
-
-            {/* Radiant central hologram emitter core bloom */}
-            <ellipse
-              className="sb-dock-holo-core"
-              cx="240"
-              cy="96"
-              rx="148"
-              ry="15"
-              fill="url(#sb-dock-holo-core)"
-            />
-
-            {/* Front beveled emitter pad nodes along lower projector rim */}
-            <g fill="rgba(125, 240, 255, 0.9)" stroke="rgba(240, 253, 255, 0.92)" strokeWidth="0.7">
-              <rect x="116" y="108" width="16" height="3.4" rx="1" />
-              <rect x="172" y="113" width="18" height="3.6" rx="1" />
-              <rect x="230" y="115" width="20" height="3.8" rx="1" />
-              <rect x="290" y="113" width="18" height="3.6" rx="1" />
-              <rect x="348" y="108" width="16" height="3.4" rx="1" />
-            </g>
-
-            {/* Crisp white specular projector rim arc */}
-            <path
-              d="M66 97C114 86 366 86 414 97"
-              fill="none"
-              stroke="rgba(255, 255, 255, 0.84)"
-              strokeWidth="1.25"
-            />
-            <path
-              d="M84 109C144 119 336 119 396 109"
-              fill="none"
-              stroke="rgba(0, 245, 212, 0.72)"
-              strokeWidth="1.45"
-            />
-          </svg>
-          <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible">
+          <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible pointer-events-none">
             {dockItems.map((item) => {
               const Icon = item.icon;
               const hologlassModifier = `sb-hologlass-btn--${item.glow}`;
               const glassTileModifier = `sb-glass-tile--${item.glow}`;
               const shopDiamondSapphire = item.id === "shop" ? "sb-crystal-slab--shop-sapphire" : "";
-              const sharedTileClass = `sb-fold-dock-btn sb-hologlass-btn ${hologlassModifier} sb-glass-tile ${glassTileModifier} sb-crystal-slab sb-crystal-slab--${item.crystalTone} ${shopDiamondSapphire} sb-crystal-slab--interactive sb-crystal-dock-keycap min-h-[52px] md:min-h-[48px] min-w-[44px] px-1 flex flex-col md:flex-row items-center justify-center gap-1 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#041120] ${
+              const sharedTileClass = `sb-fold-dock-btn sb-hologlass-btn ${hologlassModifier} sb-glass-tile ${glassTileModifier} sb-crystal-slab sb-crystal-slab--${item.crystalTone} ${shopDiamondSapphire} sb-crystal-slab--interactive sb-crystal-dock-keycap pointer-events-auto min-h-[52px] md:min-h-[48px] min-w-[44px] px-1 flex flex-col md:flex-row items-center justify-center gap-1 cursor-pointer w-full md:w-auto text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#041120] ${
                 item.isActive ? "sb-hologlass-btn--active sb-glass-tile--active sb-crystal-slab--active" : ""
               }`;
 
