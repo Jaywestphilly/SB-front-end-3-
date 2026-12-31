@@ -13,6 +13,7 @@ import {
 } from './x402PaymentService.js';
 import { recordMachineCommerceEvent } from './agentTelemetry.js';
 import { validatePricedRequestInput } from './x402InputValidation.js';
+import { resolvePublicOrigin, sanitizePublicOrigin } from './publicOrigin.js';
 
 // ============================================================================
 // SHARED MCP TOOLS DEFINITION (AGENT VALUE LAYER + RESEARCH & QUANT CATALOG)
@@ -504,7 +505,7 @@ export const MCP_TOOL_PRICING: Record<string, McpToolPricingConfig> = {
  */
 export function buildMcpPaymentRequiredResponse(
   toolName: string,
-  baseUrl: string,
+  publicOrigin: string,
   id: any,
   reason?: string
 ) {
@@ -516,6 +517,7 @@ export function buildMcpPaymentRequiredResponse(
   const priceUsd = endpointConfig?.priceUsd || pricing?.priceUsd || 0.10;
   const atomicAmount = endpointConfig?.atomicAmount || pricing?.atomicAmount || '100000';
   const description = endpointConfig?.description || `Stock Bloc paid MCP tool ${toolName}`;
+  const origin = sanitizePublicOrigin(publicOrigin);
 
   const paymentRequirement = {
     scheme: 'exact' as const,
@@ -542,7 +544,7 @@ export function buildMcpPaymentRequiredResponse(
     x402Version: 2 as const,
     accepts: [paymentRequirement],
     resource: {
-      url: `${baseUrl}/api/mcp/rpc#${toolName}`,
+      url: `${origin}/api/mcp/rpc#${toolName}`,
       description: description.slice(0, 500),
       mimeType: 'application/json',
       serviceName: 'Stock Bloc',
@@ -795,6 +797,7 @@ export function resolveInternalMcpBaseUrl(req: express.Request): string {
 export const handleMcpRpcRequest = async (req: express.Request, res: express.Response) => {
   const { jsonrpc = "2.0", id, method, params } = req.body || {};
   const baseUrl = resolveInternalMcpBaseUrl(req);
+  const publicOrigin = resolvePublicOrigin(req);
 
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Agent-Key, x-agent-key, payment-signature, PAYMENT-SIGNATURE, x-payment, X-PAYMENT, x-402-payment-proof');
@@ -964,7 +967,7 @@ export const handleMcpRpcRequest = async (req: express.Request, res: express.Res
           endpoint: name,
           amountUsd: pricing?.priceUsd
         });
-        return res.json(buildMcpPaymentRequiredResponse(name, baseUrl, id));
+        return res.json(buildMcpPaymentRequiredResponse(name, publicOrigin, id));
       }
     }
 
@@ -1217,7 +1220,7 @@ export const handleMcpRpcRequest = async (req: express.Request, res: express.Res
                   {
                     ebookId,
                     title: "Stock Bloc Wealth Operating System",
-                    downloadUrl: `${baseUrl}/api/download/ebook/${ebookId}`,
+                    downloadUrl: `${publicOrigin}/api/download/ebook/${ebookId}`,
                     format: "High-Resolution PDF",
                     author: "Jumanne Carter / Jay West Philly",
                   },

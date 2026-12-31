@@ -29,6 +29,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { validateProductionStartupSafety, authenticateAgent, getSystemReadinessStatus, ensurePersistentAgentSecret } from './server/agentSecurity.js';
 import { agentTelemetryRouter, trackAgentVisitMiddleware } from './server/agentTelemetry.js';
 import { requireX402Payment, PRICED_ENDPOINTS, getX402RecipientAddress, X402_ROUTE_PATHS } from './server/x402PaymentService.js';
+import { resolvePublicOrigin } from './server/publicOrigin.js';
 import { validateSecLimit, isValidSymbolFormat } from './server/x402InputValidation.js';
 import { issueUiCookie, verifyUiCookie, uiBypassAllowed } from './server/uiSession.js';
 import { fetchRealStockQuote, fetchYahooQuote } from './server/marketQuoteService.js';
@@ -5813,9 +5814,7 @@ app.get('/llms.txt', (req, res) => {
 
 // MCP Configuration Manifest for Claude Desktop, Cursor, and Windsurf
 app.get(['/mcp.json', '/api/v1/mcp-config.json'], (req, res) => {
-  const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-  const host = req.get('host') || 'stockbloc.ai.studio';
-  const baseUrl = `${protocol}://${host}`;
+  const baseUrl = resolvePublicOrigin(req);
 
   res.json({
     mcpServers: {
@@ -5873,9 +5872,7 @@ app.post(['/api/mcp/rpc', '/mcp', '/api/v1/mcp'], handleMcpRpcRequest);
 
 // 19b. Full Agent Specification: /llms-full.txt
 app.get('/llms-full.txt', (req, res) => {
-  const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-  const host = req.get('host') || 'stockbloc.ai.studio';
-  const baseUrl = `${protocol}://${host}`;
+  const baseUrl = resolvePublicOrigin(req);
 
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=300');

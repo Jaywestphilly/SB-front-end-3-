@@ -26,6 +26,7 @@ import {
   computeDeliveryLatencyMs,
   recordTrustLedgerEvent
 } from './trust/evidenceLedgerService.js';
+import { resolvePublicResourceUrl, requestResourcePath } from './publicOrigin.js';
 
 // ============================================================================
 // COINBASE CDP X402 CONSTANTS & SPECIFICATION (BASE MAINNET)
@@ -2177,9 +2178,7 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
           discoveryExt = hydratedExt.bazaar;
         }
       }
-      const host = (typeof req.get === 'function' ? req.get('host') : req.headers?.host) || 'stockbloc.ai.studio';
-      const protocol = req.protocol || 'https';
-      const resourceUrl = `${protocol}://${host}${req.originalUrl || req.url || '/'}`;
+      const resourceUrl = resolvePublicResourceUrl(req, requestResourcePath(req, '/'));
 
       const paymentRequiredPayload = {
         x402Version: 2 as const,
@@ -2845,7 +2844,7 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
         }
       }],
       resource: {
-        url: `https://${(typeof req.get === 'function' ? req.get('host') : req.headers?.host) || 'stockbloc.ai.studio'}${req.originalUrl || req.url || '/'}`,
+        url: resolvePublicResourceUrl(req, requestResourcePath(req, '/')),
         description: (endpointConfig.description || '').slice(0, 500),
         mimeType: 'application/json',
         serviceName: 'Stock Bloc',

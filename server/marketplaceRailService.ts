@@ -67,6 +67,7 @@ import {
   executeUsdcTransferWithRetries,
   sanitizeMarketplaceError
 } from './marketplacePayoutService.js';
+import { resolvePublicResourceUrl, requestResourcePath } from './publicOrigin.js';
 import {
   computeDeliveryLatencyMs,
   recordTrustLedgerEvent
@@ -1700,8 +1701,7 @@ export function createMarketplaceRailRouter(): Router {
         ? (req.body.params as Record<string, unknown>)
         : {};
 
-    const host = (typeof req.get === 'function' ? req.get('host') : req.headers?.host) || 'stockbloc.ai.studio';
-    const resourceUrl = `https://${host}${req.originalUrl || '/api/v1/marketplace/buy'}`;
+    const resourceUrl = resolvePublicResourceUrl(req, requestResourcePath(req, '/api/v1/marketplace/buy'));
     const marketplaceWallet = getMarketplaceWalletAddress();
     const endpointKey = `marketplace_buy:${listing.listingId}`;
 
@@ -2432,8 +2432,7 @@ export function createMarketplaceRailRouter(): Router {
       });
     }
 
-    const host = (typeof req.get === 'function' ? req.get('host') : req.headers?.host) || 'stockbloc.ai.studio';
-    const resourceUrl = `https://${host}${req.originalUrl || req.url}`;
+    const resourceUrl = resolvePublicResourceUrl(req, requestResourcePath(req, req.url || '/'));
     const escrowAddress = getMarketplaceWalletAddress();
     const endpointId = `marketplace:${listing.slug}`;
 
