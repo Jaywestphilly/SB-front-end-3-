@@ -1898,46 +1898,77 @@ html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
 }
 
 /* ==========================================================================
-   THE ARENA (/the-arena) — CRYSTAL COMMAND DECK, RISK SLABS, ARC & DAY MODE
+   THE ARENA (/the-arena) — TARGET-MATCHED CRYSTAL COMMAND DECK & DAY MODE
    Strict gemstone palette: clear diamond, ice cyan, teal, emerald, sapphire;
    red strictly for negative / YOLO / SELL / FOMO; zero pink/purple/orange/amber.
    ========================================================================== */
 
+/* Clean borderless Arena command stage (no heavy outer box clutter) */
+.sb-arena-command-stage {
+  background: transparent;
+}
+
 /* Hero Chart Dark Command Space frame */
 .sb-arena-chart-command {
-  background: radial-gradient(90% 70% at 50% 40%, #07192d 0%, #030c18 66%, #020711 100%) !important;
-  border: 1px solid rgba(103, 232, 249, 0.34);
+  background:
+    radial-gradient(88% 68% at 50% 42%, #071b30 0%, #030e1c 64%, #020813 100%) !important;
+  border: 1px solid rgba(103, 232, 249, 0.28);
+  border-radius: 14px;
   box-shadow:
-    inset 0 1px 0 rgba(224, 249, 255, 0.32),
-    inset 0 0 38px rgba(0, 245, 212, 0.08),
-    0 16px 36px -14px rgba(1, 6, 16, 0.92);
+    inset 0 1px 0 rgba(224, 249, 255, 0.26),
+    inset 0 0 42px rgba(0, 245, 212, 0.08),
+    0 18px 38px -16px rgba(1, 6, 16, 0.92);
 }
 
-/* Arena Header Rank Slab */
+/* Arena Header Rank Capsule (matches target pill crystal slab with overlapping 3D diamond) */
 .sb-arena-rank-slab {
   position: relative;
+  border-radius: 9999px;
   background:
-    radial-gradient(64% 120% at 12% 0%, rgba(0, 245, 212, 0.16) 0%, transparent 66%),
-    radial-gradient(56% 120% at 88% 100%, rgba(56, 189, 248, 0.14) 0%, transparent 68%),
-    linear-gradient(168deg, rgba(6, 20, 38, 0.94) 0%, rgba(3, 11, 22, 0.98) 100%);
-  border: 1px solid rgba(103, 232, 249, 0.36);
-  clip-path: polygon(
-    12px 0,
-    calc(100% - 12px) 0,
-    100% 12px,
-    100% calc(100% - 12px),
-    calc(100% - 12px) 100%,
-    12px 100%,
-    0 calc(100% - 12px),
-    0 12px
-  );
+    radial-gradient(64% 140% at 14% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 66%),
+    radial-gradient(56% 140% at 88% 100%, rgba(0, 245, 212, 0.14) 0%, transparent 68%),
+    linear-gradient(175deg, rgba(10, 29, 52, 0.92) 0%, rgba(4, 15, 30, 0.96) 100%);
+  border: 1.5px solid rgba(125, 211, 252, 0.42);
   box-shadow:
     inset 0 1px 0 rgba(232, 251, 255, 0.42),
-    inset 0 -1px 0 rgba(0, 245, 212, 0.22),
-    0 12px 28px -12px rgba(0, 0, 0, 0.88);
+    inset 0 -1px 0 rgba(56, 189, 248, 0.22),
+    0 0 18px -6px rgba(56, 189, 248, 0.36),
+    0 10px 24px -12px rgba(0, 0, 0, 0.88);
 }
 
-/* Hexagonal Crystal Gem Action Buttons (Trophy / Search / Menu) */
+/* Embedded Circular Trophy Medallion inside right end of Rank Capsule */
+.sb-arena-trophy-orb {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(68% 68% at 50% 28%, rgba(186, 230, 253, 0.28) 0%, rgba(14, 42, 72, 0.92) 72%),
+    linear-gradient(175deg, rgba(13, 38, 66, 0.96) 0%, rgba(5, 18, 36, 0.98) 100%);
+  border: 1.5px solid rgba(125, 211, 252, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 249, 255, 0.45),
+    0 0 12px -2px rgba(56, 189, 248, 0.36);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.sb-arena-trophy-orb:hover {
+  transform: scale(1.06);
+  border-color: rgba(0, 245, 212, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 249, 255, 0.65),
+    0 0 16px -2px rgba(0, 245, 212, 0.56);
+}
+
+.sb-arena-trophy-orb:active {
+  transform: scale(0.95);
+}
+
+/* Chunky Hexagonal Crystal Gem Action Buttons (Search / Menu) */
 .sb-arena-hex-gem {
   position: relative;
   width: 44px;
@@ -1947,12 +1978,12 @@ html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  clip-path: polygon(50% 2%, 94% 26%, 94% 74%, 50% 98%, 6% 74%, 6% 26%);
+  clip-path: polygon(50% 2%, 94% 25%, 94% 75%, 50% 98%, 6% 75%, 6% 25%);
   background:
-    radial-gradient(72% 72% at 50% 24%, rgba(224, 249, 255, 0.34) 0%, rgba(0, 245, 212, 0.14) 44%, transparent 74%),
-    linear-gradient(165deg, rgba(10, 34, 58, 0.94) 0%, rgba(4, 15, 30, 0.98) 100%);
+    radial-gradient(72% 72% at 50% 24%, rgba(224, 249, 255, 0.36) 0%, rgba(56, 189, 248, 0.18) 46%, transparent 76%),
+    linear-gradient(165deg, rgba(13, 40, 68, 0.94) 0%, rgba(5, 17, 34, 0.98) 100%);
   color: #e6fbff;
-  filter: drop-shadow(0 0 8px rgba(0, 245, 212, 0.28));
+  filter: drop-shadow(0 0 9px rgba(56, 189, 248, 0.32));
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
 }
 
@@ -1960,14 +1991,14 @@ html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
   content: "";
   position: absolute;
   inset: 1.5px;
-  clip-path: polygon(50% 2%, 94% 26%, 94% 74%, 50% 98%, 6% 74%, 6% 26%);
-  border: 1.5px solid rgba(103, 232, 249, 0.65);
+  clip-path: polygon(50% 2%, 94% 25%, 94% 75%, 50% 98%, 6% 75%, 6% 25%);
+  border: 1.5px solid rgba(125, 211, 252, 0.68);
   pointer-events: none;
 }
 
 .sb-arena-hex-gem:hover {
   transform: translateY(-1.5px) scale(1.04);
-  filter: drop-shadow(0 0 12px rgba(0, 245, 212, 0.56));
+  filter: drop-shadow(0 0 13px rgba(0, 245, 212, 0.56));
 }
 
 .sb-arena-hex-gem:active {
@@ -1976,59 +2007,230 @@ html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
 
 .sb-arena-hex-gem--sapphire {
   background:
-    radial-gradient(72% 72% at 50% 24%, rgba(224, 242, 254, 0.34) 0%, rgba(56, 189, 248, 0.18) 44%, transparent 74%),
-    linear-gradient(165deg, rgba(9, 28, 56, 0.94) 0%, rgba(4, 13, 29, 0.98) 100%);
-  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.32));
+    radial-gradient(72% 72% at 50% 24%, rgba(224, 242, 254, 0.36) 0%, rgba(56, 189, 248, 0.22) 46%, transparent 76%),
+    linear-gradient(165deg, rgba(11, 34, 64, 0.95) 0%, rgba(4, 14, 30, 0.98) 100%);
+  filter: drop-shadow(0 0 9px rgba(56, 189, 248, 0.36));
 }
 
 .sb-arena-hex-gem--emerald {
   background:
-    radial-gradient(72% 72% at 50% 24%, rgba(209, 250, 229, 0.32) 0%, rgba(16, 185, 129, 0.18) 44%, transparent 74%),
-    linear-gradient(165deg, rgba(6, 38, 34, 0.94) 0%, rgba(3, 18, 22, 0.98) 100%);
-  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.34));
+    radial-gradient(72% 72% at 50% 24%, rgba(209, 250, 229, 0.34) 0%, rgba(16, 185, 129, 0.2) 46%, transparent 76%),
+    linear-gradient(165deg, rgba(6, 38, 34, 0.95) 0%, rgba(3, 18, 22, 0.98) 100%);
+  filter: drop-shadow(0 0 9px rgba(16, 185, 129, 0.36));
 }
 
-/* Perspective-Tilted Risk Crystal Slabs (SAFE / BALANCED / YOLO / TUNE) */
+/* Simulation Paper Money Ribbon (razor-clean horizontal cyan hairline top/bottom) */
+.sb-arena-sim-ribbon {
+  position: relative;
+  background: radial-gradient(64% 120% at 50% 50%, rgba(0, 245, 212, 0.1) 0%, rgba(4, 17, 32, 0.35) 68%, transparent 100%);
+  border-top: 1px solid rgba(103, 232, 249, 0.24);
+  border-bottom: 1px solid rgba(103, 232, 249, 0.3);
+  box-shadow:
+    inset 0 1px 10px -6px rgba(0, 245, 212, 0.45),
+    inset 0 -1px 12px -6px rgba(56, 189, 248, 0.5);
+}
+
+/* Execution Deck Stage: transparent inline (matches target floating controls), sleek crystal bar when portaled live */
+.sb-arena-deck-float {
+  background: transparent;
+  overflow: visible;
+}
+
+.sb-arena-deck-portaled {
+  background:
+    radial-gradient(70% 100% at 50% 0%, rgba(0, 245, 212, 0.12) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(5, 18, 34, 0.94) 0%, rgba(3, 10, 21, 0.98) 100%);
+  border-top: 1.5px solid rgba(103, 232, 249, 0.45);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(224, 249, 255, 0.3);
+}
+
+/* ==========================================================================
+   TARGET-MATCHED 3D PERSPECTIVE CRYSTAL RISK CARDS (SAFE · BALANCED · YOLO · TUNE)
+   Double-bevel crystal gaming cards with resting fan tilt and glowing halos
+   ========================================================================== */
 .sb-arena-risk-row {
-  perspective: 760px;
+  perspective: 820px;
+  padding-top: 6px;
+  padding-bottom: 4px;
 }
 
-.sb-arena-risk-slab {
-  min-height: 56px;
+.sb-arena-risk-card {
+  position: relative;
+  border-radius: 14px !important;
+  clip-path: none !important;
+  overflow: visible !important;
+  isolation: isolate;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 180ms ease;
 }
 
+/* Inner secondary beveled crystal frame line (matches target card double-border silhouette) */
+.sb-arena-risk-card::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(224, 249, 255, 0.24);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 38%, rgba(0, 0, 0, 0.16) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sb-arena-risk-card--tall {
+  min-height: 112px;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+
+@media (min-width: 640px) {
+  .sb-arena-risk-card--tall {
+    min-height: 126px;
+  }
+}
+
+.sb-arena-risk-card--compact {
+  min-height: 66px;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+/* SAFE — Emerald 3D Crystal Card tilted left */
+.sb-arena-risk-card--safe {
+  background:
+    radial-gradient(72% 58% at 50% 34%, rgba(52, 211, 153, 0.32) 0%, rgba(16, 185, 129, 0.1) 52%, transparent 80%),
+    linear-gradient(172deg, rgba(9, 44, 42, 0.94) 0%, rgba(4, 22, 26, 0.98) 100%) !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.72) !important;
+  box-shadow:
+    0 12px 24px -10px rgba(16, 185, 129, 0.42),
+    inset 0 1px 0 rgba(167, 243, 208, 0.56),
+    inset 0 -10px 22px -12px rgba(16, 185, 129, 0.45) !important;
+  transform: rotate(-4deg) translateY(3px);
+}
+
+.sb-arena-risk-card--safe::after {
+  border-color: rgba(110, 231, 183, 0.42);
+}
+
+/* BALANCED — Sapphire 3D Crystal Card upright & subtly lifted */
+.sb-arena-risk-card--balanced {
+  background:
+    radial-gradient(72% 58% at 50% 34%, rgba(56, 189, 248, 0.3) 0%, rgba(14, 165, 233, 0.1) 52%, transparent 80%),
+    linear-gradient(172deg, rgba(11, 36, 66, 0.94) 0%, rgba(5, 17, 36, 0.98) 100%) !important;
+  border: 1.5px solid rgba(125, 211, 252, 0.72) !important;
+  box-shadow:
+    0 14px 26px -10px rgba(56, 189, 248, 0.42),
+    inset 0 1px 0 rgba(224, 242, 254, 0.58),
+    inset 0 -10px 22px -12px rgba(56, 189, 248, 0.45) !important;
+  transform: rotate(-0.8deg) translateY(-4px);
+}
+
+.sb-arena-risk-card--balanced::after {
+  border-color: rgba(125, 211, 252, 0.42);
+}
+
+/* YOLO — Crimson 3D Crystal Card tilted right + luminous ruby glow */
+.sb-arena-risk-card--yolo {
+  background:
+    radial-gradient(72% 58% at 50% 34%, rgba(244, 63, 94, 0.36) 0%, rgba(225, 29, 72, 0.12) 52%, transparent 80%),
+    linear-gradient(172deg, rgba(56, 12, 26, 0.94) 0%, rgba(24, 6, 15, 0.98) 100%) !important;
+  border: 1.5px solid rgba(251, 113, 133, 0.8) !important;
+  box-shadow:
+    0 14px 28px -8px rgba(244, 63, 94, 0.52),
+    inset 0 1px 0 rgba(254, 205, 211, 0.56),
+    inset 0 -10px 22px -12px rgba(244, 63, 94, 0.52) !important;
+  transform: rotate(3.5deg) translateY(-2px);
+}
+
+.sb-arena-risk-card--yolo::after {
+  border-color: rgba(253, 164, 175, 0.44);
+}
+
+/* Floating Crimson "100%" Corner Pill on YOLO Card */
+.sb-arena-yolo-badge {
+  position: absolute;
+  top: -9px;
+  right: -5px;
+  z-index: 6;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: linear-gradient(165deg, #be123c 0%, #881337 100%);
+  border: 1.5px solid #fda4af;
+  color: #fff1f2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  box-shadow:
+    0 0 14px rgba(244, 63, 94, 0.72),
+    0 4px 10px rgba(0, 0, 0, 0.65);
+}
+
+/* TUNE — Compact Tilted Crystal Gauge Card on far right */
+.sb-arena-risk-card--tune {
+  min-height: 82px;
+  align-self: center;
+  background:
+    radial-gradient(72% 58% at 50% 34%, rgba(0, 245, 212, 0.24) 0%, rgba(56, 189, 248, 0.1) 56%, transparent 82%),
+    linear-gradient(172deg, rgba(10, 31, 56, 0.94) 0%, rgba(4, 14, 28, 0.98) 100%) !important;
+  border: 1.5px solid rgba(103, 232, 249, 0.56) !important;
+  box-shadow:
+    0 12px 22px -10px rgba(56, 189, 248, 0.36),
+    inset 0 1px 0 rgba(224, 249, 255, 0.45) !important;
+  transform: rotate(5deg) translateY(6px);
+}
+
+.sb-arena-risk-card--tune.sb-arena-risk-card--compact {
+  min-height: 66px;
+  transform: none;
+}
+
+.sb-arena-risk-card--compact.sb-arena-risk-card--safe,
+.sb-arena-risk-card--compact.sb-arena-risk-card--balanced,
+.sb-arena-risk-card--compact.sb-arena-risk-card--yolo {
+  transform: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .sb-arena-risk-slab--left {
-    transform: rotateX(4deg) rotateY(4deg);
-  }
-  .sb-arena-risk-slab--center {
-    transform: rotateX(4deg);
-  }
-  .sb-arena-risk-slab--right {
-    transform: rotateX(4deg) rotateY(-4deg);
-  }
-  .sb-arena-risk-slab--tune {
-    transform: rotateX(3deg) rotateY(-5deg);
-  }
-  .sb-arena-risk-slab:hover {
-    transform: translateY(-2px) scale(1.015);
+  .sb-arena-risk-card:hover {
+    transform: translateY(-5px) scale(1.03);
+    z-index: 4;
   }
 }
 
 .sb-arena-risk-slab--selected {
-  transform: translateY(-3px) !important;
+  z-index: 5;
+  transform: translateY(-6px) scale(1.03) !important;
+  border-color: rgba(236, 254, 255, 0.94) !important;
   box-shadow:
-    0 0 0 1.5px rgba(224, 251, 255, 0.85),
-    0 12px 28px -8px rgba(var(--sb-tile-rgb, 0, 245, 212), 0.65),
+    0 0 0 1.5px rgba(224, 251, 255, 0.88),
+    0 0 26px -4px rgba(var(--sb-tile-rgb, 0, 245, 212), 0.78),
+    0 16px 30px -10px rgba(0, 0, 0, 0.82),
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -14px 24px -10px rgba(var(--sb-tile-rgb, 0, 245, 212), 0.92) !important;
+    inset 0 -14px 24px -10px rgba(var(--sb-tile-rgb, 0, 245, 212), 0.65) !important;
 }
 
-/* Curved Hologram Arc Action Deck (BUY emerald wing · HOLD circular sapphire ring · SELL crimson wing) */
+.sb-arena-risk-card--yolo.sb-arena-risk-slab--selected {
+  box-shadow:
+    0 0 0 1.5px rgba(254, 205, 211, 0.94),
+    0 0 30px -2px rgba(244, 63, 94, 0.88),
+    0 16px 30px -10px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 241, 242, 0.9) !important;
+}
+
+/* ==========================================================================
+   CURVED HOLOGRAM ARC ACTION DECK
+   Sculpted Emerald BUY UP Gem · Circular Sapphire HOLD WAIT Ring · Crimson SELL DOWN Gem
+   ========================================================================== */
 .sb-arena-arc-stage {
   position: relative;
+  padding-top: 14px;
+  padding-bottom: 6px;
+  overflow: visible;
+}
+
+.sb-arena-arc-stage--compact {
   padding-top: 6px;
+  padding-bottom: 2px;
 }
 
 .sb-arena-arc-svg {
@@ -2044,59 +2246,145 @@ html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(88px, 0.86fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(98px, auto) minmax(0, 1fr);
   align-items: center;
   gap: 8px;
 }
 
-.sb-arena-arc-wing {
-  min-height: 60px;
+.sb-arena-arc-stage--compact .sb-arena-arc-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(72px, auto) minmax(0, 1fr);
+  gap: 6px;
 }
 
-.sb-arena-arc-wing--buy {
-  clip-path: polygon(
-    12px 0,
-    calc(100% - 6px) 0,
-    100% 10px,
-    100% calc(100% - 6px),
-    calc(100% - 10px) 100%,
-    10px 100%,
-    0 calc(100% - 12px),
-    0 10px
-  );
-  transform: translateY(3px);
-}
-
-.sb-arena-arc-wing--sell {
-  clip-path: polygon(
-    6px 0,
-    calc(100% - 12px) 0,
-    100% 10px,
-    100% calc(100% - 12px),
-    calc(100% - 10px) 100%,
-    10px 100%,
-    0 calc(100% - 6px),
-    0 10px
-  );
-  transform: translateY(3px);
-}
-
-/* Center Circular Sapphire Ring for HOLD / WAIT */
-.sb-arena-hold-ring {
+.sb-arena-gem-facets {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 118px;
-  min-height: 64px;
+  height: 100%;
+  z-index: 1;
+}
+
+.sb-arena-arc-wing {
+  position: relative;
+  overflow: hidden;
+  min-height: 60px;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, filter 160ms ease;
+}
+
+/* Sculpted Emerald 3D Crystal Gem — BUY UP */
+.sb-arena-arc-wing--buy {
+  border-radius: 18px 14px 16px 22px !important;
+  clip-path: none !important;
+  background:
+    radial-gradient(84% 72% at 50% 34%, rgba(52, 211, 153, 0.42) 0%, rgba(16, 185, 129, 0.22) 48%, rgba(4, 34, 30, 0.94) 100%),
+    linear-gradient(155deg, rgba(16, 98, 72, 0.94) 0%, rgba(4, 34, 28, 0.98) 100%) !important;
+  border: 2px solid rgba(110, 231, 183, 0.88) !important;
+  box-shadow:
+    0 0 26px -4px rgba(16, 185, 129, 0.72),
+    0 14px 26px -10px rgba(0, 0, 0, 0.85),
+    inset 0 2px 0 rgba(209, 250, 229, 0.82),
+    inset 0 -12px 24px -8px rgba(16, 185, 129, 0.78) !important;
+  transform: rotate(-3deg) translateY(5px);
+}
+
+.sb-arena-arc-wing--buy:hover:not(:disabled) {
+  transform: rotate(-2.5deg) translateY(2px) scale(1.02);
+  box-shadow:
+    0 0 34px -2px rgba(16, 185, 129, 0.9),
+    0 16px 28px -10px rgba(0, 0, 0, 0.85),
+    inset 0 2px 0 rgba(236, 253, 245, 0.95) !important;
+}
+
+.sb-arena-arc-wing--buy:active:not(:disabled) {
+  transform: rotate(-3deg) translateY(6px) scale(0.97);
+}
+
+/* Sculpted Crimson Ruby 3D Crystal Gem — SELL DOWN */
+.sb-arena-arc-wing--sell {
+  border-radius: 14px 18px 22px 16px !important;
+  clip-path: none !important;
+  background:
+    radial-gradient(84% 72% at 50% 34%, rgba(251, 113, 133, 0.44) 0%, rgba(244, 63, 94, 0.24) 48%, rgba(42, 8, 18, 0.95) 100%),
+    linear-gradient(205deg, rgba(136, 19, 55, 0.94) 0%, rgba(42, 8, 18, 0.98) 100%) !important;
+  border: 2px solid rgba(253, 164, 175, 0.88) !important;
+  box-shadow:
+    0 0 26px -4px rgba(244, 63, 94, 0.72),
+    0 14px 26px -10px rgba(0, 0, 0, 0.85),
+    inset 0 2px 0 rgba(255, 228, 230, 0.82),
+    inset 0 -12px 24px -8px rgba(244, 63, 94, 0.78) !important;
+  transform: rotate(3deg) translateY(5px);
+}
+
+.sb-arena-arc-wing--sell:hover:not(:disabled) {
+  transform: rotate(2.5deg) translateY(2px) scale(1.02);
+  box-shadow:
+    0 0 34px -2px rgba(244, 63, 94, 0.9),
+    0 16px 28px -10px rgba(0, 0, 0, 0.85),
+    inset 0 2px 0 rgba(255, 241, 242, 0.95) !important;
+}
+
+.sb-arena-arc-wing--sell:active:not(:disabled) {
+  transform: rotate(3deg) translateY(6px) scale(0.97);
+}
+
+.sb-arena-arc-stage--compact .sb-arena-arc-wing--buy,
+.sb-arena-arc-stage--compact .sb-arena-arc-wing--sell {
+  transform: none;
+}
+
+/* Center True Circular Concentric Glowing Sapphire Hologram Ring — HOLD WAIT */
+.sb-arena-hold-ring {
+  width: 98px;
+  height: 98px;
   margin-left: auto;
   margin-right: auto;
   border-radius: 9999px !important;
   clip-path: none !important;
   transform: translateY(-2px);
-  border: 2px solid rgba(125, 211, 252, 0.82) !important;
+  background:
+    radial-gradient(64% 64% at 50% 34%, rgba(56, 189, 248, 0.34) 0%, rgba(12, 39, 72, 0.92) 56%, rgba(4, 15, 32, 0.98) 100%) !important;
+  border: 2.5px solid rgba(125, 211, 252, 0.92) !important;
   box-shadow:
-    0 0 0 3px rgba(56, 189, 248, 0.24),
-    0 0 24px -4px rgba(56, 189, 248, 0.62),
-    inset 0 1px 0 rgba(240, 249, 255, 0.92),
-    inset 0 -12px 20px -8px rgba(56, 189, 248, 0.88) !important;
+    0 0 0 3.5px rgba(56, 189, 248, 0.24),
+    0 0 28px -2px rgba(56, 189, 248, 0.72),
+    0 12px 24px -8px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 5px rgba(4, 16, 34, 0.82),
+    inset 0 0 0 7px rgba(103, 232, 249, 0.72),
+    inset 0 0 22px rgba(56, 189, 248, 0.56) !important;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+}
+
+@media (min-width: 640px) {
+  .sb-arena-hold-ring {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+.sb-arena-hold-ring--compact {
+  width: 72px !important;
+  height: 72px !important;
+  transform: none;
+  box-shadow:
+    0 0 0 2.5px rgba(56, 189, 248, 0.24),
+    0 0 20px -2px rgba(56, 189, 248, 0.68),
+    inset 0 0 0 4px rgba(4, 16, 34, 0.84),
+    inset 0 0 0 5.5px rgba(103, 232, 249, 0.68),
+    inset 0 0 16px rgba(56, 189, 248, 0.48) !important;
+}
+
+.sb-arena-hold-ring:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow:
+    0 0 0 4px rgba(0, 245, 212, 0.3),
+    0 0 34px rgba(56, 189, 248, 0.88),
+    inset 0 0 0 5px rgba(4, 16, 34, 0.8),
+    inset 0 0 0 7px rgba(186, 230, 253, 0.9),
+    inset 0 0 26px rgba(0, 245, 212, 0.65) !important;
+}
+
+.sb-arena-hold-ring:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.96);
 }
 
 .sb-arena-hold-ring::before {
@@ -2105,42 +2393,41 @@ html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
 
 /* Subtle per-gem optical projector glow on dock (NO full-width dark tray — preserves iOS Safari scroll fix) */
 .sb-crystal-dock-keycap[aria-current="page"] {
-  filter: drop-shadow(0 0 12px rgba(0, 245, 212, 0.42)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.54)) drop-shadow(0 0 8px rgba(0, 245, 212, 0.42)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
 }
 
-/* Honest Arena Footer Card */
+/* Honest Arena Footer Strip (target-matched clean uppercase telemetry bar) */
 .sb-arena-honest-footer {
   background:
-    radial-gradient(60% 100% at 15% 0%, rgba(0, 245, 212, 0.1) 0%, transparent 65%),
-    linear-gradient(175deg, rgba(5, 17, 32, 0.92) 0%, rgba(3, 10, 20, 0.96) 100%);
-  border: 1px solid rgba(103, 232, 249, 0.26);
-  clip-path: polygon(
-    10px 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    10px 100%,
-    0 calc(100% - 10px),
-    0 10px
-  );
+    radial-gradient(60% 100% at 50% 0%, rgba(56, 189, 248, 0.1) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(4, 15, 29, 0.86) 0%, rgba(3, 10, 20, 0.94) 100%);
+  border-top: 1px solid rgba(103, 232, 249, 0.24);
+  border-bottom: 1px solid rgba(103, 232, 249, 0.18);
+  border-radius: 10px;
 }
 
-/* Reduced motion overrides for all new Arena visual material */
+/* Reduced motion overrides for all Arena visual material */
 @media (prefers-reduced-motion: reduce) {
+  .sb-arena-trophy-orb,
+  .sb-arena-trophy-orb:hover,
+  .sb-arena-trophy-orb:active,
   .sb-arena-hex-gem,
   .sb-arena-hex-gem:hover,
   .sb-arena-hex-gem:active,
-  .sb-arena-risk-slab,
-  .sb-arena-risk-slab--left,
-  .sb-arena-risk-slab--center,
-  .sb-arena-risk-slab--right,
-  .sb-arena-risk-slab--tune,
-  .sb-arena-risk-slab:hover,
+  .sb-arena-risk-card,
+  .sb-arena-risk-card--safe,
+  .sb-arena-risk-card--balanced,
+  .sb-arena-risk-card--yolo,
+  .sb-arena-risk-card--tune,
+  .sb-arena-risk-card:hover,
   .sb-arena-risk-slab--selected,
+  .sb-arena-arc-wing,
   .sb-arena-arc-wing--buy,
   .sb-arena-arc-wing--sell,
-  .sb-arena-hold-ring {
+  .sb-arena-arc-wing--buy:hover,
+  .sb-arena-arc-wing--sell:hover,
+  .sb-arena-hold-ring,
+  .sb-arena-hold-ring:hover {
     transform: none !important;
     transition: none !important;
     animation: none !important;
@@ -2160,9 +2447,26 @@ html.day-mode [data-testid="the-arena-root"] {
 html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab,
 html.day-mode [data-testid="the-arena-root"] .sb-arena-honest-footer {
   background: linear-gradient(170deg, rgba(238, 250, 255, 0.96) 0%, rgba(214, 240, 252, 0.94) 100%) !important;
-  border-color: rgba(14, 116, 144, 0.45) !important;
+  border-color: rgba(14, 116, 144, 0.5) !important;
   color: #041120 !important;
   box-shadow: 0 10px 26px -12px rgba(4, 17, 32, 0.25), inset 0 1px 0 #ffffff !important;
+}
+
+html.day-mode [data-testid="the-arena-root"] .sb-arena-sim-ribbon {
+  background: linear-gradient(90deg, rgba(224, 242, 254, 0.72) 0%, rgba(207, 250, 254, 0.92) 50%, rgba(224, 242, 254, 0.72) 100%) !important;
+  border-top-color: rgba(8, 145, 178, 0.42) !important;
+  border-bottom-color: rgba(8, 145, 178, 0.48) !important;
+  color: #041120 !important;
+}
+
+html.day-mode [data-testid="the-arena-root"] .sb-arena-sim-ribbon * {
+  color: #041120 !important;
+}
+
+html.day-mode [data-testid="the-arena-root"] .sb-arena-trophy-orb {
+  background: linear-gradient(165deg, #e0f7ff 0%, #bae6fd 100%) !important;
+  border-color: rgba(8, 145, 178, 0.65) !important;
+  color: #041120 !important;
 }
 
 html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab *,
@@ -2179,9 +2483,10 @@ html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab .text-slate-300
 html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab .text-cyan-200,
 html.day-mode [data-testid="the-arena-root"] .sb-arena-honest-footer .text-slate-300,
 html.day-mode [data-testid="the-arena-root"] .sb-arena-honest-footer .text-slate-400 {
-  color: #164e63 !important;
+  color: #0e4a63 !important;
 }
 
+html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab .text-emerald-300,
 html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab .text-\[\#00f5d4\] {
   color: #047857 !important;
 }
@@ -2196,55 +2501,66 @@ html.day-mode [data-testid="the-arena-root"] .sb-arena-hex-gem::before {
   border-color: rgba(8, 145, 178, 0.72) !important;
 }
 
-/* Day Mode Execution Deck (inline AND portaled): vivid emerald / sapphire / crimson crystal with bold dark #041120 labels */
-html.day-mode [data-testid="arena-execution-deck"] {
+/* Day Mode Execution Deck (inline transparent stage OR portaled live bar) */
+html.day-mode [data-testid="arena-execution-deck"].sb-arena-deck-portaled {
   background: linear-gradient(175deg, rgba(236, 249, 255, 0.96) 0%, rgba(214, 238, 252, 0.96) 100%) !important;
-  border-color: rgba(14, 116, 144, 0.45) !important;
+  border-color: rgba(14, 116, 144, 0.5) !important;
   color: #041120 !important;
   box-shadow: 0 -8px 26px rgba(4, 17, 32, 0.18), inset 0 1px 0 #ffffff !important;
 }
 
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-slab {
-  background: linear-gradient(175deg, #f0faff 0%, #cbeafe 100%) !important;
-  border-color: rgba(2, 132, 199, 0.65) !important;
-  color: #041120 !important;
-  text-shadow: none !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-slab[data-crystal-tone="emerald"] {
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card--safe {
   background: linear-gradient(175deg, #d1fae5 0%, #6ee7b7 100%) !important;
   border-color: #059669 !important;
+  color: #041120 !important;
+  box-shadow: 0 10px 20px -8px rgba(5, 150, 105, 0.35), inset 0 1px 0 #ecfdf5 !important;
 }
 
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-slab[data-crystal-tone="sapphire"] {
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card--balanced {
   background: linear-gradient(175deg, #e0f2fe 0%, #7dd3fc 100%) !important;
   border-color: #0284c7 !important;
+  color: #041120 !important;
+  box-shadow: 0 10px 20px -8px rgba(2, 132, 199, 0.35), inset 0 1px 0 #f0f9ff !important;
 }
 
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-slab[data-crystal-tone="crimson"] {
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card--yolo {
   background: linear-gradient(175deg, #ffe4e6 0%, #fda4af 100%) !important;
   border-color: #e11d48 !important;
+  color: #041120 !important;
+  box-shadow: 0 10px 20px -8px rgba(225, 29, 72, 0.35), inset 0 1px 0 #fff1f2 !important;
 }
 
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-slab[data-crystal-tone="teal"],
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-slab[data-crystal-tone="cyan"] {
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card--tune {
   background: linear-gradient(175deg, #ccfbf1 0%, #5eead4 100%) !important;
   border-color: #0d9488 !important;
+  color: #041120 !important;
+  box-shadow: 0 10px 20px -8px rgba(13, 148, 136, 0.32), inset 0 1px 0 #f0fdfa !important;
+}
+
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card::after {
+  border-color: rgba(4, 17, 32, 0.16) !important;
+}
+
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-yolo-badge {
+  background: #be123c !important;
+  color: #ffffff !important;
+  border-color: #881337 !important;
 }
 
 html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-slab--selected {
-  box-shadow: 0 0 0 2px #041120, 0 8px 18px -6px rgba(4, 17, 32, 0.35) !important;
+  box-shadow: 0 0 0 2.5px #041120, 0 10px 22px -6px rgba(4, 17, 32, 0.38) !important;
 }
 
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-slab *,
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-action-btn * {
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card > span:not(.sb-arena-yolo-badge),
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card > span:not(.sb-arena-yolo-badge) *,
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-action-btn > span,
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-action-btn > span * {
   color: #041120 !important;
   text-shadow: none !important;
-  filter: none !important;
 }
 
-/* Vivid Day Mode BUY / HOLD / SELL / CASH OUT buttons with crisp dark labels (>= 8:1 contrast) */
-html.day-mode [data-testid="arena-execution-deck"] .sb-hologlass-btn--green,
+/* Vivid Day Mode BUY / HOLD / SELL / CASH OUT buttons with crisp dark #041120 labels (>= 8:1 contrast) */
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-arc-wing--buy,
 html.day-mode [data-testid="arena-execution-deck"] [data-testid="cash-out-btn"][data-crystal-tone="emerald"] {
   background: linear-gradient(175deg, #a7f3d0 0%, #34d399 58%, #10b981 100%) !important;
   border: 2px solid #047857 !important;
@@ -2256,10 +2572,14 @@ html.day-mode [data-testid="arena-execution-deck"] .sb-arena-hold-ring {
   background: linear-gradient(175deg, #e0f2fe 0%, #7dd3fc 58%, #38bdf8 100%) !important;
   border: 2.5px solid #0369a1 !important;
   color: #041120 !important;
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25), 0 8px 20px -6px rgba(3, 105, 161, 0.4) !important;
+  box-shadow:
+    0 0 0 3px rgba(14, 165, 233, 0.25),
+    0 8px 20px -6px rgba(3, 105, 161, 0.4),
+    inset 0 0 0 4px rgba(240, 249, 255, 0.65),
+    inset 0 0 0 6px rgba(2, 132, 199, 0.55) !important;
 }
 
-html.day-mode [data-testid="arena-execution-deck"] .sb-hologlass-btn--red,
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-arc-wing--sell,
 html.day-mode [data-testid="arena-execution-deck"] [data-testid="cash-out-btn"][data-crystal-tone="crimson"] {
   background: linear-gradient(175deg, #fecdd3 0%, #fb7185 60%, #f43f5e 100%) !important;
   border: 2px solid #be123c !important;
@@ -2267,9 +2587,14 @@ html.day-mode [data-testid="arena-execution-deck"] [data-testid="cash-out-btn"][
   box-shadow: 0 8px 20px -6px rgba(225, 29, 72, 0.42), inset 0 1px 0 #fff1f2 !important;
 }
 
-html.day-mode [data-testid="arena-execution-deck"] .sb-hologlass-btn::after {
-  opacity: 0.22 !important;
+html.day-mode [data-testid="arena-execution-deck"] .sb-arena-arc-wing svg.sb-arena-gem-facets {
+  opacity: 0.28 !important;
 }
+
+html.day-mode [data-testid="arena-execution-deck"] .sb-hologlass-btn::after {
+  opacity: 0.2 !important;
+}
+
 
 
 

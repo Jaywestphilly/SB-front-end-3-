@@ -71,47 +71,69 @@ function getRivalGlyphKind(idOrLabel: string): RivalGlyphKind {
   return "you";
 }
 
-function renderSvgRivalGlyph(kind: RivalGlyphKind, x: number, y: number, color: string) {
+function renderSvgRivalGlyph(kind: RivalGlyphKind, x: number, y: number, color: string, scale = 1) {
   switch (kind) {
     case "shield":
       return (
-        <path
-          d={`M ${x} ${y - 4.5} L ${x + 3.8} ${y - 2.9} V ${y + 0.4} C ${x + 3.8} ${y + 2.8} ${x + 2} ${y + 4.3} ${x} ${y + 5} C ${x - 2} ${y + 4.3} ${x - 3.8} ${y + 2.8} ${x - 3.8} ${y + 0.4} V ${y - 2.9} Z`}
-          fill={`${color}38`}
-          stroke={color}
-          strokeWidth="1.15"
-          strokeLinejoin="round"
-        />
+        <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+          <path
+            d="M 0 -5.2 L 4.4 -3.4 V 0.5 C 4.4 3.2 2.3 5 0 5.8 C -2.3 5 -4.4 3.2 -4.4 0.5 V -3.4 Z"
+            fill={`${color}44`}
+            stroke={color}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 0 -4.2 L -3.3 -2.7 V 0.4 C -3.3 2.4 -1.8 3.9 0 4.6 Z"
+            fill="#e0faff"
+            fillOpacity="0.28"
+          />
+          <line x1="0" y1="-4.5" x2="0" y2="5" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.7" />
+        </g>
       );
     case "flame":
       return (
-        <path
-          d={`M ${x + 0.4} ${y - 4.8} C ${x + 2.8} ${y - 2.2} ${x + 3.8} ${y - 0.1} ${x + 3.4} ${y + 2} C ${x + 3} ${y + 3.9} ${x + 1.5} ${y + 4.9} ${x} ${y + 4.9} C ${x - 1.9} ${y + 4.9} ${x - 3.5} ${y + 3.4} ${x - 3.5} ${y + 1.4} C ${x - 3.5} ${y - 0.5} ${x - 2} ${y - 1.8} ${x - 1.2} ${y - 2.7} C ${x - 1.1} ${y - 1.2} ${x - 0.3} ${y - 0.7} ${x + 0.1} ${y - 1.6} C ${x + 0.5} ${y - 2.5} ${x + 0.4} ${y - 3.8} ${x + 0.4} ${y - 4.8} Z`}
-          fill={`${color}44`}
-          stroke={color}
-          strokeWidth="1.1"
-          strokeLinejoin="round"
-        />
+        <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+          <path
+            d="M 0.5 -5.6 C 3.3 -2.5 4.4 -0.1 4 2.4 C 3.5 4.6 1.8 5.7 0 5.7 C -2.2 5.7 -4.1 4 -4.1 1.6 C -4.1 -0.6 -2.3 -2.1 -1.4 -3.2 C -1.3 -1.4 -0.3 -0.8 0.1 -1.8 C 0.6 -2.9 0.5 -4.4 0.5 -5.6 Z"
+            fill={`${color}58`}
+            stroke={color}
+            strokeWidth="1.15"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 0 -1.2 C 1.3 0.2 1.8 1.5 1.5 2.8 C 1.2 3.9 0.6 4.4 0 4.4 C -0.9 4.4 -1.6 3.7 -1.6 2.6 C -1.6 1.5 -0.8 0.5 0 -1.2 Z"
+            fill="#fff1f2"
+            fillOpacity="0.88"
+          />
+        </g>
       );
     case "diamond":
       return (
-        <polygon
-          points={`${x},${y - 4.6} ${x + 4.4},${y} ${x},${y + 4.6} ${x - 4.4},${y}`}
-          fill={`${color}38`}
-          stroke={color}
-          strokeWidth="1.15"
-          strokeLinejoin="round"
-        />
+        <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+          <polygon
+            points="-3.2,-4.4 3.2,-4.4 5.4,-1.2 0,5.2 -5.4,-1.2"
+            fill={`${color}52`}
+            stroke={color}
+            strokeWidth="1.15"
+            strokeLinejoin="round"
+          />
+          <polygon points="-3.2,-4.4 3.2,-4.4 1.9,-1.2 -1.9,-1.2" fill="#e0f2fe" fillOpacity="0.82" />
+          <line x1="-5.2" y1="-1.2" x2="5.2" y2="-1.2" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="0.75" />
+        </g>
       );
     case "plane":
       return (
-        <path
-          d={`M ${x - 4.2} ${y + 0.5} L ${x + 4.3} ${y - 3.6} L ${x + 1.6} ${y + 4.2} L ${x - 0.5} ${y + 1.5} Z`}
-          fill={`${color}35`}
-          stroke={color}
-          strokeWidth="1.1"
-          strokeLinejoin="round"
-        />
+        <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+          <path
+            d="M -5 0.6 L 5.2 -4.2 L 2 4.8 L -0.6 1.7 Z"
+            fill={`${color}48`}
+            stroke={color}
+            strokeWidth="1.15"
+            strokeLinejoin="round"
+          />
+          <line x1="5" y1="-4" x2="-0.6" y2="1.7" stroke="#ffffff" strokeOpacity="0.82" strokeWidth="0.85" />
+        </g>
       );
     case "you":
     default:
@@ -342,22 +364,21 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     marginTop + ((yMax - price) / Math.max(yMax - yMin, 0.01)) * plotH;
 
   const activeBars = scenario.bars.slice(windowStart, safeTick + 1);
-  const priceLinePoints = activeBars
-    .map((b) => `${toX(b.tick).toFixed(1)},${toY(b.close).toFixed(1)}`)
-    .join(" ");
+  const priceCurvePoints = activeBars.map((b) => ({
+    x: toX(b.tick),
+    y: toY(b.close),
+  }));
+  const priceCurvePath =
+    priceCurvePoints.length > 1 ? buildSmoothCurvePath(priceCurvePoints) : "";
   const emaLinePoints = activeBars
     .map((b) => `${toX(b.tick).toFixed(1)},${toY(b.ema).toFixed(1)}`)
     .join(" ");
 
   const areaPath =
-    activeBars.length > 1
-      ? `M ${toX(activeBars[0].tick).toFixed(1)},${(marginTop + plotH).toFixed(1)} ` +
-        activeBars
-          .map((b) => `L ${toX(b.tick).toFixed(1)},${toY(b.close).toFixed(1)}`)
-          .join(" ") +
-        ` L ${toX(activeBars[activeBars.length - 1].tick).toFixed(1)},${(
+    priceCurvePoints.length > 1
+      ? `${priceCurvePath} L ${priceCurvePoints[priceCurvePoints.length - 1].x.toFixed(1)},${(
           marginTop + plotH
-        ).toFixed(1)} Z`
+        ).toFixed(1)} L ${priceCurvePoints[0].x.toFixed(1)},${(marginTop + plotH).toFixed(1)} Z`
       : "";
 
   // Independent Rival Equity Tendril Trails (follow actual simulated rival equitySeries without distorting price scale)
@@ -545,9 +566,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   };
 
   const charScale = isMobileViewport ? 7.1 : 8.4;
-  const pillH = isMobileViewport ? 22 : 25;
+  const pillH = isMobileViewport ? 24 : 27;
   const pillFontSize = isMobileViewport ? 10.2 : 11.8;
-  const iconPad = 15;
+  const iconPad = isMobileViewport ? 24 : 28;
 
   const fixedObstacles: Array<{ boxX: number; boxY: number; boxW: number; boxH: number }> = [];
   if (compactMobile && onToggleZoomMode) {
@@ -1278,24 +1299,24 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           {rivalTendrilSeries.length > 0 && (
             <g data-testid="chart-rival-tendrils" aria-hidden="true">
               {rivalTendrilSeries.map((rt) => (
-                <g key={`tendril-${rt.id}`} opacity={rt.isLiquidated ? 0.56 : 0.92}>
-                  {/* Outer wide translucent plasma veil */}
+                <g key={`tendril-${rt.id}`} opacity={rt.isLiquidated ? 0.62 : 0.96}>
+                  {/* Outer wide luminous plasma veil */}
                   <path
                     d={rt.path}
                     fill="none"
                     stroke={rt.color}
-                    strokeWidth={isMobileViewport ? 11 : 14}
-                    strokeOpacity="0.16"
+                    strokeWidth={isMobileViewport ? 15 : 19}
+                    strokeOpacity="0.18"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                  {/* Thick transparent crystal glass ribbon */}
+                  {/* Thick transparent crystal glass comet ribbon */}
                   <path
                     d={rt.path}
                     fill="none"
                     stroke={rt.color}
-                    strokeWidth={isMobileViewport ? 5.2 : 6.8}
-                    strokeOpacity="0.34"
+                    strokeWidth={isMobileViewport ? 7.4 : 9.2}
+                    strokeOpacity="0.40"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -1304,27 +1325,38 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                     d={rt.path}
                     fill="none"
                     stroke={rt.color}
-                    strokeWidth={isMobileViewport ? 1.8 : 2.2}
-                    strokeOpacity="0.88"
+                    strokeWidth={isMobileViewport ? 2.5 : 3.1}
+                    strokeOpacity="0.92"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeDasharray={rt.isLiquidated ? "5 4" : undefined}
+                    strokeDasharray={rt.isLiquidated ? "6 4" : undefined}
                   />
-                  {/* Subtle glowing node at live tendril head */}
+                  {/* White-hot specular glint centerline */}
+                  <path
+                    d={rt.path}
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth={isMobileViewport ? 0.95 : 1.15}
+                    strokeOpacity={rt.isLiquidated ? "0.35" : "0.72"}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray={rt.isLiquidated ? "6 4" : undefined}
+                  />
+                  {/* Glowing node at live tendril head */}
                   <circle
                     cx={rt.tip.x}
                     cy={rt.tip.y}
-                    r={isMobileViewport ? 4.2 : 5}
+                    r={isMobileViewport ? 6.5 : 7.5}
                     fill={rt.color}
-                    fillOpacity="0.34"
+                    fillOpacity="0.32"
                   />
                   <circle
                     cx={rt.tip.x}
                     cy={rt.tip.y}
-                    r="2.1"
+                    r="2.6"
                     fill="#ffffff"
                     stroke={rt.color}
-                    strokeWidth="1.2"
+                    strokeWidth="1.4"
                   />
                 </g>
               ))}
@@ -1379,38 +1411,48 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             />
           )}
 
-          {/* White-Hot Price Core + Cyan Photonic Glow Beam */}
-          {activeBars.length > 1 && (
+          {/* Smooth White-Hot Price Core + Cyan Photonic Glow Beam */}
+          {priceCurvePath && (
             <g data-testid="chart-photonic-price-core">
-              {/* Outer cyan photonic aura */}
-              <polyline
+              {/* Wide cyan-teal photonic aura */}
+              <path
+                d={priceCurvePath}
                 fill="none"
                 stroke="#00f5d4"
-                strokeWidth={isFollowZoom ? "8.5" : "6.2"}
-                strokeOpacity="0.22"
+                strokeWidth={isFollowZoom ? "12.5" : "9"}
+                strokeOpacity="0.16"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                points={priceLinePoints}
               />
               {/* Mid cyan-sapphire plasma beam */}
-              <polyline
+              <path
+                d={priceCurvePath}
                 fill="none"
                 stroke="#22d3ee"
-                strokeWidth={isFollowZoom ? "4.0" : "3.0"}
-                strokeOpacity="0.78"
+                strokeWidth={isFollowZoom ? "5.4" : "4.0"}
+                strokeOpacity="0.58"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                points={priceLinePoints}
               />
-              {/* White-hot photonic core */}
-              <polyline
+              {/* Luminous ice-cyan core */}
+              <path
+                d={priceCurvePath}
+                fill="none"
+                stroke="#67e8f9"
+                strokeWidth={isFollowZoom ? "2.6" : "2.1"}
+                strokeOpacity="0.92"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {/* White-hot photonic filament */}
+              <path
+                d={priceCurvePath}
                 fill="none"
                 stroke="#ffffff"
-                strokeWidth={isFollowZoom ? "1.85" : "1.45"}
-                strokeOpacity="0.98"
+                strokeWidth={isFollowZoom ? "1.45" : "1.15"}
+                strokeOpacity="1"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                points={priceLinePoints}
               />
             </g>
           )}
@@ -1451,33 +1493,53 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             </g>
           )}
 
-          {/* Live Current Price Horizontal Trace + Right-Axis Cyan Current Price Tag */}
+          {/* Live Current Price Horizontal Trace + Vertical Crosshair + Glowing Right-Axis Cyan Price Capsule */}
           <g data-testid="chart-current-price-tag">
+            <line
+              x1={currentX}
+              x2={currentX}
+              y1={marginTop}
+              y2={marginTop + plotH}
+              stroke="#67e8f9"
+              strokeWidth="1"
+              strokeDasharray="3 4"
+              strokeOpacity="0.34"
+            />
             <line
               x1={currentX}
               x2={width - marginRight}
               y1={currentPriceY}
               y2={currentPriceY}
               stroke="#00f5d4"
-              strokeWidth="1"
+              strokeWidth="1.1"
               strokeDasharray="2 3"
-              strokeOpacity="0.58"
+              strokeOpacity="0.65"
+            />
+            {/* Soft cyan glow halo behind price capsule */}
+            <rect
+              x={width - marginRight + 1}
+              y={currentAxisTagY - 12.5}
+              width={marginRight - 2}
+              height={25}
+              rx={6}
+              fill="#00f5d4"
+              fillOpacity="0.20"
             />
             <rect
               x={width - marginRight + 2}
-              y={currentAxisTagY - 10}
+              y={currentAxisTagY - 11}
               width={marginRight - 4}
-              height={20}
-              rx={3.5}
-              fill="#042636"
-              stroke="#00f5d4"
-              strokeWidth="1.25"
+              height={22}
+              rx={5.5}
+              fill="#052b3d"
+              stroke="#5efce8"
+              strokeWidth="1.6"
             />
             <text
               x={width - marginRight + 6}
-              y={currentAxisTagY + 3.5}
-              fill="#ecfeff"
-              fontSize={isMobileViewport ? "9.5" : "10.2"}
+              y={currentAxisTagY + 3.8}
+              fill="#ffffff"
+              fontSize={isMobileViewport ? "9.8" : "10.8"}
               fontFamily="JetBrains Mono, monospace"
               fontWeight="800"
             >
@@ -1489,8 +1551,6 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           {chartCallouts.map((c) => {
             const boxCenterX = c.boxX + c.boxW / 2;
             const boxEdgeY = c.boxY > c.anchorY ? c.boxY : c.boxY + c.boxH;
-            const iconCx = c.boxX + 10.5;
-            const iconCy = c.boxY + c.boxH / 2;
             return (
               <g key={c.id}>
                 <line
@@ -1579,20 +1639,52 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                   />
                 )}
 
+                {/* Sleek tinted label plate + Glowing Circular Crystal Medallion ON TOP */}
                 <rect
-                  x={c.boxX}
-                  y={c.boxY}
-                  width={c.boxW}
-                  height={c.boxH}
-                  rx={4.5}
+                  x={c.boxX + 9}
+                  y={c.boxY + 1}
+                  width={Math.max(54, c.boxW - 9)}
+                  height={c.boxH - 2}
+                  rx={5.5}
                   fill={c.bgFill}
                   stroke={c.accentColor}
                   strokeWidth="1.45"
                 />
-                {renderSvgRivalGlyph(c.glyph, iconCx, iconCy, c.accentColor)}
+                {/* Glowing Circular Crystal Medallion */}
+                <circle
+                  cx={c.boxX + 10}
+                  cy={c.boxY + c.boxH / 2}
+                  r={isMobileViewport ? 14.5 : 16}
+                  fill={c.accentColor}
+                  fillOpacity="0.22"
+                />
+                <circle
+                  cx={c.boxX + 10}
+                  cy={c.boxY + c.boxH / 2}
+                  r={isMobileViewport ? 11.2 : 12.6}
+                  fill="#041526"
+                  stroke={c.accentColor}
+                  strokeWidth="1.8"
+                />
+                <circle
+                  cx={c.boxX + 10}
+                  cy={c.boxY + c.boxH / 2}
+                  r={isMobileViewport ? 8.8 : 10}
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeOpacity="0.32"
+                  strokeWidth="0.8"
+                />
+                {renderSvgRivalGlyph(
+                  c.glyph,
+                  c.boxX + 10,
+                  c.boxY + c.boxH / 2,
+                  c.accentColor,
+                  isMobileViewport ? 1.18 : 1.32
+                )}
                 <text
-                  x={c.boxX + 19}
-                  y={c.boxY + (isMobileViewport ? 14.5 : 16.5)}
+                  x={c.boxX + (isMobileViewport ? 25 : 27)}
+                  y={c.boxY + (isMobileViewport ? 15.8 : 17.5)}
                   textAnchor="start"
                   fill={c.textFill}
                   fontSize={pillFontSize}
@@ -1671,29 +1763,38 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               );
             })}
 
-          {/* Photonic White-Hot End Orb Spark at Live Current Tick */}
+          {/* Photonic White-Hot Starburst End Orb Spark at Live Current Tick */}
           <g data-testid="chart-end-orb-spark">
             <circle
               key={`beacon-${safeTick}`}
               cx={currentX}
               cy={currentPriceY}
-              r="15"
+              r="21"
               fill="url(#sbArenaEndOrbGlow)"
               className={isRunning ? "arena-tick-pulse" : ""}
             />
-            {/* 4-Point Photonic Star Spark */}
+            {/* Radiant diagonal + cardinal photonic spark rays */}
+            <g stroke="#a5f3fc" strokeLinecap="round" strokeOpacity="0.82">
+              <line x1={currentX - 15} y1={currentPriceY - 12} x2={currentX - 6} y2={currentPriceY - 5} strokeWidth="1.2" />
+              <line x1={currentX + 6} y1={currentPriceY - 5} x2={currentX + 16} y2={currentPriceY - 14} strokeWidth="1.3" />
+              <line x1={currentX - 14} y1={currentPriceY + 12} x2={currentX - 6} y2={currentPriceY + 5} strokeWidth="1.1" />
+              <line x1={currentX + 6} y1={currentPriceY + 5} x2={currentX + 15} y2={currentPriceY + 14} strokeWidth="1.25" />
+              <line x1={currentX} y1={currentPriceY - 17} x2={currentX} y2={currentPriceY - 7} strokeWidth="1.2" />
+              <line x1={currentX} y1={currentPriceY + 7} x2={currentX} y2={currentPriceY + 17} strokeWidth="1.2" />
+            </g>
+            {/* 4-Point Photonic Star Core */}
             <path
-              d={`M ${currentX - 10} ${currentPriceY} L ${currentX - 2.2} ${currentPriceY - 1.3} L ${currentX} ${currentPriceY - 10} L ${currentX + 2.2} ${currentPriceY - 1.3} L ${currentX + 10} ${currentPriceY} L ${currentX + 2.2} ${currentPriceY + 1.3} L ${currentX} ${currentPriceY + 10} L ${currentX - 2.2} ${currentPriceY + 1.3} Z`}
-              fill="#e0faff"
-              fillOpacity="0.88"
+              d={`M ${currentX - 12} ${currentPriceY} L ${currentX - 2.6} ${currentPriceY - 1.5} L ${currentX} ${currentPriceY - 12} L ${currentX + 2.6} ${currentPriceY - 1.5} L ${currentX + 12} ${currentPriceY} L ${currentX + 2.6} ${currentPriceY + 1.5} L ${currentX} ${currentPriceY + 12} L ${currentX - 2.6} ${currentPriceY + 1.5} Z`}
+              fill="#ecfeff"
+              fillOpacity="0.95"
             />
             <circle
               cx={currentX}
               cy={currentPriceY}
-              r="4.4"
+              r="5.2"
               fill="#ffffff"
-              stroke="#00f5d4"
-              strokeWidth="2"
+              stroke="#5efce8"
+              strokeWidth="2.2"
             />
           </g>
         </svg>
