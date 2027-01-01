@@ -1,8 +1,6 @@
 import { create } from 'zustand';
 
 interface UserState {
-  isDayMode: boolean;
-  setIsDayMode: (isDayMode: boolean) => void;
   watchlistSubTab: "tickers" | "briefs";
   setWatchlistSubTab: (tab: "tickers" | "briefs") => void;
   userPlan: "free" | "pro" | "institutional";
@@ -13,17 +11,19 @@ interface UserState {
   clearUserStorage: () => void;
 }
 
-const getInitialDayMode = () => {
+// Dark Crystal Only: purge any legacy Day Mode preference stored from earlier builds
+const clearLegacyThemePreferences = () => {
   if (typeof window !== 'undefined') {
     try {
-      const stored = localStorage.getItem("sb_theme_pref");
-      if (stored) return stored === "light";
-    } catch (e) {
+      localStorage.removeItem("sb_theme_pref");
+      localStorage.removeItem("stockbloc_day_mode");
+      document.documentElement.classList.remove("day-mode");
+    } catch {
       // ignore storage access error
     }
   }
-  return false;
 };
+clearLegacyThemePreferences();
 
 const getInitialStarredTickers = () => {
   if (typeof window !== 'undefined') {
@@ -38,15 +38,6 @@ const getInitialStarredTickers = () => {
 };
 
 export const useUserStore = create<UserState>((set, get) => ({
-  isDayMode: getInitialDayMode(),
-  setIsDayMode: (isDayMode) => {
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem("sb_theme_pref", isDayMode ? "light" : "dark");
-      } catch (e) {}
-    }
-    set({ isDayMode });
-  },
   watchlistSubTab: "tickers",
   setWatchlistSubTab: (watchlistSubTab) => set({ watchlistSubTab }),
   userPlan: "free",

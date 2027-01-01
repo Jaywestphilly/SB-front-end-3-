@@ -341,7 +341,7 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(screen.getByTestId("debrief-try-next").textContent).toContain("HOLD");
   });
 
-  it("activates one-screen mobile live cockpit with sticky dark-crystal execution deck, Top-3 standings, and chrome shrink callback during a live mission", () => {
+  it("fits mobile Arena into a one-screen 100dvh cockpit with inline chart controls overlay, compact Sign In, inline execution deck, 24px Top-3 footer strip, and chrome shrink callback during a live mission", () => {
     const origMatchMedia = window.matchMedia;
     window.matchMedia = ((query: string) => ({
       matches: query.includes("1023px"),
@@ -360,35 +360,44 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
 
       expect(states[states.length - 1]).toBe(false);
       expect(screen.queryByTestId("mobile-top3-leaderboard")).toBeNull();
+      expect(screen.getByTestId("arena-viewport-stage")).toBeInTheDocument();
+      expect(screen.getByTestId("arena-chart-controls-overlay")).toBeInTheDocument();
+      expect(screen.getByTestId("arena-header-signin-btn")).toBeInTheDocument();
+      expect(screen.getByTestId("arena-stage-footer-strip").textContent).toContain("SIMULATED RIVALS");
 
-      // Pre-game mobile Start CTA renders right under scenario picker with clear dark crystal styling
+      // Pre-mission chart is already seeded with photonic price curve + 4 rival tendrils + full rival names (zero DMND clipping)
+      expect(screen.getByTestId("chart-photonic-price-core")).toBeInTheDocument();
+      expect(screen.getByTestId("chart-rival-tendrils")).toBeInTheDocument();
+      const chartText = screen.getByTestId("arena-chart-surface").textContent ?? "";
+      expect(chartText).toContain("AEGIS");
+      expect(chartText).toContain("FOMO");
+      expect(chartText).toContain("DIAMOND HANDS");
+      expect(chartText).toContain("PAPER HANDS");
+      expect(chartText).not.toContain("DMND");
+
+      // Pre-game mobile Start CTA renders cleanly below fold with clear dark crystal styling
       const mobileStartBtn = screen.getByTestId("mobile-pregame-start-btn");
       expect(mobileStartBtn.textContent).toContain("Start 90s Mission");
       expect(mobileStartBtn.className).toContain("sb-hologlass-btn--teal");
       expect(mobileStartBtn.className).toContain("text-white");
 
-      // Start live mission
+      // Start live mission from compact chart-corner controls overlay
       fireEvent.click(screen.getByRole("button", { name: /Start Mission/i }));
       expect(states[states.length - 1]).toBe(true);
       expect(screen.getByTestId("the-arena-root").getAttribute("data-live-mission")).toBe("true");
-      const mobileHudText = screen.getByTestId("mobile-live-hud").textContent ?? "";
-      expect(mobileHudText).toContain("Equity");
-      expect(mobileHudText).not.toContain("Fake Equity");
-      expect(mobileHudText).toContain("SYN-CYBER");
-      expect(mobileHudText).not.toContain("SIM · SYN-CYBER");
-      expect(screen.getByTestId("mobile-top3-leaderboard").textContent).toContain("Top 3 Live");
+      expect(screen.getByTestId("arena-header-rank-slab")).toBeInTheDocument();
+      expect(screen.getByTestId("mobile-top3-leaderboard").textContent).toContain("Top 3");
 
-      // Execution deck portals to document.body as fixed sticky bar cleanly above BottomNav on mobile
+      // Execution deck stays inline inside the 100dvh viewport stage (never portaled to document.body)
       const deck = screen.getByTestId("arena-execution-deck");
-      expect(deck.parentElement).toBe(document.body);
-      expect(deck.className).toContain("fixed");
-      expect(deck.className).toContain("bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]");
+      expect(deck.parentElement).not.toBe(document.body);
+      expect(screen.getByTestId("arena-viewport-stage").contains(deck)).toBe(true);
 
-      // Ending mission restores chrome and un-portals execution deck
+      // Ending mission restores chrome and switches 24px footer back to pre-mission strip
       fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
       expect(states[states.length - 1]).toBe(false);
       expect(screen.queryByTestId("mobile-top3-leaderboard")).toBeNull();
-      expect(screen.getByTestId("arena-execution-deck").parentElement).not.toBe(document.body);
+      expect(screen.getByTestId("arena-stage-footer-strip")).toBeInTheDocument();
     } finally {
       window.matchMedia = origMatchMedia;
     }
@@ -546,16 +555,11 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(reducedMotionSection).toContain(".arena-feed-pop");
     expect(reducedMotionSection).toContain(".arena-rank-slam-up");
 
-    // Day Mode preserves clear dark crystal with crisp white labels across Header, Arena, How To Play, Execution Deck, BottomNav, and Home PLAY THE ARENA CTAs
+    // Dark Crystal Only: Day Mode CSS has been completely removed while color-scheme remains dark
     const indexCss = fs.readFileSync(path.join(process.cwd(), "src", "index.css"), "utf8");
     expect(indexCss).toContain("color-scheme: dark;");
-    expect(indexCss).toContain("html.day-mode .liquid-glass-header");
-    expect(indexCss).toContain('html.day-mode [data-testid="the-arena-root"]');
-    expect(indexCss).toContain('html.day-mode [data-testid="how-to-play-modal"]');
-    expect(indexCss).toContain('html.day-mode [data-testid="bottom-nav-sheet-dialog"]');
-    expect(indexCss).toContain('html.day-mode > body > [data-testid="arena-execution-deck"]');
-    expect(indexCss).toContain('html.day-mode [data-testid="home-hero-arena-cta"]');
-    expect(indexCss).toContain('html.day-mode [data-testid="home-arena-tile-cta"]');
+    expect(indexCss).not.toContain("html.day-mode");
+    expect(indexCss).not.toContain(".day-mode");
 
     // Mobile Safari / WebView white-on-white guard: dedicated dark obsidian background-color, appearance:none, transparent ::before border ring (zero mask-composite fill hazard), and zero calc() inside rgba()
     expect(css).toContain("background-color: #051120;");
@@ -1306,7 +1310,7 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
     expect(screen.getByTestId("after-action-report")).toBeInTheDocument();
 
-    // 4. Honest footer + Arena crystal CSS rules (Day Mode, reduced-motion, zero pink/purple/amber)
+    // 4. Honest footer + Arena crystal CSS rules (Dark Crystal Only, one-screen stage, reduced-motion, zero pink/purple/amber)
     const honestFooter = screen.getByTestId("arena-honest-footer");
     expect(honestFooter.textContent).toContain("Paper Simulation Only");
     expect(honestFooter.textContent).toContain("Simulated rivals / bots");
@@ -1321,7 +1325,8 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(arenaSection).toContain(".sb-arena-risk-slab--selected");
     expect(arenaSection).toContain(".sb-arena-arc-stage");
     expect(arenaSection).toContain(".sb-arena-hold-ring");
-    expect(arenaSection).toContain('html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab');
+    expect(arenaSection).toContain(".sb-arena-viewport-stage");
+    expect(crystalCss).not.toContain("html.day-mode");
     expect(arenaSection).toContain("@media (prefers-reduced-motion: reduce)");
     // Zero pink, purple, orange, or amber hues introduced in Arena crystal theme section
     expect(arenaSection).not.toMatch(/#(ec4899|f472b6|a855f7|c084fc|9333ea|f97316|fb923c|f59e0b|fbbf24)/i);

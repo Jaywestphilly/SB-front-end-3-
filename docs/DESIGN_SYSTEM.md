@@ -61,24 +61,25 @@ Only the following crystal tones are permitted:
 
 ## 4. Chrome, Navigation, Viewport & Depth Rules
 
-1. **Transparent Floating Crystal Header:**
-   - Single-row `40px` (`--sb-x-header: 40px`) equal-height crystal controls: unclipped `STOCK BLOC.` emblem, Search jewel, Account/Sign In crystal chip, and Menu jewel (plus Copilot & My Bloc on desktop; desktop top navigation row remains removed).
-   - **Transparent header background** (no solid or opaque dark band); header crystal gems float cleanly over the command space with lifted shadows.
+1. **Solid Seamless Header & One-Screen Arena Header:**
+   - Single-row `40px` (`--sb-x-header: 40px`) equal-height crystal controls on general routes: unclipped `STOCK BLOC.` emblem, Search jewel, Account/Sign In crystal chip, and Menu jewel (plus Copilot & My Bloc on desktop; desktop `TERMINAL` front-door gem removed).
+   - Solid `#041120` header matching `html`/`body` background so iOS Safari top chrome blends seamlessly.
    - Compact truthful data-status slab (`SEC data updated` / `SEC data delayed` / `News feed delayed`) sits directly underneath row 1 on phone or inline on desktop.
+   - On `/the-arena`, the Arena renders its own dedicated `56px` single-row rank header (diamond hex + rank + equity + trophy + compact `Sign In` when signed out + Search & Menu hex gems) without stacking the global header above it.
 2. **Transparent Floating Dock & Hologram Projector Base:**
    - Transparent dock tray (`background: transparent`, zero black bars, zero dark square boxes behind gems).
-   - Five equal chunky brilliant-cut dock gems (`ARENA`, `MARKETS`, `SHOP` amethyst-rim, `DEVS`, `MORE`) float cleanly above a subtle pure-SVG **hologram projector ring/base** with faint upward cyan/teal light beams (`aria-hidden`, `pointer-events-none`, zero fake text).
+   - Five equal chunky brilliant-cut dock gems (`ARENA`, `BUILD`, `SHOP` sapphire-rim, `DEVS`, `MORE` — with `MARKETS` / Watchlist demoted inside the `MORE` sheet) float cleanly above a subtle pure-SVG **hologram projector ring/base** with faint upward cyan/teal light beams (`aria-hidden`, `pointer-events-none`, zero fake text).
    - Crisp readable white labels, aligned `>= 44px` tap targets, positioned above the bottom safe area (`bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem))`).
 3. **Full-Viewport Safe-Area Fit & Large Phone Targets:**
-   - Verified across **`390x844`**, **`412x915`**, **`430x932`**, **`440x956`**, and **`1440x900`**.
-   - Deep navy-teal command-space background fills top (`env(safe-area-inset-top)`) and bottom (`env(safe-area-inset-bottom)`) safe areas (`viewport-fit=cover`, `theme-color="#030a14"`, `100dvh`) with zero black bars.
+   - Verified across **`390x844`**, **`412x915`**, **`430x932`**, **`440x956`**, **`1366x768`**, and **`1920x1080`**.
+   - Deep navy-teal command-space background fills top (`env(safe-area-inset-top)`) and bottom (`env(safe-area-inset-bottom)`) safe areas (`viewport-fit=cover`, `theme-color="#041120"`, `100dvh`) with zero black bars.
    - `0px` horizontal overflow on every viewport, consistent card horizontal margins across all portrait phone sizes, and generous bottom padding so the final card and footer clear the floating dock completely when scrolled to the bottom.
 4. **Recessed Command-Space Depth Layer:**
    - Deep navy-teal base (`#030a14`–`#051322`) sits farther back behind foreground crystal slabs.
    - Distant optical calibration rings, edge vertical depth tick rails, soft diffused cyan/teal/emerald caustics, and outer vignette (`OpticalHudBackdrop.tsx`, pure SVG geometry, `aria-hidden="true"`, `pointer-events-none`, zero `<feGaussianBlur>`).
    - **Zero fake sensor labels** (no `+40cm`, `+25cm`, `+10cm`, `63.4%`, head-tracking, or synthetic telemetry copy).
    - Gentle multi-plane parallax responds to **desktop fine pointer only**, and is strictly disabled on phone/touch coarse pointers (`(pointer: coarse)`) and when `prefers-reduced-motion: reduce` is active.
-5. **Day Mode:** `html.day-mode` renders a calm bright glacial canvas while double-inverting crystal slabs, cards, sheets, menus, header gems, and dock gems back to crisp dark crystal with readable white text.
+5. **Dark Crystal Only (Day Mode Removed):** Stock Bloc renders exclusively in dark smoked-obsidian crystal (`#041120` command space). Day Mode toggles, `html.day-mode` inversion CSS, and stored light-mode preferences (`sb_theme_pref` / `stockbloc_day_mode`) have been permanently removed and cleared on startup.
 6. **Reduced Motion:** All transitions, perspective tilts, glow sweeps, and parallax transforms respect `@media (prefers-reduced-motion: reduce)`.
 
 ---

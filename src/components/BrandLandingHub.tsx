@@ -469,21 +469,20 @@ export const BrandLandingHub: React.FC<BrandLandingHubProps> = ({
                   NO MORE EXCUSES · REAL DATA · REAL OWNERSHIP
                 </span>
                 <p className="text-sm font-bold text-white font-alien-hud tracking-wide">
-                  EVERY TOOL ON THIS TERMINAL IS LIVE. CHOOSE YOUR ENTRY POINT
-                  BELOW:
+                  PLAY THE ARENA, WATCH @STOCKBLOC, SHOP MERCH, OR BUILD WITH US:
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic("selection");
-                  trackEvent("module_opened", { section: "watchlist" });
-                  onSelectTab("watchlist");
+                  trackEvent("module_opened", { section: "the_arena" });
+                  onSelectTab("the_arena");
                 }}
-                className="w-full sm:w-auto px-6 py-3 xeno-clip-sm bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black font-alien-hud text-xs uppercase tracking-[0.14em] shadow-[0_0_24px_rgba(245,158,11,0.38)] flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
+                className="w-full sm:w-auto px-6 py-3 xeno-clip-sm bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black font-alien-hud text-xs uppercase tracking-[0.14em] shadow-[0_0_24px_rgba(0,245,212,0.38)] flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
               >
                 <Zap className="w-4 h-4 text-slate-950 fill-slate-950" />
-                <span>ENTER LIVE MARKET TERMINAL</span>
+                <span>ENTER THE ARENA</span>
                 <ArrowRight className="w-4 h-4 text-slate-950" />
               </button>
             </div>

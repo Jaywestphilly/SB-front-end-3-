@@ -597,7 +597,7 @@
     border-radius: 14px;
     color: #ffffff;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
-    /* Dedicated dark obsidian base prevents white-on-white fallback across iOS Safari, Android WebViews, and Day Mode */
+    /* Dedicated dark obsidian base prevents white-on-white fallback across iOS Safari and Android WebViews */
     background-color: #051120;
     background-image:
       /* Two tiny bright edge sparkle points (no calc() inside rgba() for full iOS WebKit compatibility) */

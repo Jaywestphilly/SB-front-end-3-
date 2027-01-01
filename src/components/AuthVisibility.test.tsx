@@ -611,10 +611,8 @@ describe("Site & Arena persistent auth visibility, account menu, logout confirm,
 
     // Confirm the unlayered rule that previously broke the popover actually exists in design-tokens.css
     expect(designTokensCss).toMatch(/\.sb-liquid-glass-modal\s*\{[\s\S]*?position:\s*relative;/);
-    // Confirm Day Mode selector targets descendant glass card inside account-menu-popover
-    expect(indexCss).toContain(
-      'html.day-mode [data-testid="account-menu-popover"] .sb-liquid-glass-modal'
-    );
+    // Confirm Dark Crystal Only: no html.day-mode inversion rules remain in index.css
+    expect(indexCss).not.toContain("html.day-mode");
 
     // Inject the exact conflicting cascade (Tailwind utility .fixed followed by unlayered .sb-liquid-glass-modal)
     const styleEl = document.createElement("style");

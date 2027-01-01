@@ -1315,7 +1315,7 @@ export const ArenaTendrilCanvas: React.FC<ArenaTendrilCanvasProps> = ({
       data-core-mode={coreState.mode}
       data-reduced-motion={reducedMotion ? "true" : "false"}
       data-tendril-layer="interior-screen"
-      className="pointer-events-none absolute inset-0 w-full h-full z-[3] mix-blend-screen opacity-[0.44] lg:opacity-[0.52]"
+      className="pointer-events-none hidden lg:block absolute inset-0 w-full h-full z-[1] mix-blend-screen opacity-[0.46]"
     />
   );
 };

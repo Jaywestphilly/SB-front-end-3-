@@ -338,15 +338,13 @@ describe("Stock Bloc Arena Crystal Core & Laser Tendril State Mapping", () => {
     render(<TheArenaHub />);
 
     const desktopCore = screen.getByTestId("arena-crystal-core-desktop");
-    const mobileCore = screen.getByTestId("arena-crystal-core-mobile");
     const canvas = screen.getByTestId("arena-tendril-canvas");
 
     expect(desktopCore.getAttribute("data-core-mode")).toBe("IDLE");
-    expect(mobileCore.getAttribute("data-core-mode")).toBe("IDLE");
     expect(canvas.getAttribute("data-core-mode")).toBe("IDLE");
 
     // Simulation / paper labels stay visible; zero Grok branding or leverage claims
-    const combinedText = `${desktopCore.textContent} ${mobileCore.textContent}`;
+    const combinedText = `${desktopCore.textContent ?? ""}`;
     expect(combinedText).toMatch(/SIM|PAPER/i);
     expect(combinedText).not.toMatch(/grok|leverage/i);
 
@@ -431,7 +429,8 @@ describe("Stock Bloc Arena Crystal Core & Laser Tendril State Mapping", () => {
     const cockpit = screen.getByTestId("solo-ops-cockpit");
     const hubCanvas = screen.getByTestId("arena-tendril-canvas");
     expect(cockpit.className).toContain("isolate");
-    expect(hubCanvas.className).toContain("z-[3]");
+    expect(hubCanvas.className).toContain("z-[1]");
+    expect(hubCanvas.className).toContain("hidden lg:block");
     expect(hubCanvas.className).toContain("mix-blend-screen");
     expect(hubCanvas.getAttribute("data-tendril-layer")).toBe("interior-screen");
     expect(screen.getByTestId("arcade-shield-card")).toBeInTheDocument();

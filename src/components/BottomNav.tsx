@@ -64,7 +64,7 @@ interface SheetItem {
 }
 
 interface SheetConfig {
-  id: "markets" | "developers" | "more";
+  id: "developers" | "more";
   title: string;
   subtitle: string;
   accent: LiquidGlassAccent;
@@ -78,9 +78,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   demoted = false,
   hideOnDesktop = false,
 }) => {
-  const [activeSheet, setActiveSheet] = useState<
-    "markets" | "developers" | "more" | null
-  >(null);
+  const [activeSheet, setActiveSheet] = useState<"developers" | "more" | null>(
+    null
+  );
 
   useEffect(() => {
     setActiveSheet(null);
@@ -95,7 +95,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeSheet]);
 
-  const handleOpenSheet = (sheet: "markets" | "developers" | "more") => {
+  const handleOpenSheet = (sheet: "developers" | "more") => {
     triggerHaptic("selection");
     setActiveSheet((prev) => (prev === sheet ? null : sheet));
   };
@@ -107,11 +107,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   };
 
   const isArenaActive = !isTerminalOpen && activeTab === "the_arena";
-  const isMarketsActive =
-    !isTerminalOpen &&
-    ["watchlist", "intelligence", "hedge_funds", "macro", "news"].includes(
-      activeTab
-    );
+  const isBuildActive = !isTerminalOpen && activeTab === "build_hire";
   const isDevelopersActive =
     !isTerminalOpen &&
     [
@@ -126,6 +122,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const isMoreActive =
     !isTerminalOpen &&
     [
+      "watchlist",
+      "intelligence",
+      "hedge_funds",
+      "macro",
+      "news",
+      "regulatory",
+      "earnings",
       "brand",
       "real_estate",
       "credit",
@@ -145,7 +148,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       "bloc",
       "my_bloc",
       "benchmark",
-      "build_hire",
       ...LABS_TABS,
     ].includes(activeTab);
 
@@ -172,13 +174,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       tab: "the_arena",
     },
     {
-      id: "markets",
-      label: "MARKETS",
+      id: "build_hire",
+      label: "BUILD",
       glow: "green",
       crystalTone: "emerald",
-      icon: TrendingUp,
-      isActive: isMarketsActive || activeSheet === "markets",
-      onClick: () => handleOpenSheet("markets"),
+      icon: Wrench,
+      isActive: isBuildActive,
+      href: TAB_TO_ROUTE.build_hire,
+      tab: "build_hire",
     },
     {
       id: "shop",
@@ -210,86 +213,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     },
   ];
 
-  const sheets: Record<"markets" | "developers" | "more", SheetConfig> = {
-    markets: {
-      id: "markets",
-      title: "MARKETS",
-      subtitle: "Watchlist, What Changed, SEC, 13F, Congress, Insider, Earnings & Matrix Sort",
-      accent: "cyan",
-      items: [
-        {
-          tab: "watchlist",
-          icon: TrendingUp,
-          title: "Watchlist",
-          desc: "Live quotes, SB Scores & laser sparklines.",
-          tone: "emerald",
-        },
-        {
-          tab: "what_changed",
-          icon: Activity,
-          title: "What Changed",
-          desc: "Live SEC filing shifts & daily market brief.",
-          tone: "cyan",
-        },
-        {
-          tab: "regulatory",
-          icon: FileText,
-          title: "SEC",
-          desc: "EDGAR regulatory filings & Form 8-K monitor.",
-          tone: "sapphire",
-        },
-        {
-          tab: "hedge_funds",
-          icon: Layers,
-          title: "13F",
-          desc: "Quarterly Form 13F-HR institutional holdings.",
-          tone: "emerald",
-        },
-        {
-          tab: "watchlist",
-          icon: Landmark,
-          title: "Congress",
-          desc: "House & Senate PTR disclosures in dossiers.",
-          tone: "teal",
-        },
-        {
-          tab: "intelligence",
-          icon: UserCheck,
-          title: "Insider",
-          desc: "SEC Form 4 insider buys & sells in dossiers.",
-          tone: "cyan",
-        },
-        {
-          tab: "earnings",
-          icon: Calendar,
-          title: "Earnings",
-          desc: "Corporate earnings, 10-Q & 10-K filings.",
-          tone: "sapphire",
-        },
-        {
-          tab: "watchlist",
-          icon: SlidersHorizontal,
-          title: "Matrix Sort",
-          desc: "Rank watchlist by SB Score, cap & movers.",
-          tone: "diamond",
-          scrollTarget: '[data-testid="watchlist-sort-bar"]',
-        },
-        {
-          tab: "macro",
-          icon: Globe,
-          title: "Macro",
-          desc: "Rates, liquidity curves & macro calendar.",
-          tone: "teal",
-        },
-        {
-          tab: "news",
-          icon: Radio,
-          title: "News & Video",
-          desc: "Financial news & official Stock Bloc videos.",
-          tone: "diamond",
-        },
-      ],
-    },
+  const sheets: Record<"developers" | "more", SheetConfig> = {
     developers: {
       id: "developers",
       title: "DEVELOPERS",
@@ -322,9 +246,16 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     more: {
       id: "more",
       title: "MORE",
-      subtitle: "Education, Credit Hub, Real Estate, Benchmark, About & Build",
+      subtitle: "Markets sample, SEC filings, Education, Credit, Real Estate, Benchmark & About",
       accent: "cyan",
       items: [
+        {
+          tab: "watchlist",
+          icon: TrendingUp,
+          title: "Markets / Watchlist",
+          desc: "Sample watchlist quotes, SB Scores & laser sparklines.",
+          tone: "emerald",
+        },
         {
           tab: "what_changed",
           icon: Activity,
@@ -333,10 +264,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           tone: "cyan",
         },
         {
+          tab: "regulatory",
+          icon: FileText,
+          title: "SEC Filings",
+          desc: "EDGAR filings, Form 8-K, 13F & Insider monitor.",
+          tone: "sapphire",
+        },
+        {
+          tab: "hedge_funds",
+          icon: Layers,
+          title: "13F Holdings",
+          desc: "Quarterly Form 13F-HR institutional holdings.",
+          tone: "emerald",
+        },
+        {
           tab: "education",
           icon: GraduationCap,
           title: "Education",
-          desc: "AI Basics, Glossary, terminal guide & lectures.",
+          desc: "AI Basics, Glossary, guides & lectures.",
           tone: "cyan",
         },
         {
@@ -373,13 +318,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           title: "Books & Store",
           desc: "Playbooks, guides & digital wealth books.",
           tone: "cyan",
-        },
-        {
-          tab: "build_hire",
-          icon: Wrench,
-          title: "Build",
-          desc: "Websites, AI assistants & local business tools.",
-          tone: "teal",
         },
         {
           tab: "brand",
@@ -529,11 +467,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   const Icon = item.icon;
                   const rowTone =
                     item.tone ||
-                    (currentSheet.id === "markets"
-                      ? "emerald"
-                      : currentSheet.id === "developers"
-                        ? "sapphire"
-                        : "diamond");
+                    (currentSheet.id === "developers" ? "sapphire" : "diamond");
                   const iconColor =
                     rowTone === "emerald"
                       ? "text-[#67f8c3]"

@@ -1420,64 +1420,119 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 580, damping: 30 };
 
-  const isPortaledMobileDeck =
-    isLiveMission && isMobileViewport && typeof document !== "undefined";
+  const isMobileLive = isLiveMission && isMobileViewport;
+
+  const mobileChartControlsOverlay = isMobileViewport ? (
+    <div
+      data-testid="arena-chart-controls-overlay"
+      className="flex items-center justify-between gap-1 px-1.5 py-0.5 rounded-lg bg-[#030d1a]/88 border border-cyan-400/35 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.68)]"
+    >
+      <div className="flex items-center gap-1.5 min-w-0">
+        <div
+          data-testid="mission-timer"
+          className={`px-1.5 py-0.5 rounded border font-mono font-extrabold tabular-nums text-[11px] leading-none shrink-0 ${
+            isFinalTenSeconds
+              ? "border-rose-400/75 bg-[#2a0714]/95 text-rose-300 arena-heartbeat"
+              : "border-cyan-400/45 bg-[#04182a]/95 text-[#00f5d4]"
+          }`}
+        >
+          {formatCountdown(mission.remainingSeconds)}
+        </div>
+        <span className="text-[10px] font-mono font-bold text-cyan-100/90 truncate hidden min-[390px]:inline">
+          {scenario.symbol}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          onClick={handleToggleRun}
+          data-crystal-tone="cyan"
+          data-testid="cockpit-start-mission-btn"
+          aria-label={
+            mission.status === "RUNNING"
+              ? "Pause"
+              : mission.status === "PAUSED"
+              ? "Resume"
+              : mission.status === "COMPLETED"
+              ? "Restart 90s"
+              : "Start Mission"
+          }
+          className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[28px] px-2 py-0.5 rounded text-[10px] font-mono font-extrabold text-white inline-flex items-center gap-1 shrink-0 cursor-pointer"
+        >
+          {mission.status === "RUNNING" ? (
+            <>
+              <Pause className="h-3 w-3 text-white shrink-0" aria-hidden="true" />
+              <span className="relative z-[2]">Pause</span>
+            </>
+          ) : mission.status === "PAUSED" ? (
+            <>
+              <Play className="h-3 w-3 text-[#5efce8] shrink-0" aria-hidden="true" />
+              <span className="relative z-[2]">Resume</span>
+            </>
+          ) : mission.status === "COMPLETED" ? (
+            <>
+              <RotateCcw className="h-3 w-3 text-[#5efce8] shrink-0" aria-hidden="true" />
+              <span className="relative z-[2]">Restart</span>
+            </>
+          ) : (
+            <>
+              <Play className="h-3 w-3 text-[#5efce8] shrink-0" aria-hidden="true" />
+              <span className="relative z-[2]">Start</span>
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setPlaybackSpeed((s) => (s === 1 ? 2 : 1))}
+          data-crystal-tone={playbackSpeed === 2 ? "teal" : "sapphire"}
+          aria-label="Toggle simulation speed"
+          aria-pressed={playbackSpeed === 2}
+          data-testid="speed-toggle-btn"
+          className={`sb-hologlass-btn ${
+            playbackSpeed === 2
+              ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
+              : "sb-hologlass-btn--blue"
+          } min-h-[28px] px-1.5 py-0.5 rounded text-[10px] font-mono font-extrabold text-white shrink-0 cursor-pointer`}
+        >
+          <span className="relative z-[2] text-white">{playbackSpeed}x</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleFastForward}
+          disabled={mission.status === "COMPLETED"}
+          aria-label="+10s Step"
+          data-crystal-tone="sapphire"
+          className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[28px] px-1.5 py-0.5 rounded text-[10px] font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer"
+        >
+          <span className="relative z-[2] text-white">+10s</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleFinishEarly}
+          disabled={mission.status === "COMPLETED"}
+          aria-label="End & Score"
+          data-crystal-tone="diamond"
+          className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[28px] px-1.5 py-0.5 rounded text-[10px] font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer"
+        >
+          <span className="relative z-[2] text-white">End</span>
+        </button>
+      </div>
+    </div>
+  ) : null;
 
   const executionDeckNode = (
     <div
       data-testid="arena-execution-deck"
-      className={`flex flex-col ${
-        isPortaledMobileDeck
-          ? "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] inset-x-2 z-[55] sb-arena-deck-portaled backdrop-blur-xl shadow-[0_-12px_32px_rgba(0,0,0,0.88)] px-2 pt-2 pb-2 gap-1.5"
-          : isLiveMission
-          ? "relative z-[4] sb-arena-deck-float pt-1.5 pb-1 gap-2"
-          : "relative z-[4] sb-arena-deck-float pt-2 pb-1 gap-2.5"
+      className={`relative z-[6] flex flex-col sb-arena-deck-float ${
+        isMobileViewport ? "pt-1 pb-0.5 gap-1.5" : "pt-2 pb-1 gap-2.5"
       }`}
     >
-      {/* Portaled mobile deck quiet top-left corner tendril docking socket (away from preset labels) */}
-      {isPortaledMobileDeck && (
-        <div
-          aria-hidden="true"
-          data-testid="mobile-deck-tendril-node"
-          className="pointer-events-none absolute -top-1.5 left-3 opacity-55 z-[1]"
-          style={{ width: 20, height: 16 }}
-        >
-          <svg viewBox="0 0 28 22" className="w-full h-full overflow-visible">
-            <defs>
-              <radialGradient id="sbMobileDeckNodeGlow" cx="50%" cy="55%" r="50%">
-                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-                <stop offset="32%" stopColor={coreVisualState.tendrils.deck.colorHex} stopOpacity="0.82" />
-                <stop offset="68%" stopColor={coreVisualState.tendrils.deck.secondaryHex} stopOpacity="0.28" />
-                <stop offset="100%" stopColor={coreVisualState.tendrils.deck.colorHex} stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <line
-              x1="14"
-              y1="0"
-              x2="14"
-              y2="11"
-              stroke={coreVisualState.tendrils.deck.colorHex}
-              strokeOpacity="0.85"
-              strokeWidth="2.0"
-              strokeLinecap="round"
-            />
-            <circle cx="14" cy="11" r="9.5" fill="url(#sbMobileDeckNodeGlow)" />
-            <circle
-              cx="14"
-              cy="11"
-              r="4.6"
-              fill="none"
-              stroke={coreVisualState.tendrils.deck.colorHex}
-              strokeOpacity="0.9"
-              strokeWidth="1.2"
-            />
-            <circle cx="14" cy="11" r="1.8" fill="#ffffff" />
-          </svg>
-        </div>
-      )}
-
       {/* Pro Desk Header Strip (R:R & Max Risk hidden in beginner Simple Arcade default) */}
-      {isProDesk && !isPortaledMobileDeck && (
+      {isProDesk && !isMobileViewport && (
         <div
           data-testid="pro-deck-metrics-header"
           className="flex items-center justify-between gap-2 pb-0.5"
@@ -1501,12 +1556,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       )}
 
       {/* Target-Matched Perspective-Tilted 3D Crystal Risk Cards (SAFE emerald · BALANCED sapphire · YOLO crimson · TUNE gauge) */}
-      <div className="space-y-1.5">
+      <div className="space-y-1">
         <div
           className={`sb-arena-risk-row grid ${
-            isPortaledMobileDeck
-              ? "grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)_minmax(0,1.08fr)_minmax(56px,0.74fr)] gap-1.5"
-              : "grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)_minmax(0,1.08fr)_minmax(62px,0.74fr)] gap-1.5 sm:gap-2.5 items-end px-0.5 sm:px-1"
+            isMobileViewport
+              ? "grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)_minmax(0,1.08fr)_minmax(58px,0.74fr)] gap-1.5 items-end px-0.5"
+              : "grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)_minmax(0,1.08fr)_minmax(62px,0.74fr)] gap-2.5 items-end px-1"
           }`}
           data-testid="risk-presets-bar"
         >
@@ -1535,7 +1590,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 data-crystal-tone={crystalTone}
                 data-testid={`preset-${preset.id.toLowerCase()}`}
                 className={`relative min-w-0 sb-hologlass-btn sb-arena-risk-slab sb-arena-risk-card ${cardVariantClass} ${
-                  isPortaledMobileDeck ? "sb-arena-risk-card--compact" : "sb-arena-risk-card--tall"
+                  isMobileViewport ? "sb-arena-risk-card--stage" : "sb-arena-risk-card--tall"
                 } ${
                   isSelected ? "sb-arena-risk-slab--selected" : ""
                 } ${
@@ -1550,7 +1605,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     : isSelected
                     ? "sb-hologlass-btn--blue sb-hologlass-btn--selected"
                     : "sb-hologlass-btn--blue"
-                } min-h-[56px] px-1.5 sm:px-2 py-2 text-white flex flex-col items-center justify-center gap-1 leading-tight disabled:opacity-45 cursor-pointer`}
+                } min-h-[56px] px-1.5 sm:px-2 py-1.5 sm:py-2 text-white flex flex-col items-center justify-center gap-0.5 sm:gap-1 leading-tight disabled:opacity-45 cursor-pointer`}
               >
                 {/* Floating 100% crimson badge on YOLO card (matching target image) */}
                 {isYolo && (
@@ -1565,30 +1620,30 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   {isSafe ? (
                     <ArenaShieldEmblem
                       className={
-                        isPortaledMobileDeck
-                          ? "w-7 h-7"
-                          : "w-10 h-10 sm:w-12 sm:h-12"
+                        isMobileViewport
+                          ? "w-8 h-8"
+                          : "w-11 h-11 sm:w-12 sm:h-12"
                       }
                     />
                   ) : isBalanced ? (
                     <ArenaScalesEmblem
                       className={
-                        isPortaledMobileDeck
-                          ? "w-7 h-7"
-                          : "w-10 h-10 sm:w-12 sm:h-12"
+                        isMobileViewport
+                          ? "w-8 h-8"
+                          : "w-11 h-11 sm:w-12 sm:h-12"
                       }
                     />
                   ) : (
                     <ArenaRocketEmblem
                       className={
-                        isPortaledMobileDeck
-                          ? "w-7 h-7"
-                          : "w-10 h-10 sm:w-12 sm:h-12"
+                        isMobileViewport
+                          ? "w-8 h-8"
+                          : "w-11 h-11 sm:w-12 sm:h-12"
                       }
                     />
                   )}
                 </span>
-                <span className="relative z-[2] text-[11px] sm:text-[13px] font-extrabold uppercase tracking-[0.06em] whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+                <span className="relative z-[2] text-[10.5px] sm:text-[13px] font-extrabold uppercase tracking-[0.06em] whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
                   {preset.label}
                 </span>
                 <span className="relative z-[2] text-[8.5px] sm:text-[10px] font-mono font-semibold tracking-tight text-slate-200 tabular-nums whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
@@ -1605,17 +1660,17 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             data-crystal-tone={isTuneOpen || activePresetId === "CUSTOM" ? "cyan" : "diamond"}
             data-testid="risk-tune-btn"
             className={`relative min-w-0 sb-hologlass-btn sb-arena-risk-slab sb-arena-risk-card sb-arena-risk-card--tune sb-arena-risk-slab--tune ${
-              isPortaledMobileDeck ? "sb-arena-risk-card--compact" : ""
+              isMobileViewport ? "sb-arena-risk-card--stage" : ""
             } ${
               isTuneOpen || activePresetId === "CUSTOM"
                 ? "sb-arena-risk-slab--selected sb-hologlass-btn--teal sb-hologlass-btn--selected"
                 : "sb-hologlass-btn--blue"
-            } min-h-[56px] px-1.5 py-2 text-white flex flex-col items-center justify-center gap-1 leading-tight cursor-pointer`}
+            } min-h-[56px] px-1.5 py-1.5 sm:py-2 text-white flex flex-col items-center justify-center gap-0.5 sm:gap-1 leading-tight cursor-pointer`}
           >
             <ArenaGaugeEmblem
-              className={isPortaledMobileDeck ? "w-6 h-6" : "w-8 h-8 sm:w-9 sm:h-9"}
+              className={isMobileViewport ? "w-7 h-7" : "w-8 h-8 sm:w-9 sm:h-9"}
             />
-            <span className="relative z-[2] inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-mono font-extrabold uppercase tracking-wider whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+            <span className="relative z-[2] inline-flex items-center gap-0.5 sm:gap-1 text-[9.5px] sm:text-[11px] font-mono font-extrabold uppercase tracking-wider whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
               <span>Tune</span>
               <Settings className="h-3 w-3 text-cyan-200 shrink-0" aria-hidden="true" />
             </span>
@@ -1627,16 +1682,16 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           <div
             role="status"
             data-testid="yolo-discipline-warning"
-            className="sb-crystal-cut sb-crystal-cut--crimson px-2.5 py-1.5 text-[10px] sm:text-[10.5px] font-mono text-rose-100 flex items-center gap-1.5 leading-snug"
+            className="sb-crystal-cut sb-crystal-cut--crimson px-2.5 py-1 text-[10px] sm:text-[10.5px] font-mono text-rose-100 flex items-center gap-1.5 leading-tight"
           >
             <ShieldAlert className="h-3.5 w-3.5 text-rose-300 shrink-0" aria-hidden="true" />
             <span className="truncate">
               <strong className="text-rose-200">Discipline Cap:</strong>{" "}
               {isUnprotectedSelection
-                ? isPortaledMobileDeck
+                ? isMobileViewport
                   ? "No safety net — SB IQ max 62."
                   : "No safety net — lucky wins still cap SB IQ at 62."
-                : isPortaledMobileDeck
+                : isMobileViewport
                 ? "75%+ size caps SB IQ at 62."
                 : "75%+ oversized bet caps SB IQ even if you get lucky."}
             </span>
@@ -1802,7 +1857,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
       {/* Target-Matched Curved Hologram Arc Action Deck: Sculpted Emerald BUY UP · Circular Sapphire HOLD WAIT Ring · Sculpted Crimson SELL DOWN */}
       <div
-        className={`sb-arena-arc-stage ${isPortaledMobileDeck ? "sb-arena-arc-stage--compact" : ""}`}
+        className={`sb-arena-arc-stage ${isMobileViewport ? "sb-arena-arc-stage--stage" : ""}`}
         data-testid="arena-curved-arc-deck"
       >
         <svg
@@ -1853,8 +1908,10 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             disabled={mission.status === "COMPLETED"}
             data-crystal-tone="emerald"
             className={`sb-hologlass-btn sb-hologlass-btn--green sb-arena-action-btn sb-arena-arc-wing sb-arena-arc-wing--buy ${
-              isPortaledMobileDeck ? "min-h-[68px]" : "min-h-[96px] sm:min-h-[108px]"
-            } px-2 lg:px-3 py-2 text-white inline-flex flex-col items-center justify-center gap-0.5 leading-none disabled:opacity-45 cursor-pointer`}
+              isMobileViewport
+                ? "min-h-[76px] h-[clamp(76px,11.5dvh,96px)]"
+                : "min-h-[96px] sm:min-h-[108px]"
+            } px-2 lg:px-3 py-1.5 sm:py-2 text-white inline-flex flex-col items-center justify-center gap-0.5 leading-none disabled:opacity-45 cursor-pointer`}
           >
             {/* Internal sculpted emerald quartz crystal bevel facets + optic reticle glint */}
             <svg
@@ -1873,19 +1930,19 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             </svg>
             <ArenaUpTrendIcon
               className={`relative z-[2] text-[#6ee7b7] drop-shadow-[0_0_8px_rgba(16,185,129,0.8)] ${
-                isPortaledMobileDeck ? "w-5 h-3.5" : "w-7 h-5 sm:w-8 sm:h-6"
+                isMobileViewport ? "w-6 h-4" : "w-7 h-5 sm:w-8 sm:h-6"
               }`}
             />
             <span
               className={`relative z-[2] font-extrabold tracking-[0.06em] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] ${
-                isPortaledMobileDeck ? "text-base" : "text-xl sm:text-2xl"
+                isMobileViewport ? "text-lg" : "text-xl sm:text-2xl"
               }`}
             >
               BUY
             </span>
             <span
               aria-hidden="true"
-              className="relative z-[2] text-[10.5px] sm:text-xs font-mono font-extrabold uppercase tracking-[0.16em] text-emerald-100/95"
+              className="relative z-[2] text-[10px] sm:text-xs font-mono font-extrabold uppercase tracking-[0.16em] text-emerald-100/95"
             >
               Up
             </span>
@@ -1897,19 +1954,19 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             disabled={mission.status === "COMPLETED"}
             data-crystal-tone="sapphire"
             className={`sb-hologlass-btn sb-hologlass-btn--blue sb-arena-action-btn sb-arena-hold-ring ${
-              isPortaledMobileDeck
-                ? "sb-arena-hold-ring--compact min-h-[70px]"
+              isMobileViewport
+                ? "sb-arena-hold-ring--stage min-h-[80px]"
                 : "min-h-[98px] sm:min-h-[112px]"
-            } px-2 py-2 text-white inline-flex flex-col items-center justify-center gap-0.5 leading-none disabled:opacity-45 cursor-pointer`}
+            } px-2 py-1.5 sm:py-2 text-white inline-flex flex-col items-center justify-center gap-0.5 leading-none disabled:opacity-45 cursor-pointer`}
           >
             <span
               className={`relative z-[2] font-extrabold tracking-[0.07em] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] ${
-                isPortaledMobileDeck ? "text-sm" : "text-lg sm:text-2xl"
+                isMobileViewport ? "text-base" : "text-lg sm:text-2xl"
               }`}
             >
               HOLD
             </span>
-            <span className="relative z-[2] text-[10px] sm:text-xs font-mono font-extrabold uppercase tracking-[0.16em] text-sky-200">
+            <span className="relative z-[2] text-[9.5px] sm:text-xs font-mono font-extrabold uppercase tracking-[0.16em] text-sky-200">
               Wait
             </span>
           </button>
@@ -1920,8 +1977,10 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             disabled={mission.status === "COMPLETED"}
             data-crystal-tone="crimson"
             className={`sb-hologlass-btn sb-hologlass-btn--red sb-arena-action-btn sb-arena-arc-wing sb-arena-arc-wing--sell ${
-              isPortaledMobileDeck ? "min-h-[68px]" : "min-h-[96px] sm:min-h-[108px]"
-            } px-2 lg:px-3 py-2 text-white inline-flex flex-col items-center justify-center gap-0.5 leading-none disabled:opacity-45 cursor-pointer`}
+              isMobileViewport
+                ? "min-h-[76px] h-[clamp(76px,11.5dvh,96px)]"
+                : "min-h-[96px] sm:min-h-[108px]"
+            } px-2 lg:px-3 py-1.5 sm:py-2 text-white inline-flex flex-col items-center justify-center gap-0.5 leading-none disabled:opacity-45 cursor-pointer`}
           >
             {/* Internal sculpted crimson ruby crystal bevel facets */}
             <svg
@@ -1937,19 +1996,19 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             </svg>
             <ArenaDownTrendIcon
               className={`relative z-[2] text-[#fda4af] drop-shadow-[0_0_8px_rgba(244,63,94,0.8)] ${
-                isPortaledMobileDeck ? "w-5 h-3.5" : "w-7 h-5 sm:w-8 sm:h-6"
+                isMobileViewport ? "w-6 h-4" : "w-7 h-5 sm:w-8 sm:h-6"
               }`}
             />
             <span
               className={`relative z-[2] font-extrabold tracking-[0.06em] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] ${
-                isPortaledMobileDeck ? "text-base" : "text-xl sm:text-2xl"
+                isMobileViewport ? "text-lg" : "text-xl sm:text-2xl"
               }`}
             >
               SELL
             </span>
             <span
               aria-hidden="true"
-              className="relative z-[2] text-[10.5px] sm:text-xs font-mono font-extrabold uppercase tracking-[0.16em] text-rose-100/95"
+              className="relative z-[2] text-[10px] sm:text-xs font-mono font-extrabold uppercase tracking-[0.16em] text-rose-100/95"
             >
               Down
             </span>
@@ -2060,17 +2119,30 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <span className="text-[11px] font-mono text-slate-400">
                   SIMULATION · Fake $100,000 · No real trading or accounts
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setIsHowToPlayOpen(false)}
-                  className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center cursor-pointer shrink-0"
-                >
-                  <span className="relative z-[2] text-white">Got It — Play</span>
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsHowToPlayOpen(false);
+                      window.dispatchEvent(new CustomEvent("open-crystal-menu"));
+                    }}
+                    data-testid="howto-open-site-menu-btn"
+                    className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[44px] px-3 py-2 rounded-lg text-xs font-mono font-extrabold text-white inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <span className="relative z-[2] text-white">Site Menu</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsHowToPlayOpen(false)}
+                    className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <span className="relative z-[2] text-white">Got It — Play</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>,
@@ -2085,128 +2157,138 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
   return (
     <div
       className={`w-full max-w-[1840px] mx-auto px-2 sm:px-4 lg:px-5 ${
-        isLiveMission ? "pt-1 pb-1 lg:pt-1 lg:pb-6" : "pt-3 sm:pt-4 pb-[calc(var(--sb-x-dock-clear)+48px)] lg:pb-32"
+        isMobileLive
+          ? "pt-0 pb-0"
+          : "pt-1 sm:pt-2 pb-[calc(var(--sb-x-dock-clear)+48px)] lg:pb-32"
       } text-white overflow-x-hidden relative z-[10]`}
       data-testid="the-arena-root"
       data-live-mission={isLiveMission ? "true" : "false"}
       data-arcade-mode={isProDesk ? "pro" : "simple"}
     >
-      {isPortaledMobileDeck && (
+      {isMobileLive && (
         <style>{`
           html.arena-mobile-live footer { display: none !important; }
           html.arena-mobile-live .sb-fold-main { padding-bottom: 0 !important; min-height: 0 !important; }
-          html.arena-mobile-live, html.arena-mobile-live body { background: #02060a !important; }
+          html.arena-mobile-live, html.arena-mobile-live body { background: #041120 !important; }
         `}</style>
       )}
       {howToPlayModalNode}
 
-      {/* TARGET-MATCHED ARENA HEADER RANK SLAB: 3D Diamond Hex · Honest Rank Name · Equity % · Trophy + Search + Menu Hex Crystal Gems */}
-      {!isPortaledMobileDeck && (
-        <header
-          data-testid="arena-header-rank-slab"
-          className="mb-1.5 flex items-center justify-between gap-2"
-        >
-          {/* Left-to-Center Crystal Rank Capsule with overlapping 3D Faceted Diamond Hex */}
-          <div className="sb-arena-rank-slab flex-1 min-w-0 pl-1 pr-1.5 py-1 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="shrink-0 -ml-1 drop-shadow-[0_0_12px_rgba(56,189,248,0.55)]" aria-hidden="true">
-                <ArenaDiamondHexEmblem className="w-10 h-10 sm:w-11 sm:h-11" />
+      {/* TARGET-MATCHED 56px ARENA HEADER RANK SLAB: 3D Diamond Hex · Honest Rank Name · Equity % · Trophy · Compact Sign In (when signed out) · Search & Menu Hex Gems */}
+      <header
+        data-testid="arena-header-rank-slab"
+        className="h-[56px] shrink-0 mb-1 flex items-center justify-between gap-1.5"
+      >
+        {/* Left-to-Center Crystal Rank Capsule with overlapping 3D Faceted Diamond Hex */}
+        <div className="sb-arena-rank-slab flex-1 min-w-0 h-[46px] pl-1 pr-1.5 py-0.5 flex items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <div className="shrink-0 -ml-0.5 drop-shadow-[0_0_12px_rgba(56,189,248,0.55)]" aria-hidden="true">
+              <ArenaDiamondHexEmblem className="w-9 h-9 sm:w-10 sm:h-10" />
+            </div>
+            <div className="min-w-0 leading-tight">
+              <div className="flex items-center gap-1 min-w-0">
+                <span
+                  data-testid="arena-rank-name"
+                  className="text-[10.5px] sm:text-xs font-mono font-extrabold uppercase tracking-[0.06em] text-white truncate"
+                >
+                  {myRank
+                    ? `Global Rank #${myRank}`
+                    : effectiveAuthUser
+                    ? "Verified · Unranked"
+                    : "Local Rank · Waiting"}
+                </span>
               </div>
-              <div className="min-w-0 leading-tight">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span
-                    data-testid="arena-rank-name"
-                    className="text-[11.5px] sm:text-xs font-mono font-extrabold uppercase tracking-[0.08em] text-white truncate"
-                  >
-                    {myRank
-                      ? `Global Rank #${myRank}`
-                      : effectiveAuthUser
-                      ? "Verified · Unranked"
-                      : "Local Rank · Waiting"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono tabular-nums">
-                  <span className="font-extrabold text-white">
-                    ${markEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}
-                  </span>
-                  <span
-                    data-testid="arena-header-equity-pct"
-                    className={`font-extrabold ${
-                      sessionPnlPct >= 0 ? "text-[#00f5d4]" : "text-rose-400"
-                    }`}
-                  >
-                    ({sessionPnlPct >= 0 ? "+" : ""}
-                    {sessionPnlPct.toFixed(1)}%)
-                  </span>
-                  <span className="hidden sm:inline text-slate-500">·</span>
-                  <span className="hidden sm:inline text-[10.5px] text-cyan-200/90 whitespace-nowrap">
-                    SB IQ <strong className="text-[#00f5d4]">{humanSbIq}</strong>
-                  </span>
-                </div>
+              <div className="flex items-center gap-1 text-[10.5px] sm:text-xs font-mono tabular-nums">
+                <span className="font-extrabold text-white">
+                  ${markEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                </span>
+                <span
+                  data-testid="arena-header-equity-pct"
+                  className={`font-extrabold ${
+                    sessionPnlPct >= 0 ? "text-[#00f5d4]" : "text-rose-400"
+                  }`}
+                >
+                  ({sessionPnlPct >= 0 ? "+" : ""}
+                  {sessionPnlPct.toFixed(1)}%)
+                </span>
+                <span className="hidden sm:inline text-slate-500">·</span>
+                <span className="hidden sm:inline text-[10.5px] text-cyan-200/90 whitespace-nowrap">
+                  SB IQ <strong className="text-[#00f5d4]">{humanSbIq}</strong>
+                </span>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                const el = document.querySelector(
-                  '[data-testid="arena-persistent-leaderboard"]'
-                );
-                el?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-              data-testid="arena-hex-trophy"
-              aria-label="Jump to Arena Leaderboard"
-              title="Leaderboard"
-              className="sb-arena-trophy-orb shrink-0 cursor-pointer"
-            >
-              <Trophy className="h-4 w-4 text-[#5efce8]" aria-hidden="true" />
-            </button>
           </div>
 
-          {/* Right Hex Crystal Gems: Search & Arena Rules / Menu */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => useModalStore.getState().setIsSearchOpen(true)}
-              data-testid="arena-hex-search"
-              aria-label="Search symbols and scenarios"
-              title="Search"
-              className="sb-arena-hex-gem cursor-pointer"
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsHowToPlayOpen(true)}
-              data-testid="arena-hex-menu"
-              aria-label="Open Arena Rules and How To Play"
-              title="Arena Rules"
-              className="sb-arena-hex-gem sb-arena-hex-gem--sapphire cursor-pointer"
-            >
-              <Menu className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-        </header>
-      )}
-
-      {/* TARGET-MATCHED RAZOR-CLEAN SIMULATION PAPER MONEY STRIP (Directly above Hero Chart) */}
-      {!isPortaledMobileDeck && (
-        <div
-          role="status"
-          data-testid="arena-sim-strip"
-          className="sb-arena-sim-ribbon mb-2 px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-[11px] font-mono tracking-[0.06em] text-center"
-        >
-          <span className="text-cyan-100/90 italic truncate max-w-[240px] sm:max-w-[380px]">
-            &ldquo;{scenario.conceptPlainSummary}&rdquo;
-          </span>
-          <span className="text-cyan-400/60" aria-hidden="true">·</span>
-          <span className="font-extrabold uppercase text-[#00f5d4]">SIMULATION</span>
-          <span className="text-cyan-400/60" aria-hidden="true">·</span>
-          <span className="uppercase font-bold text-slate-200">
-            Paper money only ($100k · AI rivals)
-          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const el = document.querySelector(
+                '[data-testid="arena-persistent-leaderboard"]'
+              );
+              el?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            data-testid="arena-hex-trophy"
+            aria-label="Jump to Arena Leaderboard"
+            title="Leaderboard"
+            className="sb-arena-trophy-orb shrink-0 cursor-pointer"
+          >
+            <Trophy className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#5efce8]" aria-hidden="true" />
+          </button>
         </div>
-      )}
+
+        {/* Right Controls: Compact Sign In (when signed out, same 56px row) + Search & Menu Hex Crystal Gems */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {!effectiveAuthUser && (
+            <button
+              type="button"
+              onClick={handleOpenAuthModal}
+              data-testid="arena-header-signin-btn"
+              data-crystal-tone="cyan"
+              className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[36px] px-2 sm:px-2.5 py-1 rounded-lg text-[10.5px] sm:text-xs font-mono font-extrabold text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <LogIn className="h-3 w-3 text-[#5efce8] shrink-0" aria-hidden="true" />
+              <span className="relative z-[2] text-white">Sign In</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => useModalStore.getState().setIsSearchOpen(true)}
+            data-testid="arena-hex-search"
+            aria-label="Search symbols and scenarios"
+            title="Search"
+            className="sb-arena-hex-gem cursor-pointer"
+          >
+            <Search className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsHowToPlayOpen(true)}
+            data-testid="arena-hex-menu"
+            aria-label="Open Arena Rules and How To Play"
+            title="Arena Rules"
+            className="sb-arena-hex-gem sb-arena-hex-gem--sapphire cursor-pointer"
+          >
+            <Menu className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      {/* TARGET-MATCHED 28px RAZOR-CLEAN SIMULATION PAPER MONEY STRIP (Single line directly above Hero Chart) */}
+      <div
+        role="status"
+        data-testid="arena-sim-strip"
+        className="sb-arena-sim-ribbon h-[28px] shrink-0 mb-1.5 px-2 flex flex-nowrap items-center justify-center gap-x-1.5 text-[9.5px] sm:text-[11px] font-mono tracking-[0.04em] whitespace-nowrap overflow-hidden"
+      >
+        <span className="text-cyan-100/90 italic truncate max-w-[115px] min-[410px]:max-w-[155px] sm:max-w-[360px]">
+          &ldquo;{scenario.conceptPlainSummary}&rdquo;
+        </span>
+        <span className="text-cyan-400/60 shrink-0" aria-hidden="true">·</span>
+        <span className="font-extrabold uppercase text-[#00f5d4] shrink-0">SIMULATION</span>
+        <span className="text-cyan-400/60 shrink-0" aria-hidden="true">·</span>
+        <span className="uppercase font-bold text-slate-200 shrink-0">
+          Paper money only ($100k · AI rivals)
+        </span>
+      </div>
 
       {/* AFTER-ACTION SB IQ REPORT (Truthful Passed vs Failed Debrief + Retry/Levels/Home + Actual Duration + Explained Denominators) */}
       {afterActionReport &&
@@ -2915,84 +2997,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           layoutKey={`${mission.status}-${Boolean(mission.position)}-${isTuneOpen}-${isProDesk}-${chartZoomMode}-${Boolean(activeFlash)}-${shakeKey}`}
         />
 
-        {/* Mobile Compact Crystal Core Top Bar (active live HUD on mobile; compact when ready so Hero Chart stays immediately above fold) */}
-        <div className={`lg:hidden relative z-[4] ${isPortaledMobileDeck ? "mb-1.5" : "hidden"}`}>
-          <ArenaCrystalCore
-            coreState={coreVisualState}
-            sbIq={humanSbIq}
-            equity={markEquity}
-            pnlPct={sessionPnlPct}
-            pnlDollar={sessionPnlDollar}
-            remainingSeconds={mission.remainingSeconds}
-            variant="mobile"
-            coreAnchorRef={coreMobileAnchorRef}
-            reducedMotion={Boolean(prefersReducedMotion)}
-            mobileLiveMeta={
-              isPortaledMobileDeck
-                ? {
-                    symbol: scenario.symbol,
-                    price: currentBar.close,
-                    positionText: mission.position
-                      ? `${mission.position.side} ${mission.position.sizePct}%`
-                      : "CASH",
-                    isFinalTenSeconds,
-                    actions: (
-                      <>
-                        <button
-                          type="button"
-                          onClick={handleToggleRun}
-                          aria-label={mission.status === "RUNNING" ? "Pause" : "Resume"}
-                          className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[38px] px-2 py-1 rounded-md text-[11px] font-mono font-extrabold text-white inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          {mission.status === "RUNNING" ? (
-                            <>
-                              <Pause className="h-3.5 w-3.5 text-white shrink-0" aria-hidden="true" />
-                              <span>Pause</span>
-                            </>
-                          ) : (
-                            <>
-                              <Play className="h-3.5 w-3.5 text-white shrink-0" aria-hidden="true" />
-                              <span>Go</span>
-                            </>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleFastForward}
-                          disabled={mission.status === "COMPLETED"}
-                          aria-label="+10s Step"
-                          className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[38px] px-2 py-1 rounded-md text-[10.5px] font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 cursor-pointer"
-                        >
-                          <span className="relative z-[2] text-white">+10s</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleFinishEarly}
-                          disabled={mission.status === "COMPLETED"}
-                          aria-label="End & Score"
-                          className="sb-hologlass-btn sb-hologlass-btn--blue min-h-[38px] px-2 py-1 rounded-md text-[11px] font-mono font-extrabold text-white inline-flex items-center justify-center disabled:opacity-45 cursor-pointer"
-                        >
-                          <span className="relative z-[2] text-white">End</span>
-                        </button>
-                      </>
-                    ),
-                  }
-                : undefined
-            }
-          />
-        </div>
-
-        {/* Sleek Single-Row Mission Control Strip (compact so Hero Chart + Crystal Risk Cards + Arc Deck own first screen) */}
-        {!isPortaledMobileDeck && (
+        {/* Desktop Single-Row Mission Control Strip (mobile uses compact chart-corner overlay so zero extra vertical rows) */}
+        {!isMobileViewport && (
           <div
-            className={`relative z-[4] flex flex-col xl:flex-row xl:items-center justify-between ${
+            className={`relative z-[6] flex flex-col xl:flex-row xl:items-center justify-between ${
               isLiveMission ? "gap-1.5 pb-1 mb-1.5 lg:gap-2 lg:pb-1 lg:mb-1.5" : "gap-1.5 pb-2 mb-2"
             } border-b border-cyan-400/15`}
           >
             <div
-              className={`${
-                isLiveMission ? "hidden lg:block" : "hidden lg:block"
-              } space-y-1 min-w-0 flex-1`}
+              className="hidden lg:block space-y-1 min-w-0 flex-1"
             >
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono uppercase tracking-[0.12em] text-[#00f5d4]">
                 <Target className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -3408,13 +3421,22 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             </div>
           </div>
 
-          {/* CENTER STAGE (order-1 on mobile, lg:order-2 lg:col-span-6): HERO ROLLING CHART + SLIM RIVAL BAR + ARCADE DECK */}
+          {/* CENTER STAGE (order-1 on mobile, lg:order-2 lg:col-span-6): HERO ROLLING CHART + INLINE RISK & ARCADE DECK + 24px STAGE FOOTER */}
           <div
-            className={`order-1 lg:order-2 lg:col-span-6 ${
-              isLiveMission ? "space-y-1.5" : "space-y-2 lg:space-y-2.5"
-            } min-w-0`}
+            data-testid="arena-viewport-stage"
+            className={`order-1 lg:order-2 lg:col-span-6 min-w-0 ${
+              isMobileViewport
+                ? `sb-arena-viewport-stage flex flex-col justify-between gap-1.5 ${
+                    isLiveMission
+                      ? "h-[calc(100dvh-92px)] max-h-[calc(100dvh-92px)] overflow-hidden pb-[calc(76px+env(safe-area-inset-bottom,0px))]"
+                      : "min-h-[calc(100dvh-96px)] pb-[calc(76px+env(safe-area-inset-bottom,0px))]"
+                  }`
+                : isLiveMission
+                ? "space-y-1.5"
+                : "space-y-2 lg:space-y-2.5"
+            }`}
           >
-            <div ref={chartAnchorRef}>
+            <div ref={chartAnchorRef} className="shrink-0">
               <SoloOpsChart
                 scenario={scenario}
                 tick={mission.tick}
@@ -3429,68 +3451,17 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 flashEvent={activeFlash}
                 isRunning={mission.status === "RUNNING"}
                 isFinalTenSeconds={isFinalTenSeconds}
-                compactMobile={isLiveMission}
-                compactTuneOpen={isPortaledMobileDeck && isTuneOpen}
+                compactMobile={isMobileViewport}
+                compactTuneOpen={isMobileViewport && isTuneOpen}
                 zoomMode={chartZoomMode}
                 onToggleZoomMode={() =>
                   setChartZoomMode((m) => (m === "FOLLOW" ? "FULL" : "FOLLOW"))
                 }
                 simpleMode={!isProDesk}
                 isMobileViewport={isMobileViewport}
+                mobileControlsOverlay={mobileChartControlsOverlay}
               />
             </div>
-
-            {/* Mobile Slim 1-Row Rival Bar (fits single zero-scroll 390x844 screen cleanly below Hero Chart) */}
-            {isLiveMission && (
-              <div
-                ref={mobileLeaderboardAnchorRef}
-                className="lg:hidden sb-crystal-cut sb-crystal-cut--cyan px-1.5 py-1 flex items-center gap-1 overflow-x-auto no-scrollbar"
-                data-testid="mobile-top3-leaderboard"
-              >
-                <span className="relative z-[4] inline-flex items-center gap-1 text-[9px] font-mono font-extrabold uppercase tracking-wider text-[#00f5d4] shrink-0">
-                  <Trophy className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>
-                    Top 3<span className="sr-only"> Live</span>
-                  </span>
-                </span>
-                <div className="flex items-center gap-1 flex-1 min-w-0 justify-between">
-                  {liveLeaderboard.slice(0, 3).map((entry) => {
-                    const entryColor = resolveRivalCrystalColor(entry.id, entry.accentColor);
-                    const shortName =
-                      entry.name === "Diamond Hands"
-                        ? "Dmnd"
-                        : entry.name === "Paper Hands"
-                        ? "Paper"
-                        : entry.name;
-                    return (
-                      <div
-                        key={`m3-${entry.id}`}
-                        className={`sb-crystal-gem-pill border px-2 py-0.5 flex items-center gap-1 text-[10px] font-mono tabular-nums whitespace-nowrap ${
-                          entry.isHuman
-                            ? "border-[#00f5d4]/80 bg-[#072330] text-white font-extrabold"
-                            : entry.isLiquidated
-                            ? "border-rose-500/60 bg-[#250811] text-rose-200"
-                            : "border-white/15 bg-[#030812] text-slate-200"
-                        }`}
-                      >
-                        <span className="relative z-[4] text-slate-300 font-bold">#{entry.rank}</span>
-                        <span
-                          className="relative z-[4] h-1.5 w-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: entryColor }}
-                        />
-                        <span className="relative z-[4] font-bold text-white">{shortName}</span>
-                        <span className="relative z-[4] text-[#00f5d4] font-extrabold">{entry.sbIq}</span>
-                      </div>
-                    );
-                  })}
-                  {fomoStation.isLiquidated && (
-                    <span className="relative z-[4] sb-crystal-gem-pill border border-rose-500/70 bg-[#2b0812] px-1.5 py-0.5 text-[9px] font-mono font-extrabold text-rose-300 shrink-0">
-                      LIQ
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
 
             {/* Pro Desk Only: 4-Stat Account Telemetry HUD (hidden in beginner Simple Arcade default) */}
             {isProDesk && !isMobileViewport && (
@@ -3573,13 +3544,63 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               </div>
             )}
 
-            {/* TOUCH-FIRST SIMPLE ARCADE EXECUTION DECK
-                Portaled directly to document.body during mobile live mission (pinned cleanly above BottomNav),
-                rendered inline directly beneath the Hero Chart on desktop / pre-game / debrief */}
-            {isPortaledMobileDeck ? (
-              createPortal(executionDeckNode, document.body)
-            ) : (
-              <div ref={deckAnchorRef}>{executionDeckNode}</div>
+            {/* INLINE TOUCH-FIRST SIMPLE ARCADE EXECUTION DECK (Never portaled; stays rock-solid inside 100dvh stage) */}
+            <div ref={deckAnchorRef} className="shrink-0">
+              {executionDeckNode}
+            </div>
+
+            {/* 24px Mobile Stage Footer Strip (pre-mission: honest simulated rivals bar; live mission: inline Top 3 Live standings) */}
+            {isMobileViewport && (
+              <div
+                ref={mobileLeaderboardAnchorRef}
+                data-testid={isLiveMission ? "mobile-top3-leaderboard" : "arena-stage-footer-strip"}
+                className="lg:hidden h-[24px] shrink-0 px-2 rounded-md border border-cyan-400/25 bg-[#030f1e]/92 flex items-center justify-between gap-1.5 overflow-hidden text-[9.5px] font-mono tabular-nums"
+              >
+                {isLiveMission ? (
+                  <>
+                    <span className="inline-flex items-center gap-1 font-extrabold uppercase tracking-wider text-[#00f5d4] shrink-0">
+                      <Trophy className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>
+                        Top 3<span className="sr-only"> Live</span>
+                      </span>
+                    </span>
+                    <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+                      {liveLeaderboard.slice(0, 3).map((entry) => {
+                        const entryColor = resolveRivalCrystalColor(entry.id, entry.accentColor);
+                        return (
+                          <span
+                            key={`m3-${entry.id}`}
+                            className={`inline-flex items-center gap-1 whitespace-nowrap ${
+                              entry.isHuman
+                                ? "text-white font-extrabold"
+                                : entry.isLiquidated
+                                ? "text-rose-300"
+                                : "text-slate-200"
+                            }`}
+                          >
+                            <span className="text-slate-400 font-bold">#{entry.rank}</span>
+                            <span
+                              className="h-1.5 w-1.5 rounded-full shrink-0"
+                              style={{ backgroundColor: entryColor }}
+                            />
+                            <span className="font-bold truncate max-w-[74px]">{entry.name}</span>
+                            <span className="text-[#00f5d4] font-extrabold">{entry.sbIq}</span>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <div className="w-full flex items-center justify-between gap-1.5 uppercase tracking-[0.06em] whitespace-nowrap overflow-hidden">
+                    <span className="text-[#00f5d4] font-extrabold shrink-0">
+                      SIMULATED RIVALS · 4 BOTS · LOCAL
+                    </span>
+                    <span className="text-slate-300 truncate">
+                      PAPER SIMULATION ONLY
+                    </span>
+                  </div>
+                )}
+              </div>
             )}
           </div>
 
@@ -4272,8 +4293,8 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </div>
       </section>
 
-      {/* GLOBAL VERIFIED LEADERBOARD (Surfaced directly beneath Cockpit — zero hunting past 400 levels) */}
-      {!isLiveMission && !isPortaledMobileDeck && (
+      {/* GLOBAL VERIFIED LEADERBOARD (Below the fold on mobile; hidden during live mission so zero scroll) */}
+      {!isLiveMission && !isMobileLive && (
         <ArenaPersistentLeaderboard
           activeBoard={activeBoard}
           onSelectBoard={(b) => setActiveBoard(b)}
@@ -4322,7 +4343,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         )}
 
       {/* PRO DESK ONLY: Simulated Market Telemetry Strip (bps, depth, flow skew hidden in beginner Simple Arcade default) */}
-      {isProDesk && !isPortaledMobileDeck && (
+      {isProDesk && !isMobileLive && (
         <section
           className="sb-terminal-card sb-arena-frame sb-accent-cyan p-4 sm:p-5 mb-5 scroll-mt-32"
           aria-label="Simulated Market Telemetry"
@@ -4417,7 +4438,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       )}
 
       {/* BATTLEFIELD + OPERATORS + TRUST LEDGER (hidden during zero-scroll mobile live round) */}
-      {!isPortaledMobileDeck && (
+      {!isMobileLive && (
         <>
         <section className="sb-terminal-card sb-arena-frame sb-arena-crystal-panel sb-accent-cyan p-4 sm:p-5 mb-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">

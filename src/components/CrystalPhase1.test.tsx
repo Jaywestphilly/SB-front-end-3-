@@ -101,13 +101,15 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
         onOpenLinktree={vi.fn()}
         onOpenShare={vi.fn()}
         onOpenAuth={vi.fn()}
-        onOpenBloombergTerminal={vi.fn()}
-        onToggleDayMode={vi.fn()}
         onSelectTab={onSelectTab}
       />
     );
 
     expect(screen.getByTestId("crystal-brand-emblem")).toBeInTheDocument();
+
+    // TERMINAL front-door gem and Day Mode toggle are permanently removed
+    expect(screen.queryByRole("button", { name: /terminal/i })).not.toBeInTheDocument();
+    expect(screen.queryByTitle(/day mode/i)).not.toBeInTheDocument();
 
     // Desktop COPILOT (sapphire) & MY BLOC (teal)
     const copilotBtn = screen.getByRole("button", { name: /copilot/i });
@@ -170,18 +172,18 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(tray.className).toContain("sb-crystal-dock-tray");
 
     const arena = screen.getByRole("link", { name: /^arena$/i });
-    const markets = screen.getByRole("button", { name: /^markets$/i });
+    const build = screen.getByRole("link", { name: /^build$/i });
     const shop = screen.getByRole("link", { name: /^shop$/i });
     const devs = screen.getByRole("button", { name: /^devs$/i });
     const more = screen.getByRole("button", { name: /^more$/i });
 
     expect(arena).toHaveAttribute("data-crystal-tone", "cyan");
-    expect(markets).toHaveAttribute("data-crystal-tone", "emerald");
+    expect(build).toHaveAttribute("data-crystal-tone", "emerald");
     expect(shop).toHaveAttribute("data-crystal-tone", "sapphire");
     expect(devs).toHaveAttribute("data-crystal-tone", "sapphire");
     expect(more).toHaveAttribute("data-crystal-tone", "diamond");
 
-    for (const el of [arena, markets, shop, devs, more]) {
+    for (const el of [arena, build, shop, devs, more]) {
       expect(el.className).toContain("sb-crystal-dock-keycap");
       expect(el.className).toContain("min-w-[44px]");
       expect(el.className).toContain("min-h-[52px]");
@@ -380,8 +382,8 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(css).toContain(".sb-command-space-bg");
     expect(css).toContain(".sb-command-space-menu");
     expect(css).toContain(".sb-hero-caustic-aura");
-    expect(css).toContain('html.day-mode [data-testid="crystal-mobile-menu"]');
-    expect(css).toContain("html.day-mode .sb-crystal-card-shell");
+    // Dark Crystal Only: zero html.day-mode rules remain
+    expect(css).not.toContain("html.day-mode");
     expect(css).toContain(".sb-crystal-slab--amethyst");
     expect(css).toContain(".sb-crystal-slab--topaz");
     expect(css).toContain(".sb-crystal-card");

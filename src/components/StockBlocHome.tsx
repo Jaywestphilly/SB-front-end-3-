@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   Target,
   Trophy,
+  Wrench,
   Youtube,
 } from "lucide-react";
 import { StockTicker, ViewTab } from "../types";
@@ -641,15 +642,14 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
             >
               Stock Bloc.
               <span className="block text-[#00f5d4] mt-0.5 sm:mt-1">
-                Markets, Filings &amp; Gear.
+                Arena, YouTube, Merch &amp; Build.
               </span>
             </h1>
 
             <p className="text-xs sm:text-base font-sans text-[#cde2f0] leading-snug sm:leading-relaxed max-w-xl">
-              Watch Jay&apos;s latest deep dives directly from the{" "}
+              Play the 90-second paper-trading Arena, watch Jay&apos;s latest{" "}
               <span className="font-mono text-[#00f5d4]">@stockbloc</span>{" "}
-              channel, shop official Bloc Picks apparel, and check live SEC
-              filing triggers below.
+              deep dives, shop official Bloc Picks merch, or build with Stock Bloc.
             </p>
 
             {/* Primary & Secondary CTAs — shared sb-crystal-slab crystal bars */}
@@ -704,6 +704,26 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                   <span className="sb-glow-sapphire">Shop Bloc Picks</span>
                 </span>
                 <ArrowRight className="w-4 h-4 shrink-0 text-[#bae6fd] sm:hidden" aria-hidden="true" />
+              </a>
+
+              <a
+                href="/build"
+                data-testid="home-hero-build-cta"
+                data-crystal-tone="teal"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  onSelectTab("build_hire");
+                }}
+                className="sb-x-cta sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--interactive inline-flex items-center justify-center gap-2 xeno-cmd-btn font-alien-hud font-bold text-xs sm:text-sm uppercase tracking-[0.08em] text-white cursor-pointer"
+              >
+                <CrystalFacetsOverlay />
+                <span className="inline-flex items-center gap-2.5">
+                  <Wrench className="w-4 h-4 shrink-0 text-teal-200 drop-shadow-[0_0_8px_rgba(20,184,166,0.8)]" aria-hidden="true" />
+                  <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">Build With Stock Bloc</span>
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0 text-teal-100" aria-hidden="true" />
               </a>
             </div>
           </div>

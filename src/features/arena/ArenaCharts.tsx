@@ -28,6 +28,7 @@ interface SoloOpsChartProps {
   onToggleZoomMode?: () => void;
   simpleMode?: boolean;
   isMobileViewport?: boolean;
+  mobileControlsOverlay?: React.ReactNode;
 }
 
 const EXPLOSION_SHARDS: ReadonlyArray<{ sx: string; sy: string; color: string }> = [
@@ -69,6 +70,15 @@ function getRivalGlyphKind(idOrLabel: string): RivalGlyphKind {
   if (key.includes("diamond")) return "diamond";
   if (key.includes("paper")) return "plane";
   return "you";
+}
+
+function getFullRivalChartName(idOrLabel: string, fallback: string): string {
+  const key = idOrLabel.toLowerCase();
+  if (key.includes("aegis")) return "AEGIS";
+  if (key.includes("fomo")) return "FOMO";
+  if (key.includes("diamond")) return "DIAMOND HANDS";
+  if (key.includes("paper")) return "PAPER HANDS";
+  return fallback.toUpperCase();
 }
 
 function renderSvgRivalGlyph(kind: RivalGlyphKind, x: number, y: number, color: string, scale = 1) {
@@ -239,14 +249,20 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   onToggleZoomMode,
   simpleMode = true,
   isMobileViewport = false,
+  mobileControlsOverlay,
 }) => {
   const safeTick = Math.max(0, Math.min(tick, scenario.bars.length - 1));
   const totalSlots = Math.max(scenario.bars.length - 1, 1);
+  // Seed opening candlesticks + white-hot curve + 4 rival tendrils pre-mission so the chart is alive immediately
+  const isPreMissionPreview = safeTick === 0 && !position && trades.length === 0;
+  const renderTick = isPreMissionPreview
+    ? Math.min(18, scenario.bars.length - 1)
+    : safeTick;
 
   // Rolling 28s live follow window (default) vs Full 90s overview
   const isFollowZoom = zoomMode === "FOLLOW";
   const windowEnd = isFollowZoom
-    ? Math.max(ROLLING_WINDOW_SECONDS - 2, Math.min(totalSlots, safeTick + 4))
+    ? Math.max(ROLLING_WINDOW_SECONDS - 2, Math.min(totalSlots, renderTick + 4))
     : totalSlots;
   const windowStart = isFollowZoom
     ? Math.max(0, windowEnd - ROLLING_WINDOW_SECONDS)
@@ -256,11 +272,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   // Compute tight Y-axis price bounds around active window bars + SL/TP goal/safety rails (NEVER distorted by rival trails)
   const yScaleEnd = Math.min(
     scenario.bars.length,
-    Math.max(windowStart + 12, safeTick + 1)
+    Math.max(windowStart + 14, renderTick + 1)
   );
   const visibleBars = scenario.bars.slice(windowStart, yScaleEnd);
-  const currentBar = scenario.bars[safeTick];
-  const prevBar = scenario.bars[Math.max(0, safeTick - 1)];
+  const currentBar = scenario.bars[renderTick];
+  const prevBar = scenario.bars[Math.max(0, renderTick - 1)];
   const sessionDeltaPct =
     ((currentBar.close - scenario.basePrice) / scenario.basePrice) * 100;
   const barDeltaPct =
@@ -346,13 +362,13 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const yMin = minPrice - padY;
   const yMax = maxPrice + padY;
 
-  // Edge-to-edge viewBox matched to mobile (1.35:1) and desktop hero (1.95:1) so candles never letterbox
-  const width = isMobileViewport ? 430 : 760;
-  const height = isMobileViewport ? 316 : 388;
-  const marginLeft = isMobileViewport ? 10 : 14;
-  const marginRight = isMobileViewport ? 70 : 88;
-  const marginTop = 22;
-  const marginBottom = 24;
+  // Edge-to-edge viewBox matched to mobile 34dvh stage and desktop hero so candles never letterbox
+  const width = isMobileViewport ? 440 : 760;
+  const height = isMobileViewport ? 286 : 388;
+  const marginLeft = isMobileViewport ? 8 : 14;
+  const marginRight = isMobileViewport ? 66 : 88;
+  const marginTop = isMobileViewport ? (mobileControlsOverlay ? 38 : 20) : 22;
+  const marginBottom = isMobileViewport ? 36 : 24;
   const plotW = width - marginLeft - marginRight;
   const plotH = height - marginTop - marginBottom;
 
@@ -363,7 +379,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const toY = (price: number) =>
     marginTop + ((yMax - price) / Math.max(yMax - yMin, 0.01)) * plotH;
 
-  const activeBars = scenario.bars.slice(windowStart, safeTick + 1);
+  const activeBars = scenario.bars.slice(windowStart, renderTick + 1);
   const priceCurvePoints = activeBars.map((b) => ({
     x: toX(b.tick),
     y: toY(b.close),
@@ -385,27 +401,53 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const rivalTendrilSeries = characters
     .map((ch, idx) => {
       const color = resolveRivalCrystalColor(ch.id, ch.accentColor);
-      const series = ch.equitySeries ?? [];
+      const rawSeries = ch.equitySeries ?? [];
+      // Distinct lane baseline offsets so all 4 trails fan cleanly across the chart even pre-mission
+      const laneOffsetPx = (idx - 1.5) * (isMobileViewport ? 14 : 16);
+      const endIdx = Math.min(renderTick, scenario.bars.length - 1);
+
+      let series = rawSeries;
+      if (isPreMissionPreview && rawSeries.length < 2 && endIdx >= 1) {
+        // Deterministic opening preview fan anchored to scenario opening bars
+        const betaByIdx = [0.65, 1.55, 0.95, -0.85];
+        const driftByIdx = [0.22, -0.18, 0.1, -0.26];
+        const beta = betaByIdx[idx % betaByIdx.length];
+        const drift = driftByIdx[idx % driftByIdx.length];
+        const preview: number[] = [];
+        for (let t = 0; t <= endIdx; t++) {
+          const bar = scenario.bars[t];
+          const pctMove =
+            scenario.basePrice > 0
+              ? ((bar.close - scenario.basePrice) / scenario.basePrice) * 100
+              : 0;
+          preview.push(100 + pctMove * beta + t * drift);
+        }
+        series = preview;
+      }
+
       if (series.length < 2) return null;
-      // Subtle lane baseline offsets so identical starting equities (100) still fan visibly across the command space
-      const laneOffsetPx = (idx - 1.5) * (isMobileViewport ? 6 : 8);
+
       let minEq = 100;
       let maxEq = 100;
       for (const chItem of characters) {
         const s = chItem.equitySeries ?? [];
-        for (let i = windowStart; i <= Math.min(safeTick, s.length - 1); i++) {
+        for (let i = windowStart; i <= Math.min(renderTick, s.length - 1); i++) {
           if (s[i] < minEq) minEq = s[i];
           if (s[i] > maxEq) maxEq = s[i];
         }
       }
+      for (let i = windowStart; i <= Math.min(endIdx, series.length - 1); i++) {
+        if (series[i] < minEq) minEq = series[i];
+        if (series[i] > maxEq) maxEq = series[i];
+      }
       const eqHalfSpan = Math.max(8, Math.max(Math.abs(maxEq - 100), Math.abs(100 - minEq)) * 1.18);
-      const eqCenterY = marginTop + plotH * 0.52 + laneOffsetPx;
-      const eqScaleH = plotH * 0.36;
+      const eqCenterY = marginTop + plotH * 0.50 + laneOffsetPx;
+      const eqScaleH = plotH * 0.34;
 
       const pts: Array<{ x: number; y: number }> = [];
-      const endIdx = Math.min(safeTick, series.length - 1);
-      const step = endIdx - windowStart > 36 ? 2 : 1;
-      for (let t = windowStart; t <= endIdx; t += step) {
+      const cappedEndIdx = Math.min(renderTick, series.length - 1);
+      const step = cappedEndIdx - windowStart > 36 ? 2 : 1;
+      for (let t = windowStart; t <= cappedEndIdx; t += step) {
         const eqVal = series[t] ?? 100;
         const norm = (eqVal - 100) / eqHalfSpan;
         const y = Math.max(
@@ -414,11 +456,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         );
         pts.push({ x: toX(t), y });
       }
-      if (pts.length > 0 && (endIdx - windowStart) % step !== 0) {
-        const eqVal = series[endIdx] ?? 100;
+      if (pts.length > 0 && (cappedEndIdx - windowStart) % step !== 0) {
+        const eqVal = series[cappedEndIdx] ?? 100;
         const norm = (eqVal - 100) / eqHalfSpan;
         pts.push({
-          x: toX(endIdx),
+          x: toX(cappedEndIdx),
           y: Math.max(
             marginTop + 14,
             Math.min(marginTop + plotH - 14, eqCenterY - norm * eqScaleH)
@@ -428,7 +470,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       if (pts.length < 2) return null;
       return {
         id: ch.id,
-        shortLabel: ch.shortLabel,
+        fullLabel: getFullRivalChartName(ch.id, ch.name),
         color,
         glyph: getRivalGlyphKind(ch.id),
         isLiquidated: ch.isLiquidated,
@@ -565,13 +607,15 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     isLiq: boolean;
   };
 
-  const charScale = isMobileViewport ? 7.1 : 8.4;
-  const pillH = isMobileViewport ? 24 : 27;
-  const pillFontSize = isMobileViewport ? 10.2 : 11.8;
-  const iconPad = isMobileViewport ? 24 : 28;
+  const charScale = isMobileViewport ? 6.2 : 7.8;
+  const pillH = isMobileViewport ? 22 : 26;
+  const pillFontSize = isMobileViewport ? 9.4 : 11.2;
+  const iconPad = isMobileViewport ? 22 : 28;
 
   const fixedObstacles: Array<{ boxX: number; boxY: number; boxW: number; boxH: number }> = [];
-  if (compactMobile && onToggleZoomMode) {
+  if (isMobileViewport && mobileControlsOverlay) {
+    fixedObstacles.push({ boxX: marginLeft, boxY: 0, boxW: plotW, boxH: marginTop + 4 });
+  } else if (compactMobile && onToggleZoomMode) {
     fixedObstacles.push({ boxX: marginLeft, boxY: marginTop, boxW: 148, boxH: 34 });
   }
   if (activeTargetPrice !== null && tpBandY !== null) {
@@ -606,15 +650,16 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     const ey = Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, toY(ev.price)));
     const isLiq = ev.type === "LIQUIDATED";
     const station = characterById.get(ev.characterId);
-    const eqTag = station ? ` ${formatCompactEquity(station.simulatedEquity)}` : "";
+    const fullName = getFullRivalChartName(ev.characterId, ev.shortLabel);
+    const eqTag = !isMobileViewport && station ? ` ${formatCompactEquity(station.simulatedEquity)}` : "";
     const label = isLiq
-      ? `${ev.shortLabel}${eqTag} LIQ!`
-      : `${ev.shortLabel}${eqTag} ${ev.badge}`;
+      ? `${fullName}${eqTag} LIQ!`
+      : `${fullName}${eqTag} ${ev.badge}`;
     const boxW = Math.max(
-      isMobileViewport ? 104 : 122,
-      Math.min(isMobileViewport ? 164 : 206, Math.ceil(label.length * charScale + 16 + iconPad))
+      isMobileViewport ? 86 : 118,
+      Math.ceil(label.length * charScale + 14 + iconPad)
     );
-    const desiredY = isLiq ? ey - 40 : ey + 16;
+    const desiredY = isLiq ? ey - 36 : ey + 14;
     const evCrystalColor = resolveRivalCrystalColor(ev.characterId, ev.accentColor);
     chartCallouts.push({
       id: ev.id,
@@ -634,11 +679,13 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     });
   }
 
-  const racingOffsets: Record<string, { dx: number; dy: number }> = {
-    "char-aegis": { dx: 14, dy: -42 },
-    "char-diamond": { dx: 14, dy: 16 },
-    "char-paper": { dx: isMobileViewport ? -112 : -144, dy: 18 },
-    "char-fomo": { dx: isMobileViewport ? -112 : -144, dy: -42 },
+  // Spread the 4 full-name rival labels across 4 distinct non-overlapping quadrants so they never stack or clip
+  const tendrilTipById = new Map(rivalTendrilSeries.map((rt) => [rt.id, rt.tip]));
+  const quadrantAnchors: Record<string, { xRatio: number; yRatio: number }> = {
+    "char-aegis": { xRatio: 0.03, yRatio: 0.14 },
+    "char-fomo": { xRatio: 0.64, yRatio: 0.14 },
+    "char-diamond": { xRatio: 0.03, yRatio: 0.74 },
+    "char-paper": { xRatio: 0.58, yRatio: 0.74 },
   };
 
   for (const ch of characters) {
@@ -649,20 +696,28 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     ) {
       continue;
     }
-    const cx = toClampedX(ch.markerTick);
-    const cy = Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, toY(ch.markerPrice)));
-    const off = racingOffsets[ch.id] ?? { dx: 14, dy: -28 };
-    const label = `${ch.shortLabel} ${formatCompactEquity(ch.simulatedEquity)}`;
+    const tip = tendrilTipById.get(ch.id);
+    const cx = tip ? tip.x : toClampedX(ch.markerTick);
+    const cy = tip
+      ? tip.y
+      : Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, toY(ch.markerPrice)));
+    const fullName = getFullRivalChartName(ch.id, ch.name);
+    const label = isMobileViewport
+      ? fullName
+      : `${fullName} ${formatCompactEquity(ch.simulatedEquity)}`;
     const boxW = Math.max(
-      isMobileViewport ? 98 : 118,
-      Math.min(isMobileViewport ? 140 : 168, Math.ceil(label.length * charScale + 15 + iconPad))
+      isMobileViewport ? 72 : 112,
+      Math.ceil(label.length * charScale + 14 + iconPad)
     );
+    const quad = quadrantAnchors[ch.id] ?? { xRatio: 0.2, yRatio: 0.35 };
+    const preferredX = marginLeft + plotW * quad.xRatio;
+    const preferredY = marginTop + plotH * quad.yRatio;
     const boxX = Math.min(
-      Math.max(marginLeft + 4, cx + off.dx),
+      Math.max(marginLeft + 4, preferredX),
       width - marginRight - boxW - 4
     );
     const boxY = Math.min(
-      Math.max(marginTop + 4, cy + off.dy),
+      Math.max(marginTop + 4, preferredY),
       marginTop + plotH - pillH - 4
     );
     const chCrystalColor = resolveRivalCrystalColor(ch.id, ch.accentColor);
@@ -689,7 +744,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     const ux = toClampedX(currentBar.tick);
     const uy = Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, currentPriceY));
     const label = `YOU ${formatCompactEquity(humanEquity)}`;
-    const boxW = Math.max(isMobileViewport ? 90 : 110, Math.ceil(label.length * charScale + 16 + iconPad));
+    const boxW = Math.max(isMobileViewport ? 82 : 110, Math.ceil(label.length * charScale + 14 + iconPad));
     const boxX = Math.min(
       Math.max(marginLeft + 4, ux + 12),
       width - marginRight - boxW - 4
@@ -879,108 +934,153 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         </div>
       </div>
 
-      {/* Live Plain-English Concept & Character Lesson Callout Bar (strict crystal cut, zero amber) */}
-      <div
-        key={`callout-${calloutKey}`}
-        className={`relative z-[4] arena-feed-pop sb-crystal-cut px-2.5 py-1.5 lg:px-3 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs transition-colors duration-300 ${
-          flashEvent === "LIQUIDATION" ||
-          flashEvent === "STOP_LOSS" ||
-          flashEvent === "TAKE_PROFIT_RECKLESS" ||
-          (!showConceptCallout &&
-            (latestCharEvent?.type === "LIQUIDATED" || latestCharEvent?.type === "PANIC_SELL")) ||
-          (showConceptCallout &&
-            (latestConceptEvent?.tone === "rose" || latestConceptEvent?.tone === "amber"))
-            ? "sb-crystal-cut--crimson text-rose-100"
-            : flashEvent === "TAKE_PROFIT" ||
-              (showConceptCallout && latestConceptEvent?.tone === "emerald")
-            ? "sb-crystal-cut--emerald text-emerald-50"
-            : !showConceptCallout &&
-              (latestCharEvent?.type === "TAKE_PROFIT" || latestCharEvent?.type === "HOLD")
-            ? "sb-crystal-cut--cyan text-cyan-50"
-            : "sb-crystal-cut--sapphire text-slate-100"
-        }`}
-        data-testid="chart-lesson-callout"
-      >
-        {flashEvent === "STOP_LOSS" ? (
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-rose-500/25 text-rose-200 border border-rose-400/70">
-              STOP HIT
-            </span>
-            <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
-              Safety net closed your trade early — account saved from deeper loss.
-            </span>
-          </div>
-        ) : flashEvent === "TAKE_PROFIT" ? (
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-emerald-500/25 text-emerald-200 border border-emerald-400/70">
-              GOAL HIT
-            </span>
-            <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
-              Take Profit filled on plan — green burst locked your gain!
-            </span>
-          </div>
-        ) : flashEvent === "TAKE_PROFIT_RECKLESS" ? (
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-rose-500/25 text-rose-200 border border-rose-400/75">
-              LUCKY TP · CAP ACTIVE
-            </span>
-            <span className="font-semibold text-rose-50 leading-tight line-clamp-2 sm:truncate">
-              Lucky TP hit without a safety net or oversized bet — Discipline Cap active.
-            </span>
-          </div>
-        ) : showConceptCallout && latestConceptEvent ? (
-          <>
+      {/* Desktop Live Plain-English Concept & Character Lesson Callout Bar (mobile tucks slim bar inside chart surface so total height stays 34dvh) */}
+      {!isMobileViewport && (
+        <div
+          key={`callout-${calloutKey}`}
+          className={`relative z-[4] arena-feed-pop sb-crystal-cut px-2.5 py-1.5 lg:px-3 flex items-center justify-between gap-2 text-[11.5px] sm:text-xs transition-colors duration-300 ${
+            flashEvent === "LIQUIDATION" ||
+            flashEvent === "STOP_LOSS" ||
+            flashEvent === "TAKE_PROFIT_RECKLESS" ||
+            (!showConceptCallout &&
+              (latestCharEvent?.type === "LIQUIDATED" || latestCharEvent?.type === "PANIC_SELL")) ||
+            (showConceptCallout &&
+              (latestConceptEvent?.tone === "rose" || latestConceptEvent?.tone === "amber"))
+              ? "sb-crystal-cut--crimson text-rose-100"
+              : flashEvent === "TAKE_PROFIT" ||
+                (showConceptCallout && latestConceptEvent?.tone === "emerald")
+              ? "sb-crystal-cut--emerald text-emerald-50"
+              : !showConceptCallout &&
+                (latestCharEvent?.type === "TAKE_PROFIT" || latestCharEvent?.type === "HOLD")
+              ? "sb-crystal-cut--cyan text-cyan-50"
+              : "sb-crystal-cut--sapphire text-slate-100"
+          }`}
+          data-testid="chart-lesson-callout"
+        >
+          {flashEvent === "STOP_LOSS" ? (
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-cyan-500/20 text-[#00f5d4] border border-[#00f5d4]/55">
-                {latestConceptEvent.conceptName}
+              <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-rose-500/25 text-rose-200 border border-rose-400/70">
+                STOP HIT
               </span>
               <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
-                {latestConceptEvent.lesson}
+                Safety net closed your trade early — account saved from deeper loss.
               </span>
             </div>
-            <span className="font-mono text-[10.5px] tabular-nums text-slate-300 shrink-0 hidden sm:inline">
-              {latestConceptEvent.timeLabel} · ${latestConceptEvent.price.toFixed(2)}
-            </span>
-          </>
-        ) : latestCharEvent ? (
-          <>
+          ) : flashEvent === "TAKE_PROFIT" ? (
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <span
-                className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0"
-                style={{
-                  backgroundColor: `${latestCharCrystalColor}26`,
-                  color: latestCharCrystalColor,
-                  border: `1px solid ${latestCharCrystalColor}66`,
-                }}
-              >
-                {latestCharEvent.characterName}
+              <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-emerald-500/25 text-emerald-200 border border-emerald-400/70">
+                GOAL HIT
               </span>
               <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
-                {latestCharEvent.lesson}
+                Take Profit filled on plan — green burst locked your gain!
               </span>
             </div>
-            <span className="font-mono text-[10.5px] tabular-nums text-slate-300 shrink-0 hidden sm:inline">
-              {latestCharEvent.timeLabel} · ${latestCharEvent.price.toFixed(2)}
-            </span>
-          </>
-        ) : (
-          <div className="flex items-center gap-1.5 text-slate-200 min-w-0">
-            <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#00f5d4] shrink-0">
-              {scenario.conceptName}
-            </span>
-            <span className="leading-tight line-clamp-2 sm:truncate">{scenario.conceptPlainSummary}</span>
-          </div>
-        )}
-      </div>
+          ) : flashEvent === "TAKE_PROFIT_RECKLESS" ? (
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-rose-500/25 text-rose-200 border border-rose-400/75">
+                LUCKY TP · CAP ACTIVE
+              </span>
+              <span className="font-semibold text-rose-50 leading-tight line-clamp-2 sm:truncate">
+                Lucky TP hit without a safety net or oversized bet — Discipline Cap active.
+              </span>
+            </div>
+          ) : showConceptCallout && latestConceptEvent ? (
+            <>
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <span className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0 bg-cyan-500/20 text-[#00f5d4] border border-[#00f5d4]/55">
+                  {latestConceptEvent.conceptName}
+                </span>
+                <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
+                  {latestConceptEvent.lesson}
+                </span>
+              </div>
+              <span className="font-mono text-[10.5px] tabular-nums text-slate-300 shrink-0 hidden sm:inline">
+                {latestConceptEvent.timeLabel} · ${latestConceptEvent.price.toFixed(2)}
+              </span>
+            </>
+          ) : latestCharEvent ? (
+            <>
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <span
+                  className="sb-crystal-gem-pill font-mono text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 shrink-0"
+                  style={{
+                    backgroundColor: `${latestCharCrystalColor}26`,
+                    color: latestCharCrystalColor,
+                    border: `1px solid ${latestCharCrystalColor}66`,
+                  }}
+                >
+                  {latestCharEvent.characterName}
+                </span>
+                <span className="font-semibold text-white leading-tight line-clamp-2 sm:truncate">
+                  {latestCharEvent.lesson}
+                </span>
+              </div>
+              <span className="font-mono text-[10.5px] tabular-nums text-slate-300 shrink-0 hidden sm:inline">
+                {latestCharEvent.timeLabel} · ${latestCharEvent.price.toFixed(2)}
+              </span>
+            </>
+          ) : (
+            <div className="flex items-center gap-1.5 text-slate-200 min-w-0">
+              <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#00f5d4] shrink-0">
+                {scenario.conceptName}
+              </span>
+              <span className="leading-tight line-clamp-2 sm:truncate">{scenario.conceptPlainSummary}</span>
+            </div>
+          )}
+        </div>
+      )}
 
-      {/* HERO Dark Command-Space Crystal SVG Chart Surface */}
+      {/* HERO Dark Command-Space Crystal SVG Chart Surface (exact 34dvh on mobile) */}
       <div
         className={`sb-crystal-cut sb-crystal-cut--diamond sb-arena-chart-command relative w-full overflow-hidden transition-colors duration-300 ${regimeVis.frameClass} ${flashClass}`}
         data-testid="arena-chart-surface"
         data-zoom-mode={zoomMode}
       >
-        {/* Mobile Live Compact Zoom Toggle Overlay (1 tap between Live 28s Zoom and Full 90s without costing vertical height) */}
-        {compactMobile && onToggleZoomMode && (
+        {/* Mobile Compact Mission Controls Corner Overlay (Timer · Start/Pause · Speed · Step · End — ZERO extra rows) */}
+        {isMobileViewport && mobileControlsOverlay && (
+          <div className="lg:hidden absolute top-1 inset-x-1.5 z-[8]">
+            {mobileControlsOverlay}
+          </div>
+        )}
+
+        {/* Mobile Slim 1-Line Lesson Overlay tucked at bottom edge inside 34dvh chart surface */}
+        {isMobileViewport && (
+          <div
+            key={`callout-m-${calloutKey}`}
+            data-testid="chart-lesson-callout"
+            className="lg:hidden absolute bottom-1 inset-x-1.5 z-[7] px-2 py-0.5 rounded bg-[#030d1a]/88 border border-cyan-400/25 flex items-center justify-between gap-1.5 text-[9.5px] font-mono text-cyan-50 truncate pointer-events-none"
+          >
+            <span className="font-extrabold uppercase text-[#00f5d4] shrink-0">
+              {flashEvent === "STOP_LOSS"
+                ? "STOP HIT"
+                : flashEvent === "TAKE_PROFIT"
+                ? "GOAL HIT"
+                : flashEvent === "TAKE_PROFIT_RECKLESS"
+                ? "LUCKY TP"
+                : showConceptCallout && latestConceptEvent
+                ? latestConceptEvent.conceptName
+                : latestCharEvent
+                ? latestCharEvent.characterName
+                : scenario.conceptName}
+            </span>
+            <span className="truncate text-slate-200">
+              {flashEvent === "STOP_LOSS"
+                ? "Safety net closed your trade early."
+                : flashEvent === "TAKE_PROFIT"
+                ? "Take Profit filled on plan."
+                : flashEvent === "TAKE_PROFIT_RECKLESS"
+                ? "Discipline Cap active (no stop / oversized)."
+                : showConceptCallout && latestConceptEvent
+                ? latestConceptEvent.lesson
+                : latestCharEvent
+                ? latestCharEvent.lesson
+                : scenario.conceptPlainSummary}
+            </span>
+          </div>
+        )}
+
+        {/* Mobile Live Compact Zoom Toggle Overlay (only when no mission controls overlay owns top corner) */}
+        {compactMobile && onToggleZoomMode && !mobileControlsOverlay && (
           <button
             type="button"
             onClick={onToggleZoomMode}
@@ -1001,8 +1101,12 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className={`block w-full ${
-            compactTuneOpen ? "h-[168px]" : "h-[282px]"
-          } sm:h-[296px] lg:h-[344px] xl:h-[344px]`}
+            isMobileViewport
+              ? compactTuneOpen
+                ? "h-[23dvh] min-h-[162px] max-h-[210px]"
+                : "h-[34dvh] min-h-[224px] max-h-[328px]"
+              : "h-[296px] lg:h-[344px] xl:h-[344px]"
+          }`}
           role="img"
           aria-label={`Simulated Solo Ops price chart for ${scenario.symbol} with live rival tendrils and character markers`}
         >

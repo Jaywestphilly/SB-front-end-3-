@@ -8,7 +8,6 @@ import {
   UserCheck,
   Terminal,
   ShieldCheck,
-  Contrast,
   BookOpen,
   Users,
   Menu,
@@ -49,12 +48,11 @@ interface HeaderProps {
   onOpenDataStatus?: () => void;
   userPlan?: "free" | "pro" | "institutional";
   onSelectTab?: (tab: ViewTab) => void;
-  isDayMode?: boolean;
-  onToggleDayMode?: () => void;
   onOpenMissionHub?: () => void;
   compact?: boolean;
   minimalMobile?: boolean;
   hideDataStatus?: boolean;
+  hideTopBar?: boolean;
 }
 
 export interface CoreSourceStatus {
@@ -398,17 +396,21 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenLinktree,
   onOpenShare,
   onOpenAuth,
-  onOpenBloombergTerminal,
   onOpenDataStatus,
   onSelectTab,
-  isDayMode = false,
-  onToggleDayMode,
   compact = false,
   minimalMobile = false,
   hideDataStatus = false,
+  hideTopBar = false,
 }) => {
   const [timeStr, setTimeStr] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpenCrystalMenu = () => setIsMobileMenuOpen((prev) => !prev);
+    window.addEventListener("open-crystal-menu", handleOpenCrystalMenu);
+    return () => window.removeEventListener("open-crystal-menu", handleOpenCrystalMenu);
+  }, []);
   const [dataStatus, setDataStatus] = useState<DataStatusResponse | null>(null);
   const [statusLoading, setStatusLoading] = useState(true);
   const [statusError, setStatusError] = useState(false);
@@ -457,6 +459,10 @@ export const Header: React.FC<HeaderProps> = ({
 
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
+    if (hideTopBar) {
+      document.documentElement.style.setProperty("--sb-header-height", "0px");
+      return;
+    }
     const el = headerRef.current;
     if (!el) return;
 
@@ -486,10 +492,11 @@ export const Header: React.FC<HeaderProps> = ({
       window.removeEventListener("resize", syncHeaderHeight);
       window.visualViewport?.removeEventListener("resize", syncHeaderHeight);
     };
-  }, [compact, minimalMobile, hideDataStatus, liveStatus.label]);
+  }, [compact, minimalMobile, hideDataStatus, hideTopBar, liveStatus.label]);
 
   return (
     <>
+    {!hideTopBar && (
     <header
       ref={headerRef}
       data-testid="app-fixed-header"
@@ -566,7 +573,7 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
             <p className="sb-fold-header-sub hidden sm:flex text-[8.5px] lg:text-[9px] text-[#7dd3fc] font-martian tracking-[0.12em] lg:tracking-[0.16em] uppercase leading-none mt-1 items-center gap-1.5">
-              <span>QUANT TERMINAL</span>
+              <span>ARENA · BUILD</span>
               {!compact && timeStr && (
                 <span className="hidden lg:inline-flex items-center gap-1.5">
                   <span className="text-sky-500">·</span>
@@ -705,40 +712,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span>MY BLOC</span>
           </a>
 
-          {onOpenBloombergTerminal && (
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic("selection");
-                onOpenBloombergTerminal();
-              }}
-              data-crystal-tone="diamond"
-              className="hidden xl:flex sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-slab--cut-sm sb-crystal-slab--interactive px-3 text-white text-[11px] font-alien-hud font-black tracking-wider items-center gap-1.5 cursor-pointer shrink-0"
-              title="Open SB Terminal Workstation"
-            >
-              <CrystalFacetsOverlay />
-              <Terminal className="w-3.5 h-3.5 text-cyan-200" />
-              <span>TERMINAL</span>
-            </button>
-          )}
-
-          {onToggleDayMode && (
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic("medium");
-                onToggleDayMode();
-              }}
-              data-crystal-tone="diamond"
-              className={`hidden lg:flex sb-x-gem sb-x-head sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--diamond sb-crystal-jewel-btn sb-crystal-slab--interactive text-[10px] font-mono font-bold items-center justify-center gap-1 cursor-pointer shrink-0 text-white ${
-                isDayMode ? "sb-hologlass-btn--active sb-crystal-slab--active" : "xeno-cmd-btn"
-              }`}
-              title="Toggle Day Mode / Dark Mode"
-            >
-              <CrystalFacetsOverlay variant="keycap" />
-              <Contrast className="w-4 h-4" />
-            </button>
-          )}
+          {/* TERMINAL front-door gem & Day Mode toggle permanently removed (Dark Crystal Only) */}
 
           <button
             type="button"
@@ -783,6 +757,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
     </header>
+    )}
 
       {/* Full-Screen Carved Crystal Navigation Menu (Phone & Desktop) — sibling outside backdrop-filter header so fixed fills full viewport cleanly behind floating dock gems */}
       {isMobileMenuOpen && (
@@ -830,61 +805,46 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           )}
 
-          {/* Primary Crystal Navigation Grid */}
+          {/* Primary Crystal Navigation Grid — Arena, Build, Shop, Developers, Books & Store, About */}
           <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid sb-x-menu-stage max-w-xl mx-auto w-full">
-            {/* Full-Width WHAT CHANGED Ice-Cyan Crystal Bar with Glowing Waveform */}
+            {/* Full-Width THE ARENA (90s SIM) Ice-Cyan Crystal Bar */}
             <a
-              href={TAB_TO_ROUTE.what_changed}
+              href={TAB_TO_ROUTE.the_arena}
               data-crystal-tone="cyan"
+              aria-label="THE ARENA 90s SIM Simulation"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("what_changed");
+                if (onSelectTab) onSelectTab("the_arena");
               }}
-              className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[54px] px-4 py-2.5 xeno-cmd-btn text-white text-[13px] font-alien-hud font-bold tracking-[0.09em] flex items-center justify-between gap-2 cursor-pointer"
+              className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[54px] px-4 py-2.5 xeno-cmd-btn text-white text-[13px] font-alien-hud font-bold tracking-[0.08em] flex items-center gap-2.5 cursor-pointer"
             >
               <CrystalFacetsOverlay />
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Activity className="w-4.5 h-4.5 text-[#5efce8] shrink-0 drop-shadow-[0_0_8px_rgba(0,245,212,0.8)]" aria-hidden="true" />
-                <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">WHAT CHANGED</span>
+              <Target className="w-4.5 h-4.5 text-[#5efce8] shrink-0 drop-shadow-[0_0_8px_rgba(0,245,212,0.8)]" aria-hidden="true" />
+              <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">THE ARENA</span>
+              <span className="ml-auto sb-crystal-gem-pill sb-x-chip inline-flex items-center justify-center bg-[#062a34]/90 text-[#67f8e8] text-[10px] font-mono font-extrabold tracking-[0.08em] whitespace-nowrap">
+                90s SIM
               </span>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 96 24"
-                className="w-24 h-6 shrink-0"
-              >
-                <path
-                  d="M2 12 H30 L37 12 L42 3 L48 21 L53 8 L58 12 H92"
-                  fill="none"
-                  stroke="#5efce8"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  opacity="0.95"
-                />
-                <circle cx="88" cy="12" r="2.6" fill="#e0fffe" />
-                <circle cx="88" cy="12" r="6" fill="#00f5d4" fillOpacity="0.28" />
-              </svg>
             </a>
 
-            {/* MARKETS — Cut Emerald Crystal */}
+            {/* BUILD WITH STOCK BLOC — Cut Emerald Crystal */}
             <a
-              href={TAB_TO_ROUTE.watchlist}
-              data-crystal-tone="emerald"
+              href={TAB_TO_ROUTE.build_hire}
+              data-crystal-tone="teal"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("watchlist");
+                if (onSelectTab) onSelectTab("build_hire");
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive min-h-[52px] px-3.5 py-2.5 xeno-cmd-btn text-white text-[12.5px] font-alien-hud font-bold tracking-[0.07em] flex items-center gap-2.5 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--interactive min-h-[52px] px-3.5 py-2.5 xeno-cmd-btn text-white text-[12.5px] font-alien-hud font-bold tracking-[0.07em] flex items-center gap-2.5 cursor-pointer"
             >
               <CrystalFacetsOverlay />
-              <TrendingUp className="w-4.5 h-4.5 text-emerald-200 shrink-0 drop-shadow-[0_0_8px_rgba(16,185,129,0.85)]" aria-hidden="true" />
-              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">MARKETS</span>
+              <Wrench className="w-4.5 h-4.5 text-teal-200 shrink-0 drop-shadow-[0_0_8px_rgba(20,184,166,0.85)]" aria-hidden="true" />
+              <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">BUILD</span>
             </a>
 
             {/* DEVELOPERS — Cut Sapphire Crystal */}
@@ -905,7 +865,7 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="truncate drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">DEVELOPERS</span>
             </a>
 
-            {/* SHOP — Clear Diamond with Crisp Sapphire Rim (zero purple fill) */}
+            {/* SHOP — Clear Diamond with Crisp Sapphire Rim */}
             <a
               href="https://thestockbloc.myshopify.com/collections/all"
               target="_blank"
@@ -972,27 +932,40 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent via-cyan-300/50 to-[#00f5d4]/80" />
           </div>
 
-          {/* Secondary Crystal Grid: Full-Width THE ARENA (90s SIM) + Crystal Bars */}
+          {/* Secondary Crystal Grid: Demoted Markets & What Changed + Secondary Hubs */}
           <div className="relative z-10 grid grid-cols-2 sb-x-menu-grid sb-x-menu-stage max-w-xl mx-auto w-full">
             <a
-              href={TAB_TO_ROUTE.the_arena}
+              href={TAB_TO_ROUTE.what_changed}
               data-crystal-tone="cyan"
-              aria-label="THE ARENA 90s SIM Simulation"
               onClick={(e) => {
                 if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
                 triggerHaptic("selection");
                 setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("the_arena");
+                if (onSelectTab) onSelectTab("what_changed");
               }}
-              className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[52px] px-4 py-2.5 xeno-cmd-btn text-white text-[13px] font-alien-hud font-bold tracking-[0.08em] flex items-center gap-2.5 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[46px] px-3 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.06em] flex items-center gap-2 cursor-pointer"
             >
               <CrystalFacetsOverlay />
-              <Target className="w-4.5 h-4.5 text-[#5efce8] shrink-0 drop-shadow-[0_0_8px_rgba(0,245,212,0.8)]" aria-hidden="true" />
-              <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">THE ARENA</span>
-              <span className="ml-auto sb-crystal-gem-pill sb-x-chip inline-flex items-center justify-center bg-[#062a34]/90 text-[#67f8e8] text-[10px] font-mono font-extrabold tracking-[0.08em] whitespace-nowrap">
-                90s SIM
-              </span>
+              <Activity className="w-4 h-4 text-[#5efce8] shrink-0" aria-hidden="true" />
+              <span className="truncate">WHAT CHANGED</span>
+            </a>
+
+            <a
+              href={TAB_TO_ROUTE.watchlist}
+              data-crystal-tone="emerald"
+              onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
+                e.preventDefault();
+                triggerHaptic("selection");
+                setIsMobileMenuOpen(false);
+                if (onSelectTab) onSelectTab("watchlist");
+              }}
+              className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[46px] px-3 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.06em] flex items-center gap-2 cursor-pointer"
+            >
+              <CrystalFacetsOverlay />
+              <TrendingUp className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+              <span className="truncate">MARKETS</span>
             </a>
 
             <a
@@ -1097,27 +1070,6 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="truncate">BENCHMARK</span>
             </a>
 
-            <a
-              href={TAB_TO_ROUTE.build_hire}
-              data-crystal-tone="teal"
-              onClick={(e) => {
-                if (!isPlainLeftClick(e)) return;
-                e.preventDefault();
-                triggerHaptic("selection");
-                setIsMobileMenuOpen(false);
-                if (onSelectTab) onSelectTab("build_hire");
-              }}
-              className="col-span-2 sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--cut-sm sb-crystal-slab--interactive min-h-[48px] px-3.5 py-2 xeno-cmd-btn text-white text-xs font-alien-hud font-bold tracking-[0.07em] flex items-center justify-between gap-2 cursor-pointer"
-            >
-              <CrystalFacetsOverlay />
-              <span className="flex items-center gap-2 min-w-0">
-                <Wrench className="w-4 h-4 text-teal-200 shrink-0" aria-hidden="true" />
-                <span className="truncate">BUILD WITH STOCK BLOC</span>
-              </span>
-              <span className="text-[10px] font-mono font-bold text-teal-100/90 whitespace-nowrap">
-                /build
-              </span>
-            </a>
           </div>
         </div>
       )}

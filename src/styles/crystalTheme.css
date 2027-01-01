@@ -290,12 +290,6 @@ svg.laser-sparkline-svg,
   display: none;
 }
 
-html.day-mode .liquid-glass-header {
-  background: #0b1624 !important;
-  background-color: #0b1624 !important;
-  background-image: none !important;
-}
-
 .liquid-glass-header .sb-crystal-slab {
   filter:
     drop-shadow(0 12px 22px rgba(1, 5, 14, 0.92))
@@ -792,152 +786,7 @@ html.day-mode .liquid-glass-header {
     drop-shadow(0 0 11px rgba(56, 189, 248, 0.78));
 }
 
-/* ==========================================================================
-   DAY MODE PRESERVATION
-   Global html.day-mode inverts the command-space background into a calm,
-   bright glacial daylight canvas while dark crystal surfaces (header, menu,
-   Markets sheet, watchlist broken-stone cards, home CTAs, dock gems) are
-   double-inverted back to crisp dark crystal with readable white text.
-   ========================================================================== */
-html.day-mode .sb-command-space-bg {
-  background-color: #0b1624;
-  background-image:
-    radial-gradient(
-      ellipse 80% 54% at 50% 18%,
-      rgba(16, 138, 152, 0.14) 0%,
-      rgba(14, 116, 144, 0.06) 44%,
-      transparent 78%
-    ),
-    linear-gradient(
-      180deg,
-      #0c1828 0%,
-      #102033 45%,
-      #0b1624 100%
-    );
-}
-
-html.day-mode .sb-optical-hud-backdrop {
-  opacity: 0.44;
-}
-
-html.day-mode .liquid-glass-header {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-}
-
-html.day-mode .sb-crystal-dock-plinth {
-  opacity: 0.76;
-}
-
-html.day-mode .sb-crystal-card-caustic {
-  opacity: 0.45;
-}
-
-html.day-mode [data-testid="crystal-mobile-menu"],
-html.day-mode .sb-crystal-card-shell,
-html.day-mode .sb-crystal-card,
-html.day-mode .sb-crystal-slab,
-html.day-mode .sb-crystal-cut,
-html.day-mode .sb-x-chip-bar,
-html.day-mode .sb-crystal-video-card,
-html.day-mode .sb-arena-crystal-panel,
-html.day-mode .sb-fold-modal-dialog {
-  filter: invert(1) hue-rotate(180deg);
-  color: #ffffff !important;
-}
-
-html.day-mode .sb-arena-crystal-panel .sb-crystal-slab,
-html.day-mode .sb-arena-crystal-panel .sb-crystal-cut,
-html.day-mode .sb-arena-crystal-panel .sb-arena-crystal-panel,
-html.day-mode .sb-arena-crystal-panel .sb-x-chip-bar,
-html.day-mode .sb-arena-crystal-panel img,
-html.day-mode .sb-arena-crystal-panel iframe,
-html.day-mode .sb-arena-crystal-panel canvas {
-  filter: none;
-}
-
-html.day-mode [data-testid="the-arena-root"] .sb-arena-crystal-panel,
-html.day-mode .sb-fold-modal-dialog .sb-arena-crystal-panel {
-  filter: none;
-}
-
-/* [data-testid="bottom-nav-sheet-dialog"] already cancels Day Mode inversion once in index.css */
-html.day-mode [data-testid="bottom-nav-sheet-dialog"] .sb-x-sheet {
-  filter: none;
-  color: #ffffff !important;
-}
-
-html.day-mode .sb-x-sheet .sb-crystal-slab,
-html.day-mode .sb-x-chip-bar .sb-crystal-slab,
-html.day-mode .sb-x-chip-bar .xeno-cmd-btn,
-html.day-mode .sb-crystal-cut .sb-crystal-slab,
-html.day-mode .sb-crystal-video-card .sb-crystal-slab,
-html.day-mode .sb-fold-modal-dialog .sb-crystal-slab {
-  filter:
-    drop-shadow(0 6px 14px rgba(1, 5, 12, 0.65))
-    drop-shadow(0 0 8px var(--crystal-edge-aura));
-}
-
-/* Elements nested inside already-inverted dark crystal zones must NOT invert a second time */
-html.day-mode .liquid-glass-header .sb-crystal-slab,
-html.day-mode [data-testid="crystal-mobile-menu"] .sb-crystal-slab,
-html.day-mode [data-testid="crystal-mobile-menu"] .sb-hologlass-btn,
-html.day-mode [data-testid="floating-glass-pill-nav"] [data-testid="crystal-dock-tray"] .sb-crystal-slab,
-html.day-mode .sb-crystal-card-shell .sb-crystal-card,
-html.day-mode [data-testid="the-arena-root"] .sb-crystal-slab,
-html.day-mode > body > [data-testid="arena-execution-deck"] .sb-crystal-slab,
-html.day-mode [data-testid="auth-modal-dialog"] .sb-crystal-slab,
-html.day-mode [data-testid="how-to-play-modal"] .sb-crystal-slab {
-  filter:
-    drop-shadow(0 6px 14px rgba(1, 5, 12, 0.72))
-    drop-shadow(0 0 8px var(--crystal-edge-aura));
-  color: #ffffff !important;
-}
-
-html.day-mode [data-testid="the-arena-root"] .sb-crystal-cut,
-html.day-mode > body > [data-testid="arena-execution-deck"] .sb-crystal-cut,
-html.day-mode [data-testid="auth-modal-dialog"] .sb-crystal-cut,
-html.day-mode [data-testid="how-to-play-modal"] .sb-crystal-cut,
-html.day-mode .sb-fold-modal-dialog .sb-crystal-cut,
-html.day-mode .sb-crystal-video-card .sb-crystal-cut {
-  filter: none;
-  color: #ffffff !important;
-}
-
-/* Because Framer Motion writes inline filter: blur(0px) on .sb-crystal-card-shell, invert the inner .sb-crystal-card cleanly */
-html.day-mode .sb-crystal-card-shell {
-  filter: none;
-}
-
-html.day-mode .sb-crystal-card-shell > .sb-crystal-card {
-  filter:
-    invert(1)
-    hue-rotate(180deg)
-    drop-shadow(0 12px 20px rgba(1, 6, 14, 0.55));
-}
-
-html.day-mode .sb-crystal-slab img,
-html.day-mode .sb-fold-modal-dialog .sb-crystal-slab img,
-html.day-mode [data-testid="the-arena-root"] .sb-crystal-slab img,
-html.day-mode > body > [data-testid="arena-execution-deck"] .sb-crystal-slab img,
-html.day-mode [data-testid="auth-modal-dialog"] .sb-crystal-slab img,
-html.day-mode [data-testid="how-to-play-modal"] .sb-crystal-slab img,
-html.day-mode [data-testid="crystal-mobile-menu"] img,
-html.day-mode .sb-crystal-card img,
-html.day-mode .sb-crystal-video-card img,
-html.day-mode .sb-crystal-video-card iframe,
-html.day-mode .sb-fold-modal-dialog img,
-html.day-mode [data-testid="home-hero-arena-cta"] img,
-html.day-mode [data-testid="home-hero-subscribe-cta"] img,
-html.day-mode [data-testid="home-hero-shop-cta"] img,
-html.day-mode [data-testid="floating-glass-pill-nav"] [data-testid="crystal-dock-tray"] img {
-  filter: var(--crystal-img-filter, none);
-}
-
-html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
-  filter: brightness(1.04) contrast(1.2) saturate(0.96);
-}
+/* Dark Crystal Only — Day Mode removed */
 
 /* ==========================================================================
    SLICE 1 CARVED CRYSTAL ROWS
@@ -1780,49 +1629,7 @@ html.day-mode .sb-crystal-card img.sb-crystal-card-frame {
   );
 }
 
-html.day-mode .sb-terminal-frame,
-html.day-mode .sb-terminal-card {
-  filter: invert(1) hue-rotate(180deg);
-  color: #ffffff !important;
-}
 
-html.day-mode .sb-terminal-frame .sb-terminal-frame,
-html.day-mode .sb-terminal-frame .sb-terminal-card,
-html.day-mode .sb-terminal-card .sb-terminal-card,
-html.day-mode .sb-terminal-card .sb-terminal-frame,
-html.day-mode .sb-terminal-frame .sb-crystal-slab,
-html.day-mode .sb-terminal-card .sb-crystal-slab,
-html.day-mode .sb-terminal-frame .sb-crystal-cut,
-html.day-mode .sb-terminal-card .sb-crystal-cut,
-html.day-mode .sb-terminal-frame .sb-arena-crystal-panel,
-html.day-mode .sb-terminal-card .sb-arena-crystal-panel,
-html.day-mode .sb-arena-crystal-panel .sb-terminal-frame,
-html.day-mode .sb-arena-crystal-panel .sb-terminal-card,
-html.day-mode .sb-arena-crystal-panel .sb-arena-crystal-panel,
-html.day-mode .sb-arena-crystal-panel .sb-crystal-slab,
-html.day-mode .sb-arena-crystal-panel .sb-crystal-cut,
-html.day-mode .sb-terminal-frame img,
-html.day-mode .sb-terminal-card img,
-html.day-mode .sb-terminal-frame iframe,
-html.day-mode .sb-terminal-card iframe,
-html.day-mode .sb-terminal-frame canvas,
-html.day-mode .sb-terminal-card canvas,
-html.day-mode .sb-arena-crystal-panel img,
-html.day-mode .sb-arena-crystal-panel iframe,
-html.day-mode .sb-arena-crystal-panel canvas,
-html.day-mode [data-testid="the-arena-root"] .sb-terminal-frame,
-html.day-mode [data-testid="the-arena-root"] .sb-terminal-card,
-html.day-mode .sb-fold-modal-dialog .sb-terminal-frame,
-html.day-mode .sb-fold-modal-dialog .sb-terminal-card {
-  filter: none;
-}
-
-/* Day Mode contrast polish for Matrix Sort bar (already re-inverted to dark crystal via .sb-x-chip-bar) */
-html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child,
-html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child span,
-html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
-  color: #5efce8 !important;
-}
 
 /* Horizontal chip scroll rows: scroll snap, 24px end padding, right-edge fade hint only (clears when scrolled to end) */
 .sb-chip-scroll-wrap {
@@ -1898,7 +1705,7 @@ html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
 }
 
 /* ==========================================================================
-   THE ARENA (/the-arena) — TARGET-MATCHED CRYSTAL COMMAND DECK & DAY MODE
+   THE ARENA (/the-arena) — TARGET-MATCHED CRYSTAL COMMAND DECK (DARK CRYSTAL ONLY)
    Strict gemstone palette: clear diamond, ice cyan, teal, emerald, sapphire;
    red strictly for negative / YOLO / SELL / FOMO; zero pink/purple/orange/amber.
    ========================================================================== */
@@ -2434,167 +2241,53 @@ html.day-mode [data-testid="watchlist-sort-bar"] > div:first-child svg {
   }
 }
 
+/* Dark Crystal Only — Arena Day Mode block removed */
+
 /* ==========================================================================
-   THE ARENA — HIGH-CONTRAST DAY MODE (html.day-mode)
-   Crisp frosted daylight crystal slabs + bold dark #041120 labels on vivid
-   emerald / sapphire / crimson action controls (zero washed-out contrast).
-   The Hero Chart keeps dark command-space depth for candlestick & tendril clarity.
+   ARENA ONE-SCREEN 100dvh MOBILE STAGE PROPORTIONS (390x844 & 440x956)
+   Header 56px · Sim strip 28px · Chart 34dvh · Risk 18dvh · Deck 18dvh · Footer 24px · Dock 76px
    ========================================================================== */
-html.day-mode [data-testid="the-arena-root"] {
-  color: #041120;
+.sb-page-shell[data-arena-route="true"] {
+  padding-top: env(safe-area-inset-top, 0px) !important;
 }
 
-html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab,
-html.day-mode [data-testid="the-arena-root"] .sb-arena-honest-footer {
-  background: linear-gradient(170deg, rgba(238, 250, 255, 0.96) 0%, rgba(214, 240, 252, 0.94) 100%) !important;
-  border-color: rgba(14, 116, 144, 0.5) !important;
-  color: #041120 !important;
-  box-shadow: 0 10px 26px -12px rgba(4, 17, 32, 0.25), inset 0 1px 0 #ffffff !important;
+.sb-arena-viewport-stage {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
-html.day-mode [data-testid="the-arena-root"] .sb-arena-sim-ribbon {
-  background: linear-gradient(90deg, rgba(224, 242, 254, 0.72) 0%, rgba(207, 250, 254, 0.92) 50%, rgba(224, 242, 254, 0.72) 100%) !important;
-  border-top-color: rgba(8, 145, 178, 0.42) !important;
-  border-bottom-color: rgba(8, 145, 178, 0.48) !important;
-  color: #041120 !important;
+.sb-arena-risk-card--stage {
+  min-height: 66px;
+  height: clamp(66px, 11.2dvh, 94px);
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
 }
 
-html.day-mode [data-testid="the-arena-root"] .sb-arena-sim-ribbon * {
-  color: #041120 !important;
+.sb-arena-risk-card--tune.sb-arena-risk-card--stage {
+  min-height: 66px;
+  height: clamp(66px, 10.6dvh, 88px);
 }
 
-html.day-mode [data-testid="the-arena-root"] .sb-arena-trophy-orb {
-  background: linear-gradient(165deg, #e0f7ff 0%, #bae6fd 100%) !important;
-  border-color: rgba(8, 145, 178, 0.65) !important;
-  color: #041120 !important;
+.sb-arena-arc-stage--stage {
+  padding-top: 8px;
+  padding-bottom: 2px;
 }
 
-html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab *,
-html.day-mode [data-testid="the-arena-root"] .sb-arena-honest-footer * {
-  text-shadow: none !important;
+.sb-arena-arc-stage--stage .sb-arena-arc-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(80px, auto) minmax(0, 1fr);
+  gap: 6px;
 }
 
-html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab .text-white,
-html.day-mode [data-testid="the-arena-root"] .sb-arena-honest-footer .text-white {
-  color: #041120 !important;
-}
-
-html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab .text-slate-300,
-html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab .text-cyan-200,
-html.day-mode [data-testid="the-arena-root"] .sb-arena-honest-footer .text-slate-300,
-html.day-mode [data-testid="the-arena-root"] .sb-arena-honest-footer .text-slate-400 {
-  color: #0e4a63 !important;
-}
-
-html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab .text-emerald-300,
-html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab .text-\[\#00f5d4\] {
-  color: #047857 !important;
-}
-
-html.day-mode [data-testid="the-arena-root"] .sb-arena-hex-gem {
-  background: linear-gradient(165deg, #e0f7ff 0%, #bae6fd 100%) !important;
-  color: #041120 !important;
-  filter: drop-shadow(0 2px 6px rgba(4, 17, 32, 0.22));
-}
-
-html.day-mode [data-testid="the-arena-root"] .sb-arena-hex-gem::before {
-  border-color: rgba(8, 145, 178, 0.72) !important;
-}
-
-/* Day Mode Execution Deck (inline transparent stage OR portaled live bar) */
-html.day-mode [data-testid="arena-execution-deck"].sb-arena-deck-portaled {
-  background: linear-gradient(175deg, rgba(236, 249, 255, 0.96) 0%, rgba(214, 238, 252, 0.96) 100%) !important;
-  border-color: rgba(14, 116, 144, 0.5) !important;
-  color: #041120 !important;
-  box-shadow: 0 -8px 26px rgba(4, 17, 32, 0.18), inset 0 1px 0 #ffffff !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card--safe {
-  background: linear-gradient(175deg, #d1fae5 0%, #6ee7b7 100%) !important;
-  border-color: #059669 !important;
-  color: #041120 !important;
-  box-shadow: 0 10px 20px -8px rgba(5, 150, 105, 0.35), inset 0 1px 0 #ecfdf5 !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card--balanced {
-  background: linear-gradient(175deg, #e0f2fe 0%, #7dd3fc 100%) !important;
-  border-color: #0284c7 !important;
-  color: #041120 !important;
-  box-shadow: 0 10px 20px -8px rgba(2, 132, 199, 0.35), inset 0 1px 0 #f0f9ff !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card--yolo {
-  background: linear-gradient(175deg, #ffe4e6 0%, #fda4af 100%) !important;
-  border-color: #e11d48 !important;
-  color: #041120 !important;
-  box-shadow: 0 10px 20px -8px rgba(225, 29, 72, 0.35), inset 0 1px 0 #fff1f2 !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card--tune {
-  background: linear-gradient(175deg, #ccfbf1 0%, #5eead4 100%) !important;
-  border-color: #0d9488 !important;
-  color: #041120 !important;
-  box-shadow: 0 10px 20px -8px rgba(13, 148, 136, 0.32), inset 0 1px 0 #f0fdfa !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card::after {
-  border-color: rgba(4, 17, 32, 0.16) !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-yolo-badge {
-  background: #be123c !important;
-  color: #ffffff !important;
-  border-color: #881337 !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-slab--selected {
-  box-shadow: 0 0 0 2.5px #041120, 0 10px 22px -6px rgba(4, 17, 32, 0.38) !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card > span:not(.sb-arena-yolo-badge),
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-risk-card > span:not(.sb-arena-yolo-badge) *,
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-action-btn > span,
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-action-btn > span * {
-  color: #041120 !important;
-  text-shadow: none !important;
-}
-
-/* Vivid Day Mode BUY / HOLD / SELL / CASH OUT buttons with crisp dark #041120 labels (>= 8:1 contrast) */
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-arc-wing--buy,
-html.day-mode [data-testid="arena-execution-deck"] [data-testid="cash-out-btn"][data-crystal-tone="emerald"] {
-  background: linear-gradient(175deg, #a7f3d0 0%, #34d399 58%, #10b981 100%) !important;
-  border: 2px solid #047857 !important;
-  color: #041120 !important;
-  box-shadow: 0 8px 20px -6px rgba(5, 150, 105, 0.45), inset 0 1px 0 #ecfdf5 !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-hold-ring {
-  background: linear-gradient(175deg, #e0f2fe 0%, #7dd3fc 58%, #38bdf8 100%) !important;
-  border: 2.5px solid #0369a1 !important;
-  color: #041120 !important;
+.sb-arena-hold-ring--stage {
+  width: clamp(80px, 12.2dvh, 96px) !important;
+  height: clamp(80px, 12.2dvh, 96px) !important;
+  transform: translateY(-1px);
   box-shadow:
-    0 0 0 3px rgba(14, 165, 233, 0.25),
-    0 8px 20px -6px rgba(3, 105, 161, 0.4),
-    inset 0 0 0 4px rgba(240, 249, 255, 0.65),
-    inset 0 0 0 6px rgba(2, 132, 199, 0.55) !important;
+    0 0 0 2.5px rgba(56, 189, 248, 0.24),
+    0 0 22px -2px rgba(56, 189, 248, 0.72),
+    inset 0 0 0 4px rgba(4, 16, 34, 0.84),
+    inset 0 0 0 6px rgba(103, 232, 249, 0.72),
+    inset 0 0 18px rgba(56, 189, 248, 0.52) !important;
 }
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-arc-wing--sell,
-html.day-mode [data-testid="arena-execution-deck"] [data-testid="cash-out-btn"][data-crystal-tone="crimson"] {
-  background: linear-gradient(175deg, #fecdd3 0%, #fb7185 60%, #f43f5e 100%) !important;
-  border: 2px solid #be123c !important;
-  color: #041120 !important;
-  box-shadow: 0 8px 20px -6px rgba(225, 29, 72, 0.42), inset 0 1px 0 #fff1f2 !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-arena-arc-wing svg.sb-arena-gem-facets {
-  opacity: 0.28 !important;
-}
-
-html.day-mode [data-testid="arena-execution-deck"] .sb-hologlass-btn::after {
-  opacity: 0.2 !important;
-}
-
-
-
 

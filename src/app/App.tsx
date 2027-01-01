@@ -450,8 +450,6 @@ export function App() {
       }
     }
   }, [initialRoute.stockSymbol, stocks, setSelectedStock]);
-  const { isDayMode, setIsDayMode } = useUserStore();
-
   const { watchlistSubTab, setWatchlistSubTab, starredTickers, toggleStarredTicker } = useUserStore();
 
   // Helper to close all modal overlays
@@ -650,34 +648,18 @@ export function App() {
     pushAppRoute(activeTab, false);
   };
 
+  // Dark Crystal Only: ensure no legacy Day Mode class or stored preference persists
   useEffect(() => {
-    if (isDayMode) {
-      document.documentElement.classList.add("day-mode");
-    } else {
+    if (typeof document !== "undefined") {
       document.documentElement.classList.remove("day-mode");
     }
-  }, [isDayMode]);
-
-  // Sync with OS/System Theme changes when user hasn't explicitly overridden preference
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: light)");
-    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
-      let stored = null; try { stored = localStorage.getItem("stockbloc_day_mode"); } catch (e) {}
-      if (stored === null) {
-        setIsDayMode(e.matches);
-      }
-    };
-
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener("change", handleSystemThemeChange);
-      return () => mediaQuery.removeEventListener("change", handleSystemThemeChange);
+    try {
+      localStorage.removeItem("sb_theme_pref");
+      localStorage.removeItem("stockbloc_day_mode");
+    } catch {
+      // ignore storage access error
     }
-  }, [setIsDayMode]);
-
-  const handleToggleDayMode = () => {
-    setIsDayMode(!isDayMode);
-  };
+  }, []);
 
   const { shareStock, setShareStock, shareTarget, setShareTarget } = useModalStore();
   const { isShareModalOpen, setIsShareModalOpen } = useModalStore();
@@ -1297,7 +1279,11 @@ export function App() {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={`min-h-[100dvh] w-full flex-1 sb-command-space-bg text-cyan-100 pb-[calc(9.5rem+env(safe-area-inset-bottom,24px))] md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))] font-mono select-none antialiased relative`}
+      className={`min-h-[100dvh] w-full flex-1 sb-command-space-bg text-cyan-100 ${
+        isArenaRoute && isArenaLiveMission
+          ? "pb-0 lg:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))]"
+          : "pb-[calc(9.5rem+env(safe-area-inset-bottom,24px))] md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))]"
+      } font-mono select-none antialiased relative`}
     >
       {/* Subtle Optical HUD Backdrop (pure SVG rings, depth ticks, laser tendrils & caustics — zero fake telemetry) */}
       <OpticalHudBackdrop />
@@ -1320,7 +1306,7 @@ export function App() {
         </div>
       )}
 
-      {/* Top Main iOS Header */}
+      {/* Top Main iOS Header (hidden on /the-arena so Arena owns its single 56px rank header; menu overlay stays mounted) */}
       <Header
         onOpenSearch={() => setIsCommandPaletteOpen(true)}
         onOpenAiAssistant={() => setIsAiCopilotOpen(true)}
@@ -1331,20 +1317,23 @@ export function App() {
           setIsShareModalOpen(true);
         }}
         onOpenAuth={() => setIsAuthOpen(true)}
-        onOpenBloombergTerminal={handleOpenBloombergTerminal}
         onOpenDataStatus={() => setIsDataStatusOpen(true)}
         userPlan={userPlan}
         onSelectTab={handleSelectTab}
-        isDayMode={isDayMode}
-        onToggleDayMode={handleToggleDayMode}
         onOpenMissionHub={() => setIsMissionHubOpen(true)}
         compact={isAgentRoute || isPricingRoute}
         minimalMobile={isArenaRoute && isArenaLiveMission}
         hideDataStatus={isArenaRoute}
+        hideTopBar={isArenaRoute}
       />
 
-      {/* System-wide page shell: starts cleanly below measured fixed Header + 16px on every route */}
-      <div data-testid="app-page-shell" className="sb-page-shell w-full flex-1 flex flex-col overflow-x-clip">
+      {/* System-wide page shell: starts cleanly below measured fixed Header + 16px on every route (flush safe-area top on /the-arena) */}
+      <div
+        data-testid="app-page-shell"
+        data-arena-route={isArenaRoute ? "true" : "false"}
+        data-arena-live={isArenaRoute && isArenaLiveMission ? "true" : "false"}
+        className="sb-page-shell w-full flex-1 flex flex-col overflow-x-clip"
+      >
       {/* Slim Optical Ticker Tape Ribbon with Pause-on-Hover - Hidden on default What Changed screen, agent routes, and The Arena simulation */}
       {!isAgentRoute && activeTab !== "what_changed" && activeTab !== "the_arena" && activeTab !== "build_hire" && (
         <div
@@ -2021,13 +2010,15 @@ export function App() {
         <GlobalDisclaimerBar onOpenDisclaimerModal={() => setIsDisclaimerOpen(true)} />
       )}
 
-      {/* Institutional Footer */}
-      <Footer
-        onSelectTab={handleSelectTab}
-        onOpenLinktree={() => setIsBrandLinktreeOpen(true)}
-        onOpenDataStatus={() => setIsDataStatusOpen(true)}
-        onOpenAiCopilot={() => setIsAiCopilotOpen(true)}
-      />
+      {/* Institutional Footer (hidden during live Arena mission so mobile mission fits exact 100dvh with zero scroll) */}
+      {!(isArenaRoute && isArenaLiveMission) && (
+        <Footer
+          onSelectTab={handleSelectTab}
+          onOpenLinktree={() => setIsBrandLinktreeOpen(true)}
+          onOpenDataStatus={() => setIsDataStatusOpen(true)}
+          onOpenAiCopilot={() => setIsAiCopilotOpen(true)}
+        />
+      )}
       </div>
 
       <Suspense fallback={null}>
