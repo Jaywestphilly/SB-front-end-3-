@@ -57,9 +57,9 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     expect(nav.className).toContain("left-1/2");
     expect(nav.className).toContain("-translate-x-1/2");
     expect(nav.className).not.toContain("md:hidden");
-    expect(nav.className).toContain("md:left-auto");
-    expect(nav.className).toContain("md:translate-x-0");
-    expect(nav.className).toContain("md:right-6");
+    expect(nav.className).not.toContain("md:left-auto");
+    expect(nav.className).not.toContain("md:right-6");
+    expect(nav.className).toContain("md:max-w-[540px]");
     expect(nav.className).toContain("md:bottom-[calc(env(safe-area-inset-bottom,0px)+20px)]");
 
     // 390px fit: calc(100%-24px) = 366px minus 4*8px gaps = 334px -> 66.8px per tile
@@ -83,9 +83,9 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
       expect(el.className).toContain("text-white");
     });
 
-    // Exact 5 routes, labels, and per-action colors (ARENA replaces CHANGED)
+    // Exact 5 routes, labels, and per-action colors (ARENA + BUILD primary; MARKETS demoted inside MORE)
     const arena = screen.getByRole("link", { name: /^arena$/i });
-    const markets = screen.getByRole("button", { name: /^markets$/i });
+    const build = screen.getByRole("link", { name: /^build$/i });
     const shop = screen.getByRole("link", { name: /^shop$/i });
     const devs = screen.getByRole("button", { name: /^devs$/i });
     const more = screen.getByRole("button", { name: /^more$/i });
@@ -96,9 +96,10 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     expect(arena.className).toContain("sb-hologlass-btn--teal");
     expect(arena.className).toContain("sb-glass-tile--active");
 
-    expect(markets).toHaveAttribute("data-tile-glow", "green");
-    expect(markets.className).toContain("sb-hologlass-btn--green");
-    expect(markets.className).not.toContain("sb-glass-tile--active");
+    expect(build).toHaveAttribute("href", "/build");
+    expect(build).toHaveAttribute("data-tile-glow", "green");
+    expect(build.className).toContain("sb-hologlass-btn--green");
+    expect(build.className).not.toContain("sb-glass-tile--active");
 
     expect(shop).toHaveAttribute("href", "https://thestockbloc.myshopify.com/collections/all");
     expect(shop).toHaveAttribute("data-tile-glow", "ice");

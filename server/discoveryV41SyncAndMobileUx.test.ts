@@ -298,9 +298,14 @@ describe('Audit Branch 5: Discovery V4.1 Sync, Leaderboard Demo Filter & Mobile 
       expect(unfetchedStatus.label).not.toMatch(/Senate|Form 4|unavailable/i);
     });
 
-    it('keeps sticky header free of conflicting relative class and removes red rose unavailable banner classes', () => {
+    it('keeps fixed header free of conflicting relative class and removes red rose unavailable banner classes', () => {
       const headerSrc = fs.readFileSync(path.join(REPO_ROOT, 'src', 'components', 'Header.tsx'), 'utf8');
-      expect(headerSrc).toContain('<header className="sb-fold-header sticky top-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip">');
+      const headerTagMatch = headerSrc.match(/<header[\s\S]*?>/);
+      expect(headerTagMatch).not.toBeNull();
+      const headerTag = headerTagMatch![0];
+      expect(headerTag).toContain('sb-fold-header');
+      expect(headerTag).toContain('fixed top-0 inset-x-0 z-[40] w-full liquid-glass-header text-white transition-all overflow-x-clip');
+      expect(headerTag).not.toMatch(/\brelative\b/);
       expect(headerSrc).not.toContain('bg-rose-950/70');
 
       const watchlistHeaderSrc = fs.readFileSync(
@@ -310,22 +315,22 @@ describe('Audit Branch 5: Discovery V4.1 Sync, Leaderboard Demo Filter & Mobile 
       expect(watchlistHeaderSrc).not.toContain('bg-rose-950/70');
     });
 
-    it('uses overflow-x-clip across html, body, App shell, and CSS body and adds safe-area BottomNav clearance', () => {
+    it('preserves iOS Safari document scroll on html/body, uses overflow-x-clip on App shell, and adds safe-area BottomNav clearance', () => {
       const indexHtml = fs.readFileSync(path.join(REPO_ROOT, 'index.html'), 'utf8');
-      expect(indexHtml).toContain('<html lang="en" class="overflow-x-clip">');
-      expect(indexHtml).toContain('<body class="bg-black text-white antialiased overflow-x-clip w-full">');
+      expect(indexHtml).toContain('<html lang="en">');
+      expect(indexHtml).toContain('<body class="bg-[#041120] text-[#DCEBFF] antialiased w-full min-h-[100dvh]">');
       expect(indexHtml).not.toContain('overflow-x-hidden');
 
       const indexCss = fs.readFileSync(path.join(REPO_ROOT, 'src', 'index.css'), 'utf8');
-      expect(indexCss).toContain('overflow-x: clip;');
+      expect(indexCss).toContain('background-color: #041120;');
       expect(indexCss).not.toMatch(/@import\s+url\(['"]https:\/\/fonts\.googleapis\.com/i);
 
       const appSrc = fs.readFileSync(path.join(REPO_ROOT, 'src', 'app', 'App.tsx'), 'utf8');
       expect(appSrc).toContain('overflow-x-clip');
-      expect(appSrc).toContain('pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))]');
+      expect(appSrc).toContain('pb-[calc(9.5rem+env(safe-area-inset-bottom,24px))]');
 
       const bottomNavSrc = fs.readFileSync(path.join(REPO_ROOT, 'src', 'components', 'BottomNav.tsx'), 'utf8');
-      expect(bottomNavSrc).toContain('bottom-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))]');
+      expect(bottomNavSrc).toContain('bottom-[calc(env(safe-area-inset-bottom,0px)+22px)]');
     });
 
     it('prevents StockCard mobile price clipping and trims Google Fonts to 4 families', () => {
@@ -333,8 +338,9 @@ describe('Audit Branch 5: Discovery V4.1 Sync, Leaderboard Demo Filter & Mobile 
         path.join(REPO_ROOT, 'src', 'features', 'market', 'StockCard.tsx'),
         'utf8'
       );
-      expect(stockCardSrc).toContain('hidden min-[420px]:flex flex-1 min-w-0 items-center justify-center');
-      expect(stockCardSrc).toContain('flex flex-col items-end justify-center shrink-0 pl-1 sm:pl-2 tabular-nums-strict whitespace-nowrap');
+      expect(stockCardSrc).toContain('hidden sm:flex flex-1 min-w-[96px] items-center justify-center');
+      expect(stockCardSrc).toContain('data-testid="stock-card-portrait-sparkline-strip"');
+      expect(stockCardSrc).toContain('flex flex-col items-end justify-center shrink-0 pl-1 sm:pl-1.5 tabular-nums-strict whitespace-nowrap');
 
       const indexHtml = fs.readFileSync(path.join(REPO_ROOT, 'index.html'), 'utf8');
       const fontLinkMatch = indexHtml.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"']+/);

@@ -149,7 +149,8 @@ describe("Foldable, dual-screen viewport segments, and landscape phone layouts",
     expect(bottomNav).toBeInTheDocument();
     expect(bottomNav.className).toContain("sb-fold-bottom-nav");
     expect(bottomNav.className).toContain("left-1/2");
-    expect(bottomNav.className).toContain("md:right-6");
+    expect(bottomNav.className).toContain("-translate-x-1/2");
+    expect(bottomNav.className).not.toContain("md:right-6");
 
     const eduTwoPane = screen.getByTestId("education-two-pane");
     expect(eduTwoPane.className).toContain("sb-fold-two-pane");
