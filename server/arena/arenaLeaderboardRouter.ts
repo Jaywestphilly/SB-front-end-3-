@@ -18,6 +18,7 @@
 
 import express, { type Request, type Response, type NextFunction } from 'express';
 import { auth } from '../firebaseAdmin.js';
+import { verifyHumanBearerToken } from '../qrDeviceAuth.js';
 import {
   claimGuestArenaRuns,
   getAgentDailyLimit,
@@ -73,7 +74,8 @@ function resolveClientIp(req: Request): string {
 export function createArenaLeaderboardRouter(options: ArenaRouterOptions = {}) {
   const router = express.Router();
   const verifyToken =
-    options.verifyIdToken ?? ((token: string) => auth.verifyIdToken(token));
+    options.verifyIdToken ??
+    ((token: string) => verifyHumanBearerToken(token, (t) => auth.verifyIdToken(t)));
 
   async function requireHumanAuth(req: Request, res: Response, next: NextFunction) {
     res.setHeader('Cache-Control', 'no-store, private');

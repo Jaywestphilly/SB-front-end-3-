@@ -668,6 +668,62 @@ describe("Site & Arena persistent auth visibility, account menu, logout confirm,
       styleEl.remove();
     }
   });
+
+  it("renders honest disabled Apple state, Firebase Email Console note, and real scannable 2-minute Phone QR code in AuthModal", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/v1/auth/providers")) {
+        return new Response(
+          JSON.stringify({
+            status: "ok",
+            providers: {
+              apple: { enabled: false, configured: false, redirectDomain: "stockbloc.ai.studio" },
+              qr: { enabled: true, expirySeconds: 120 },
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (url.includes("/api/v1/auth/qr/create")) {
+        return new Response(
+          JSON.stringify({
+            status: "ok",
+            pairingId: "pair_test_1234567890",
+            pollSecret: "secret_test_1234567890",
+            userCode: "K7M2P9",
+            approveUrl: "https://stockbloc.ai.studio/auth/pair?code=pair_test_1234567890&u=K7M2P9",
+            targetRoute: "/the-arena",
+            expiresAt: new Date(Date.now() + 120_000).toISOString(),
+            expiresInSeconds: 120,
+          }),
+          { status: 201, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(JSON.stringify({ status: "ok" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+
+    render(<ArenaSiteShell showArena={false} />);
+    fireEvent.click(screen.getByTestId("header-account-signin-btn"));
+
+    expect(screen.getByTestId("auth-apple-disabled-btn")).toBeDisabled();
+    expect(screen.getByTestId("auth-email-provider-note").textContent).toContain(
+      "Firebase Console"
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("auth-qr-toggle-btn"));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("auth-qr-panel")).toBeInTheDocument();
+      expect(screen.getByTestId("auth-qr-svg")).toBeInTheDocument();
+      expect(screen.getByTestId("auth-qr-user-code")).toHaveTextContent("K7M2P9");
+    });
+  });
 });
+
 
 

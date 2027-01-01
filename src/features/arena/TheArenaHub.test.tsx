@@ -344,7 +344,7 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
   it("fits mobile Arena into a one-screen 100dvh cockpit with inline chart controls overlay, compact Sign In, inline execution deck, 24px Top-3 footer strip, and chrome shrink callback during a live mission", () => {
     const origMatchMedia = window.matchMedia;
     window.matchMedia = ((query: string) => ({
-      matches: query.includes("1023px"),
+      matches: query.includes("899px"),
       media: query,
       onchange: null,
       addEventListener: () => {},
@@ -1142,7 +1142,7 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
   it("enforces truthful debrief labels on failed runs (YOLO no SL/TP, early end): never Best/Next/Continue, shows Retry/Levels/Home, actual duration, denominator math, and Stop loss Off / Take profit Off receipt", () => {
     const origMatchMedia = window.matchMedia;
     window.matchMedia = ((query: string) => ({
-      matches: query.includes("1023px"),
+      matches: query.includes("899px"),
       media: query,
       onchange: null,
       addEventListener: () => {},
@@ -1335,7 +1335,7 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
   it("enforces mobile one-screen proportions (unclipped Local Rank capsule, non-overlapping chart controls flex slot, dock safe-area clearance above floating dock, and BUY/HOLD/SELL/CASH OUT flow)", () => {
     const origMatchMedia = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes("max-width: 1023px"),
+      matches: query.includes("max-width: 899px"),
       media: query,
       onchange: null,
       addEventListener: vi.fn(),
@@ -1346,11 +1346,18 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     }));
 
     try {
-      render(<TheArenaHub />);
+      const onNavigateHome = vi.fn();
+      render(<TheArenaHub onNavigateHome={onNavigateHome} />);
 
-      // 1. 56px single-row header: full unclipped LOCAL RANK on phones (suffix hidden sm:inline), trophy inside capsule, compact Sign In
+      // 1. 56px single-row header: Stock Bloc logo emblem/wordmark left tappable home + full unclipped LOCAL RANK center + trophy inside + compact Sign In
       const header = screen.getByTestId("arena-header-rank-slab");
       expect(header.className).toContain("h-[56px]");
+      const homeLogo = screen.getByTestId("arena-header-home-logo");
+      expect(homeLogo.getAttribute("href")).toBe("/");
+      expect(homeLogo.textContent).toContain("STOCK");
+      expect(homeLogo.textContent).toContain("BLOC");
+      fireEvent.click(homeLogo);
+      expect(onNavigateHome).toHaveBeenCalledTimes(1);
       const rankName = screen.getByTestId("arena-rank-name");
       expect(rankName.className).toContain("whitespace-nowrap");
       expect(rankName.className).not.toContain("truncate");
@@ -1397,6 +1404,105 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
       fireEvent.click(screen.getByTestId("cash-out-btn"));
       fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
       expect(screen.getByTestId("after-action-report")).toBeInTheDocument();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
+
+  it("scales /the-arena for 900px+ landscape tablet, Tesla, and desktop (max-w-1500px, 42dvh full-width 16px+ chart, equal-height risk cards, 420x120 BUY/SELL + 150px HOLD circle, centered dock)", () => {
+    const origMatchMedia = window.matchMedia;
+    // Simulate 900px+ landscape viewport (e.g. 1180x820 Tesla / 1366x768 / 1920x1080) -> max-width: 899px is false
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      const onNavigateHome = vi.fn();
+      render(<TheArenaHub onNavigateHome={onNavigateHome} />);
+
+      // 1. Centered 1500px max-width root with zero horizontal overflow and scroll clearance
+      const root = screen.getByTestId("the-arena-root");
+      expect(root.className).toContain("max-w-[1500px]");
+      expect(root.className).toContain("overflow-x-hidden");
+
+      // 2. Full-row header with tappable Stock Bloc logo, Local Rank capsule, Sign In, Search, Menu
+      const header = screen.getByTestId("arena-header-rank-slab");
+      expect(header.className).toContain("min-[900px]:h-[60px]");
+      expect(screen.getByTestId("arena-header-home-logo")).toBeInTheDocument();
+      expect(screen.getByTestId("arena-rank-name").textContent).toContain("Local Rank");
+      expect(screen.getByTestId("arena-header-signin-btn")).toBeInTheDocument();
+      expect(screen.getByTestId("arena-hex-search")).toBeInTheDocument();
+      expect(screen.getByTestId("arena-hex-menu")).toBeInTheDocument();
+
+      // 3. Full-width 42dvh chart with 1:1 responsive SVG aspect, non-overlapping top controls, and 16px+ SVG labels
+      const chartSurface = screen.getByTestId("arena-chart-surface");
+      expect(chartSurface.className).toContain("sb-arena-chart-bigscreen");
+      expect(chartSurface.className).toContain("h-[42dvh]");
+      const svg = chartSurface.querySelector("svg[aria-label]");
+      expect(svg).toBeTruthy();
+      expect(svg?.getAttribute("preserveAspectRatio")).toBe("none");
+
+      const svgTextSizes = Array.from(svg?.querySelectorAll("text") ?? [])
+        .map((el) => Number(el.getAttribute("font-size")))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      expect(svgTextSizes.length).toBeGreaterThan(6);
+      expect(Math.min(...svgTextSizes)).toBeGreaterThanOrEqual(16);
+
+      const controlsSlot = screen.getByTestId("arena-chart-controls-slot");
+      expect(controlsSlot.className).not.toContain("absolute");
+      expect(screen.getByTestId("mission-timer")).toBeInTheDocument();
+      expect(screen.getByTestId("cockpit-start-mission-btn")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /\+10s/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /End & Score/i })).toBeInTheDocument();
+
+      // 4. Centered max-w-[1060px] deck with equal-height 4-column risk cards and 420x120 BUY/SELL + 150px HOLD circle
+      const deck = screen.getByTestId("arena-execution-deck");
+      expect(deck.className).toContain("max-w-[1060px]");
+      for (const id of ["preset-safe", "preset-balanced", "preset-yolo", "risk-tune-btn"]) {
+        expect(screen.getByTestId(id).className).toContain("sb-arena-risk-card--bigscreen");
+      }
+      const arcDeck = screen.getByTestId("arena-curved-arc-deck");
+      expect(arcDeck.className).toContain("sb-arena-arc-stage--bigscreen");
+      expect(screen.getByRole("button", { name: /^BUY$/i }).className).toContain("sb-arena-arc-wing--bigscreen");
+      expect(screen.getByRole("button", { name: /^SELL$/i }).className).toContain("sb-arena-arc-wing--bigscreen");
+      expect(screen.getByRole("button", { name: /^HOLD/i }).className).toContain("sb-arena-hold-ring--bigscreen");
+
+      // 5. Footer visible above dock pre-mission; live Top 3 strip visible during live mission; leaderboard below fold
+      expect(screen.getByTestId("arena-stage-footer-strip").textContent).toContain("SIMULATED RIVALS");
+      expect(screen.getByTestId("live-leaderboard")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId("cockpit-start-mission-btn"));
+      expect(screen.getByTestId("mobile-top3-leaderboard")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /^BUY$/i }));
+      fireEvent.click(screen.getByTestId("cash-out-btn"));
+      fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+      expect(screen.getByTestId("after-action-report")).toBeInTheDocument();
+
+      // 6. Verify centered BottomNav dock + 900px+ CSS rules (420px x 120px BUY/SELL, 150px HOLD, centered transform)
+      const bottomNavSource = fs.readFileSync(
+        path.join(process.cwd(), "src", "components", "BottomNav.tsx"),
+        "utf8"
+      );
+      expect(bottomNavSource).toContain("left-1/2 -translate-x-1/2");
+      expect(bottomNavSource).not.toContain("md:right-6");
+      expect(bottomNavSource).not.toContain("md:left-auto");
+
+      const crystalCss = fs.readFileSync(
+        path.join(process.cwd(), "src", "styles", "crystalTheme.css"),
+        "utf8"
+      );
+      expect(crystalCss).toContain("transform: translateX(-50%) !important;");
+      expect(crystalCss).toContain("max-width: 420px;");
+      expect(crystalCss).toContain("height: 120px;");
+      expect(crystalCss).toContain("width: 150px !important;");
+      expect(crystalCss).toContain("@media (min-width: 900px) and (max-height: 800px)");
     } finally {
       window.matchMedia = origMatchMedia;
     }

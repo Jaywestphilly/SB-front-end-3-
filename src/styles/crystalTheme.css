@@ -214,7 +214,7 @@ svg.laser-sparkline-svg,
 }
 
 .sb-optical-hud-backdrop {
-  opacity: 0.34;
+  opacity: 0.26;
 }
 
 /* On mobile/touch (where HUD parallax is already off), keep the app HUD backdrop
@@ -1122,11 +1122,12 @@ svg.laser-sparkline-svg,
   [data-testid="floating-glass-pill-nav"] {
     left: 50% !important;
     right: auto !important;
-    translate: -50% 0 !important;
-    transform: none !important;
+    translate: none !important;
+    transform: translateX(-50%) !important;
   }
 
   .sb-crystal-dock-tray {
+    position: relative;
     padding-bottom: 0;
   }
 
@@ -1137,6 +1138,28 @@ svg.laser-sparkline-svg,
     height: var(--sb-x-dock-lg) !important;
     min-height: var(--sb-x-dock-lg) !important;
     max-height: var(--sb-x-dock-lg) !important;
+  }
+}
+
+@media (min-width: 900px) {
+  /* Subtle centered optical projector halo beneath the floating 5-gem dock (zero solid dark band) */
+  .sb-crystal-dock-tray::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -10px;
+    width: 92%;
+    height: 22px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: -1;
+    background: radial-gradient(
+      ellipse 70% 100% at 50% 50%,
+      rgba(56, 189, 248, 0.32) 0%,
+      rgba(0, 245, 212, 0.14) 44%,
+      transparent 78%
+    );
+    filter: blur(8px);
   }
 }
 
@@ -2262,14 +2285,21 @@ svg.laser-sparkline-svg,
   .sb-arena-risk-card--balanced,
   .sb-arena-risk-card--yolo,
   .sb-arena-risk-card--tune,
+  .sb-arena-risk-card--bigscreen,
+  .sb-arena-risk-card--safe.sb-arena-risk-card--bigscreen,
+  .sb-arena-risk-card--balanced.sb-arena-risk-card--bigscreen,
+  .sb-arena-risk-card--yolo.sb-arena-risk-card--bigscreen,
+  .sb-arena-risk-card--tune.sb-arena-risk-card--bigscreen,
   .sb-arena-risk-card:hover,
   .sb-arena-risk-slab--selected,
   .sb-arena-arc-wing,
   .sb-arena-arc-wing--buy,
   .sb-arena-arc-wing--sell,
+  .sb-arena-arc-wing--bigscreen,
   .sb-arena-arc-wing--buy:hover,
   .sb-arena-arc-wing--sell:hover,
   .sb-arena-hold-ring,
+  .sb-arena-hold-ring--bigscreen,
   .sb-arena-hold-ring:hover {
     transform: none !important;
     transition: none !important;
@@ -2326,4 +2356,201 @@ svg.laser-sparkline-svg,
     inset 0 0 0 6px rgba(103, 232, 249, 0.72),
     inset 0 0 18px rgba(56, 189, 248, 0.52) !important;
 }
+
+/* ==========================================================================
+   ARENA BIG-SCREEN RESPONSIVE STAGE (900px+ Landscape Tablet, Tesla, Desktop)
+   Max-width 1500px centered · Chart 42dvh full width · Equal-height risk cards
+   BUY/SELL max-w 420px x 120px · HOLD 150px circle · Zero scroll at 1180x820 / 1366x768 / 1920x1080
+   ========================================================================== */
+.sb-arena-bigscreen-stage {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.sb-arena-risk-row--bigscreen {
+  perspective: 920px;
+  padding-top: 4px;
+  padding-bottom: 2px;
+}
+
+.sb-arena-risk-card--bigscreen,
+.sb-arena-risk-card--tune.sb-arena-risk-card--bigscreen {
+  min-height: 76px;
+  height: clamp(76px, 9.6dvh, 98px);
+  align-self: stretch;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+.sb-arena-risk-card--safe.sb-arena-risk-card--bigscreen {
+  transform: rotate(-2deg) translateY(2px);
+}
+
+.sb-arena-risk-card--balanced.sb-arena-risk-card--bigscreen {
+  transform: translateY(-2px);
+}
+
+.sb-arena-risk-card--yolo.sb-arena-risk-card--bigscreen {
+  transform: rotate(1.6deg) translateY(-1px);
+}
+
+.sb-arena-risk-card--tune.sb-arena-risk-card--bigscreen {
+  transform: rotate(2.2deg) translateY(2px);
+}
+
+.sb-arena-arc-stage--bigscreen {
+  padding-top: 10px;
+  padding-bottom: 4px;
+}
+
+.sb-arena-arc-stage--bigscreen .sb-arena-arc-grid {
+  grid-template-columns: minmax(0, 420px) 150px minmax(0, 420px);
+  justify-content: center;
+  gap: 20px;
+}
+
+.sb-arena-arc-wing--bigscreen {
+  width: 100%;
+  max-width: 420px;
+  height: 120px;
+  min-height: 104px;
+}
+
+.sb-arena-hold-ring--bigscreen {
+  width: 150px !important;
+  height: 150px !important;
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 4px rgba(56, 189, 248, 0.28),
+    0 0 32px -2px rgba(56, 189, 248, 0.78),
+    0 14px 28px -8px rgba(0, 0, 0, 0.88),
+    inset 0 0 0 6px rgba(4, 16, 34, 0.84),
+    inset 0 0 0 8.5px rgba(103, 232, 249, 0.76),
+    inset 0 0 26px rgba(56, 189, 248, 0.6) !important;
+}
+
+@media (min-width: 900px) {
+  .sb-arena-trophy-orb {
+    width: 40px;
+    height: 40px;
+  }
+
+  .sb-arena-hex-gem {
+    width: 46px;
+    height: 44px;
+  }
+}
+
+/* Short-height laptop / Tesla viewports (e.g. 1366x768) keep full mission cockpit inside 100dvh without scroll */
+@media (min-width: 900px) and (max-height: 800px) {
+  .sb-arena-chart-bigscreen {
+    height: 42dvh;
+    min-height: 256px;
+    max-height: 332px;
+  }
+
+  .sb-arena-chart-bigscreen--compact {
+    height: 34dvh;
+    min-height: 214px;
+    max-height: 274px;
+  }
+
+  .sb-arena-risk-card--bigscreen,
+  .sb-arena-risk-card--tune.sb-arena-risk-card--bigscreen {
+    height: 68px;
+    min-height: 68px;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .sb-arena-arc-stage--bigscreen {
+    padding-top: 6px;
+    padding-bottom: 2px;
+  }
+
+  .sb-arena-arc-stage--bigscreen .sb-arena-arc-grid {
+    grid-template-columns: minmax(0, 420px) 124px minmax(0, 420px);
+    gap: 16px;
+  }
+
+  .sb-arena-arc-wing--bigscreen {
+    height: 100px;
+    min-height: 96px;
+  }
+
+  .sb-arena-hold-ring--bigscreen {
+    width: 124px !important;
+    height: 124px !important;
+  }
+}
+
+/* Left Stock Bloc Logo Blade inside 56px Arena single-row header */
+.sb-arena-home-logo {
+  position: relative;
+  background:
+    linear-gradient(155deg, rgba(16, 48, 78, 0.82) 0%, rgba(5, 18, 36, 0.94) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.42);
+  clip-path: polygon(
+    9px 0,
+    calc(100% - 9px) 0,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0 calc(100% - 9px),
+    0 9px
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(240, 253, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.24),
+    0 8px 18px -6px rgba(1, 5, 14, 0.78);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.sb-arena-home-logo:hover {
+  border-color: rgba(0, 245, 212, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 253, 255, 0.68),
+    0 0 16px -4px rgba(0, 245, 212, 0.45);
+}
+
+/* Home Bloc Picks & Build Crystal Slabs (thick chamfered crystal bevels, zero black title bars) */
+.sb-crystal-merch-card,
+.sb-crystal-build-slab {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 84% 48% at 16% 6%, rgba(186, 230, 253, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 48% at 88% 94%, rgba(0, 245, 212, 0.12) 0%, transparent 66%),
+    linear-gradient(164deg, rgba(13, 38, 64, 0.8) 0%, rgba(5, 16, 32, 0.92) 56%, rgba(3, 11, 22, 0.96) 100%);
+  border: 1px solid rgba(186, 230, 253, 0.38);
+  clip-path: polygon(
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0 calc(100% - 12px),
+    0 12px
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(245, 253, 255, 0.54),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.24),
+    0 16px 30px -10px rgba(1, 5, 14, 0.84);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.sb-crystal-merch-card:hover,
+.sb-crystal-build-slab:hover {
+  border-color: rgba(0, 245, 212, 0.62);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 253, 255, 0.68),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.4),
+    0 20px 36px -10px rgba(1, 5, 14, 0.92),
+    0 0 20px -8px rgba(0, 245, 212, 0.42);
+}
+
 

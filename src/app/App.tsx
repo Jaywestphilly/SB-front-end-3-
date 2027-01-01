@@ -249,6 +249,10 @@ const BuildHirePage = safeLazy(
   () => import("../features/hire/BuildHirePage"),
   "BuildHirePage"
 );
+const QrApprovePage = safeLazy(
+  () => import("../components/QrApprovePage"),
+  "QrApprovePage"
+);
 const AgentDirectory = safeLazy(
   () => import("../features/agents/AgentDirectory"),
   "AgentDirectory"
@@ -1999,6 +2003,12 @@ export function App() {
         {activeTab === "compare" && <ComparisonView />}
         {activeTab === "benchmark" && <BenchmarkPage onSelectTab={handleSelectTab} />}
         {activeTab === "build_hire" && <BuildHirePage onSelectTab={handleSelectTab} />}
+        {activeTab === "auth_pair" && (
+          <QrApprovePage
+            onOpenAuth={() => setIsAuthOpen(true)}
+            onSelectTab={handleSelectTab}
+          />
+        )}
         {activeTab === "bloc" && <BlocMembershipPage />}
         {activeTab === "terms" && <TermsOfServicePage />}
         {activeTab === "privacy" && <PrivacyPolicyPage />}

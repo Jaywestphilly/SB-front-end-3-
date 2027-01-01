@@ -10,6 +10,7 @@ import {
 import type { ArenaLevelProgressState } from "../features/arena/arenaLevels";
 
 const AUTH_RETURN_PATH_KEY = "stockbloc_auth_return_path";
+const AUTH_RETURN_SCROLL_KEY = "stockbloc_auth_return_scroll_y";
 
 function hasModuleFn<T extends (...args: never[]) => unknown>(
   mod: Record<string, unknown>,
@@ -29,16 +30,42 @@ function isSyntheticFallbackUid(uid: unknown): boolean {
   return typeof uid === "string" && /^(guest|user)_\d{8,}$/.test(uid.trim());
 }
 
-function restoreSavedAuthReturnPath(): void {
+function restoreSavedAuthReturnPath(explicitPath?: string): void {
   if (typeof window === "undefined") return;
   try {
-    const saved = sessionStorage.getItem(AUTH_RETURN_PATH_KEY);
-    if (!saved || !saved.startsWith("/")) return;
-    sessionStorage.removeItem(AUTH_RETURN_PATH_KEY);
-    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (current !== saved) {
-      window.history.replaceState({}, "", saved);
-      window.dispatchEvent(new PopStateEvent("popstate"));
+    const saved = explicitPath && explicitPath.startsWith("/")
+      ? explicitPath
+      : sessionStorage.getItem(AUTH_RETURN_PATH_KEY);
+    if (sessionStorage.getItem(AUTH_RETURN_PATH_KEY)) {
+      sessionStorage.removeItem(AUTH_RETURN_PATH_KEY);
+    }
+    const rawScroll = sessionStorage.getItem(AUTH_RETURN_SCROLL_KEY);
+    if (rawScroll !== null) {
+      sessionStorage.removeItem(AUTH_RETURN_SCROLL_KEY);
+    }
+    const savedScrollY = rawScroll !== null ? Number(rawScroll) : NaN;
+
+    if (saved && saved.startsWith("/")) {
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (current !== saved) {
+        window.history.replaceState({}, "", saved);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      }
+    }
+
+    if (Number.isFinite(savedScrollY) && savedScrollY > 0 && typeof window.scrollTo === "function") {
+      const restoreScroll = () => {
+        try {
+          window.scrollTo(0, savedScrollY);
+        } catch {
+          // ignore jsdom unimplemented scrollTo
+        }
+      };
+      if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(restoreScroll);
+      } else {
+        restoreScroll();
+      }
     }
   } catch {
     // ignore history/storage errors in restricted environments
@@ -74,6 +101,20 @@ export interface AuthUserSession {
   providerId?: string | null;
 }
 
+export interface QrConsumeSessionPayload {
+  mode: "firebase_custom_token" | "paired_session";
+  customToken?: string;
+  sessionToken?: string;
+  targetRoute?: string;
+  user: {
+    uid: string;
+    email: string | null;
+    displayName: string | null;
+    photoURL: string | null;
+    providerId?: string;
+  };
+}
+
 export interface AuthContextType {
   user: User | null;
   currentUser: AuthUserSession | null;
@@ -92,6 +133,7 @@ export interface AuthContextType {
   ) => void;
   authRedirectError: string | null;
   clearAuthRedirectError: () => void;
+  completeQrSignIn: (payload: QrConsumeSessionPayload) => Promise<void>;
   signOutUser: () => Promise<void>;
 }
 
@@ -109,11 +151,15 @@ const AuthContext = createContext<AuthContextType>({
   syncArenaProfileSnapshot: () => {},
   authRedirectError: null,
   clearAuthRedirectError: () => {},
+  completeQrSignIn: async () => {},
   signOutUser: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => auth?.currentUser ?? null);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(() => auth?.currentUser ?? null);
+  // Memory-only QR paired-device session (never stored in localStorage/sessionStorage)
+  const [pairedUser, setPairedUser] = useState<User | null>(null);
+  const user = firebaseUser ?? pairedUser;
   const [username, setUsername] = useState<string | null>(
     () => auth?.currentUser?.displayName ?? null
   );
@@ -179,6 +225,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await loadArenaProfileForUser(user);
   }, [loadArenaProfileForUser, user]);
 
+  const completeQrSignIn = useCallback(
+    async (payload: QrConsumeSessionPayload) => {
+      if (payload.mode === "firebase_custom_token" && payload.customToken) {
+        const signInCustomFn = hasModuleFn<typeof firebaseAuth.signInWithCustomToken>(
+          firebaseAuth as unknown as Record<string, unknown>,
+          "signInWithCustomToken"
+        );
+        if (signInCustomFn && auth) {
+          const cred = await signInCustomFn(auth, payload.customToken);
+          setPairedUser(null);
+          setFirebaseUser(cred.user);
+          restoreSavedAuthReturnPath(payload.targetRoute);
+          return;
+        }
+      }
+      if (payload.mode === "paired_session" && payload.sessionToken && payload.user?.uid) {
+        const tokenValue = payload.sessionToken;
+        const memUser = {
+          uid: payload.user.uid,
+          email: payload.user.email ?? null,
+          displayName: payload.user.displayName ?? null,
+          photoURL: payload.user.photoURL ?? null,
+          providerData: [{ providerId: payload.user.providerId || "qr.stockbloc.ai" }],
+          getIdToken: async () => tokenValue,
+        } as unknown as User;
+        setPairedUser(memUser);
+        setUsername(
+          payload.user.displayName || payload.user.email?.split("@")[0] || "Stock Bloc Member"
+        );
+        void loadArenaProfileForUser(memUser);
+        restoreSavedAuthReturnPath(payload.targetRoute);
+      }
+    },
+    [loadArenaProfileForUser]
+  );
+
   const signOutUser = useCallback(async () => {
     try {
       const signOutFn = hasModuleFn<typeof firebaseAuth.signOut>(
@@ -191,9 +273,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore signOut errors
     }
-    // Clear unified site + Arena Firebase session ONLY; local Arena guest progress keys
-    // (sb_arena_solo_ops_history_v1 & sb_arena_level_progress_v1) remain untouched.
-    setUser(null);
+    // Clear unified site + Arena Firebase session & memory-only QR session;
+    // local Arena guest progress keys remain untouched.
+    setFirebaseUser(null);
+    setPairedUser(null);
     setUsername(null);
     setArenaProfile(null);
     setArenaRank(null);
@@ -220,7 +303,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .then((res) => {
           if (!active) return;
           if (res?.user) {
-            setUser(res.user);
+            setFirebaseUser(res.user);
             restoreSavedAuthReturnPath();
           }
         })
@@ -239,7 +322,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const unsubscribe = firebaseAuth.onAuthStateChanged(auth, async (currentUser) => {
       if (!active) return;
-      setUser(currentUser);
+      setFirebaseUser(currentUser);
+      if (currentUser) {
+        setPairedUser(null);
+      }
 
       if (currentUser) {
         // Hydrate live Arena handle, SB IQ, and rank so the header account menu and Arena match everywhere
@@ -366,6 +452,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       syncArenaProfileSnapshot,
       authRedirectError,
       clearAuthRedirectError,
+      completeQrSignIn,
       signOutUser,
     }),
     [
@@ -382,6 +469,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       syncArenaProfileSnapshot,
       authRedirectError,
       clearAuthRedirectError,
+      completeQrSignIn,
       signOutUser,
     ]
   );

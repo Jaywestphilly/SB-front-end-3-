@@ -2,12 +2,17 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   AlertCircle,
   ArrowRight,
+  BarChart3,
+  Bot,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Globe,
+  Mail,
   Play,
   RefreshCw,
   ShoppingBag,
+  Sparkles,
   Target,
   Trophy,
   Wrench,
@@ -17,6 +22,46 @@ import { StockTicker, ViewTab } from "../types";
 import { WhatChangedHome } from "./WhatChangedHome";
 import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 import { triggerHaptic } from "../utils/haptics";
+
+const HOME_BUILD_EMAIL = "thestockbloc@gmail.com";
+const HOME_BUILD_MAILTO = `mailto:${HOME_BUILD_EMAIL}?subject=${encodeURIComponent(
+  "Project Inquiry — Build with Stock Bloc"
+)}`;
+
+const HOME_BUILD_SERVICES = [
+  {
+    id: "websites-apps",
+    title: "Business Websites & Web Apps",
+    description:
+      "Custom responsive websites, landing pages, member portals, and full-stack web applications built cleanly from scratch.",
+    tone: "cyan" as const,
+    icon: Globe,
+  },
+  {
+    id: "ai-workflows",
+    title: "AI Assistants & Workflows",
+    description:
+      "Custom AI chat assistants, internal knowledge tools, research automation, and practical model integrations.",
+    tone: "teal" as const,
+    icon: Bot,
+  },
+  {
+    id: "lead-local",
+    title: "Lead Capture & Local Tools",
+    description:
+      "Fast booking pages, quote calculators, interactive product showcases, and lead-routing workflows for local businesses.",
+    tone: "emerald" as const,
+    icon: Sparkles,
+  },
+  {
+    id: "dashboards-apis",
+    title: "Data Dashboards & Agent APIs",
+    description:
+      "Real-time financial or operational dashboards, structured data feeds, and MCP / API endpoints built for humans and AI agents.",
+    tone: "sapphire" as const,
+    icon: BarChart3,
+  },
+] as const;
 
 export const STOCK_BLOC_CHANNEL_ID = "UCwNl7IKcxlC3fuA38VFReOw";
 export const STOCK_BLOC_YOUTUBE_URL = "https://youtube.com/@stockbloc";
@@ -616,7 +661,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
   return (
     <div
       data-testid="stockbloc-home"
-      className="sb-fold-container w-full max-w-3xl min-[900px]:max-w-6xl mx-auto px-3 sm:px-6 pt-2 sm:pt-8 pb-24 space-y-10 sm:space-y-16"
+      className="sb-fold-container w-full max-w-3xl min-[900px]:max-w-6xl mx-auto px-3 sm:px-6 pt-2 sm:pt-8 pb-[calc(var(--sb-x-dock-clear)+48px)] sm:pb-32 space-y-10 sm:space-y-16"
     >
       {/* ═══════════════════════════════════════════════════════════════════════
           SECTION 1 — HERO: JAY / STOCK BLOC YOUTUBE (@stockbloc ONLY)
@@ -1048,16 +1093,16 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
         aria-labelledby="bloc-picks-heading"
         className="space-y-8 scroll-mt-24"
       >
-        {/* Dark-Wall Carousel Container */}
-        <div className="sb-terminal-frame sb-accent-teal p-4 sm:p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#00f5d4]/20 pb-4">
+        {/* Crystal Merch Carousel Container */}
+        <div className="sb-crystal-video-card p-4 sm:p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-cyan-300/25 pb-4">
             <div className="space-y-1">
-              <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#00ff9d]">
+              <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#00f5d4]">
                 Official Stock Bloc Apparel &middot; {blocPicks.length} Pieces
               </div>
               <h2
                 id="bloc-picks-heading"
-                className="text-2xl sm:text-3xl font-black font-display text-[#f2faff] tracking-tight"
+                className="text-2xl sm:text-3xl font-black font-display sb-glow-sapphire tracking-tight"
               >
                 Bloc Picks
               </h2>
@@ -1070,17 +1115,19 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                   type="button"
                   onClick={() => scrollCarousel("prev")}
                   aria-label="Previous Bloc Picks"
-                  className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-white cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-w-[44px] min-h-[44px] flex items-center justify-center text-white cursor-pointer"
                 >
-                  <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                  <CrystalFacetsOverlay variant="keycap" />
+                  <ChevronLeft className="w-5 h-5 relative z-[2]" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollCarousel("next")}
                   aria-label="Next Bloc Picks"
-                  className="sb-hologlass-btn sb-hologlass-btn--teal xeno-cmd-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-white cursor-pointer"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-w-[44px] min-h-[44px] flex items-center justify-center text-white cursor-pointer"
                 >
-                  <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                  <CrystalFacetsOverlay variant="keycap" />
+                  <ChevronRight className="w-5 h-5 relative z-[2]" aria-hidden="true" />
                 </button>
               </div>
 
@@ -1099,11 +1146,11 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
             </div>
           </div>
 
-          {/* Horizontal Dark-Wall Merch Carousel */}
+          {/* Horizontal Crystal Merch Carousel */}
           <div
             ref={carouselTrackRef}
             data-testid="bloc-picks-carousel"
-            className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2"
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 pr-4"
           >
             {carouselProducts.map((item) => {
               const showImg = Boolean(item.imageUrl && !failedMerchImages[item.id]);
@@ -1111,15 +1158,14 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
               return (
                 <article
                   key={item.id}
-                  className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal w-[250px] sm:w-[272px] shrink-0 snap-start p-3.5 flex flex-col justify-between gap-3.5"
+                  className="sb-terminal-card sb-crystal-merch-card w-[250px] sm:w-[272px] shrink-0 snap-start flex flex-col justify-between overflow-hidden"
                 >
-                  <div className="space-y-3">
-                    {/* Matte Dark-Wall Product Chamber */}
+                  <div className="p-2.5 pb-2">
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block relative aspect-square w-full bg-[#050a11] border border-[#00f5d4]/20 overflow-hidden group"
+                      className="sb-crystal-video-stage block relative aspect-square w-full bg-[#04101e] overflow-hidden group"
                     >
                       {showImg ? (
                         <img
@@ -1136,7 +1182,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="w-full h-full bg-[radial-gradient(circle_at_50%_30%,rgba(0,245,212,0.12),#050a11_72%)] flex flex-col items-center justify-center p-4 text-center gap-2">
+                        <div className="w-full h-full bg-[radial-gradient(circle_at_50%_30%,rgba(0,245,212,0.12),#04101e_72%)] flex flex-col items-center justify-center p-4 text-center gap-2">
                           <ShoppingBag
                             className="w-7 h-7 text-[#00f5d4]/55"
                             aria-hidden="true"
@@ -1147,29 +1193,31 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                         </div>
                       )}
                     </a>
+                  </div>
 
+                  <div className="sb-crystal-video-facet px-3.5 py-3 flex flex-col justify-between gap-3 flex-1">
                     <div className="space-y-1">
-                      <h3 className="font-sans font-bold text-sm text-[#f2faff] leading-snug line-clamp-2 min-h-[2.5rem]">
+                      <h3 className="font-sans font-bold text-sm text-[#f2faff] leading-snug line-clamp-2 min-h-[2.5rem] drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
                         {item.name}
                       </h3>
-                      <div className="text-base font-mono font-bold text-[#00f5d4] tabular-nums-strict">
+                      <div className="text-base font-mono font-bold sb-glow-cyan tabular-nums-strict">
                         {item.price}
                       </div>
                     </div>
-                  </div>
 
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-crystal-tone="sapphire"
-                    onClick={() => triggerHaptic("selection")}
-                    className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--shop-sapphire sb-crystal-slab--interactive min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
-                  >
-                    <CrystalFacetsOverlay />
-                    <span className="sb-glow-sapphire">Shop</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#93c5fd]" aria-hidden="true" />
-                  </a>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-crystal-tone="sapphire"
+                      onClick={() => triggerHaptic("selection")}
+                      className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--shop-sapphire sb-crystal-slab--interactive min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
+                    >
+                      <CrystalFacetsOverlay />
+                      <span className="sb-glow-sapphire">Shop</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-[#93c5fd]" aria-hidden="true" />
+                    </a>
+                  </div>
                 </article>
               );
             })}
@@ -1209,14 +1257,14 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
               return (
                 <article
                   key={item.id}
-                  className="sb-terminal-card sb-terminal-card-interactive sb-accent-teal p-3.5 flex flex-col justify-between gap-3.5"
+                  className="sb-terminal-card sb-crystal-merch-card flex flex-col justify-between overflow-hidden"
                 >
-                  <div className="space-y-3">
+                  <div className="p-2.5 pb-2">
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block relative aspect-square w-full bg-[#050a11] border border-[#00f5d4]/20 overflow-hidden group"
+                      className="sb-crystal-video-stage block relative aspect-square w-full bg-[#04101e] overflow-hidden group"
                     >
                       {showImg ? (
                         <img
@@ -1233,7 +1281,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="w-full h-full bg-[radial-gradient(circle_at_50%_30%,rgba(0,255,157,0.10),#050a11_72%)] flex flex-col items-center justify-center p-4 text-center gap-2">
+                        <div className="w-full h-full bg-[radial-gradient(circle_at_50%_30%,rgba(0,255,157,0.10),#04101e_72%)] flex flex-col items-center justify-center p-4 text-center gap-2">
                           <ShoppingBag
                             className="w-7 h-7 text-[#00f5d4]/50"
                             aria-hidden="true"
@@ -1244,29 +1292,31 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                         </div>
                       )}
                     </a>
+                  </div>
 
+                  <div className="sb-crystal-video-facet px-3.5 py-3 flex flex-col justify-between gap-3 flex-1">
                     <div className="space-y-1">
-                      <h4 className="font-sans font-bold text-sm text-[#f2faff] leading-snug line-clamp-2 min-h-[2.5rem]">
+                      <h4 className="font-sans font-bold text-sm text-[#f2faff] leading-snug line-clamp-2 min-h-[2.5rem] drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]">
                         {item.name}
                       </h4>
-                      <div className="text-base font-mono font-bold text-[#00f5d4] tabular-nums-strict">
+                      <div className="text-base font-mono font-bold sb-glow-cyan tabular-nums-strict">
                         {item.price}
                       </div>
                     </div>
-                  </div>
 
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-crystal-tone="sapphire"
-                    onClick={() => triggerHaptic("selection")}
-                    className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--shop-sapphire sb-crystal-slab--interactive min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
-                  >
-                    <CrystalFacetsOverlay />
-                    <span className="sb-glow-sapphire">Shop</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#93c5fd]" aria-hidden="true" />
-                  </a>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-crystal-tone="sapphire"
+                      onClick={() => triggerHaptic("selection")}
+                      className="sb-hologlass-btn sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--shop-sapphire sb-crystal-slab--interactive min-h-[44px] w-full px-4 py-2.5 flex items-center justify-center gap-1.5 text-white font-mono font-bold text-xs uppercase tracking-wider"
+                    >
+                      <CrystalFacetsOverlay />
+                      <span className="sb-glow-sapphire">Shop</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-[#93c5fd]" aria-hidden="true" />
+                    </a>
+                  </div>
                 </article>
               );
             })}
@@ -1275,12 +1325,12 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════════
-          SECTION 3.5 — STOCK BLOC: THE ARENA (BELOW YOUTUBE & BLOC PICKS MERCH)
+          SECTION 3.5 — STOCK BLOC: THE ARENA (CRYSTAL SLAB)
          ═══════════════════════════════════════════════════════════════════════ */}
       <section aria-labelledby="home-arena-tile-heading">
         <div
           data-testid="home-arena-tile"
-          className="sb-terminal-frame sb-arena-frame sb-accent-cyan p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+          className="sb-crystal-video-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
         >
           <div className="space-y-2.5 min-w-0">
             <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono uppercase tracking-[0.18em] text-[#00f5d4]">
@@ -1294,14 +1344,14 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
 
             <h2
               id="home-arena-tile-heading"
-              className="text-xl sm:text-2xl font-black font-display text-[#f2faff] tracking-tight text-balance"
+              className="text-xl sm:text-2xl font-black font-display sb-glow-sapphire tracking-tight text-balance"
             >
               Stock Bloc: The Arena
             </h2>
 
             <p className="text-sm sm:text-base font-sans text-[#cde2f0] max-w-2xl leading-relaxed">
               Learn trading discipline in 90 seconds without risking real money. Watch{" "}
-              <span className="text-[#DCEBFF] font-semibold">FOMO</span> get liquidated,{" "}
+              <span className="text-rose-300 font-semibold">FOMO</span> get liquidated,{" "}
               <span className="text-sky-200 font-semibold">Paper Hands</span> panic-sell bottoms,{" "}
               <span className="text-sky-300 font-semibold">Diamond Hands</span> ride every drop, and{" "}
               <span className="text-[#00f5d4] font-semibold">Aegis</span> survive with stops and patience.
@@ -1312,17 +1362,118 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
             <a
               href="/the-arena"
               data-testid="home-arena-tile-cta"
+              data-crystal-tone="cyan"
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
                 triggerHaptic("selection");
                 onSelectTab("the_arena");
               }}
-              className="sb-hologlass-btn sb-hologlass-btn--teal min-h-[48px] px-6 py-3 inline-flex items-center justify-center gap-2 font-mono font-extrabold text-xs sm:text-sm uppercase tracking-wider text-white shrink-0 cursor-pointer"
+              className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[48px] px-6 py-3 inline-flex items-center justify-center gap-2 font-mono font-extrabold text-xs sm:text-sm uppercase tracking-wider text-white shrink-0 cursor-pointer"
             >
+              <CrystalFacetsOverlay />
               <span>PLAY THE ARENA</span>
-              <ArrowRight className="w-4 h-4 text-white" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-[#5efce8]" aria-hidden="true" />
             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          SECTION 3.8 — BUILD WITH STOCK BLOC (PRIMARY CRYSTAL SERVICE SLABS)
+          Mirrors exact real services from /build with zero invented claims.
+         ═══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="build-with-stock-bloc"
+        data-testid="home-build-section"
+        aria-labelledby="home-build-heading"
+        className="space-y-5"
+      >
+        <div className="sb-crystal-video-card p-5 sm:p-6 space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-cyan-300/20 pb-4">
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#00f5d4]">
+                <Wrench className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Direct Build Inquiries &middot; Stock Bloc</span>
+              </div>
+              <h2
+                id="home-build-heading"
+                className="text-2xl sm:text-3xl font-black font-display sb-glow-sapphire tracking-tight"
+              >
+                Build With Stock Bloc
+              </h2>
+              <p className="text-sm font-sans text-[#cde2f0] leading-relaxed">
+                Websites, web apps, AI assistants, lead tools, and data dashboards built directly by Stock Bloc.
+                Send a short note about what you need to{" "}
+                <a
+                  href={HOME_BUILD_MAILTO}
+                  className="font-mono font-bold text-[#5efce8] underline decoration-cyan-400/50 underline-offset-4 hover:text-white"
+                >
+                  {HOME_BUILD_EMAIL}
+                </a>
+                .
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a
+                href={HOME_BUILD_MAILTO}
+                data-testid="home-build-mailto-cta"
+                data-crystal-tone="emerald"
+                onClick={() => triggerHaptic("selection")}
+                className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive min-h-[48px] px-5 py-2.5 inline-flex items-center justify-center gap-2 font-mono font-extrabold text-xs uppercase tracking-wider text-white"
+              >
+                <CrystalFacetsOverlay />
+                <Mail className="w-4 h-4 text-emerald-200 shrink-0" aria-hidden="true" />
+                <span>Email {HOME_BUILD_EMAIL}</span>
+              </a>
+
+              <a
+                href="/build"
+                data-testid="home-build-page-cta"
+                data-crystal-tone="teal"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  triggerHaptic("selection");
+                  onSelectTab("build_hire");
+                }}
+                className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--interactive min-h-[48px] px-4 py-2.5 inline-flex items-center justify-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white cursor-pointer"
+              >
+                <CrystalFacetsOverlay />
+                <span>Open Build Page</span>
+                <ArrowRight className="w-4 h-4 text-[#5efce8]" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {HOME_BUILD_SERVICES.map((service) => {
+              const IconComp = service.icon;
+              return (
+                <article
+                  key={service.id}
+                  data-testid={`home-build-slab-${service.id}`}
+                  className="sb-crystal-build-slab p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2.5">
+                    <span
+                      className={`sb-crystal-slab sb-crystal-slab--${service.tone} w-10 h-10 inline-flex items-center justify-center`}
+                      aria-hidden="true"
+                    >
+                      <CrystalFacetsOverlay variant="keycap" />
+                      <IconComp className="relative z-[2] w-4 h-4 text-white" />
+                    </span>
+                    <h3 className="text-sm font-display font-extrabold text-white leading-snug sb-glow-sapphire">
+                      {service.title}
+                    </h3>
+                    <p className="text-xs font-sans text-[#cde2f0] leading-relaxed">
+                      {service.description}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>

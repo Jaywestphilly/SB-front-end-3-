@@ -66,6 +66,7 @@ import {
 } from './server/verifiedReceiptsService.js';
 import { createTrustLedgerRouter } from './server/trust/trustLedgerRouter.js';
 import { createArenaLeaderboardRouter } from './server/arena/arenaLeaderboardRouter.js';
+import { createQrAuthRouter } from './server/qrDeviceAuth.js';
 import { createMarketplaceRailRouter } from './server/marketplaceRailService.js';
 import { getMarketplaceWalletAddress } from './server/marketplacePayoutService.js';
 import { getBlocPicksMerch } from './server/blocPicksMerch.js';
@@ -893,6 +894,7 @@ app.use(requireX402Payment());
 app.use('/api/v1/receipts', createVerifiedReceiptsRouter());
 app.use('/api/v1/trust', createTrustLedgerRouter());
 app.use('/api/v1/arena', createArenaLeaderboardRouter());
+app.use('/api/v1/auth', createQrAuthRouter());
 app.use('/api/v1/marketplace', createMarketplaceRailRouter());
 app.use('/api/v1/bounties', agentExchangeRouter);
 app.use('/api/bounties', agentExchangeRouter);

@@ -441,4 +441,33 @@ describe("StockBlocHome — YouTube (@stockbloc only), Shopify Bloc Picks (16 li
     expect(within(strip).queryByText("39.25")).toBeNull();
     expect(within(strip).queryByText("54.80")).toBeNull();
   });
+
+  it("renders primary Build with Stock Bloc crystal service slabs with mailto:thestockbloc@gmail.com and /build navigation", async () => {
+    const onSelectTab = vi.fn();
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(makeJsonResponse({ videos: [] }));
+
+    render(
+      <StockBlocHome
+        stocks={MOCK_STOCKS}
+        onSelectStock={vi.fn()}
+        onSelectTickerSymbol={vi.fn()}
+        onSelectTab={onSelectTab}
+      />
+    );
+
+    const buildSection = screen.getByTestId("home-build-section");
+    expect(buildSection).toBeTruthy();
+    expect(within(buildSection).getByTestId("home-build-slab-websites-apps")).toBeTruthy();
+    expect(within(buildSection).getByTestId("home-build-slab-ai-workflows")).toBeTruthy();
+    expect(within(buildSection).getByTestId("home-build-slab-lead-local")).toBeTruthy();
+    expect(within(buildSection).getByTestId("home-build-slab-dashboards-apis")).toBeTruthy();
+
+    const mailtoLink = within(buildSection).getByTestId("home-build-mailto-cta");
+    expect(mailtoLink.getAttribute("href")).toContain("mailto:thestockbloc@gmail.com");
+
+    const buildPageCta = within(buildSection).getByTestId("home-build-page-cta");
+    fireEvent.click(buildPageCta);
+    expect(onSelectTab).toHaveBeenCalledWith("build_hire");
+  });
 });
+

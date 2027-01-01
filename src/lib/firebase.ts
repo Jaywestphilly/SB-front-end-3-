@@ -63,6 +63,7 @@ export const APPLE_AUTH_ENABLED =
     ?.VITE_ENABLE_APPLE_AUTH === "true";
 
 export const AUTH_RETURN_PATH_KEY = "stockbloc_auth_return_path";
+export const AUTH_RETURN_SCROLL_KEY = "stockbloc_auth_return_scroll_y";
 
 export function saveAuthReturnPath(path?: string): void {
   if (typeof window === "undefined") return;
@@ -71,6 +72,9 @@ export function saveAuthReturnPath(path?: string): void {
       path || `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (target && target.startsWith("/")) {
       sessionStorage.setItem(AUTH_RETURN_PATH_KEY, target);
+    }
+    if (typeof window.scrollY === "number" && Number.isFinite(window.scrollY)) {
+      sessionStorage.setItem(AUTH_RETURN_SCROLL_KEY, String(Math.max(0, Math.round(window.scrollY))));
     }
   } catch {
     // ignore storage errors
@@ -85,6 +89,23 @@ export function consumeAuthReturnPath(): string | null {
       sessionStorage.removeItem(AUTH_RETURN_PATH_KEY);
     }
     return saved && saved.startsWith("/") ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+export function consumeAuthReturnScrollY(): number | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(AUTH_RETURN_SCROLL_KEY);
+    if (raw !== null) {
+      sessionStorage.removeItem(AUTH_RETURN_SCROLL_KEY);
+      const parsed = Number(raw);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        return parsed;
+      }
+    }
+    return null;
   } catch {
     return null;
   }

@@ -220,6 +220,7 @@ export type ViewTab =
   | "the_arena"
   | "benchmark"
   | "build_hire"
+  | "auth_pair"
   | "terms"
   | "privacy"
   | "not_found";

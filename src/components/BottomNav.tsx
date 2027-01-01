@@ -338,7 +338,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       <nav
         aria-label="Mobile Bottom Navigation"
         data-testid="floating-glass-pill-nav"
-        className={`sb-fold-bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0px)+22px)] md:bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-6 z-[60] w-[calc(100%-24px)] max-w-[440px] md:w-auto md:max-w-[468px] font-mono select-none pointer-events-none ${
+        className={`sb-fold-bottom-nav fixed bottom-[calc(env(safe-area-inset-bottom,0px)+22px)] md:bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-24px)] max-w-[440px] md:w-auto md:max-w-[540px] font-mono select-none pointer-events-none ${
           demoted ? "opacity-95" : ""
         } ${hideOnDesktop ? "lg:hidden" : ""}`}
       >

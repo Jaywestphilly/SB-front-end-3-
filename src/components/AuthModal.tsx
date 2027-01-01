@@ -11,6 +11,7 @@ import {
   getUserDataLocally,
   saveAuthReturnPath,
   consumeAuthReturnPath,
+  consumeAuthReturnScrollY,
 } from "../lib/firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import {
@@ -31,10 +32,14 @@ import {
   Lock,
   Eye,
   AlertCircle,
+  QrCode,
+  RefreshCw,
+  Clock,
 } from "lucide-react";
 import { triggerHaptic } from "../utils/haptics";
 import { useAuth } from "../contexts/AuthContext";
 import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
+import { buildQrSvgPath } from "../utils/qrCodeSvg";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -106,12 +111,41 @@ export function formatFirebaseAuthError(
   }
 }
 
+interface AuthProvidersProbe {
+  apple?: {
+    enabled?: boolean;
+    configured?: boolean;
+    redirectDomain?: string;
+    missingEnvVars?: string[];
+    setupSteps?: string[];
+  };
+  email?: {
+    userNote?: string;
+    consoleEnableSteps?: string[];
+  };
+  qr?: {
+    enabled?: boolean;
+    expirySeconds?: number;
+  };
+}
+
+interface ActiveQrChallenge {
+  pairingId: string;
+  pollSecret: string;
+  userCode: string;
+  approveUrl: string;
+  targetRoute: string;
+  expiresAtMs: number;
+  status: "PENDING" | "APPROVED" | "DENIED" | "EXPIRED" | "CONSUMED";
+}
+
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const {
     user: firebaseUser,
     currentUser: authSession,
     authRedirectError,
     clearAuthRedirectError,
+    completeQrSignIn,
     signOutUser,
   } = useAuth();
 
@@ -123,6 +157,157 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const [authError, setAuthError] = useState<string | null>(null);
   const [isProfilePublic, setIsProfilePublic] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [providerProbe, setProviderProbe] = useState<AuthProvidersProbe | null>(null);
+  const [showAppleSteps, setShowAppleSteps] = useState(false);
+  const [showQrPanel, setShowQrPanel] = useState(false);
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrError, setQrError] = useState<string | null>(null);
+  const [qrChallenge, setQrChallenge] = useState<ActiveQrChallenge | null>(null);
+  const [qrRemainingSec, setQrRemainingSec] = useState(0);
+
+  const isAppleConfigured = Boolean(
+    APPLE_AUTH_ENABLED && (providerProbe ? providerProbe.apple?.configured : true)
+  );
+
+  // Probe real server provider config when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    void fetch("/api/v1/auth/providers", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (active && json?.providers) {
+          setProviderProbe(json.providers as AuthProvidersProbe);
+        }
+      })
+      .catch(() => {
+        // Non-fatal in offline/unit-test environments
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
+  // Reset QR state when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      setShowQrPanel(false);
+      setQrChallenge(null);
+      setQrError(null);
+      setQrRemainingSec(0);
+    }
+  }, [isOpen]);
+
+  const startQrChallenge = async () => {
+    triggerHaptic("selection");
+    saveAuthReturnPath();
+    setShowQrPanel(true);
+    setQrLoading(true);
+    setQrError(null);
+    setQrChallenge(null);
+    try {
+      const targetRoute =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+          : "/the-arena";
+      const res = await fetch("/api/v1/auth/qr/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetRoute }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setQrError(json?.error || "Could not create QR sign-in code.");
+        return;
+      }
+      const expMs = Date.parse(json.expiresAt) || Date.now() + 120_000;
+      setQrChallenge({
+        pairingId: json.pairingId,
+        pollSecret: json.pollSecret,
+        userCode: json.userCode,
+        approveUrl: json.approveUrl,
+        targetRoute: json.targetRoute || targetRoute,
+        expiresAtMs: expMs,
+        status: "PENDING",
+      });
+      setQrRemainingSec(Math.max(0, Math.ceil((expMs - Date.now()) / 1000)));
+    } catch {
+      setQrError("Could not reach Stock Bloc pairing server. Try Sign In with Google instead.");
+    } finally {
+      setQrLoading(false);
+    }
+  };
+
+  // Live 1s countdown & 2s status polling for active QR challenge
+  useEffect(() => {
+    if (!isOpen || !showQrPanel || !qrChallenge || qrChallenge.status !== "PENDING") return;
+    let active = true;
+
+    const countdownId = window.setInterval(() => {
+      const rem = Math.max(0, Math.ceil((qrChallenge.expiresAtMs - Date.now()) / 1000));
+      setQrRemainingSec(rem);
+      if (rem <= 0) {
+        setQrChallenge((prev) => (prev ? { ...prev, status: "EXPIRED" } : prev));
+      }
+    }, 1000);
+
+    const pollId = window.setInterval(async () => {
+      if (!active) return;
+      try {
+        const res = await fetch(
+          `/api/v1/auth/qr/status/${encodeURIComponent(qrChallenge.pairingId)}`,
+          {
+            cache: "no-store",
+            headers: { "x-qr-poll-secret": qrChallenge.pollSecret },
+          }
+        );
+        if (!res.ok || !active) return;
+        const json = await res.json();
+        const st = json?.pairingStatus as ActiveQrChallenge["status"] | undefined;
+        if (!st || st === "PENDING") return;
+
+        if (st === "APPROVED") {
+          const consumeRes = await fetch("/api/v1/auth/qr/consume", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              pairingId: qrChallenge.pairingId,
+              pollSecret: qrChallenge.pollSecret,
+            }),
+          });
+          const consumed = await consumeRes.json();
+          if (!active) return;
+          if (!consumeRes.ok) {
+            setQrError(consumed?.error || "QR sign-in could not complete.");
+            setQrChallenge((prev) => (prev ? { ...prev, status: "EXPIRED" } : prev));
+            return;
+          }
+          setQrChallenge((prev) => (prev ? { ...prev, status: "CONSUMED" } : prev));
+          await completeQrSignIn(consumed);
+          onClose();
+        } else if (st === "DENIED" || st === "EXPIRED") {
+          setQrChallenge((prev) => (prev ? { ...prev, status: st } : prev));
+        }
+      } catch {
+        // transient network hiccup — next poll retries
+      }
+    }, 2000);
+
+    return () => {
+      active = false;
+      window.clearInterval(countdownId);
+      window.clearInterval(pollId);
+    };
+  }, [isOpen, showQrPanel, qrChallenge, completeQrSignIn, onClose]);
+
+  const qrSvgData = React.useMemo(() => {
+    if (!qrChallenge?.approveUrl) return null;
+    try {
+      return buildQrSvgPath(qrChallenge.approveUrl);
+    } catch {
+      return null;
+    }
+  }, [qrChallenge?.approveUrl]);
 
   // Real Firebase Auth is the single source of truth — never fall back to synthetic local profiles
   const currentUser: UserProfile | null =
@@ -207,11 +392,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     };
     saveUserDataLocally("profile", prof);
     const savedReturnPath = consumeAuthReturnPath();
+    const savedScrollY = consumeAuthReturnScrollY();
     if (typeof window !== "undefined" && savedReturnPath && savedReturnPath.startsWith("/")) {
       const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (currentPath !== savedReturnPath) {
         window.history.replaceState({}, "", savedReturnPath);
         window.dispatchEvent(new PopStateEvent("popstate"));
+      }
+    }
+    if (
+      typeof window !== "undefined" &&
+      typeof savedScrollY === "number" &&
+      savedScrollY > 0 &&
+      typeof window.scrollTo === "function"
+    ) {
+      const restore = () => {
+        try {
+          window.scrollTo(0, savedScrollY);
+        } catch {
+          // ignore jsdom unimplemented scrollTo
+        }
+      };
+      if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(restore);
+      } else {
+        restore();
       }
     }
 
@@ -568,7 +773,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 </span>
               </button>
 
-              {APPLE_AUTH_ENABLED ? (
+              {isAppleConfigured ? (
                 <button
                   type="button"
                   onClick={handleAppleSignIn}
@@ -613,12 +818,141 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                       Not Configured
                     </span>
                   </button>
-                  <p
+                  <div
                     data-testid="auth-apple-disabled-note"
-                    className="text-[10.5px] text-slate-300 font-mono leading-snug px-1"
+                    className="text-[10.5px] text-slate-300 font-mono leading-snug px-1 space-y-1"
                   >
-                    Apple Sign-In is disabled until Apple Developer credentials are configured in Firebase Console. Use Google above.
-                  </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <span>
+                        Apple Sign-In stays disabled until Apple Developer credentials are configured. Use Google above.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowAppleSteps((v) => !v)}
+                        className="text-[#5efce8] underline shrink-0 cursor-pointer"
+                      >
+                        {showAppleSteps ? "Hide steps" : "Setup steps"}
+                      </button>
+                    </div>
+                    {showAppleSteps && (
+                      <ol className="list-decimal list-inside space-y-0.5 text-[10px] text-cyan-100/85 pt-1">
+                        <li>Apple Developer Portal: create Services ID + Sign in with Apple Key (.p8).</li>
+                        <li>Add domain stockbloc.ai.studio &amp; return URL https://yodeling-moonlight-vnn32.firebaseapp.com/__/auth/handler.</li>
+                        <li>Firebase Console → Authentication → Sign-in method → Apple → enter Services ID, Team ID, Key ID, and .p8 key.</li>
+                        <li>Set APPLE_SERVICES_ID, APPLE_TEAM_ID, APPLE_KEY_ID, and VITE_ENABLE_APPLE_AUTH=true.</li>
+                      </ol>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Real One-Time Phone QR Sign-In (Tesla / Desktop) */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (showQrPanel && qrChallenge?.status === "PENDING") {
+                    setShowQrPanel(false);
+                  } else {
+                    void startQrChallenge();
+                  }
+                }}
+                disabled={qrLoading}
+                data-crystal-tone="teal"
+                data-testid="auth-qr-toggle-btn"
+                className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--teal sb-crystal-slab--interactive min-h-[48px] w-full px-4 py-3 text-white font-extrabold text-xs flex items-center justify-between gap-2 cursor-pointer"
+              >
+                <CrystalFacetsOverlay />
+                <span className="inline-flex items-center gap-2">
+                  <QrCode className="w-4 h-4 text-[#5efce8]" aria-hidden="true" />
+                  <span>
+                    {qrLoading
+                      ? "Generating 2-Min QR..."
+                      : showQrPanel
+                      ? "Hide Phone QR Code"
+                      : "Sign In with Phone QR (Tesla / Desktop)"}
+                  </span>
+                </span>
+                <span className="sb-crystal-gem-pill inline-flex items-center px-2 bg-[#062925] text-[9.5px] font-mono font-extrabold text-[#5efce8]">
+                  2 MIN · 1-USE
+                </span>
+              </button>
+
+              {showQrPanel && (
+                <div
+                  data-testid="auth-qr-panel"
+                  className="sb-crystal-cut sb-crystal-cut--cyan p-3.5 space-y-3"
+                >
+                  {qrError && (
+                    <div
+                      role="alert"
+                      className="rounded border border-rose-500/45 bg-rose-950/35 px-3 py-2 text-[11px] font-mono text-rose-200"
+                    >
+                      {qrError}
+                    </div>
+                  )}
+
+                  {qrChallenge && qrChallenge.status === "PENDING" && qrSvgData ? (
+                    <div className="flex flex-col sm:flex-row items-center gap-3.5">
+                      <div className="bg-white p-2 rounded-lg shrink-0 shadow-[0_0_18px_rgba(0,245,212,0.3)]">
+                        <svg
+                          data-testid="auth-qr-svg"
+                          viewBox={`0 0 ${qrSvgData.viewBoxSize} ${qrSvgData.viewBoxSize}`}
+                          className="w-36 h-36 block"
+                          role="img"
+                          aria-label={`QR code to approve Stock Bloc sign-in (${qrChallenge.userCode})`}
+                        >
+                          <rect width="100%" height="100%" fill="#ffffff" />
+                          <path d={qrSvgData.pathD} fill="#041120" />
+                        </svg>
+                      </div>
+                      <div className="space-y-1.5 text-center sm:text-left min-w-0 flex-1">
+                        <div className="text-[11px] font-mono uppercase tracking-wider text-[#5efce8] font-bold">
+                          Scan with your signed-in phone
+                        </div>
+                        <p className="text-[11px] text-slate-200 leading-snug">
+                          Open camera on your phone to approve on{" "}
+                          <span className="font-mono text-white">/auth/pair</span>. No password is inside this QR.
+                        </p>
+                        <div className="flex items-center justify-center sm:justify-start gap-2 pt-1">
+                          <span className="text-[10px] font-mono uppercase text-slate-400">
+                            Code:
+                          </span>
+                          <span
+                            data-testid="auth-qr-user-code"
+                            className="font-mono text-base font-black tracking-[0.2em] text-[#00f5d4]"
+                          >
+                            {qrChallenge.userCode}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-center sm:justify-start gap-1.5 text-[11px] font-mono text-cyan-100/90 tabular-nums">
+                          <Clock className="w-3.5 h-3.5 text-[#00f5d4]" aria-hidden="true" />
+                          <span>
+                            Expires in {Math.floor(qrRemainingSec / 60)}:
+                            {String(qrRemainingSec % 60).padStart(2, "0")}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : qrChallenge &&
+                    (qrChallenge.status === "DENIED" || qrChallenge.status === "EXPIRED") ? (
+                    <div className="space-y-2.5 text-center">
+                      <p className="text-xs font-mono text-rose-200">
+                        {qrChallenge.status === "DENIED"
+                          ? "Sign-in request was denied on your phone."
+                          : "QR code expired after 2 minutes."}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void startQrChallenge()}
+                        data-testid="auth-qr-regenerate-btn"
+                        className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[42px] px-4 py-2 text-xs font-mono font-bold text-white inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <CrystalFacetsOverlay />
+                        <RefreshCw className="w-3.5 h-3.5 text-[#5efce8]" aria-hidden="true" />
+                        <span>Generate Fresh QR</span>
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
               )}
             </div>
@@ -673,7 +1007,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               data-testid="auth-email-provider-note"
               className="text-[10.5px] text-slate-300 font-mono leading-snug px-1"
             >
-              Authenticates directly with Firebase Email/Password when enabled in Firebase Console (never creates a fake local account).
+              Authenticates directly with Firebase Email/Password (admin: Firebase Console → Authentication → Sign-in method → Email/Password → Enable). Sign in with Google works right now; never creates a fake account.
             </p>
 
             {/* Email / Password Form */}
