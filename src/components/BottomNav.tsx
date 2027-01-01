@@ -74,6 +74,7 @@ interface SheetConfig {
 export const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
   onSelectTab,
+  onOpenTerminal,
   isTerminalOpen = false,
   demoted = false,
   hideOnDesktop = false,
@@ -107,7 +108,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   };
 
   const isArenaActive = !isTerminalOpen && activeTab === "the_arena";
-  const isBuildActive = !isTerminalOpen && activeTab === "build_hire";
+  const isWatchlistActive = !isTerminalOpen && activeTab === "watchlist";
   const isDevelopersActive =
     !isTerminalOpen &&
     [
@@ -122,7 +123,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const isMoreActive =
     !isTerminalOpen &&
     [
-      "watchlist",
+      "build_hire",
       "intelligence",
       "hedge_funds",
       "macro",
@@ -174,14 +175,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       tab: "the_arena",
     },
     {
-      id: "build_hire",
-      label: "BUILD",
+      id: "watchlist",
+      label: "WATCHLIST",
       glow: "green",
       crystalTone: "emerald",
-      icon: Wrench,
-      isActive: isBuildActive,
-      href: TAB_TO_ROUTE.build_hire,
-      tab: "build_hire",
+      icon: TrendingUp,
+      isActive: isWatchlistActive,
+      href: TAB_TO_ROUTE.watchlist,
+      tab: "watchlist",
     },
     {
       id: "shop",
@@ -246,15 +247,22 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     more: {
       id: "more",
       title: "MORE",
-      subtitle: "Markets sample, SEC filings, Education, Credit, Real Estate, Benchmark & About",
+      subtitle: "Build with Stock Bloc, Markets terminal, SEC filings, Education, Credit, Real Estate & About",
       accent: "cyan",
       items: [
+        {
+          tab: "build_hire",
+          icon: Wrench,
+          title: "Build with Stock Bloc",
+          desc: "Hire Stock Bloc to design & ship custom AI apps, sites & systems.",
+          tone: "emerald",
+        },
         {
           tab: "watchlist",
           icon: TrendingUp,
           title: "Markets / Watchlist",
-          desc: "Sample watchlist quotes, SB Scores & laser sparklines.",
-          tone: "emerald",
+          desc: "Direct watchlist quotes, Matrix Sort, SB Scores & laser sparklines.",
+          tone: "teal",
         },
         {
           tab: "what_changed",
@@ -346,6 +354,58 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           data-testid="crystal-dock-tray"
           className="sb-crystal-dock-tray pointer-events-none"
         >
+          {/* Pure-SVG optical hologram projector ring + upward light beams (zero solid background — preserves iOS Safari document scroll) */}
+          <svg
+            aria-hidden="true"
+            data-testid="crystal-dock-projector"
+            viewBox="0 0 460 116"
+            preserveAspectRatio="none"
+            className="sb-crystal-dock-plinth"
+          >
+            <defs>
+              <linearGradient id="sb-dock-holo-beam" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stopColor="#00f5d4" stopOpacity="0.24" />
+                <stop offset="48%" stopColor="#38bdf8" stopOpacity="0.09" />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+              </linearGradient>
+              <radialGradient id="sb-dock-holo-ring-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#00f5d4" stopOpacity="0.28" />
+                <stop offset="56%" stopColor="#38bdf8" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <polygon
+              points="46,104 414,104 446,18 14,18"
+              fill="url(#sb-dock-holo-beam)"
+              className="sb-dock-holo-core"
+            />
+            <ellipse
+              cx="230"
+              cy="104"
+              rx="192"
+              ry="10"
+              fill="url(#sb-dock-holo-ring-glow)"
+            />
+            <ellipse
+              cx="230"
+              cy="104"
+              rx="184"
+              ry="7.5"
+              fill="none"
+              stroke="rgba(125, 211, 252, 0.42)"
+              strokeWidth="1.2"
+            />
+            <ellipse
+              cx="230"
+              cy="104"
+              rx="132"
+              ry="4.2"
+              fill="none"
+              stroke="rgba(0, 245, 212, 0.56)"
+              strokeWidth="1"
+              strokeDasharray="10 8"
+            />
+          </svg>
           <div className="sb-glass-tile-tray grid grid-cols-5 md:flex md:items-center gap-2 relative overflow-visible pointer-events-none">
             {dockItems.map((item) => {
               const Icon = item.icon;
@@ -553,7 +613,34 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               </div>
 
               {currentSheet.id === "more" && (
-                <div className="mt-2.5 pt-2.5 border-t border-sky-300/20 sb-x-sheet-grid">
+                <div className="mt-2.5 pt-2.5 border-t border-sky-300/20 sb-x-sheet-grid space-y-2">
+                  {onOpenTerminal && (
+                    <button
+                      type="button"
+                      data-testid="more-sheet-markets-terminal-btn"
+                      data-crystal-tone="cyan"
+                      onClick={() => {
+                        triggerHaptic("medium");
+                        setActiveSheet(null);
+                        onOpenTerminal();
+                      }}
+                      className="sb-x-sheet-row sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive text-left flex items-start gap-2.5 text-white relative w-full cursor-pointer"
+                    >
+                      <CrystalFacetsOverlay />
+                      <Terminal className="w-4 h-4 text-[#5efce8] shrink-0 mt-0.5" aria-hidden="true" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-alien-hud font-bold text-[12px] tracking-[0.05em] leading-snug sb-glow-cyan">
+                            Markets Terminal
+                          </span>
+                          <ChevronRight className="w-3.5 h-3.5 text-[#5efce8] opacity-85 shrink-0" aria-hidden="true" />
+                        </div>
+                        <p className="text-[10.5px] sm:text-[11px] sb-ink-secondary font-sans mt-1 leading-snug">
+                          Full keyboard command terminal & live ticker lookup (shortcut: /).
+                        </p>
+                      </div>
+                    </button>
+                  )}
                   <a
                     href="/labs"
                     data-crystal-tone="diamond"

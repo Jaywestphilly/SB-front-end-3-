@@ -83,9 +83,9 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
       expect(el.className).toContain("text-white");
     });
 
-    // Exact 5 routes, labels, and per-action colors (ARENA + BUILD primary; MARKETS demoted inside MORE)
+    // Exact 5 routes, labels, and per-action colors (ARENA + WATCHLIST primary; BUILD moved inside MORE)
     const arena = screen.getByRole("link", { name: /^arena$/i });
-    const build = screen.getByRole("link", { name: /^build$/i });
+    const watchlist = screen.getByRole("link", { name: /^watchlist$/i });
     const shop = screen.getByRole("link", { name: /^shop$/i });
     const devs = screen.getByRole("button", { name: /^devs$/i });
     const more = screen.getByRole("button", { name: /^more$/i });
@@ -96,10 +96,10 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     expect(arena.className).toContain("sb-hologlass-btn--teal");
     expect(arena.className).toContain("sb-glass-tile--active");
 
-    expect(build).toHaveAttribute("href", "/build");
-    expect(build).toHaveAttribute("data-tile-glow", "green");
-    expect(build.className).toContain("sb-hologlass-btn--green");
-    expect(build.className).not.toContain("sb-glass-tile--active");
+    expect(watchlist).toHaveAttribute("href", "/watchlist");
+    expect(watchlist).toHaveAttribute("data-tile-glow", "green");
+    expect(watchlist.className).toContain("sb-hologlass-btn--green");
+    expect(watchlist.className).not.toContain("sb-glass-tile--active");
 
     expect(shop).toHaveAttribute("href", "https://thestockbloc.myshopify.com/collections/all");
     expect(shop).toHaveAttribute("data-tile-glow", "ice");

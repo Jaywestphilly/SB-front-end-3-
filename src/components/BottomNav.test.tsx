@@ -4,9 +4,11 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { BottomNav } from "./BottomNav";
 
 describe("BottomNav mobile navigation", () => {
-  it("shows ARENA, BUILD, and SHOP as real anchor links plus DEVS and MORE sheet triggers (MARKETS demoted to MORE)", () => {
+  it("shows ARENA, WATCHLIST, and SHOP as real anchor links plus DEVS and MORE sheet triggers with hologram projector", () => {
     const onSelectTab = vi.fn();
     render(<BottomNav activeTab="the_arena" onSelectTab={onSelectTab} />);
+
+    expect(screen.getByTestId("crystal-dock-projector")).toBeInTheDocument();
 
     const arenaLink = screen.getByRole("link", { name: /^arena$/i });
     expect(arenaLink).toBeInTheDocument();
@@ -17,19 +19,16 @@ describe("BottomNav mobile navigation", () => {
     expect(arenaLink.className).toContain("sb-glass-tile--active");
     expect(arenaLink.className).toContain("text-white");
 
-    fireEvent.click(arenaLink);
-    expect(onSelectTab).toHaveBeenCalledWith("the_arena");
+    // WATCHLIST sits directly on the 2nd emerald crystal gem; BUILD moves into MORE
+    const watchlistLink = screen.getByRole("link", { name: /^watchlist$/i });
+    expect(watchlistLink).toBeInTheDocument();
+    expect(watchlistLink).toHaveAttribute("href", "/watchlist");
+    fireEvent.click(watchlistLink);
+    expect(onSelectTab).toHaveBeenCalledWith("watchlist");
 
-    // BUILD replaces MARKETS in the 5-slot dock; MARKETS is demoted inside MORE
-    const buildLink = screen.getByRole("link", { name: /^build$/i });
-    expect(buildLink).toBeInTheDocument();
-    expect(buildLink).toHaveAttribute("href", "/build");
-    fireEvent.click(buildLink);
-    expect(onSelectTab).toHaveBeenCalledWith("build_hire");
-
+    expect(screen.queryByRole("link", { name: /^build$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^markets$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^changed$/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^changed$/i })).not.toBeInTheDocument();
 
     const shopLink = screen.getByRole("link", { name: /^shop$/i });
     expect(shopLink).toBeInTheDocument();
@@ -48,14 +47,35 @@ describe("BottomNav mobile navigation", () => {
     expect(screen.queryByRole("button", { name: /^about$/i })).not.toBeInTheDocument();
   });
 
-  it("makes Markets / Watchlist, What Changed, About, and a quiet Labs link reachable as real anchors inside the More sheet without Dyson Swarm", () => {
+  it("makes Build with Stock Bloc, Markets Terminal, Markets / Watchlist, What Changed, About, and Labs reachable inside the More sheet without Dyson Swarm", () => {
     const onSelectTab = vi.fn();
-    render(<BottomNav activeTab="the_arena" onSelectTab={onSelectTab} />);
+    const onOpenTerminal = vi.fn();
+    render(
+      <BottomNav
+        activeTab="the_arena"
+        onSelectTab={onSelectTab}
+        onOpenTerminal={onOpenTerminal}
+      />
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /^more$/i }));
 
     expect(screen.queryByText(/dyson swarm/i)).not.toBeInTheDocument();
 
+    const buildLink = screen.getByRole("link", { name: /^build with stock bloc\b/i });
+    expect(buildLink).toBeInTheDocument();
+    expect(buildLink).toHaveAttribute("href", "/build");
+    fireEvent.click(buildLink);
+    expect(onSelectTab).toHaveBeenCalledWith("build_hire");
+
+    // Re-open More to verify Markets Terminal button & Markets / Watchlist direct link
+    fireEvent.click(screen.getByRole("button", { name: /^more$/i }));
+    const terminalBtn = screen.getByTestId("more-sheet-markets-terminal-btn");
+    expect(terminalBtn).toHaveTextContent(/markets terminal/i);
+    fireEvent.click(terminalBtn);
+    expect(onOpenTerminal).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: /^more$/i }));
     const marketsLink = screen.getByRole("link", { name: /^markets \/ watchlist\b/i });
     expect(marketsLink).toBeInTheDocument();
     expect(marketsLink).toHaveAttribute("href", "/watchlist");

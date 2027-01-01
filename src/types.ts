@@ -62,6 +62,9 @@ export interface StockTicker {
   marketCap: string;
   peRatio?: string;
   dividendYield?: string;
+  beta?: number;
+  shortInterest?: number | string;
+  dataSource?: string;
   high52: number;
   low52: number;
   volume: string;
@@ -153,7 +156,27 @@ export type SortField =
   | "volatility"
   | "volume"
   | "rsi"
-  | "asymmetry";
+  | "asymmetry"
+  | "dividendYield"
+  | "beta"
+  | "shortInterest"
+  | "peRatio";
+
+export type SortDirection = "asc" | "desc";
+
+export interface ActiveSortBadge {
+  field: SortField;
+  label: string;
+  shortLabel: string;
+  value: string | null;
+  rank: number | null;
+  totalRanked: number;
+  available: boolean;
+  direction: SortDirection;
+  freshnessLabel: string;
+  sourceLabel: string;
+  isStale: boolean;
+}
 
 export interface PaperTrade {
   id: string;

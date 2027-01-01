@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence, PanInfo } from "motion/react";
-import { StockTicker, PricePoint } from "../../types";
+import { StockTicker, PricePoint, ActiveSortBadge } from "../../types";
 import { INITIAL_STOCKS } from "../../data/stocks";
 import { getTickerSentiment } from "../../utils/sentiment";
 import { formatChartTimestamp, formatYAxisTick, calculateCleanYAxisTicks } from "../../utils/chartFormatters";
@@ -54,6 +54,7 @@ interface StockCardProps {
   onOpenBrokerages?: (stock: StockTicker) => void;
   onRemove?: (symbol: string) => void;
   isSyncing?: boolean;
+  activeSortBadge?: ActiveSortBadge | null;
 }
 
 // Custom Chart Tooltip for Stock Card Area Chart
@@ -389,6 +390,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
   onOpenBrokerages,
   onRemove,
   isSyncing,
+  activeSortBadge = null,
 }) => {
   const { marketDataUpdatedAt, marketDataIsStale, watchlistDataDensity } = useMarketStore();
   const [dragOffset, setDragOffset] = useState(0);
@@ -431,9 +433,13 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
       ? stock.high52
       : null;
   const cardRsi =
-    !isQuotePending && typeof stock.rsi === "number" && Number.isFinite(stock.rsi)
-      ? stock.rsi
-      : null;
+    !isQuotePending &&
+    typeof stock.quantMetrics?.rsi14 === "number" &&
+    Number.isFinite(stock.quantMetrics.rsi14)
+      ? Number(stock.quantMetrics.rsi14.toFixed(1))
+      : !isQuotePending && typeof stock.rsi === "number" && Number.isFinite(stock.rsi)
+        ? Number(stock.rsi.toFixed(1))
+        : null;
 
   const [saveSuccessToast, setSaveSuccessToast] = useState<string | null>(null);
 
@@ -1108,6 +1114,72 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             )}
           </div>
         </div>
+
+        {/* Active Matrix Sort Crystal Chip: displays real sorted metric, value, rank, freshness & source (no cutoff) */}
+        {activeSortBadge && (
+          <div
+            data-testid="stock-card-active-sort-chip"
+            data-sort-field={activeSortBadge.field}
+            data-sort-available={activeSortBadge.available ? "true" : "false"}
+            className={`sb-sort-metric-chip relative z-10 mt-2 px-2.5 py-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] font-mono leading-snug ${
+              activeSortBadge.available
+                ? "sb-sort-metric-chip--live"
+                : "sb-sort-metric-chip--unavailable"
+            }`}
+          >
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
+              {activeSortBadge.available && activeSortBadge.rank !== null ? (
+                <span
+                  data-testid="stock-card-sort-rank"
+                  className="font-black text-[#00f5d4] tabular-nums shrink-0"
+                >
+                  #{activeSortBadge.rank}
+                </span>
+              ) : (
+                <span
+                  data-testid="stock-card-sort-rank"
+                  className="font-bold text-[#94A3B8] uppercase tracking-wider shrink-0"
+                >
+                  UNRANKED
+                </span>
+              )}
+              <span className="text-[#93C5FD] uppercase font-bold tracking-[0.06em] shrink-0">
+                {activeSortBadge.label}
+              </span>
+              <span
+                data-testid="stock-card-sort-value"
+                className={`font-black tabular-nums ${
+                  activeSortBadge.available ? "text-white" : "text-[#94A3B8]"
+                }`}
+              >
+                {activeSortBadge.available && activeSortBadge.value
+                  ? activeSortBadge.value
+                  : "Data unavailable"}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 text-[9.5px] min-w-0">
+              <span
+                data-testid="stock-card-sort-freshness"
+                className={
+                  activeSortBadge.isStale
+                    ? "text-[#fda4af] font-bold whitespace-nowrap"
+                    : "text-[#67f8c3] font-bold whitespace-nowrap"
+                }
+              >
+                {activeSortBadge.freshnessLabel}
+              </span>
+              <span aria-hidden="true" className="text-sky-300/40">
+                ·
+              </span>
+              <span
+                data-testid="stock-card-sort-source"
+                className="text-[#BAE6FD]/85 whitespace-nowrap"
+              >
+                {activeSortBadge.sourceLabel}
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* Portrait (<640px — covers 390, 412, 430, 440px phones) Lower Fractured Crystal Sparkline Pane */}
         <div

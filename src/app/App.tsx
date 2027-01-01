@@ -363,6 +363,14 @@ import { triggerHaptic } from "../utils/haptics";
 import { isAgentOrHeadless } from "../utils/agentDetection";
 import { initHoloGlassController } from "../utils/holoGlassController";
 import { OpticalHudBackdrop } from "../components/ui/OpticalHudBackdrop";
+import {
+  MATRIX_METRIC_DEFINITIONS,
+  MatrixMetricField,
+  extractRealMetricValue,
+  getSortAvailability,
+  isMatrixMetricField,
+  sortWatchlistStocks,
+} from "../features/market/matrixSort";
 
 export function App() {
   useEffect(() => {
@@ -377,7 +385,7 @@ export function App() {
   const { isSearchOpen, setIsSearchOpen } = useModalStore();
   const { isSyncingLiveQuotes, setIsSyncingLiveQuotes } = useMarketStore();
   const { lastSyncTime, setLastSyncTime } = useMarketStore();
-  const { marketDataUpdatedAt } = useMarketStore();
+  const { marketDataUpdatedAt, marketDataSource, marketDataIsStale } = useMarketStore();
   const { selectedStock, setSelectedStock } = useMarketStore();
 
   const tapeQuoteSession = useMemo(
@@ -712,76 +720,8 @@ export function App() {
     setStocks(stocks.filter((s) => s.symbol !== symbol));
   };
 
-  // Helpers for Numerical & Statistical Parsing
-  const parseNumericValue = (val?: string | number): number => {
-    if (val === undefined || val === null) return 0;
-    if (typeof val === "number") return isNaN(val) ? 0 : val;
-    const clean = String(val).trim().toUpperCase();
-    if (clean === "N/A" || clean === "--" || clean === "") return 0;
-
-    let multiplier = 1;
-    if (clean.includes("T")) multiplier = 1_000_000_000_000;
-    else if (clean.includes("B")) multiplier = 1_000_000_000;
-    else if (clean.includes("M")) multiplier = 1_000_000;
-    else if (clean.includes("K")) multiplier = 1_000;
-
-    const match = clean.match(/[0-9]+(\.[0-9]+)?/);
-    if (!match) return 0;
-    const num = parseFloat(match[0]);
-    return isNaN(num) ? 0 : num * multiplier;
-  };
-
-  const getStockVolume = (stock: StockTicker): number => {
-    if (typeof stock.volumeNum === "number" && stock.volumeNum > 0) return stock.volumeNum;
-    return parseNumericValue(stock.volume);
-  };
-
-  const getStockMarketCap = (stock: StockTicker): number => {
-    return parseNumericValue(stock.marketCap);
-  };
-
-  const getStockRsi = (stock: StockTicker): number => {
-    if (typeof stock.rsi === "number" && !isNaN(stock.rsi)) return stock.rsi;
-    if (typeof stock.quantMetrics?.rsi14 === "number" && !isNaN(stock.quantMetrics.rsi14)) {
-      return stock.quantMetrics.rsi14;
-    }
-    if (stock.sparkline && stock.sparkline.length > 2) {
-      const prices = stock.sparkline;
-      let gains = 0;
-      let losses = 0;
-      for (let i = 1; i < prices.length; i++) {
-        const diff = prices[i] - prices[i - 1];
-        if (diff >= 0) gains += diff;
-        else losses += Math.abs(diff);
-      }
-      if (gains + losses === 0) return 50;
-      const rs = losses === 0 ? 100 : gains / losses;
-      return Math.round(100 - 100 / (1 + rs));
-    }
-    return 50;
-  };
-
-  const calculateStockVolatility = (stock: StockTicker): number => {
-    if (!stock) return 0;
-    if (typeof stock.quantMetrics?.volatility === "number" && !isNaN(stock.quantMetrics.volatility) && stock.quantMetrics.volatility > 0) {
-      return stock.quantMetrics.volatility;
-    }
-    const range52 =
-      (stock.low52 || 0) > 0
-        ? (((stock.high52 || 0) - stock.low52) / stock.low52) * 100
-        : 0;
-    const absChange = Math.abs(stock.changePercent || 0);
-    let sparklineVariance = 0;
-    if (stock.sparkline && stock.sparkline.length > 1) {
-      const min = Math.min(...stock.sparkline);
-      const max = Math.max(...stock.sparkline);
-      if (min > 0) sparklineVariance = ((max - min) / min) * 100;
-    }
-    return absChange * 3 + range52 + sparklineVariance * 2;
-  };
-
-  // Filter and Sort stocks
-  const filteredStocks = useMemo(() => {
+  // Filter by category and search first so category/search changes always preserve the active Matrix Sort
+  const filteredBaseStocks = useMemo(() => {
     let result = [...stocks];
 
     if (selectedCategory === "my_bloc") {
@@ -829,88 +769,53 @@ export function App() {
       );
     }
 
-    result.sort((a, b) => {
-      const dir = sortDirection === "desc" ? 1 : -1;
+    return result;
+  }, [stocks, selectedCategory, searchQuery, starredTickers]);
 
-      // In curated "stack" view, maintain pinned items and SPCX at the top
-      if (sortField === "stack") {
-        if (a.symbol.toUpperCase() === "SPCX") return -1;
-        if (b.symbol.toUpperCase() === "SPCX") return 1;
-        if (a.isPinned && !b.isPinned) return -1;
-        if (!a.isPinned && b.isPinned) return 1;
+  // Audit availability of every Matrix Sort metric on the current filtered dataset (never fabricate defaults)
+  const sortAvailability = useMemo(() => {
+    const fields: MatrixMetricField[] = [
+      "signal",
+      "changePercent",
+      "volume",
+      "rsi",
+      "volatility",
+      "price",
+      "marketCap",
+      "dividendYield",
+      "beta",
+      "shortInterest",
+      "peRatio",
+    ];
+    const map = {} as Record<MatrixMetricField, ReturnType<typeof getSortAvailability>>;
+    for (const field of fields) {
+      map[field] = getSortAvailability(filteredBaseStocks, field);
+    }
+    return map;
+  }, [filteredBaseStocks]);
 
-        const aLevel = (a as any).stack_level ?? 99;
-        const bLevel = (b as any).stack_level ?? 99;
-        if (aLevel !== bLevel) return aLevel - bLevel;
-        return ((b.changePercent || 0) - (a.changePercent || 0)) * dir;
-      }
-
-      // For all statistical and directional sort fields (SB Score, Gainers, Losers, Volume, RSI, Volatility, Price, Market Cap, etc.),
-      // sort purely by the chosen metric across the ENTIRE watchlist
-      if (sortField === "signal") {
-        const scoreA = computeDeterministicSignal(a).score ?? -1;
-        const scoreB = computeDeterministicSignal(b).score ?? -1;
-        const diff = (scoreB - scoreA) * dir;
-        if (diff !== 0) return diff;
-        return ((b.changePercent || 0) - (a.changePercent || 0));
-      }
-      if (sortField === "changePercent") {
-        const diff = ((b.changePercent || 0) - (a.changePercent || 0)) * dir;
-        if (diff !== 0) return diff;
-        return a.symbol.localeCompare(b.symbol);
-      }
-      if (sortField === "volume") {
-        const diff = (getStockVolume(b) - getStockVolume(a)) * dir;
-        if (diff !== 0) return diff;
-        return ((b.changePercent || 0) - (a.changePercent || 0));
-      }
-      if (sortField === "price") {
-        const diff = ((b.price || 0) - (a.price || 0)) * dir;
-        if (diff !== 0) return diff;
-        return a.symbol.localeCompare(b.symbol);
-      }
-      if (sortField === "marketCap") {
-        const diff = (getStockMarketCap(b) - getStockMarketCap(a)) * dir;
-        if (diff !== 0) return diff;
-        return ((b.changePercent || 0) - (a.changePercent || 0));
-      }
-      if (sortField === "rsi") {
-        const diff = (getStockRsi(b) - getStockRsi(a)) * dir;
-        if (diff !== 0) return diff;
-        return ((b.changePercent || 0) - (a.changePercent || 0));
-      }
-      if (sortField === "volatility") {
-        const diff = (calculateStockVolatility(b) - calculateStockVolatility(a)) * dir;
-        if (diff !== 0) return diff;
-        return ((b.changePercent || 0) - (a.changePercent || 0));
-      }
-      if (sortField === "name") {
-        return a.symbol.localeCompare(b.symbol) * dir;
-      }
-      if (sortField === "companyName") {
-        return (a.name || a.symbol).localeCompare(b.name || b.symbol) * dir;
-      }
-      if (sortField === "asymmetry") {
-        const aStars = a.asymmetryPotentialStars ?? (a.tags.includes("High Asymmetry") ? 4 : 0);
-        const bStars = b.asymmetryPotentialStars ?? (b.tags.includes("High Asymmetry") ? 4 : 0);
-        const diff = (bStars - aStars) * dir;
-        if (diff !== 0) return diff;
-        return ((b.changePercent || 0) - (a.changePercent || 0));
-      }
-      return 0;
+  // Deterministic, zero-fabrication Matrix Sort with missing values ALWAYS sorted last
+  const sortedWatchlistEntries = useMemo(() => {
+    return sortWatchlistStocks(filteredBaseStocks, sortField, sortDirection, {
+      marketDataUpdatedAt,
+      marketDataSource,
+      marketDataIsStale,
     });
+  }, [
+    filteredBaseStocks,
+    sortField,
+    sortDirection,
+    marketDataUpdatedAt,
+    marketDataSource,
+    marketDataIsStale,
+  ]);
 
-    // Enforce 1:1 symbol uniqueness in the rendered output
-    const seenSymbols = new Set<string>();
-    return result.filter((stk) => {
-      const sym = stk.symbol?.toUpperCase();
-      if (!sym || seenSymbols.has(sym)) return false;
-      seenSymbols.add(sym);
-      return true;
-    });
-  }, [stocks, selectedCategory, searchQuery, sortField, sortDirection, starredTickers]);
+  const filteredStocks = useMemo(
+    () => sortedWatchlistEntries.map((entry) => entry.stock),
+    [sortedWatchlistEntries]
+  );
 
-  // Export Watchlist as CSV
+  // Export Watchlist as CSV (strictly real values — never synthetic fallbacks)
   const handleExportWatchlistCsv = () => {
     triggerHaptic("success");
     const headers = [
@@ -923,25 +828,29 @@ export function App() {
       "SignalLabel",
       "Volume",
       "Market Cap",
-      "RSI",
+      "RSI (14)",
+      "Volatility (%)",
       "Asymmetry Stars",
       "Category",
     ];
     const rows = filteredStocks.map((s) => {
       const sig = computeDeterministicSignal(s);
+      const rsiMetric = extractRealMetricValue(s, "rsi");
+      const volMetric = extractRealMetricValue(s, "volatility");
       const blocName = s.bloc || s.category || "tsunami";
       return [
         `"${s.symbol}"`,
         `"${s.name.replace(/"/g, '""')}"`,
-        s.price,
-        s.changePercent,
+        s.quotePending ? "" : s.price,
+        s.quotePending ? "" : s.changePercent,
         sig.score ?? "",
         `"${blocName}"`,
         `"${sig.label}"`,
-        `"${s.volume}"`,
-        `"${s.marketCap}"`,
-        getStockRsi(s),
-        s.asymmetryPotentialStars ?? 0,
+        `"${s.volume || ""}"`,
+        `"${s.marketCap || ""}"`,
+        rsiMetric.numeric ?? "",
+        volMetric.numeric ?? "",
+        s.asymmetryPotentialStars ?? "",
         `"${s.category}"`,
       ];
     });
@@ -1145,13 +1054,41 @@ export function App() {
             sparkline: validSparkline,
             history: syncedHistory,
             marketCap: mktCapStr,
-            peRatio: "",
+            peRatio:
+              backendStock.pe_ratio !== undefined && backendStock.pe_ratio !== null
+                ? String(backendStock.pe_ratio)
+                : backendStock.peRatio !== undefined && backendStock.peRatio !== null
+                  ? String(backendStock.peRatio)
+                  : undefined,
+            dividendYield:
+              backendStock.dividend_yield !== undefined && backendStock.dividend_yield !== null
+                ? String(backendStock.dividend_yield)
+                : backendStock.dividendYield !== undefined && backendStock.dividendYield !== null
+                  ? String(backendStock.dividendYield)
+                  : undefined,
+            beta:
+              typeof backendStock.beta === "number" && Number.isFinite(backendStock.beta)
+                ? backendStock.beta
+                : undefined,
+            shortInterest:
+              backendStock.short_interest !== undefined && backendStock.short_interest !== null
+                ? backendStock.short_interest
+                : backendStock.shortInterest !== undefined && backendStock.shortInterest !== null
+                  ? backendStock.shortInterest
+                  : undefined,
+            dataSource: backendStock.source || json.source || undefined,
             high52: hasLivePrice && typeof backendStock.high52 === "number" && backendStock.high52 > 0 ? backendStock.high52 : 0,
             low52: hasLivePrice && typeof backendStock.low52 === "number" && backendStock.low52 > 0 ? backendStock.low52 : 0,
             volume: formattedVol,
             volumeNum: volVal,
             avgVolumeNum: avgVolVal,
             volumeVsAvgRatio: volRatio,
+            rsi:
+              hasLivePrice &&
+              typeof backendStock.quant?.rsi14 === "number" &&
+              Number.isFinite(backendStock.quant.rsi14)
+                ? backendStock.quant.rsi14
+                : undefined,
             description: backendStock.analysis_summary || initMeta?.description || "",
             tags: mergedTags,
             isPinned: backendStock.pinned ?? initMeta?.isPinned ?? false,
@@ -1468,223 +1405,408 @@ export function App() {
             {/* Single Unified Carved Crystal Watchlist Sorting Bar */}
             <div
               data-testid="watchlist-sort-bar"
-              className="sb-x-chip-bar sb-crystal-cut sb-crystal-cut--diamond mx-2 sm:mx-4 px-2.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 my-2"
+              className="sb-x-chip-bar sb-crystal-cut sb-crystal-cut--diamond mx-2 sm:mx-4 px-2.5 py-2 flex flex-col gap-1.5 my-2"
             >
-              <div className="flex items-center gap-1.5 shrink-0 text-xs font-mono font-black text-[#5efce8]">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#5efce8]" />
-                <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#5efce8] sb-glow-cyan">
-                  MATRIX SORT
-                </span>
-              </div>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+                <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0 text-xs font-mono font-black text-[#5efce8]">
+                  <div className="flex items-center gap-1.5">
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#5efce8]" />
+                    <span className="font-alien-hud uppercase tracking-[0.14em] text-[10px] text-[#5efce8] sb-glow-cyan">
+                      MATRIX SORT
+                    </span>
+                  </div>
+                  {isMatrixMetricField(sortField) && (
+                    <div
+                      data-testid="watchlist-active-sort-status"
+                      className="flex items-center gap-1.5 text-[10px] font-mono"
+                    >
+                      <span className="text-[#BAE6FD] font-bold">
+                        {MATRIX_METRIC_DEFINITIONS[sortField].label}{" "}
+                        {sortDirection === "desc" ? "↓" : "↑"} ·{" "}
+                        {sortAvailability[sortField].available
+                          ? `${sortAvailability[sortField].validCount}/${sortAvailability[sortField].totalCount} live`
+                          : "Data unavailable"}
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="watchlist-sort-reset"
+                        onClick={() => {
+                          triggerHaptic("selection");
+                          setSortField("stack");
+                          setSortDirection("desc");
+                        }}
+                        className="px-1.5 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-[#5efce8] border border-cyan-300/35 bg-[#041526]/80 hover:border-cyan-300/70 cursor-pointer"
+                        title="Reset to default curated stack order"
+                      >
+                        Reset
+                      </button>
+                    </div>
+                  )}
+                </div>
 
-              <div
-                data-testid="watchlist-sort-scroll-wrap"
-                data-scroll-start={sortScrollState.atStart ? "true" : "false"}
-                data-scroll-end={sortScrollState.atEnd ? "true" : "false"}
-                className="sb-chip-scroll-wrap w-full sm:w-auto"
-              >
                 <div
-                  ref={sortTrackRef}
-                  onScroll={syncSortScrollEdges}
-                  data-testid="watchlist-sort-scroll-track"
-                  className="sb-chip-scroll-track gap-1.5 no-scrollbar py-0.5 pl-0.5"
+                  data-testid="watchlist-sort-scroll-wrap"
+                  data-scroll-start={sortScrollState.atStart ? "true" : "false"}
+                  data-scroll-end={sortScrollState.atEnd ? "true" : "false"}
+                  className="sb-chip-scroll-wrap w-full sm:w-auto"
                 >
-                {/* Single High / Low Direction Toggle */}
-                <button
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    setSortDirection(sortDirection === "desc" ? "asc" : "desc");
-                  }}
-                  className="sb-x-chip sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white text-[10px] font-black font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                  title="Toggle Sort Direction (High-to-Low or Low-to-High)"
-                >
-                  <CrystalFacetsOverlay />
-                  <ArrowUpDown className="w-3 h-3 text-[#5efce8]" />
-                  <span>{sortDirection === "desc" ? "HIGH → LOW" : "LOW → HIGH"}</span>
-                </button>
-
-                {/* SB Score Quant Rating */}
-                <button
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    if (sortField === "signal") {
+                  <div
+                    ref={sortTrackRef}
+                    onScroll={syncSortScrollEdges}
+                    data-testid="watchlist-sort-scroll-track"
+                    className="sb-chip-scroll-track gap-1.5 no-scrollbar py-0.5 pl-0.5"
+                  >
+                  {/* Single High / Low Direction Toggle */}
+                  <button
+                    type="button"
+                    data-testid="sort-direction-toggle"
+                    onClick={() => {
+                      triggerHaptic("selection");
                       setSortDirection(sortDirection === "desc" ? "asc" : "desc");
-                    } else {
-                      setSortField("signal");
-                      setSortDirection("desc");
-                    }
-                  }}
-                  className={`sb-x-chip sb-crystal-slab ${
-                    sortField === "signal"
-                      ? "sb-crystal-slab--cyan sb-crystal-slab--active"
-                      : "sb-crystal-slab--diamond"
-                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1.5 cursor-pointer whitespace-nowrap`}
-                  title="Sort by Stock Bloc Quant Score (0-100 Rating)"
-                >
-                  <CrystalFacetsOverlay />
-                  <Sparkles className="w-3.5 h-3.5 text-[#5efce8]" />
-                  <span>SB Score</span>
-                </button>
+                    }}
+                    className="sb-x-chip sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white text-[10px] font-black font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                    title="Toggle Sort Direction (High-to-Low or Low-to-High)"
+                  >
+                    <CrystalFacetsOverlay />
+                    <ArrowUpDown className="w-3 h-3 text-[#5efce8]" />
+                    <span>{sortDirection === "desc" ? "HIGH → LOW" : "LOW → HIGH"}</span>
+                  </button>
 
-                {/* Market Cap */}
-                <button
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    if (sortField === "marketCap") {
-                      setSortDirection(sortDirection === "desc" ? "asc" : "desc");
-                    } else {
-                      setSortField("marketCap");
-                    }
-                  }}
-                  className={`sb-x-chip sb-crystal-slab ${
-                    sortField === "marketCap"
-                      ? "sb-crystal-slab--cyan sb-crystal-slab--active"
-                      : "sb-crystal-slab--diamond"
-                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
-                  title="Sort by Market Capitalization (High/Low)"
-                >
-                  <CrystalFacetsOverlay />
-                  <DollarSign className="w-3.5 h-3.5 text-[#5efce8]" />
-                  <span>Market Cap</span>
-                </button>
+                  {/* SB Score Quant Rating */}
+                  {(() => {
+                    const avail = sortAvailability.signal;
+                    return (
+                      <button
+                        type="button"
+                        data-testid="sort-chip-signal"
+                        data-sort-unavailable={!avail.available ? "true" : "false"}
+                        disabled={!avail.available}
+                        aria-disabled={!avail.available}
+                        onClick={() => {
+                          if (!avail.available) return;
+                          triggerHaptic("selection");
+                          if (sortField === "signal") {
+                            setSortDirection(sortDirection === "desc" ? "asc" : "desc");
+                          } else {
+                            setSortField("signal");
+                            setSortDirection("desc");
+                          }
+                        }}
+                        className={`sb-x-chip sb-crystal-slab ${
+                          !avail.available
+                            ? "sb-crystal-slab--diamond sb-sort-chip--unavailable"
+                            : sortField === "signal"
+                              ? "sb-crystal-slab--cyan sb-crystal-slab--active"
+                              : "sb-crystal-slab--diamond"
+                        } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1.5 whitespace-nowrap`}
+                        title={avail.available ? `Sort by Stock Bloc Quant Score (${avail.validCount}/${avail.totalCount} live)` : avail.reason || "Data unavailable"}
+                      >
+                        <CrystalFacetsOverlay />
+                        <Sparkles className="w-3.5 h-3.5 text-[#5efce8]" />
+                        <span>{avail.available ? "SB Score" : "SB Score · N/A"}</span>
+                      </button>
+                    );
+                  })()}
 
-                {/* Top Gainers */}
-                <button
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    setSortField("changePercent");
-                    setSortDirection("desc");
-                  }}
-                  className={`sb-x-chip sb-crystal-slab ${
-                    sortField === "changePercent" && sortDirection === "desc"
-                      ? "sb-crystal-slab--emerald sb-crystal-slab--active"
-                      : "sb-crystal-slab--diamond"
-                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
-                  title="Sort by Top Gainers (% Change High to Low)"
-                >
-                  <CrystalFacetsOverlay />
-                  <TrendingUp className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>Gainers</span>
-                </button>
+                  {/* Top Gainers */}
+                  {(() => {
+                    const avail = sortAvailability.changePercent;
+                    return (
+                      <button
+                        type="button"
+                        data-testid="sort-chip-gainers"
+                        data-sort-unavailable={!avail.available ? "true" : "false"}
+                        disabled={!avail.available}
+                        aria-disabled={!avail.available}
+                        onClick={() => {
+                          if (!avail.available) return;
+                          triggerHaptic("selection");
+                          setSortField("changePercent");
+                          setSortDirection("desc");
+                        }}
+                        className={`sb-x-chip sb-crystal-slab ${
+                          !avail.available
+                            ? "sb-crystal-slab--diamond sb-sort-chip--unavailable"
+                            : sortField === "changePercent" && sortDirection === "desc"
+                              ? "sb-crystal-slab--emerald sb-crystal-slab--active"
+                              : "sb-crystal-slab--diamond"
+                        } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 whitespace-nowrap`}
+                        title={avail.available ? `Sort by Top Gainers (${avail.validCount}/${avail.totalCount} live)` : avail.reason || "Data unavailable"}
+                      >
+                        <CrystalFacetsOverlay />
+                        <TrendingUp className="w-3.5 h-3.5 text-emerald-300" />
+                        <span>{avail.available ? "Gainers" : "Gainers · N/A"}</span>
+                      </button>
+                    );
+                  })()}
 
-                {/* Top Losers */}
-                <button
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    setSortField("changePercent");
-                    setSortDirection("asc");
-                  }}
-                  className={`sb-x-chip sb-crystal-slab ${
-                    sortField === "changePercent" && sortDirection === "asc"
-                      ? "sb-crystal-slab--crimson sb-crystal-slab--active"
-                      : "sb-crystal-slab--diamond"
-                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
-                  title="Sort by Top Losers (% Change Low to High)"
-                >
-                  <CrystalFacetsOverlay />
-                  <TrendingUp className="w-3.5 h-3.5 rotate-180 text-rose-400" />
-                  <span>Losers</span>
-                </button>
+                  {/* Top Losers */}
+                  {(() => {
+                    const avail = sortAvailability.changePercent;
+                    return (
+                      <button
+                        type="button"
+                        data-testid="sort-chip-losers"
+                        data-sort-unavailable={!avail.available ? "true" : "false"}
+                        disabled={!avail.available}
+                        aria-disabled={!avail.available}
+                        onClick={() => {
+                          if (!avail.available) return;
+                          triggerHaptic("selection");
+                          setSortField("changePercent");
+                          setSortDirection("asc");
+                        }}
+                        className={`sb-x-chip sb-crystal-slab ${
+                          !avail.available
+                            ? "sb-crystal-slab--diamond sb-sort-chip--unavailable"
+                            : sortField === "changePercent" && sortDirection === "asc"
+                              ? "sb-crystal-slab--crimson sb-crystal-slab--active"
+                              : "sb-crystal-slab--diamond"
+                        } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 whitespace-nowrap`}
+                        title={avail.available ? `Sort by Top Losers (${avail.validCount}/${avail.totalCount} live)` : avail.reason || "Data unavailable"}
+                      >
+                        <CrystalFacetsOverlay />
+                        <TrendingUp className="w-3.5 h-3.5 rotate-180 text-rose-400" />
+                        <span>{avail.available ? "Losers" : "Losers · N/A"}</span>
+                      </button>
+                    );
+                  })()}
 
-                {/* Volume */}
-                <button
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    if (sortField === "volume") {
-                      setSortDirection(sortDirection === "desc" ? "asc" : "desc");
-                    } else {
-                      setSortField("volume");
-                    }
-                  }}
-                  className={`sb-x-chip sb-crystal-slab ${
-                    sortField === "volume"
-                      ? "sb-crystal-slab--cyan sb-crystal-slab--active"
-                      : "sb-crystal-slab--diamond"
-                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
-                  title="Sort by Trading Volume"
-                >
-                  <CrystalFacetsOverlay />
-                  <BarChart3 className="w-3.5 h-3.5 text-[#5efce8]" />
-                  <span>Volume</span>
-                </button>
+                  {/* Volume */}
+                  {(() => {
+                    const avail = sortAvailability.volume;
+                    return (
+                      <button
+                        type="button"
+                        data-testid="sort-chip-volume"
+                        data-sort-unavailable={!avail.available ? "true" : "false"}
+                        disabled={!avail.available}
+                        aria-disabled={!avail.available}
+                        onClick={() => {
+                          if (!avail.available) return;
+                          triggerHaptic("selection");
+                          if (sortField === "volume") {
+                            setSortDirection(sortDirection === "desc" ? "asc" : "desc");
+                          } else {
+                            setSortField("volume");
+                            setSortDirection("desc");
+                          }
+                        }}
+                        className={`sb-x-chip sb-crystal-slab ${
+                          !avail.available
+                            ? "sb-crystal-slab--diamond sb-sort-chip--unavailable"
+                            : sortField === "volume"
+                              ? "sb-crystal-slab--cyan sb-crystal-slab--active"
+                              : "sb-crystal-slab--diamond"
+                        } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 whitespace-nowrap`}
+                        title={avail.available ? `Sort by Trading Volume (${avail.validCount}/${avail.totalCount} live)` : avail.reason || "Data unavailable"}
+                      >
+                        <CrystalFacetsOverlay />
+                        <BarChart3 className="w-3.5 h-3.5 text-[#5efce8]" />
+                        <span>{avail.available ? "Volume" : "Volume · N/A"}</span>
+                      </button>
+                    );
+                  })()}
 
-                {/* RSI */}
-                <button
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    if (sortField === "rsi") {
-                      setSortDirection(sortDirection === "desc" ? "asc" : "desc");
-                    } else {
-                      setSortField("rsi");
-                    }
-                  }}
-                  className={`sb-x-chip sb-crystal-slab ${
-                    sortField === "rsi"
-                      ? "sb-crystal-slab--sapphire sb-crystal-slab--active"
-                      : "sb-crystal-slab--diamond"
-                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
-                  title="Sort by RSI Momentum"
-                >
-                  <CrystalFacetsOverlay />
-                  <Activity className="w-3.5 h-3.5 text-sky-300" />
-                  <span>RSI</span>
-                </button>
+                  {/* RSI (14) */}
+                  {(() => {
+                    const avail = sortAvailability.rsi;
+                    return (
+                      <button
+                        type="button"
+                        data-testid="sort-chip-rsi"
+                        data-sort-unavailable={!avail.available ? "true" : "false"}
+                        disabled={!avail.available}
+                        aria-disabled={!avail.available}
+                        onClick={() => {
+                          if (!avail.available) return;
+                          triggerHaptic("selection");
+                          if (sortField === "rsi") {
+                            setSortDirection(sortDirection === "desc" ? "asc" : "desc");
+                          } else {
+                            setSortField("rsi");
+                            setSortDirection("desc");
+                          }
+                        }}
+                        className={`sb-x-chip sb-crystal-slab ${
+                          !avail.available
+                            ? "sb-crystal-slab--diamond sb-sort-chip--unavailable"
+                            : sortField === "rsi"
+                              ? "sb-crystal-slab--sapphire sb-crystal-slab--active"
+                              : "sb-crystal-slab--diamond"
+                        } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 whitespace-nowrap`}
+                        title={avail.available ? `Sort by Canonical RSI(14) (${avail.validCount}/${avail.totalCount} live)` : avail.reason || "Data unavailable"}
+                      >
+                        <CrystalFacetsOverlay />
+                        <Activity className="w-3.5 h-3.5 text-sky-300" />
+                        <span>{avail.available ? "RSI" : "RSI · N/A"}</span>
+                      </button>
+                    );
+                  })()}
 
-                {/* Volatility */}
-                <button
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    if (sortField === "volatility") {
-                      setSortDirection(sortDirection === "desc" ? "asc" : "desc");
-                    } else {
-                      setSortField("volatility");
-                    }
-                  }}
-                  className={`sb-x-chip sb-crystal-slab ${
-                    sortField === "volatility"
-                      ? "sb-crystal-slab--teal sb-crystal-slab--active"
-                      : "sb-crystal-slab--diamond"
-                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
-                  title="Sort by Volatility"
-                >
-                  <CrystalFacetsOverlay />
-                  <Zap className="w-3.5 h-3.5 text-teal-300" />
-                  <span>Volatility</span>
-                </button>
+                  {/* Volatility */}
+                  {(() => {
+                    const avail = sortAvailability.volatility;
+                    return (
+                      <button
+                        type="button"
+                        data-testid="sort-chip-volatility"
+                        data-sort-unavailable={!avail.available ? "true" : "false"}
+                        disabled={!avail.available}
+                        aria-disabled={!avail.available}
+                        onClick={() => {
+                          if (!avail.available) return;
+                          triggerHaptic("selection");
+                          if (sortField === "volatility") {
+                            setSortDirection(sortDirection === "desc" ? "asc" : "desc");
+                          } else {
+                            setSortField("volatility");
+                            setSortDirection("desc");
+                          }
+                        }}
+                        className={`sb-x-chip sb-crystal-slab ${
+                          !avail.available
+                            ? "sb-crystal-slab--diamond sb-sort-chip--unavailable"
+                            : sortField === "volatility"
+                              ? "sb-crystal-slab--teal sb-crystal-slab--active"
+                              : "sb-crystal-slab--diamond"
+                        } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 whitespace-nowrap`}
+                        title={avail.available ? `Sort by Annualized Volatility (${avail.validCount}/${avail.totalCount} live)` : avail.reason || "Data unavailable"}
+                      >
+                        <CrystalFacetsOverlay />
+                        <Zap className="w-3.5 h-3.5 text-teal-300" />
+                        <span>{avail.available ? "Volatility" : "Volatility · N/A"}</span>
+                      </button>
+                    );
+                  })()}
 
-                {/* Price */}
-                <button
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    if (sortField === "price") {
-                      setSortDirection(sortDirection === "desc" ? "asc" : "desc");
-                    } else {
-                      setSortField("price");
-                    }
-                  }}
-                  className={`sb-x-chip sb-crystal-slab ${
-                    sortField === "price"
-                      ? "sb-crystal-slab--cyan sb-crystal-slab--active"
-                      : "sb-crystal-slab--diamond"
-                  } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap`}
-                  title="Sort by Share Price"
-                >
-                  <CrystalFacetsOverlay />
-                  <DollarSign className="w-3.5 h-3.5 text-[#5efce8]" />
-                  <span>Price</span>
-                </button>
+                  {/* Price */}
+                  {(() => {
+                    const avail = sortAvailability.price;
+                    return (
+                      <button
+                        type="button"
+                        data-testid="sort-chip-price"
+                        data-sort-unavailable={!avail.available ? "true" : "false"}
+                        disabled={!avail.available}
+                        aria-disabled={!avail.available}
+                        onClick={() => {
+                          if (!avail.available) return;
+                          triggerHaptic("selection");
+                          if (sortField === "price") {
+                            setSortDirection(sortDirection === "desc" ? "asc" : "desc");
+                          } else {
+                            setSortField("price");
+                            setSortDirection("desc");
+                          }
+                        }}
+                        className={`sb-x-chip sb-crystal-slab ${
+                          !avail.available
+                            ? "sb-crystal-slab--diamond sb-sort-chip--unavailable"
+                            : sortField === "price"
+                              ? "sb-crystal-slab--cyan sb-crystal-slab--active"
+                              : "sb-crystal-slab--diamond"
+                        } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 whitespace-nowrap`}
+                        title={avail.available ? `Sort by Share Price (${avail.validCount}/${avail.totalCount} live)` : avail.reason || "Data unavailable"}
+                      >
+                        <CrystalFacetsOverlay />
+                        <DollarSign className="w-3.5 h-3.5 text-[#5efce8]" />
+                        <span>{avail.available ? "Price" : "Price · N/A"}</span>
+                      </button>
+                    );
+                  })()}
 
-                {/* Export CSV */}
-                <button
-                  onClick={handleExportWatchlistCsv}
-                  data-testid="export-watchlist-csv"
-                  className="sb-x-chip sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap active:scale-95"
-                  title="Export Watchlist to CSV File"
-                >
-                  <CrystalFacetsOverlay />
-                  <Download className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>CSV</span>
-                </button>
+                  {/* Market Cap — automatically disabled with honest "Data unavailable" when feed lacks market_cap */}
+                  {(() => {
+                    const avail = sortAvailability.marketCap;
+                    return (
+                      <button
+                        type="button"
+                        data-testid="sort-chip-marketCap"
+                        data-sort-unavailable={!avail.available ? "true" : "false"}
+                        disabled={!avail.available}
+                        aria-disabled={!avail.available}
+                        onClick={() => {
+                          if (!avail.available) return;
+                          triggerHaptic("selection");
+                          if (sortField === "marketCap") {
+                            setSortDirection(sortDirection === "desc" ? "asc" : "desc");
+                          } else {
+                            setSortField("marketCap");
+                            setSortDirection("desc");
+                          }
+                        }}
+                        className={`sb-x-chip sb-crystal-slab ${
+                          !avail.available
+                            ? "sb-crystal-slab--diamond sb-sort-chip--unavailable"
+                            : sortField === "marketCap"
+                              ? "sb-crystal-slab--cyan sb-crystal-slab--active"
+                              : "sb-crystal-slab--diamond"
+                        } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 whitespace-nowrap`}
+                        title={avail.available ? `Sort by Market Cap (${avail.validCount}/${avail.totalCount} live)` : avail.reason || "Data unavailable"}
+                      >
+                        <CrystalFacetsOverlay />
+                        <DollarSign className="w-3.5 h-3.5 text-[#5efce8]" />
+                        <span>{avail.available ? "Market Cap" : "Market Cap · Data unavailable"}</span>
+                      </button>
+                    );
+                  })()}
+
+                  {/* Audited Fundamental Metrics: Dividend, Beta, Short Int — honest Data unavailable when absent */}
+                  {(
+                    [
+                      { field: "dividendYield" as const, label: "Dividend" },
+                      { field: "beta" as const, label: "Beta" },
+                      { field: "shortInterest" as const, label: "Short Int" },
+                    ] as const
+                  ).map(({ field, label }) => {
+                    const avail = sortAvailability[field];
+                    return (
+                      <button
+                        key={field}
+                        type="button"
+                        data-testid={`sort-chip-${field}`}
+                        data-sort-unavailable={!avail.available ? "true" : "false"}
+                        disabled={!avail.available}
+                        aria-disabled={!avail.available}
+                        onClick={() => {
+                          if (!avail.available) return;
+                          triggerHaptic("selection");
+                          if (sortField === field) {
+                            setSortDirection(sortDirection === "desc" ? "asc" : "desc");
+                          } else {
+                            setSortField(field);
+                            setSortDirection("desc");
+                          }
+                        }}
+                        className={`sb-x-chip sb-crystal-slab ${
+                          !avail.available
+                            ? "sb-crystal-slab--diamond sb-sort-chip--unavailable"
+                            : sortField === field
+                              ? "sb-crystal-slab--cyan sb-crystal-slab--active"
+                              : "sb-crystal-slab--diamond"
+                        } sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 whitespace-nowrap`}
+                        title={avail.available ? `Sort by ${label} (${avail.validCount}/${avail.totalCount} live)` : avail.reason || "Data unavailable"}
+                      >
+                        <CrystalFacetsOverlay />
+                        <span>{avail.available ? label : `${label} · Data unavailable`}</span>
+                      </button>
+                    );
+                  })}
+
+                  {/* Export CSV */}
+                  <button
+                    type="button"
+                    onClick={handleExportWatchlistCsv}
+                    data-testid="export-watchlist-csv"
+                    className="sb-x-chip sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--cut-sm sb-crystal-slab--interactive text-white font-black text-[11px] font-mono flex items-center gap-1 cursor-pointer whitespace-nowrap active:scale-95"
+                    title="Export Watchlist to CSV File"
+                  >
+                    <CrystalFacetsOverlay />
+                    <Download className="w-3.5 h-3.5 text-emerald-300" />
+                    <span>CSV</span>
+                  </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1700,12 +1822,13 @@ export function App() {
               >
 
               <AnimatePresence mode="popLayout">
-                {filteredStocks.length > 0 ? (
-                  filteredStocks.map((stock, index) => (
+                {sortedWatchlistEntries.length > 0 ? (
+                  sortedWatchlistEntries.map((entry, index) => (
                     <StockCard
-                      key={stock.symbol}
+                      key={entry.stock.symbol}
                       index={index}
-                      stock={stock}
+                      stock={entry.stock}
+                      activeSortBadge={entry.badge}
                       onSelect={setSelectedStock}
                       onTogglePin={handleTogglePin}
                       onShare={handleOpenShareStock}

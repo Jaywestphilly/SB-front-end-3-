@@ -172,18 +172,19 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(tray.className).toContain("sb-crystal-dock-tray");
 
     const arena = screen.getByRole("link", { name: /^arena$/i });
-    const build = screen.getByRole("link", { name: /^build$/i });
+    const watchlist = screen.getByRole("link", { name: /^watchlist$/i });
     const shop = screen.getByRole("link", { name: /^shop$/i });
     const devs = screen.getByRole("button", { name: /^devs$/i });
     const more = screen.getByRole("button", { name: /^more$/i });
 
     expect(arena).toHaveAttribute("data-crystal-tone", "cyan");
-    expect(build).toHaveAttribute("data-crystal-tone", "emerald");
+    expect(watchlist).toHaveAttribute("data-crystal-tone", "emerald");
+    expect(watchlist).toHaveAttribute("aria-current", "page");
     expect(shop).toHaveAttribute("data-crystal-tone", "sapphire");
     expect(devs).toHaveAttribute("data-crystal-tone", "sapphire");
     expect(more).toHaveAttribute("data-crystal-tone", "diamond");
 
-    for (const el of [arena, build, shop, devs, more]) {
+    for (const el of [arena, watchlist, shop, devs, more]) {
       expect(el.className).toContain("sb-crystal-dock-keycap");
       expect(el.className).toContain("min-w-[44px]");
       expect(el.className).toContain("min-h-[52px]");
