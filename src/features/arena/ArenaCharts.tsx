@@ -362,13 +362,13 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const yMin = minPrice - padY;
   const yMax = maxPrice + padY;
 
-  // Edge-to-edge viewBox matched to mobile 34dvh stage and desktop hero so candles never letterbox
+  // Edge-to-edge viewBox matched to dedicated mobile SVG slot (controls & lesson bars live in separate non-overlapping flex slots) and desktop hero
   const width = isMobileViewport ? 440 : 760;
-  const height = isMobileViewport ? 286 : 388;
+  const height = isMobileViewport ? 244 : 388;
   const marginLeft = isMobileViewport ? 8 : 14;
-  const marginRight = isMobileViewport ? 66 : 88;
-  const marginTop = isMobileViewport ? (mobileControlsOverlay ? 38 : 20) : 22;
-  const marginBottom = isMobileViewport ? 36 : 24;
+  const marginRight = isMobileViewport ? 68 : 88;
+  const marginTop = isMobileViewport ? 14 : 22;
+  const marginBottom = isMobileViewport ? 18 : 24;
   const plotW = width - marginLeft - marginRight;
   const plotH = height - marginTop - marginBottom;
 
@@ -613,9 +613,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const iconPad = isMobileViewport ? 22 : 28;
 
   const fixedObstacles: Array<{ boxX: number; boxY: number; boxW: number; boxH: number }> = [];
-  if (isMobileViewport && mobileControlsOverlay) {
-    fixedObstacles.push({ boxX: marginLeft, boxY: 0, boxW: plotW, boxH: marginTop + 4 });
-  } else if (compactMobile && onToggleZoomMode) {
+  if (compactMobile && onToggleZoomMode && !mobileControlsOverlay) {
     fixedObstacles.push({ boxX: marginLeft, boxY: marginTop, boxW: 148, boxH: 34 });
   }
   if (activeTargetPrice !== null && tpBandY !== null) {
@@ -679,14 +677,21 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     });
   }
 
-  // Spread the 4 full-name rival labels across 4 distinct non-overlapping quadrants so they never stack or clip
+  // Spread the 4 full-name rival labels across 4 cleanly spaced zones clear of top-right TP and bottom-right SL pills
   const tendrilTipById = new Map(rivalTendrilSeries.map((rt) => [rt.id, rt.tip]));
-  const quadrantAnchors: Record<string, { xRatio: number; yRatio: number }> = {
-    "char-aegis": { xRatio: 0.03, yRatio: 0.14 },
-    "char-fomo": { xRatio: 0.64, yRatio: 0.14 },
-    "char-diamond": { xRatio: 0.03, yRatio: 0.74 },
-    "char-paper": { xRatio: 0.58, yRatio: 0.74 },
-  };
+  const quadrantAnchors: Record<string, { xRatio: number; yRatio: number }> = isMobileViewport
+    ? {
+        "char-aegis": { xRatio: 0.02, yRatio: 0.09 },
+        "char-fomo": { xRatio: 0.56, yRatio: 0.27 },
+        "char-diamond": { xRatio: 0.02, yRatio: 0.68 },
+        "char-paper": { xRatio: 0.48, yRatio: 0.72 },
+      }
+    : {
+        "char-aegis": { xRatio: 0.03, yRatio: 0.14 },
+        "char-fomo": { xRatio: 0.64, yRatio: 0.14 },
+        "char-diamond": { xRatio: 0.03, yRatio: 0.74 },
+        "char-paper": { xRatio: 0.58, yRatio: 0.74 },
+      };
 
   for (const ch of characters) {
     if (
@@ -1030,56 +1035,29 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         </div>
       )}
 
-      {/* HERO Dark Command-Space Crystal SVG Chart Surface (exact 34dvh on mobile) */}
+      {/* HERO Dark Command-Space Crystal SVG Chart Surface (exact mobile stage height with non-overlapping top controls & bottom lesson slots) */}
       <div
-        className={`sb-crystal-cut sb-crystal-cut--diamond sb-arena-chart-command relative w-full overflow-hidden transition-colors duration-300 ${regimeVis.frameClass} ${flashClass}`}
+        className={`sb-crystal-cut sb-crystal-cut--diamond sb-arena-chart-command relative w-full overflow-hidden transition-colors duration-300 ${
+          isMobileViewport
+            ? compactTuneOpen
+              ? "flex flex-col h-[24dvh] min-h-[168px] max-h-[214px]"
+              : "flex flex-col h-[36dvh] min-h-[218px] max-h-[346px]"
+            : ""
+        } ${regimeVis.frameClass} ${flashClass}`}
         data-testid="arena-chart-surface"
         data-zoom-mode={zoomMode}
       >
-        {/* Mobile Compact Mission Controls Corner Overlay (Timer · Start/Pause · Speed · Step · End — ZERO extra rows) */}
+        {/* Mobile Compact Mission Controls Bar in its own top flex slot (NEVER overlaps TP band or chart labels) */}
         {isMobileViewport && mobileControlsOverlay && (
-          <div className="lg:hidden absolute top-1 inset-x-1.5 z-[8]">
+          <div
+            data-testid="arena-chart-controls-slot"
+            className="lg:hidden shrink-0 px-1.5 pt-1 pb-1 border-b border-cyan-400/20 bg-[#030d1a]/92 z-[8]"
+          >
             {mobileControlsOverlay}
           </div>
         )}
 
-        {/* Mobile Slim 1-Line Lesson Overlay tucked at bottom edge inside 34dvh chart surface */}
-        {isMobileViewport && (
-          <div
-            key={`callout-m-${calloutKey}`}
-            data-testid="chart-lesson-callout"
-            className="lg:hidden absolute bottom-1 inset-x-1.5 z-[7] px-2 py-0.5 rounded bg-[#030d1a]/88 border border-cyan-400/25 flex items-center justify-between gap-1.5 text-[9.5px] font-mono text-cyan-50 truncate pointer-events-none"
-          >
-            <span className="font-extrabold uppercase text-[#00f5d4] shrink-0">
-              {flashEvent === "STOP_LOSS"
-                ? "STOP HIT"
-                : flashEvent === "TAKE_PROFIT"
-                ? "GOAL HIT"
-                : flashEvent === "TAKE_PROFIT_RECKLESS"
-                ? "LUCKY TP"
-                : showConceptCallout && latestConceptEvent
-                ? latestConceptEvent.conceptName
-                : latestCharEvent
-                ? latestCharEvent.characterName
-                : scenario.conceptName}
-            </span>
-            <span className="truncate text-slate-200">
-              {flashEvent === "STOP_LOSS"
-                ? "Safety net closed your trade early."
-                : flashEvent === "TAKE_PROFIT"
-                ? "Take Profit filled on plan."
-                : flashEvent === "TAKE_PROFIT_RECKLESS"
-                ? "Discipline Cap active (no stop / oversized)."
-                : showConceptCallout && latestConceptEvent
-                ? latestConceptEvent.lesson
-                : latestCharEvent
-                ? latestCharEvent.lesson
-                : scenario.conceptPlainSummary}
-            </span>
-          </div>
-        )}
-
-        {/* Mobile Live Compact Zoom Toggle Overlay (only when no mission controls overlay owns top corner) */}
+        {/* Mobile Live Compact Zoom Toggle Overlay (only when no mission controls overlay owns top bar) */}
         {compactMobile && onToggleZoomMode && !mobileControlsOverlay && (
           <button
             type="button"
@@ -1098,13 +1076,13 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           </button>
         )}
 
+        <div className={isMobileViewport ? "relative flex-1 min-h-0 w-full" : "relative w-full"}>
         <svg
           viewBox={`0 0 ${width} ${height}`}
+          preserveAspectRatio={isMobileViewport ? "xMidYMid meet" : undefined}
           className={`block w-full ${
             isMobileViewport
-              ? compactTuneOpen
-                ? "h-[23dvh] min-h-[162px] max-h-[210px]"
-                : "h-[34dvh] min-h-[224px] max-h-[328px]"
+              ? "h-full"
               : "h-[296px] lg:h-[344px] xl:h-[344px]"
           }`}
           role="img"
@@ -1902,6 +1880,43 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             />
           </g>
         </svg>
+        </div>
+
+        {/* Mobile Slim 1-Line Lesson Bar in its own bottom flex slot (NEVER overlaps SL band or time axis) */}
+        {isMobileViewport && (
+          <div
+            key={`callout-m-${calloutKey}`}
+            data-testid="chart-lesson-callout"
+            className="lg:hidden shrink-0 h-[20px] px-2 border-t border-cyan-400/20 bg-[#030d1a]/92 flex items-center justify-between gap-1.5 text-[9.5px] font-mono text-cyan-50 overflow-hidden"
+          >
+            <span className="font-extrabold uppercase text-[#00f5d4] shrink-0">
+              {flashEvent === "STOP_LOSS"
+                ? "STOP HIT"
+                : flashEvent === "TAKE_PROFIT"
+                ? "GOAL HIT"
+                : flashEvent === "TAKE_PROFIT_RECKLESS"
+                ? "LUCKY TP"
+                : showConceptCallout && latestConceptEvent
+                ? latestConceptEvent.conceptName
+                : latestCharEvent
+                ? latestCharEvent.characterName
+                : scenario.conceptName}
+            </span>
+            <span className="truncate text-slate-200">
+              {flashEvent === "STOP_LOSS"
+                ? "Safety net closed your trade early."
+                : flashEvent === "TAKE_PROFIT"
+                ? "Take Profit filled on plan."
+                : flashEvent === "TAKE_PROFIT_RECKLESS"
+                ? "Discipline Cap active (no stop / oversized)."
+                : showConceptCallout && latestConceptEvent
+                ? latestConceptEvent.lesson
+                : latestCharEvent
+                ? latestCharEvent.lesson
+                : scenario.conceptPlainSummary}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Clean Legend Footer (AI Rivals with Shield / Flame / Diamond / Paper Plane icons — strict crystal palette, zero amber) */}

@@ -1331,6 +1331,76 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     // Zero pink, purple, orange, or amber hues introduced in Arena crystal theme section
     expect(arenaSection).not.toMatch(/#(ec4899|f472b6|a855f7|c084fc|9333ea|f97316|fb923c|f59e0b|fbbf24)/i);
   });
+
+  it("enforces mobile one-screen proportions (unclipped Local Rank capsule, non-overlapping chart controls flex slot, dock safe-area clearance above floating dock, and BUY/HOLD/SELL/CASH OUT flow)", () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes("max-width: 1023px"),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      render(<TheArenaHub />);
+
+      // 1. 56px single-row header: full unclipped LOCAL RANK on phones (suffix hidden sm:inline), trophy inside capsule, compact Sign In
+      const header = screen.getByTestId("arena-header-rank-slab");
+      expect(header.className).toContain("h-[56px]");
+      const rankName = screen.getByTestId("arena-rank-name");
+      expect(rankName.className).toContain("whitespace-nowrap");
+      expect(rankName.className).not.toContain("truncate");
+      expect(rankName.textContent).toContain("Local Rank");
+      const suffixSpan = rankName.querySelector("span.hidden.sm\\:inline");
+      expect(suffixSpan).toBeTruthy();
+      expect(screen.getByTestId("arena-hex-trophy")).toBeInTheDocument();
+      expect(screen.getByTestId("arena-header-signin-btn")).toBeInTheDocument();
+
+      // 2. Chart controls live in their own non-overlapping flex slot ABOVE the SVG (not absolute over TP bands)
+      const controlsSlot = screen.getByTestId("arena-chart-controls-slot");
+      expect(controlsSlot.className).not.toContain("absolute");
+      expect(controlsSlot.className).toContain("shrink-0");
+      expect(screen.getByTestId("arena-chart-controls-overlay")).toBeInTheDocument();
+      expect(screen.getByTestId("chart-tp-band")).toBeInTheDocument();
+      expect(screen.getByTestId("chart-sl-band")).toBeInTheDocument();
+
+      // 3. Stage clears the floating dock (94px + safe-area) so simulated rivals footer strip is fully visible above dock
+      const stage = screen.getByTestId("arena-viewport-stage");
+      expect(stage.className).toContain("pb-[calc(94px+env(safe-area-inset-bottom,0px))]");
+      expect(screen.getByTestId("arena-stage-footer-strip").textContent).toContain(
+        "SIMULATED RIVALS"
+      );
+
+      // 4. Root scroll container reserves dock clearance + 48px so last row & footer disclaimer clear Safari bar
+      const root = screen.getByTestId("the-arena-root");
+      expect(root.className).toContain("pb-[calc(var(--sb-x-dock-clear)+48px)]");
+
+      // 5. Exercise live mission flow on mobile: Start -> BUY -> CASH OUT -> HOLD -> SELL -> CASH OUT -> End
+      fireEvent.click(screen.getByTestId("cockpit-start-mission-btn"));
+      expect(screen.getByTestId("arena-viewport-stage").className).toContain(
+        "h-[calc(100dvh-96px-env(safe-area-inset-top,0px))]"
+      );
+      expect(screen.getByTestId("mobile-top3-leaderboard")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: /^BUY$/i }));
+      const cashOutLong = screen.getByTestId("cash-out-btn");
+      expect(cashOutLong.className).toContain("min-h-[56px]");
+      fireEvent.click(cashOutLong);
+
+      fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+      fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+      fireEvent.click(screen.getByRole("button", { name: /^SELL$/i }));
+      fireEvent.click(screen.getByTestId("cash-out-btn"));
+      fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+      expect(screen.getByTestId("after-action-report")).toBeInTheDocument();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
 });
 
 

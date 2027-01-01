@@ -1745,10 +1745,10 @@ svg.laser-sparkline-svg,
 
 /* Embedded Circular Trophy Medallion inside right end of Rank Capsule */
 .sb-arena-trophy-orb {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
@@ -1761,6 +1761,24 @@ svg.laser-sparkline-svg,
     inset 0 1px 0 rgba(240, 249, 255, 0.45),
     0 0 12px -2px rgba(56, 189, 248, 0.36);
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, box-shadow 160ms ease;
+}
+
+@media (min-width: 430px) {
+  .sb-arena-trophy-orb {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
+
+@media (min-width: 640px) {
+  .sb-arena-trophy-orb {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
 }
 
 .sb-arena-trophy-orb:hover {
@@ -1778,10 +1796,10 @@ svg.laser-sparkline-svg,
 /* Chunky Hexagonal Crystal Gem Action Buttons (Search / Menu) */
 .sb-arena-hex-gem {
   position: relative;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1792,6 +1810,24 @@ svg.laser-sparkline-svg,
   color: #e6fbff;
   filter: drop-shadow(0 0 9px rgba(56, 189, 248, 0.32));
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+}
+
+@media (min-width: 430px) {
+  .sb-arena-hex-gem {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+@media (min-width: 640px) {
+  .sb-arena-hex-gem {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .sb-arena-hex-gem::before {
@@ -2245,7 +2281,7 @@ svg.laser-sparkline-svg,
 
 /* ==========================================================================
    ARENA ONE-SCREEN 100dvh MOBILE STAGE PROPORTIONS (390x844 & 440x956)
-   Header 56px · Sim strip 28px · Chart 34dvh · Risk 18dvh · Deck 18dvh · Footer 24px · Dock 76px
+   Header 56px · Sim strip 28px · Chart 36dvh · Risk cards · Arc deck · Footer 24px · Dock clearance 96px+safe
    ========================================================================== */
 .sb-page-shell[data-arena-route="true"] {
   padding-top: env(safe-area-inset-top, 0px) !important;
@@ -2258,30 +2294,30 @@ svg.laser-sparkline-svg,
 }
 
 .sb-arena-risk-card--stage {
-  min-height: 66px;
-  height: clamp(66px, 11.2dvh, 94px);
-  padding-top: 5px !important;
-  padding-bottom: 5px !important;
+  min-height: 58px;
+  height: clamp(60px, 9.6dvh, 90px);
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
 }
 
 .sb-arena-risk-card--tune.sb-arena-risk-card--stage {
-  min-height: 66px;
-  height: clamp(66px, 10.6dvh, 88px);
+  min-height: 58px;
+  height: clamp(60px, 9.2dvh, 84px);
 }
 
 .sb-arena-arc-stage--stage {
-  padding-top: 8px;
+  padding-top: 6px;
   padding-bottom: 2px;
 }
 
 .sb-arena-arc-stage--stage .sb-arena-arc-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(80px, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(74px, auto) minmax(0, 1fr);
   gap: 6px;
 }
 
 .sb-arena-hold-ring--stage {
-  width: clamp(80px, 12.2dvh, 96px) !important;
-  height: clamp(80px, 12.2dvh, 96px) !important;
+  width: clamp(74px, 10.6dvh, 96px) !important;
+  height: clamp(74px, 10.6dvh, 96px) !important;
   transform: translateY(-1px);
   box-shadow:
     0 0 0 2.5px rgba(56, 189, 248, 0.24),
