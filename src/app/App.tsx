@@ -1297,7 +1297,7 @@ export function App() {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={`min-h-[100dvh] w-full flex-1 sb-command-space-bg text-cyan-100 pb-[calc(9.5rem+env(safe-area-inset-bottom,24px))] md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))] font-mono select-none antialiased relative overflow-x-clip`}
+      className={`min-h-[100dvh] w-full flex-1 sb-command-space-bg text-cyan-100 pb-[calc(9.5rem+env(safe-area-inset-bottom,24px))] md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))] font-mono select-none antialiased relative`}
     >
       {/* Subtle Optical HUD Backdrop (pure SVG rings, depth ticks, laser tendrils & caustics — zero fake telemetry) */}
       <OpticalHudBackdrop />
@@ -1344,7 +1344,7 @@ export function App() {
       />
 
       {/* System-wide page shell: starts cleanly below measured fixed Header + 16px on every route */}
-      <div data-testid="app-page-shell" className="sb-page-shell w-full flex-1 flex flex-col">
+      <div data-testid="app-page-shell" className="sb-page-shell w-full flex-1 flex flex-col overflow-x-clip">
       {/* Slim Optical Ticker Tape Ribbon with Pause-on-Hover - Hidden on default What Changed screen, agent routes, and The Arena simulation */}
       {!isAgentRoute && activeTab !== "what_changed" && activeTab !== "the_arena" && activeTab !== "build_hire" && (
         <div

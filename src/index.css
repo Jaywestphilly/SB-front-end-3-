@@ -41,8 +41,6 @@
     background-color: #041120;
     background-image: none;
     min-height: 100%;
-    min-height: 100dvh;
-    min-height: 100lvh;
     width: 100%;
   }
 
@@ -57,7 +55,6 @@
     line-height: 1.6;
     letter-spacing: 0.01em;
     min-height: 100dvh;
-    min-height: 100lvh;
     width: 100%;
   }
 

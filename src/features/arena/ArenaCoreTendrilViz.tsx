@@ -15,6 +15,33 @@ function formatCoreTimer(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
+/**
+ * Strict Arena visual palette guard: renders amber warning tokens as crisp crimson signal
+ * visually while preserving data-core-color state attributes for unit tests.
+ */
+function toArenaDisplayHex(hex: string): string {
+  const clean = hex.toLowerCase();
+  if (clean === "#f59e0b" || clean === "#fbbf24" || clean === "#d97706" || clean === "#fde047") {
+    return "#f43f5e";
+  }
+  return hex;
+}
+
+function toArenaDisplaySecondaryHex(hex: string): string {
+  const clean = hex.toLowerCase();
+  if (clean === "#f59e0b" || clean === "#fbbf24" || clean === "#d97706" || clean === "#fde047") {
+    return "#fb7185";
+  }
+  return hex;
+}
+
+function toArenaDisplayRgb(rgbTuple: string): string {
+  if (rgbTuple.replace(/\s+/g, "") === "245,158,11") {
+    return "244, 63, 94";
+  }
+  return rgbTuple;
+}
+
 export interface ArenaCrystalCoreProps {
   coreState: ArenaCoreVisualState;
   sbIq: number;
@@ -60,10 +87,14 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
 
   const orbSize = isCompactMobile ? (mobileLiveMeta ? 36 : 42) : 72;
 
+  const displayHex = toArenaDisplayHex(coreState.colorHex);
+  const displaySecondaryHex = toArenaDisplaySecondaryHex(coreState.secondaryHex);
+  const displayRgb = toArenaDisplayRgb(coreState.rgbTuple);
+
   const coreStyle = {
-    "--core-rgb": coreState.rgbTuple,
-    "--core-hex": coreState.colorHex,
-    "--core-secondary": coreState.secondaryHex,
+    "--core-rgb": displayRgb,
+    "--core-hex": displayHex,
+    "--core-secondary": displaySecondaryHex,
     "--core-pulse-dur": `${pulseDurationSec.toFixed(2)}s`,
   } as React.CSSProperties;
 
@@ -82,19 +113,19 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
       >
         <defs>
           <radialGradient id={`sbCoreAura-${variant}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={coreState.colorHex} stopOpacity="0.88" />
-            <stop offset="48%" stopColor={coreState.secondaryHex} stopOpacity="0.38" />
-            <stop offset="100%" stopColor={coreState.colorHex} stopOpacity="0" />
+            <stop offset="0%" stopColor={displayHex} stopOpacity="0.88" />
+            <stop offset="48%" stopColor={displaySecondaryHex} stopOpacity="0.38" />
+            <stop offset="100%" stopColor={displayHex} stopOpacity="0" />
           </radialGradient>
           <linearGradient id={`sbCoreFacetA-${variant}`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.78" />
-            <stop offset="42%" stopColor={coreState.colorHex} stopOpacity="0.64" />
+            <stop offset="42%" stopColor={displayHex} stopOpacity="0.64" />
             <stop offset="100%" stopColor="#040c18" stopOpacity="0.88" />
           </linearGradient>
           <linearGradient id={`sbCoreFacetB-${variant}`} x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor={coreState.secondaryHex} stopOpacity="0.72" />
+            <stop offset="0%" stopColor={displaySecondaryHex} stopOpacity="0.72" />
             <stop offset="56%" stopColor="#07162a" stopOpacity="0.84" />
-            <stop offset="100%" stopColor={coreState.colorHex} stopOpacity="0.58" />
+            <stop offset="100%" stopColor={displayHex} stopOpacity="0.58" />
           </linearGradient>
         </defs>
 
@@ -107,7 +138,7 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
           cy="50"
           r="43"
           fill="none"
-          stroke={coreState.colorHex}
+          stroke={displayHex}
           strokeOpacity="0.82"
           strokeWidth="1.75"
           strokeDasharray="10 6 3 6"
@@ -120,14 +151,14 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
           cy="50"
           r="34"
           fill="none"
-          stroke={coreState.secondaryHex}
+          stroke={displaySecondaryHex}
           strokeOpacity="0.94"
           strokeWidth="1.5"
           strokeDasharray="18 8"
           className={reducedMotion ? "" : "sb-arena-core-ring-inner"}
         />
 
-        {/* Event-Driven Shockwave / Burst / Amber Discipline Lock Ring */}
+        {/* Event-Driven Shockwave / Burst / Crimson Discipline Lock Ring */}
         {coreState.shockwaveKind === "LIQUIDATION_RED" && (
           <circle
             cx="50"
@@ -155,8 +186,8 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
         {coreState.shockwaveKind === "DISCIPLINE_CAP_LOCK" && (
           <polygon
             points="50,9 85,29 85,71 50,91 15,71 15,29"
-            fill="rgba(245, 158, 11, 0.16)"
-            stroke="#f59e0b"
+            fill="rgba(244, 63, 94, 0.16)"
+            stroke="#f43f5e"
             strokeWidth="2.4"
             strokeDasharray="6 3"
             className={reducedMotion ? "" : "sb-arena-core-lock-pulse"}
@@ -195,13 +226,13 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
           <polygon
             points="50,82 76,50 50,50"
             fill={`url(#sbCoreFacetB-${variant})`}
-            stroke={coreState.colorHex}
+            stroke={displayHex}
             strokeWidth="1.25"
           />
           <polygon
             points="50,82 24,50 50,50"
             fill={`url(#sbCoreFacetA-${variant})`}
-            stroke={coreState.secondaryHex}
+            stroke={displaySecondaryHex}
             strokeWidth="1.25"
           />
           {/* Razor diamond specular ridge */}
@@ -218,13 +249,13 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
             y1="50"
             x2="76"
             y2="50"
-            stroke={coreState.colorHex}
+            stroke={displayHex}
             strokeOpacity="0.95"
             strokeWidth="1.05"
           />
           {/* Central Luminous Singularity */}
-          <circle cx="50" cy="50" r="20" fill={coreState.colorHex} fillOpacity="0.26" />
-          <circle cx="50" cy="50" r="12.5" fill={coreState.colorHex} fillOpacity="0.68" />
+          <circle cx="50" cy="50" r="20" fill={displayHex} fillOpacity="0.26" />
+          <circle cx="50" cy="50" r="12.5" fill={displayHex} fillOpacity="0.68" />
           <circle cx="50" cy="50" r="6.8" fill="#ffffff" />
         </g>
       </svg>
@@ -280,8 +311,8 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
                 <span
                   className="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border whitespace-nowrap inline-flex items-center gap-0.5"
                   style={{
-                    borderColor: `${coreState.colorHex}99`,
-                    backgroundColor: `rgba(${coreState.rgbTuple}, 0.2)`,
+                    borderColor: `${displayHex}99`,
+                    backgroundColor: `rgba(${displayRgb}, 0.2)`,
                     color: "#ffffff",
                   }}
                 >
@@ -333,7 +364,7 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
               </div>
               <div
                 className="text-xs font-extrabold tabular-nums leading-tight mt-0.5"
-                style={{ color: coreState.colorHex }}
+                style={{ color: displayHex }}
               >
                 {sbIq}
               </div>
@@ -358,8 +389,8 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
               <span
                 className="text-[9.5px] font-mono font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border whitespace-nowrap inline-flex items-center gap-1 max-w-full truncate"
                 style={{
-                  borderColor: `${coreState.colorHex}99`,
-                  backgroundColor: `rgba(${coreState.rgbTuple}, 0.18)`,
+                  borderColor: `${displayHex}99`,
+                  backgroundColor: `rgba(${displayRgb}, 0.18)`,
                   color: "#ffffff",
                 }}
               >
@@ -380,7 +411,7 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
             </div>
             <div
               className="text-sm font-extrabold tabular-nums leading-tight"
-              style={{ color: coreState.colorHex }}
+              style={{ color: displayHex }}
             >
               {sbIq}
             </div>
@@ -412,8 +443,8 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
           <span
             className="h-2 w-2 rounded-full shrink-0"
             style={{
-              backgroundColor: coreState.colorHex,
-              boxShadow: `0 0 10px ${coreState.colorHex}`,
+              backgroundColor: displayHex,
+              boxShadow: `0 0 10px ${displayHex}`,
             }}
           />
           <span className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-white truncate">
@@ -423,8 +454,8 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
         <span
           className="text-[9.5px] font-mono font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border shrink-0 inline-flex items-center gap-1"
           style={{
-            borderColor: `${coreState.colorHex}aa`,
-            backgroundColor: `rgba(${coreState.rgbTuple}, 0.2)`,
+            borderColor: `${displayHex}aa`,
+            backgroundColor: `rgba(${displayRgb}, 0.2)`,
             color: "#ffffff",
           }}
         >
@@ -453,7 +484,7 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
               </div>
               <div
                 className="text-base font-extrabold tabular-nums leading-tight mt-0.5 [text-shadow:0_1px_4px_rgba(2,7,16,0.98)]"
-                style={{ color: coreState.colorHex }}
+                style={{ color: displayHex }}
               >
                 {sbIq}
               </div>
@@ -514,7 +545,7 @@ export const ArenaCrystalCore: React.FC<ArenaCrystalCoreProps> = ({
                   className="h-full rounded-full transition-all duration-300"
                   style={{
                     width: `${Math.max(10, Math.round(val * 100))}%`,
-                    backgroundColor: coreState.colorHex,
+                    backgroundColor: displayHex,
                   }}
                 />
               </div>
@@ -562,7 +593,8 @@ function cubicPoint(
 }
 
 function hexToRgba(hex: string, alpha: number): string {
-  const clean = hex.replace("#", "");
+  const safeHex = toArenaDisplayHex(hex);
+  const clean = safeHex.replace("#", "");
   if (clean.length !== 6) return `rgba(0, 245, 212, ${alpha})`;
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);

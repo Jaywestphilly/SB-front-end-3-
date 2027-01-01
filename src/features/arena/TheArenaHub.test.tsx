@@ -22,6 +22,7 @@ import { replayArenaActionTape } from "./arenaActionTape";
 import { TheArenaHub } from "./TheArenaHub";
 import { ROUTE_MAP, TAB_TO_ROUTE } from "../../app/router";
 import { renderPublicPageHtml } from "../../../server/seoRoutes";
+import { useModalStore } from "../../stores/modalStore";
 
 vi.setConfig({ testTimeout: 15000 });
 
@@ -33,6 +34,7 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
   afterEach(() => {
     cleanup();
     window.localStorage.removeItem(ARENA_STORAGE_KEY);
+    useModalStore.getState().setIsSearchOpen(false);
   });
 
   it("produces 100% deterministic scenario bars, concept timelines, order book, tape, and trust receipts", () => {
@@ -1244,6 +1246,85 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(receiptText).toContain("Stop loss -2%");
     expect(receiptText).toContain("Take profit +4%");
     expect(receiptText).toContain("entry");
+  });
+
+  it("renders upgraded Arena crystal material (header rank slab, hex gems, photonic chart + rival tendrils, 56px risk cards, curved arc deck, honest footer) and executes BUY/HOLD/SELL/CASH OUT end-to-end", () => {
+    render(<TheArenaHub />);
+
+    // 1. Header rank slab + plain paper money strip + hex crystal gems
+    const rankSlab = screen.getByTestId("arena-header-rank-slab");
+    expect(rankSlab.textContent).toContain("Local Rank · Waiting");
+    expect(rankSlab.textContent).toContain("$100,000");
+
+    const simStrip = screen.getByTestId("arena-sim-strip");
+    expect(simStrip.textContent).toContain("Paper money only");
+    expect(simStrip.textContent).toContain("AI rivals");
+
+    // Search hex gem opens global search modal; Menu hex gem opens How To Play modal
+    expect(useModalStore.getState().isSearchOpen).toBe(false);
+    fireEvent.click(screen.getByTestId("arena-hex-search"));
+    expect(useModalStore.getState().isSearchOpen).toBe(true);
+    useModalStore.getState().setIsSearchOpen(false);
+
+    fireEvent.click(screen.getByTestId("arena-hex-menu"));
+    expect(screen.getByTestId("how-to-play-modal")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Got It/i }));
+    expect(screen.queryByTestId("how-to-play-modal")).toBeNull();
+    expect(screen.getByTestId("arena-hex-trophy")).toBeInTheDocument();
+
+    // 2. Risk cards (min-h-[56px]) & curved hologram arc deck
+    for (const id of ["preset-safe", "preset-balanced", "preset-yolo", "risk-tune-btn"]) {
+      expect(screen.getByTestId(id).className).toContain("min-h-[56px]");
+    }
+    const arcDeck = screen.getByTestId("arena-curved-arc-deck");
+    expect(arcDeck.querySelector(".sb-arena-hold-ring")).toBeTruthy();
+
+    // 3. End-to-end mission flow: BUY -> CASH OUT -> HOLD -> +10s (photonic core + tendrils) -> SELL -> CASH OUT -> End & Score
+    fireEvent.click(screen.getByRole("button", { name: /^BUY$/i }));
+    expect(screen.getByTestId("chart-tp-band")).toBeInTheDocument();
+    expect(screen.getByTestId("chart-sl-band")).toBeInTheDocument();
+    expect(screen.getByTestId("chart-end-orb-spark")).toBeInTheDocument();
+    expect(screen.getByTestId("chart-current-price-tag")).toBeInTheDocument();
+
+    const cashOutLong = screen.getByTestId("cash-out-btn");
+    expect(cashOutLong.className).toContain("min-h-[56px]");
+    fireEvent.click(cashOutLong);
+    expect(screen.getByTestId("active-position-side").textContent).toContain("FLAT (CASH)");
+
+    fireEvent.click(screen.getByRole("button", { name: /^HOLD/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s/i }));
+    expect(screen.getByTestId("chart-photonic-price-core")).toBeInTheDocument();
+    expect(screen.getByTestId("chart-rival-tendrils")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /^SELL$/i }));
+    expect(screen.getByTestId("active-position-side").textContent).toContain("SHORT 25%");
+    const cashOutShort = screen.getByTestId("cash-out-btn");
+    expect(cashOutShort.className).toContain("min-h-[56px]");
+    fireEvent.click(cashOutShort);
+    expect(screen.getByTestId("active-position-side").textContent).toContain("FLAT (CASH)");
+
+    fireEvent.click(screen.getByRole("button", { name: /End & Score/i }));
+    expect(screen.getByTestId("after-action-report")).toBeInTheDocument();
+
+    // 4. Honest footer + Arena crystal CSS rules (Day Mode, reduced-motion, zero pink/purple/amber)
+    const honestFooter = screen.getByTestId("arena-honest-footer");
+    expect(honestFooter.textContent).toContain("Paper Simulation Only");
+    expect(honestFooter.textContent).toContain("Simulated rivals / bots");
+
+    const crystalCss = fs.readFileSync(
+      path.join(process.cwd(), "src", "styles", "crystalTheme.css"),
+      "utf8"
+    );
+    const arenaSection = crystalCss.slice(crystalCss.indexOf(".sb-arena-chart-command"));
+    expect(arenaSection).toContain(".sb-arena-rank-slab");
+    expect(arenaSection).toContain(".sb-arena-hex-gem");
+    expect(arenaSection).toContain(".sb-arena-risk-slab--selected");
+    expect(arenaSection).toContain(".sb-arena-arc-stage");
+    expect(arenaSection).toContain(".sb-arena-hold-ring");
+    expect(arenaSection).toContain('html.day-mode [data-testid="the-arena-root"] .sb-arena-rank-slab');
+    expect(arenaSection).toContain("@media (prefers-reduced-motion: reduce)");
+    // Zero pink, purple, orange, or amber hues introduced in Arena crystal theme section
+    expect(arenaSection).not.toMatch(/#(ec4899|f472b6|a855f7|c084fc|9333ea|f97316|fb923c|f59e0b|fbbf24)/i);
   });
 });
 

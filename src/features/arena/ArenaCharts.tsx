@@ -46,15 +46,104 @@ const ROLLING_WINDOW_SECONDS = 28;
 function resolveRivalCrystalColor(idOrName: string, fallbackColor: string): string {
   const key = idOrName.toLowerCase();
   const hex = fallbackColor.toLowerCase();
+  if (key.includes("aegis")) return "#00f5d4";
+  if (key.includes("fomo")) return "#f43f5e";
+  if (key.includes("diamond")) return "#38bdf8";
   if (
     key.includes("paper") ||
     hex === "#f59e0b" ||
     hex === "#fbbf24" ||
     hex === "#d97706"
   ) {
-    return "#67e8f9";
+    return "#bae6fd";
   }
   return fallbackColor;
+}
+
+type RivalGlyphKind = "shield" | "flame" | "diamond" | "plane" | "you";
+
+function getRivalGlyphKind(idOrLabel: string): RivalGlyphKind {
+  const key = idOrLabel.toLowerCase();
+  if (key.includes("aegis")) return "shield";
+  if (key.includes("fomo")) return "flame";
+  if (key.includes("diamond")) return "diamond";
+  if (key.includes("paper")) return "plane";
+  return "you";
+}
+
+function renderSvgRivalGlyph(kind: RivalGlyphKind, x: number, y: number, color: string) {
+  switch (kind) {
+    case "shield":
+      return (
+        <path
+          d={`M ${x} ${y - 4.5} L ${x + 3.8} ${y - 2.9} V ${y + 0.4} C ${x + 3.8} ${y + 2.8} ${x + 2} ${y + 4.3} ${x} ${y + 5} C ${x - 2} ${y + 4.3} ${x - 3.8} ${y + 2.8} ${x - 3.8} ${y + 0.4} V ${y - 2.9} Z`}
+          fill={`${color}38`}
+          stroke={color}
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+      );
+    case "flame":
+      return (
+        <path
+          d={`M ${x + 0.4} ${y - 4.8} C ${x + 2.8} ${y - 2.2} ${x + 3.8} ${y - 0.1} ${x + 3.4} ${y + 2} C ${x + 3} ${y + 3.9} ${x + 1.5} ${y + 4.9} ${x} ${y + 4.9} C ${x - 1.9} ${y + 4.9} ${x - 3.5} ${y + 3.4} ${x - 3.5} ${y + 1.4} C ${x - 3.5} ${y - 0.5} ${x - 2} ${y - 1.8} ${x - 1.2} ${y - 2.7} C ${x - 1.1} ${y - 1.2} ${x - 0.3} ${y - 0.7} ${x + 0.1} ${y - 1.6} C ${x + 0.5} ${y - 2.5} ${x + 0.4} ${y - 3.8} ${x + 0.4} ${y - 4.8} Z`}
+          fill={`${color}44`}
+          stroke={color}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+      );
+    case "diamond":
+      return (
+        <polygon
+          points={`${x},${y - 4.6} ${x + 4.4},${y} ${x},${y + 4.6} ${x - 4.4},${y}`}
+          fill={`${color}38`}
+          stroke={color}
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+      );
+    case "plane":
+      return (
+        <path
+          d={`M ${x - 4.2} ${y + 0.5} L ${x + 4.3} ${y - 3.6} L ${x + 1.6} ${y + 4.2} L ${x - 0.5} ${y + 1.5} Z`}
+          fill={`${color}35`}
+          stroke={color}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+      );
+    case "you":
+    default:
+      return (
+        <circle
+          cx={x}
+          cy={y}
+          r="3.2"
+          fill="#ffffff"
+          stroke={color}
+          strokeWidth="1.2"
+        />
+      );
+  }
+}
+
+function buildSmoothCurvePath(points: Array<{ x: number; y: number }>): string {
+  if (points.length === 0) return "";
+  if (points.length === 1) return `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+  let d = `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[Math.max(0, i - 1)];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[Math.min(points.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+  }
+  return d;
 }
 
 function formatCompactEquity(equity: number): string {
@@ -142,7 +231,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     : 0;
   const windowSpan = Math.max(1, windowEnd - windowStart);
 
-  // Compute tight Y-axis price bounds around active window bars + SL/TP goal/safety rails
+  // Compute tight Y-axis price bounds around active window bars + SL/TP goal/safety rails (NEVER distorted by rival trails)
   const yScaleEnd = Math.min(
     scenario.bars.length,
     Math.max(windowStart + 12, safeTick + 1)
@@ -239,7 +328,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const width = isMobileViewport ? 430 : 760;
   const height = isMobileViewport ? 316 : 388;
   const marginLeft = isMobileViewport ? 10 : 14;
-  const marginRight = isMobileViewport ? 62 : 76;
+  const marginRight = isMobileViewport ? 70 : 88;
   const marginTop = 22;
   const marginBottom = 24;
   const plotW = width - marginLeft - marginRight;
@@ -270,6 +359,63 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           marginTop + plotH
         ).toFixed(1)} Z`
       : "";
+
+  // Independent Rival Equity Tendril Trails (follow actual simulated rival equitySeries without distorting price scale)
+  const rivalTendrilSeries = characters
+    .map((ch, idx) => {
+      const color = resolveRivalCrystalColor(ch.id, ch.accentColor);
+      const series = ch.equitySeries ?? [];
+      if (series.length < 2) return null;
+      // Subtle lane baseline offsets so identical starting equities (100) still fan visibly across the command space
+      const laneOffsetPx = (idx - 1.5) * (isMobileViewport ? 6 : 8);
+      let minEq = 100;
+      let maxEq = 100;
+      for (const chItem of characters) {
+        const s = chItem.equitySeries ?? [];
+        for (let i = windowStart; i <= Math.min(safeTick, s.length - 1); i++) {
+          if (s[i] < minEq) minEq = s[i];
+          if (s[i] > maxEq) maxEq = s[i];
+        }
+      }
+      const eqHalfSpan = Math.max(8, Math.max(Math.abs(maxEq - 100), Math.abs(100 - minEq)) * 1.18);
+      const eqCenterY = marginTop + plotH * 0.52 + laneOffsetPx;
+      const eqScaleH = plotH * 0.36;
+
+      const pts: Array<{ x: number; y: number }> = [];
+      const endIdx = Math.min(safeTick, series.length - 1);
+      const step = endIdx - windowStart > 36 ? 2 : 1;
+      for (let t = windowStart; t <= endIdx; t += step) {
+        const eqVal = series[t] ?? 100;
+        const norm = (eqVal - 100) / eqHalfSpan;
+        const y = Math.max(
+          marginTop + 14,
+          Math.min(marginTop + plotH - 14, eqCenterY - norm * eqScaleH)
+        );
+        pts.push({ x: toX(t), y });
+      }
+      if (pts.length > 0 && (endIdx - windowStart) % step !== 0) {
+        const eqVal = series[endIdx] ?? 100;
+        const norm = (eqVal - 100) / eqHalfSpan;
+        pts.push({
+          x: toX(endIdx),
+          y: Math.max(
+            marginTop + 14,
+            Math.min(marginTop + plotH - 14, eqCenterY - norm * eqScaleH)
+          ),
+        });
+      }
+      if (pts.length < 2) return null;
+      return {
+        id: ch.id,
+        shortLabel: ch.shortLabel,
+        color,
+        glyph: getRivalGlyphKind(ch.id),
+        isLiquidated: ch.isLiquidated,
+        path: buildSmoothCurvePath(pts),
+        tip: pts[pts.length - 1],
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
 
   const candleWidth = isFollowZoom
     ? Math.max(6.2, Math.min(isMobileViewport ? 10.5 : 14.5, (plotW / windowSpan) * 0.56))
@@ -319,19 +465,20 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const tpBandY = activeTargetPrice !== null ? toY(activeTargetPrice) : null;
   const slBandY = activeStopPrice !== null ? toY(activeStopPrice) : null;
   const entryRailY = lockedEntryPrice !== null ? toY(lockedEntryPrice) : null;
+  const currentPriceY = toY(currentBar.close);
 
   const tpSign = isShortPosition ? "-" : "+";
   const slSign = isShortPosition ? "+" : "-";
   const tpPillLabel = isMobileViewport
     ? isEntryAnchored
-      ? `TP ${tpSign}${activeTargetPctLabel ?? ""}% @ ENTRY`
+      ? `TP ${tpSign}${activeTargetPctLabel ?? ""}% @ $${referenceEntryPrice.toFixed(1)}`
       : `TP +${activeTargetPctLabel ?? ""}% (ENTRY)`
     : isEntryAnchored
     ? `GOAL · TP ${tpSign}${activeTargetPctLabel ?? ""}% FROM ENTRY ($${activeTargetPrice?.toFixed(2) ?? ""})`
     : `GOAL · TP +${activeTargetPctLabel ?? ""}% FROM ENTRY (EST $${activeTargetPrice?.toFixed(2) ?? ""})`;
   const slPillLabel = isMobileViewport
     ? isEntryAnchored
-      ? `SL ${slSign}${activeStopPctLabel ?? ""}% @ ENTRY`
+      ? `SL ${slSign}${activeStopPctLabel ?? ""}% @ $${referenceEntryPrice.toFixed(1)}`
       : `SL -${activeStopPctLabel ?? ""}% (ENTRY)`
     : isEntryAnchored
     ? `SAFETY NET · SL ${slSign}${activeStopPctLabel ?? ""}% FROM ENTRY ($${activeStopPrice?.toFixed(2) ?? ""})`
@@ -342,7 +489,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       : "";
 
   const tpPillW = Math.max(
-    isMobileViewport ? 114 : 238,
+    isMobileViewport ? 118 : 238,
     Math.ceil(tpPillLabel.length * (isMobileViewport ? 6.1 : 6.4) + 14)
   );
   const tpPillX = compactMobile
@@ -379,10 +526,11 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       ? Math.max(marginTop + 22, Math.min(marginTop + plotH - 22, entryRailY - 18))
       : 0;
 
-  // Deterministic collision-free label placement with leader lines for BOTH event pins and racing markers (name + equity)
+  // Deterministic collision-free label placement with leader lines for BOTH event pins and racing markers (name + equity + rival icon)
   type ChartCallout = {
     id: string;
     kind: "event" | "racing";
+    glyph: RivalGlyphKind;
     anchorX: number;
     anchorY: number;
     boxX: number;
@@ -396,9 +544,10 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     isLiq: boolean;
   };
 
-  const charScale = isMobileViewport ? 7.3 : 8.7;
-  const pillH = isMobileViewport ? 21 : 24;
-  const pillFontSize = isMobileViewport ? 10.5 : 12.2;
+  const charScale = isMobileViewport ? 7.1 : 8.4;
+  const pillH = isMobileViewport ? 22 : 25;
+  const pillFontSize = isMobileViewport ? 10.2 : 11.8;
+  const iconPad = 15;
 
   const fixedObstacles: Array<{ boxX: number; boxY: number; boxW: number; boxH: number }> = [];
   if (compactMobile && onToggleZoomMode) {
@@ -441,14 +590,15 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       ? `${ev.shortLabel}${eqTag} LIQ!`
       : `${ev.shortLabel}${eqTag} ${ev.badge}`;
     const boxW = Math.max(
-      isMobileViewport ? 96 : 112,
-      Math.min(isMobileViewport ? 156 : 196, Math.ceil(label.length * charScale + 16))
+      isMobileViewport ? 104 : 122,
+      Math.min(isMobileViewport ? 164 : 206, Math.ceil(label.length * charScale + 16 + iconPad))
     );
     const desiredY = isLiq ? ey - 40 : ey + 16;
     const evCrystalColor = resolveRivalCrystalColor(ev.characterId, ev.accentColor);
     chartCallouts.push({
       id: ev.id,
       kind: "event",
+      glyph: getRivalGlyphKind(ev.characterId),
       anchorX: ex,
       anchorY: ey,
       boxX: Math.min(Math.max(marginLeft + 4, ex - boxW / 2), width - marginRight - boxW - 4),
@@ -457,17 +607,17 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       boxH: pillH,
       label,
       accentColor: evCrystalColor,
-      bgFill: isLiq ? "#4c0519" : "#071426",
+      bgFill: isLiq ? "rgba(68, 7, 25, 0.96)" : "rgba(4, 15, 29, 0.95)",
       textFill: isLiq ? "#ffe4e6" : evCrystalColor,
       isLiq,
     });
   }
 
   const racingOffsets: Record<string, { dx: number; dy: number }> = {
-    "char-aegis": { dx: 14, dy: -40 },
+    "char-aegis": { dx: 14, dy: -42 },
     "char-diamond": { dx: 14, dy: 16 },
-    "char-paper": { dx: isMobileViewport ? -104 : -136, dy: 18 },
-    "char-fomo": { dx: isMobileViewport ? -104 : -136, dy: -40 },
+    "char-paper": { dx: isMobileViewport ? -112 : -144, dy: 18 },
+    "char-fomo": { dx: isMobileViewport ? -112 : -144, dy: -42 },
   };
 
   for (const ch of characters) {
@@ -483,8 +633,8 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     const off = racingOffsets[ch.id] ?? { dx: 14, dy: -28 };
     const label = `${ch.shortLabel} ${formatCompactEquity(ch.simulatedEquity)}`;
     const boxW = Math.max(
-      isMobileViewport ? 88 : 106,
-      Math.min(isMobileViewport ? 128 : 154, Math.ceil(label.length * charScale + 15))
+      isMobileViewport ? 98 : 118,
+      Math.min(isMobileViewport ? 140 : 168, Math.ceil(label.length * charScale + 15 + iconPad))
     );
     const boxX = Math.min(
       Math.max(marginLeft + 4, cx + off.dx),
@@ -498,6 +648,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     chartCallouts.push({
       id: `race-${ch.id}`,
       kind: "racing",
+      glyph: getRivalGlyphKind(ch.id),
       anchorX: cx,
       anchorY: cy,
       boxX,
@@ -506,7 +657,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       boxH: pillH,
       label,
       accentColor: chCrystalColor,
-      bgFill: "rgba(4, 10, 20, 0.94)",
+      bgFill: "rgba(3, 11, 22, 0.94)",
       textFill: chCrystalColor,
       isLiq: false,
     });
@@ -515,9 +666,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   // Player racing beacon tag with live equity
   if (typeof humanEquity === "number" && safeTick > 0) {
     const ux = toClampedX(currentBar.tick);
-    const uy = Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, toY(currentBar.close)));
+    const uy = Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, currentPriceY));
     const label = `YOU ${formatCompactEquity(humanEquity)}`;
-    const boxW = Math.max(isMobileViewport ? 84 : 102, Math.ceil(label.length * charScale + 16));
+    const boxW = Math.max(isMobileViewport ? 90 : 110, Math.ceil(label.length * charScale + 16 + iconPad));
     const boxX = Math.min(
       Math.max(marginLeft + 4, ux + 12),
       width - marginRight - boxW - 4
@@ -529,6 +680,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     chartCallouts.push({
       id: "race-human-you",
       kind: "racing",
+      glyph: "you",
       anchorX: ux,
       anchorY: uy,
       boxX,
@@ -537,7 +689,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
       boxH: pillH,
       label,
       accentColor: "#ffffff",
-      bgFill: "rgba(6, 28, 38, 0.96)",
+      bgFill: "rgba(4, 24, 36, 0.96)",
       textFill: "#ffffff",
       isLiq: false,
     });
@@ -588,16 +740,29 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
     }
   }
 
-  // Right-axis TP/SL tag Y positions de-conflicted against each other
+  // Right-axis TP, SL, and Current Price cyan tag Y positions de-conflicted cleanly
   const tpAxisTagY =
-    tpBandY !== null ? Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, tpBandY)) : null;
+    tpBandY !== null ? Math.max(marginTop + 13, Math.min(marginTop + plotH - 13, tpBandY)) : null;
   let slAxisTagY =
-    slBandY !== null ? Math.max(marginTop + 10, Math.min(marginTop + plotH - 10, slBandY)) : null;
-  if (tpAxisTagY !== null && slAxisTagY !== null && Math.abs(tpAxisTagY - slAxisTagY) < 21) {
+    slBandY !== null ? Math.max(marginTop + 13, Math.min(marginTop + plotH - 13, slBandY)) : null;
+  if (tpAxisTagY !== null && slAxisTagY !== null && Math.abs(tpAxisTagY - slAxisTagY) < 28) {
     slAxisTagY =
       slAxisTagY >= tpAxisTagY
-        ? Math.min(marginTop + plotH - 10, tpAxisTagY + 21)
-        : Math.max(marginTop + 10, tpAxisTagY - 21);
+        ? Math.min(marginTop + plotH - 13, tpAxisTagY + 28)
+        : Math.max(marginTop + 13, tpAxisTagY - 28);
+  }
+  let currentAxisTagY = Math.max(marginTop + 11, Math.min(marginTop + plotH - 11, currentPriceY));
+  if (tpAxisTagY !== null && Math.abs(currentAxisTagY - tpAxisTagY) < 24) {
+    currentAxisTagY =
+      currentAxisTagY >= tpAxisTagY
+        ? Math.min(marginTop + plotH - 11, tpAxisTagY + 24)
+        : Math.max(marginTop + 11, tpAxisTagY - 24);
+  }
+  if (slAxisTagY !== null && Math.abs(currentAxisTagY - slAxisTagY) < 24) {
+    currentAxisTagY =
+      currentAxisTagY <= slAxisTagY
+        ? Math.max(marginTop + 11, slAxisTagY - 24)
+        : Math.min(marginTop + plotH - 11, slAxisTagY + 24);
   }
 
   const flashClass =
@@ -621,6 +786,8 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
   const latestCharCrystalColor = latestCharEvent
     ? resolveRivalCrystalColor(latestCharEvent.characterId, latestCharEvent.accentColor)
     : "#00f5d4";
+
+  const currentX = toX(currentBar.tick);
 
   return (
     <div className="space-y-1.5">
@@ -785,9 +952,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
         )}
       </div>
 
-      {/* HERO Crystal SVG Chart Surface (282-296px phone, 344-348px desktop, live 28s follow camera + bold TP/SL bands) */}
+      {/* HERO Dark Command-Space Crystal SVG Chart Surface */}
       <div
-        className={`sb-crystal-cut sb-crystal-cut--diamond relative w-full overflow-hidden transition-colors duration-300 ${regimeVis.frameClass} ${flashClass}`}
+        className={`sb-crystal-cut sb-crystal-cut--diamond sb-arena-chart-command relative w-full overflow-hidden transition-colors duration-300 ${regimeVis.frameClass} ${flashClass}`}
         data-testid="arena-chart-surface"
         data-zoom-mode={zoomMode}
       >
@@ -816,45 +983,70 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             compactTuneOpen ? "h-[168px]" : "h-[282px]"
           } sm:h-[296px] lg:h-[344px] xl:h-[344px]`}
           role="img"
-          aria-label={`Simulated Solo Ops price chart for ${scenario.symbol} with live character markers`}
+          aria-label={`Simulated Solo Ops price chart for ${scenario.symbol} with live rival tendrils and character markers`}
         >
           <defs>
+            <radialGradient id="sbArenaChartSpaceBg" cx="48%" cy="42%" r="76%">
+              <stop offset="0%" stopColor="#07182c" stopOpacity="1" />
+              <stop offset="56%" stopColor="#040e1d" stopOpacity="1" />
+              <stop offset="100%" stopColor="#020812" stopOpacity="1" />
+            </radialGradient>
             <linearGradient id="sbArenaPriceFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={regimeVis.fillTop} stopOpacity="0.28" />
-              <stop offset="68%" stopColor="#2563eb" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#030711" stopOpacity="0" />
+              <stop offset="0%" stopColor="#00f5d4" stopOpacity="0.22" />
+              <stop offset="58%" stopColor="#0ea5e9" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#020812" stopOpacity="0" />
             </linearGradient>
+            <radialGradient id="sbArenaEndOrbGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+              <stop offset="28%" stopColor="#67e8f9" stopOpacity="0.92" />
+              <stop offset="62%" stopColor="#00f5d4" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#00f5d4" stopOpacity="0" />
+            </radialGradient>
             <linearGradient id="sbArenaTpBandGrad" x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="0%"
                 stopColor="#10b981"
-                stopOpacity={isShortPosition ? (position ? "0.32" : "0.18") : position ? "0.14" : "0.08"}
+                stopOpacity={isShortPosition ? (position ? "0.30" : "0.16") : position ? "0.12" : "0.07"}
               />
               <stop
                 offset="100%"
                 stopColor="#10b981"
-                stopOpacity={isShortPosition ? (position ? "0.12" : "0.06") : position ? "0.32" : "0.18"}
+                stopOpacity={isShortPosition ? (position ? "0.10" : "0.05") : position ? "0.30" : "0.16"}
               />
             </linearGradient>
             <linearGradient id="sbArenaSlBandGrad" x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="0%"
                 stopColor="#f43f5e"
-                stopOpacity={isShortPosition ? (position ? "0.14" : "0.08") : position ? "0.32" : "0.19"}
+                stopOpacity={isShortPosition ? (position ? "0.12" : "0.07") : position ? "0.30" : "0.17"}
               />
               <stop
                 offset="100%"
                 stopColor="#f43f5e"
-                stopOpacity={isShortPosition ? (position ? "0.32" : "0.19") : position ? "0.12" : "0.07"}
+                stopOpacity={isShortPosition ? (position ? "0.30" : "0.17") : position ? "0.10" : "0.06"}
               />
             </linearGradient>
           </defs>
 
-          {/* Horizontal Price Grid (right-axis numbers suppressed when covered by TP/SL axis tags) */}
+          {/* Clean Dark Command-Space Backdrop */}
+          <rect x="0" y="0" width={width} height={height} fill="url(#sbArenaChartSpaceBg)" />
+
+          {/* Subtle Right Axis Rail Divider */}
+          <line
+            x1={width - marginRight}
+            x2={width - marginRight}
+            y1={marginTop}
+            y2={marginTop + plotH}
+            stroke="rgba(103, 232, 249, 0.16)"
+            strokeWidth="1"
+          />
+
+          {/* Horizontal Price Grid (right-axis numbers suppressed when covered by TP/SL/Current Price axis tags) */}
           {gridLevels.map((lvl, idx) => {
             const overlapsAxisTag =
-              (tpAxisTagY !== null && Math.abs(lvl.y - tpAxisTagY) < 13) ||
-              (slAxisTagY !== null && Math.abs(lvl.y - slAxisTagY) < 13);
+              (tpAxisTagY !== null && Math.abs(lvl.y - tpAxisTagY) < 16) ||
+              (slAxisTagY !== null && Math.abs(lvl.y - slAxisTagY) < 16) ||
+              Math.abs(lvl.y - currentAxisTagY) < 15;
             return (
               <g key={idx}>
                 <line
@@ -862,16 +1054,16 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                   x2={width - marginRight}
                   y1={lvl.y}
                   y2={lvl.y}
-                  stroke="rgba(148, 163, 184, 0.13)"
+                  stroke="rgba(148, 197, 232, 0.11)"
                   strokeWidth="1"
                 />
                 {!overlapsAxisTag && (
                   <text
                     x={width - marginRight + 6}
                     y={lvl.y + 4}
-                    fill="#9ec0d6"
-                    fontSize={isMobileViewport ? "11" : "12"}
-                    fontFamily="monospace"
+                    fill="#9ec6e0"
+                    fontSize={isMobileViewport ? "10.5" : "11.5"}
+                    fontFamily="JetBrains Mono, monospace"
                   >
                     {lvl.price.toFixed(2)}
                   </text>
@@ -888,16 +1080,16 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 x2={toX(t)}
                 y1={marginTop}
                 y2={marginTop + plotH}
-                stroke="rgba(148, 163, 184, 0.09)"
-                strokeDasharray="2 4"
+                stroke="rgba(148, 197, 232, 0.08)"
+                strokeDasharray="2 5"
               />
               <text
                 x={toX(t)}
                 y={height - 6}
                 textAnchor={idx === 0 ? "start" : idx === timeTicks.length - 1 ? "end" : "middle"}
-                fill="#89a8c0"
-                fontSize={isMobileViewport ? "10.5" : "11.5"}
-                fontFamily="monospace"
+                fill="#8bb2cc"
+                fontSize={isMobileViewport ? "10.2" : "11.2"}
+                fontFamily="JetBrains Mono, monospace"
               >
                 {t === 0 ? "00s" : `${t}s`}
               </text>
@@ -923,9 +1115,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 y1={tpBandY}
                 y2={tpBandY}
                 stroke="#10b981"
-                strokeWidth={isEntryAnchored ? "2.6" : "2"}
-                strokeDasharray={isEntryAnchored ? "7 4" : "5 4"}
-                strokeOpacity={isEntryAnchored ? "1" : "0.85"}
+                strokeWidth={isEntryAnchored ? "2.4" : "1.9"}
+                strokeDasharray="7 4"
+                strokeOpacity={isEntryAnchored ? "1" : "0.88"}
               />
               <rect
                 x={tpPillX}
@@ -941,31 +1133,41 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 x={tpPillX + 6}
                 y={tpPillY + 12}
                 fill="#d1fae5"
-                fontSize={isMobileViewport ? "9.5" : "10"}
-                fontFamily="monospace"
+                fontSize={isMobileViewport ? "9.2" : "10"}
+                fontFamily="JetBrains Mono, monospace"
                 fontWeight="800"
               >
                 {tpPillLabel}
               </text>
               <rect
                 x={width - marginRight + 2}
-                y={tpAxisTagY - 9.5}
+                y={tpAxisTagY - 12}
                 width={marginRight - 4}
-                height={19}
-                rx={3}
+                height={24}
+                rx={3.5}
                 fill="#042c24"
                 stroke="#10b981"
-                strokeWidth="1.1"
+                strokeWidth="1.15"
               />
               <text
-                x={width - marginRight + 5}
-                y={tpAxisTagY + 3.5}
-                fill="#a7f3d0"
-                fontSize={isMobileViewport ? "9" : "9.5"}
-                fontFamily="monospace"
-                fontWeight="bold"
+                x={width - marginRight + 6}
+                y={tpAxisTagY - 2}
+                fill="#6ee7b7"
+                fontSize={isMobileViewport ? "8.2" : "9"}
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="800"
               >
-                TP {activeTargetPrice.toFixed(1)}
+                TP {tpSign}{activeTargetPctLabel ?? ""}%
+              </text>
+              <text
+                x={width - marginRight + 6}
+                y={tpAxisTagY + 8.5}
+                fill="#ecfdf5"
+                fontSize={isMobileViewport ? "8.5" : "9.2"}
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="700"
+              >
+                ${activeTargetPrice.toFixed(1)}
               </text>
             </g>
           )}
@@ -989,9 +1191,9 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 y1={slBandY}
                 y2={slBandY}
                 stroke="#f43f5e"
-                strokeWidth={isEntryAnchored ? "2.6" : "2"}
-                strokeDasharray={isEntryAnchored ? "7 4" : "5 4"}
-                strokeOpacity={isEntryAnchored ? "1" : "0.85"}
+                strokeWidth={isEntryAnchored ? "2.4" : "1.9"}
+                strokeDasharray="7 4"
+                strokeOpacity={isEntryAnchored ? "1" : "0.88"}
               />
               <rect
                 x={slPillX}
@@ -1007,31 +1209,41 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 x={slPillX + 6}
                 y={slPillY + 12}
                 fill="#ffe4e6"
-                fontSize={isMobileViewport ? "9.5" : "10"}
-                fontFamily="monospace"
+                fontSize={isMobileViewport ? "9.2" : "10"}
+                fontFamily="JetBrains Mono, monospace"
                 fontWeight="800"
               >
                 {slPillLabel}
               </text>
               <rect
                 x={width - marginRight + 2}
-                y={slAxisTagY - 9.5}
+                y={slAxisTagY - 12}
                 width={marginRight - 4}
-                height={19}
-                rx={3}
+                height={24}
+                rx={3.5}
                 fill="#2b0a14"
                 stroke="#f43f5e"
-                strokeWidth="1.1"
+                strokeWidth="1.15"
               />
               <text
-                x={width - marginRight + 5}
-                y={slAxisTagY + 3.5}
+                x={width - marginRight + 6}
+                y={slAxisTagY - 2}
                 fill="#fda4af"
-                fontSize={isMobileViewport ? "9" : "9.5"}
-                fontFamily="monospace"
-                fontWeight="bold"
+                fontSize={isMobileViewport ? "8.2" : "9"}
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="800"
               >
-                SL {activeStopPrice.toFixed(1)}
+                SL {slSign}{activeStopPctLabel ?? ""}%
+              </text>
+              <text
+                x={width - marginRight + 6}
+                y={slAxisTagY + 8.5}
+                fill="#fff1f2"
+                fontSize={isMobileViewport ? "8.5" : "9.2"}
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="700"
+              >
+                ${activeStopPrice.toFixed(1)}
               </text>
             </g>
           ) : (
@@ -1051,7 +1263,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 y={marginTop + plotH - 10}
                 fill="#ffe4e6"
                 fontSize={isMobileViewport ? "9" : "10"}
-                fontFamily="monospace"
+                fontFamily="JetBrains Mono, monospace"
                 fontWeight="bold"
               >
                 ⚠ NO SAFETY NET · STOP LOSS OFF
@@ -1062,7 +1274,64 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
           {/* Shaded crystal area under elapsed price */}
           {areaPath && <path d={areaPath} fill="url(#sbArenaPriceFill)" />}
 
-          {/* Bold Chunky Candlesticks for active window */}
+          {/* Bright Transparent Thick AI Rival Equity Tendrils crossing the command chart (independent of price scale) */}
+          {rivalTendrilSeries.length > 0 && (
+            <g data-testid="chart-rival-tendrils" aria-hidden="true">
+              {rivalTendrilSeries.map((rt) => (
+                <g key={`tendril-${rt.id}`} opacity={rt.isLiquidated ? 0.56 : 0.92}>
+                  {/* Outer wide translucent plasma veil */}
+                  <path
+                    d={rt.path}
+                    fill="none"
+                    stroke={rt.color}
+                    strokeWidth={isMobileViewport ? 11 : 14}
+                    strokeOpacity="0.16"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {/* Thick transparent crystal glass ribbon */}
+                  <path
+                    d={rt.path}
+                    fill="none"
+                    stroke={rt.color}
+                    strokeWidth={isMobileViewport ? 5.2 : 6.8}
+                    strokeOpacity="0.34"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {/* Luminous specular crystal filament core */}
+                  <path
+                    d={rt.path}
+                    fill="none"
+                    stroke={rt.color}
+                    strokeWidth={isMobileViewport ? 1.8 : 2.2}
+                    strokeOpacity="0.88"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray={rt.isLiquidated ? "5 4" : undefined}
+                  />
+                  {/* Subtle glowing node at live tendril head */}
+                  <circle
+                    cx={rt.tip.x}
+                    cy={rt.tip.y}
+                    r={isMobileViewport ? 4.2 : 5}
+                    fill={rt.color}
+                    fillOpacity="0.34"
+                  />
+                  <circle
+                    cx={rt.tip.x}
+                    cy={rt.tip.y}
+                    r="2.1"
+                    fill="#ffffff"
+                    stroke={rt.color}
+                    strokeWidth="1.2"
+                  />
+                </g>
+              ))}
+            </g>
+          )}
+
+          {/* Crisp Green / Red Candlesticks for active window */}
           {activeBars.map((b) => {
             const cx = toX(b.tick);
             const isUp = b.close >= b.open;
@@ -1071,49 +1340,79 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             const yOpen = toY(b.open);
             const yClose = toY(b.close);
             const bodyTop = Math.min(yOpen, yClose);
-            const bodyH = Math.max(2.6, Math.abs(yClose - yOpen));
-            const color = isUp ? "#00f5d4" : "#f43f5e";
+            const bodyH = Math.max(2.8, Math.abs(yClose - yOpen));
+            const bodyFill = isUp ? "#10b981" : "#f43f5e";
+            const rimStroke = isUp ? "#5efce8" : "#fb7185";
             return (
-              <g key={b.tick} opacity={b.tick === safeTick ? 1 : 0.85}>
+              <g key={b.tick} opacity={b.tick === safeTick ? 1 : 0.9}>
                 <line
                   x1={cx}
                   x2={cx}
                   y1={yHigh}
                   y2={yLow}
-                  stroke={color}
-                  strokeWidth={isFollowZoom ? "1.9" : "1.3"}
+                  stroke={rimStroke}
+                  strokeWidth={isFollowZoom ? "1.8" : "1.25"}
                 />
                 <rect
                   x={cx - candleWidth / 2}
                   y={bodyTop}
                   width={candleWidth}
                   height={bodyH}
-                  fill={color}
+                  fill={bodyFill}
+                  stroke={rimStroke}
+                  strokeWidth="0.65"
                   rx="1.2"
                 />
               </g>
             );
           })}
 
-          {/* EMA Sapphire Line */}
+          {/* EMA Sapphire Guide Line */}
           {activeBars.length > 1 && (
             <polyline
               fill="none"
               stroke="#38bdf8"
-              strokeWidth="1.6"
-              strokeOpacity="0.72"
+              strokeWidth="1.35"
+              strokeOpacity="0.56"
+              strokeDasharray="3 3"
               points={emaLinePoints}
             />
           )}
 
-          {/* Crisp Price Line colored by volatility regime */}
+          {/* White-Hot Price Core + Cyan Photonic Glow Beam */}
           {activeBars.length > 1 && (
-            <polyline
-              fill="none"
-              stroke={regimeVis.lineColor}
-              strokeWidth={isFollowZoom ? "2.8" : "2.2"}
-              points={priceLinePoints}
-            />
+            <g data-testid="chart-photonic-price-core">
+              {/* Outer cyan photonic aura */}
+              <polyline
+                fill="none"
+                stroke="#00f5d4"
+                strokeWidth={isFollowZoom ? "8.5" : "6.2"}
+                strokeOpacity="0.22"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={priceLinePoints}
+              />
+              {/* Mid cyan-sapphire plasma beam */}
+              <polyline
+                fill="none"
+                stroke="#22d3ee"
+                strokeWidth={isFollowZoom ? "4.0" : "3.0"}
+                strokeOpacity="0.78"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={priceLinePoints}
+              />
+              {/* White-hot photonic core */}
+              <polyline
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth={isFollowZoom ? "1.85" : "1.45"}
+                strokeOpacity="0.98"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={priceLinePoints}
+              />
+            </g>
           )}
 
           {/* Locked Entry Reference Rail (persists during open trade AND post-exit / debrief) */}
@@ -1124,8 +1423,8 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 x2={width - marginRight}
                 y1={entryRailY}
                 y2={entryRailY}
-                stroke="#ffffff"
-                strokeWidth="1.5"
+                stroke="#e0f2fe"
+                strokeWidth="1.4"
                 strokeDasharray="4 3"
                 strokeOpacity={position ? "0.95" : "0.75"}
               />
@@ -1134,17 +1433,17 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                 y={entryPillY}
                 width={entryPillW}
                 height={17}
-                rx={3}
-                fill="rgba(7, 14, 27, 0.96)"
-                stroke="rgba(255,255,255,0.65)"
-                strokeWidth="0.95"
+                rx={3.5}
+                fill="rgba(5, 16, 30, 0.96)"
+                stroke="rgba(186, 230, 253, 0.72)"
+                strokeWidth="1"
               />
               <text
                 x={entryPillX + 6}
                 y={entryPillY + 11.5}
-                fill="#ffffff"
+                fill="#f0f9ff"
                 fontSize="9.5"
-                fontFamily="monospace"
+                fontFamily="JetBrains Mono, monospace"
                 fontWeight="bold"
               >
                 {entryPillLabel}
@@ -1152,10 +1451,46 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
             </g>
           )}
 
-          {/* Collision-Resolved Character Event Pins & Racing Badges with Leader Lines */}
+          {/* Live Current Price Horizontal Trace + Right-Axis Cyan Current Price Tag */}
+          <g data-testid="chart-current-price-tag">
+            <line
+              x1={currentX}
+              x2={width - marginRight}
+              y1={currentPriceY}
+              y2={currentPriceY}
+              stroke="#00f5d4"
+              strokeWidth="1"
+              strokeDasharray="2 3"
+              strokeOpacity="0.58"
+            />
+            <rect
+              x={width - marginRight + 2}
+              y={currentAxisTagY - 10}
+              width={marginRight - 4}
+              height={20}
+              rx={3.5}
+              fill="#042636"
+              stroke="#00f5d4"
+              strokeWidth="1.25"
+            />
+            <text
+              x={width - marginRight + 6}
+              y={currentAxisTagY + 3.5}
+              fill="#ecfeff"
+              fontSize={isMobileViewport ? "9.5" : "10.2"}
+              fontFamily="JetBrains Mono, monospace"
+              fontWeight="800"
+            >
+              ${currentBar.close.toFixed(2)}
+            </text>
+          </g>
+
+          {/* Collision-Resolved Rival Labels & Event Pins ON TOP (with Shield / Flame / Diamond / Paper Plane icons) */}
           {chartCallouts.map((c) => {
             const boxCenterX = c.boxX + c.boxW / 2;
             const boxEdgeY = c.boxY > c.anchorY ? c.boxY : c.boxY + c.boxH;
+            const iconCx = c.boxX + 10.5;
+            const iconCy = c.boxY + c.boxH / 2;
             return (
               <g key={c.id}>
                 <line
@@ -1164,7 +1499,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                   x2={boxCenterX}
                   y2={boxEdgeY}
                   stroke={c.accentColor}
-                  strokeWidth="1.4"
+                  strokeWidth="1.35"
                   strokeOpacity="0.82"
                   strokeDasharray={c.kind === "racing" ? "3 2" : undefined}
                 />
@@ -1236,7 +1571,7 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                   <circle
                     cx={c.anchorX}
                     cy={c.anchorY}
-                    r="5"
+                    r="4.8"
                     fill={c.accentColor}
                     stroke="#030711"
                     strokeWidth="1.5"
@@ -1249,19 +1584,20 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
                   y={c.boxY}
                   width={c.boxW}
                   height={c.boxH}
-                  rx={4}
+                  rx={4.5}
                   fill={c.bgFill}
                   stroke={c.accentColor}
-                  strokeWidth="1.5"
+                  strokeWidth="1.45"
                 />
+                {renderSvgRivalGlyph(c.glyph, iconCx, iconCy, c.accentColor)}
                 <text
-                  x={boxCenterX}
-                  y={c.boxY + (isMobileViewport ? 14 : 16)}
-                  textAnchor="middle"
+                  x={c.boxX + 19}
+                  y={c.boxY + (isMobileViewport ? 14.5 : 16.5)}
+                  textAnchor="start"
                   fill={c.textFill}
                   fontSize={pillFontSize}
-                  fontFamily="monospace"
-                  fontWeight="bold"
+                  fontFamily="JetBrains Mono, monospace"
+                  fontWeight="800"
                 >
                   {c.label}
                 </text>
@@ -1335,52 +1671,68 @@ export const SoloOpsChart: React.FC<SoloOpsChartProps> = ({
               );
             })}
 
-          {/* Live Current Tick Beacon */}
-          <circle
-            key={`beacon-${safeTick}`}
-            cx={toX(currentBar.tick)}
-            cy={toY(currentBar.close)}
-            r="9.5"
-            fill={`${regimeVis.lineColor}44`}
-            className={isRunning ? "arena-tick-pulse" : ""}
-          />
-          <circle
-            cx={toX(currentBar.tick)}
-            cy={toY(currentBar.close)}
-            r="4.6"
-            fill="#ffffff"
-            stroke={regimeVis.lineColor}
-            strokeWidth="2.2"
-          />
+          {/* Photonic White-Hot End Orb Spark at Live Current Tick */}
+          <g data-testid="chart-end-orb-spark">
+            <circle
+              key={`beacon-${safeTick}`}
+              cx={currentX}
+              cy={currentPriceY}
+              r="15"
+              fill="url(#sbArenaEndOrbGlow)"
+              className={isRunning ? "arena-tick-pulse" : ""}
+            />
+            {/* 4-Point Photonic Star Spark */}
+            <path
+              d={`M ${currentX - 10} ${currentPriceY} L ${currentX - 2.2} ${currentPriceY - 1.3} L ${currentX} ${currentPriceY - 10} L ${currentX + 2.2} ${currentPriceY - 1.3} L ${currentX + 10} ${currentPriceY} L ${currentX + 2.2} ${currentPriceY + 1.3} L ${currentX} ${currentPriceY + 10} L ${currentX - 2.2} ${currentPriceY + 1.3} Z`}
+              fill="#e0faff"
+              fillOpacity="0.88"
+            />
+            <circle
+              cx={currentX}
+              cy={currentPriceY}
+              r="4.4"
+              fill="#ffffff"
+              stroke="#00f5d4"
+              strokeWidth="2"
+            />
+          </g>
         </svg>
       </div>
 
-      {/* Clean Legend Footer (strict cyan/crimson palette — zero amber; full bot names unclipped) */}
+      {/* Clean Legend Footer (AI Rivals with Shield / Flame / Diamond / Paper Plane icons — strict crystal palette, zero amber) */}
       <div
         className={`relative z-[4] ${
           compactMobile ? "hidden lg:flex" : "flex"
         } flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400`}
       >
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-          <span className="inline-flex items-center gap-1.5 text-[#00f5d4] whitespace-nowrap">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#00f5d4]" />
+          <span className="inline-flex items-center gap-1.5 text-[#00f5d4] whitespace-nowrap font-bold">
+            <svg width="11" height="11" viewBox="-6 -6 12 12" aria-hidden="true">
+              {renderSvgRivalGlyph("shield", 0, 0, "#00f5d4")}
+            </svg>
             Aegis
           </span>
-          <span className="inline-flex items-center gap-1.5 text-sky-300 whitespace-nowrap">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#38bdf8]" />
+          <span className="inline-flex items-center gap-1.5 text-rose-400 whitespace-nowrap font-bold">
+            <svg width="11" height="11" viewBox="-6 -6 12 12" aria-hidden="true">
+              {renderSvgRivalGlyph("flame", 0, 0, "#f43f5e")}
+            </svg>
+            FOMO
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-sky-300 whitespace-nowrap font-bold">
+            <svg width="11" height="11" viewBox="-6 -6 12 12" aria-hidden="true">
+              {renderSvgRivalGlyph("diamond", 0, 0, "#38bdf8")}
+            </svg>
             Diamond Hands
           </span>
-          <span className="inline-flex items-center gap-1.5 text-cyan-200 whitespace-nowrap">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#67e8f9]" />
+          <span className="inline-flex items-center gap-1.5 text-sky-100 whitespace-nowrap font-bold">
+            <svg width="11" height="11" viewBox="-6 -6 12 12" aria-hidden="true">
+              {renderSvgRivalGlyph("plane", 0, 0, "#bae6fd")}
+            </svg>
             Paper Hands
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-rose-400 whitespace-nowrap">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#f43f5e]" />
-            FOMO
           </span>
         </div>
         <span className="text-[10.5px] text-slate-400">
-          SIMULATION · Paper Money Only · Not Live Data
+          AI Rivals (Simulated Bots) · Paper Money Only · Not Live Data
         </span>
       </div>
     </div>

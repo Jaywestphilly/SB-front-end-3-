@@ -4,6 +4,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
   AlertTriangle,
+  ArrowDownRight,
+  ArrowUpRight,
   Award,
   BookOpen,
   CheckCircle2,
@@ -11,14 +13,21 @@ import {
   FastForward,
   FileCheck2,
   Flame,
+  Gauge,
+  Gem,
   HelpCircle,
   Home,
   Layers,
   LogIn,
+  Menu,
   Pause,
   Play,
   Radio,
+  Rocket,
   RotateCcw,
+  Scale,
+  Search,
+  Shield,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
@@ -33,6 +42,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
+import { useModalStore } from "../../stores/modalStore";
 import {
   AccountMenuChip,
   resolveAccountDisplayIdentity,
@@ -42,13 +52,16 @@ import { CrystalFacetsOverlay } from "../../components/ui/CrystalSlab";
 function resolveRivalCrystalColor(idOrName: string, fallbackColor: string): string {
   const key = idOrName.toLowerCase();
   const hex = fallbackColor.toLowerCase();
+  if (key.includes("aegis")) return "#00f5d4";
+  if (key.includes("fomo")) return "#f43f5e";
+  if (key.includes("diamond")) return "#38bdf8";
   if (
     key.includes("paper") ||
     hex === "#f59e0b" ||
     hex === "#fbbf24" ||
     hex === "#d97706"
   ) {
-    return "#67e8f9";
+    return "#bae6fd";
   }
   return fallbackColor;
 }
@@ -1484,20 +1497,27 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </div>
       )}
 
-      {/* Always-Visible Risk Presets right above BUY / HOLD / SELL + Tune pill for custom Size / SL / TP */}
+      {/* Perspective-Tilted Crystal Risk Cards (SAFE emerald · BALANCED sapphire · YOLO crimson · TUNE diamond, >=56px taps) */}
       <div className="space-y-1.5">
         <div
-          className="grid grid-cols-[minmax(0,0.92fr)_minmax(0,1.16fr)_minmax(0,1.22fr)_minmax(54px,auto)] sm:grid-cols-[minmax(0,0.96fr)_minmax(0,1.2fr)_minmax(0,1.14fr)_minmax(62px,auto)] gap-1.5"
+          className="sb-arena-risk-row grid grid-cols-[minmax(0,0.96fr)_minmax(0,1.16fr)_minmax(0,1.18fr)_minmax(58px,auto)] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)_minmax(0,1.14fr)_minmax(66px,auto)] gap-1.5"
           data-testid="risk-presets-bar"
         >
           {RISK_PRESETS.map((preset) => {
             const isSelected = activePresetId === preset.id;
+            const isSafe = preset.id === "SAFE";
+            const isBalanced = preset.id === "BALANCED";
             const isYolo = preset.id === "YOLO";
             const crystalTone = isYolo
               ? "crimson"
-              : isSelected
-              ? "teal"
+              : isSafe
+              ? "emerald"
               : "sapphire";
+            const tiltClass = isSafe
+              ? "sb-arena-risk-slab--left"
+              : isBalanced
+              ? "sb-arena-risk-slab--center"
+              : "sb-arena-risk-slab--right";
             return (
               <button
                 key={preset.id}
@@ -1507,26 +1527,34 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 aria-pressed={isSelected}
                 data-crystal-tone={crystalTone}
                 data-testid={`preset-${preset.id.toLowerCase()}`}
-                className={`min-w-0 sb-hologlass-btn sb-crystal-slab sb-crystal-slab--${crystalTone} sb-crystal-slab--interactive ${
-                  isSelected ? "sb-crystal-slab--active" : ""
+                className={`min-w-0 sb-hologlass-btn sb-crystal-slab sb-crystal-slab--${crystalTone} sb-crystal-slab--interactive sb-arena-risk-slab ${tiltClass} ${
+                  isSelected ? "sb-crystal-slab--active sb-arena-risk-slab--selected" : ""
                 } ${
                   isYolo
                     ? isSelected
                       ? "sb-hologlass-btn--red sb-hologlass-btn--selected"
                       : "sb-hologlass-btn--red"
+                    : isSafe
+                    ? isSelected
+                      ? "sb-hologlass-btn--green sb-hologlass-btn--selected"
+                      : "sb-hologlass-btn--green"
                     : isSelected
-                    ? "sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                    ? "sb-hologlass-btn--blue sb-hologlass-btn--selected"
                     : "sb-hologlass-btn--blue"
-                } min-h-[48px] px-1.5 sm:px-2 py-1 text-white flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer`}
+                } min-h-[56px] px-1.5 sm:px-2.5 py-1.5 text-white flex flex-col items-center justify-center gap-0.5 leading-tight disabled:opacity-45 cursor-pointer`}
               >
                 <CrystalFacetsOverlay />
-                <span className="text-[10px] sm:text-xs font-mono font-extrabold tracking-wide inline-flex items-center gap-0.5 sm:gap-1 whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
-                  {isYolo && (
-                    <AlertTriangle className="h-3 w-3 text-rose-300 shrink-0" aria-hidden="true" />
+                <span className="text-[10.5px] sm:text-xs font-mono font-extrabold tracking-wide inline-flex items-center gap-1 whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                  {isSafe ? (
+                    <Shield className="h-3.5 w-3.5 text-emerald-300 shrink-0" aria-hidden="true" />
+                  ) : isBalanced ? (
+                    <Scale className="h-3.5 w-3.5 text-sky-300 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Rocket className="h-3.5 w-3.5 text-rose-300 shrink-0" aria-hidden="true" />
                   )}
                   <span>{preset.label}</span>
                 </span>
-                <span className="text-[8px] sm:text-[10px] font-mono tracking-tight sm:tracking-normal text-slate-100 tabular-nums whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                <span className="text-[8.5px] sm:text-[10px] font-mono font-semibold tracking-tight sm:tracking-normal text-slate-100 tabular-nums whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
                   {preset.compactSub}
                 </span>
               </button>
@@ -1539,15 +1567,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             aria-expanded={showCustomRiskGrid}
             data-crystal-tone={isTuneOpen || activePresetId === "CUSTOM" ? "cyan" : "diamond"}
             data-testid="risk-tune-btn"
-            className={`min-w-[54px] sm:min-w-[62px] sb-hologlass-btn sb-crystal-slab ${
+            className={`min-w-[58px] sm:min-w-[66px] sb-hologlass-btn sb-crystal-slab sb-arena-risk-slab sb-arena-risk-slab--tune ${
               isTuneOpen || activePresetId === "CUSTOM"
-                ? "sb-crystal-slab--cyan sb-crystal-slab--active sb-hologlass-btn--teal sb-hologlass-btn--selected"
+                ? "sb-crystal-slab--cyan sb-crystal-slab--active sb-arena-risk-slab--selected sb-hologlass-btn--teal sb-hologlass-btn--selected"
                 : "sb-crystal-slab--diamond sb-hologlass-btn--blue"
-            } sb-crystal-slab--interactive min-h-[48px] px-1.5 sm:px-2 py-1 text-white flex flex-col items-center justify-center leading-tight cursor-pointer`}
+            } sb-crystal-slab--interactive min-h-[56px] px-1.5 sm:px-2 py-1.5 text-white flex flex-col items-center justify-center gap-0.5 leading-tight cursor-pointer`}
           >
             <CrystalFacetsOverlay />
-            <SlidersHorizontal className="h-3.5 w-3.5 text-white shrink-0" aria-hidden="true" />
-            <span className="text-[9.5px] font-mono font-extrabold uppercase tracking-wider mt-0.5 whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+            <Gauge className="h-3.5 w-3.5 text-cyan-200 shrink-0" aria-hidden="true" />
+            <span className="text-[9.5px] font-mono font-extrabold uppercase tracking-wider whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
               Tune
             </span>
           </button>
@@ -1702,7 +1730,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </div>
       )}
 
-      {/* In-Trade CASH OUT Crystal Slab directly under thumb with live simulated paper PnL */}
+      {/* In-Trade CASH OUT Crystal Slab directly in the same execution deck with live simulated paper PnL */}
       {mission.position && (
         <button
           type="button"
@@ -1712,14 +1740,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           data-testid="cash-out-btn"
           className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
             unrealizedPnl >= 0
-              ? "sb-crystal-slab--emerald sb-hologlass-btn--teal"
+              ? "sb-crystal-slab--emerald sb-hologlass-btn--green"
               : "sb-crystal-slab--crimson sb-hologlass-btn--red"
-          } sb-arena-action-btn w-full min-h-[48px] px-3.5 py-1.5 text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-between gap-2 disabled:opacity-45 cursor-pointer`}
+          } sb-arena-action-btn w-full min-h-[56px] px-3.5 py-2 text-xs sm:text-sm font-extrabold text-white inline-flex items-center justify-between gap-2 disabled:opacity-45 cursor-pointer`}
         >
           <CrystalFacetsOverlay />
           <span className="inline-flex items-center gap-1.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
             <Zap className="h-4 w-4 text-white shrink-0" aria-hidden="true" />
-            <span>CASH OUT</span>
+            <span className="tracking-wide">CASH OUT</span>
             <span className="text-[11px] font-mono font-bold text-slate-100">
               ({mission.position.side} {mission.position.sizePct}%)
             </span>
@@ -1731,63 +1759,95 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </button>
       )}
 
-      {/* Primary Arcade Row: BUY (Up · emerald crystal) / HOLD (Wait · sapphire crystal) / SELL (Down · crimson crystal) */}
-      <div className="grid grid-cols-3 gap-2">
-        <button
-          type="button"
-          onClick={() => handleOrder("BUY")}
-          disabled={mission.status === "COMPLETED"}
-          data-crystal-tone="emerald"
-          className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive sb-arena-action-btn min-h-[52px] px-2 lg:px-3 py-1.5 text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
+      {/* Curved Hologram Arc Action Deck: BUY UP (emerald crystal slab) · HOLD WAIT (circular sapphire ring) · SELL DOWN (crimson crystal slab) */}
+      <div className="sb-arena-arc-stage" data-testid="arena-curved-arc-deck">
+        <svg
+          viewBox="0 0 360 72"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="sb-arena-arc-svg"
         >
-          <CrystalFacetsOverlay />
-          <span className="inline-flex items-center gap-1 text-sm lg:text-base font-extrabold tracking-wide drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
-            <TrendingUp className="h-4 w-4 text-emerald-200 shrink-0" aria-hidden="true" />
-            <span>BUY</span>
-          </span>
-          <span
-            aria-hidden="true"
-            className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-100"
-          >
-            Up
-          </span>
-        </button>
+          <defs>
+            <linearGradient id="sbArenaArcBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#10b981" stopOpacity="0.65" />
+              <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.65" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 10 56 Q 180 -6 350 56"
+            fill="none"
+            stroke="url(#sbArenaArcBeam)"
+            strokeWidth="2.2"
+            strokeOpacity="0.62"
+          />
+          <path
+            d="M 28 62 Q 180 6 332 62"
+            fill="none"
+            stroke="#00f5d4"
+            strokeWidth="1"
+            strokeOpacity="0.28"
+            strokeDasharray="4 4"
+          />
+        </svg>
 
-        <button
-          type="button"
-          onClick={() => handleOrder("HOLD")}
-          disabled={mission.status === "COMPLETED"}
-          data-crystal-tone="sapphire"
-          className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive sb-arena-action-btn min-h-[52px] px-2 lg:px-3 py-1.5 text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
-        >
-          <CrystalFacetsOverlay />
-          <span className="text-sm lg:text-base font-extrabold tracking-wide drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
-            HOLD
-          </span>
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-sky-100">
-            Wait
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleOrder("SELL")}
-          disabled={mission.status === "COMPLETED"}
-          data-crystal-tone="crimson"
-          className="sb-hologlass-btn sb-hologlass-btn--red sb-crystal-slab sb-crystal-slab--crimson sb-crystal-slab--interactive sb-arena-action-btn min-h-[52px] px-2 lg:px-3 py-1.5 text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
-        >
-          <CrystalFacetsOverlay />
-          <span className="inline-flex items-center gap-1 text-sm lg:text-base font-extrabold tracking-wide drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
-            <TrendingDown className="h-4 w-4 text-rose-200 shrink-0" aria-hidden="true" />
-            <span>SELL</span>
-          </span>
-          <span
-            aria-hidden="true"
-            className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-100"
+        <div className="sb-arena-arc-grid">
+          <button
+            type="button"
+            onClick={() => handleOrder("BUY")}
+            disabled={mission.status === "COMPLETED"}
+            data-crystal-tone="emerald"
+            className="sb-hologlass-btn sb-hologlass-btn--green sb-crystal-slab sb-crystal-slab--emerald sb-crystal-slab--interactive sb-arena-action-btn sb-arena-arc-wing sb-arena-arc-wing--buy min-h-[60px] px-2 lg:px-3 py-2 text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
           >
-            Down
-          </span>
-        </button>
+            <CrystalFacetsOverlay />
+            <span className="inline-flex items-center gap-1 text-base lg:text-lg font-extrabold tracking-wide drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
+              <ArrowUpRight className="h-4 w-4 text-emerald-200 shrink-0" aria-hidden="true" />
+              <span>BUY</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-emerald-100"
+            >
+              Up
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleOrder("HOLD")}
+            disabled={mission.status === "COMPLETED"}
+            data-crystal-tone="sapphire"
+            className="sb-hologlass-btn sb-hologlass-btn--blue sb-crystal-slab sb-crystal-slab--sapphire sb-crystal-slab--interactive sb-arena-action-btn sb-arena-hold-ring min-h-[64px] px-2 py-2 text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
+          >
+            <CrystalFacetsOverlay />
+            <span className="text-sm lg:text-base font-extrabold tracking-[0.08em] drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
+              HOLD
+            </span>
+            <span className="text-[10px] font-mono font-extrabold uppercase tracking-[0.14em] text-sky-100">
+              Wait
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleOrder("SELL")}
+            disabled={mission.status === "COMPLETED"}
+            data-crystal-tone="crimson"
+            className="sb-hologlass-btn sb-hologlass-btn--red sb-crystal-slab sb-crystal-slab--crimson sb-crystal-slab--interactive sb-arena-action-btn sb-arena-arc-wing sb-arena-arc-wing--sell min-h-[60px] px-2 lg:px-3 py-2 text-white inline-flex flex-col items-center justify-center leading-tight disabled:opacity-45 cursor-pointer"
+          >
+            <CrystalFacetsOverlay />
+            <span className="inline-flex items-center gap-1 text-base lg:text-lg font-extrabold tracking-wide drop-shadow-[0_1px_5px_rgba(0,0,0,0.85)]">
+              <ArrowDownRight className="h-4 w-4 text-rose-200 shrink-0" aria-hidden="true" />
+              <span>SELL</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-rose-100"
+            >
+              Down
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -1933,6 +1993,97 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       )}
       {howToPlayModalNode}
 
+      {/* ARENA HEADER RANK SLAB: Diamond icon · Honest Rank Name · Equity % · Hex Crystal Gems (Trophy / Search / Menu) */}
+      {!isPortaledMobileDeck && (
+        <header
+          data-testid="arena-header-rank-slab"
+          className="sb-arena-rank-slab px-3 py-2.5 sm:px-4 sm:py-2.5 mb-2.5 flex flex-wrap items-center justify-between gap-2.5"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className="sb-arena-hex-gem shrink-0 pointer-events-none"
+              aria-hidden="true"
+            >
+              <Gem className="h-5 w-5 text-[#5efce8]" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span
+                  data-testid="arena-rank-name"
+                  className="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-[0.1em] text-white truncate"
+                >
+                  {myRank
+                    ? `Global Rank #${myRank}`
+                    : effectiveAuthUser
+                    ? "Verified · Unranked"
+                    : "Local Rank · Waiting"}
+                </span>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-200/90 whitespace-nowrap">
+                  {activeLevelMeta?.tierLabel ?? "Paper Tier"}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-mono tabular-nums">
+                <span className="font-extrabold text-white">
+                  ${markEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                </span>
+                <span
+                  data-testid="arena-header-equity-pct"
+                  className={`font-extrabold ${
+                    sessionPnlPct >= 0 ? "text-[#00f5d4]" : "text-rose-400"
+                  }`}
+                >
+                  {sessionPnlPct >= 0 ? "+" : ""}
+                  {sessionPnlPct.toFixed(1)}%
+                </span>
+                <span className="text-slate-500">·</span>
+                <span className="text-[10.5px] text-slate-300 whitespace-nowrap">
+                  SB IQ <strong className="text-[#00f5d4]">{humanSbIq}</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Hex Crystal Gems: Trophy (Leaderboard), Search (Global Search), Menu (Rules / How To Play) */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.querySelector(
+                  '[data-testid="arena-persistent-leaderboard"]'
+                );
+                el?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              data-testid="arena-hex-trophy"
+              aria-label="Jump to Arena Leaderboard"
+              title="Leaderboard"
+              className="sb-arena-hex-gem sb-arena-hex-gem--emerald cursor-pointer"
+            >
+              <Trophy className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => useModalStore.getState().setIsSearchOpen(true)}
+              data-testid="arena-hex-search"
+              aria-label="Search symbols and scenarios"
+              title="Search"
+              className="sb-arena-hex-gem cursor-pointer"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsHowToPlayOpen(true)}
+              data-testid="arena-hex-menu"
+              aria-label="Open Arena Rules and How To Play"
+              title="Arena Rules"
+              className="sb-arena-hex-gem sb-arena-hex-gem--sapphire cursor-pointer"
+            >
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </header>
+      )}
+
       {/* INSTRUCTIONS FIRST: Plain 3-step strip + Placement Test Explainer + HOW TO PLAY + Crystal Scenario Cards + Mobile Start CTA
           (Hidden during live mission on all viewports so 390px phone & 1440x900 desktop fit ONE viewport; hidden on <1024px end report so Replay sits above fold) */}
       <section
@@ -1949,17 +2100,20 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           {/* Left: Plain-English 3 Steps + Placement Test Explainer + HOW TO PLAY */}
           <div className="space-y-2 flex-1 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="space-y-0.5 min-w-0">
+              <div className="space-y-1 min-w-0">
                 <div
                   role="status"
-                  className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[10.5px] font-mono uppercase tracking-[0.14em]"
+                  data-testid="arena-sim-strip"
+                  className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-[11px] font-mono uppercase tracking-[0.11em]"
                 >
                   <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#052933] text-[#00f5d4] font-extrabold text-[10px] tracking-[0.12em]">
                     SIMULATION
                   </span>
-                  <span className="text-slate-100">Paper money only ($0 real money)</span>
+                  <span className="text-slate-100 font-semibold">
+                    Paper money only ($100,000 fake cash · $0 real money)
+                  </span>
                   <span className="text-slate-600">·</span>
-                  <span className="text-cyan-200/90">Guest play open</span>
+                  <span className="text-cyan-200/95">AI rivals (bots) · Guest play open</span>
                 </div>
                 <h1 className="text-base sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-tight">
                   Stock Bloc: The Arena
@@ -4319,6 +4473,29 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             })}
           </div>
         </section>
+      </div>
+
+      {/* Honest Arena Footer (Simulated Rivals / Bots · Paper Money Only · Honest Local Rank Waiting State) */}
+      <div
+        data-testid="arena-honest-footer"
+        className="sb-arena-honest-footer mt-5 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-slate-300"
+      >
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-extrabold uppercase tracking-[0.12em] text-[#00f5d4]">
+            Paper Simulation Only
+          </span>
+          <span className="text-slate-600">·</span>
+          <span>
+            Simulated rivals / bots (Aegis, FOMO, Diamond Hands, Paper Hands) — no fake humans, $0 real money.
+          </span>
+        </div>
+        <div className="text-slate-400 shrink-0">
+          {myRank
+            ? `Verified Global Rank #${myRank}`
+            : effectiveAuthUser
+            ? "Signed in · Global rank waiting for verified run"
+            : "Local rank waiting · Sign in anytime to verify global rank"}
+        </div>
       </div>
         </>
       )}
