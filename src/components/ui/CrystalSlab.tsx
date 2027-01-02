@@ -38,158 +38,224 @@ export const CRYSTAL_FRAME_ASSETS = {
  * Zero <feGaussianBlur> filters, zero raster bytes — uses vectorEffect="non-scaling-stroke"
  * so prism bevels stay razor-sharp at any card/bar/gem aspect ratio across 109+ cards.
  */
-const CrystalCardPrismSvg: React.FC = () => (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 400 160"
-    preserveAspectRatio="none"
-    className="sb-crystal-svg-overlay sb-crystal-svg-overlay--card"
-  >
-    {/* Subtle internal diagonal crystal refraction facet planes (corners & top shelf only — zero text fog) */}
-    <polygon
-      points="18,2 146,2 96,34 4,40 4,16"
-      fill="rgba(220, 238, 255, 0.055)"
+const CrystalCardPrismSvg: React.FC = () => {
+  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const gradA = `sbCardDiagA-${uid}`;
+  const gradB = `sbCardDiagB-${uid}`;
+  const gradStreak = `sbCardStreak-${uid}`;
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 400 160"
+      preserveAspectRatio="none"
+      className="sb-crystal-svg-overlay sb-crystal-svg-overlay--card"
+    >
+      <defs>
+        <linearGradient id={gradA} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="rgba(240, 253, 255, 0.17)" />
+          <stop offset="46%" stopColor="rgba(125, 232, 255, 0.07)" />
+          <stop offset="100%" stopColor="rgba(0, 245, 212, 0)" />
+        </linearGradient>
+        <linearGradient id={gradB} x1="100%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stopColor="rgba(0, 245, 212, 0.16)" />
+          <stop offset="48%" stopColor="rgba(56, 189, 248, 0.07)" />
+          <stop offset="100%" stopColor="rgba(240, 253, 255, 0)" />
+        </linearGradient>
+        <linearGradient id={gradStreak} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="rgba(255, 255, 255, 0)" />
+          <stop offset="50%" stopColor="rgba(224, 249, 255, 0.14)" />
+          <stop offset="100%" stopColor="rgba(0, 245, 212, 0)" />
+        </linearGradient>
+      </defs>
+
+      {/* Sculpted bevel facet corner planes & diagonal refraction streaks across the crystal slab */}
+      <polygon
+        points="16,2 164,2 104,44 3,52 3,16"
+        fill={`url(#${gradA})`}
+      />
+      <polygon
+        points="262,2 384,2 397,16 397,50 318,30"
+        fill="rgba(125, 224, 255, 0.085)"
+      />
+      <polygon
+        points="3,108 82,138 164,158 16,158 3,144"
+        fill="rgba(16, 185, 129, 0.08)"
+      />
+      <polygon
+        points="397,104 397,144 384,158 242,158 326,132"
+        fill={`url(#${gradB})`}
+      />
+
+      {/* Diagonal refraction light streak sweeping across emerald-cut face */}
+      <polygon
+        points="112,2 152,2 78,158 46,158"
+        fill={`url(#${gradStreak})`}
+      />
+      <polygon
+        points="296,2 324,2 256,158 232,158"
+        fill={`url(#${gradStreak})`}
+        opacity="0.72"
+      />
+
+    {/* Subtle internal crystal cleavage & crack glints (keeps center calm while making crystal structure unmistakable) */}
+    <polyline
+      points="68,2 44,24 22,58 4,76"
+      fill="none"
+      stroke="rgba(218, 248, 255, 0.34)"
+      strokeWidth="0.9"
+      vectorEffect="non-scaling-stroke"
     />
-    <polygon
-      points="272,2 382,2 396,16 396,42 324,26"
-      fill="rgba(125, 211, 252, 0.05)"
+    <polyline
+      points="344,2 368,28 386,52 397,68"
+      fill="none"
+      stroke="rgba(125, 232, 255, 0.30)"
+      strokeWidth="0.85"
+      vectorEffect="non-scaling-stroke"
     />
-    <polygon
-      points="4,116 74,142 152,158 18,158 4,144"
-      fill="rgba(56, 189, 248, 0.045)"
+    <polyline
+      points="397,102 372,126 338,144 316,158"
+      fill="none"
+      stroke="rgba(0, 245, 212, 0.34)"
+      strokeWidth="0.9"
+      vectorEffect="non-scaling-stroke"
     />
-    <polygon
-      points="396,112 396,144 382,158 260,158 338,136"
-      fill="rgba(0, 245, 212, 0.045)"
+    <polyline
+      points="4,98 28,124 62,146 84,158"
+      fill="none"
+      stroke="rgba(103, 232, 249, 0.28)"
+      strokeWidth="0.85"
+      vectorEffect="non-scaling-stroke"
     />
 
-    {/* Emerald-cut outer double-bevel crystal rim */}
+    {/* Thick emerald-cut octagonal outer beveled crystal rim */}
     <polygon
       points="16,1.5 384,1.5 398.5,16 398.5,144 384,158.5 16,158.5 1.5,144 1.5,16"
       fill="none"
-      stroke="var(--sb-card-bevel-outer, rgba(165, 236, 255, 0.62))"
-      strokeWidth="1.35"
+      stroke="var(--sb-card-bevel-outer, rgba(165, 236, 255, 0.86))"
+      strokeWidth="1.9"
       vectorEffect="non-scaling-stroke"
     />
-    {/* Stepped inner chamfered prism bevel */}
+    {/* Stepped inner chamfered prism bevel shelf */}
     <polygon
-      points="20,5 380,5 394.5,19.5 394.5,140.5 380,155 20,155 5.5,140.5 5.5,19.5"
+      points="21,6 379,6 393.5,20.5 393.5,139.5 379,154 21,154 6.5,139.5 6.5,20.5"
       fill="none"
-      stroke="var(--sb-card-bevel-inner, rgba(186, 230, 253, 0.24))"
-      strokeWidth="0.9"
+      stroke="var(--sb-card-bevel-inner, rgba(210, 244, 255, 0.38))"
+      strokeWidth="1.05"
       vectorEffect="non-scaling-stroke"
     />
 
     {/* Razor-bright white top specular ridge */}
     <line
-      x1="28"
+      x1="24"
       y1="1.8"
-      x2="372"
+      x2="376"
       y2="1.8"
-      stroke="rgba(255, 255, 255, 0.92)"
-      strokeWidth="1.5"
+      stroke="rgba(255, 255, 255, 0.96)"
+      strokeWidth="2.0"
       strokeLinecap="round"
       vectorEffect="non-scaling-stroke"
     />
     <line
-      x1="56"
-      y1="5.2"
-      x2="344"
-      y2="5.2"
-      stroke="rgba(220, 244, 255, 0.42)"
-      strokeWidth="0.8"
+      x1="48"
+      y1="6.2"
+      x2="352"
+      y2="6.2"
+      stroke="rgba(230, 250, 255, 0.54)"
+      strokeWidth="0.95"
       vectorEffect="non-scaling-stroke"
     />
 
     {/* Bottom caustic reflection ridge */}
     <line
-      x1="44"
+      x1="36"
       y1="158.2"
-      x2="356"
+      x2="364"
       y2="158.2"
-      stroke="var(--sb-card-caustic-rim, rgba(56, 212, 255, 0.78))"
-      strokeWidth="1.4"
+      stroke="var(--sb-card-caustic-rim, rgba(0, 245, 212, 0.88))"
+      strokeWidth="1.7"
       strokeLinecap="round"
       vectorEffect="non-scaling-stroke"
     />
 
     {/* Crisp chamfer corner prism glints */}
     <polyline
-      points="1.8,24 1.8,16 16,1.8 32,1.8"
+      points="1.8,26 1.8,16 16,1.8 36,1.8"
       fill="none"
-      stroke="rgba(255, 255, 255, 0.95)"
-      strokeWidth="1.6"
+      stroke="rgba(255, 255, 255, 0.98)"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       vectorEffect="non-scaling-stroke"
     />
     <polyline
-      points="368,1.8 384,1.8 398.2,16 398.2,24"
+      points="364,1.8 384,1.8 398.2,16 398.2,26"
       fill="none"
-      stroke="rgba(224, 248, 255, 0.85)"
-      strokeWidth="1.5"
+      stroke="rgba(224, 248, 255, 0.92)"
+      strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
       vectorEffect="non-scaling-stroke"
     />
     <polyline
-      points="1.8,136 1.8,144 16,158.2 30,158.2"
+      points="1.8,134 1.8,144 16,158.2 34,158.2"
       fill="none"
-      stroke="var(--sb-card-caustic-rim, rgba(103, 232, 249, 0.78))"
-      strokeWidth="1.45"
+      stroke="var(--sb-card-caustic-rim, rgba(0, 245, 212, 0.88))"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
       vectorEffect="non-scaling-stroke"
     />
     <polyline
-      points="370,158.2 384,158.2 398.2,144 398.2,136"
+      points="366,158.2 384,158.2 398.2,144 398.2,134"
       fill="none"
-      stroke="rgba(240, 252, 255, 0.84)"
-      strokeWidth="1.45"
+      stroke="rgba(240, 252, 255, 0.92)"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
       vectorEffect="non-scaling-stroke"
     />
 
-    {/* Subtle internal facet crease cuts near corners (cleavage reflection) */}
+    {/* Facet miter miter-lines joining outer and inner octagonal bevel */}
     <line
       x1="16"
       y1="1.8"
-      x2="20"
-      y2="5.2"
-      stroke="rgba(255, 255, 255, 0.7)"
-      strokeWidth="0.9"
+      x2="21"
+      y2="6.2"
+      stroke="rgba(255, 255, 255, 0.82)"
+      strokeWidth="1.1"
       vectorEffect="non-scaling-stroke"
     />
     <line
       x1="384"
       y1="1.8"
-      x2="380"
-      y2="5.2"
-      stroke="rgba(255, 255, 255, 0.65)"
-      strokeWidth="0.9"
+      x2="379"
+      y2="6.2"
+      stroke="rgba(255, 255, 255, 0.78)"
+      strokeWidth="1.1"
       vectorEffect="non-scaling-stroke"
     />
     <line
       x1="16"
       y1="158.2"
-      x2="20"
-      y2="154.8"
-      stroke="var(--sb-card-caustic-rim, rgba(103, 232, 249, 0.6))"
-      strokeWidth="0.9"
+      x2="21"
+      y2="153.8"
+      stroke="var(--sb-card-caustic-rim, rgba(0, 245, 212, 0.74))"
+      strokeWidth="1.1"
       vectorEffect="non-scaling-stroke"
     />
     <line
       x1="384"
       y1="158.2"
-      x2="380"
-      y2="154.8"
-      stroke="rgba(240, 252, 255, 0.65)"
-      strokeWidth="0.9"
+      x2="379"
+      y2="153.8"
+      stroke="rgba(240, 252, 255, 0.78)"
+      strokeWidth="1.1"
       vectorEffect="non-scaling-stroke"
     />
-  </svg>
-);
+    </svg>
+  );
+};
 
 const CrystalSlabPrismSvg: React.FC = () => (
   <svg

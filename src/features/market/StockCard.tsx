@@ -1001,12 +1001,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
 
                 <span
                   className={`font-display font-extrabold text-[18px] min-[380px]:text-[19px] sm:text-[18.5px] xl:text-[20px] tracking-[0.05em] leading-tight whitespace-nowrap ${
-                    isSyncing
-                      ? "glitch-text-refresh text-[#7dd3fc]"
-                      : isGoldIdentity
-                        ? "sb-glow-gold"
-                        : "sb-glow-ticker"
-                  }`}
+                    isGoldIdentity
+                      ? "sb-glow-gold"
+                      : "sb-glow-ticker"
+                  } ${isSyncing ? "glitch-text-refresh" : ""}`}
                 >
                   ${stock.symbol}
                 </span>
@@ -1052,7 +1050,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 </span>
               )}
             </div>
-            <span className="text-[11.5px] font-semibold font-sans truncate mt-1 text-[#C6DFF6] drop-shadow-[0_1px_2px_rgba(1,6,14,0.92)]">
+            <span className="text-[11.5px] font-semibold font-sans truncate mt-1 text-[#D8EEFF] drop-shadow-[0_1px_2px_rgba(1,6,14,0.96)]">
               {stock.name}
               {isQuotePending && stock.symbol.toUpperCase() === "ANT"
                 ? " · Nasdaq"
@@ -1062,9 +1060,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
 
           {/* Region 2: Center Volumetric Laser Sparkline Pane — shown on >=640px (tablet/desktop) */}
           <div className="hidden sm:flex flex-1 min-w-[96px] items-center justify-center px-2 lg:px-2.5 overflow-visible">
-            <div className="sb-crystal-waveguide-well w-full flex items-center justify-center px-2 py-0.5">
-              {renderSparkline("inline")}
-            </div>
+            {renderSparkline("inline")}
           </div>
 
           {/* Region 3: Right Price Shard (Live Price, Carved 1D Gemstone Pill, Quote Session) */}
