@@ -24,8 +24,8 @@
 
 import crypto from "crypto";
 import express, { type Request, type Response } from "express";
-import { auth } from "./firebaseAdmin.js";
-import { resolvePublicOrigin } from "./publicOrigin.js";
+import { auth, db } from "./firebaseAdmin.js";
+import { isInternalHostname, resolvePublicOrigin } from "./publicOrigin.js";
 
 export const QR_PAIRING_TTL_MS = 2 * 60 * 1000; // Exact 2 minutes
 export const QR_PAIRED_SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
@@ -108,6 +108,7 @@ export interface QrAuthRouterOptions {
   rateLimitMax?: number;
   rateLimitWindowMs?: number;
   signingSecret?: string;
+  persistToDb?: boolean;
 }
 
 // Ephemeral fallback secret per process if QR_SESSION_SECRET is unset (never hardcoded)
@@ -171,6 +172,83 @@ function sanitizeDeviceLabel(raw: unknown, userAgent: string | undefined): strin
 function resolveClientIp(req: Request): string {
   const ip = req.ip || req.socket?.remoteAddress || "unknown";
   return String(ip).trim();
+}
+
+/**
+ * Resolves the approval URL origin for QR codes:
+ * - Production always uses resolvePublicOrigin(req) -> https://stockbloc.ai.studio
+ * - AI Studio preview/Cloud Run hosts configured via APP_URL are honored ONLY when the
+ *   incoming Host / trusted X-Forwarded-Host matches APP_URL's hostname (prevents Host spoofing).
+ */
+function resolveQrApproveOrigin(req: Request): string {
+  const rawAppUrl = String(process.env.APP_URL || "").trim();
+  if (rawAppUrl) {
+    try {
+      const parsedApp = new URL(rawAppUrl);
+      const appHost = parsedApp.hostname.toLowerCase();
+      if (
+        (parsedApp.protocol === "https:" || parsedApp.protocol === "http:") &&
+        !isInternalHostname(appHost)
+      ) {
+        const hostCandidates = [
+          req.get?.("x-forwarded-host"),
+          req.get?.("host"),
+          typeof req.headers?.host === "string" ? req.headers.host : undefined,
+        ]
+          .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+          .map((v) => v.split(",")[0].trim().toLowerCase().replace(/:\d+$/, ""));
+        if (hostCandidates.includes(appHost)) {
+          return `${parsedApp.protocol}//${parsedApp.host}`.replace(/\/+$/, "");
+        }
+      }
+    } catch {
+      // Ignore malformed APP_URL
+    }
+  }
+  return resolvePublicOrigin(req).replace(/\/+$/, "");
+}
+
+function serializePairingForDb(rec: QrPairingRecord): Record<string, unknown> {
+  return {
+    pairingId: rec.pairingId,
+    pollSecretHashHex: rec.pollSecretHash.toString("hex"),
+    userCode: rec.userCode,
+    targetRoute: rec.targetRoute,
+    deviceLabel: rec.deviceLabel,
+    origin: rec.origin,
+    createdAt: rec.createdAt,
+    expiresAt: rec.expiresAt,
+    createdByIp: rec.createdByIp,
+    status: rec.status,
+    approvedUser: rec.approvedUser,
+    approvedAt: rec.approvedAt,
+    approvedByIp: rec.approvedByIp,
+    deniedAt: rec.deniedAt,
+    consumedAt: rec.consumedAt,
+  };
+}
+
+function deserializePairingFromDb(raw: any): QrPairingRecord | null {
+  if (!raw || typeof raw.pairingId !== "string" || typeof raw.pollSecretHashHex !== "string") {
+    return null;
+  }
+  return {
+    pairingId: raw.pairingId,
+    pollSecretHash: Buffer.from(raw.pollSecretHashHex, "hex"),
+    userCode: String(raw.userCode || ""),
+    targetRoute: String(raw.targetRoute || "/the-arena"),
+    deviceLabel: String(raw.deviceLabel || "Desktop / Car Browser"),
+    origin: String(raw.origin || ""),
+    createdAt: Number(raw.createdAt || 0),
+    expiresAt: Number(raw.expiresAt || 0),
+    createdByIp: String(raw.createdByIp || "unknown"),
+    status: (raw.status || "EXPIRED") as QrPairingStatus,
+    approvedUser: raw.approvedUser || null,
+    approvedAt: raw.approvedAt ?? null,
+    approvedByIp: raw.approvedByIp ?? null,
+    deniedAt: raw.deniedAt ?? null,
+    consumedAt: raw.consumedAt ?? null,
+  };
 }
 
 function base64UrlEncode(input: string | Buffer): string {
@@ -364,6 +442,75 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
   const pairings = new Map<string, QrPairingRecord>();
   const auditLog: QrAuditEntry[] = [];
   const rateBuckets = new Map<string, number[]>();
+  const useSharedDb =
+    options.persistToDb ?? (process.env.VITEST !== "true" && process.env.NODE_ENV !== "test");
+
+  async function savePairingRecord(rec: QrPairingRecord): Promise<void> {
+    pairings.set(rec.pairingId, rec);
+    if (!useSharedDb) return;
+    try {
+      await db.collection("qr_pairings").doc(rec.pairingId).set(serializePairingForDb(rec));
+    } catch {
+      // Non-fatal fallback: in-memory pairing remains active on this instance
+    }
+  }
+
+  async function getPairingRecord(pairingId: string): Promise<QrPairingRecord | undefined> {
+    const cached = pairings.get(pairingId);
+    if (useSharedDb) {
+      try {
+        const snap = await db.collection("qr_pairings").doc(pairingId).get();
+        if (snap && snap.exists) {
+          const hydrated = deserializePairingFromDb(snap.data());
+          if (hydrated) {
+            pairings.set(pairingId, hydrated);
+            return hydrated;
+          }
+        }
+      } catch {
+        // Fallback to in-memory cache
+      }
+    }
+    return cached;
+  }
+
+  async function findPairingByUserCode(userCode: string): Promise<QrPairingRecord | undefined> {
+    const normalized = userCode.trim().toUpperCase();
+    if (!normalized) return undefined;
+
+    let best: QrPairingRecord | undefined;
+    for (const rec of pairings.values()) {
+      if (rec.userCode === normalized) {
+        if (!best || rec.createdAt > best.createdAt) {
+          best = rec;
+        }
+      }
+    }
+
+    if (useSharedDb) {
+      try {
+        const snap = await db
+          .collection("qr_pairings")
+          .where("userCode", "==", normalized)
+          .limit(5)
+          .get();
+        if (snap && Array.isArray(snap.docs)) {
+          for (const d of snap.docs) {
+            const hydrated = deserializePairingFromDb(d.data());
+            if (hydrated) {
+              pairings.set(hydrated.pairingId, hydrated);
+              if (!best || hydrated.createdAt > best.createdAt) {
+                best = hydrated;
+              }
+            }
+          }
+        }
+      } catch {
+        // Fallback to in-memory match
+      }
+    }
+    return best;
+  }
 
   function recordAudit(
     event: QrAuditEntry["event"],
@@ -434,7 +581,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
   // --------------------------------------------------------------------------
   // POST /api/v1/auth/qr/create — Start a 2-minute one-time QR device pairing
   // --------------------------------------------------------------------------
-  router.post("/qr/create", (req: Request, res: Response) => {
+  router.post("/qr/create", async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store, private");
     if (!checkRateLimit(req, res, "qr_create")) return;
     pruneExpiredPairings();
@@ -446,7 +593,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
     const userCode = generateUserCode(6);
     const targetRoute = sanitizeTargetRoute(req.body?.targetRoute);
     const deviceLabel = sanitizeDeviceLabel(req.body?.deviceLabel, req.headers["user-agent"]);
-    const origin = resolvePublicOrigin(req).replace(/\/+$/, "");
+    const origin = resolveQrApproveOrigin(req);
 
     const record: QrPairingRecord = {
       pairingId,
@@ -465,7 +612,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
       deniedAt: null,
       consumedAt: null,
     };
-    pairings.set(pairingId, record);
+    await savePairingRecord(record);
 
     const approveUrl = `${origin}/auth/pair?code=${encodeURIComponent(
       pairingId
@@ -495,13 +642,13 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
   // --------------------------------------------------------------------------
   // GET /api/v1/auth/qr/info/:pairingId — Public safe metadata for phone screen
   // --------------------------------------------------------------------------
-  router.get("/qr/info/:pairingId", (req: Request, res: Response) => {
+  router.get("/qr/info/:pairingId", async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store, private");
     if (!checkRateLimit(req, res, "qr_info")) return;
     pruneExpiredPairings();
 
     const pairingId = String(req.params.pairingId || "").trim();
-    const record = pairings.get(pairingId);
+    const record = await getPairingRecord(pairingId);
     if (!record) {
       return res.status(404).json({
         status: "error",
@@ -514,6 +661,55 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
     if ((record.status === "PENDING" || record.status === "APPROVED") && t > record.expiresAt) {
       record.status = "EXPIRED";
       record.approvedUser = null;
+      await savePairingRecord(record);
+    }
+
+    return res.status(200).json({
+      status: "ok",
+      pairingId: record.pairingId,
+      pairingStatus: record.status,
+      userCode: record.userCode,
+      targetRoute: record.targetRoute,
+      deviceLabel: record.deviceLabel,
+      expiresAt: new Date(record.expiresAt).toISOString(),
+      remainingSeconds: Math.max(0, Math.ceil((record.expiresAt - t) / 1000)),
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // GET /api/v1/auth/qr/lookup/:userCode — Manual 6-char short-code fallback
+  // --------------------------------------------------------------------------
+  router.get("/qr/lookup/:userCode", async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    if (!checkRateLimit(req, res, "qr_lookup")) return;
+    pruneExpiredPairings();
+
+    const normalizedCode = String(req.params.userCode || "")
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "");
+    if (normalizedCode.length !== 6) {
+      return res.status(400).json({
+        status: "error",
+        code: "INVALID_USER_CODE",
+        error: "Enter the exact 6-character code shown on your Tesla or desktop screen.",
+      });
+    }
+
+    const record = await findPairingByUserCode(normalizedCode);
+    if (!record) {
+      return res.status(404).json({
+        status: "error",
+        code: "QR_NOT_FOUND",
+        error: "Pairing code not found or expired. Generate a fresh QR code on your other screen.",
+      });
+    }
+
+    const t = now();
+    if ((record.status === "PENDING" || record.status === "APPROVED") && t > record.expiresAt) {
+      record.status = "EXPIRED";
+      record.approvedUser = null;
+      await savePairingRecord(record);
     }
 
     return res.status(200).json({
@@ -531,11 +727,11 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
   // --------------------------------------------------------------------------
   // GET /api/v1/auth/qr/status/:pairingId — Polling by initiating device only
   // --------------------------------------------------------------------------
-  router.get("/qr/status/:pairingId", (req: Request, res: Response) => {
+  router.get("/qr/status/:pairingId", async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store, private");
     const pairingId = String(req.params.pairingId || "").trim();
     const pollSecret = String(req.headers["x-qr-poll-secret"] || "").trim();
-    const record = pairings.get(pairingId);
+    const record = await getPairingRecord(pairingId);
     if (!record) {
       return res.status(404).json({
         status: "error",
@@ -558,6 +754,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
     if ((record.status === "PENDING" || record.status === "APPROVED") && t > record.expiresAt) {
       record.status = "EXPIRED";
       record.approvedUser = null;
+      await savePairingRecord(record);
     }
 
     return res.status(200).json({
@@ -638,7 +835,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
       });
     }
 
-    const record = pairings.get(pairingId);
+    const record = await getPairingRecord(pairingId);
     if (!record) {
       recordAudit(
         "QR_APPROVE_REJECTED_STATE",
@@ -658,6 +855,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
     if (t > record.expiresAt) {
       record.status = "EXPIRED";
       record.approvedUser = null;
+      await savePairingRecord(record);
       recordAudit("QR_APPROVE_REJECTED_STATE", pairingId, ip, decoded.uid, "Pairing expired");
       return res.status(410).json({
         status: "error",
@@ -716,6 +914,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
       photoURL: typeof decoded.picture === "string" ? decoded.picture.trim() : null,
       providerId: decoded.firebase?.sign_in_provider || "google.com",
     };
+    await savePairingRecord(record);
 
     recordAudit(
       "QR_APPROVE_OK",
@@ -737,14 +936,14 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
   // --------------------------------------------------------------------------
   // POST /api/v1/auth/qr/deny — Deny a pending QR pairing request
   // --------------------------------------------------------------------------
-  router.post("/qr/deny", (req: Request, res: Response) => {
+  router.post("/qr/deny", async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store, private");
     if (!checkRateLimit(req, res, "qr_deny")) return;
     pruneExpiredPairings();
 
     const ip = resolveClientIp(req);
     const pairingId = String(req.body?.pairingId || "").trim();
-    const record = pairings.get(pairingId);
+    const record = await getPairingRecord(pairingId);
     if (!record) {
       return res.status(404).json({
         status: "error",
@@ -763,6 +962,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
     record.status = "DENIED";
     record.approvedUser = null;
     record.deniedAt = now();
+    await savePairingRecord(record);
     recordAudit("QR_DENY", pairingId, ip, null, `Denied pairing for ${record.deviceLabel}`);
 
     return res.status(200).json({
@@ -784,7 +984,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
     const pairingId = String(req.body?.pairingId || "").trim();
     const pollSecret = String(req.body?.pollSecret || "").trim();
 
-    const record = pairings.get(pairingId);
+    const record = await getPairingRecord(pairingId);
     if (!record) {
       return res.status(404).json({
         status: "error",
@@ -840,6 +1040,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
     if (t > record.expiresAt || record.status === "EXPIRED") {
       record.status = "EXPIRED";
       record.approvedUser = null;
+      await savePairingRecord(record);
       recordAudit("QR_CONSUME_REJECTED_STATE", pairingId, ip, null, "Consume attempted on expired QR");
       return res.status(410).json({
         status: "error",
@@ -862,6 +1063,7 @@ export function createQrAuthRouterWithStore(options: QrAuthRouterOptions = {}): 
     record.status = "CONSUMED";
     record.consumedAt = t;
     record.approvedUser = null;
+    await savePairingRecord(record);
 
     // If Firebase Admin custom-token minting is configured, issue a real Firebase custom token
     if (customTokenSigner) {

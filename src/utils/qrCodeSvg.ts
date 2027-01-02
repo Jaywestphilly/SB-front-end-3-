@@ -342,7 +342,8 @@ export function generateQrMatrix(text: string): QrMatrixResult {
     for (let i = 0; i <= 5; i++) grid[5 - i][8] = (fBits >>> (5 - i)) & 1;
 
     for (let i = 0; i < 8; i++) grid[8][size - 1 - i] = (fBits >>> i) & 1;
-    for (let i = 0; i < 7; i++) grid[size - 7 + i][8] = (fBits >>> (14 - i)) & 1;
+    // ISO/IEC 18004 Fig. 25: bottom-left copy places bit 14 (MSB) at (size - 1, 8) upward to bit 8 at (size - 7, 8)
+    for (let i = 0; i < 7; i++) grid[size - 1 - i][8] = (fBits >>> (14 - i)) & 1;
 
     // Penalty calculation (N1 runs + N2 2x2 blocks + N4 balance)
     let penalty = 0;

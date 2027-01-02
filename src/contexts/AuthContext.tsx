@@ -227,20 +227,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const completeQrSignIn = useCallback(
     async (payload: QrConsumeSessionPayload) => {
-      if (payload.mode === "firebase_custom_token" && payload.customToken) {
+      if (payload.mode === "firebase_custom_token") {
+        if (!payload.customToken) {
+          throw new Error(
+            "Sign-in exchange failed: server did not return a Firebase custom token. Generate a fresh QR code or sign in with Google."
+          );
+        }
         const signInCustomFn = hasModuleFn<typeof firebaseAuth.signInWithCustomToken>(
           firebaseAuth as unknown as Record<string, unknown>,
           "signInWithCustomToken"
         );
-        if (signInCustomFn && auth) {
+        if (!signInCustomFn || !auth) {
+          throw new Error(
+            "Firebase authentication is not initialized on this browser. Reload and try again or sign in with Google."
+          );
+        }
+        try {
           const cred = await signInCustomFn(auth, payload.customToken);
           setPairedUser(null);
           setFirebaseUser(cred.user);
           restoreSavedAuthReturnPath(payload.targetRoute);
           return;
+        } catch (err: unknown) {
+          const code = String((err as { code?: string })?.code || "").trim();
+          const detail = code ? ` (${code})` : "";
+          throw new Error(
+            `Custom token sign-in failed${detail}. Generate a fresh QR code or sign in with Google.`
+          );
         }
       }
-      if (payload.mode === "paired_session" && payload.sessionToken && payload.user?.uid) {
+
+      if (payload.mode === "paired_session") {
+        if (!payload.sessionToken || !payload.user?.uid) {
+          throw new Error(
+            "Paired device session exchange returned incomplete user data. Generate a fresh QR code and try again."
+          );
+        }
         const tokenValue = payload.sessionToken;
         const memUser = {
           uid: payload.user.uid,
@@ -256,7 +278,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         );
         void loadArenaProfileForUser(memUser);
         restoreSavedAuthReturnPath(payload.targetRoute);
+        return;
       }
+
+      throw new Error(
+        "Unrecognized QR sign-in session response. Generate a fresh QR code and try again."
+      );
     },
     [loadArenaProfileForUser]
   );

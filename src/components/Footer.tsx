@@ -18,7 +18,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenDataStatus,
 }) => {
   return (
-    <footer className="w-full bg-[#041426]/42 backdrop-blur-md border-t border-cyan-500/25 text-neutral-300 font-mono text-xs pt-8 pb-[calc(var(--sb-x-dock-total)+env(safe-area-inset-bottom,34px)+104px)] md:pb-[calc(var(--sb-x-dock-total-lg)+env(safe-area-inset-bottom,24px)+96px)] px-4 mt-8 select-none">
+    <footer className="w-full bg-gradient-to-b from-[#041426]/38 via-[#031020]/22 to-transparent backdrop-blur-sm border-t border-cyan-500/25 text-neutral-300 font-mono text-xs pt-8 pb-[calc(var(--sb-x-dock-total)+env(safe-area-inset-bottom,34px)+104px)] md:pb-[calc(var(--sb-x-dock-total-lg)+env(safe-area-inset-bottom,24px)+96px)] px-4 mt-8 select-none">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Educational Disclaimer Banner */}
         <div className="p-4 sb-crystal-cut sb-crystal-cut--cyan text-[#DCEBFF] font-sans text-xs sm:text-sm leading-relaxed flex items-start gap-3">

@@ -135,6 +135,7 @@ interface ActiveQrChallenge {
   userCode: string;
   approveUrl: string;
   targetRoute: string;
+  deviceLabel: string;
   expiresAtMs: number;
   status: "PENDING" | "APPROVED" | "DENIED" | "EXPIRED" | "CONSUMED";
 }
@@ -227,6 +228,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         userCode: json.userCode,
         approveUrl: json.approveUrl,
         targetRoute: json.targetRoute || targetRoute,
+        deviceLabel: json.deviceLabel || "Desktop / Car Browser",
         expiresAtMs: expMs,
         status: "PENDING",
       });
@@ -261,7 +263,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             headers: { "x-qr-poll-secret": qrChallenge.pollSecret },
           }
         );
-        if (!res.ok || !active) return;
+        if (!active) return;
+        if (res.status === 404 || res.status === 403) {
+          const errJson = await res.json().catch(() => ({}));
+          setQrError(errJson?.error || "QR pairing session expired. Generate a fresh QR code.");
+          setQrChallenge((prev) => (prev ? { ...prev, status: "EXPIRED" } : prev));
+          return;
+        }
+        if (!res.ok) return;
         const json = await res.json();
         const st = json?.pairingStatus as ActiveQrChallenge["status"] | undefined;
         if (!st || st === "PENDING") return;
@@ -275,15 +284,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               pollSecret: qrChallenge.pollSecret,
             }),
           });
-          const consumed = await consumeRes.json();
+          const consumed = await consumeRes.json().catch(() => ({}));
           if (!active) return;
           if (!consumeRes.ok) {
             setQrError(consumed?.error || "QR sign-in could not complete.");
             setQrChallenge((prev) => (prev ? { ...prev, status: "EXPIRED" } : prev));
             return;
           }
+          try {
+            await completeQrSignIn(consumed);
+          } catch (exchangeErr: unknown) {
+            if (!active) return;
+            setQrError(
+              exchangeErr instanceof Error
+                ? exchangeErr.message
+                : "Sign-in session exchange failed. Generate a fresh QR code or sign in with Google."
+            );
+            setQrChallenge((prev) => (prev ? { ...prev, status: "EXPIRED" } : prev));
+            return;
+          }
+          if (!active) return;
           setQrChallenge((prev) => (prev ? { ...prev, status: "CONSUMED" } : prev));
-          await completeQrSignIn(consumed);
           onClose();
         } else if (st === "DENIED" || st === "EXPIRED") {
           setQrChallenge((prev) => (prev ? { ...prev, status: st } : prev));
@@ -910,25 +931,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                           Scan with your signed-in phone
                         </div>
                         <p className="text-[11px] text-slate-200 leading-snug">
-                          Open camera on your phone to approve on{" "}
-                          <span className="font-mono text-white">/auth/pair</span>. No password is inside this QR.
+                          Point your phone camera at this QR to approve{" "}
+                          <strong className="text-white" data-testid="auth-qr-device-label">
+                            {qrChallenge.deviceLabel}
+                          </strong>
+                          . No password is inside this QR.
                         </p>
-                        <div className="flex items-center justify-center sm:justify-start gap-2 pt-1">
-                          <span className="text-[10px] font-mono uppercase text-slate-400">
-                            Code:
-                          </span>
-                          <span
-                            data-testid="auth-qr-user-code"
-                            className="font-mono text-base font-black tracking-[0.2em] text-[#00f5d4]"
-                          >
-                            {qrChallenge.userCode}
-                          </span>
+                        <div className="rounded-md border border-cyan-300/25 bg-[#041426]/65 px-2.5 py-1.5 space-y-0.5">
+                          <div className="flex items-center justify-center sm:justify-between gap-2">
+                            <span className="text-[10px] font-mono uppercase text-slate-300">
+                              Manual Code:
+                            </span>
+                            <span
+                              data-testid="auth-qr-user-code"
+                              className="font-mono text-base font-black tracking-[0.22em] text-[#00f5d4]"
+                            >
+                              {qrChallenge.userCode}
+                            </span>
+                          </div>
+                          <div className="text-[10px] font-mono text-slate-300/90">
+                            Fallback: open <span className="text-white">/auth/pair</span> on phone &amp; enter code
+                          </div>
                         </div>
                         <div className="flex items-center justify-center sm:justify-start gap-1.5 text-[11px] font-mono text-cyan-100/90 tabular-nums">
                           <Clock className="w-3.5 h-3.5 text-[#00f5d4]" aria-hidden="true" />
                           <span>
                             Expires in {Math.floor(qrRemainingSec / 60)}:
-                            {String(qrRemainingSec % 60).padStart(2, "0")}
+                            {String(qrRemainingSec % 60).padStart(2, "0")} · 1-time use
                           </span>
                         </div>
                       </div>
@@ -936,11 +965,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   ) : qrChallenge &&
                     (qrChallenge.status === "DENIED" || qrChallenge.status === "EXPIRED") ? (
                     <div className="space-y-2.5 text-center">
-                      <p className="text-xs font-mono text-rose-200">
-                        {qrChallenge.status === "DENIED"
-                          ? "Sign-in request was denied on your phone."
-                          : "QR code expired after 2 minutes."}
-                      </p>
+                      {!qrError && (
+                        <p className="text-xs font-mono text-rose-200">
+                          {qrChallenge.status === "DENIED"
+                            ? "Sign-in request was denied on your phone."
+                            : "QR code expired after 2 minutes."}
+                        </p>
+                      )}
                       <button
                         type="button"
                         onClick={() => void startQrChallenge()}

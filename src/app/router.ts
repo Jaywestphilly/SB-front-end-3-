@@ -904,6 +904,12 @@ export function pushAppRoute(tab: ViewTab, isTerminalOpen = false, stockSymbol?:
 
   const currentPathWithSearch = `${window.location.pathname}${window.location.search}`;
 
+  // CRITICAL: Never strip query string (?code=...&u=...) or hash (#code=...) on /auth/pair,
+  // because QrApprovePage is lazy-loaded and reads the pairing code on mount.
+  if (tab === "auth_pair" && !isTerminalOpen && currentPathname === "/auth/pair") {
+    targetPath = `${cleanBasePath}${window.location.search}${window.location.hash}`;
+  }
+
   const meta = isTerminalOpen
     ? {
         ...getShareMetadataForRoute(tab, undefined, null),
@@ -941,7 +947,11 @@ export function pushAppRoute(tab: ViewTab, isTerminalOpen = false, stockSymbol?:
           : null
       );
 
-  if (currentPathWithSearch !== targetPath) {
+  const currentFullPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (
+    currentPathWithSearch !== targetPath &&
+    !(tab === "auth_pair" && currentPathname === "/auth/pair" && currentFullPath === targetPath)
+  ) {
     // Prevent overwriting sub-tab routes when the base route matches and no stock is selected
     if (
       !stockSymbol &&
@@ -957,9 +967,10 @@ export function pushAppRoute(tab: ViewTab, isTerminalOpen = false, stockSymbol?:
         (targetPath === "/intelligence" && window.location.pathname.startsWith("/intelligence/")) ||
         (targetPath === "/war-gov-ufo" && window.location.pathname.startsWith("/war-gov-ufo/")) ||
         (targetPath === "/agents" && window.location.pathname.startsWith("/agents/") && window.location.pathname !== "/agents/feed") ||
-        window.location.pathname.startsWith("/tools"))
+        window.location.pathname.startsWith("/tools") ||
+        (tab === "auth_pair" && currentPathname === "/auth/pair"))
     ) {
-      // Don't push over existing sub-tab or tool route
+      // Don't push over existing sub-tab, tool, or /auth/pair query-bearing route
     } else {
       window.history.pushState({ tab, isTerminalOpen, stockSymbol }, "", targetPath);
     }

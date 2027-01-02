@@ -152,6 +152,8 @@ svg.laser-sparkline-svg,
    Rich, calm deep navy-teal command space — never flat #000000 void or bottom black bar.
    ========================================================================== */
 .sb-command-space-bg {
+  min-height: 100vh;
+  min-height: 100svh;
   min-height: 100dvh;
   width: 100%;
   background-color: #030d1b;
@@ -218,11 +220,20 @@ svg.laser-sparkline-svg,
   opacity: 1;
 }
 
+/* Progressive viewport height ensures optical depth fills the entire iOS Safari visual
+   viewport including behind the retracting toolbar & bottom safe-area (never stops short). */
+.sb-hud-viewport-frame {
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 100lvh;
+}
+
 /* On mobile/touch (where HUD parallax is strictly off), keep the app HUD backdrop
    out of position:fixed so iOS 26 Safari's fixedContainerEdges(BoxSide::Bottom)
    never treats it as a 100%-wide fixed bottom container when the toolbar collapses.
-   The inner .sb-hud-viewport-frame uses position:sticky (top:0; height:100dvh) so
-   optical depth remains continuously visible across the entire scrolled document. */
+   The inner .sb-hud-viewport-frame uses position:sticky (top:0; min-height:100lvh) so
+   optical depth remains continuously visible across the entire scrolled document and behind the dock. */
 @media (max-width: 1023px), (pointer: coarse) {
   .sb-optical-hud-backdrop[data-hud-variant="app"] {
     position: absolute;
@@ -231,7 +242,10 @@ svg.laser-sparkline-svg,
     right: 0;
     bottom: 0;
     height: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
     min-height: 100dvh;
+    min-height: 100lvh;
     overflow: clip;
   }
 }
@@ -973,6 +987,36 @@ svg.laser-sparkline-svg,
   pointer-events: none;
   z-index: 0;
   opacity: 1;
+}
+
+/* Transparent feathered crystal gradient shield spanning down into env(safe-area-inset-bottom)
+   beneath the floating dock — never an opaque navy or black slab, and scoped inside the
+   centered dock tray so iOS Safari never activates a full-width solid bottom bar. */
+.sb-crystal-dock-safe-shield {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 22px));
+  height: calc(env(safe-area-inset-bottom, 0px) + 52px);
+  pointer-events: none;
+  z-index: -1;
+  background-color: transparent;
+  background-image:
+    radial-gradient(
+      ellipse 78% 100% at 50% 96%,
+      rgba(0, 245, 212, 0.11) 0%,
+      rgba(14, 116, 144, 0.08) 46%,
+      transparent 82%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(3, 13, 27, 0) 0%,
+      rgba(3, 13, 27, 0.12) 64%,
+      rgba(3, 13, 27, 0.22) 100%
+    );
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .sb-dock-holo-core {

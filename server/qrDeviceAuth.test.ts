@@ -7,7 +7,7 @@ import {
   verifyPairedDeviceToken,
   verifyHumanBearerToken,
 } from "./qrDeviceAuth.js";
-import { buildQrSvgPath } from "../src/utils/qrCodeSvg.js";
+import { buildQrSvgPath, generateQrMatrix } from "../src/utils/qrCodeSvg.js";
 import { generateSitemapXml, renderPublicPageHtml } from "./seoRoutes.js";
 
 describe("QR Device Sign-In & Honest Auth Provider Status (/api/v1/auth)", () => {
@@ -348,4 +348,199 @@ describe("QR Device Sign-In & Honest Auth Provider Status (/api/v1/auth)", () =>
     const sitemap = generateSitemapXml();
     expect(sitemap).not.toContain("/auth/pair");
   });
+
+  it("encodes valid ISO/IEC 18004 QR format info in BOTH copies and decodes back to the exact approveUrl", () => {
+    const sampleUrl =
+      "https://stockbloc.ai.studio/auth/pair?code=0123456789abcdef0123456789abcdef&u=K7M9P2";
+    const { size, modules, version } = generateQrMatrix(sampleUrl);
+
+    // Read Copy 1 format info (around top-left finder)
+    let f1 = 0;
+    for (let i = 0; i <= 5; i++) f1 = (f1 << 1) | (modules[8][i] ? 1 : 0);
+    f1 = (f1 << 1) | (modules[8][7] ? 1 : 0);
+    f1 = (f1 << 1) | (modules[8][8] ? 1 : 0);
+    f1 = (f1 << 1) | (modules[7][8] ? 1 : 0);
+    for (let i = 0; i <= 5; i++) f1 = (f1 << 1) | (modules[5 - i][8] ? 1 : 0);
+
+    // Read Copy 2 format info (bottom-left vertical MSB bits 14..8 + top-right horizontal bits 7..0)
+    let f2 = 0;
+    for (let i = 0; i < 7; i++) f2 = (f2 << 1) | (modules[size - 1 - i][8] ? 1 : 0);
+    for (let i = 7; i >= 0; i--) f2 = (f2 << 1) | (modules[8][size - 1 - i] ? 1 : 0);
+
+    expect(f1).toBe(f2);
+    expect(modules[size - 8][8]).toBe(true); // Dark module
+
+    const unmaskedFormat = f1 ^ 0x5412;
+    const ecLevel = (unmaskedFormat >>> 13) & 0b11;
+    const mask = (unmaskedFormat >>> 10) & 0b111;
+    expect(ecLevel).toBe(0b00); // EC Level M
+
+    // Rebuild function module mask to extract data bits back out
+    const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+    const markFinder = (r0: number, c0: number) => {
+      for (let dr = -1; dr <= 7; dr++) {
+        for (let dc = -1; dc <= 7; dc++) {
+          const r = r0 + dr;
+          const c = c0 + dc;
+          if (r >= 0 && r < size && c >= 0 && c < size) isFunc[r][c] = 1;
+        }
+      }
+    };
+    markFinder(0, 0);
+    markFinder(0, size - 7);
+    markFinder(size - 7, 0);
+    const alignCenters: Record<number, number[]> = {
+      1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34],
+      7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50],
+    };
+    for (const cr of alignCenters[version] || []) {
+      for (const cc of alignCenters[version] || []) {
+        if (isFunc[cr][cc]) continue;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) isFunc[cr + dr][cc + dc] = 1;
+        }
+      }
+    }
+    for (let i = 8; i < size - 8; i++) {
+      isFunc[6][i] = 1;
+      isFunc[i][6] = 1;
+    }
+    for (let i = 0; i <= 8; i++) {
+      isFunc[8][i] = 1;
+      isFunc[i][8] = 1;
+    }
+    for (let i = 0; i < 8; i++) {
+      isFunc[8][size - 1 - i] = 1;
+      isFunc[size - 1 - i][8] = 1;
+    }
+    if (version >= 7) {
+      for (let i = 0; i < 18; i++) {
+        const a = Math.floor(i / 3);
+        const b = size - 11 + (i % 3);
+        isFunc[a][b] = 1;
+        isFunc[b][a] = 1;
+      }
+    }
+
+    const maskBit = (m: number, r: number, c: number): boolean => {
+      switch (m) {
+        case 0: return (r + c) % 2 === 0;
+        case 1: return r % 2 === 0;
+        case 2: return c % 3 === 0;
+        case 3: return (r + c) % 3 === 0;
+        case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+        case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      }
+    };
+
+    const rawBits: number[] = [];
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      const upward = ((right + 1) & 2) === 0;
+      for (let step = 0; step < size; step++) {
+        const r = upward ? size - 1 - step : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = right - dx;
+          if (isFunc[r][c]) continue;
+          const bit = (modules[r][c] ? 1 : 0) ^ (maskBit(mask, r, c) ? 1 : 0);
+          rawBits.push(bit);
+        }
+      }
+    }
+
+    const interleaved = new Uint8Array(Math.floor(rawBits.length / 8));
+    for (let i = 0; i < interleaved.length; i++) {
+      let b = 0;
+      for (let k = 0; k < 8; k++) b = (b << 1) | rawBits[i * 8 + k];
+      interleaved[i] = b;
+    }
+
+    // De-interleave data blocks for version 5 or 6 EC Level M
+    const specs: Record<number, [number, number]> = {
+      1: [1, 16], 2: [1, 28], 3: [1, 44], 4: [2, 32], 5: [2, 43], 6: [4, 27], 7: [4, 31],
+    };
+    const [numBlocks, blockDataLen] = specs[version];
+    const dataStream = new Uint8Array(numBlocks * blockDataLen);
+    for (let i = 0; i < blockDataLen; i++) {
+      for (let b = 0; b < numBlocks; b++) {
+        dataStream[b * blockDataLen + i] = interleaved[i * numBlocks + b];
+      }
+    }
+
+    // Decode Byte mode bitstream (4-bit mode 0100 + 8-bit length + UTF-8 payload)
+    const streamBits: number[] = [];
+    for (const byte of dataStream) {
+      for (let k = 7; k >= 0; k--) streamBits.push((byte >>> k) & 1);
+    }
+    const readBits = (offset: number, len: number) => {
+      let v = 0;
+      for (let i = 0; i < len; i++) v = (v << 1) | streamBits[offset + i];
+      return v;
+    };
+    expect(readBits(0, 4)).toBe(0b0100);
+    const charCount = readBits(4, version <= 9 ? 8 : 16);
+    const startBit = 4 + (version <= 9 ? 8 : 16);
+    const decodedBytes = new Uint8Array(charCount);
+    for (let i = 0; i < charCount; i++) {
+      decodedBytes[i] = readBits(startBit + i * 8, 8);
+    }
+    const decodedText = new TextDecoder().decode(decodedBytes);
+    expect(decodedText).toBe(sampleUrl);
+  });
+
+  it("supports manual 6-character short-code lookup (/api/v1/auth/qr/lookup/:userCode) without leaking pollSecret", async () => {
+    const createRes = await request(app)
+      .post("/api/v1/auth/qr/create")
+      .set("User-Agent", "Mozilla/5.0 (X11; GNU/Linux) Tesla/2026.8")
+      .send({ targetRoute: "/the-arena" })
+      .expect(201);
+    const { pairingId, userCode } = createRes.body;
+
+    // Lowercase input normalizes cleanly
+    const lookupRes = await request(app)
+      .get(`/api/v1/auth/qr/lookup/${userCode.toLowerCase()}`)
+      .expect(200);
+    expect(lookupRes.body.pairingId).toBe(pairingId);
+    expect(lookupRes.body.userCode).toBe(userCode);
+    expect(lookupRes.body.deviceLabel).toBe("Tesla Browser");
+    expect(lookupRes.body.pairingStatus).toBe("PENDING");
+    expect(lookupRes.body.pollSecret).toBeUndefined();
+
+    // Short / invalid code -> 400
+    await request(app).get("/api/v1/auth/qr/lookup/AB").expect(400);
+    // Unknown 6-char code -> 404
+    await request(app).get("/api/v1/auth/qr/lookup/ZZZZZZ").expect(404);
+  });
+
+  it("honors APP_URL preview origin only when incoming Host matches APP_URL and blocks spoofed Host headers", async () => {
+    const prevAppUrl = process.env.APP_URL;
+    process.env.APP_URL = "https://preview-abc.run.app";
+    try {
+      // Matching Host -> uses preview APP_URL so preview QR scans land on preview instance
+      const previewRes = await request(app)
+        .post("/api/v1/auth/qr/create")
+        .set("Host", "preview-abc.run.app")
+        .send({ targetRoute: "/the-arena" })
+        .expect(201);
+      expect(previewRes.body.approveUrl).toMatch(
+        /^https:\/\/preview-abc\.run\.app\/auth\/pair\?code=[a-f0-9]+&u=[A-Z2-9]{6}$/
+      );
+
+      // Spoofed Host -> falls back to canonical https://stockbloc.ai.studio
+      const spoofedRes = await request(app)
+        .post("/api/v1/auth/qr/create")
+        .set("Host", "evil-phish.example")
+        .send({ targetRoute: "/the-arena" })
+        .expect(201);
+      expect(spoofedRes.body.approveUrl).toMatch(
+        /^https:\/\/stockbloc\.ai\.studio\/auth\/pair\?code=[a-f0-9]+&u=[A-Z2-9]{6}$/
+      );
+    } finally {
+      if (prevAppUrl === undefined) delete process.env.APP_URL;
+      else process.env.APP_URL = prevAppUrl;
+    }
+  });
 });
+

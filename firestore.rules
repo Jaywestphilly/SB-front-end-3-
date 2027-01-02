@@ -234,6 +234,11 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isPublic', 'bio']);
     }
 
+    // QR Device Sign-In Pairing Sessions (Strictly server Admin SDK only — zero client read/write)
+    match /qr_pairings/{pairingId} {
+      allow read, write: if false;
+    }
+
     // Default deny catch-all
     match /{document=**} {
       allow read, write: if false;

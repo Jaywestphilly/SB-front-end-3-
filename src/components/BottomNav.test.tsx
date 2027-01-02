@@ -107,4 +107,28 @@ describe("BottomNav mobile navigation", () => {
     fireEvent.click(aboutLink);
     expect(onSelectTab).toHaveBeenCalledWith("brand");
   });
+
+  it("renders transparent crystal safe-area dock shield and preserves iOS Safari viewport-fit=cover + 100lvh backdrop guardrails", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+
+    render(<BottomNav activeTab="watchlist" onSelectTab={vi.fn()} />);
+    const shield = screen.getByTestId("crystal-dock-safe-shield");
+    expect(shield).toBeInTheDocument();
+    expect(shield.className).toContain("sb-crystal-dock-safe-shield");
+
+    const indexHtml = fs.readFileSync(path.resolve(process.cwd(), "index.html"), "utf8");
+    expect(indexHtml).toContain("viewport-fit=cover");
+    expect(indexHtml).toMatch(/name="theme-color"\s+content="#030d1b"/i);
+
+    const crystalCss = fs.readFileSync(
+      path.resolve(process.cwd(), "src/styles/crystalTheme.css"),
+      "utf8"
+    );
+    expect(crystalCss).toContain(".sb-hud-viewport-frame");
+    expect(crystalCss).toContain("min-height: 100lvh");
+    expect(crystalCss).toContain(".sb-crystal-dock-safe-shield");
+    expect(crystalCss).toMatch(/\.sb-crystal-dock-safe-shield[\s\S]*?background-color:\s*transparent/);
+  });
 });
+

@@ -354,6 +354,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           data-testid="crystal-dock-tray"
           className="sb-crystal-dock-tray pointer-events-none"
         >
+          {/* Transparent feathered crystal gradient shield over env(safe-area-inset-bottom) — zero opaque navy/black slab */}
+          <div
+            aria-hidden="true"
+            data-testid="crystal-dock-safe-shield"
+            className="sb-crystal-dock-safe-shield"
+          />
           {/* Pure-SVG optical hologram projector ring + upward light beams (zero solid background — preserves iOS Safari document scroll) */}
           <svg
             aria-hidden="true"
