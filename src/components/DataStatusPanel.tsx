@@ -97,14 +97,14 @@ function getBadgeClasses(status: VisualStatus): string {
 function getRowBorderClasses(status: VisualStatus): string {
   switch (status) {
     case "fresh":
-      return "border-cyan-500/20 bg-black/60";
+      return "sb-crystal-cut sb-crystal-cut--diamond border-cyan-400/28";
     case "delayed":
-      return "border-sky-400/45 bg-sky-950/20";
+      return "sb-crystal-cut sb-crystal-cut--sapphire border-sky-400/45";
     case "unavailable":
-      return "border-rose-500/35 bg-rose-950/15";
+      return "sb-crystal-cut sb-crystal-cut--crimson border-rose-500/40";
     case "checking":
     default:
-      return "border-slate-700/50 bg-black/50";
+      return "sb-crystal-cut sb-crystal-cut--diamond border-cyan-300/25";
   }
 }
 
@@ -232,7 +232,7 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/62 backdrop-blur-md"
         onClick={onClose}
       >
         <motion.div
@@ -240,7 +240,7 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
           onClick={(e) => e.stopPropagation()}
-          className="sb-liquid-glass-modal w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl p-6 space-y-5 text-neutral-100 font-mono"
+          className="sb-liquid-glass-modal sb-arena-crystal-panel w-full max-w-xl max-h-[88vh] overflow-y-auto p-6 space-y-5 text-neutral-100 font-mono"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-cyan-500/30 pb-4">

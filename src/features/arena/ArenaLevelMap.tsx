@@ -286,10 +286,10 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
         {/* Daily Challenge (UTC Deterministic Seed) */}
         <div
           data-testid="daily-challenge-card"
-          className={`rounded-xl border p-3 flex flex-col justify-between gap-2.5 transition-colors ${
+          className={`sb-crystal-cut p-3 flex flex-col justify-between gap-2.5 transition-colors ${
             isDailyActive
-              ? "border-[#00f5d4] bg-[#06202b] ring-1 ring-[#00f5d4]/50"
-              : "border-sky-400/30 bg-[#050d1b]/95"
+              ? "sb-crystal-cut--cyan ring-1 ring-[#00f5d4]/50"
+              : "sb-crystal-cut--sapphire"
           }`}
         >
           <div className="space-y-1">
@@ -440,7 +440,7 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
             {selectedTier.plainInstructions}
           </p>
         </div>
-        <div className="rounded-lg border border-white/15 bg-[#040a16]/90 px-2.5 py-1.5 text-[11px] font-mono text-slate-200 shrink-0 tabular-nums space-y-0.5">
+        <div className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1.5 text-[11px] font-mono text-slate-200 shrink-0 tabular-nums space-y-0.5">
           <div>
             1★ Pass: <strong className="text-white">{selectedTier.passSbIq}+</strong> · 2★:{" "}
             <strong className="text-sky-300">{selectedTier.twoStarSbIq}+</strong> · 3★:{" "}
@@ -528,14 +528,14 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
               data-stars={String(stars)}
               className={`min-h-[58px] rounded-xl border px-1.5 py-1.5 flex flex-col items-center justify-between gap-1 transition-all ${
                 !isUnlocked
-                  ? "border-white/10 bg-[#040914]/75 text-slate-500 cursor-not-allowed opacity-70"
+                  ? "border-white/12 bg-[#06182c]/32 text-slate-400 cursor-not-allowed opacity-70"
                   : isArmed
                   ? "sb-hologlass-btn sb-hologlass-btn--teal sb-hologlass-btn--selected text-white cursor-pointer"
                   : isCurrentFrontier
-                  ? "border-[#00f5d4]/80 bg-[#07202d] text-white hover:border-[#00f5d4] cursor-pointer shadow-[0_0_16px_-6px_rgba(0,245,212,0.55)]"
+                  ? "border-[#00f5d4]/80 bg-[#083044]/48 text-white hover:border-[#00f5d4] cursor-pointer shadow-[0_0_16px_-6px_rgba(0,245,212,0.55)]"
                   : record
-                  ? "border-sky-400/45 bg-[#061527] text-white hover:border-cyan-300 cursor-pointer"
-                  : "border-white/20 bg-[#050e1c] text-white hover:border-sky-400/70 cursor-pointer"
+                  ? "border-sky-400/45 bg-[#082440]/42 text-white hover:border-cyan-300 cursor-pointer"
+                  : "border-white/22 bg-[#071f36]/38 text-white hover:border-sky-400/70 cursor-pointer"
               }`}
             >
               <div className="flex items-center justify-between w-full px-0.5 text-[10px] font-mono leading-none">
@@ -583,7 +583,7 @@ export const ArenaLevelMap: React.FC<ArenaLevelMapProps> = ({
       {/* Footer Strip: Guest Local Storage vs Signed-In Cross-Device Cloud Sync */}
       <div
         data-testid="level-sync-bar"
-        className="rounded-xl border border-white/12 bg-[#040b17]/95 px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+        className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
       >
         <div className="flex items-center gap-2 text-xs text-slate-200 min-w-0">
           {isSignedIn ? (

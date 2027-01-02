@@ -659,7 +659,7 @@ export const StockDetailModal: React.FC<StockDetailModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={`${stock.symbol} Ticker Dossier`}
-      className="sb-fold-modal-dialog fixed inset-0 z-[80] flex items-center justify-center p-2 sm:p-4 bg-[#010509]/85 backdrop-blur-md"
+      className="sb-fold-modal-dialog fixed inset-0 z-[80] flex items-center justify-center p-2 sm:p-4 bg-[#020a18]/62 backdrop-blur-md"
       onClick={onClose}
     >
       <div

@@ -784,14 +784,14 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                   aria-label="Loading latest @stockbloc video"
                   className="p-3 sm:p-4 space-y-3"
                 >
-                  <div className="sb-crystal-video-stage aspect-video w-full bg-[#040d18] glass-skeleton-shimmer" />
+                  <div className="sb-crystal-video-stage aspect-video w-full bg-[#071f36]/45 glass-skeleton-shimmer" />
                   <div className="h-5 w-4/5 bg-[#00f5d4]/15 animate-pulse" />
                   <div className="h-3.5 w-1/3 bg-slate-700/50 animate-pulse" />
                 </div>
               ) : videosError || !latestVideo ? (
                 <div
                   data-testid="hero-video-empty-state"
-                  className="aspect-video w-full bg-[#04101e]/90 p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-4"
+                  className="aspect-video w-full bg-[#061c32]/38 p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-4"
                 >
                   <div className="space-y-1.5 max-w-sm">
                     <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#00f5d4]">
@@ -838,7 +838,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                 <>
                   {/* 16:9 Crystal Frame Stage: Thumbnail + Normal-Size Play Gem or Live Embed */}
                   <div className="p-2.5 sm:p-3.5 pb-2 sm:pb-2.5">
-                    <div className="sb-crystal-video-stage aspect-video w-full bg-[#04101e]">
+                    <div className="sb-crystal-video-stage aspect-video w-full bg-[#05182c]/45">
                       {isPlayingHero && latestVideoId ? (
                         <iframe
                           src={`https://www.youtube-nocookie.com/embed/${latestVideoId}?autoplay=1&rel=0`}
@@ -863,7 +863,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                             />
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-[#061829] via-[#041122] to-[#030b16] flex flex-col items-center justify-center p-6 text-center">
+                            <div className="w-full h-full bg-gradient-to-br from-[#0a2a46]/48 via-[#051a32]/42 to-[#041226]/48 flex flex-col items-center justify-center p-6 text-center">
                               <Youtube className="w-10 h-10 text-[#00f5d4]/60 mb-2" />
                               <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#00f5d4]/80">
                                 @stockbloc
@@ -920,7 +920,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                           <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none">
                             <span
                               data-testid="latest-upload-badge"
-                              className="sb-crystal-gem-pill inline-flex items-center px-3 bg-[#042333]/95 text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-[#5efce8] shadow-[0_6px_16px_rgba(0,0,0,0.75)]"
+                              className="sb-crystal-gem-pill inline-flex items-center px-3 bg-[#062a3e]/62 backdrop-blur-sm text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-[#5efce8] shadow-[0_6px_16px_rgba(0,0,0,0.65)]"
                             >
                               Latest Upload
                             </span>
@@ -1031,7 +1031,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                     className="sb-crystal-video-card group flex flex-col h-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f5d4]"
                   >
                     <div className="p-2.5 sm:p-3 pb-2">
-                      <div className="sb-crystal-video-stage aspect-video w-full bg-[#04101e]">
+                      <div className="sb-crystal-video-stage aspect-video w-full bg-[#05182c]/45">
                         {thumbUrl && !failedThumbs[video.id] ? (
                           <img
                             src={thumbUrl}
@@ -1047,7 +1047,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-[#061829] to-[#030b16] flex items-center justify-center">
+                          <div className="w-full h-full bg-gradient-to-br from-[#0a2a46]/48 to-[#041226]/48 flex items-center justify-center">
                             <Youtube className="w-8 h-8 text-[#00f5d4]/50" />
                           </div>
                         )}
@@ -1165,7 +1165,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="sb-crystal-video-stage block relative aspect-square w-full bg-[#04101e] overflow-hidden group"
+                      className="sb-crystal-video-stage block relative aspect-square w-full bg-[#05182c]/45 overflow-hidden group"
                     >
                       {showImg ? (
                         <img
@@ -1182,7 +1182,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="w-full h-full bg-[radial-gradient(circle_at_50%_30%,rgba(0,245,212,0.12),#04101e_72%)] flex flex-col items-center justify-center p-4 text-center gap-2">
+                        <div className="w-full h-full bg-[radial-gradient(circle_at_50%_30%,rgba(0,245,212,0.16),rgba(6,24,42,0.44)_72%)] flex flex-col items-center justify-center p-4 text-center gap-2">
                           <ShoppingBag
                             className="w-7 h-7 text-[#00f5d4]/55"
                             aria-hidden="true"
@@ -1264,7 +1264,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="sb-crystal-video-stage block relative aspect-square w-full bg-[#04101e] overflow-hidden group"
+                      className="sb-crystal-video-stage block relative aspect-square w-full bg-[#05182c]/45 overflow-hidden group"
                     >
                       {showImg ? (
                         <img
@@ -1281,7 +1281,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="w-full h-full bg-[radial-gradient(circle_at_50%_30%,rgba(0,255,157,0.10),#04101e_72%)] flex flex-col items-center justify-center p-4 text-center gap-2">
+                        <div className="w-full h-full bg-[radial-gradient(circle_at_50%_30%,rgba(0,255,157,0.14),rgba(6,24,42,0.44)_72%)] flex flex-col items-center justify-center p-4 text-center gap-2">
                           <ShoppingBag
                             className="w-7 h-7 text-[#00f5d4]/50"
                             aria-hidden="true"

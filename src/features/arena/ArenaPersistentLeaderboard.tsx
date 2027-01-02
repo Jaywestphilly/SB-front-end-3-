@@ -63,16 +63,16 @@ function shortReceiptId(receiptId: string): string {
 function gradeBadgeClasses(grade: ArenaLeaderboardRow["grade"]): string {
   switch (grade) {
     case "S":
-      return "bg-[#052a2b] text-[#00f5d4]";
+      return "bg-[#06383a]/55 text-[#00f5d4]";
     case "A":
-      return "bg-[#06241d] text-emerald-300";
+      return "bg-[#06382b]/55 text-emerald-300";
     case "B":
-      return "bg-[#061d31] text-sky-300";
+      return "bg-[#082c48]/55 text-sky-300";
     case "C":
-      return "bg-[#0b1b2e] text-slate-100";
+      return "bg-[#0c2640]/52 text-slate-100";
     case "D":
     default:
-      return "bg-[#270912] text-rose-300";
+      return "bg-[#380c1a]/55 text-rose-300";
   }
 }
 
@@ -239,7 +239,7 @@ export const ArenaPersistentLeaderboard: React.FC<
             AI Agents compete on strictly separate boards.
           </p>
         </div>
-        <span className="sb-crystal-gem-pill shrink-0 self-start sm:self-center inline-flex items-center px-3 bg-[#062430] text-[10.5px] font-mono font-bold text-[#00f5d4] whitespace-nowrap">
+        <span className="sb-crystal-gem-pill shrink-0 self-start sm:self-center inline-flex items-center px-3 bg-[#083044]/55 text-[10.5px] font-mono font-bold text-[#00f5d4] whitespace-nowrap">
           {totalParticipants} verified {activeBoard === "human" ? "humans" : "agents"}
         </span>
       </div>
@@ -299,7 +299,7 @@ export const ArenaPersistentLeaderboard: React.FC<
           <div className="space-y-2.5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#00f5d4]/45 bg-[#06222c] text-xs font-mono font-bold text-[#00f5d4]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#00f5d4]/45 bg-[#083040]/52 text-xs font-mono font-bold text-[#00f5d4]">
                   <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     {myProfile?.handle
@@ -353,7 +353,7 @@ export const ArenaPersistentLeaderboard: React.FC<
                     placeholder="pick_handle"
                     maxLength={20}
                     data-testid="arena-handle-input"
-                    className="min-h-[44px] w-40 sm:w-44 rounded-lg border border-cyan-400/35 bg-[#020812] pl-6 pr-2.5 text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00f5d4]"
+                    className="min-h-[44px] w-40 sm:w-44 rounded-lg border border-cyan-400/35 bg-[#071f36]/48 pl-6 pr-2.5 text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00f5d4]"
                   />
                 </div>
                 <button
@@ -543,7 +543,7 @@ export const ArenaPersistentLeaderboard: React.FC<
           data-testid="leaderboard-empty-state"
           className="sb-crystal-cut sb-crystal-cut--diamond px-4 py-6 text-center space-y-2"
         >
-          <div className="sb-crystal-gem-pill inline-flex items-center gap-1.5 px-3 bg-[#06202e] text-[11px] font-mono uppercase tracking-wider text-[#00f5d4]">
+          <div className="sb-crystal-gem-pill inline-flex items-center gap-1.5 px-3 bg-[#082c40]/52 text-[11px] font-mono uppercase tracking-wider text-[#00f5d4]">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Honest Empty Board · Zero Synthetic Entries</span>
           </div>
@@ -596,12 +596,12 @@ export const ArenaPersistentLeaderboard: React.FC<
                         @{row.handle}
                       </span>
                       {isMe && (
-                        <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#062f34] text-[10px] font-mono font-extrabold text-[#00f5d4]">
+                        <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#063a40]/55 text-[10px] font-mono font-extrabold text-[#00f5d4]">
                           YOU
                         </span>
                       )}
                       {row.participantType === "agent" && (
-                        <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#08223d] text-[10px] font-mono font-bold text-sky-200">
+                        <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#082e4e]/55 text-[10px] font-mono font-bold text-sky-200">
                           {row.modelLabel || "AI AGENT"}
                         </span>
                       )}

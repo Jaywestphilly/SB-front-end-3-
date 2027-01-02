@@ -81,7 +81,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
                 <Landmark className="w-3 h-3 text-sky-400 shrink-0" />
                 Private Credit Calculator &amp; Feed Status
               </span>
-              <span className="px-2.5 py-0.5 sb-crystal-cut bg-slate-800/90 text-slate-300 border border-slate-600/50 text-[10px] font-mono uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 sb-crystal-cut bg-[#0a2640]/45 text-cyan-100 border border-cyan-300/35 text-[10px] font-mono uppercase tracking-wider">
                 No Synthetic Chart Data
               </span>
             </div>
@@ -127,12 +127,12 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
                 Requires a licensed live CMBS surveillance feed
               </p>
             </div>
-            <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-[#041220]/88 text-slate-300 border border-slate-700 shrink-0">
+            <span className="text-[10px] font-mono px-2.5 py-1 sb-crystal-cut bg-[#08243c]/48 text-cyan-100 border border-cyan-300/30 shrink-0">
               Feed Unavailable
             </span>
           </div>
 
-          <div className="h-56 w-full rounded-xl border border-dashed border-blue-500/30 bg-[#030f18]/65 flex flex-col items-center justify-center p-6 text-center space-y-2">
+          <div className="h-56 w-full sb-crystal-cut sb-crystal-cut--diamond border border-dashed border-sky-400/35 flex flex-col items-center justify-center p-6 text-center space-y-2">
             <BarChart3 className="w-8 h-8 text-blue-400/60" />
             <div className="text-sm font-mono font-bold text-slate-200">
               No live CMBS delinquency data connected
@@ -158,12 +158,12 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
                 Requires live SOFR, Treasury, High Yield, and Direct Lending index feeds
               </p>
             </div>
-            <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-[#041220]/88 text-slate-300 border border-slate-700 shrink-0">
+            <span className="text-[10px] font-mono px-2.5 py-1 sb-crystal-cut bg-[#08243c]/48 text-cyan-100 border border-cyan-300/30 shrink-0">
               Feed Unavailable
             </span>
           </div>
 
-          <div className="h-56 w-full rounded-xl border border-dashed border-sky-500/30 bg-[#030f18]/65 flex flex-col items-center justify-center p-6 text-center space-y-2">
+          <div className="h-56 w-full sb-crystal-cut sb-crystal-cut--diamond border border-dashed border-sky-400/35 flex flex-col items-center justify-center p-6 text-center space-y-2">
             <BarChart3 className="w-8 h-8 text-sky-400/60" />
             <div className="text-sm font-mono font-bold text-slate-200">
               No live credit yield spectrum data connected
@@ -180,7 +180,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-mono uppercase text-sky-400 font-extrabold bg-sky-950/60 px-2 py-0.5 rounded border border-sky-500/30">
+              <span className="text-[10px] font-mono uppercase text-sky-300 font-extrabold bg-sky-500/20 px-2 py-0.5 sb-crystal-cut border border-sky-400/35">
                 Interactive Deal Sizer (Math Model)
               </span>
               <span className="text-xs font-mono text-neutral-400">Floating-Rate Senior Secured Loan</span>
@@ -332,7 +332,7 @@ export const CmbsPrivateCreditRadar: React.FC = () => {
               Live on-chain oracle integration not connected
             </p>
           </div>
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-[#041220]/88 text-slate-300 border border-slate-700 shrink-0">
+          <span className="text-[10px] font-mono px-2.5 py-1 sb-crystal-cut bg-[#08243c]/48 text-cyan-100 border border-cyan-300/30 shrink-0">
             0 Live Feeds
           </span>
         </div>

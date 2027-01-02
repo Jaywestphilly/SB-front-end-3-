@@ -585,7 +585,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           onClose();
         }
       }}
-      className="fixed inset-0 z-[115] flex items-center justify-center p-3 sm:p-4 bg-[#020710]/85 backdrop-blur-xl animate-in fade-in duration-200 font-sans"
+      className="fixed inset-0 z-[115] flex items-center justify-center p-3 sm:p-4 bg-[#020a18]/62 backdrop-blur-md animate-in fade-in duration-200 font-sans"
     >
       <div className="sb-liquid-glass-modal sb-x-sheet sb-arena-crystal-panel w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:p-6 relative text-white space-y-5">
         {/* Header with non-overlapping Close crystal button */}
@@ -641,7 +641,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   <h4 className="text-sm font-extrabold text-white truncate">
                     {currentUser.displayName || "Stock Bloc Member"}
                   </h4>
-                  <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#062834] text-[9.5px] font-mono font-bold text-[#00f5d4] shrink-0">
+                  <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#083044]/55 text-[9.5px] font-mono font-bold text-[#00f5d4] shrink-0">
                     {providerBadge}
                   </span>
                 </div>
@@ -768,7 +768,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   <LogIn className="w-4 h-4 text-[#00f5d4]" aria-hidden="true" />
                   <span>{loading ? "Authenticating..." : "Sign In with Google"}</span>
                 </span>
-                <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#062925] text-[9.5px] font-mono font-extrabold text-emerald-300">
+                <span className="sb-crystal-gem-pill inline-flex items-center px-2.5 bg-[#063a30]/58 text-[9.5px] font-mono font-extrabold text-emerald-300">
                   ENABLED
                 </span>
               </button>
@@ -872,7 +872,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                       : "Sign In with Phone QR (Tesla / Desktop)"}
                   </span>
                 </span>
-                <span className="sb-crystal-gem-pill inline-flex items-center px-2 bg-[#062925] text-[9.5px] font-mono font-extrabold text-[#5efce8]">
+                <span className="sb-crystal-gem-pill inline-flex items-center px-2 bg-[#063a30]/58 text-[9.5px] font-mono font-extrabold text-[#5efce8]">
                   2 MIN · 1-USE
                 </span>
               </button>
@@ -1020,7 +1020,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="name@company.com"
                   data-testid="auth-email-input"
-                  className="min-h-[48px] w-full pl-10 pr-3 py-2.5 rounded-lg bg-[#030a16]/90 border border-cyan-400/35 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5d4]"
+                  className="min-h-[48px] w-full pl-10 pr-3 py-2.5 rounded-lg bg-[#071f36]/48 border border-cyan-400/35 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5d4]"
                 />
               </div>
 
@@ -1032,7 +1032,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   onChange={(e) => setPasswordInput(e.target.value)}
                   placeholder="••••••••••••"
                   data-testid="auth-password-input"
-                  className="min-h-[48px] w-full pl-10 pr-3 py-2.5 rounded-lg bg-[#030a16]/90 border border-cyan-400/35 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5d4]"
+                  className="min-h-[48px] w-full pl-10 pr-3 py-2.5 rounded-lg bg-[#071f36]/48 border border-cyan-400/35 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#00f5d4]"
                 />
               </div>
 

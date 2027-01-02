@@ -70,7 +70,7 @@ const CustomCandleTooltip = ({
     const isUp = (data.close ?? data.price) >= (data.open ?? data.price);
     const displayPrice = data.close ?? data.price;
     return (
-      <div className="bg-[#031322]/95 border border-cyan-500/50 rounded-xl p-2.5 text-xs font-mono shadow-xl backdrop-blur-md z-50 text-white space-y-1">
+      <div className="bg-[#072038]/68 border border-cyan-400/50 rounded-xl p-2.5 text-xs font-mono shadow-xl backdrop-blur-md z-50 text-white space-y-1">
         <div className="flex items-center justify-between gap-3 text-[10px] text-cyan-400 border-b border-cyan-900/60 pb-1 font-bold">
           <span>{data.time}</span>
           <span
@@ -561,9 +561,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         isCustom: false,
         baseRgb,
         glowRgb,
-        background: `linear-gradient(145deg, rgba(4, 24, 36, 0.88) 0%, rgba(2, 6, 8, 0.96) 100%)`,
+        background: `linear-gradient(145deg, rgba(10, 40, 66, 0.36) 0%, rgba(4, 16, 30, 0.44) 100%)`,
         borderColor: "rgba(56, 189, 248, 0.42)",
-        boxShadow: `0 12px 32px -8px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(0, 245, 212, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.9)`,
+        boxShadow: `0 12px 32px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(0, 245, 212, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.65)`,
         cornerColor: "#38bdf8",
       };
     }
@@ -578,17 +578,17 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         isCustom: false,
         baseRgb,
         glowRgb,
-        background: `linear-gradient(145deg, rgba(4, 26, 36, 0.86) 0%, rgba(2, 6, 8, 0.95) 100%), radial-gradient(120% 120% at 24% -12%, rgba(${baseRgb}, 0.16) 0%, rgba(${deepRgb}, 0.14) 46%, rgba(2, 6, 8, 0.7) 100%)`,
+        background: `linear-gradient(145deg, rgba(10, 44, 62, 0.34) 0%, rgba(4, 18, 32, 0.42) 100%), radial-gradient(120% 120% at 24% -12%, rgba(${baseRgb}, 0.16) 0%, rgba(${deepRgb}, 0.14) 46%, rgba(4, 14, 24, 0.28) 100%)`,
         borderColor: isLiveUpFlash
           ? "rgba(0, 255, 157, 0.95)"
           : stock.isPinned
             ? "rgba(0, 245, 212, 0.78)"
-            : "rgba(0, 245, 212, 0.28)",
+            : "rgba(0, 245, 212, 0.34)",
         boxShadow: stock.isPinned
-          ? `0 16px 44px -6px rgba(0, 0, 0, 0.9), inset 0 1px 1.5px 0 rgba(0, 245, 212, 0.36), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.95), 0 0 24px -4px rgba(${glowRgb}, 0.28)`
+          ? `0 16px 44px -6px rgba(0, 0, 0, 0.78), inset 0 1px 1.5px 0 rgba(0, 245, 212, 0.38), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.72), 0 0 24px -4px rgba(${glowRgb}, 0.28)`
           : isLiveUpFlash
-            ? `0 16px 44px -6px rgba(0, 0, 0, 0.9), inset 0 1px 2px 0 rgba(0, 255, 157, 0.52), 0 0 30px -2px rgba(${glowRgb}, 0.45)`
-            : `0 12px 32px -6px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(0, 245, 212, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.92), 0 0 18px -6px rgba(${baseRgb}, 0.14)`,
+            ? `0 16px 44px -6px rgba(0, 0, 0, 0.78), inset 0 1px 2px 0 rgba(0, 255, 157, 0.52), 0 0 30px -2px rgba(${glowRgb}, 0.45)`
+            : `0 12px 32px -6px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(0, 245, 212, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.65), 0 0 18px -6px rgba(${baseRgb}, 0.16)`,
         cornerColor: stock.isPinned ? "#00ff9d" : "#00f5d4",
       };
     } else {
@@ -601,7 +601,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         isCustom: false,
         baseRgb,
         glowRgb,
-        background: `linear-gradient(145deg, rgba(16, 12, 20, 0.88) 0%, rgba(2, 6, 8, 0.96) 100%), radial-gradient(120% 120% at 24% -12%, rgba(${baseRgb}, 0.14) 0%, rgba(${deepRgb}, 0.1) 48%, rgba(2, 6, 8, 0.72) 100%)`,
+        background: `linear-gradient(145deg, rgba(28, 16, 30, 0.36) 0%, rgba(8, 14, 24, 0.44) 100%), radial-gradient(120% 120% at 24% -12%, rgba(${baseRgb}, 0.14) 0%, rgba(${deepRgb}, 0.12) 48%, rgba(6, 12, 22, 0.28) 100%)`,
         borderColor: isLiveDownFlash
           ? "rgba(251, 113, 133, 0.95)"
           : stock.isPinned
@@ -788,7 +788,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
       >
         <button
           onClick={handleQuickSaveToPortfolio}
-          className="w-9 h-9 bg-[#04141d] border border-[#00ff9d]/45 text-[#00ff9d] flex items-center justify-center hover:bg-emerald-950 active:scale-95 transition-all cursor-pointer shadow-md shadow-emerald-500/20"
+          className="w-9 h-9 bg-[#08243a]/58 border border-[#00ff9d]/45 text-[#00ff9d] flex items-center justify-center hover:bg-emerald-950/65 active:scale-95 transition-all cursor-pointer shadow-md shadow-emerald-500/20"
           title="Save 1 Share to Portfolio Tracker"
         >
           <Briefcase className="w-4 h-4 text-[#00ff9d]" />
@@ -800,7 +800,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
             onShare(stock);
             setDragOffset(0);
           }}
-          className="w-9 h-9 bg-[#04141d] border border-[#00f5d4]/35 text-cyan-200 flex items-center justify-center hover:bg-cyan-950/60 active:scale-95 transition-all"
+          className="w-9 h-9 bg-[#08243a]/58 border border-[#00f5d4]/35 text-cyan-200 flex items-center justify-center hover:bg-cyan-950/60 active:scale-95 transition-all"
           title="Share Card"
         >
           <Share2 className="w-4 h-4 text-[#00f5d4]" />
@@ -814,8 +814,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           }}
           className={`w-9 h-9 border flex items-center justify-center active:scale-95 transition-all ${
             stock.isPinned
-              ? "bg-cyan-500/20 text-[#00f5d4] border-cyan-400/50"
-              : "bg-[#04141d] text-slate-300 border-[#00f5d4]/25"
+              ? "bg-cyan-500/25 text-[#00f5d4] border-cyan-400/50"
+              : "bg-[#08243a]/58 text-slate-200 border-[#00f5d4]/30"
           }`}
           title="Pin Stock"
         >
@@ -925,7 +925,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         </AnimatePresence>
 
         {saveSuccessToast && (
-          <div className="absolute inset-x-0 top-0 z-30 bg-[#041b24]/95 border-b border-[#00ff9d] text-[#00ff9d] text-xs font-mono font-bold py-1 px-3 flex items-center justify-between shadow-lg">
+          <div className="absolute inset-x-0 top-0 z-30 bg-[#06323a]/68 border-b border-[#00ff9d]/70 text-[#00ff9d] text-xs font-mono font-bold py-1 px-3 flex items-center justify-between shadow-lg">
             <div className="flex items-center gap-1.5">
               <Briefcase className="w-3.5 h-3.5 text-[#00ff9d] animate-bounce" />
               <span>{saveSuccessToast}</span>
@@ -1013,13 +1013,13 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                   );
                 })()
               ) : (
-                <span className="sb-crystal-gem-pill sb-x-chip inline-flex items-center gap-1 px-2 border border-sky-400/55 bg-sky-950/85 text-[#DCEBFF] text-[9px] font-mono font-bold tracking-wider uppercase">
+                <span className="sb-crystal-gem-pill sb-x-chip inline-flex items-center gap-1 px-2 border border-sky-400/55 bg-sky-900/45 text-[#DCEBFF] text-[9px] font-mono font-bold tracking-wider uppercase">
                   IPO LIVE
                 </span>
               )}
 
               {stock.symbol.toUpperCase() === "SPCX" && (
-                <span className="sb-crystal-gem-pill sb-x-chip px-2 bg-emerald-950/85 text-emerald-200 border border-emerald-400/50 text-[9px] font-alien-hud flex items-center gap-1">
+                <span className="sb-crystal-gem-pill sb-x-chip px-2 bg-emerald-900/45 text-emerald-200 border border-emerald-400/50 text-[9px] font-alien-hud flex items-center gap-1">
                   <Star className="w-2.5 h-2.5 fill-emerald-300 text-emerald-300" />
                   TOP CONVICTION
                 </span>
@@ -1027,7 +1027,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               {isHighVolatility && !isQuotePending && (
                 <span
                   title="High Volatility (>3% movement)"
-                  className="sb-crystal-gem-pill sb-x-chip text-[9px] text-cyan-100 font-black bg-cyan-950/85 px-1.5 border border-cyan-400/55 flex items-center justify-center"
+                  className="sb-crystal-gem-pill sb-x-chip text-[9px] text-cyan-100 font-black bg-cyan-900/45 px-1.5 border border-cyan-400/55 flex items-center justify-center"
                 >
                   <Zap className="w-2.5 h-2.5 text-[#00f5d4] fill-current" />
                 </span>
@@ -1053,7 +1053,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 <span className="font-mono font-bold text-[12.5px] min-[380px]:text-[13.5px] tracking-wide text-[#BAE6FD] leading-tight whitespace-nowrap">
                   Quote delayed
                 </span>
-                <div className="shrink-0 px-2 py-0.5 mt-1 font-mono text-[10px] bg-[#04141d]/90 text-[#DCEBFF] border border-sky-400/35 whitespace-nowrap">
+                <div className="shrink-0 px-2 py-0.5 mt-1 font-mono text-[10px] bg-[#08263d]/50 text-[#DCEBFF] border border-sky-400/35 whitespace-nowrap">
                   {stock.lastUpdatedIso
                     ? formatQuoteDelayedLabel(stock.lastUpdatedIso).replace(/^Quote delayed\s*·\s*/i, "")
                     : "No recent quote"}
@@ -1077,8 +1077,8 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 <div
                   className={`sb-crystal-gem-pill sb-x-chip shrink-0 px-2.5 mt-1 font-mono tabular-nums-strict font-extrabold text-[11px] tracking-tight transition-all flex items-center justify-center gap-1 whitespace-nowrap ${
                     isPositive
-                      ? "bg-[#052c22]/95 sb-glow-emerald shadow-[0_0_12px_rgba(16,185,129,0.34)]"
-                      : "bg-[#380b19]/95 sb-glow-crimson shadow-[0_0_12px_rgba(244,63,94,0.36)]"
+                      ? "bg-[#063a2e]/58 sb-glow-emerald shadow-[0_0_12px_rgba(16,185,129,0.34)]"
+                      : "bg-[#4c1024]/60 sb-glow-crimson shadow-[0_0_12px_rgba(244,63,94,0.36)]"
                   } ${isSyncing ? "glitch-text-refresh" : ""}`}
                 >
                   <span className="text-[9px] font-bold text-current/80 mr-0.5">1D</span>
@@ -1248,7 +1248,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                       24H
                     </span>
                     <span className="text-[#DCEBFF] font-bold">${cardDayLow.toFixed(1)}</span>
-                    <div className="w-12 h-1.5 bg-[#020814] overflow-hidden relative mx-0.5 border border-sky-300/30">
+                    <div className="w-12 h-1.5 bg-[#061c30]/55 overflow-hidden relative mx-0.5 border border-sky-300/35">
                       <div
                         className="h-full bg-gradient-to-r from-[#38bdf8] via-[#00f5d4] to-[#10b981]"
                         style={{ width: `${cardDayPosPct}%` }}

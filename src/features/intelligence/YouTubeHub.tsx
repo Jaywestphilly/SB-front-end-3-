@@ -170,7 +170,7 @@ export const YouTubeHub: React.FC = () => {
       </div>
 
       {/* Multi-Channel Curated Briefings Header */}
-      <div className="sb-arena-crystal-panel bg-gradient-to-br from-[#061322] via-neutral-900 to-black border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4 min-w-0">
+      <div className="sb-arena-crystal-panel border border-cyan-300/25 p-4 sm:p-6 shadow-2xl space-y-4 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 min-w-0">
           <div className="flex items-start gap-3.5 min-w-0">
             <div className="sb-crystal-cut w-12 h-12 sm:w-14 sm:h-14 border border-blue-500/40 bg-blue-950/60 flex items-center justify-center shrink-0">
@@ -231,7 +231,7 @@ export const YouTubeHub: React.FC = () => {
 
       {/* Featured Shorts Section (only when actual shorts are present) */}
       {realLifeShorts.length > 0 && (
-        <div className="sb-arena-crystal-panel p-4 sm:p-5 bg-gradient-to-br from-blue-950/50 via-neutral-900 to-indigo-950/40 border border-blue-500/30 space-y-4 shadow-xl min-w-0">
+        <div className="sb-arena-crystal-panel p-4 sm:p-5 border border-sky-400/35 space-y-4 shadow-xl min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <Film className="w-5 h-5 text-blue-400 shrink-0" />
@@ -260,7 +260,7 @@ export const YouTubeHub: React.FC = () => {
                 }}
                 className="sb-crystal-video-card group relative flex flex-col overflow-hidden cursor-pointer transition-all min-w-0"
               >
-                <div className="relative aspect-[9/16] max-h-64 w-full overflow-hidden bg-[#04101a] mx-auto">
+                <div className="relative aspect-[9/16] max-h-64 w-full overflow-hidden bg-[#05182c]/45 mx-auto">
                   <img
                     src={short.thumbnailUrl}
                     alt={short.title}
@@ -272,11 +272,11 @@ export const YouTubeHub: React.FC = () => {
                       <Play className="relative z-[2] w-4 h-4 fill-white text-white ml-0.5" aria-hidden="true" />
                     </span>
                   </div>
-                  <span className="absolute top-2 left-2 bg-[#041626]/90 border border-cyan-400/50 text-cyan-100 text-[9px] font-black px-2 py-0.5">
+                  <span className="absolute top-2 left-2 bg-[#061d34]/58 backdrop-blur-sm border border-cyan-400/50 text-cyan-100 text-[9px] font-black px-2 py-0.5">
                     SHORT
                   </span>
                   {short.duration && (
-                    <span className="absolute bottom-2 right-2 bg-[#041220]/85 border border-cyan-300/30 text-white text-[9px] font-mono px-2 py-0.5">
+                    <span className="absolute bottom-2 right-2 bg-[#061d34]/58 backdrop-blur-sm border border-cyan-300/30 text-white text-[9px] font-mono px-2 py-0.5">
                       {short.duration}
                     </span>
                   )}
@@ -342,7 +342,7 @@ export const YouTubeHub: React.FC = () => {
                   trackEvent("video_watched", { videoId: video.youtubeId });
                   setActiveVideo(video);
                 }}
-                className="relative aspect-video w-full overflow-hidden bg-[#04101a] cursor-pointer"
+                className="relative aspect-video w-full overflow-hidden bg-[#05182c]/45 cursor-pointer"
               >
                 <img
                   src={video.thumbnailUrl}
@@ -358,14 +358,14 @@ export const YouTubeHub: React.FC = () => {
 
                 {/* Duration Pill (only rendered when a real duration is available) */}
                 {video.duration && (
-                  <span className="absolute bottom-3 right-3 bg-[#041220]/85 backdrop-blur-md px-2.5 py-1 text-[10px] font-mono font-bold text-white flex items-center gap-1 border border-cyan-300/30">
+                  <span className="absolute bottom-3 right-3 bg-[#061d34]/58 backdrop-blur-md px-2.5 py-1 text-[10px] font-mono font-bold text-white flex items-center gap-1 border border-cyan-300/35">
                     <Clock className="w-3 h-3 text-[#00f5d4]" />
                     {video.duration}
                   </span>
                 )}
 
                 {/* Source Channel Badge */}
-                <span className="absolute top-3 left-3 bg-[#041220]/85 text-cyan-200 border border-cyan-400/40 font-extrabold text-[10px] px-2.5 py-1 shadow-md max-w-[80%] truncate">
+                <span className="absolute top-3 left-3 bg-[#061d34]/58 backdrop-blur-md text-cyan-100 border border-cyan-400/45 font-extrabold text-[10px] px-2.5 py-1 shadow-md max-w-[80%] truncate">
                   {video.channelName}
                 </span>
               </div>
@@ -456,8 +456,8 @@ export const YouTubeHub: React.FC = () => {
 
       {/* VIDEO PLAYER MODAL */}
       {activeVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl">
-          <div className="sb-arena-crystal-panel w-full max-w-2xl bg-[#030d18]/90 border border-white/15 p-5 sm:p-6 shadow-2xl relative text-white space-y-5 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a16]/68 backdrop-blur-md">
+          <div className="sb-arena-crystal-panel w-full max-w-2xl border border-cyan-300/25 p-5 sm:p-6 shadow-2xl relative text-white space-y-5 max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setActiveVideo(null)}
               aria-label="Close video player"

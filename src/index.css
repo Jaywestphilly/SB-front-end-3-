@@ -743,42 +743,39 @@ a:hover .font-alien,
    ========================================================================== */
 .alien-card,
 .dark-matter-glass {
-  background: rgba(3, 7, 18, 0.72);
-  backdrop-filter: blur(24px) brightness(0.58) contrast(130%) saturate(145%);
-  -webkit-backdrop-filter: blur(24px) brightness(0.58) contrast(130%) saturate(145%);
+  background:
+    linear-gradient(128deg, rgba(240, 253, 255, 0.12) 0%, transparent 28%, transparent 74%, rgba(0, 245, 212, 0.09) 100%),
+    linear-gradient(165deg, rgba(10, 34, 60, 0.30) 0%, rgba(4, 16, 34, 0.42) 100%);
+  backdrop-filter: blur(10px) saturate(145%);
+  -webkit-backdrop-filter: blur(10px) saturate(145%);
   border-radius: 0.75rem; /* rounded-xl */
-  border: 1px solid rgba(0, 242, 255, 0.22);
+  border: 1px solid rgba(165, 243, 252, 0.38);
   box-shadow:
-    0 12px 36px -4px rgba(0, 0, 0, 0.82),
-    0 2px 10px rgba(0, 0, 0, 0.6),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.95),
-    inset 0 0 28px rgba(0, 0, 0, 0.82);
+    0 12px 32px -6px rgba(1, 5, 14, 0.72),
+    inset 0 1px 0 0 rgba(240, 253, 255, 0.46),
+    inset 0 -1px 0 0 rgba(0, 245, 212, 0.20);
   position: relative;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .alien-card:hover,
 .dark-matter-glass:hover {
-  backdrop-filter: blur(28px) brightness(0.52) contrast(135%) saturate(155%);
-  -webkit-backdrop-filter: blur(28px) brightness(0.52) contrast(135%) saturate(155%);
+  border-color: rgba(0, 245, 212, 0.54);
   box-shadow:
-    0 16px 44px -4px rgba(0, 0, 0, 0.9),
-    0 4px 16px rgba(0, 0, 0, 0.7),
-    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.98),
-    inset 0 0 32px rgba(0, 0, 0, 0.88);
+    0 16px 38px -6px rgba(1, 5, 14, 0.80),
+    0 0 22px -8px rgba(0, 245, 212, 0.32),
+    inset 0 1px 0 0 rgba(245, 253, 255, 0.58),
+    inset 0 -1px 0 0 rgba(0, 245, 212, 0.30);
 }
 
 .alien-card-active,
 .dark-matter-glass-active {
-  border-color: rgba(0, 242, 255, 0.8) !important;
+  border-color: rgba(0, 245, 212, 0.80) !important;
   box-shadow:
-    0 0 24px rgba(0, 242, 255, 0.3),
-    0 16px 44px -4px rgba(0, 0, 0, 0.92),
-    inset 0 1px 1.5px 0 rgba(0, 242, 255, 0.45),
-    inset 0 0 28px rgba(0, 0, 0, 0.9),
-    inset 0 0 16px rgba(0, 242, 255, 0.12) !important;
+    0 0 24px rgba(0, 245, 212, 0.30),
+    0 16px 40px -6px rgba(1, 5, 14, 0.82),
+    inset 0 1px 0 0 rgba(240, 253, 255, 0.66),
+    inset 0 0 16px rgba(0, 245, 212, 0.14) !important;
 }
 
 /* ==========================================================================

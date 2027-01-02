@@ -2218,7 +2218,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     isHowToPlayOpen && typeof document !== "undefined"
       ? createPortal(
           <div
-            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-5"
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-[#020a18]/62 backdrop-blur-md p-3 sm:p-5"
             role="dialog"
             aria-modal="true"
             aria-labelledby="arena-howto-title"
@@ -2254,7 +2254,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <div className="space-y-3">
                 {/* Stop Loss */}
                 <div
-                  className="rounded-xl border border-rose-500/40 bg-[#14070e]/90 p-3.5 space-y-1.5"
+                  className="sb-crystal-cut sb-crystal-cut--crimson p-3.5 space-y-1.5"
                   data-testid="howto-stop-loss"
                 >
                   <div className="flex items-center gap-2 text-xs font-mono font-extrabold uppercase tracking-[0.12em] text-rose-300">
@@ -2264,14 +2264,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   <p className="text-xs sm:text-sm text-slate-100 leading-relaxed">
                     An automatic exit price that closes a losing trade early so one bad candle never blows up your account.
                   </p>
-                  <p className="text-xs text-slate-300 bg-black/35 rounded-md px-2.5 py-2 border border-white/10">
+                  <p className="text-xs text-slate-200 bg-[#071c32]/42 rounded-md px-2.5 py-2 border border-white/10">
                     <strong className="text-white">Example:</strong> You BUY at $240 with a 2% Stop Loss ($235.20) on a $25,000 bet. If price crashes to $215, you exit at $235.20 for a small -$500 loss instead of getting wiped out like FOMO.
                   </p>
                 </div>
 
                 {/* Take Profit */}
                 <div
-                  className="rounded-xl border border-emerald-400/40 bg-[#051a17]/90 p-3.5 space-y-1.5"
+                  className="sb-crystal-cut sb-crystal-cut--emerald p-3.5 space-y-1.5"
                   data-testid="howto-take-profit"
                 >
                   <div className="flex items-center gap-2 text-xs font-mono font-extrabold uppercase tracking-[0.12em] text-emerald-300">
@@ -2281,14 +2281,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   <p className="text-xs sm:text-sm text-slate-100 leading-relaxed">
                     An automatic target price that sells your winner when price reaches your goal, before a reversal takes your gain back.
                   </p>
-                  <p className="text-xs text-slate-300 bg-black/35 rounded-md px-2.5 py-2 border border-white/10">
+                  <p className="text-xs text-slate-200 bg-[#071c32]/42 rounded-md px-2.5 py-2 border border-white/10">
                     <strong className="text-white">Example:</strong> You BUY at $240 with a 4% Take Profit ($249.60) on a $25,000 bet. The moment price touches $249.60, the Arena banks +$1,000 fake profit automatically.
                   </p>
                 </div>
 
                 {/* SB IQ */}
                 <div
-                  className="rounded-xl border border-cyan-400/45 bg-[#051824]/90 p-3.5 space-y-1.5"
+                  className="sb-crystal-cut sb-crystal-cut--cyan p-3.5 space-y-1.5"
                   data-testid="howto-sb-iq"
                 >
                   <div className="flex items-center gap-2 text-xs font-mono font-extrabold uppercase tracking-[0.12em] text-[#00f5d4]">
@@ -2298,13 +2298,13 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   <p className="text-xs sm:text-sm text-slate-100 leading-relaxed">
                     Grades how safely and patiently you play — using small size, armed stops, smart HOLDs, and good reward-to-risk beats lucky gambling.
                   </p>
-                  <p className="text-xs text-slate-300 bg-black/35 rounded-md px-2.5 py-2 border border-white/10">
+                  <p className="text-xs text-slate-200 bg-[#071c32]/42 rounded-md px-2.5 py-2 border border-white/10">
                     <strong className="text-white">Example:</strong> Going 100% all-in with Stop Loss OFF caps SB IQ at 62 even if you get lucky. Using 25% size, a 2% Stop Loss, and HOLD during a trap earns Grade S (88–100).
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-white/10 bg-[#040a16]/90 px-3 py-2.5 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+              <div className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2.5 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2">
                 <span>
                   <strong className="text-white">Your 4 Rivals:</strong>{" "}
                   <span className="text-[#DCEBFF] font-semibold">FOMO</span> chases ·{" "}
@@ -2684,7 +2684,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     <span className="text-slate-600">·</span>
                     <span
                       data-testid="debrief-actual-duration"
-                      className="px-1.5 py-0.5 rounded border border-cyan-400/35 bg-[#061826] text-[10px] font-extrabold text-cyan-200 tabular-nums"
+                      className="px-1.5 py-0.5 rounded border border-cyan-400/35 bg-[#082c40]/52 text-[10px] font-extrabold text-cyan-200 tabular-nums"
                     >
                       Duration {actualDurationSec}s / {totalDurationSec}s
                     </span>
@@ -2702,7 +2702,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                     <div
                       data-testid="debrief-what-happened"
-                      className="rounded-lg border border-sky-400/35 bg-[#051120] p-3 space-y-1"
+                      className="sb-crystal-cut sb-crystal-cut--sapphire p-3 space-y-1"
                     >
                       <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-sky-300">
                         What Happened
@@ -2714,7 +2714,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
                     <div
                       data-testid="debrief-what-you-did"
-                      className="rounded-lg border border-cyan-400/40 bg-[#051a24] p-3 space-y-1"
+                      className="sb-crystal-cut sb-crystal-cut--cyan p-3 space-y-1"
                     >
                       <div className="text-[10.5px] font-mono font-extrabold uppercase tracking-[0.14em] text-[#00f5d4]">
                         What You Did
@@ -2747,7 +2747,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     <div
                       data-testid="best-decision-card"
                       data-outcome="passed"
-                      className="rounded-lg border border-[#00f5d4]/45 bg-[#052028] px-4 py-2.5 space-y-0.5"
+                      className="sb-crystal-cut sb-crystal-cut--cyan px-4 py-2.5 space-y-0.5"
                     >
                       <div className="text-[10.5px] font-mono font-bold uppercase tracking-[0.14em] text-[#00f5d4]">
                         Your Best Decision
@@ -2763,7 +2763,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     <div
                       data-testid="best-decision-card"
                       data-outcome="failed"
-                      className="rounded-lg border border-rose-400/50 bg-[#230b13] px-4 py-2.5 space-y-0.5"
+                      className="sb-crystal-cut sb-crystal-cut--crimson px-4 py-2.5 space-y-0.5"
                     >
                       <div className="text-[10.5px] font-mono font-bold uppercase tracking-[0.14em] text-rose-300">
                         Why This Run Did Not Pass
@@ -2782,10 +2782,10 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       data-testid="after-action-level-outcome"
                       data-passed={afterActionStarEval.passed ? "true" : "false"}
                       data-failed-gate={afterActionStarEval.failedGate}
-                      className={`rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                      className={`sb-crystal-cut px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                         afterActionStarEval.passed
-                          ? "border-[#00f5d4]/60 bg-[#05212a]"
-                          : "border-rose-400/55 bg-[#230b13]"
+                          ? "sb-crystal-cut--cyan"
+                          : "sb-crystal-cut--crimson"
                       }`}
                     >
                       <div className="space-y-1 min-w-0">
@@ -2869,7 +2869,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 <div className="order-1 lg:order-2 flex flex-row lg:flex-col items-stretch lg:items-center gap-2.5 lg:gap-3 shrink-0 w-full lg:w-auto">
                   <div
                     key={`grade-${afterActionReport.finalReceiptHash}`}
-                    className={`arena-grade-pop rounded-xl border-2 ${gradeAccent.border} ${gradeAccent.glow} bg-[#040c18] px-3.5 py-2.5 lg:px-5 lg:py-3.5 text-center min-w-[126px] lg:min-w-[186px] flex flex-col justify-center shrink-0`}
+                    className={`arena-grade-pop sb-crystal-cut sb-crystal-cut--diamond border-2 ${gradeAccent.border} ${gradeAccent.glow} px-3.5 py-2.5 lg:px-5 lg:py-3.5 text-center min-w-[126px] lg:min-w-[186px] flex flex-col justify-center shrink-0`}
                   >
                     <div className="text-[10px] lg:text-[11px] font-mono uppercase tracking-[0.14em] text-slate-300">
                       SB IQ Score
@@ -2968,7 +2968,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 {!effectiveAuthUser ? (
                   <div
                     data-testid="debrief-guest-save-cta"
-                    className="rounded-xl border border-cyan-400/35 bg-[#04111f]/95 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                    className="sb-crystal-cut sb-crystal-cut--cyan px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                   >
                     <div className="space-y-0.5 min-w-0">
                       <div className="text-[11px] font-mono font-extrabold uppercase tracking-[0.12em] text-[#00f5d4]">
@@ -2996,12 +2996,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 ) : (
                   <div
                     data-testid="debrief-verified-status"
-                    className={`rounded-xl border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                    className={`sb-crystal-cut px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                       lastRunSyncState.status === "verified"
-                        ? "border-emerald-400/50 bg-[#051d1a]"
+                        ? "sb-crystal-cut--emerald"
                         : lastRunSyncState.status === "error"
-                        ? "border-rose-500/50 bg-[#230911]"
-                        : "border-cyan-400/40 bg-[#041222]"
+                        ? "sb-crystal-cut--crimson"
+                        : "sb-crystal-cut--cyan"
                     }`}
                   >
                     <div className="flex items-center gap-2 text-xs font-mono min-w-0">
@@ -3044,7 +3044,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                           target="_blank"
                           rel="noreferrer"
                           data-testid="debrief-ed25519-receipt-link"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/45 bg-[#031311] text-[11px] font-mono font-bold text-emerald-200 hover:border-emerald-300 shrink-0"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-emerald-400/45 bg-[#06362d]/55 text-[11px] font-mono font-bold text-emerald-200 hover:border-emerald-300 shrink-0"
                         >
                           <span>
                             Ed25519 {lastRunSyncState.receiptId.slice(0, 14)}…
@@ -3162,7 +3162,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                       return (
                         <div
                           key={pillar.id}
-                          className="rounded-lg border border-white/10 bg-[#050c18] p-2.5"
+                          className="sb-crystal-cut sb-crystal-cut--diamond p-2.5"
                         >
                           <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
                             <span className="font-semibold text-white">
@@ -3172,7 +3172,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                               {pillar.score} / {pillar.maxScore} pts
                             </span>
                           </div>
-                          <div className="mt-1.5 h-1.5 w-full rounded bg-slate-800 overflow-hidden">
+                          <div className="mt-1.5 h-1.5 w-full rounded bg-[#072038]/55 overflow-hidden">
                             <div
                               className="h-full bg-gradient-to-r from-[#2563eb] via-[#38bdf8] to-[#00f5d4]"
                               style={{ width: `${pct}%` }}
@@ -3186,15 +3186,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     })}
                     <div
                       data-testid="final-sim-receipt"
-                      className="rounded-lg border border-white/10 bg-[#050c18] p-2.5 flex flex-col justify-between gap-1"
+                      className="sb-crystal-cut sb-crystal-cut--cyan p-2.5 flex flex-col justify-between gap-1"
                     >
-                      <div className="text-[11px] font-mono text-slate-400">
+                      <div className="text-[11px] font-mono text-slate-300">
                         Final Sim Receipt
                       </div>
                       <div className="text-xs font-mono font-bold text-[#00f5d4] break-all">
                         {afterActionReport.finalReceiptHash}
                       </div>
-                      <div className="text-[11px] font-mono text-slate-300 tabular-nums">
+                      <div className="text-[11px] font-mono text-slate-200 tabular-nums">
                         Duration {actualDurationSec}s / {totalDurationSec}s · Trades{" "}
                         {afterActionReport.tradesCount} · HOLDs{" "}
                         {afterActionReport.holdCount} · DD{" "}
@@ -3210,7 +3210,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     {afterActionReport.coachingPoints.map((pt, i) => (
                       <li
                         key={i}
-                        className="rounded-lg border border-white/10 bg-[#050c18] px-3 py-2 flex items-start gap-2"
+                        className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2 flex items-start gap-2"
                       >
                         <ShieldCheck
                           className="h-4 w-4 mt-0.5 shrink-0 text-[#00f5d4]"
@@ -3265,12 +3265,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               isLiveMission ? "hidden min-[900px]:flex mb-1 py-1 text-xs" : "flex mb-2 py-1.5 text-xs sm:text-sm"
             } arena-feed-pop rounded-lg border px-3 font-mono font-bold items-center justify-between gap-2 ${
               activeFlash === "LIQUIDATION"
-                ? "border-rose-500 bg-[#3a0715]/95 text-rose-100"
+                ? "border-rose-500/75 bg-[#3a0715]/68 backdrop-blur-md text-rose-100"
                 : activeFlash === "STOP_LOSS"
-                ? "border-rose-500 bg-[#340a16]/95 text-rose-100"
+                ? "border-rose-500/75 bg-[#340a16]/68 backdrop-blur-md text-rose-100"
                 : activeFlash === "TAKE_PROFIT_RECKLESS"
-                ? "border-rose-400 bg-[#270914]/95 text-rose-100"
-                : "border-emerald-400 bg-[#042c24]/95 text-emerald-50"
+                ? "border-rose-400/75 bg-[#270914]/68 backdrop-blur-md text-rose-100"
+                : "border-emerald-400/75 bg-[#06382d]/68 backdrop-blur-md text-emerald-50"
             }`}
           >
             <span className="inline-flex items-center gap-2">
@@ -3390,7 +3390,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                             ? "bg-rose-500/20 text-rose-200 border border-rose-400/55"
                             : st.status === "PROFIT_TAKEN"
                             ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/55"
-                            : "bg-[#081c2b]/90 text-cyan-100 border border-[#88eeff]/30"
+                            : "bg-[#082438]/55 text-cyan-100 border border-[#88eeff]/30"
                         }`}
                       >
                         {st.isLiquidated
@@ -3502,7 +3502,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 data-testid="pro-account-telemetry-hud"
                 className="relative z-[4] w-full max-w-[1060px] mx-auto grid grid-cols-4 gap-2 font-mono"
               >
-                <div className="rounded-lg border border-white/10 bg-[#050c18] px-2.5 py-1">
+                <div className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1">
                   <div className="text-[10px] uppercase tracking-wider text-slate-400">
                     Fake Equity
                   </div>
@@ -3520,7 +3520,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-white/10 bg-[#050c18] px-2.5 py-1">
+                <div className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1">
                   <div className="text-[10px] uppercase tracking-wider text-slate-400">
                     Position
                   </div>
@@ -3545,7 +3545,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-white/10 bg-[#050c18] px-2.5 py-1">
+                <div className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1">
                   <div className="text-[10px] uppercase tracking-wider text-slate-400">
                     Open Sim PnL
                   </div>
@@ -3563,7 +3563,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-white/10 bg-[#050c18] px-2.5 py-1">
+                <div className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1">
                   <div className="text-[10px] uppercase tracking-wider text-slate-400">
                     Max Drawdown
                   </div>
@@ -3586,7 +3586,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             <div
               ref={mobileLeaderboardAnchorRef}
               data-testid={isLiveMission ? "mobile-top3-leaderboard" : "arena-stage-footer-strip"}
-              className={`shrink-0 rounded-md border border-cyan-400/25 bg-[#030f1e]/92 flex items-center justify-between gap-2 overflow-hidden font-mono tabular-nums ${
+              className={`shrink-0 rounded-md border border-cyan-400/28 bg-[#071f36]/42 backdrop-blur-md flex items-center justify-between gap-2 overflow-hidden font-mono tabular-nums ${
                 isMobileViewport
                   ? "h-[24px] px-2 text-[9.5px]"
                   : "h-[30px] px-4 text-xs min-[1200px]:text-sm"
@@ -3799,7 +3799,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Your Game Plan</span>
                   </span>
-                  <span className="sb-crystal-gem-pill px-2 py-0.5 text-[10px] font-mono font-bold uppercase text-cyan-100 border border-[#88eeff]/30 bg-[#061826]/85">
+                  <span className="sb-crystal-gem-pill px-2 py-0.5 text-[10px] font-mono font-bold uppercase text-cyan-100 border border-[#88eeff]/30 bg-[#082c40]/52">
                     {activePresetId}
                   </span>
                 </div>
@@ -3878,7 +3878,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <div
                 ref={orderBookAnchorRef}
                 data-testid="arena-order-book-panel"
-                className={`rounded-lg border border-sky-400/20 bg-[#050c18] ${
+                className={`sb-crystal-cut sb-crystal-cut--sapphire ${
                   isLiveMission ? "p-2 space-y-1.5" : "p-2.5 space-y-2"
                 }`}
               >
@@ -3940,7 +3940,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                         </div>
                       ))}
                     </div>
-                    <div className="my-1 py-0.5 px-2 rounded bg-[#071326] border border-cyan-400/20 flex items-center justify-between text-[11px] font-mono tabular-nums">
+                    <div className="my-1 py-0.5 px-2 rounded bg-[#082640]/50 border border-cyan-400/25 flex items-center justify-between text-[11px] font-mono tabular-nums">
                       <span className="text-white font-bold">
                         Mid ${orderBook.midPrice.toFixed(2)}
                       </span>
@@ -4227,13 +4227,13 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               data-testid="arena-three-steps"
             >
               <li className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1.5 flex items-center gap-2">
-                <span className="sb-crystal-gem-pill inline-flex items-center justify-center px-2 bg-[#062834] text-[#00f5d4] font-mono text-[11px] font-extrabold shrink-0">
+                <span className="sb-crystal-gem-pill inline-flex items-center justify-center px-2 bg-[#083044]/55 text-[#00f5d4] font-mono text-[11px] font-extrabold shrink-0">
                   1
                 </span>
                 <span className="font-semibold text-white">Pick a trap.</span>
               </li>
               <li className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1.5 flex items-center gap-2">
-                <span className="sb-crystal-gem-pill inline-flex items-center justify-center px-2 bg-[#062834] text-[#00f5d4] font-mono text-[11px] font-extrabold shrink-0">
+                <span className="sb-crystal-gem-pill inline-flex items-center justify-center px-2 bg-[#083044]/55 text-[#00f5d4] font-mono text-[11px] font-extrabold shrink-0">
                   2
                 </span>
                 <span className="font-semibold text-white">
@@ -4241,7 +4241,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 </span>
               </li>
               <li className="sb-crystal-cut sb-crystal-cut--diamond px-2.5 py-1.5 flex items-center gap-2">
-                <span className="sb-crystal-gem-pill inline-flex items-center justify-center px-2 bg-[#062834] text-[#00f5d4] font-mono text-[11px] font-extrabold shrink-0">
+                <span className="sb-crystal-gem-pill inline-flex items-center justify-center px-2 bg-[#083044]/55 text-[#00f5d4] font-mono text-[11px] font-extrabold shrink-0">
                   3
                 </span>
                 <span className="font-semibold text-white">
@@ -4426,7 +4426,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-            <div className="rounded-lg border border-cyan-400/20 bg-[#040a15] px-3 py-2.5 min-w-0">
+            <div className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2.5 min-w-0">
               <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
                 Sim Index
               </div>
@@ -4443,7 +4443,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               </div>
             </div>
 
-            <div className="rounded-lg border border-cyan-400/20 bg-[#040a15] px-3 py-2.5 min-w-0">
+            <div className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2.5 min-w-0">
               <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
                 Sim Volatility
               </div>
@@ -4453,7 +4453,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <div className="text-xs font-mono text-sky-300">{telemetry.regime}</div>
             </div>
 
-            <div className="rounded-lg border border-cyan-400/20 bg-[#040a15] px-3 py-2.5 min-w-0">
+            <div className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2.5 min-w-0">
               <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
                 Book Depth
               </div>
@@ -4463,7 +4463,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <div className="text-xs font-mono text-slate-400">Synthetic Pool</div>
             </div>
 
-            <div className="rounded-lg border border-cyan-400/20 bg-[#040a15] px-3 py-2.5 min-w-0">
+            <div className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2.5 min-w-0">
               <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
                 Sim Spread
               </div>
@@ -4473,7 +4473,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <div className="text-xs font-mono text-slate-400">L2 Synthetic</div>
             </div>
 
-            <div className="rounded-lg border border-cyan-400/20 bg-[#040a15] px-3 py-2.5 min-w-0">
+            <div className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2.5 min-w-0">
               <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
                 Flow Imbalance
               </div>
@@ -4488,7 +4488,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <div className="text-xs font-mono text-slate-400">Bid / Ask Skew</div>
             </div>
 
-            <div className="rounded-lg border border-cyan-400/20 bg-[#040a15] px-3 py-2.5 min-w-0">
+            <div className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2.5 min-w-0">
               <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
                 Mission Status
               </div>
@@ -4562,10 +4562,10 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             {humanBenchmarks.map((op) => (
               <div
                 key={op.id}
-                className={`rounded-lg border p-3 ${
+                className={`sb-crystal-cut p-3 ${
                   op.isLocalHuman
-                    ? "border-[#00f5d4]/45 bg-[#071828]"
-                    : "border-white/10 bg-[#040a14]"
+                    ? "sb-crystal-cut--cyan"
+                    : "sb-crystal-cut--diamond"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -4649,7 +4649,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               return (
                 <div
                   key={`${entry.seq}-${entry.receiptHash}`}
-                  className="rounded-lg border border-white/10 bg-[#040a14] px-3 py-2.5 text-xs font-mono space-y-1"
+                  className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2.5 text-xs font-mono space-y-1"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">

@@ -419,7 +419,7 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
         <div className="flex items-center gap-2 flex-wrap">
           <span
             data-testid="chart-timezone-badge"
-            className="sb-crystal-gem-pill px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider border border-[#88eeff]/35 bg-[#051824]/85 text-cyan-100"
+            className="sb-crystal-gem-pill px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider border border-[#88eeff]/35 bg-[#08263e]/48 text-cyan-100"
           >
             {chartMeta?.timezoneLabel || "ET"}
           </span>
@@ -432,7 +432,7 @@ export const DossierPriceChart: React.FC<DossierPriceChartProps> = ({
             className={`sb-crystal-gem-pill min-h-[32px] px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider border transition-all cursor-pointer ${
               isLogActive
                 ? "border-[#00ff9d]/65 bg-[#00ff9d]/18 text-[#00ff9d] shadow-[0_0_12px_rgba(0,255,157,0.28)]"
-                : "border-[#88eeff]/30 bg-[#051824]/85 text-cyan-100/85 hover:border-[#00f5d4]/60 hover:text-white"
+                : "border-[#88eeff]/30 bg-[#08263e]/48 text-cyan-100/85 hover:border-[#00f5d4]/60 hover:text-white"
             }`}
           >
             {isLogActive ? "LOG SCALE" : "LINEAR"}

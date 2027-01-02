@@ -196,7 +196,7 @@ function getActionBadgeClasses(action: SmartMoneyAction): string {
     case "UNCHANGED":
     case "HELD":
     default:
-      return "bg-[#071c2b]/80 text-cyan-100/85 border-[#88eeff]/30";
+      return "bg-[#08263e]/48 text-cyan-100/90 border-[#88eeff]/35";
   }
 }
 
@@ -336,7 +336,7 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
               Smart Money
             </h3>
             {trackedHolderSummary && (
-              <span className="inline-flex items-center px-2.5 py-0.5 text-[10px] font-mono leading-snug text-cyan-100 border border-[#88eeff]/30 bg-[#061a28]/85">
+              <span className="inline-flex items-center px-2.5 py-0.5 text-[10px] font-mono leading-snug text-cyan-100 border border-[#88eeff]/35 bg-[#08263e]/48">
                 {trackedHolderSummary}
               </span>
             )}
@@ -436,7 +436,7 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
                   <span className="text-xs sm:text-sm font-sans font-semibold text-white truncate">
                     {row.who}
                   </span>
-                  <span className="sb-crystal-gem-pill px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-[#051a27]/90 border border-[#88eeff]/35 text-cyan-200 shrink-0">
+                  <span className="sb-crystal-gem-pill px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-[#08263e]/48 border border-[#88eeff]/35 text-cyan-200 shrink-0">
                     {SOURCE_BADGE_LABELS[row.source]}
                   </span>
                 </div>
@@ -469,7 +469,7 @@ export const DossierSmartMoneyBlock: React.FC<DossierSmartMoneyBlockProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`View filing for ${row.who}`}
-                    className="inline-flex items-center justify-center w-8 h-8 border border-[#88eeff]/30 bg-[#051a27]/80 text-cyan-200 hover:text-white hover:border-[#00f5d4]/70 transition-colors"
+                    className="inline-flex items-center justify-center w-8 h-8 border border-[#88eeff]/35 bg-[#08263e]/48 text-cyan-200 hover:text-white hover:border-[#00f5d4]/70 transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>

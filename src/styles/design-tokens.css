@@ -74,17 +74,20 @@
   );
   --sb-lg-fill-header: linear-gradient(
     180deg,
-    rgba(6, 15, 28, 0.94) 0%,
-    rgba(4, 10, 21, 0.96) 44%,
-    rgba(2, 6, 14, 0.98) 100%
+    rgba(6, 22, 42, 0.68) 0%,
+    rgba(4, 15, 32, 0.54) 100%
   );
   --sb-lg-fill-modal: linear-gradient(
     165deg,
-    rgba(11, 28, 48, 0.86) 0%,
-    rgba(7, 19, 36, 0.90) 42%,
-    rgba(4, 13, 26, 0.93) 100%
+    rgba(12, 38, 66, 0.44) 0%,
+    rgba(6, 22, 42, 0.52) 48%,
+    rgba(4, 15, 30, 0.58) 100%
   );
-  --sb-lg-fill-solid: #0a1829;
+  --sb-lg-fill-solid: linear-gradient(
+    164deg,
+    rgba(10, 34, 62, 0.72) 0%,
+    rgba(4, 18, 36, 0.80) 100%
+  );
   --sb-lg-blur: blur(14px) saturate(185%);
   --sb-lg-border: rgba(235, 246, 255, 0.28);
   --sb-lg-border-strong: rgba(235, 246, 255, 0.46);
@@ -331,20 +334,22 @@
 
 .liquid-glass-surface {
   position: relative;
-  background: linear-gradient(
-    152deg,
-    rgba(6, 19, 34, 0.86) 0%,
-    rgba(3, 10, 20, 0.92) 55%,
-    rgba(5, 13, 28, 0.9) 100%
-  );
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
-  border: 1px solid var(--sb-rim-subtle);
+  background:
+    linear-gradient(128deg, rgba(240, 253, 255, 0.12) 0%, transparent 28%, transparent 74%, rgba(0, 245, 212, 0.09) 100%),
+    linear-gradient(
+      152deg,
+      rgba(10, 34, 60, 0.30) 0%,
+      rgba(5, 19, 38, 0.38) 55%,
+      rgba(3, 14, 30, 0.44) 100%
+    );
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(165, 243, 252, 0.38);
   box-shadow:
-    0 20px 48px -18px rgba(0, 0, 0, 0.9),
-    0 0 24px -10px rgba(0, 245, 212, 0.16),
-    inset 0 1px 0 0 rgba(0, 245, 212, 0.22),
-    inset 0 -1px 0 0 rgba(56, 189, 248, 0.18);
+    0 20px 44px -18px rgba(0, 0, 0, 0.78),
+    0 0 24px -10px rgba(0, 245, 212, 0.18),
+    inset 0 1px 0 0 rgba(240, 253, 255, 0.46),
+    inset 0 -1px 0 0 rgba(56, 189, 248, 0.24);
   transform-style: preserve-3d;
   transition:
     border-color 220ms var(--ease-glass-glide),
@@ -394,25 +399,27 @@
 .liquid-glass-surface:hover {
   border-color: var(--lg-hover-border, rgba(0, 245, 212, 0.52));
   box-shadow:
-    0 24px 56px -18px rgba(0, 0, 0, 0.94),
+    0 24px 56px -18px rgba(0, 0, 0, 0.84),
     0 0 34px -6px var(--lg-hover-glow, rgba(0, 245, 212, 0.32)),
-    inset 0 1px 0 0 rgba(0, 245, 212, 0.34);
+    inset 0 1px 0 0 rgba(240, 253, 255, 0.56);
 }
 
-/* Recessed obsidian-holographic slab */
+/* Recessed translucent crystal slab */
 .liquid-glass-slab {
   position: relative;
-  background: linear-gradient(
-    180deg,
-    rgba(5, 15, 28, 0.88) 0%,
-    rgba(3, 8, 17, 0.94) 100%
-  );
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(0, 245, 212, 0.18);
+  background:
+    linear-gradient(126deg, rgba(240, 253, 255, 0.10) 0%, transparent 32%),
+    linear-gradient(
+      180deg,
+      rgba(10, 34, 60, 0.28) 0%,
+      rgba(4, 16, 34, 0.40) 100%
+    );
+  backdrop-filter: blur(10px) saturate(145%);
+  -webkit-backdrop-filter: blur(10px) saturate(145%);
+  border: 1px solid rgba(165, 243, 252, 0.34);
   box-shadow:
-    0 14px 34px -16px rgba(0, 0, 0, 0.88),
-    inset 0 1px 0 rgba(0, 245, 212, 0.12);
+    0 14px 34px -16px rgba(0, 0, 0, 0.76),
+    inset 0 1px 0 rgba(240, 253, 255, 0.40);
 }
 
 /* ==========================================================================
@@ -597,8 +604,8 @@
     border-radius: 14px;
     color: #ffffff;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
-    /* Dedicated dark obsidian base prevents white-on-white fallback across iOS Safari and Android WebViews */
-    background-color: #051120;
+    /* Translucent crystal glass base prevents white-on-white fallback while letting optical depth shine through */
+    background-color: rgba(8, 28, 52, 0.42);
     background-image:
       /* Two tiny bright edge sparkle points (no calc() inside rgba() for full iOS WebKit compatibility) */
       radial-gradient(
@@ -752,39 +759,39 @@
   }
 }
 
-/* Per-action internal color bloom, laser edge accents & guaranteed dark obsidian base fill */
+/* Per-action translucent crystal glass color bloom & faceted laser edge accents */
 .sb-hologlass-btn--teal,
 .sb-glass-tile--teal {
   --sb-tile-rgb: 0, 245, 212;
-  background-color: #041c24;
+  background-color: rgba(6, 40, 48, 0.44);
   color: #ffffff;
 }
 
 .sb-hologlass-btn--green,
 .sb-glass-tile--green {
   --sb-tile-rgb: 16, 185, 129;
-  background-color: #042118;
+  background-color: rgba(6, 44, 34, 0.44);
   color: #ffffff;
 }
 
 .sb-hologlass-btn--purple,
 .sb-glass-tile--purple {
   --sb-tile-rgb: 56, 189, 248;
-  background-color: #05162d;
+  background-color: rgba(8, 32, 62, 0.44);
   color: #ffffff;
 }
 
 .sb-hologlass-btn--blue,
 .sb-glass-tile--blue {
   --sb-tile-rgb: 56, 189, 248;
-  background-color: #05162d;
+  background-color: rgba(8, 32, 62, 0.44);
   color: #ffffff;
 }
 
 .sb-hologlass-btn--amber,
 .sb-glass-tile--amber {
   --sb-tile-rgb: 45, 212, 191;
-  background-color: #041e24;
+  background-color: rgba(6, 42, 48, 0.44);
   color: #ffffff;
 }
 
@@ -1016,14 +1023,16 @@
 }
 
 .xeno-dropdown-tray {
-  background: linear-gradient(
-    162deg,
-    rgba(5, 17, 32, 0.97) 0%,
-    rgba(2, 7, 16, 0.99) 100%
-  );
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  border: 1px solid rgba(0, 245, 212, 0.38);
+  background:
+    linear-gradient(128deg, rgba(240, 253, 255, 0.12) 0%, transparent 32%),
+    linear-gradient(
+      162deg,
+      rgba(10, 34, 62, 0.50) 0%,
+      rgba(4, 16, 34, 0.62) 100%
+    );
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  border: 1px solid rgba(165, 243, 252, 0.44);
   clip-path: polygon(
     14px 0%,
     100% 0%,
@@ -1033,30 +1042,32 @@
     0% 14px
   );
   box-shadow:
-    inset 0 1px 0 rgba(0, 245, 212, 0.32),
-    inset 0 0 28px rgba(0, 229, 255, 0.07);
+    inset 0 1px 0 rgba(240, 253, 255, 0.46),
+    inset 0 0 28px rgba(0, 229, 255, 0.08);
 }
 
 .liquid-glass-dropdown {
-  background: linear-gradient(
-    162deg,
-    rgba(5, 17, 32, 0.97) 0%,
-    rgba(2, 7, 16, 0.99) 100%
-  );
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  border: 1px solid rgba(0, 245, 212, 0.36);
+  background:
+    linear-gradient(128deg, rgba(240, 253, 255, 0.12) 0%, transparent 32%),
+    linear-gradient(
+      162deg,
+      rgba(10, 34, 62, 0.50) 0%,
+      rgba(4, 16, 34, 0.62) 100%
+    );
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  border: 1px solid rgba(165, 243, 252, 0.44);
   box-shadow:
-    0 24px 56px -14px rgba(0, 0, 0, 0.95),
+    0 24px 56px -14px rgba(0, 0, 0, 0.84),
     0 0 28px -8px rgba(0, 229, 255, 0.28),
-    inset 0 1px 0 rgba(0, 245, 212, 0.26);
+    inset 0 1px 0 rgba(240, 253, 255, 0.44);
 }
 
 .sb-hologlass-btn--rose,
 .sb-hologlass-btn--red,
 .xeno-cmd-btn-rose {
   --sb-tile-rgb: 244, 63, 94;
-  background-color: #260711;
+  background-color: rgba(58, 12, 26, 0.48);
   color: #ffffff;
   border-color: rgba(244, 63, 94, 0.78);
 }
@@ -1128,21 +1139,21 @@
 
 .xeno-cmd-btn-emerald {
   --sb-tile-rgb: 16, 185, 129;
-  background-color: #042118;
+  background-color: rgba(6, 44, 34, 0.44);
   color: #ffffff;
   border-color: rgba(16, 185, 129, 0.78);
 }
 
 .xeno-cmd-btn-purple {
   --sb-tile-rgb: 56, 189, 248;
-  background-color: #05162d;
+  background-color: rgba(8, 32, 62, 0.44);
   color: #ffffff;
   border-color: rgba(56, 189, 248, 0.76);
 }
 
 .xeno-cmd-btn-amber {
   --sb-tile-rgb: 45, 212, 191;
-  background-color: #041e24;
+  background-color: rgba(6, 42, 48, 0.44);
   color: #ffffff;
   border-color: rgba(45, 212, 191, 0.78);
 }
@@ -1289,16 +1300,20 @@
   }
 }
 
-/* Clean Credit Hub Cut-Corner Frame for The Arena — ZERO cyan radial blob over text */
+/* Translucent Emerald-Cut Frame for The Arena */
 .sb-arena-frame {
-  background: linear-gradient(
-    180deg,
-    rgba(6, 13, 24, 0.98) 0%,
-    rgba(3, 8, 16, 0.99) 100%
-  ) !important;
+  background:
+    linear-gradient(128deg, rgba(240, 253, 255, 0.10) 0%, transparent 28%),
+    linear-gradient(
+      180deg,
+      rgba(10, 34, 60, 0.34) 0%,
+      rgba(4, 16, 34, 0.44) 100%
+    ) !important;
+  backdrop-filter: blur(10px) saturate(142%);
+  -webkit-backdrop-filter: blur(10px) saturate(142%);
   box-shadow:
-    inset 0 1px 0 rgba(var(--sb-frame-rgb), 0.32),
-    0 12px 32px -18px rgba(0, 0, 0, 0.92) !important;
+    inset 0 1px 0 rgba(240, 253, 255, 0.46),
+    0 12px 32px -18px rgba(0, 0, 0, 0.78) !important;
 }
 
 /* ==========================================================================
@@ -1904,15 +1919,16 @@
 .xeno-holo-chamber {
   position: relative;
   background:
-    radial-gradient(95% 75% at 50% 0%, rgba(0, 245, 212, 0.11) 0%, rgba(4, 24, 34, 0.42) 45%, rgba(2, 6, 8, 0.98) 100%),
-    radial-gradient(60% 60% at 88% 92%, rgba(168, 85, 247, 0.12) 0%, transparent 72%),
-    #020608;
-  border: 1px solid rgba(0, 245, 212, 0.28);
+    linear-gradient(128deg, rgba(240, 253, 255, 0.10) 0%, transparent 28%),
+    radial-gradient(95% 75% at 50% 0%, rgba(0, 245, 212, 0.14) 0%, rgba(8, 34, 56, 0.34) 48%, rgba(4, 16, 32, 0.46) 100%);
+  backdrop-filter: blur(10px) saturate(145%);
+  -webkit-backdrop-filter: blur(10px) saturate(145%);
+  border: 1px solid rgba(165, 243, 252, 0.38);
   box-shadow:
-    inset 0 1px 0 rgba(0, 245, 212, 0.26),
-    inset 0 0 42px rgba(0, 229, 255, 0.06),
-    0 24px 64px -18px rgba(0, 0, 0, 0.96),
-    0 0 36px -14px rgba(0, 245, 212, 0.22);
+    inset 0 1px 0 rgba(240, 253, 255, 0.46),
+    inset 0 0 36px rgba(0, 229, 255, 0.08),
+    0 24px 64px -18px rgba(0, 0, 0, 0.80),
+    0 0 36px -14px rgba(0, 245, 212, 0.24);
 }
 
 /* ==========================================================================
@@ -2314,8 +2330,7 @@
 
 /* ==========================================================================
    ACCESSIBILITY: PREFERS-REDUCED-TRANSPARENCY OVERRIDES (APPLE HIG)
-   Replaces translucent glass with high-contrast solid dark surfaces so text
-   remains crisp and legible over any background.
+   Luminous high-contrast crystal glass fallback — readable and faceted, never solid black.
    ========================================================================== */
 @media (prefers-reduced-transparency: reduce) {
   .sb-hologlass-btn,
@@ -2332,7 +2347,9 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border-color: var(--sb-lg-border-strong) !important;
-    box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.92) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(235, 252, 255, 0.44),
+      0 16px 36px -10px rgba(0, 0, 0, 0.84) !important;
   }
 
   .sb-hologlass-btn::before,
@@ -2341,7 +2358,7 @@
   .sb-glass-tile::after,
   .xeno-cmd-btn::before,
   .xeno-cmd-btn::after {
-    opacity: 0.18 !important;
+    opacity: 0.22 !important;
   }
 
   .sb-hologlass-btn,
@@ -2354,7 +2371,7 @@
   .sb-hologlass-btn--selected,
   .sb-glass-tile--active,
   .xeno-cmd-btn-active {
-    background: #10243b !important;
+    background: linear-gradient(164deg, rgba(16, 48, 80, 0.82) 0%, rgba(7, 26, 48, 0.88) 100%) !important;
     border-color: rgba(var(--sb-tile-rgb), 0.95) !important;
     color: #ffffff !important;
   }

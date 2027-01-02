@@ -700,7 +700,7 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
                 triggerHaptic("selection");
                 loadFeed(true);
               }}
-              className="px-4 py-2 bg-[#04141d] hover:bg-[#072433] border border-[#00f5d4]/50 text-[#00f5d4] font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shrink-0 self-start sm:self-center"
+              className="sb-crystal-cut px-4 py-2 bg-[#08263e]/48 hover:bg-[#0c3656]/62 border border-[#00f5d4]/50 text-[#00f5d4] font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shrink-0 self-start sm:self-center"
             >
               Retry
             </button>
@@ -840,7 +840,7 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
                           return (
                             <span
                               key={code}
-                              className="px-2 py-1 text-xs font-mono text-cyan-100 bg-[#04141d]/90 border border-[#00f5d4]/25"
+                              className="px-2 py-1 text-xs font-mono text-cyan-100 bg-[#08263e]/48 border border-[#00f5d4]/30"
                             >
                               Item {clean}
                               {label ? ` — ${label}` : ""}
@@ -869,7 +869,7 @@ export const WhatChangedHome: React.FC<WhatChangedHomeProps> = ({
                         href={selectedRow.filingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3.5 py-2 bg-[#04141d] hover:bg-[#072433] border border-[#00f5d4]/45 text-[#00f5d4] font-mono text-xs font-semibold uppercase tracking-wider transition-colors inline-flex items-center gap-1.5"
+                        className="sb-crystal-cut px-3.5 py-2 bg-[#08263e]/48 hover:bg-[#0c3656]/62 border border-[#00f5d4]/45 text-[#00f5d4] font-mono text-xs font-semibold uppercase tracking-wider transition-colors inline-flex items-center gap-1.5"
                       >
                         <span>SEC Filing</span>
                         <ExternalLink className="w-3.5 h-3.5" />

@@ -106,7 +106,7 @@ export const TradeScreenerPanel: React.FC<TradeScreenerPanelProps> = ({
   const badgeStyle = getActionBadgeStyle();
 
   return (
-    <div className="w-full bg-[#040e1a] border border-cyan-500/40 alien-block-cut shadow-xl shadow-cyan-950/40 overflow-hidden font-martian text-white space-y-0">
+    <div className="w-full sb-arena-crystal-panel sb-accent-cyan overflow-hidden font-martian text-white space-y-0">
       {/* ========================================================================= */}
       {/* BEGINNER-FRIENDLY "BUY / SELL / HOLD" SIGNAL BANNER */}
       {/* ========================================================================= */}

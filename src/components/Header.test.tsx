@@ -447,5 +447,68 @@ describe("Header reliability status indicator and DataStatusPanel", () => {
     expect(statusBtn.getAttribute("data-status-severity")).toBe("fresh");
     expect(statusBtn.textContent).not.toMatch(/Senate|Form 4|unavailable/i);
   });
+
+  it("does not contradict fresh SEC and Market timestamps with 'News feed delayed' in the header while keeping News honestly delayed in DataStatusPanel", async () => {
+    const payload = {
+      market: {
+        status: "fresh",
+        stale: false,
+        source: "Yahoo Finance",
+        data_age_seconds: 8,
+        updated_at: "2026-12-29T06:00:04Z",
+      },
+      sec: {
+        status: "fresh",
+        stale: false,
+        source: "SEC EDGAR",
+        data_age_seconds: 180,
+        updated_at: "2026-12-29T05:57:12Z",
+      },
+      news: {
+        status: "delayed",
+        stale: true,
+        source: "Financial News RSS",
+        data_age_seconds: 14400,
+        updated_at: "2026-12-29T02:00:12Z",
+      },
+      server_time: "2026-12-29T06:00:12Z",
+    };
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () =>
+        new Response(JSON.stringify(payload), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+    );
+
+    render(
+      <>
+        <Header
+          onOpenSearch={vi.fn()}
+          onOpenAiAssistant={vi.fn()}
+          onOpenLinktree={vi.fn()}
+          onOpenShare={vi.fn()}
+          onOpenAuth={vi.fn()}
+          onOpenDataStatus={vi.fn()}
+          onSelectTab={vi.fn()}
+        />
+        <DataStatusPanel isOpen={true} onClose={vi.fn()} />
+      </>
+    );
+
+    const statusBtn = await waitFor(() =>
+      screen.getByRole("button", {
+        name: /data feed status: sec data updated 3 min ago/i,
+      })
+    );
+    expect(statusBtn.getAttribute("data-status-severity")).toBe("fresh");
+    expect(statusBtn.textContent).not.toMatch(/News feed delayed|unavailable/i);
+
+    await waitFor(() => {
+      const delayedBadges = document.querySelectorAll('[data-feed-status="delayed"]');
+      expect(delayedBadges.length).toBeGreaterThanOrEqual(1);
+    });
+  });
 });
 

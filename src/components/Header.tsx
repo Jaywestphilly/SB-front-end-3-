@@ -286,15 +286,19 @@ export function formatLiveStatusButton(
     const coreKeys = new Set(["market", "sec"]);
     const marketFresh = classifySourceState(statusData.market) === "fresh";
     const secFresh = classifySourceState(statusData.sec) === "fresh";
-    // Senate, House, and Form 4 stay in the data panel. They are not a header
-    // alarm when the feed was never requested, or when market and SEC are fresh.
+    // Secondary / on-demand feeds (Senate, House, Form 4, 13F, News RSS, Space telemetry)
+    // remain truthfully reported per-source inside DataStatusPanel. They must not override
+    // the top header status capsule when core Market and SEC feeds are verified fresh.
     const headerDegraded =
       marketFresh && secFresh
         ? degraded.filter(
             (d) =>
               d.key !== "senate_disclosures" &&
               d.key !== "house_disclosures" &&
-              d.key !== "form4_insider"
+              d.key !== "form4_insider" &&
+              d.key !== "sec_13f" &&
+              d.key !== "news" &&
+              d.key !== "dyson"
           )
         : degraded;
 
@@ -302,12 +306,14 @@ export function formatLiveStatusButton(
       const refMs = statusData.server_time ? Date.parse(statusData.server_time) : Date.now();
       const secAgeSec = getSourceAgeSeconds(statusData.sec, refMs);
       const marketAgeSec = getSourceAgeSeconds(statusData.market, refMs);
+      const secSrc = statusData.sec?.source || "SEC EDGAR";
+      const mktSrc = statusData.market?.source || "Market feed";
       if (secAgeSec !== null) {
         return {
           label: `SEC data updated ${formatQuietAge(secAgeSec)}`,
           severity: "fresh",
           isStale: false,
-          title: "Market and SEC feeds are fresh. On-demand disclosure status is in the data panel.",
+          title: `Verified via /api/v1/data-status · ${secSrc} & ${mktSrc} fresh — click for all feed timestamps`,
         };
       }
       if (marketAgeSec !== null) {
@@ -315,14 +321,14 @@ export function formatLiveStatusButton(
           label: `Market data updated ${formatQuietAge(marketAgeSec)}`,
           severity: "fresh",
           isStale: false,
-          title: "Market and SEC feeds are fresh. On-demand disclosure status is in the data panel.",
+          title: `Verified via /api/v1/data-status · ${mktSrc} & ${secSrc} fresh — click for all feed timestamps`,
         };
       }
       return {
         label: "Data feeds fresh",
         severity: "fresh",
         isStale: false,
-        title: "Market and SEC feeds are fresh. On-demand disclosure status is in the data panel.",
+        title: `Verified via /api/v1/data-status · ${mktSrc} & ${secSrc} fresh — click for all feed timestamps`,
       };
     }
 
@@ -419,7 +425,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const fetchDataStatus = useCallback(async () => {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
     useMarketStore.getState().setSharedDataStatus({ loading: true });
     try {
       const res = await fetch("/api/v1/data-status", {
@@ -837,7 +843,7 @@ export const Header: React.FC<HeaderProps> = ({
               <CrystalFacetsOverlay />
               <Target className="w-4.5 h-4.5 text-[#5efce8] shrink-0 drop-shadow-[0_0_8px_rgba(0,245,212,0.8)]" aria-hidden="true" />
               <span className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">THE ARENA</span>
-              <span className="ml-auto sb-crystal-gem-pill sb-x-chip inline-flex items-center justify-center bg-[#062a34]/90 text-[#67f8e8] text-[10px] font-mono font-extrabold tracking-[0.08em] whitespace-nowrap">
+              <span className="ml-auto sb-crystal-gem-pill sb-x-chip inline-flex items-center justify-center bg-[#083044]/52 text-[#67f8e8] text-[10px] font-mono font-extrabold tracking-[0.08em] whitespace-nowrap">
                 90s SIM
               </span>
             </a>

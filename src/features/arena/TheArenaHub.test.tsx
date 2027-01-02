@@ -541,7 +541,7 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(css).toContain(".sb-hologlass-btn--red");
     expect(css).toContain(".sb-hologlass-btn--selected");
     expect(css).toContain(".sb-arena-action-btn");
-    expect(css).toContain("rgba(6, 15, 28, 0.94)");
+    expect(css).toContain("rgba(10, 34, 62, 0.72)");
     expect(css).toContain(".arena-explosion-ring-outer");
     expect(css).toContain(".arena-explosion-shard");
     expect(css).toContain(".arena-tp-ring");
@@ -561,12 +561,12 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
     expect(indexCss).not.toContain("html.day-mode");
     expect(indexCss).not.toContain(".day-mode");
 
-    // Mobile Safari / WebView white-on-white guard: dedicated dark obsidian background-color, appearance:none, transparent ::before border ring (zero mask-composite fill hazard), and zero calc() inside rgba()
-    expect(css).toContain("background-color: #051120;");
-    expect(css).toContain("background-color: #042118;");
-    expect(css).toContain("background-color: #260711;");
-    expect(css).toContain("background-color: #05162d;");
-    expect(css).toContain("background-color: #041e24;");
+    // Mobile Safari / WebView white-on-white guard: dedicated translucent dark crystal background-color, appearance:none, transparent ::before border ring (zero mask-composite fill hazard), and zero calc() inside rgba()
+    expect(css).toContain("background-color: rgba(6, 40, 48, 0.44);");
+    expect(css).toContain("background-color: rgba(6, 44, 34, 0.44);");
+    expect(css).toContain("background-color: rgba(58, 12, 26, 0.48);");
+    expect(css).toContain("background-color: rgba(8, 32, 62, 0.44);");
+    expect(css).toContain("background-color: rgba(6, 42, 48, 0.44);");
     expect(css).toContain("-webkit-appearance: none;");
     expect(css).toContain("background: transparent;");
     expect(css).not.toMatch(/rgba\([^)]*calc\(/);

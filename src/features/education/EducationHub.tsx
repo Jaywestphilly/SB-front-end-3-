@@ -139,14 +139,14 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
                 {featuredTrack.description}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-xs font-mono text-slate-300">
-                <div className="bg-black/45 border border-[#00f5d4]/25 px-3 py-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-xs font-mono text-slate-200">
+                <div className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2">
                   5 ordered lessons &bull; plain English
                 </div>
-                <div className="bg-black/45 border border-[#00f5d4]/25 px-3 py-2">
+                <div className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2">
                   6 tool categories &bull; 3 copyable prompts
                 </div>
-                <div className="bg-black/45 border border-[#00f5d4]/25 px-3 py-2">
+                <div className="sb-crystal-cut sb-crystal-cut--diamond px-3 py-2">
                   One 10-minute exercise per lesson
                 </div>
               </div>
@@ -223,7 +223,7 @@ export const EducationHub: React.FC<EducationHubProps> = ({ onSelectTab }) => {
                         <div className="p-2 bg-[#00f5d4]/10 text-[#00f5d4] border border-[#00f5d4]/30 shrink-0">
                           <Icon className="w-4 h-4" />
                         </div>
-                        <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-slate-950/90 border border-[#00f5d4]/30 text-slate-200 shrink-0">
+                        <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-[#08243c]/48 border border-[#00f5d4]/35 text-cyan-100 shrink-0">
                           {track.badge}
                         </span>
                       </div>

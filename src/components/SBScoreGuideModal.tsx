@@ -33,7 +33,7 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
     <AnimatePresence>
       <div
         id="sb-score-guide-modal-backdrop"
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/62 backdrop-blur-md overflow-y-auto"
         onClick={onClose}
       >
         <motion.div
@@ -43,12 +43,12 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
           transition={{ duration: 0.2, ease: "easeOut" }}
           id="sb-score-guide-modal"
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-2xl bg-[#030d17] border border-cyan-500/50 alien-block-cut shadow-2xl shadow-cyan-950/60 p-5 md:p-6 text-cyan-100 max-h-[90vh] overflow-y-auto font-martian space-y-5"
+          className="sb-liquid-glass-modal sb-arena-crystal-panel relative w-full max-w-2xl border border-cyan-400/45 shadow-2xl shadow-cyan-950/50 p-5 md:p-6 text-cyan-100 max-h-[90vh] overflow-y-auto font-martian space-y-5"
         >
           {/* Header */}
           <div className="flex items-start justify-between border-b border-cyan-500/30 pb-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 alien-block-cut-sm bg-cyan-950 border border-cyan-400 text-cyan-300">
+              <div className="p-2 sb-crystal-cut sb-crystal-cut--cyan border border-cyan-400/60 text-cyan-200">
                 <Target className="w-5 h-5" />
               </div>
               <div>
@@ -95,71 +95,71 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {/* 1. Momentum */}
-              <div className="p-3 bg-black/60 border border-cyan-900/60 alien-block-cut-sm space-y-1.5 hover:border-cyan-500/40 transition-all">
+              <div className="p-3 sb-crystal-cut sb-crystal-cut--diamond space-y-1.5 hover:border-cyan-400/50 transition-all">
                 <div className="flex items-center justify-between text-xs font-mono font-bold">
-                  <span className="flex items-center gap-1.5 text-cyan-300">
+                  <span className="flex items-center gap-1.5 text-cyan-200">
                     <Activity className="w-3.5 h-3.5 text-cyan-400" />
                     1. Momentum
                   </span>
                   <span className="text-emerald-400 font-black">25 PTS MAX</span>
                 </div>
-                <p className="text-[11px] text-neutral-300 leading-relaxed">
+                <p className="text-[11px] text-slate-200 leading-relaxed">
                   Evaluates 14-period RSI and 1D net change. Optimal points awarded in the healthy bullish acceleration zone (RSI 50–70). Docks points for overbought (&gt;70) or severe downside momentum (&lt;30).
                 </p>
               </div>
 
               {/* 2. Trend & SMAs */}
-              <div className="p-3 bg-black/60 border border-cyan-900/60 alien-block-cut-sm space-y-1.5 hover:border-cyan-500/40 transition-all">
+              <div className="p-3 sb-crystal-cut sb-crystal-cut--diamond space-y-1.5 hover:border-cyan-400/50 transition-all">
                 <div className="flex items-center justify-between text-xs font-mono font-bold">
-                  <span className="flex items-center gap-1.5 text-cyan-300">
-                    <TrendingUp className="w-3.5 h-3.5 text-blue-400" />
+                  <span className="flex items-center gap-1.5 text-cyan-200">
+                    <TrendingUp className="w-3.5 h-3.5 text-sky-400" />
                     2. Trend Alignment
                   </span>
                   <span className="text-emerald-400 font-black">25 PTS MAX</span>
                 </div>
-                <p className="text-[11px] text-neutral-300 leading-relaxed">
+                <p className="text-[11px] text-slate-200 leading-relaxed">
                   Tests price against <strong>20-Day</strong>, <strong>50-Day</strong>, and <strong>200-Day SMAs</strong>. Full 25 points awarded when price is stacked above all three key moving averages.
                 </p>
               </div>
 
               {/* 3. Relative Strength */}
-              <div className="p-3 bg-black/60 border border-cyan-900/60 alien-block-cut-sm space-y-1.5 hover:border-cyan-500/40 transition-all">
+              <div className="p-3 sb-crystal-cut sb-crystal-cut--diamond space-y-1.5 hover:border-cyan-400/50 transition-all">
                 <div className="flex items-center justify-between text-xs font-mono font-bold">
-                  <span className="flex items-center gap-1.5 text-cyan-300">
-                    <Target className="w-3.5 h-3.5 text-purple-400" />
+                  <span className="flex items-center gap-1.5 text-cyan-200">
+                    <Target className="w-3.5 h-3.5 text-emerald-400" />
                     3. 52-Week Range
                   </span>
                   <span className="text-emerald-400 font-black">20 PTS MAX</span>
                 </div>
-                <p className="text-[11px] text-neutral-300 leading-relaxed">
+                <p className="text-[11px] text-slate-200 leading-relaxed">
                   Calculates where current price sits in its 52-week corridor (`Low52` vs `High52`). Scores highest when consolidating or breaking out in the <strong>70th–95th percentile</strong>.
                 </p>
               </div>
 
               {/* 4. Volume Confirmation */}
-              <div className="p-3 bg-black/60 border border-cyan-900/60 alien-block-cut-sm space-y-1.5 hover:border-cyan-500/40 transition-all">
+              <div className="p-3 sb-crystal-cut sb-crystal-cut--diamond space-y-1.5 hover:border-cyan-400/50 transition-all">
                 <div className="flex items-center justify-between text-xs font-mono font-bold">
-                  <span className="flex items-center gap-1.5 text-cyan-300">
-                    <BarChart3 className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="flex items-center gap-1.5 text-cyan-200">
+                    <BarChart3 className="w-3.5 h-3.5 text-teal-300" />
                     4. Volume Accumulation
                   </span>
                   <span className="text-emerald-400 font-black">15 PTS MAX</span>
                 </div>
-                <p className="text-[11px] text-neutral-300 leading-relaxed">
+                <p className="text-[11px] text-slate-200 leading-relaxed">
                   Compares current volume to 30-day average volume. High-volume green days (&gt;1.2x average) trigger institutional accumulation points.
                 </p>
               </div>
 
               {/* 5. Volatility */}
-              <div className="p-3 bg-black/60 border border-cyan-900/60 alien-block-cut-sm space-y-1.5 hover:border-cyan-500/40 transition-all sm:col-span-2">
+              <div className="p-3 sb-crystal-cut sb-crystal-cut--diamond space-y-1.5 hover:border-cyan-400/50 transition-all sm:col-span-2">
                 <div className="flex items-center justify-between text-xs font-mono font-bold">
-                  <span className="flex items-center gap-1.5 text-cyan-300">
-                    <Zap className="w-3.5 h-3.5 text-yellow-400" />
+                  <span className="flex items-center gap-1.5 text-cyan-200">
+                    <Zap className="w-3.5 h-3.5 text-[#00f5d4]" />
                     5. Price Stability & Volatility
                   </span>
                   <span className="text-emerald-400 font-black">15 PTS MAX</span>
                 </div>
-                <p className="text-[11px] text-neutral-300 leading-relaxed">
+                <p className="text-[11px] text-slate-200 leading-relaxed">
                   Measures historical price variance across intraday sparklines. Controlled, orderly trending price action earns maximum stability points.
                 </p>
               </div>
@@ -209,15 +209,15 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
                     </td>
                   </tr>
 
-                  <tr className="bg-amber-950/20 hover:bg-amber-950/35">
-                    <td className="p-2.5 font-black text-amber-400">40 – 59</td>
-                    <td className="p-2.5 font-bold text-amber-300">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/60 text-amber-300">
-                        <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]" />
-                        YELLOW (NEUTRAL)
+                  <tr className="bg-teal-950/20 hover:bg-teal-950/35">
+                    <td className="p-2.5 font-black text-teal-300">40 – 59</td>
+                    <td className="p-2.5 font-bold text-teal-200">
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-teal-500/20 border border-teal-400/60 text-teal-200">
+                        <span className="w-2 h-2 rounded-full bg-teal-300 shadow-[0_0_6px_#2dd4bf]" />
+                        TEAL (NEUTRAL)
                       </span>
                     </td>
-                    <td className="p-2.5 text-neutral-300">
+                    <td className="p-2.5 text-slate-200">
                       Consolidation channel, range-bound price action, or mixed technical momentum readings.
                     </td>
                   </tr>
@@ -230,7 +230,7 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
                         RED (BEARISH / CAUTION)
                       </span>
                     </td>
-                    <td className="p-2.5 text-neutral-300">
+                    <td className="p-2.5 text-slate-200">
                       Structural breakdown below key moving averages, negative relative strength, or heavy distribution.
                     </td>
                   </tr>
@@ -248,14 +248,14 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
               {/* Day Trading */}
-              <div className="p-3 bg-black/60 border border-cyan-900/60 alien-block-cut-sm space-y-1.5">
+              <div className="p-3 sb-crystal-cut sb-crystal-cut--diamond space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-mono font-bold text-cyan-200">
                   <span>DAY TRADING</span>
-                  <span className="text-[10px] px-1.5 py-0.5 bg-cyan-950 text-cyan-400 border border-cyan-800 rounded">
+                  <span className="text-[10px] px-1.5 py-0.5 bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
                     INTRADAY
                   </span>
                 </div>
-                <ul className="text-[11px] text-neutral-300 space-y-1 leading-relaxed">
+                <ul className="text-[11px] text-slate-200 space-y-1 leading-relaxed">
                   <li>
                     <strong className="text-emerald-400">Green (75-100):</strong> Best for intraday momentum breakout continuations and high relative volume surges.
                   </li>
@@ -263,7 +263,7 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
                     <strong className="text-cyan-400">Blue (60-74):</strong> Ideal for dip buys near VWAP or 9/20 EMA support.
                   </li>
                   <li>
-                    <strong className="text-amber-400">Yellow (40-59):</strong> Chop zone; trade quick mean-reversion scalps between support & resistance.
+                    <strong className="text-teal-300">Teal (40-59):</strong> Chop zone; trade quick mean-reversion scalps between support & resistance.
                   </li>
                   <li>
                     <strong className="text-rose-400">Red (&lt;40):</strong> Short bias or avoid long intraday positions due to breakdown risk.
@@ -272,14 +272,14 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
               </div>
 
               {/* Swing Trading */}
-              <div className="p-3 bg-black/60 border border-cyan-900/60 alien-block-cut-sm space-y-1.5">
+              <div className="p-3 sb-crystal-cut sb-crystal-cut--diamond space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-mono font-bold text-cyan-200">
                   <span>SWING TRADING</span>
-                  <span className="text-[10px] px-1.5 py-0.5 bg-cyan-950 text-cyan-400 border border-cyan-800 rounded">
+                  <span className="text-[10px] px-1.5 py-0.5 bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
                     3–15 DAYS
                   </span>
                 </div>
-                <ul className="text-[11px] text-neutral-300 space-y-1 leading-relaxed">
+                <ul className="text-[11px] text-slate-200 space-y-1 leading-relaxed">
                   <li>
                     <strong className="text-emerald-400">Green (75-100):</strong> Prime swing setup; moving averages stacked bullishly with momentum tailwind.
                   </li>
@@ -287,7 +287,7 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
                     <strong className="text-cyan-400">Blue (60-74):</strong> High quality accumulation swing; enter on pullbacks to the 20-Day SMA.
                   </li>
                   <li>
-                    <strong className="text-amber-400">Yellow (40-59):</strong> Wait for breakout confirmation above resistance before scaling in.
+                    <strong className="text-teal-300">Teal (40-59):</strong> Wait for breakout confirmation above resistance before scaling in.
                   </li>
                   <li>
                     <strong className="text-rose-400">Red (&lt;40):</strong> Unfavorable for long swings; high risk of multi-day drift lower.
@@ -296,14 +296,14 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
               </div>
 
               {/* Long-Term Hold */}
-              <div className="p-3 bg-black/60 border border-cyan-900/60 alien-block-cut-sm space-y-1.5">
+              <div className="p-3 sb-crystal-cut sb-crystal-cut--diamond space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-mono font-bold text-cyan-200">
                   <span>LONG-TERM HOLD</span>
-                  <span className="text-[10px] px-1.5 py-0.5 bg-cyan-950 text-cyan-400 border border-cyan-800 rounded">
+                  <span className="text-[10px] px-1.5 py-0.5 bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
                     MONTHS–YEARS
                   </span>
                 </div>
-                <ul className="text-[11px] text-neutral-300 space-y-1 leading-relaxed">
+                <ul className="text-[11px] text-slate-200 space-y-1 leading-relaxed">
                   <li>
                     <strong className="text-emerald-400">Green (75-100):</strong> Premium macro health; asset is leading the market above 200D SMA.
                   </li>
@@ -311,7 +311,7 @@ export const SBScoreGuideModal: React.FC<SBScoreGuideModalProps> = ({
                     <strong className="text-cyan-400">Blue (60-74):</strong> Steady accumulation zone; favorable dollar-cost averaging (DCA) territory.
                   </li>
                   <li>
-                    <strong className="text-amber-400">Yellow (40-59):</strong> Neutral holding phase; retain core allocation, pause new additions.
+                    <strong className="text-teal-300">Teal (40-59):</strong> Neutral holding phase; retain core allocation, pause new additions.
                   </li>
                   <li>
                     <strong className="text-rose-400">Red (&lt;40):</strong> Fundamental or technical deterioration; consider trimming or hedging.

@@ -147,7 +147,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
   return (
     <>
       {/* Modal Top Header (Symbol, Name, Crystal Jewel Actions) */}
-      <div className="flex items-center justify-between gap-3 p-3.5 sm:p-5 pb-3.5 border-b border-[#88eeff]/20 relative z-10 bg-gradient-to-b from-[#071824]/92 via-[#04101a]/88 to-[#030b14]/82 backdrop-blur-xl">
+      <div className="flex items-center justify-between gap-3 p-3.5 sm:p-5 pb-3.5 border-b border-[#88eeff]/25 relative z-10 bg-gradient-to-b from-[#0a2640]/42 via-[#061c34]/36 to-[#041428]/32 backdrop-blur-md">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -331,7 +331,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
                       : `Past ${timeframe}`}
                 </span>
                 {isHovered && hoveredPoint && (
-                  <span className="sb-crystal-gem-pill text-xs text-[#c7ffff] font-mono bg-[#051a26]/90 px-2.5 py-0.5 border border-[#00f5d4]/45">
+                  <span className="sb-crystal-gem-pill text-xs text-[#c7ffff] font-mono bg-[#082840]/52 px-2.5 py-0.5 border border-[#00f5d4]/45">
                     {formatChartTooltipDateEt(hoveredPoint, timeframe)}
                   </span>
                 )}
@@ -354,7 +354,7 @@ export const StockHeader: React.FC<StockHeaderProps> = ({
             {stock.tags.slice(0, 4).map((tag, idx) => (
               <span
                 key={idx}
-                className="sb-crystal-gem-pill text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 bg-[#061824]/85 border border-[#88eeff]/30 text-cyan-100/95"
+                className="sb-crystal-gem-pill text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 bg-[#08263e]/46 border border-[#88eeff]/35 text-cyan-100/95"
               >
                 {tag}
               </span>
