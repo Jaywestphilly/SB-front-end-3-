@@ -82,6 +82,11 @@ import {
   normalizeIsoTimestamp,
 } from './server/dataStatusService.js';
 import {
+  attachFundamentalsToWatchlistStock,
+  getCachedFundamentals,
+  refreshFundamentalsCache,
+} from './server/fundamentalsService.js';
+import {
   BENCHMARK_ANSWER_FORMAT,
   BENCHMARK_METHODOLOGY,
   getBenchmarkCounts,
@@ -5412,7 +5417,8 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
     const det = computeDeterministicSignal({ ...canonicalStock, quant } as any);
     const sigObj = calculateStockBlocSignal(canonicalStock as any, quant);
 
-    const enrichedStock = {
+    const fundamentalsCache = getCachedFundamentals();
+    const enrichedStock = attachFundamentalsToWatchlistStock({
       ...canonicalStock,
       quant,
       sbScore: det.score,
@@ -5431,7 +5437,7 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
         }
       },
       last_updated: canonicalStock.last_updated || new Date().toISOString()
-    };
+    }, fundamentalsCache);
 
     if (isCsv) {
       const headers = ["Symbol", "Name", "Price", "Change", "PercentChange", "SBScore", "Bloc", "SignalLabel", "Volume"];
@@ -5465,13 +5471,18 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
 
   let watchlist = [...(data.watchlist || [])];
 
-  // Enrich every ticker with the exact same canonical quant metrics & deterministic sbScore (0-100)
+  const fundamentalsCache = getCachedFundamentals();
+  if ((!fundamentalsCache || fundamentalsCache.stale) && process.env.NODE_ENV !== 'test') {
+    void refreshFundamentalsCache().catch(() => {});
+  }
+
+  // Enrich every ticker with the exact same canonical quant metrics, deterministic sbScore (0-100), and official free fundamentals
   watchlist = watchlist.map(stock => {
     const quant = computeQuantMetrics(stock);
     const det = computeDeterministicSignal({ ...stock, quant });
     const sigObj = calculateStockBlocSignal(stock, quant);
     const resolvedBloc = stock.bloc || stock.category || "tsunami";
-    return {
+    return attachFundamentalsToWatchlistStock({
       ...stock,
       quant,
       sbScore: det.score,
@@ -5489,7 +5500,7 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
           volatility: det.volatility.points
         }
       }
-    };
+    }, fundamentalsCache);
   });
 
   if (blocQuery && blocQuery !== 'all') {
@@ -5535,12 +5546,75 @@ app.get(['/api/data/market', '/api/data/market.csv'], requireX402Payment(), asyn
     source: data.source && !data.source.toLowerCase().includes("yahoo") ? data.source : "Third-party market data feed",
     total_assets: watchlist.length,
     bloc_filter: blocQuery || "all",
+    fundamentals_updated_at: fundamentalsCache?.updated_at ?? null,
+    fundamentals_stale: fundamentalsCache?.stale ?? true,
+    fundamentals_stale_label: fundamentalsCache?.stale_label ?? null,
+    fundamentals_coverage: fundamentalsCache?.coverage ?? null,
     watchlist
   };
 
   res.setHeader('Cache-Control', 'no-store, private');
   res.setHeader('X-Data-As-Of', updatedAt);
   return res.json(responseData);
+});
+
+// Official Free Fundamentals API (SEC EDGAR + FINRA Biweekly Short Interest + 1Y OLS Beta vs SPY)
+app.get(['/api/v1/fundamentals', '/api/fundamentals'], (_req, res) => {
+  const cache = getCachedFundamentals();
+  if (!cache) {
+    res.setHeader('Cache-Control', 'no-store, private');
+    return res.status(503).json({
+      status: 'unavailable',
+      message: 'Fundamentals cache has not been built yet.',
+    });
+  }
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.setHeader('X-Data-As-Of', cache.updated_at);
+  return res.json({
+    status: cache.stale ? 'stale' : 'fresh',
+    updated_at: cache.updated_at,
+    cached_date: cache.cached_date,
+    stale: cache.stale,
+    stale_label: cache.stale_label,
+    sources: cache.sources,
+    rules: {
+      pe_negative_eps: cache.pe_negative_eps_rule,
+      dividend_nonpayer: cache.dividend_nonpayer_rule,
+      beta: cache.beta_rule,
+      short_interest: cache.short_interest_rule,
+    },
+    coverage: cache.coverage,
+    tickers: cache.tickers,
+  });
+});
+
+app.get(['/api/v1/fundamentals/:symbol', '/api/fundamentals/:symbol'], (req, res) => {
+  const sym = String(req.params.symbol || '').trim().toUpperCase();
+  if (!sym || !isValidSymbolFormat(sym)) {
+    return res.status(400).json({
+      status: 'error',
+      code: 'INVALID_SYMBOL',
+      message: 'Invalid ticker symbol format.',
+    });
+  }
+  const cache = getCachedFundamentals();
+  const record = cache?.tickers?.[sym];
+  if (!cache || !record) {
+    return res.status(404).json({
+      status: 'not_found',
+      symbol: sym,
+      message: `No cached fundamentals available for ${sym}.`,
+    });
+  }
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.setHeader('X-Data-As-Of', cache.updated_at);
+  return res.json({
+    status: cache.stale ? 'stale' : 'fresh',
+    updated_at: cache.updated_at,
+    stale: cache.stale,
+    stale_label: cache.stale_label,
+    ticker: record,
+  });
 });
 
 const secReadinessMiddleware = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -5708,6 +5782,16 @@ const handleDataStatusRequest = async (req: express.Request, res: express.Respon
     });
 
     const sources = getTrackedSourcesSnapshot(nowMs);
+    const fundamentalsCache = getCachedFundamentals();
+    const fundamentalsEntry = evaluateFeedFreshness({
+      updatedAt: fundamentalsCache?.updated_at ?? null,
+      lastSuccessfulUpdate: fundamentalsCache?.updated_at ?? null,
+      source: 'SEC EDGAR XBRL + FINRA Short Interest + 1Y Beta',
+      thresholdSeconds: 24 * 60 * 60,
+      nowMs,
+      unavailable: !fundamentalsCache,
+      explicitDelayed: Boolean(fundamentalsCache?.stale && fundamentalsCache?.updated_at),
+    });
 
     res.setHeader('Cache-Control', 'public, max-age=30');
     return res.status(200).json({
@@ -5715,6 +5799,7 @@ const handleDataStatusRequest = async (req: express.Request, res: express.Respon
       sec: secEntry,
       dyson: dysonEntry,
       news: newsEntry,
+      fundamentals: fundamentalsEntry,
       sources,
       server_time: serverTime
     });

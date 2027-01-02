@@ -29,6 +29,7 @@ import { TAB_TO_ROUTE } from "../app/router";
 import { AccountMenuChip } from "./AccountMenuChip";
 import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 import { OpticalHudBackdrop } from "./ui/OpticalHudBackdrop";
+import { useMarketStore } from "../stores/marketStore";
 
 const isPlainLeftClick = (e: React.MouseEvent<HTMLAnchorElement>) =>
   !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
@@ -76,6 +77,7 @@ export interface DataStatusResponse {
   sec?: CoreSourceStatus;
   dyson?: CoreSourceStatus;
   news?: CoreSourceStatus;
+  fundamentals?: CoreSourceStatus;
   sources?: {
     sec_13f?: CoreSourceStatus;
     form4_insider?: CoreSourceStatus;
@@ -418,6 +420,7 @@ export const Header: React.FC<HeaderProps> = ({
   const fetchDataStatus = useCallback(async () => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 6000);
+    useMarketStore.getState().setSharedDataStatus({ loading: true });
     try {
       const res = await fetch("/api/v1/data-status", {
         signal: controller.signal,
@@ -428,9 +431,19 @@ export const Header: React.FC<HeaderProps> = ({
       const json = (await res.json()) as DataStatusResponse;
       setDataStatus(json);
       setStatusError(false);
+      useMarketStore.getState().setSharedDataStatus({
+        data: json,
+        error: false,
+        loading: false,
+      });
     } catch {
       clearTimeout(timeoutId);
       setStatusError(true);
+      useMarketStore.getState().setSharedDataStatus({
+        data: null,
+        error: true,
+        loading: false,
+      });
     } finally {
       setStatusLoading(false);
     }

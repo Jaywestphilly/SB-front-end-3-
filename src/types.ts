@@ -49,6 +49,68 @@ export interface ChartSummary {
   low52: number | null;
 }
 
+export interface StockFundamentalsMeta {
+  cik?: string | null;
+  edgarBrowseUrl?: string | null;
+  cacheUpdatedAt?: string | null;
+  cacheStale?: boolean;
+  cacheStaleLabel?: string | null;
+  marketCap?: {
+    value: number | null;
+    sharesOutstanding: number;
+    filingDate: string;
+    periodEnd: string;
+    accessionNumber: string;
+    form: string;
+    priceTimestamp: string | null;
+    label: string;
+    source: string;
+    secFilingUrl: string;
+  } | null;
+  pe?: {
+    value: number | null;
+    status: "positive" | "negative_eps" | "unavailable";
+    epsTtm: number | null;
+    filingDate?: string | null;
+    periodEnd?: string | null;
+    accessionNumber?: string | null;
+    form?: string | null;
+    method?: string | null;
+    rule: string;
+    source: string;
+    secFilingUrl?: string | null;
+  } | null;
+  dividend?: {
+    yieldPct: number | null;
+    status: "payer" | "verified_nonpayer" | "unavailable";
+    dpsTtm: number | null;
+    filingDate?: string | null;
+    periodEnd?: string | null;
+    accessionNumber?: string | null;
+    source: string;
+    secFilingUrl?: string | null;
+  } | null;
+  beta?: {
+    value: number;
+    sampleCount: number;
+    dateRange: string;
+    benchmark: "SPY";
+    formula: string;
+    source: string;
+  } | null;
+  shortInterest?: {
+    sharesShort: number;
+    percentOfSecShares: number | null;
+    daysToCover: number | null;
+    averageDailyVolume: number | null;
+    changePercent: number | null;
+    settlementDate: string;
+    delayedLabel: "Delayed (Biweekly)";
+    source: string;
+    sourceUrl: string;
+  } | null;
+}
+
 export interface StockTicker {
   symbol: string;
   name: string;
@@ -61,9 +123,13 @@ export interface StockTicker {
   history: Partial<Record<TimeFrame, PricePoint[]>>;
   marketCap: string;
   peRatio?: string;
+  peStatus?: "positive" | "negative_eps" | "unavailable";
   dividendYield?: string;
+  dividendStatus?: "payer" | "verified_nonpayer" | "unavailable";
   beta?: number;
   shortInterest?: number | string;
+  shortInterestShares?: number | null;
+  fundamentalsMeta?: StockFundamentalsMeta | null;
   dataSource?: string;
   high52: number;
   low52: number;
@@ -176,6 +242,8 @@ export interface ActiveSortBadge {
   freshnessLabel: string;
   sourceLabel: string;
   isStale: boolean;
+  detailLabel?: string | null;
+  unavailableLabel?: string | null;
 }
 
 export interface PaperTrade {

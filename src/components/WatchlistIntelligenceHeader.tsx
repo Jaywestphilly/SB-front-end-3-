@@ -21,6 +21,7 @@ import { triggerHaptic } from "../utils/haptics";
 import { SBScoreGuideModal } from "./SBScoreGuideModal";
 import { CrystalFacetsOverlay } from "./ui/CrystalSlab";
 import { ViewTab } from "../types";
+import { useMarketStore, SharedDataStatusSnapshot } from "../stores/marketStore";
 
 interface WatchlistIntelligenceHeaderProps {
   isSyncing: boolean;
@@ -33,6 +34,103 @@ interface WatchlistIntelligenceHeaderProps {
   onOpenAuth?: () => void;
 }
 
+export function resolveUnifiedWatchlistFreshness(params: {
+  marketDataUpdatedAt: string | null;
+  marketDataIsStale: boolean;
+  sharedDataStatus: SharedDataStatusSnapshot | null;
+  sharedDataStatusError: boolean;
+  sharedDataStatusLoading: boolean;
+}): {
+  label: string;
+  ageText: string;
+  severity: "fresh" | "delayed" | "unavailable" | "checking";
+  badgeClass: string;
+  minutesAgo: number | null;
+} {
+  const {
+    marketDataUpdatedAt,
+    marketDataIsStale,
+    sharedDataStatus,
+    sharedDataStatusError,
+    sharedDataStatusLoading,
+  } = params;
+
+  const marketRec = sharedDataStatus?.market;
+  const effectiveTs =
+    marketRec?.last_successful_fetch ||
+    marketRec?.updated_at ||
+    marketRec?.last_successful_update ||
+    marketDataUpdatedAt ||
+    null;
+
+  const base = effectiveTs ? getStockDataFreshness(effectiveTs) : null;
+
+  // 1. If /api/v1/data-status failed or explicitly reported market unavailable -> NEVER show LIVE FRESH
+  if (
+    sharedDataStatusError ||
+    marketRec?.status === "unavailable" ||
+    marketRec?.status === "down" ||
+    marketRec?.status === "error"
+  ) {
+    return {
+      label: "STATUS UNAVAILABLE",
+      ageText: base ? `Snapshot · ${base.ageText}` : "Unverified",
+      severity: "unavailable",
+      badgeClass: "bg-rose-950/60 text-rose-200 border-rose-500/45",
+      minutesAgo: base?.minutesAgo ?? null,
+    };
+  }
+
+  // 2. Initial loading before either status or market timestamp exists
+  if (sharedDataStatusLoading && !marketRec && !effectiveTs) {
+    return {
+      label: "CHECKING STATUS",
+      ageText: "Syncing",
+      severity: "checking",
+      badgeClass: "bg-sky-950/55 text-sky-200 border-sky-400/40",
+      minutesAgo: null,
+    };
+  }
+
+  // 3. Delayed / stale reported by either /api/v1/data-status OR watchlist sync
+  const isDelayedFromServer =
+    marketRec?.status === "delayed" ||
+    marketRec?.status === "stale" ||
+    marketRec?.status === "very_stale" ||
+    marketRec?.stale === true;
+
+  const isBaseFresh = base ? String(base.status).toUpperCase() === "FRESH" : false;
+
+  if (isDelayedFromServer || marketDataIsStale || (base && !isBaseFresh)) {
+    return {
+      label: "DELAYED",
+      ageText: base ? base.ageText : "Check status",
+      severity: "delayed",
+      badgeClass: "bg-sky-950/60 text-sky-200 border-sky-400/45",
+      minutesAgo: base?.minutesAgo ?? null,
+    };
+  }
+
+  // 4. Verified fresh from unified truth source
+  if (effectiveTs && base) {
+    return {
+      label: "LIVE FRESH",
+      ageText: base.ageText,
+      severity: "fresh",
+      badgeClass: "bg-emerald-950/60 text-emerald-300 border-emerald-500/40",
+      minutesAgo: base.minutesAgo,
+    };
+  }
+
+  return {
+    label: "STATUS UNAVAILABLE",
+    ageText: "No feed timestamp",
+    severity: "unavailable",
+    badgeClass: "bg-rose-950/60 text-rose-200 border-rose-500/45",
+    minutesAgo: null,
+  };
+}
+
 export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderProps> = ({
   isSyncing,
   onRefresh,
@@ -43,8 +141,15 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
   onSelectTab,
   onOpenAuth,
 }) => {
+  const { sharedDataStatus, sharedDataStatusError, sharedDataStatusLoading } = useMarketStore();
   const marketOpen = getMarketOpenStatus();
-  const freshness = getStockDataFreshness(marketDataUpdatedAt);
+  const freshness = resolveUnifiedWatchlistFreshness({
+    marketDataUpdatedAt,
+    marketDataIsStale,
+    sharedDataStatus,
+    sharedDataStatusError,
+    sharedDataStatusLoading,
+  });
   const [isSBGuideOpen, setIsSBGuideOpen] = useState(false);
   const [showScoreLegend, setShowScoreLegend] = useState(false);
 
@@ -63,10 +168,12 @@ export const WatchlistIntelligenceHeader: React.FC<WatchlistIntelligenceHeaderPr
               <span>{marketOpen.statusText}</span>
             </span>
 
-            {/* Data Freshness */}
+            {/* Data Freshness (Unified single truth with Header /api/v1/data-status) */}
             <span
+              data-testid="watchlist-freshness-badge"
+              data-freshness-severity={freshness.severity}
               className={`px-2.5 py-1 alien-block-cut-sm border text-[10px] font-martian font-bold flex items-center gap-1.5 tabular-telemetry ${freshness.badgeClass}`}
-              title={`Feed Provider: ${marketDataSource || "Verified Market Feed"}`}
+              title={`Feed Provider: ${sharedDataStatus?.market?.source || marketDataSource || "Verified Market Feed"}`}
             >
               <Clock className="w-3 h-3 text-current shrink-0" />
               <span>

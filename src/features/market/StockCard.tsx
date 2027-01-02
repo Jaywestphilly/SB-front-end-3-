@@ -1154,10 +1154,18 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
               >
                 {activeSortBadge.available && activeSortBadge.value
                   ? activeSortBadge.value
-                  : "Data unavailable"}
+                  : activeSortBadge.unavailableLabel || "Data unavailable"}
               </span>
+              {activeSortBadge.available && activeSortBadge.detailLabel && (
+                <span
+                  data-testid="stock-card-sort-detail"
+                  className="text-[9.5px] text-[#93C5FD]/90 tabular-nums"
+                >
+                  ({activeSortBadge.detailLabel})
+                </span>
+              )}
             </div>
-            <div className="flex items-center gap-1.5 text-[9.5px] min-w-0">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9.5px] min-w-0">
               <span
                 data-testid="stock-card-sort-freshness"
                 className={
@@ -1191,7 +1199,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
 
         {/* Glanceable Bottom Telemetry Strip */}
         {watchlistDataDensity === "detailed" && (
-          <div className="relative z-10 mt-1.5 pt-1.5 sm:mt-2.5 sm:pt-2 border-t border-sky-300/18 flex items-center justify-between gap-3 text-[10px] font-mono text-[#9CB8D8] overflow-x-auto no-scrollbar select-none tabular-telemetry">
+          <div
+            data-testid="stock-card-bottom-telemetry"
+            className="relative z-10 mt-1.5 pt-1.5 sm:mt-2.5 sm:pt-2 border-t border-sky-300/18 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] font-mono text-[#9CB8D8] select-none tabular-telemetry"
+          >
             {isQuotePending ? (
               <>
                 <div className="flex items-center gap-1.5 shrink-0">

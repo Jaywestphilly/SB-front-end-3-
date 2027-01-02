@@ -131,4 +131,85 @@ describe("StockCard active Matrix Sort crystal chip UI", () => {
 
     expect(screen.queryByTestId("stock-card-active-sort-chip")).not.toBeInTheDocument();
   });
+
+  it("renders FINRA settlement date, Delayed (Biweekly) freshness, detail DTC, and wrapped VOL+RSI telemetry on StockCard", () => {
+    const nvdaWithFundamentals: StockTicker = {
+      ...baseLiveStock,
+      shortInterest: 1.53,
+      fundamentalsMeta: {
+        shortInterest: {
+          sharesShort: 368_321_563,
+          percentOfSecShares: 1.53,
+          daysToCover: 1.4,
+          averageDailyVolume: 263_000_000,
+          changePercent: 4.2,
+          settlementDate: "2026-12-15",
+          delayedLabel: "Delayed (Biweekly)",
+          source: "FINRA Consolidated Short Interest",
+          sourceUrl: "https://www.finra.org/finra-data/browse-catalog/equity-short-interest/data",
+        },
+      },
+    };
+
+    const [entry] = sortWatchlistStocks([nvdaWithFundamentals], "shortInterest", "desc", {
+      nowMs: NOW_MS,
+    });
+
+    render(
+      <StockCard
+        stock={entry.stock}
+        activeSortBadge={entry.badge}
+        onSelect={vi.fn()}
+        onTogglePin={vi.fn()}
+        onShare={vi.fn()}
+        onAiAnalyze={vi.fn()}
+      />
+    );
+
+    expect(screen.getByTestId("stock-card-sort-value")).toHaveTextContent("1.53%");
+    expect(screen.getByTestId("stock-card-sort-detail")).toHaveTextContent("368.3M sh · 1.4d DTC");
+    expect(screen.getByTestId("stock-card-sort-freshness")).toHaveTextContent("Delayed (Biweekly)");
+    expect(screen.getByTestId("stock-card-sort-source")).toHaveTextContent("FINRA · 2026-12-15");
+
+    // Bottom telemetry strip uses flex-wrap so VOL and RSI both stay visible on narrow phones
+    const telemetry = screen.getByTestId("stock-card-bottom-telemetry");
+    expect(telemetry.className).toContain("flex-wrap");
+    expect(telemetry.textContent).toContain("VOL");
+    expect(telemetry.textContent).toContain("52.4M");
+    expect(telemetry.textContent).toContain("RSI");
+    expect(telemetry.textContent).toContain("68.4");
+  });
+
+  it("renders honest Neg EPS label on UNRANKED P/E sort chip for negative-earnings tickers", () => {
+    const lossTicker: StockTicker = {
+      ...baseLiveStock,
+      symbol: "LOSS",
+      peStatus: "negative_eps",
+      fundamentalsMeta: {
+        pe: {
+          value: null,
+          status: "negative_eps",
+          epsTtm: -2.15,
+          filingDate: "2026-11-10",
+          source: "SEC EDGAR 10-Q",
+          rule: "Negative EPS sorts last",
+        },
+      },
+    };
+    const [entry] = sortWatchlistStocks([lossTicker], "peRatio", "asc", { nowMs: NOW_MS });
+
+    render(
+      <StockCard
+        stock={entry.stock}
+        activeSortBadge={entry.badge}
+        onSelect={vi.fn()}
+        onTogglePin={vi.fn()}
+        onShare={vi.fn()}
+        onAiAnalyze={vi.fn()}
+      />
+    );
+
+    expect(screen.getByTestId("stock-card-sort-rank")).toHaveTextContent("UNRANKED");
+    expect(screen.getByTestId("stock-card-sort-value")).toHaveTextContent("Neg EPS ($-2.15)");
+  });
 });

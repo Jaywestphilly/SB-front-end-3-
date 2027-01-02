@@ -2,6 +2,36 @@ import { create } from 'zustand';
 import { StockTicker, SortField, SectorCategory } from "../types";
 import { INITIAL_STOCKS } from "../data/stocks";
 
+export interface SharedSourceStatusRecord {
+  updated_at?: string | null;
+  last_successful_update?: string | null;
+  last_successful_fetch?: string | null;
+  source?: string;
+  label?: string;
+  data_age_seconds?: number | null;
+  threshold_seconds?: number;
+  status?: string;
+  stale?: boolean;
+  attempted?: boolean;
+  last_attempt_at?: string | null;
+  last_error?: string | null;
+  chamberStatus?: "available" | "unavailable";
+}
+
+export interface SharedDataStatusSnapshot {
+  market?: SharedSourceStatusRecord;
+  sec?: SharedSourceStatusRecord;
+  dyson?: SharedSourceStatusRecord;
+  news?: SharedSourceStatusRecord;
+  fundamentals?: SharedSourceStatusRecord;
+  sources?: {
+    sec_13f?: SharedSourceStatusRecord;
+    form4_insider?: SharedSourceStatusRecord;
+    house_disclosures?: SharedSourceStatusRecord;
+    senate_disclosures?: SharedSourceStatusRecord;
+  };
+  server_time?: string;
+}
 
 interface MarketState {
   stocks: StockTicker[];
@@ -22,6 +52,15 @@ interface MarketState {
   setMarketDataIsStale: (stale: boolean) => void;
   marketDataSource: string;
   setMarketDataSource: (src: string) => void;
+  // Single source of truth for /api/v1/data-status shared across Header, WatchlistIntelligenceHeader, and DataStatusPanel
+  sharedDataStatus: SharedDataStatusSnapshot | null;
+  sharedDataStatusError: boolean;
+  sharedDataStatusLoading: boolean;
+  setSharedDataStatus: (update: {
+    data?: SharedDataStatusSnapshot | null;
+    error?: boolean;
+    loading?: boolean;
+  }) => void;
   selectedStock: StockTicker | null;
   setSelectedStock: (stock: StockTicker | null) => void;
   watchlistChartStyle: "line";
@@ -60,12 +99,22 @@ export const useMarketStore = create<MarketState>((set) => ({
   setIsSyncingLiveQuotes: (isSyncingLiveQuotes) => set({ isSyncingLiveQuotes }),
   lastSyncTime: null,
   setLastSyncTime: (lastSyncTime) => set({ lastSyncTime }),
-  marketDataUpdatedAt: new Date().toISOString(),
+  // Never fabricate a fresh timestamp prior to receiving verified backend data
+  marketDataUpdatedAt: null,
   setMarketDataUpdatedAt: (marketDataUpdatedAt) => set({ marketDataUpdatedAt }),
   marketDataIsStale: false,
   setMarketDataIsStale: (marketDataIsStale) => set({ marketDataIsStale }),
   marketDataSource: "Third-party market data feed",
   setMarketDataSource: (marketDataSource) => set({ marketDataSource }),
+  sharedDataStatus: null,
+  sharedDataStatusError: false,
+  sharedDataStatusLoading: true,
+  setSharedDataStatus: (update) =>
+    set((prev) => ({
+      sharedDataStatus: update.data !== undefined ? update.data : prev.sharedDataStatus,
+      sharedDataStatusError: update.error !== undefined ? update.error : prev.sharedDataStatusError,
+      sharedDataStatusLoading: update.loading !== undefined ? update.loading : prev.sharedDataStatusLoading,
+    })),
   selectedStock: null,
   setSelectedStock: (selectedStock) => set({ selectedStock }),
   watchlistChartStyle: "line",

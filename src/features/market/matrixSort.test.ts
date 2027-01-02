@@ -221,4 +221,229 @@ describe("Matrix Sort truth audit — zero synthetic fallbacks, missing values l
     expect(sortedSearch.map((e) => e.stock.symbol)).toEqual(["PLTR", "NVDA"]);
     expect(sortedSearch.map((e) => e.rank)).toEqual([1, 2]);
   });
+
+  it("enforces P/E positive ranking with Negative EPS ('Neg EPS') sorted LAST in BOTH asc and desc", () => {
+    const peStocks: StockTicker[] = [
+      makeStock({
+        symbol: "HBM",
+        peRatio: "14.19",
+        peStatus: "positive",
+        fundamentalsMeta: {
+          pe: {
+            value: 14.19,
+            status: "positive",
+            epsTtm: 1.44,
+            filingDate: "2026-03-27",
+            source: "SEC EDGAR 40-F",
+            rule: "negative last",
+          },
+        },
+      }),
+      makeStock({
+        symbol: "AAPL",
+        peRatio: "37.56",
+        peStatus: "positive",
+        fundamentalsMeta: {
+          pe: {
+            value: 37.56,
+            status: "positive",
+            epsTtm: 8.98,
+            filingDate: "2026-11-03",
+            source: "SEC EDGAR 10-K",
+            rule: "negative last",
+          },
+        },
+      }),
+      makeStock({
+        symbol: "LOSS",
+        peRatio: undefined,
+        peStatus: "negative_eps",
+        fundamentalsMeta: {
+          pe: {
+            value: null,
+            status: "negative_eps",
+            epsTtm: -1.85,
+            filingDate: "2026-11-05",
+            source: "SEC EDGAR 10-Q",
+            rule: "negative last",
+          },
+        },
+      }),
+      makeStock({
+        symbol: "SPY",
+        peRatio: undefined,
+        peStatus: "unavailable",
+      }),
+    ];
+
+    const peAsc = sortWatchlistStocks(peStocks, "peRatio", "asc", { nowMs: NOW_MS });
+    expect(peAsc.map((e) => e.stock.symbol)).toEqual(["HBM", "AAPL", "LOSS", "SPY"]);
+    expect(peAsc[0].rank).toBe(1);
+    expect(peAsc[0].badge?.value).toBe("14.2x");
+    expect(peAsc[2].rank).toBeNull();
+    expect(peAsc[2].badge?.available).toBe(false);
+    expect(peAsc[2].badge?.unavailableLabel).toBe("Neg EPS ($-1.85)");
+    expect(peAsc[3].rank).toBeNull();
+
+    const peDesc = sortWatchlistStocks(peStocks, "peRatio", "desc", { nowMs: NOW_MS });
+    expect(peDesc.map((e) => e.stock.symbol)).toEqual(["AAPL", "HBM", "LOSS", "SPY"]);
+    expect(peDesc[2].rank).toBeNull();
+    expect(peDesc[3].rank).toBeNull();
+  });
+
+  it("ranks verified 0.00% SEC dividend non-payers ahead of missing/unmapped ETFs in BOTH directions", () => {
+    const divStocks: StockTicker[] = [
+      makeStock({
+        symbol: "NVDA",
+        dividendYield: "0.39%",
+        dividendStatus: "payer",
+        fundamentalsMeta: {
+          dividend: {
+            yieldPct: 0.39,
+            status: "payer",
+            dpsTtm: 0.52,
+            filingDate: "2026-12-09",
+            source: "SEC EDGAR 10-Q",
+          },
+        },
+      }),
+      makeStock({
+        symbol: "AMZN",
+        dividendYield: "0.00%",
+        dividendStatus: "verified_nonpayer",
+        fundamentalsMeta: {
+          dividend: {
+            yieldPct: 0,
+            status: "verified_nonpayer",
+            dpsTtm: 0,
+            filingDate: "2026-10-30",
+            source: "SEC EDGAR 10-Q",
+          },
+        },
+      }),
+      makeStock({
+        symbol: "BTC-USD",
+        dividendYield: undefined,
+        dividendStatus: "unavailable",
+        fundamentalsMeta: {
+          dividend: {
+            yieldPct: null,
+            status: "unavailable",
+            dpsTtm: null,
+            source: "SEC EDGAR (unmapped)",
+          },
+        },
+      }),
+    ];
+
+    const desc = sortWatchlistStocks(divStocks, "dividendYield", "desc", { nowMs: NOW_MS });
+    expect(desc.map((e) => e.stock.symbol)).toEqual(["NVDA", "AMZN", "BTC-USD"]);
+    expect(desc[1].rank).toBe(2);
+    expect(desc[1].badge?.value).toBe("0.00%");
+    expect(desc[1].badge?.detailLabel).toBe("Verified non-payer");
+    expect(desc[2].rank).toBeNull();
+    expect(desc[2].badge?.available).toBe(false);
+
+    const asc = sortWatchlistStocks(divStocks, "dividendYield", "asc", { nowMs: NOW_MS });
+    expect(asc.map((e) => e.stock.symbol)).toEqual(["AMZN", "NVDA", "BTC-USD"]);
+    expect(asc[0].rank).toBe(1);
+    expect(asc[0].badge?.value).toBe("0.00%");
+    expect(asc[2].rank).toBeNull();
+  });
+
+  it("sorts 1Y Beta and FINRA Biweekly Short Interest with settlement date, Delayed (Biweekly) freshness, and missing/no-SEC-shares last", () => {
+    const stocks: StockTicker[] = [
+      makeStock({
+        symbol: "HBM",
+        beta: 2.44,
+        shortInterest: 2.7,
+        fundamentalsMeta: {
+          beta: {
+            value: 2.44,
+            sampleCount: 250,
+            dateRange: "2026-01-05..2026-12-31",
+            benchmark: "SPY",
+            formula: "OLS",
+            source: "Yahoo 1Y Daily Returns vs SPY",
+          },
+          shortInterest: {
+            sharesShort: 10_665_954,
+            percentOfSecShares: 2.7,
+            daysToCover: 2.4,
+            averageDailyVolume: 4_400_000,
+            changePercent: 1.5,
+            settlementDate: "2026-12-15",
+            delayedLabel: "Delayed (Biweekly)",
+            source: "FINRA Consolidated Short Interest",
+            sourceUrl: "https://www.finra.org/finra-data/browse-catalog/equity-short-interest/data",
+          },
+        },
+      }),
+      makeStock({
+        symbol: "NVDA",
+        beta: 2.5,
+        shortInterest: 1.53,
+        fundamentalsMeta: {
+          beta: {
+            value: 2.5,
+            sampleCount: 250,
+            dateRange: "2026-01-05..2026-12-31",
+            benchmark: "SPY",
+            formula: "OLS",
+            source: "Yahoo 1Y Daily Returns vs SPY",
+          },
+          shortInterest: {
+            sharesShort: 368_321_563,
+            percentOfSecShares: 1.53,
+            daysToCover: 1.4,
+            averageDailyVolume: 263_000_000,
+            changePercent: 5.0,
+            settlementDate: "2026-12-15",
+            delayedLabel: "Delayed (Biweekly)",
+            source: "FINRA Consolidated Short Interest",
+            sourceUrl: "https://www.finra.org/finra-data/browse-catalog/equity-short-interest/data",
+          },
+        },
+      }),
+      makeStock({
+        symbol: "SPY",
+        beta: 1.0,
+        fundamentalsMeta: {
+          beta: {
+            value: 1.0,
+            sampleCount: 250,
+            dateRange: "2026-01-05..2026-12-31",
+            benchmark: "SPY",
+            formula: "OLS",
+            source: "Yahoo 1Y Daily Returns vs SPY",
+          },
+          shortInterest: {
+            sharesShort: 72_000_000,
+            percentOfSecShares: null,
+            daysToCover: 1.2,
+            averageDailyVolume: 60_000_000,
+            changePercent: null,
+            settlementDate: "2026-12-15",
+            delayedLabel: "Delayed (Biweekly)",
+            source: "FINRA Consolidated Short Interest",
+            sourceUrl: "https://www.finra.org/finra-data/browse-catalog/equity-short-interest/data",
+          },
+        },
+      }),
+    ];
+
+    const shortDesc = sortWatchlistStocks(stocks, "shortInterest", "desc", { nowMs: NOW_MS });
+    expect(shortDesc.map((e) => e.stock.symbol)).toEqual(["HBM", "NVDA", "SPY"]);
+    expect(shortDesc[0].badge?.value).toBe("2.70%");
+    expect(shortDesc[0].badge?.freshnessLabel).toBe("Delayed (Biweekly)");
+    expect(shortDesc[0].badge?.sourceLabel).toBe("FINRA · 2026-12-15");
+    expect(shortDesc[0].badge?.detailLabel).toContain("2.4d DTC");
+    // ETF with no SEC shares stays unranked at the bottom instead of mixing raw share counts into % sort
+    expect(shortDesc[2].rank).toBeNull();
+    expect(shortDesc[2].badge?.unavailableLabel).toContain("no SEC shares");
+
+    const betaDesc = sortWatchlistStocks(stocks, "beta", "desc", { nowMs: NOW_MS });
+    expect(betaDesc.map((e) => e.stock.symbol)).toEqual(["NVDA", "HBM", "SPY"]);
+    expect(betaDesc[0].badge?.detailLabel).toBe("N=250 · 2026-01-05..2026-12-31");
+  });
 });

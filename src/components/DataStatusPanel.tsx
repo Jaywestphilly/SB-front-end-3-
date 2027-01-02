@@ -30,6 +30,7 @@ interface DataStatusPayload {
   sec?: SourceRecord;
   dyson?: SourceRecord;
   news?: SourceRecord;
+  fundamentals?: SourceRecord;
   sources?: {
     sec_13f?: SourceRecord;
     form4_insider?: SourceRecord;
@@ -84,7 +85,7 @@ function getBadgeClasses(status: VisualStatus): string {
     case "fresh":
       return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
     case "delayed":
-      return "bg-amber-500/20 text-amber-300 border-amber-500/40";
+      return "bg-sky-500/20 text-sky-200 border-sky-400/45";
     case "unavailable":
       return "bg-rose-500/15 text-rose-300 border-rose-500/40";
     case "checking":
@@ -98,7 +99,7 @@ function getRowBorderClasses(status: VisualStatus): string {
     case "fresh":
       return "border-cyan-500/20 bg-black/60";
     case "delayed":
-      return "border-amber-500/45 bg-amber-950/15";
+      return "border-sky-400/45 bg-sky-950/20";
     case "unavailable":
       return "border-rose-500/35 bg-rose-950/15";
     case "checking":
@@ -131,9 +132,19 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
       if (!res.ok) throw new Error(`Status check returned ${res.status}`);
       const json = (await res.json()) as DataStatusPayload;
       setStatusData(json);
+      useMarketStore.getState().setSharedDataStatus({
+        data: json,
+        error: false,
+        loading: false,
+      });
     } catch (err: any) {
       clearTimeout(timeoutId);
       setError(err?.message || "Could not load /api/v1/data-status");
+      useMarketStore.getState().setSharedDataStatus({
+        data: null,
+        error: true,
+        loading: false,
+      });
     } finally {
       setLoading(false);
     }
@@ -179,6 +190,11 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
       "Market Quotes",
       marketDataSource || "Market data feed",
       statusData?.market
+    ),
+    buildRow(
+      "Watchlist Fundamentals (109 Tickers)",
+      "SEC EDGAR XBRL + FINRA Short Interest + 1Y Beta",
+      statusData?.fundamentals
     ),
     buildRow("SEC EDGAR Filings", "U.S. SEC EDGAR", statusData?.sec),
     buildRow(
@@ -290,7 +306,7 @@ export const DataStatusPanel: React.FC<DataStatusPanelProps> = ({
                         className={
                           feed.chamberStatus === "available"
                             ? "text-emerald-300"
-                            : "text-amber-300"
+                            : "text-sky-300"
                         }
                       >
                         {feed.chamberStatus}

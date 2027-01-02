@@ -70,40 +70,40 @@ export const MATRIX_METRIC_DEFINITIONS: Record<MatrixMetricField, MatrixMetricDe
     label: "Market Cap",
     shortLabel: "MKT CAP",
     defaultDirection: "desc",
-    sourceHint: "Fundamentals",
-    unavailableReason: "Data unavailable — market cap not in live quote payload",
+    sourceHint: "SEC EDGAR × Price",
+    unavailableReason: "Data unavailable — SEC shares outstanding missing",
   },
   dividendYield: {
     field: "dividendYield",
     label: "Dividend",
     shortLabel: "DIV",
     defaultDirection: "desc",
-    sourceHint: "Fundamentals",
-    unavailableReason: "Data unavailable — dividend yield not in live quote payload",
+    sourceHint: "SEC EDGAR TTM",
+    unavailableReason: "Data unavailable — SEC dividend filings missing",
   },
   beta: {
     field: "beta",
-    label: "Beta",
+    label: "Beta (1Y)",
     shortLabel: "BETA",
     defaultDirection: "desc",
-    sourceHint: "Fundamentals",
-    unavailableReason: "Data unavailable — beta not in live quote payload",
+    sourceHint: "1Y OLS vs SPY",
+    unavailableReason: "Data unavailable — requires 60+ daily returns vs SPY",
   },
   shortInterest: {
     field: "shortInterest",
     label: "Short Int",
     shortLabel: "SHORT",
     defaultDirection: "desc",
-    sourceHint: "Short Feed",
-    unavailableReason: "Data unavailable — short interest not in live quote payload",
+    sourceHint: "FINRA Biweekly",
+    unavailableReason: "Data unavailable — FINRA short interest missing",
   },
   peRatio: {
     field: "peRatio",
-    label: "P/E Ratio",
+    label: "P/E (TTM)",
     shortLabel: "P/E",
     defaultDirection: "asc",
-    sourceHint: "Fundamentals",
-    unavailableReason: "Data unavailable — P/E ratio not in live quote payload",
+    sourceHint: "SEC EDGAR TTM",
+    unavailableReason: "Data unavailable — positive SEC TTM diluted EPS required",
   },
 };
 
@@ -114,6 +114,8 @@ export interface ExtractedMetric {
   label: string;
   shortLabel: string;
   sourceHint: string;
+  detailLabel?: string | null;
+  unavailableLabel?: string | null;
 }
 
 export interface SortAvailability {
@@ -352,43 +354,100 @@ export function extractRealMetricValue(stock: StockTicker, field: MatrixMetricFi
     }
 
     case "marketCap": {
-      const rawCap = stock.marketCap ?? (stock as unknown as Record<string, unknown>).market_cap as string | number | undefined;
+      const metaCap = stock.fundamentalsMeta?.marketCap;
+      const rawCap =
+        (metaCap && typeof metaCap.value === "number" && metaCap.value > 0 ? metaCap.value : null) ??
+        stock.marketCap ??
+        ((stock as unknown as Record<string, unknown>).market_cap as string | number | undefined);
       const cap = parseStrictPositiveMetric(rawCap);
       if (cap === null) return empty;
+      const detailLabel = metaCap?.sharesOutstanding
+        ? `Calc ${formatCompactNumber(metaCap.sharesOutstanding)} sh (${metaCap.filingDate})`
+        : null;
       return {
         ...empty,
         numeric: cap,
         formatted: formatCompactNumber(cap, "$"),
         available: true,
+        detailLabel,
       };
     }
 
     case "dividendYield": {
+      const divMeta = stock.fundamentalsMeta?.dividend;
+      const divStatus = divMeta?.status ?? stock.dividendStatus;
+      if (divStatus === "verified_nonpayer") {
+        return {
+          ...empty,
+          numeric: 0,
+          formatted: "0.00%",
+          available: true,
+          detailLabel: "Verified non-payer",
+        };
+      }
       const rawDiv =
+        (divMeta && typeof divMeta.yieldPct === "number" && divMeta.yieldPct > 0 ? divMeta.yieldPct : null) ??
         stock.dividendYield ??
         ((stock as unknown as Record<string, unknown>).dividend_yield as string | number | undefined);
       const div = parseStrictPositiveMetric(rawDiv);
       if (div === null) return empty;
+      const detailLabel =
+        divMeta?.dpsTtm && divMeta.dpsTtm > 0 ? `$${divMeta.dpsTtm.toFixed(2)}/sh TTM` : null;
       return {
         ...empty,
         numeric: div,
         formatted: `${div.toFixed(2)}%`,
         available: true,
+        detailLabel,
       };
     }
 
     case "beta": {
-      const betaVal = parseStrictSignedMetric(stock.beta);
+      const betaMeta = stock.fundamentalsMeta?.beta;
+      const betaVal =
+        betaMeta && typeof betaMeta.value === "number" && Number.isFinite(betaMeta.value)
+          ? betaMeta.value
+          : parseStrictSignedMetric(stock.beta);
       if (betaVal === null) return empty;
+      const detailLabel = betaMeta
+        ? `N=${betaMeta.sampleCount} · ${betaMeta.dateRange}`
+        : null;
       return {
         ...empty,
         numeric: betaVal,
         formatted: `${betaVal.toFixed(2)}x`,
         available: true,
+        detailLabel,
       };
     }
 
     case "shortInterest": {
+      const shortMeta = stock.fundamentalsMeta?.shortInterest;
+      if (shortMeta) {
+        const dtcStr =
+          typeof shortMeta.daysToCover === "number" && Number.isFinite(shortMeta.daysToCover)
+            ? ` · ${shortMeta.daysToCover.toFixed(1)}d DTC`
+            : "";
+        if (
+          typeof shortMeta.percentOfSecShares === "number" &&
+          Number.isFinite(shortMeta.percentOfSecShares) &&
+          shortMeta.percentOfSecShares > 0
+        ) {
+          return {
+            ...empty,
+            numeric: shortMeta.percentOfSecShares,
+            formatted: `${shortMeta.percentOfSecShares.toFixed(2)}%`,
+            available: true,
+            detailLabel: `${formatCompactNumber(shortMeta.sharesShort)} sh${dtcStr}`,
+          };
+        }
+        // FINRA shares exist (e.g., ETF) but no SEC shares denominator -> keep honest & unranked in % sort
+        return {
+          ...empty,
+          unavailableLabel: `${formatCompactNumber(shortMeta.sharesShort)} sh${dtcStr} (no SEC shares)`,
+        };
+      }
+
       const rawShort =
         stock.shortInterest ??
         ((stock as unknown as Record<string, unknown>).short_interest as string | number | undefined);
@@ -404,16 +463,34 @@ export function extractRealMetricValue(stock: StockTicker, field: MatrixMetricFi
     }
 
     case "peRatio": {
+      const peMeta = stock.fundamentalsMeta?.pe;
+      const peStatus = peMeta?.status ?? stock.peStatus;
+      if (peStatus === "negative_eps") {
+        const epsTxt =
+          typeof peMeta?.epsTtm === "number" && Number.isFinite(peMeta.epsTtm)
+            ? `Neg EPS ($${peMeta.epsTtm.toFixed(2)})`
+            : "Neg EPS";
+        return {
+          ...empty,
+          unavailableLabel: epsTxt,
+        };
+      }
       const rawPe =
+        (peMeta && typeof peMeta.value === "number" && peMeta.value > 0 ? peMeta.value : null) ??
         stock.peRatio ??
         ((stock as unknown as Record<string, unknown>).pe_ratio as string | number | undefined);
       const pe = parseStrictPositiveMetric(rawPe);
       if (pe === null) return empty;
+      const detailLabel =
+        typeof peMeta?.epsTtm === "number" && peMeta.epsTtm > 0
+          ? `EPS $${peMeta.epsTtm.toFixed(2)}`
+          : null;
       return {
         ...empty,
         numeric: pe,
         formatted: `${pe.toFixed(1)}x`,
         available: true,
+        detailLabel,
       };
     }
   }
@@ -457,6 +534,25 @@ export function formatMetricSourceLabel(
   field: MatrixMetricField,
   marketDataSource?: string | null
 ): string {
+  const fm = stock.fundamentalsMeta;
+  if (field === "marketCap" && fm?.marketCap) {
+    return `${fm.marketCap.source} · ${fm.marketCap.filingDate}`;
+  }
+  if (field === "peRatio" && fm?.pe?.filingDate) {
+    return `${fm.pe.source} · ${fm.pe.filingDate}`;
+  }
+  if (field === "dividendYield" && fm?.dividend?.filingDate) {
+    return fm.dividend.status === "verified_nonpayer"
+      ? `SEC Verified · ${fm.dividend.filingDate}`
+      : `${fm.dividend.source} · ${fm.dividend.filingDate}`;
+  }
+  if (field === "beta" && fm?.beta) {
+    return `OLS vs SPY (1Y)`;
+  }
+  if (field === "shortInterest" && fm?.shortInterest) {
+    return `FINRA · ${fm.shortInterest.settlementDate}`;
+  }
+
   const rawSource = (stock.dataSource || marketDataSource || "").trim();
   if (!rawSource) {
     return MATRIX_METRIC_DEFINITIONS[field].sourceHint;
@@ -473,15 +569,35 @@ export function formatMetricSourceLabel(
   if (lower.includes("polygon")) return "Polygon";
   if (lower.includes("alpaca")) return "Alpaca";
   if (lower.includes("edgar") || lower.includes("sec")) return "SEC EDGAR";
-  return rawSource.length > 18 ? `${rawSource.slice(0, 17)}…` : rawSource;
+  return rawSource.length > 22 ? `${rawSource.slice(0, 21)}…` : rawSource;
 }
 
 export function formatMetricFreshnessLabel(
   stock: StockTicker,
   marketDataUpdatedAt?: string | null,
   marketDataIsStale?: boolean,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
+  field?: MatrixMetricField
 ): { label: string; isStale: boolean } {
+  const fm = stock.fundamentalsMeta;
+  if (field === "shortInterest" && fm?.shortInterest) {
+    if (fm.cacheStale && fm.cacheStaleLabel) {
+      return { label: `Delayed (Biweekly) · ${fm.cacheStaleLabel}`, isStale: true };
+    }
+    return { label: "Delayed (Biweekly)", isStale: true };
+  }
+  if (
+    fm &&
+    (field === "marketCap" || field === "peRatio" || field === "dividendYield" || field === "beta")
+  ) {
+    if (fm.cacheStale) {
+      return { label: fm.cacheStaleLabel || "Stale cache", isStale: true };
+    }
+    if (field === "beta") return { label: "1Y Daily", isStale: false };
+    if (field === "marketCap") return { label: "Calc · Live", isStale: Boolean(marketDataIsStale) };
+    return { label: "SEC TTM", isStale: false };
+  }
+
   if (stock.quotePending) {
     return { label: "Pending", isStale: true };
   }
@@ -677,7 +793,8 @@ export function sortWatchlistStocks(
       stock,
       context.marketDataUpdatedAt,
       context.marketDataIsStale,
-      nowMs
+      nowMs,
+      field
     );
     const sourceLabel = formatMetricSourceLabel(stock, field, context.marketDataSource);
 
@@ -693,6 +810,8 @@ export function sortWatchlistStocks(
       freshnessLabel: freshness.label,
       sourceLabel,
       isStale: freshness.isStale,
+      detailLabel: metric.detailLabel ?? null,
+      unavailableLabel: metric.unavailableLabel ?? null,
     };
 
     return {

@@ -8,6 +8,7 @@ import {
   verifyHumanBearerToken,
 } from "./qrDeviceAuth.js";
 import { buildQrSvgPath } from "../src/utils/qrCodeSvg.js";
+import { generateSitemapXml, renderPublicPageHtml } from "./seoRoutes.js";
 
 describe("QR Device Sign-In & Honest Auth Provider Status (/api/v1/auth)", () => {
   let currentNow = 1_770_000_000_000;
@@ -333,5 +334,18 @@ describe("QR Device Sign-In & Honest Auth Provider Status (/api/v1/auth)", () =>
     await expect(
       verifyHumanBearerToken("sb_qr_v1.tampered.sig", async () => ({ uid: "nope" }))
     ).rejects.toThrow(/Invalid or expired QR/);
+  });
+
+  it("resolves /auth/pair and /auth/pair?code=... with HTTP 200 (notFound: false) in server SPA renderer while keeping it noindex and out of sitemap", () => {
+    const rawHtml = "<!doctype html><html><head><title>Stock Bloc</title></head><body><div id=\"root\"></div></body></html>";
+    const rendered = renderPublicPageHtml(rawHtml, "/auth/pair", { code: "PAIR_TEST_123" });
+    expect(rendered.notFound).toBe(false);
+    expect(rendered.spec.path).toBe("/auth/pair");
+    expect(rendered.spec.indexable).toBe(false);
+    expect(rendered.html).toContain("noindex, follow");
+    expect(rendered.html).toContain("Approve QR Device Sign-In");
+
+    const sitemap = generateSitemapXml();
+    expect(sitemap).not.toContain("/auth/pair");
   });
 });

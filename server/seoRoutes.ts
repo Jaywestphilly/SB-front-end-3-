@@ -1333,6 +1333,26 @@ export const PUBLIC_SEO_ROUTES: SeoRouteSpec[] = [
     inSitemap: true,
     indexable: true,
   },
+  {
+    path: "/auth/pair",
+    title: "Approve QR Device Sign-In | Stock Bloc",
+    description:
+      "Approve a Stock Bloc QR device sign-in request from an already signed-in browser or phone.",
+    heading: "Approve QR Device Sign-In",
+    summary:
+      "Verify the short-lived pairing code displayed on your desktop or secondary device to approve sign-in on Stock Bloc.",
+    highlights: [
+      "One-time short-lived pairing code",
+      "Requires an authenticated session on your approving device",
+      "Automatic expiry and single-use replay protection",
+    ],
+    badge: "QR DEVICE PAIRING",
+    category: "Auth",
+    changefreq: "monthly",
+    priority: "0.1",
+    inSitemap: false,
+    indexable: false,
+  },
 ];
 
 // Build fast lookup maps for canonical paths and aliases

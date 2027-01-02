@@ -1060,12 +1060,19 @@ export function App() {
                 : backendStock.peRatio !== undefined && backendStock.peRatio !== null
                   ? String(backendStock.peRatio)
                   : undefined,
+            peStatus: backendStock.pe_status || backendStock.fundamentals_meta?.pe?.status || undefined,
             dividendYield:
-              backendStock.dividend_yield !== undefined && backendStock.dividend_yield !== null
-                ? String(backendStock.dividend_yield)
-                : backendStock.dividendYield !== undefined && backendStock.dividendYield !== null
-                  ? String(backendStock.dividendYield)
-                  : undefined,
+              backendStock.dividend_status === "verified_nonpayer"
+                ? "0.00%"
+                : backendStock.dividend_yield !== undefined && backendStock.dividend_yield !== null
+                  ? `${Number(backendStock.dividend_yield).toFixed(2)}%`
+                  : backendStock.dividendYield !== undefined && backendStock.dividendYield !== null
+                    ? String(backendStock.dividendYield)
+                    : undefined,
+            dividendStatus:
+              backendStock.dividend_status ||
+              backendStock.fundamentals_meta?.dividend?.status ||
+              undefined,
             beta:
               typeof backendStock.beta === "number" && Number.isFinite(backendStock.beta)
                 ? backendStock.beta
@@ -1076,6 +1083,12 @@ export function App() {
                 : backendStock.shortInterest !== undefined && backendStock.shortInterest !== null
                   ? backendStock.shortInterest
                   : undefined,
+            shortInterestShares:
+              typeof backendStock.short_interest_shares === "number" &&
+              Number.isFinite(backendStock.short_interest_shares)
+                ? backendStock.short_interest_shares
+                : null,
+            fundamentalsMeta: backendStock.fundamentals_meta || null,
             dataSource: backendStock.source || json.source || undefined,
             high52: hasLivePrice && typeof backendStock.high52 === "number" && backendStock.high52 > 0 ? backendStock.high52 : 0,
             low52: hasLivePrice && typeof backendStock.low52 === "number" && backendStock.low52 > 0 ? backendStock.low52 : 0,
@@ -1752,14 +1765,15 @@ export function App() {
                     );
                   })()}
 
-                  {/* Audited Fundamental Metrics: Dividend, Beta, Short Int — honest Data unavailable when absent */}
+                  {/* Audited Fundamental Metrics: P/E, Dividend, Beta, Short Int — real official feeds, honest Data unavailable when absent */}
                   {(
                     [
-                      { field: "dividendYield" as const, label: "Dividend" },
-                      { field: "beta" as const, label: "Beta" },
-                      { field: "shortInterest" as const, label: "Short Int" },
+                      { field: "peRatio" as const, label: "P/E", defaultDir: "asc" as const },
+                      { field: "dividendYield" as const, label: "Dividend", defaultDir: "desc" as const },
+                      { field: "beta" as const, label: "Beta", defaultDir: "desc" as const },
+                      { field: "shortInterest" as const, label: "Short Int", defaultDir: "desc" as const },
                     ] as const
-                  ).map(({ field, label }) => {
+                  ).map(({ field, label, defaultDir }) => {
                     const avail = sortAvailability[field];
                     return (
                       <button
@@ -1776,7 +1790,7 @@ export function App() {
                             setSortDirection(sortDirection === "desc" ? "asc" : "desc");
                           } else {
                             setSortField(field);
-                            setSortDirection("desc");
+                            setSortDirection(defaultDir);
                           }
                         }}
                         className={`sb-x-chip sb-crystal-slab ${
@@ -1811,10 +1825,10 @@ export function App() {
               </div>
             </div>
 
-            {/* Open Command-Space Watchlist Stage (no opaque black box behind crystal slabs) */}
+            {/* Open Command-Space Watchlist Stage (generous dock + Safari bar bottom clearance so last card VOL & RSI sit fully above dock) */}
             <div
               data-testid="watchlist-crystal-stage"
-              className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 pt-1 pb-[calc(10rem+env(safe-area-inset-bottom,24px))] sm:pb-44 transition-all duration-300"
+              className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 pt-1 pb-[calc(13rem+env(safe-area-inset-bottom,34px))] sm:pb-52 transition-all duration-300"
             >
               <div
                 data-testid="watchlist-crystal-grid"
