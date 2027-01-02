@@ -380,7 +380,33 @@ app.get(['/api/v1/sec/analyst/sample', '/api/v1/sec/job/sample', '/api/sec/job/s
 app.get(['/api/v1/data/sec/sample', '/api/data/sec/sample'], (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.setHeader('X-Stock-Bloc-Sample', 'true');
-  return res.status(200).json(sec13fSample);
+  // Read local persisted cache only (0 SEC/EDGAR network calls) to inform buyers of live coverage before paying
+  const persisted = SecIntelService.loadPersistedData();
+  const coverage = SecIntelService.buildCoverageSummary(persisted);
+  return res.status(200).json({
+    ...sec13fSample,
+    dataCoverage: {
+      status: coverage.status,
+      partial: coverage.partial,
+      stale: coverage.stale,
+      parsedFunds: coverage.parsedFunds,
+      freshFunds: coverage.freshFunds,
+      totalFundsTracked: coverage.totalFundsTracked,
+      periodsCovered: coverage.periodsCovered,
+      unavailableFunds: coverage.unavailableFunds.map((u) => ({
+        fundName: u.fundName,
+        cik: u.cik,
+        stale: u.stale,
+        hasStaleHoldings: u.hasStaleHoldings,
+        lastValidFilingDate: u.lastValidFilingDate,
+        lastValidPeriodEnd: u.lastValidPeriodEnd,
+        reasonCategory: u.reasonCategory,
+        reason: u.reason,
+        nextRetryAt: u.nextRetryAt,
+      })),
+      coverageNote: coverage.coverageNote,
+    },
+  });
 });
 
 app.get(['/api/v1/intelligence/sb-score/sample', '/api/intelligence/sb-score/sample'], (_req, res) => {
@@ -5622,24 +5648,62 @@ const secReadinessMiddleware = async (req: express.Request, res: express.Respons
     const data = await fetchAndProcessFeed('sec');
     if (!data || !data.funds || !Array.isArray(data.funds) || data.funds.length === 0 || (data as any).unavailable) {
       res.setHeader('Cache-Control', 'no-store, private');
+      const coverage = SecIntelService.buildCoverageSummary(data);
       return res.status(503).json({
         status: 'error',
         code: 'LIVE_DATA_UNAVAILABLE',
         message: '13F dataset temporarily unavailable',
-        charged: false
+        charged: false,
+        parsedFunds: coverage.parsedFunds,
+        totalFundsTracked: coverage.totalFundsTracked,
+        unavailableFunds: coverage.unavailableFunds,
       });
     }
-    const parsedCount = data.funds.filter((f: any) => f.holdings_status === 'parsed_13f_information_table' && Array.isArray(f.topHoldings) && f.topHoldings.length > 0).length;
-    if (parsedCount < 7) {
+    const coverage = SecIntelService.buildCoverageSummary(data);
+    if (coverage.parsedFunds < 7) {
       res.setHeader('Cache-Control', 'no-store, private');
       return res.status(503).json({
         status: 'error',
         code: 'LIVE_DATA_UNAVAILABLE',
         message: '13F dataset temporarily unavailable',
-        charged: false
+        charged: false,
+        parsedFunds: coverage.parsedFunds,
+        totalFundsTracked: coverage.totalFundsTracked,
+        unavailableFunds: coverage.unavailableFunds,
       });
     }
-    res.locals.secFeed = data;
+    const normalizedFunds = data.funds.map((f: any) => {
+      const filingDate =
+        typeof (f.filingDate || f.filing_date || f.holdingsFiledOn) === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(String(f.filingDate || f.filing_date || f.holdingsFiledOn).trim())
+          ? String(f.filingDate || f.filing_date || f.holdingsFiledOn).trim()
+          : null;
+      const holdingsAsOf =
+        typeof f.holdingsAsOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f.holdingsAsOf.trim())
+          ? f.holdingsAsOf.trim()
+          : null;
+      return {
+        ...f,
+        filingDate,
+        filing_date: filingDate,
+        holdingsFiledOn: filingDate,
+        holdingsAsOf,
+        quarter: holdingsAsOf ? `13F-HR period ending ${holdingsAsOf}` : null,
+      };
+    });
+    res.locals.secFeed = {
+      ...data,
+      status: coverage.status,
+      partial: coverage.partial,
+      stale: coverage.stale,
+      parsedFunds: coverage.parsedFunds,
+      freshFunds: coverage.freshFunds,
+      totalFundsTracked: coverage.totalFundsTracked,
+      periodsCovered: coverage.periodsCovered,
+      unavailableFunds: coverage.unavailableFunds,
+      macroSummary: coverage.coverageNote,
+      funds: normalizedFunds,
+    };
     next();
   } catch (err) {
     res.setHeader('Cache-Control', 'no-store, private');
@@ -6933,13 +6997,19 @@ app.get('/api/13f/filings', async (req, res) => {
 
     const feedData = await fetchAndProcessFeed('sec');
     if (!feedData || !feedData.funds || !Array.isArray(feedData.funds) || feedData.funds.length === 0 || feedData.unavailable) {
+      const coverage = SecIntelService.buildCoverageSummary(feedData);
       return res.status(503).json({
         status: 'unavailable',
         preview: true,
+        partial: false,
+        parsedFunds: 0,
+        totalFundsTracked: coverage.totalFundsTracked,
+        unavailableFunds: coverage.unavailableFunds,
         funds: []
       });
     }
 
+    const coverage = SecIntelService.buildCoverageSummary(feedData);
     const rawFunds = feedData.funds || [];
     let filteredFunds = rawFunds;
 
@@ -6959,6 +7029,12 @@ app.get('/api/13f/filings', async (req, res) => {
       });
     }
 
+    const isoDateOrNull = (val: unknown): string | null => {
+      if (typeof val !== 'string') return null;
+      const trimmed = val.trim();
+      return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : null;
+    };
+
     const previewFunds = filteredFunds.map((f: any) => {
       const holdings = f.topHoldings || f.holdings || [];
       const top3 = holdings.slice(0, 3).map((h: any) => ({
@@ -6967,15 +7043,28 @@ app.get('/api/13f/filings', async (req, res) => {
         sector: h.sector || 'General'
       }));
 
+      const filingDate = isoDateOrNull(f.filingDate || f.filing_date || f.holdingsFiledOn);
+      const holdingsAsOf = isoDateOrNull(f.holdingsAsOf);
+      const quarter = holdingsAsOf
+        ? `13F-HR period ending ${holdingsAsOf}`
+        : typeof f.quarter === 'string' && f.quarter.trim().length > 0 && f.quarter.trim() !== '13F-HR'
+        ? f.quarter.trim()
+        : null;
+
       return {
         id: f.id,
         fundName: f.fundName || f.fund_name || 'Hedge Fund',
         manager: f.manager || 'Investment Manager',
         cik: f.cik || '0000000000',
-        filingDate: f.filingDate || f.filing_date || new Date().toISOString().split('T')[0],
-        holdingsAsOf: f.holdingsAsOf || null,
-        quarter: f.quarter || '13F-HR',
+        filingDate,
+        holdingsAsOf,
+        quarter,
         doc_url: f.doc_url || f.docUrl || `https://www.sec.gov/edgar/browse/?CIK=${f.cik || ''}`,
+        stale: Boolean(f.stale),
+        lastSuccessfulRefreshAt: f.lastSuccessfulRefreshAt || null,
+        lastAttemptAt: f.lastAttemptAt || null,
+        failureReasonCategory: f.failureReasonCategory || null,
+        nextRetryAt: f.nextRetryAt || null,
         topHoldings: top3
       };
     });
@@ -6987,18 +7076,31 @@ app.get('/api/13f/filings', async (req, res) => {
       fundCount: c.fundCount || c.fund_count || 0
     }));
 
-    const rawSummary = feedData.macroSummary || 'Q1/Q2 SEC 13F institutional filings overview.';
-    const macroSummaryFirstSentence = rawSummary.split('.')[0] + '.';
-
     return res.json({
-      status: 'success',
+      status: coverage.status,
+      partial: coverage.partial,
+      stale: coverage.stale,
       preview: true,
-      timestamp: feedData.updated_at || new Date().toISOString(),
-      quarterCycle: feedData.quarterCycle || 'Q1/Q2 2026 SEC Form 13F Filings',
-      totalFundsTracked: rawFunds.length,
+      timestamp: feedData.updated_at || null,
+      quarterCycle: feedData.quarterCycle || 'SEC Form 13F Filings',
+      parsedFunds: coverage.parsedFunds,
+      freshFunds: coverage.freshFunds,
+      totalFundsTracked: coverage.totalFundsTracked,
+      periodsCovered: coverage.periodsCovered,
+      unavailableFunds: coverage.unavailableFunds.map((u) => ({
+        fundName: u.fundName,
+        cik: u.cik,
+        stale: u.stale,
+        hasStaleHoldings: u.hasStaleHoldings,
+        lastValidFilingDate: u.lastValidFilingDate,
+        lastValidPeriodEnd: u.lastValidPeriodEnd,
+        reasonCategory: u.reasonCategory,
+        reason: u.reason,
+        nextRetryAt: u.nextRetryAt,
+      })),
       funds: previewFunds,
       consensusHoldings: previewConsensus,
-      macroSummary: macroSummaryFirstSentence,
+      macroSummary: coverage.coverageNote,
       fullDataset: {
         endpoint: 'GET /api/data/sec',
         priceUsd: '0.10',

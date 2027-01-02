@@ -2143,13 +2143,13 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
 
       let discoveryExt = BAZAAR_DISCOVERY_EXTENSIONS[endpointConfig.id]?.bazaar || endpointConfig.discoveryExtension;
 
+      let sec13fCoverage: ReturnType<typeof SecIntelService.buildCoverageSummary> | null = null;
       if (endpointConfig.id === 'sec_13f_intel') {
-        let parsedFunds = 0;
         let consensusHoldings: any[] = [];
         try {
-          const data = SecIntelService.loadPersistedData();
+          const data = res.locals?.secFeed || SecIntelService.loadPersistedData();
+          sec13fCoverage = SecIntelService.buildCoverageSummary(data);
           if (data) {
-            parsedFunds = data.funds ? data.funds.filter((f: any) => f.holdings_status === 'parsed_13f_information_table').length : 0;
             consensusHoldings = (data.consensusHoldings || []).slice(0, 3).map((ch: any) => ({
               symbol: ch.symbol || null,
               name: ch.name || '',
@@ -2157,18 +2157,29 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
               totalValueUsd: ch.totalValueUsd ?? 0
             }));
           }
-        } catch (e) {
+        } catch {
           // safe fallback
         }
+        const cov = sec13fCoverage || SecIntelService.buildCoverageSummary(null);
         const hydratedExt = declareDiscovery({
           method: 'GET',
           input: {},
           output: {
             example: {
-              status: 'success',
+              status: cov.status,
+              partial: cov.partial,
               source: 'SEC EDGAR Form 13F-HR information tables',
-              parsedFunds,
-              totalFundsTracked: 13,
+              parsedFunds: cov.parsedFunds,
+              totalFundsTracked: cov.totalFundsTracked,
+              periodsCovered: cov.periodsCovered,
+              unavailableFunds: cov.unavailableFunds.map((u) => ({
+                fundName: u.fundName,
+                cik: u.cik,
+                stale: u.stale,
+                lastValidFilingDate: u.lastValidFilingDate,
+                reasonCategory: u.reasonCategory,
+              })),
+              coverageNote: cov.coverageNote,
               consensusHoldings
             }
           }
@@ -2878,11 +2889,44 @@ export function requireX402Payment(forcedConfig?: X402PricedEndpoint, options?: 
     } catch {
       // Telemetry error must never block response
     }
+    let sec13fDataCoverage: Record<string, any> | undefined;
+    if (endpointConfig.id === 'sec_13f_intel') {
+      try {
+        const cov = SecIntelService.buildCoverageSummary(
+          res.locals?.secFeed || SecIntelService.loadPersistedData()
+        );
+        sec13fDataCoverage = {
+          status: cov.status,
+          partial: cov.partial,
+          stale: cov.stale,
+          parsedFunds: cov.parsedFunds,
+          freshFunds: cov.freshFunds,
+          totalFundsTracked: cov.totalFundsTracked,
+          periodsCovered: cov.periodsCovered,
+          unavailableFunds: cov.unavailableFunds.map((u) => ({
+            fundName: u.fundName,
+            cik: u.cik,
+            stale: u.stale,
+            hasStaleHoldings: u.hasStaleHoldings,
+            lastValidFilingDate: u.lastValidFilingDate,
+            lastValidPeriodEnd: u.lastValidPeriodEnd,
+            reasonCategory: u.reasonCategory,
+            reason: u.reason,
+            nextRetryAt: u.nextRetryAt,
+          })),
+          coverageNote: cov.coverageNote,
+        };
+      } catch {
+        // Non-fatal coverage summary error
+      }
+    }
+
     return res.status(402).json({
       status: 'payment_required',
       code: 'PAYMENT_REQUIRED',
       statusCode: 402,
       ...paymentRequiredPayload,
+      ...(sec13fDataCoverage ? { dataCoverage: sec13fDataCoverage } : {}),
       paymentDetails: {
         protocol: 'x402',
         asset: 'USDC',
