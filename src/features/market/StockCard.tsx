@@ -561,9 +561,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         isCustom: false,
         baseRgb,
         glowRgb,
-        background: `linear-gradient(145deg, rgba(10, 40, 66, 0.36) 0%, rgba(4, 16, 30, 0.44) 100%)`,
-        borderColor: "rgba(56, 189, 248, 0.42)",
-        boxShadow: `0 12px 32px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(0, 245, 212, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.65)`,
+        background: `linear-gradient(145deg, rgba(8, 32, 52, 0.72) 0%, rgba(3, 14, 26, 0.78) 100%)`,
+        borderColor: "rgba(56, 189, 248, 0.48)",
+        boxShadow: `0 12px 32px -8px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(0, 245, 212, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.72)`,
         cornerColor: "#38bdf8",
       };
     }
@@ -578,17 +578,17 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         isCustom: false,
         baseRgb,
         glowRgb,
-        background: `linear-gradient(145deg, rgba(10, 44, 62, 0.34) 0%, rgba(4, 18, 32, 0.42) 100%), radial-gradient(120% 120% at 24% -12%, rgba(${baseRgb}, 0.16) 0%, rgba(${deepRgb}, 0.14) 46%, rgba(4, 14, 24, 0.28) 100%)`,
+        background: `linear-gradient(145deg, rgba(8, 34, 52, 0.70) 0%, rgba(3, 15, 28, 0.78) 100%), radial-gradient(120% 120% at 24% -12%, rgba(${baseRgb}, 0.16) 0%, rgba(${deepRgb}, 0.22) 46%, rgba(3, 12, 22, 0.74) 100%)`,
         borderColor: isLiveUpFlash
           ? "rgba(0, 255, 157, 0.95)"
           : stock.isPinned
-            ? "rgba(0, 245, 212, 0.78)"
-            : "rgba(0, 245, 212, 0.34)",
+            ? "rgba(0, 245, 212, 0.82)"
+            : "rgba(0, 245, 212, 0.42)",
         boxShadow: stock.isPinned
-          ? `0 16px 44px -6px rgba(0, 0, 0, 0.78), inset 0 1px 1.5px 0 rgba(0, 245, 212, 0.38), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.72), 0 0 24px -4px rgba(${glowRgb}, 0.28)`
+          ? `0 16px 44px -6px rgba(0, 0, 0, 0.84), inset 0 1px 1.5px 0 rgba(0, 245, 212, 0.44), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.78), 0 0 24px -4px rgba(${glowRgb}, 0.32)`
           : isLiveUpFlash
-            ? `0 16px 44px -6px rgba(0, 0, 0, 0.78), inset 0 1px 2px 0 rgba(0, 255, 157, 0.52), 0 0 30px -2px rgba(${glowRgb}, 0.45)`
-            : `0 12px 32px -6px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(0, 245, 212, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.65), 0 0 18px -6px rgba(${baseRgb}, 0.16)`,
+            ? `0 16px 44px -6px rgba(0, 0, 0, 0.84), inset 0 1px 2px 0 rgba(0, 255, 157, 0.54), 0 0 30px -2px rgba(${glowRgb}, 0.48)`
+            : `0 12px 32px -6px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(0, 245, 212, 0.30), inset 0 -1px 0 rgba(0, 0, 0, 0.72), 0 0 18px -6px rgba(${baseRgb}, 0.20)`,
         cornerColor: stock.isPinned ? "#00ff9d" : "#00f5d4",
       };
     } else {
@@ -601,17 +601,17 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         isCustom: false,
         baseRgb,
         glowRgb,
-        background: `linear-gradient(145deg, rgba(28, 16, 30, 0.36) 0%, rgba(8, 14, 24, 0.44) 100%), radial-gradient(120% 120% at 24% -12%, rgba(${baseRgb}, 0.14) 0%, rgba(${deepRgb}, 0.12) 48%, rgba(6, 12, 22, 0.28) 100%)`,
+        background: `linear-gradient(145deg, rgba(22, 16, 30, 0.72) 0%, rgba(6, 12, 22, 0.78) 100%), radial-gradient(120% 120% at 24% -12%, rgba(${baseRgb}, 0.14) 0%, rgba(${deepRgb}, 0.18) 48%, rgba(4, 10, 20, 0.75) 100%)`,
         borderColor: isLiveDownFlash
           ? "rgba(251, 113, 133, 0.95)"
           : stock.isPinned
-            ? "rgba(244, 63, 94, 0.78)"
-            : "rgba(244, 63, 94, 0.32)",
+            ? "rgba(244, 63, 94, 0.82)"
+            : "rgba(244, 63, 94, 0.38)",
         boxShadow: stock.isPinned
-          ? `0 16px 44px -6px rgba(0, 0, 0, 0.9), inset 0 1px 1.5px 0 rgba(251, 113, 133, 0.36), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.95), 0 0 24px -4px rgba(${baseRgb}, 0.28)`
+          ? `0 16px 44px -6px rgba(0, 0, 0, 0.9), inset 0 1px 1.5px 0 rgba(251, 113, 133, 0.42), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.95), 0 0 24px -4px rgba(${baseRgb}, 0.32)`
           : isLiveDownFlash
-            ? `0 16px 44px -6px rgba(0, 0, 0, 0.9), inset 0 1px 2px 0 rgba(251, 113, 133, 0.5), 0 0 30px -2px rgba(${baseRgb}, 0.42)`
-            : `0 12px 32px -6px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(244, 63, 94, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.92), 0 0 18px -6px rgba(${baseRgb}, 0.12)`,
+            ? `0 16px 44px -6px rgba(0, 0, 0, 0.9), inset 0 1px 2px 0 rgba(251, 113, 133, 0.52), 0 0 30px -2px rgba(${baseRgb}, 0.44)`
+            : `0 12px 32px -6px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(244, 63, 94, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.92), 0 0 18px -6px rgba(${baseRgb}, 0.16)`,
         cornerColor: "#fb7185",
       };
     }
@@ -723,8 +723,24 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
     );
   };
 
+  // Reset any horizontal swipe offset immediately when the user scrolls vertically
+  useEffect(() => {
+    if (dragOffset === 0) return;
+    const resetOnScroll = () => setDragOffset(0);
+    window.addEventListener("scroll", resetOnScroll, { passive: true });
+    return () => window.removeEventListener("scroll", resetOnScroll);
+  }, [dragOffset]);
+
   const handleDragEnd = (_: unknown, info: PanInfo) => {
-    if (info.offset.x < -160 && onRemove) {
+    const isIntentionalHorizontal =
+      Math.abs(info.offset.x) > Math.abs(info.offset.y) * 1.8;
+
+    if (!isIntentionalHorizontal) {
+      setDragOffset(0);
+      return;
+    }
+
+    if (info.offset.x < -175 && onRemove) {
       if (stock.isPinned) {
         setIsShaking(true);
         triggerHaptic("warning");
@@ -735,11 +751,11 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
       // Full swipe-to-delete threshold reached
       triggerHaptic("warning");
       onRemove(stock.symbol);
-    } else if (info.offset.x < -40) {
+    } else if (info.offset.x < -88) {
       // Reveal action buttons including red Remove button
       setDragOffset(onRemove ? -210 : -130);
       triggerHaptic("medium");
-    } else if (info.offset.x > 50) {
+    } else if (info.offset.x > 72) {
       triggerHaptic("selection");
       onTogglePin(stock.symbol);
       setDragOffset(0);
@@ -768,12 +784,12 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
   return (
     <div className="sb-crystal-card-depth w-full min-w-0 h-full flex">
     <motion.div
-      initial={{ opacity: 0, y: 16, x: -10, filter: "blur(6px)" }}
-      animate={{ opacity: 1, y: 0, x: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, scale: 0.96, x: -20, filter: "blur(4px)" }}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.98 }}
       transition={{
-        duration: 0.35,
-        delay: Math.min(index * 0.035, 0.4),
+        duration: 0.22,
+        delay: Math.min(index * 0.015, 0.12),
         ease: [0.16, 1, 0.3, 1],
       }}
       className="StockCard sb-crystal-card-shell relative w-full max-w-full min-w-0 h-full overflow-hidden select-none group/card-wrapper"
@@ -844,11 +860,12 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         )}
       </div>
 
-      {/* Main Draggable Alien Refractive Liquid-Glass Pod */}
+      {/* Main Draggable Frosted Obsidian Crystal Pod */}
       <motion.div
         drag="x"
+        dragDirectionLock
         dragConstraints={{ left: onRemove ? -220 : -130, right: 0 }}
-        dragElastic={0.1}
+        dragElastic={0.08}
         onDragEnd={handleDragEnd}
         whileHover={{
           scale: 1.005,
@@ -874,7 +891,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
           }
         }}
         data-testid={`stock-card-crystal-${stock.symbol}`}
-        className={`xeno-watchlist-pod sb-crystal-card sb-x-card ${
+        className={`xeno-watchlist-pod sb-crystal-card sb-x-card touch-pan-y ${
           isQuotePending
             ? "sb-crystal-card--pending"
             : isPositive
@@ -937,61 +954,63 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         <div className="relative z-10 flex items-center justify-between w-full gap-2 sm:gap-2.5 min-h-[68px] sm:min-h-[82px]">
           {/* Region 1: Left Ticker Shard (Ticker, Live Beacon, SB Score Gem & Company Subtitle) */}
           <div className="flex flex-col flex-1 min-w-0 sm:flex-initial sm:w-[35%] lg:w-[37%] pr-1 sm:pr-2">
-            <div className="flex items-center gap-1 min-[400px]:gap-1.5 flex-wrap">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  triggerHaptic("selection");
-                  toggleStarredTicker(stock.symbol);
-                }}
-                className={`flex items-center justify-center transition-all hover:scale-110 active:scale-95 ${
-                  isStarred
-                    ? "text-[#00f5d4] drop-shadow-[0_0_8px_rgba(0,245,212,0.85)]"
-                    : "text-[#A7C4E2] hover:text-[#00f5d4]"
-                }`}
-                title={isStarred ? "Remove from My Bloc" : "Add to My Bloc"}
-              >
-                <Star className={`w-3.5 h-3.5 ${isStarred ? "fill-[#00f5d4]" : ""}`} />
-              </button>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    triggerHaptic("selection");
+                    toggleStarredTicker(stock.symbol);
+                  }}
+                  className={`flex items-center justify-center shrink-0 transition-all hover:scale-110 active:scale-95 ${
+                    isStarred
+                      ? "text-[#00f5d4] drop-shadow-[0_0_8px_rgba(0,245,212,0.85)]"
+                      : "text-[#B8D6F4] hover:text-[#00f5d4]"
+                  }`}
+                  title={isStarred ? "Remove from My Bloc" : "Add to My Bloc"}
+                >
+                  <Star className={`w-3.5 h-3.5 ${isStarred ? "fill-[#00f5d4]" : ""}`} />
+                </button>
 
-              {/* Pulsing Live-Node Telemetry Beacon */}
-              <span
-                className="relative flex h-2 w-2 shrink-0"
-                title={
-                  isQuotePending
-                    ? formatQuoteDelayedLabel(stock.lastUpdatedIso)
-                    : "Live Quote Telemetry Node Connected"
-                }
-              >
-                {!isQuotePending && (
+                {/* Pulsing Live-Node Telemetry Beacon */}
+                <span
+                  className="relative flex h-2 w-2 shrink-0"
+                  title={
+                    isQuotePending
+                      ? formatQuoteDelayedLabel(stock.lastUpdatedIso)
+                      : "Live Quote Telemetry Node Connected"
+                  }
+                >
+                  {!isQuotePending && (
+                    <span
+                      className={`xeno-beacon-ring absolute inline-flex h-full w-full rounded-full ${
+                        isPositive ? "bg-[#00f5d4]" : "bg-rose-400"
+                      }`}
+                    />
+                  )}
                   <span
-                    className={`xeno-beacon-ring absolute inline-flex h-full w-full rounded-full ${
-                      isPositive ? "bg-[#00f5d4]" : "bg-rose-400"
+                    className={`relative inline-flex rounded-full h-2 w-2 ${
+                      isQuotePending
+                        ? "bg-sky-400 shadow-[0_0_8px_#38bdf8]"
+                        : isPositive
+                          ? "bg-[#00ff9d] shadow-[0_0_8px_#00f5d4]"
+                          : "bg-rose-400 shadow-[0_0_8px_#fb7185]"
                     }`}
                   />
-                )}
-                <span
-                  className={`relative inline-flex rounded-full h-2 w-2 ${
-                    isQuotePending
-                      ? "bg-sky-400 shadow-[0_0_8px_#38bdf8]"
-                      : isPositive
-                        ? "bg-[#00ff9d] shadow-[0_0_8px_#00f5d4]"
-                        : "bg-rose-400 shadow-[0_0_8px_#fb7185]"
-                  }`}
-                />
-              </span>
+                </span>
 
-              <span
-                className={`font-display font-extrabold text-[18px] min-[380px]:text-[19px] sm:text-[18.5px] xl:text-[20px] tracking-[0.05em] leading-tight truncate ${
-                  isSyncing
-                    ? "glitch-text-refresh text-[#7dd3fc]"
-                    : isGoldIdentity
-                      ? "sb-glow-gold"
-                      : "sb-glow-ticker"
-                }`}
-              >
-                ${stock.symbol}
-              </span>
+                <span
+                  className={`font-display font-extrabold text-[18px] min-[380px]:text-[19px] sm:text-[18.5px] xl:text-[20px] tracking-[0.05em] leading-tight whitespace-nowrap ${
+                    isSyncing
+                      ? "glitch-text-refresh text-[#7dd3fc]"
+                      : isGoldIdentity
+                        ? "sb-glow-gold"
+                        : "sb-glow-ticker"
+                  }`}
+                >
+                  ${stock.symbol}
+                </span>
+              </div>
 
               {!isQuotePending ? (
                 (() => {
@@ -1033,7 +1052,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                 </span>
               )}
             </div>
-            <span className="text-[11.5px] font-medium font-sans truncate mt-1 sb-ink-secondary">
+            <span className="text-[11.5px] font-semibold font-sans truncate mt-1 text-[#C6DFF6] drop-shadow-[0_1px_2px_rgba(1,6,14,0.92)]">
               {stock.name}
               {isQuotePending && stock.symbol.toUpperCase() === "ANT"
                 ? " · Nasdaq"
@@ -1043,7 +1062,9 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
 
           {/* Region 2: Center Volumetric Laser Sparkline Pane — shown on >=640px (tablet/desktop) */}
           <div className="hidden sm:flex flex-1 min-w-[96px] items-center justify-center px-2 lg:px-2.5 overflow-visible">
-            {renderSparkline("inline")}
+            <div className="sb-crystal-waveguide-well w-full flex items-center justify-center px-2 py-0.5">
+              {renderSparkline("inline")}
+            </div>
           </div>
 
           {/* Region 3: Right Price Shard (Live Price, Carved 1D Gemstone Pill, Quote Session) */}
@@ -1192,7 +1213,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         {/* Portrait (<640px — covers 390, 412, 430, 440px phones) Lower Fractured Crystal Sparkline Pane */}
         <div
           data-testid="stock-card-portrait-sparkline-strip"
-          className="sb-crystal-waveguide-well relative z-10 flex sm:hidden w-full items-center justify-center mt-2 px-1 overflow-visible"
+          className="sb-crystal-waveguide-well relative z-10 flex sm:hidden w-full items-center justify-center mt-2 px-1.5 py-0.5 overflow-visible"
         >
           {renderSparkline("portrait")}
         </div>
@@ -1201,7 +1222,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         {watchlistDataDensity === "detailed" && (
           <div
             data-testid="stock-card-bottom-telemetry"
-            className="relative z-10 mt-1.5 pt-1.5 sm:mt-2.5 sm:pt-2 border-t border-sky-300/18 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] font-mono text-[#9CB8D8] select-none tabular-telemetry"
+            className="relative z-10 mt-2 pt-1.5 sm:mt-2.5 sm:pt-2 border-t border-sky-300/25 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10.5px] font-mono text-[#C4DEF6] drop-shadow-[0_1px_2px_rgba(1,6,14,0.94)] select-none tabular-telemetry"
           >
             {isQuotePending ? (
               <>
@@ -1264,12 +1285,12 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     className="flex items-center gap-1 shrink-0"
                     title={`Volume: ${stock.volume}${volatilityOverlay.relVolText ? ` (RelVol: ${volatilityOverlay.relVolText})` : ""}`}
                   >
-                    <span className="text-[8.5px] text-[#7dd3fc] font-sans uppercase font-bold tracking-wider">
+                    <span className="text-[9px] text-[#93DCFF] font-sans uppercase font-extrabold tracking-wider">
                       VOL
                     </span>
-                    <span className="text-[#67e8f9] font-bold drop-shadow-[0_1px_3px_rgba(2,6,14,0.9)]">{stock.volume}</span>
+                    <span className="text-[#72F5FF] font-extrabold drop-shadow-[0_1px_3px_rgba(1,6,14,0.96)]">{stock.volume}</span>
                     {volatilityOverlay.relVolText && (
-                      <span className="text-[#BAE6FD] text-[9.5px] font-bold">
+                      <span className="text-[#DCF2FF] text-[9.5px] font-bold">
                         ({volatilityOverlay.relVolText})
                       </span>
                     )}
@@ -1283,10 +1304,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     className="hidden min-[380px]:flex items-center gap-1 shrink-0"
                     title={`Market Cap: ${stock.marketCap}`}
                   >
-                    <span className="text-[8.5px] text-[#8BB4DC] font-sans uppercase font-bold tracking-wider">
+                    <span className="text-[9px] text-[#9AC4E8] font-sans uppercase font-extrabold tracking-wider">
                       CAP
                     </span>
-                    <span className="text-[#DCEBFF] font-bold">{stock.marketCap}</span>
+                    <span className="text-[#EFF8FF] font-extrabold">{stock.marketCap}</span>
                   </div>
                 )}
 
@@ -1296,10 +1317,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     className="hidden sm:flex items-center gap-1 shrink-0"
                     title={`P/E Ratio: ${stock.peRatio}`}
                   >
-                    <span className="text-[8.5px] text-[#8BB4DC] font-sans uppercase font-bold tracking-wider">
+                    <span className="text-[9px] text-[#9AC4E8] font-sans uppercase font-extrabold tracking-wider">
                       P/E
                     </span>
-                    <span className="text-[#BAE6FD] font-bold">{stock.peRatio}</span>
+                    <span className="text-[#DCF2FF] font-bold">{stock.peRatio}</span>
                   </div>
                 )}
 
@@ -1309,10 +1330,10 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     className="hidden md:flex items-center gap-1 shrink-0"
                     title={`52-Week Range: $${cardLow52.toFixed(2)} - $${cardHigh52.toFixed(2)}`}
                   >
-                    <span className="text-[8.5px] text-[#8BB4DC] font-sans uppercase font-bold tracking-wider">
+                    <span className="text-[9px] text-[#9AC4E8] font-sans uppercase font-extrabold tracking-wider">
                       52W
                     </span>
-                    <span className="text-[#DCEBFF] font-semibold">
+                    <span className="text-[#E6F4FF] font-semibold">
                       ${cardLow52.toFixed(0)} - ${cardHigh52.toFixed(0)}
                     </span>
                   </div>
@@ -1324,7 +1345,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                     className="flex items-center gap-1 shrink-0"
                     title={`RSI (14): ${cardRsi}`}
                   >
-                    <span className="text-[8.5px] text-[#8BB4DC] font-sans uppercase font-bold tracking-wider">
+                    <span className="text-[9px] text-[#9AC4E8] font-sans uppercase font-extrabold tracking-wider">
                       RSI
                     </span>
                     <span
@@ -1333,7 +1354,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
                           ? "text-[#fda4af]"
                           : cardRsi <= 30
                             ? "text-[#5ef6bd]"
-                            : "text-[#BAE6FD]"
+                            : "text-[#E6F6FF]"
                       }`}
                     >
                       {cardRsi}

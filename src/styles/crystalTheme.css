@@ -381,7 +381,7 @@ svg.laser-sparkline-svg,
     inset 0 -1px 0 rgba(0, 245, 212, 0.22);
 }
 
-/* Lightweight translucent crystal glass body for 109 Watchlist StockCards (ZERO backdrop-filter for 60fps Safari scroll) */
+/* Frosted cracked dark-obsidian crystal body for Watchlist StockCards ONLY (68-78% tint, ZERO backdrop-filter for 60fps Safari scroll) */
 .sb-crystal-facets[data-crystal-frame-variant="card"]::before {
   content: "";
   position: absolute;
@@ -399,13 +399,39 @@ svg.laser-sparkline-svg,
     0 11px
   );
   background:
-    linear-gradient(126deg, rgba(235, 252, 255, 0.12) 0%, transparent 28%, transparent 68%, rgba(56, 189, 248, 0.10) 100%),
-    radial-gradient(ellipse 72% 48% at 14% 8%, rgba(0, 245, 212, 0.10) 0%, transparent 66%),
-    linear-gradient(166deg, rgba(12, 38, 66, 0.28) 0%, rgba(5, 20, 38, 0.36) 56%, rgba(3, 13, 28, 0.42) 100%);
+    linear-gradient(124deg, rgba(240, 253, 255, 0.14) 0%, transparent 24%, transparent 74%, rgba(0, 245, 212, 0.11) 100%),
+    radial-gradient(ellipse 68% 44% at 14% 6%, rgba(0, 245, 212, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 56% 42% at 88% 92%, rgba(56, 189, 248, 0.12) 0%, transparent 64%),
+    radial-gradient(ellipse 76% 68% at 50% 48%, rgba(2, 11, 20, 0.80) 0%, rgba(4, 18, 31, 0.76) 54%, rgba(6, 25, 42, 0.68) 100%),
+    linear-gradient(166deg, rgba(8, 31, 50, 0.70) 0%, rgba(3, 15, 28, 0.76) 52%, rgba(2, 10, 20, 0.72) 100%);
   box-shadow:
-    inset 0 1.5px 0 rgba(240, 253, 255, 0.48),
-    inset 0 0 0 1px rgba(165, 243, 252, 0.30),
-    inset 0 -1px 0 rgba(0, 245, 212, 0.24);
+    inset 0 1.5px 0 rgba(244, 254, 255, 0.64),
+    inset 0 0 0 1px rgba(155, 240, 255, 0.40),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.34);
+}
+
+.sb-crystal-card--bearish .sb-crystal-facets[data-crystal-frame-variant="card"]::before {
+  background:
+    linear-gradient(124deg, rgba(255, 241, 245, 0.11) 0%, transparent 24%, transparent 74%, rgba(244, 63, 94, 0.12) 100%),
+    radial-gradient(ellipse 62% 44% at 86% 12%, rgba(244, 63, 94, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 58% 42% at 14% 92%, rgba(56, 189, 248, 0.08) 0%, transparent 64%),
+    radial-gradient(ellipse 76% 68% at 50% 48%, rgba(8, 9, 18, 0.81) 0%, rgba(12, 14, 26, 0.77) 54%, rgba(14, 18, 32, 0.69) 100%),
+    linear-gradient(166deg, rgba(22, 16, 30, 0.70) 0%, rgba(7, 13, 24, 0.77) 52%, rgba(4, 10, 20, 0.73) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 242, 246, 0.54),
+    inset 0 0 0 1px rgba(251, 113, 133, 0.36),
+    inset 0 -1px 0 rgba(244, 63, 94, 0.32);
+}
+
+.sb-crystal-card--pending .sb-crystal-facets[data-crystal-frame-variant="card"]::before {
+  background:
+    linear-gradient(124deg, rgba(240, 252, 255, 0.12) 0%, transparent 26%, transparent 74%, rgba(56, 189, 248, 0.11) 100%),
+    radial-gradient(ellipse 76% 68% at 50% 48%, rgba(3, 13, 24, 0.79) 0%, rgba(5, 20, 36, 0.74) 56%, rgba(8, 28, 48, 0.67) 100%),
+    linear-gradient(166deg, rgba(10, 34, 58, 0.69) 0%, rgba(4, 16, 30, 0.75) 54%, rgba(3, 11, 22, 0.71) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(224, 246, 255, 0.58),
+    inset 0 0 0 1px rgba(125, 211, 252, 0.38),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.30);
 }
 
 /* Subtle translucent crystal center clipped to octagon inside gem-base.webp so zero dark square bleeds outside corners */
@@ -593,7 +619,7 @@ svg.laser-sparkline-svg,
 }
 
 .sb-crystal-card-depth {
-  transform: perspective(1200px) rotateX(0.8deg);
+  transform: none;
   transform-origin: center 68%;
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -602,10 +628,10 @@ svg.laser-sparkline-svg,
   .sb-crystal-card-depth {
     transform: perspective(1100px) rotateX(2.4deg);
   }
-}
 
-.sb-crystal-card-depth:hover {
-  transform: perspective(1100px) rotateX(0deg) translateY(-2.5px);
+  .sb-crystal-card-depth:hover {
+    transform: perspective(1100px) rotateX(0deg) translateY(-2.5px);
+  }
 }
 
 .sb-crystal-card-shell {
@@ -691,15 +717,15 @@ svg.laser-sparkline-svg,
 }
 
 .sb-crystal-card-frame {
-  filter: brightness(1.16) contrast(1.26) saturate(1.12);
+  filter: brightness(1.18) contrast(1.32) saturate(1.16);
   mix-blend-mode: screen;
-  opacity: 0.52;
+  opacity: 0.68;
 }
 
 .sb-crystal-card--bearish .sb-crystal-card-frame {
-  filter: brightness(1.08) contrast(1.26) saturate(0.96);
+  filter: brightness(1.10) contrast(1.30) saturate(0.98);
   mix-blend-mode: screen;
-  opacity: 0.50;
+  opacity: 0.62;
 }
 
 /* Restrained gold prism identity rim strictly for $GLD ONLY (never solid amber blocks) */
@@ -766,9 +792,33 @@ svg.laser-sparkline-svg,
 }
 
 .sb-crystal-waveguide-well {
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  background: linear-gradient(
+    180deg,
+    rgba(1, 9, 18, 0.62) 0%,
+    rgba(2, 13, 25, 0.48) 54%,
+    rgba(1, 10, 20, 0.58) 100%
+  );
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 4, 12, 0.64),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.20);
+  clip-path: polygon(
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0 calc(100% - 7px),
+    0 7px
+  );
+}
+
+.sb-crystal-card--bearish .sb-crystal-waveguide-well {
+  border-color: rgba(251, 113, 133, 0.22);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 4, 12, 0.66),
+    inset 0 -1px 0 rgba(244, 63, 94, 0.18);
 }
 
 /* ==========================================================================
@@ -2672,7 +2722,7 @@ svg.laser-sparkline-svg,
     0 0 22px -8px rgba(0, 245, 212, 0.48);
 }
 
-/* Compact chamfered translucent crystal chip on StockCard when Matrix Sort is active */
+/* Compact chamfered frosted obsidian crystal chip on StockCard when Matrix Sort is active */
 .sb-sort-metric-chip {
   clip-path: polygon(
     7px 0,
@@ -2684,20 +2734,20 @@ svg.laser-sparkline-svg,
     0 calc(100% - 7px),
     0 7px
   );
-  border: 1px solid rgba(125, 232, 255, 0.42);
+  border: 1px solid rgba(125, 232, 255, 0.54);
   background:
-    linear-gradient(124deg, rgba(240, 253, 255, 0.12) 0%, transparent 34%),
-    linear-gradient(160deg, rgba(10, 42, 68, 0.36) 0%, rgba(4, 18, 36, 0.48) 100%);
+    linear-gradient(124deg, rgba(240, 253, 255, 0.12) 0%, transparent 32%),
+    linear-gradient(160deg, rgba(4, 24, 40, 0.80) 0%, rgba(2, 12, 24, 0.86) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(224, 249, 255, 0.42),
-    inset 0 -1px 0 rgba(0, 245, 212, 0.24);
+    inset 0 1px 0 rgba(224, 249, 255, 0.48),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.30);
 }
 
 .sb-sort-metric-chip--unavailable {
-  border-color: rgba(148, 163, 184, 0.34);
+  border-color: rgba(148, 163, 184, 0.40);
   background:
-    linear-gradient(160deg, rgba(16, 36, 58, 0.34) 0%, rgba(6, 18, 34, 0.46) 100%);
-  box-shadow: inset 0 1px 0 rgba(203, 213, 225, 0.20);
+    linear-gradient(160deg, rgba(12, 26, 44, 0.78) 0%, rgba(4, 14, 26, 0.84) 100%);
+  box-shadow: inset 0 1px 0 rgba(203, 213, 225, 0.24);
 }
 
 /* Honest disabled Matrix Sort chip when live payload has zero valid values for a metric */
