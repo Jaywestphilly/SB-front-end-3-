@@ -370,4 +370,214 @@ describe("Official Free Fundamentals Pipeline (SEC EDGAR + FINRA + 1Y OLS Beta)"
 
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
+
+  it("normalizes TSM 1 ADR = 5 ordinary shares (~$1.76T cap, 0.62% FINRA short %) and guards TWD dividends from false 0.00% non-payer", () => {
+    const tsmFacts = {
+      entityName: "Taiwan Semiconductor Manufacturing Company Limited",
+      facts: {
+        "ifrs-full": {
+          NumberOfSharesIssued: {
+            units: {
+              shares: [
+                {
+                  val: 25_932_524_521,
+                  end: "2025-12-31",
+                  filed: "2026-04-16",
+                  accn: "0001628280-26-025362",
+                  form: "20-F",
+                },
+              ],
+            },
+          },
+          DividendsPaidClassifiedAsFinancingActivities: {
+            units: {
+              TWD: [
+                {
+                  start: "2025-01-01",
+                  end: "2025-12-31",
+                  val: 466_780_000_000,
+                  accn: "0001628280-26-025362",
+                  form: "20-F",
+                  filed: "2026-04-16",
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+
+    const extracted = extractSecFundamentalsFromCompanyFacts(tsmFacts, "1046179", NOW_MS, "TSM");
+    // 25,932,524,521 ordinary shares ÷ 5 = 5,186,504,904 ADRs
+    expect(extracted.secShares?.sharesOutstanding).toBe(5_186_504_904);
+    expect(extracted.secShares?.ordinarySharesOutstanding).toBe(25_932_524_521);
+    expect(extracted.secShares?.ordinarySharesPerAdr).toBe(5);
+
+    // Must NEVER label TSM as 0.00% verified_nonpayer when it files TWD dividends
+    expect(extracted.secDividend.status).toBe("unavailable");
+    expect(extracted.secDividend.dpsTtm).toBeNull();
+    expect(extracted.secDividend.unavailableReason).toContain("TWD");
+
+    const finra = parseFinraShortInterestRows(
+      [
+        {
+          symbolCode: "TSM",
+          settlementDate: "2026-12-15",
+          currentShortPositionQuantity: 32_410_950,
+          daysToCoverQuantity: 2.8,
+        },
+      ],
+      { TSM: extracted.secShares?.sharesOutstanding }
+    );
+    // 32.41M / 5.1865B ADS = 0.62% (NOT 0.12%!)
+    expect(finra.TSM.percentOfSecShares).toBeCloseTo(0.62, 2);
+
+    const computed = computeDynamicFundamentalsForPrice(
+      {
+        symbol: "TSM",
+        cik: "0001046179",
+        entityName: extracted.entityName,
+        edgarBrowseUrl: "https://www.sec.gov/edgar/browse/?CIK=0001046179",
+        companyFactsUrl: "https://data.sec.gov/api/xbrl/companyfacts/CIK0001046179.json",
+        secShares: extracted.secShares,
+        secEps: extracted.secEps,
+        secDividend: extracted.secDividend,
+        beta: null,
+        shortInterest: finra.TSM,
+        snapshotPrice: 339.09,
+        snapshotPriceTimestamp: "2027-01-01T21:58:26.866Z",
+        marketCap: null,
+        peRatio: null,
+        peStatus: "unavailable",
+        peRule: PE_NEGATIVE_EPS_RULE,
+        dividendYieldPct: null,
+        dividendStatus: "unavailable",
+        updatedAt: "2027-01-02T00:00:00.000Z",
+      },
+      339.09,
+      "2027-01-01T21:58:26.866Z",
+      { updatedAt: "2027-01-02T00:00:00.000Z", stale: false, staleLabel: null }
+    );
+
+    // ~$1.7587T (NOT $8.79T!)
+    expect(computed?.marketCap).toBeGreaterThan(1_700_000_000_000);
+    expect(computed?.marketCap).toBeLessThan(1_820_000_000_000);
+    expect(computed?.fundamentalsMeta.marketCap?.label).toContain("1 ADR = 5 ord");
+    expect(computed?.dividendStatus).toBe("unavailable");
+    expect(computed?.dividendYieldPct).toBeNull();
+  });
+
+  it("catches BABA cover-page DEI 10x XBRL typo, applies 1 ADS = 8 ordinary shares to shares/EPS/dividends, and guards ASML EUR dividends", () => {
+    const babaFacts = {
+      entityName: "Alibaba Group Holding Limited",
+      facts: {
+        dei: {
+          EntityCommonStockSharesOutstanding: {
+            units: {
+              shares: [
+                {
+                  val: 1_858_037_427, // Missing trailing digit (10x XBRL cover-page typo)
+                  end: "2026-03-31",
+                  filed: "2026-05-20",
+                  accn: "0001193125-26-231755",
+                  form: "20-F",
+                },
+              ],
+            },
+          },
+        },
+        "us-gaap": {
+          CommonStockSharesOutstanding: {
+            units: {
+              shares: [
+                {
+                  val: 18_580_374_278, // Exact ordinary share count in same filing
+                  end: "2026-03-31",
+                  filed: "2026-05-20",
+                  accn: "0001193125-26-231755",
+                  form: "20-F",
+                },
+              ],
+            },
+          },
+          EarningsPerShareDiluted: {
+            units: {
+              "USD/shares": [
+                {
+                  start: "2025-04-01",
+                  end: "2026-03-31",
+                  val: 0.8, // Per ordinary share
+                  accn: "0001193125-26-231755",
+                  form: "20-F",
+                  filed: "2026-05-20",
+                },
+              ],
+            },
+          },
+          PaymentsOfDividends: {
+            units: {
+              USD: [
+                {
+                  start: "2025-04-01",
+                  end: "2026-03-31",
+                  val: 4_890_000_000,
+                  accn: "0001193125-26-231755",
+                  form: "20-F",
+                  filed: "2026-05-20",
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+
+    const baba = extractSecFundamentalsFromCompanyFacts(babaFacts, "1577552", NOW_MS, "BABA");
+    expect(baba.secShares?.ordinarySharesOutstanding).toBe(18_580_374_278);
+    expect(baba.secShares?.sharesOutstanding).toBe(2_322_546_785);
+    expect(baba.secShares?.ordinarySharesPerAdr).toBe(8);
+    expect(baba.secEps?.epsTtm).toBeCloseTo(6.4, 4);
+    expect(baba.secDividend.status).toBe("payer");
+    expect(baba.secDividend.dpsTtm).toBeCloseTo(4_890_000_000 / 2_322_546_785, 3);
+
+    const asmlFacts = {
+      entityName: "ASML HOLDING NV",
+      facts: {
+        "us-gaap": {
+          CommonStockSharesOutstanding: {
+            units: {
+              shares: [
+                {
+                  val: 385_417_665,
+                  end: "2025-12-31",
+                  filed: "2026-02-25",
+                  accn: "0001628280-26-011378",
+                  form: "20-F",
+                },
+              ],
+            },
+          },
+          CommonStockDividendsPerShareCashPaid: {
+            units: {
+              "EUR/shares": [
+                {
+                  start: "2025-01-01",
+                  end: "2025-12-31",
+                  val: 6.4,
+                  accn: "0001628280-26-011378",
+                  form: "20-F",
+                  filed: "2026-02-25",
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+
+    const asml = extractSecFundamentalsFromCompanyFacts(asmlFacts, "937966", NOW_MS, "ASML");
+    expect(asml.secShares?.sharesOutstanding).toBe(385_417_665);
+    expect(asml.secDividend.status).toBe("unavailable");
+    expect(asml.secDividend.unavailableReason).toContain("EUR");
+  });
 });

@@ -362,7 +362,9 @@ export function extractRealMetricValue(stock: StockTicker, field: MatrixMetricFi
       const cap = parseStrictPositiveMetric(rawCap);
       if (cap === null) return empty;
       const detailLabel = metaCap?.sharesOutstanding
-        ? `Calc ${formatCompactNumber(metaCap.sharesOutstanding)} sh (${metaCap.filingDate})`
+        ? metaCap.ordinarySharesPerAdr && metaCap.ordinarySharesPerAdr > 1
+          ? `Calc ${formatCompactNumber(metaCap.sharesOutstanding)} ADS (1:${metaCap.ordinarySharesPerAdr} ADR, ${metaCap.filingDate})`
+          : `Calc ${formatCompactNumber(metaCap.sharesOutstanding)} sh (${metaCap.filingDate})`
         : null;
       return {
         ...empty,
@@ -383,6 +385,12 @@ export function extractRealMetricValue(stock: StockTicker, field: MatrixMetricFi
           formatted: "0.00%",
           available: true,
           detailLabel: "Verified non-payer",
+        };
+      }
+      if (divStatus === "unavailable" && divMeta?.unavailableReason) {
+        return {
+          ...empty,
+          unavailableLabel: divMeta.unavailableReason,
         };
       }
       const rawDiv =

@@ -409,6 +409,6 @@ describe("Bloc HoloGlass v5 Crystal Clarity + Alien Glitch design system, contro
     expect(appSrc).toContain("md:pb-[calc(8.5rem+env(safe-area-inset-bottom,20px))]");
 
     const footerSrc = fs.readFileSync(path.join(REPO_ROOT, "src", "components", "Footer.tsx"), "utf8");
-    expect(footerSrc).toContain("pb-[calc(var(--sb-x-dock-total)+env(safe-area-inset-bottom,0px)+72px)]");
+    expect(footerSrc).toContain("pb-[calc(var(--sb-x-dock-total)+env(safe-area-inset-bottom,34px)+104px)]");
   });
 });

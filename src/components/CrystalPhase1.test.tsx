@@ -339,10 +339,13 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
       expect(hud.innerHTML).not.toMatch(/head tracking|parallax coherence|99\.4%|sensor|Z1|Z2/i);
       // Pure SVG gradients + vectors only — zero expensive feGaussianBlur filters
       expect(hud.innerHTML).not.toContain("feGaussianBlur");
-      // Required geometric command-space layers
+      // Required geometric command-space layers (clearly visible recessed optical depth)
+      expect(hud.querySelector(".sb-hud-viewport-frame")).not.toBeNull();
+      expect(hud.querySelector('[data-hud-layer="caustics"]')).not.toBeNull();
       expect(hud.querySelector('[data-hud-layer="calibration-rings"]')).not.toBeNull();
       expect(hud.querySelector('[data-hud-layer="depth-tick-rails"]')).not.toBeNull();
       expect(hud.querySelector('[data-hud-layer="laser-tendrils"]')).not.toBeNull();
+      expect(hud.querySelector('[data-hud-layer="floor-projector"]')).not.toBeNull();
       expect(hud.querySelector('[data-hud-layer="vignette"]')).not.toBeNull();
       // Soft cyan / teal / emerald caustic stops
       expect(hud.innerHTML).toContain("#00f5d4");
@@ -352,9 +355,9 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
       expect(svg?.style.transform || "").toBe("");
       unmount();
 
-      // Mobile coarse-pointer check: parallax must stay OFF
+      // Mobile coarse-pointer & narrow phone width checks: phone parallax must stay strictly OFF
       window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes("pointer: coarse"),
+        matches: query.includes("pointer: coarse") || query.includes("max-width: 767px"),
         media: query,
         onchange: null,
         addListener: vi.fn(),
@@ -367,6 +370,8 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
       render(<OpticalHudBackdrop />);
       const mobileHud = screen.getByTestId("optical-hud-backdrop");
       expect(mobileHud).toHaveAttribute("data-coarse-pointer", "true");
+      expect(mobileHud).toHaveAttribute("data-phone-parallax", "off");
+      expect(mobileHud).toHaveAttribute("data-scroll-parallax", "off");
       expect(mobileHud).toHaveAttribute("data-reduced-motion", "false");
       fireEvent.pointerMove(window, { clientX: 250, clientY: 320 });
       const mobileSvg = mobileHud.querySelector("svg");
@@ -383,6 +388,8 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(css).toContain(".sb-command-space-bg");
     expect(css).toContain(".sb-command-space-menu");
     expect(css).toContain(".sb-hero-caustic-aura");
+    // Optical depth backdrop must not be crushed to near-invisible opacity
+    expect(css).toMatch(/\.sb-optical-hud-backdrop\s*\{\s*opacity:\s*1;/);
     // Dark Crystal Only: zero html.day-mode rules remain
     expect(css).not.toContain("html.day-mode");
     expect(css).toContain(".sb-crystal-slab--amethyst");
@@ -396,16 +403,31 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     // Card shell uses transparent background so shared WebP broken-stone silhouette defines the shape (no rectangular box)
     expect(css).toMatch(/\.sb-crystal-card\s*\{[^}]*background:\s*transparent\s*!important;/s);
 
-    // App shell uses deep command-space background and open watchlist stage (no opaque black box)
+    // App shell uses deep command-space background and open watchlist stage with generous dock clearance
     const appSource = fs.readFileSync(
       path.resolve(process.cwd(), "src/app/App.tsx"),
       "utf-8"
     );
     expect(appSource).toContain("sb-command-space-bg");
     expect(appSource).toContain('data-testid="watchlist-crystal-stage"');
+    expect(appSource).toContain("pb-[calc(15rem+env(safe-area-inset-bottom,34px))]");
     expect(appSource).not.toContain("bg-[#020608]/95");
 
-    // Home hero CTAs reuse the exact shared sb-crystal-slab crystal-bar class (zero fourth style)
+    // StockCard depth wrapper enforces full width (w-full min-w-0) so cards never half-crop on phone
+    const stockCardSource = fs.readFileSync(
+      path.resolve(process.cwd(), "src/features/market/StockCard.tsx"),
+      "utf-8"
+    );
+    expect(stockCardSource).toContain("sb-crystal-card-depth w-full min-w-0");
+
+    // YouTubeHub has scroll-end dock clearance
+    const youtubeSource = fs.readFileSync(
+      path.resolve(process.cwd(), "src/features/intelligence/YouTubeHub.tsx"),
+      "utf-8"
+    );
+    expect(youtubeSource).toContain("pb-[calc(15rem+env(safe-area-inset-bottom,34px))]");
+
+    // Home hero CTAs reuse the exact shared sb-crystal-slab crystal-bar class (zero fourth style) and have dock clearance
     const homeSource = fs.readFileSync(
       path.resolve(process.cwd(), "src/components/StockBlocHome.tsx"),
       "utf-8"
@@ -413,6 +435,7 @@ describe("Photorealistic Crystal Frame System v5, Full-Screen Menu, Floating Gem
     expect(homeSource).toContain('data-testid="home-hero-arena-cta"');
     expect(homeSource).toContain('data-testid="home-hero-subscribe-cta"');
     expect(homeSource).toContain('data-testid="home-hero-shop-cta"');
+    expect(homeSource).toContain("pb-[calc(15rem+env(safe-area-inset-bottom,34px))]");
     expect(homeSource).toContain("sb-hero-caustic-aura");
     expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--cyan");
     expect(homeSource).toContain("sb-crystal-slab sb-crystal-slab--emerald");

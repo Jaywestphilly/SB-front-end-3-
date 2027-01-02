@@ -54,8 +54,103 @@ export interface SecFactEntry {
   frame?: string;
 }
 
+export interface AdrShareConfig {
+  symbol: string;
+  cik10: string;
+  ordinarySharesPerAdr: number;
+  reportingCurrency: string;
+  epsReportedPerOrdinaryShare: boolean;
+  ratioNote: string;
+}
+
+/**
+ * Verified ADR/ADS & foreign-issuer share ratio registry for 20-F / 40-F SEC filers
+ * in the Stock Bloc watchlist.
+ * - TSM (Form 20-F): 1 ADR = 5 ordinary shares (reports financial statements in TWD)
+ * - BABA (Form 20-F): 1 ADS = 8 ordinary shares (reports EPS per ordinary share & CNY/USD)
+ * - ASML (Form 20-F): 1:1 NY Registry Shares (reports EPS & dividends in EUR)
+ * - ARM (Form 20-F): 1:1 ADS (USD reporting)
+ * - HBM (Form 40-F): 1:1 Common Shares (USD reporting)
+ * - POET (Form 20-F): 1:1 Common Shares (USD reporting)
+ */
+export const FOREIGN_ADR_SHARE_CONFIG: Record<string, AdrShareConfig> = {
+  TSM: {
+    symbol: 'TSM',
+    cik10: '0001046179',
+    ordinarySharesPerAdr: 5,
+    reportingCurrency: 'TWD',
+    epsReportedPerOrdinaryShare: true,
+    ratioNote: '1 ADR = 5 ordinary shares (Form 20-F)',
+  },
+  BABA: {
+    symbol: 'BABA',
+    cik10: '0001577552',
+    ordinarySharesPerAdr: 8,
+    reportingCurrency: 'CNY',
+    epsReportedPerOrdinaryShare: true,
+    ratioNote: '1 ADS = 8 ordinary shares (Form 20-F)',
+  },
+  ASML: {
+    symbol: 'ASML',
+    cik10: '0000937966',
+    ordinarySharesPerAdr: 1,
+    reportingCurrency: 'EUR',
+    epsReportedPerOrdinaryShare: false,
+    ratioNote: '1:1 NY Registry Shares (Form 20-F)',
+  },
+  ARM: {
+    symbol: 'ARM',
+    cik10: '0001973239',
+    ordinarySharesPerAdr: 1,
+    reportingCurrency: 'USD',
+    epsReportedPerOrdinaryShare: false,
+    ratioNote: '1:1 ADS (Form 20-F)',
+  },
+  HBM: {
+    symbol: 'HBM',
+    cik10: '0001322422',
+    ordinarySharesPerAdr: 1,
+    reportingCurrency: 'USD',
+    epsReportedPerOrdinaryShare: false,
+    ratioNote: '1:1 Common Shares (Form 40-F)',
+  },
+  POET: {
+    symbol: 'POET',
+    cik10: '0001437424',
+    ordinarySharesPerAdr: 1,
+    reportingCurrency: 'USD',
+    epsReportedPerOrdinaryShare: false,
+    ratioNote: '1:1 Common Shares (Form 20-F)',
+  },
+};
+
+const FOREIGN_ADR_BY_CIK: Record<string, AdrShareConfig> = Object.values(
+  FOREIGN_ADR_SHARE_CONFIG
+).reduce<Record<string, AdrShareConfig>>((acc, cfg) => {
+  acc[cfg.cik10] = cfg;
+  return acc;
+}, {});
+
+export function resolveForeignAdrConfig(
+  symbol?: string | null,
+  cik10?: string | null
+): AdrShareConfig | null {
+  const sym = typeof symbol === 'string' ? symbol.trim().toUpperCase() : '';
+  if (sym && FOREIGN_ADR_SHARE_CONFIG[sym]) {
+    return FOREIGN_ADR_SHARE_CONFIG[sym];
+  }
+  const cleanCik = typeof cik10 === 'string' ? padCik10(cik10) : '';
+  if (cleanCik && FOREIGN_ADR_BY_CIK[cleanCik]) {
+    return FOREIGN_ADR_BY_CIK[cleanCik];
+  }
+  return null;
+}
+
 export interface SecSharesFact {
   sharesOutstanding: number;
+  ordinarySharesOutstanding?: number;
+  ordinarySharesPerAdr?: number;
+  adrRatioNote?: string | null;
   filingDate: string;
   periodEnd: string;
   accessionNumber: string;
@@ -84,6 +179,7 @@ export interface SecDividendTtmFact {
   dpsTtm: number | null;
   annualizedCashTotalUsd?: number | null;
   method?: 'per_share_declared' | 'per_share_paid' | 'cash_paid_div_shares' | 'verified_zero_sec_filer';
+  unavailableReason?: string | null;
   filingDate?: string | null;
   periodEnd?: string | null;
   accessionNumber?: string | null;
@@ -182,6 +278,9 @@ export interface StockFundamentalsMetaPayload {
   marketCap?: {
     value: number | null;
     sharesOutstanding: number;
+    ordinarySharesOutstanding?: number;
+    ordinarySharesPerAdr?: number;
+    adrRatioNote?: string | null;
     filingDate: string;
     periodEnd: string;
     accessionNumber: string;
@@ -208,6 +307,7 @@ export interface StockFundamentalsMetaPayload {
     yieldPct: number | null;
     status: 'payer' | 'verified_nonpayer' | 'unavailable';
     dpsTtm: number | null;
+    unavailableReason?: string | null;
     filingDate?: string | null;
     periodEnd?: string | null;
     accessionNumber?: string | null;
@@ -542,13 +642,72 @@ function findLatestPeriodicFilingMeta(
   };
 }
 
+function formatSharesCompact(val: number): string {
+  const abs = Math.abs(val);
+  if (abs >= 1_000_000_000) return `${(abs / 1_000_000_000).toFixed(2)}B`;
+  if (abs >= 1_000_000) return `${(abs / 1_000_000).toFixed(1)}M`;
+  if (abs >= 1_000) return `${(abs / 1_000).toFixed(1)}K`;
+  return String(Math.round(abs));
+}
+
 /**
- * Pure SEC EDGAR Company Facts extractor (supports both US-GAAP and IFRS-Full).
+ * Scans ALL dividend tags across ALL currency units (USD, TWD, EUR, CNY, GBP, JPY, CAD, etc.)
+ * to prevent misclassifying non-USD dividend payers (e.g. TSM in TWD, ASML in EUR) as
+ * `verified_nonpayer (0.00%)`.
+ */
+function findAnyRecentDividendEvidence(
+  companyFacts: any,
+  nowMs: number
+): { currency: string; unit: string; fact: SecFactEntry } | null {
+  const facts = companyFacts?.facts;
+  if (!facts || typeof facts !== 'object') return null;
+
+  const dividendSpecs: Array<{ taxonomy: string; tag: string }> = [
+    { taxonomy: 'us-gaap', tag: 'CommonStockDividendsPerShareDeclared' },
+    { taxonomy: 'us-gaap', tag: 'CommonStockDividendsPerShareCashPaid' },
+    { taxonomy: 'us-gaap', tag: 'PaymentsOfDividendsCommonStock' },
+    { taxonomy: 'us-gaap', tag: 'DividendsCommonStockCash' },
+    { taxonomy: 'us-gaap', tag: 'PaymentsOfDividends' },
+    { taxonomy: 'ifrs-full', tag: 'DividendsRecognisedAsDistributionsToOwnersPerShare' },
+    { taxonomy: 'ifrs-full', tag: 'DividendsPaidOrdinarySharesPerShare' },
+    { taxonomy: 'ifrs-full', tag: 'DividendsPaidClassifiedAsFinancingActivities' },
+    { taxonomy: 'ifrs-full', tag: 'DividendsPaid' },
+    { taxonomy: 'ifrs-full', tag: 'DividendsRecognisedAsDistributionsToOwners' },
+  ];
+
+  const maxAgeMs = 1100 * 86_400_000; // ~3 years to catch annual foreign 20-F dividend filings
+  let latest: { currency: string; unit: string; fact: SecFactEntry; endMs: number } | null = null;
+
+  for (const spec of dividendSpecs) {
+    const unitsObj = facts?.[spec.taxonomy]?.[spec.tag]?.units;
+    if (!unitsObj || typeof unitsObj !== 'object') continue;
+    for (const [unitKey, arr] of Object.entries(unitsObj)) {
+      if (!Array.isArray(arr)) continue;
+      const currency = unitKey.split('/')[0].trim().toUpperCase();
+      for (const raw of arr) {
+        if (!isValidFactEntry(raw)) continue;
+        if (Math.abs(raw.val) <= 0) continue;
+        const endMs = parseDateMs(raw.end);
+        if (endMs === null || nowMs - endMs > maxAgeMs) continue;
+        if (!latest || endMs > latest.endMs) {
+          latest = { currency, unit: unitKey, fact: raw, endMs };
+        }
+      }
+    }
+  }
+
+  return latest ? { currency: latest.currency, unit: latest.unit, fact: latest.fact } : null;
+}
+
+/**
+ * Pure SEC EDGAR Company Facts extractor (supports US-GAAP, IFRS-Full, ADR/ADS share ratios,
+ * DEI cover-page XBRL 10x typo protection, and non-USD dividend honesty guards).
  */
 export function extractSecFundamentalsFromCompanyFacts(
   companyFacts: any,
   cik: string,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
+  symbol?: string | null
 ): {
   entityName: string | null;
   secShares: SecSharesFact | null;
@@ -559,6 +718,9 @@ export function extractSecFundamentalsFromCompanyFacts(
   const edgarBrowseUrl = buildSecBrowseUrl(cik10);
   const entityName =
     typeof companyFacts?.entityName === 'string' ? companyFacts.entityName.trim() : null;
+  const adrConfig = resolveForeignAdrConfig(symbol, cik10);
+  const ordinarySharesPerAdr =
+    adrConfig && adrConfig.ordinarySharesPerAdr > 1 ? adrConfig.ordinarySharesPerAdr : 1;
 
   // 1. Shares Outstanding (prioritize DEI cover-page common shares, then balance sheet common shares, then IFRS)
   const shareCandidates: Array<{
@@ -593,7 +755,7 @@ export function extractSecFundamentalsFromCompanyFacts(
 
   let secShares: SecSharesFact | null = null;
   if (shareCandidates.length > 0) {
-    // Prefer primary cover-page / balance-sheet share tags if within 90 days of the newest candidate
+    // Prefer primary cover-page / balance-sheet share tags if within 45 days of the newest candidate
     shareCandidates.sort((a, b) => {
       const endDiff = (parseDateMs(b.entry.end) ?? 0) - (parseDateMs(a.entry.end) ?? 0);
       if (Math.abs(endDiff) > 45 * 86_400_000) return endDiff;
@@ -602,9 +764,46 @@ export function extractSecFundamentalsFromCompanyFacts(
       return (parseDateMs(b.entry.filed) ?? 0) - (parseDateMs(a.entry.filed) ?? 0);
     });
 
-    const best = shareCandidates[0];
+    let best = shareCandidates[0];
+
+    // DEI-vs-Balance-Sheet XBRL 10x typo guard (e.g. BABA FY2026 20-F cover-page DEI missing trailing digit:
+    // 1,858,037,427 vs us-gaap:CommonStockSharesOutstanding 18,580,374,278 in the exact same filing & period)
+    if (best.taxonomy === 'dei' && best.tag === 'EntityCommonStockSharesOutstanding') {
+      const bestEndMs = parseDateMs(best.entry.end);
+      const sameFilingBalanceSheet = shareCandidates.find(
+        (c) =>
+          (c.taxonomy === 'us-gaap' && c.tag === 'CommonStockSharesOutstanding') ||
+          (c.taxonomy === 'ifrs-full' && c.tag === 'NumberOfSharesIssued')
+            ? c.entry.accn === best.entry.accn &&
+              bestEndMs !== null &&
+              Math.abs((parseDateMs(c.entry.end) ?? 0) - bestEndMs) <= 5 * 86_400_000
+            : false
+      );
+
+      if (
+        sameFilingBalanceSheet &&
+        (best.entry.val < sameFilingBalanceSheet.entry.val * 0.25 ||
+          best.entry.val > sameFilingBalanceSheet.entry.val * 4)
+      ) {
+        best = sameFilingBalanceSheet;
+      }
+    }
+
+    const rawOrdinaryShares = Math.round(best.entry.val);
+    const listedShares =
+      ordinarySharesPerAdr > 1
+        ? Math.round(rawOrdinaryShares / ordinarySharesPerAdr)
+        : rawOrdinaryShares;
+
     secShares = {
-      sharesOutstanding: Math.round(best.entry.val),
+      sharesOutstanding: listedShares,
+      ...(ordinarySharesPerAdr > 1
+        ? {
+            ordinarySharesOutstanding: rawOrdinaryShares,
+            ordinarySharesPerAdr,
+            adrRatioNote: adrConfig?.ratioNote ?? null,
+          }
+        : {}),
       filingDate: best.entry.filed,
       periodEnd: best.entry.end,
       accessionNumber: best.entry.accn,
@@ -630,8 +829,12 @@ export function extractSecFundamentalsFromCompanyFacts(
     if (!res) continue;
     const ttm = computeTtmFromDurationFacts(res.entries, nowMs);
     if (ttm) {
+      const epsMultiplier =
+        ordinarySharesPerAdr > 1 && adrConfig?.epsReportedPerOrdinaryShare
+          ? ordinarySharesPerAdr
+          : 1;
       secEps = {
-        epsTtm: Number(ttm.value.toFixed(4)),
+        epsTtm: Number((ttm.value * epsMultiplier).toFixed(4)),
         method: ttm.method,
         filingDate: ttm.latestFact.filed,
         periodEnd: ttm.latestFact.end,
@@ -680,9 +883,10 @@ export function extractSecFundamentalsFromCompanyFacts(
     if (!res) continue;
     const ttm = computeTtmFromDurationFacts(res.entries, nowMs);
     if (ttm && ttm.value > 0) {
+      const perAdrMultiplier = ordinarySharesPerAdr > 1 ? ordinarySharesPerAdr : 1;
       secDividend = {
         status: 'payer',
-        dpsTtm: Number(ttm.value.toFixed(4)),
+        dpsTtm: Number((ttm.value * perAdrMultiplier).toFixed(4)),
         method: spec.method,
         filingDate: ttm.latestFact.filed,
         periodEnd: ttm.latestFact.end,
@@ -694,7 +898,7 @@ export function extractSecFundamentalsFromCompanyFacts(
     }
   }
 
-  // Method B: Aggregate cash dividends paid divided by SEC shares outstanding
+  // Method B: Aggregate cash dividends paid divided by SEC listed shares/ADS outstanding
   if (secDividend.status !== 'payer' && secShares && secShares.sharesOutstanding > 0) {
     const totalDivTags: Array<{ taxonomy: string; tag: string }> = [
       { taxonomy: 'us-gaap', tag: 'PaymentsOfDividendsCommonStock' },
@@ -729,20 +933,38 @@ export function extractSecFundamentalsFromCompanyFacts(
     }
   }
 
-  // Verified Non-Payer Check: recent SEC periodic filing exists with zero common dividends declared/paid
+  // Non-USD / Recent Dividend Evidence Guard BEFORE verified_nonpayer:
+  // Never mislabel a dividend payer that files in TWD/EUR/CNY (e.g. TSM, ASML) as 0.00% verified_nonpayer.
   if (secDividend.status !== 'payer') {
-    const latestFiling = findLatestPeriodicFilingMeta(companyFacts, nowMs);
-    if (latestFiling) {
+    const recentDividendEvidence = findAnyRecentDividendEvidence(companyFacts, nowMs);
+    if (recentDividendEvidence) {
+      const isNonUsd = recentDividendEvidence.currency !== 'USD';
       secDividend = {
-        status: 'verified_nonpayer',
-        dpsTtm: 0,
-        method: 'verified_zero_sec_filer',
-        filingDate: latestFiling.filed,
-        periodEnd: latestFiling.end,
-        accessionNumber: latestFiling.accn,
-        form: latestFiling.form,
-        secFilingUrl: buildSecArchiveUrl(cik10, latestFiling.accn),
+        status: 'unavailable',
+        dpsTtm: null,
+        unavailableReason: isNonUsd
+          ? `Non-USD dividend filing (${recentDividendEvidence.currency})`
+          : 'Dividend filing outside USD TTM window',
+        filingDate: recentDividendEvidence.fact.filed,
+        periodEnd: recentDividendEvidence.fact.end,
+        accessionNumber: recentDividendEvidence.fact.accn,
+        form: recentDividendEvidence.fact.form,
+        secFilingUrl: buildSecArchiveUrl(cik10, recentDividendEvidence.fact.accn),
       };
+    } else {
+      const latestFiling = findLatestPeriodicFilingMeta(companyFacts, nowMs);
+      if (latestFiling) {
+        secDividend = {
+          status: 'verified_nonpayer',
+          dpsTtm: 0,
+          method: 'verified_zero_sec_filer',
+          filingDate: latestFiling.filed,
+          periodEnd: latestFiling.end,
+          accessionNumber: latestFiling.accn,
+          form: latestFiling.form,
+          secFilingUrl: buildSecArchiveUrl(cik10, latestFiling.accn),
+        };
+      }
     }
   }
 
@@ -980,12 +1202,24 @@ export function computeDynamicFundamentalsForPrice(
       ? {
           value: marketCap,
           sharesOutstanding: record.secShares.sharesOutstanding,
+          ...(record.secShares.ordinarySharesPerAdr && record.secShares.ordinarySharesPerAdr > 1
+            ? {
+                ordinarySharesOutstanding: record.secShares.ordinarySharesOutstanding,
+                ordinarySharesPerAdr: record.secShares.ordinarySharesPerAdr,
+                adrRatioNote: record.secShares.adrRatioNote ?? null,
+              }
+            : {}),
           filingDate: record.secShares.filingDate,
           periodEnd: record.secShares.periodEnd,
           accessionNumber: record.secShares.accessionNumber,
           form: record.secShares.form,
           priceTimestamp: effectivePriceTs,
-          label: `Calculated: SEC shares (${record.secShares.filingDate}, ${record.secShares.accessionNumber}) × price (${priceTimeShort})`,
+          label:
+            record.secShares.ordinarySharesPerAdr &&
+            record.secShares.ordinarySharesPerAdr > 1 &&
+            record.secShares.ordinarySharesOutstanding
+              ? `Calculated: SEC ${formatSharesCompact(record.secShares.ordinarySharesOutstanding)} ord sh ÷ ${record.secShares.ordinarySharesPerAdr} (1 ADR = ${record.secShares.ordinarySharesPerAdr} ord) = ${formatSharesCompact(record.secShares.sharesOutstanding)} ADS (${record.secShares.filingDate}, ${record.secShares.accessionNumber}) × price (${priceTimeShort})`
+              : `Calculated: SEC shares (${record.secShares.filingDate}, ${record.secShares.accessionNumber}) × price (${priceTimeShort})`,
           source: `SEC EDGAR ${record.secShares.form}`,
           secFilingUrl: record.secShares.secFilingUrl,
         }
@@ -1015,12 +1249,15 @@ export function computeDynamicFundamentalsForPrice(
       yieldPct: dividendYieldPct,
       status: dividendStatus,
       dpsTtm: record.secDividend.dpsTtm,
+      unavailableReason: record.secDividend.unavailableReason ?? null,
       filingDate: record.secDividend.filingDate ?? null,
       periodEnd: record.secDividend.periodEnd ?? null,
       accessionNumber: record.secDividend.accessionNumber ?? null,
       source:
         dividendStatus === 'unavailable'
-          ? 'SEC EDGAR (unmapped)'
+          ? record.secDividend.unavailableReason
+            ? `SEC EDGAR ${record.secDividend.form || 'Filing'} (${record.secDividend.unavailableReason})`
+            : 'SEC EDGAR (unmapped)'
           : `SEC EDGAR ${record.secDividend.form || 'Filing'}`,
       secFilingUrl: record.secDividend.secFilingUrl ?? null,
     },
@@ -1451,8 +1688,8 @@ export async function refreshFundamentalsCache(options?: {
           },
           15000
         );
-        if (!res.ok && (res.status === 429 || res.status === 503)) {
-          await sleep(1200);
+        if (!res.ok && (res.status === 0 || res.status === 429 || res.status === 503)) {
+          await sleep(1500);
           await limiter.waitTurn();
           res = await fetchJsonWithTimeout(
             factsUrl,
@@ -1462,12 +1699,17 @@ export async function refreshFundamentalsCache(options?: {
                 Accept: 'application/json',
               },
             },
-            15000
+            20000
           );
         }
 
         if (res.ok && res.data) {
-          const parsed = extractSecFundamentalsFromCompanyFacts(res.data, cikMatch.cik10, nowMs);
+          const parsed = extractSecFundamentalsFromCompanyFacts(
+            res.data,
+            cikMatch.cik10,
+            nowMs,
+            item.symbol
+          );
           secExtractedBySym[item.symbol] = {
             cik10: cikMatch.cik10,
             entityName: parsed.entityName || cikMatch.title || null,

@@ -661,7 +661,7 @@ export const StockBlocHome: React.FC<StockBlocHomeProps> = ({
   return (
     <div
       data-testid="stockbloc-home"
-      className="sb-fold-container w-full max-w-3xl min-[900px]:max-w-6xl mx-auto px-3 sm:px-6 pt-2 sm:pt-8 pb-[calc(var(--sb-x-dock-clear)+48px)] sm:pb-32 space-y-10 sm:space-y-16"
+      className="sb-fold-container w-full max-w-3xl min-[900px]:max-w-6xl min-w-0 overflow-x-clip mx-auto px-3 sm:px-6 pt-2 sm:pt-8 pb-[calc(15rem+env(safe-area-inset-bottom,34px))] sm:pb-52 space-y-10 sm:space-y-16"
     >
       {/* ═══════════════════════════════════════════════════════════════════════
           SECTION 1 — HERO: JAY / STOCK BLOC YOUTUBE (@stockbloc ONLY)

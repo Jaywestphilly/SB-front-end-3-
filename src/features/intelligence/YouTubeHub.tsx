@@ -156,7 +156,7 @@ export const YouTubeHub: React.FC = () => {
   };
 
   return (
-    <div className="p-3 sm:p-4 space-y-6 max-w-[1400px] mx-auto text-white font-mono overflow-x-hidden min-w-0">
+    <div className="w-full max-w-[1400px] mx-auto px-3 sm:px-4 pt-3 sm:pt-4 pb-[calc(15rem+env(safe-area-inset-bottom,34px))] sm:pb-52 space-y-6 text-white font-mono overflow-x-clip min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <a
           href="/education"

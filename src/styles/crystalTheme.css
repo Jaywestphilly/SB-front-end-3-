@@ -153,81 +153,85 @@ svg.laser-sparkline-svg,
 .sb-command-space-bg {
   min-height: 100dvh;
   width: 100%;
-  background-color: #041120;
+  background-color: #030d1b;
   background-image:
     radial-gradient(
-      ellipse 72% 48% at 50% 16%,
-      rgba(0, 245, 212, 0.09) 0%,
-      rgba(20, 184, 166, 0.048) 38%,
-      rgba(14, 116, 144, 0.02) 64%,
-      transparent 82%
-    ),
-    radial-gradient(
-      ellipse 60% 42% at 16% 68%,
-      rgba(16, 185, 129, 0.065) 0%,
-      rgba(13, 148, 136, 0.028) 48%,
-      transparent 76%
-    ),
-    radial-gradient(
-      ellipse 56% 40% at 86% 32%,
-      rgba(56, 189, 248, 0.07) 0%,
-      rgba(6, 182, 212, 0.028) 48%,
-      transparent 76%
-    ),
-    radial-gradient(
-      ellipse 88% 36% at 50% 100%,
-      rgba(14, 116, 144, 0.14) 0%,
-      rgba(7, 36, 62, 0.09) 48%,
+      ellipse 76% 48% at 50% 14%,
+      rgba(0, 245, 212, 0.12) 0%,
+      rgba(20, 184, 166, 0.062) 38%,
+      rgba(14, 116, 144, 0.025) 66%,
       transparent 84%
+    ),
+    radial-gradient(
+      ellipse 62% 44% at 14% 68%,
+      rgba(16, 185, 129, 0.09) 0%,
+      rgba(13, 148, 136, 0.036) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 58% 42% at 86% 30%,
+      rgba(56, 189, 248, 0.095) 0%,
+      rgba(6, 182, 212, 0.036) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 90% 34% at 50% 100%,
+      rgba(14, 116, 144, 0.18) 0%,
+      rgba(7, 36, 62, 0.11) 48%,
+      transparent 86%
     ),
     linear-gradient(
       180deg,
-      #04101e 0%,
-      #06182c 34%,
-      #041426 70%,
-      #041120 100%
+      #020b17 0%,
+      #05162a 36%,
+      #031122 72%,
+      #030d1b 100%
     );
 }
 
 .sb-command-space-menu {
-  background-color: #041120 !important;
+  background-color: #030d1b !important;
   background-image:
     radial-gradient(
       ellipse 84% 50% at 50% 34%,
-      rgba(0, 245, 212, 0.1) 0%,
-      rgba(20, 184, 166, 0.05) 38%,
-      rgba(16, 185, 129, 0.024) 62%,
+      rgba(0, 245, 212, 0.12) 0%,
+      rgba(20, 184, 166, 0.058) 38%,
+      rgba(16, 185, 129, 0.028) 62%,
       transparent 84%
     ),
     radial-gradient(
       ellipse 78% 42% at 50% 94%,
-      rgba(56, 189, 248, 0.1) 0%,
-      rgba(14, 116, 144, 0.05) 48%,
+      rgba(56, 189, 248, 0.12) 0%,
+      rgba(14, 116, 144, 0.058) 48%,
       transparent 78%
     ),
     linear-gradient(
       180deg,
-      #04101e 0%,
-      #06192d 44%,
-      #041120 100%
+      #020b17 0%,
+      #05172b 44%,
+      #030d1b 100%
     );
 }
 
 .sb-optical-hud-backdrop {
-  opacity: 0.26;
+  opacity: 1;
 }
 
-/* On mobile/touch (where HUD parallax is already off), keep the app HUD backdrop
+/* On mobile/touch (where HUD parallax is strictly off), keep the app HUD backdrop
    out of position:fixed so iOS 26 Safari's fixedContainerEdges(BoxSide::Bottom)
-   never treats it as a 100%-wide fixed bottom container when the toolbar collapses. */
+   never treats it as a 100%-wide fixed bottom container when the toolbar collapses.
+   The inner .sb-hud-viewport-frame uses position:sticky (top:0; height:100dvh) so
+   optical depth remains continuously visible across the entire scrolled document. */
 @media (max-width: 1023px), (pointer: coarse) {
   .sb-optical-hud-backdrop[data-hud-variant="app"] {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    bottom: auto;
-    height: 100svh;
+    bottom: 0;
+    height: 100%;
+    min-height: 100dvh;
+    overflow: clip;
   }
 }
 
@@ -235,26 +239,27 @@ svg.laser-sparkline-svg,
   background-image:
     radial-gradient(
       ellipse 56% 42% at 50% 24%,
-      rgba(0, 245, 212, 0.085) 0%,
-      rgba(20, 184, 166, 0.045) 30%,
-      rgba(14, 116, 144, 0.018) 56%,
-      transparent 76%
+      rgba(0, 245, 212, 0.18) 0%,
+      rgba(20, 184, 166, 0.095) 34%,
+      rgba(14, 116, 144, 0.036) 58%,
+      transparent 78%
     ),
     radial-gradient(
-      ellipse 46% 38% at 20% 72%,
-      rgba(16, 185, 129, 0.068) 0%,
-      rgba(13, 148, 136, 0.03) 34%,
-      rgba(13, 148, 136, 0.01) 58%,
-      transparent 76%
+      ellipse 46% 38% at 18% 72%,
+      rgba(16, 185, 129, 0.15) 0%,
+      rgba(13, 148, 136, 0.068) 38%,
+      rgba(13, 148, 136, 0.022) 62%,
+      transparent 78%
     ),
     radial-gradient(
-      ellipse 44% 36% at 80% 56%,
-      rgba(56, 189, 248, 0.068) 0%,
-      rgba(6, 182, 212, 0.028) 34%,
-      rgba(6, 182, 212, 0.01) 56%,
-      transparent 74%
+      ellipse 44% 36% at 82% 54%,
+      rgba(56, 189, 248, 0.155) 0%,
+      rgba(6, 182, 212, 0.064) 38%,
+      rgba(6, 182, 212, 0.02) 60%,
+      transparent 76%
     );
-  opacity: 0.8;
+  filter: blur(26px);
+  opacity: 0.92;
 }
 
 .sb-hero-caustic-aura {
@@ -572,15 +577,16 @@ svg.laser-sparkline-svg,
 }
 
 .sb-crystal-card-shell {
-  --sb-card-bevel-outer: rgba(112, 200, 255, 0.82);
-  --sb-card-bevel-inner: rgba(186, 230, 253, 0.32);
-  --sb-card-caustic-rim: rgba(56, 196, 252, 0.92);
-  --sb-card-caustic-pool: rgba(56, 189, 248, 0.42);
+  --sb-card-bevel-outer: rgba(125, 216, 255, 0.88);
+  --sb-card-bevel-inner: rgba(210, 242, 255, 0.42);
+  --sb-card-caustic-rim: rgba(56, 196, 252, 0.94);
+  --sb-card-caustic-pool: rgba(56, 189, 248, 0.46);
   position: relative;
   filter:
-    drop-shadow(0 24px 36px rgba(1, 5, 14, 0.96))
-    drop-shadow(0 7px 14px rgba(0, 0, 0, 0.82))
-    drop-shadow(0 0 22px rgba(56, 208, 248, 0.3));
+    drop-shadow(0 26px 40px rgba(1, 4, 12, 0.98))
+    drop-shadow(0 9px 16px rgba(0, 0, 0, 0.88))
+    drop-shadow(0 -1px 0 rgba(224, 249, 255, 0.34))
+    drop-shadow(0 0 24px rgba(56, 208, 248, 0.32));
 }
 
 .sb-crystal-card {
@@ -949,6 +955,9 @@ svg.laser-sparkline-svg,
   .sb-x-menu a.sb-crystal-slab,
   .sb-x-menu button.sb-crystal-slab,
   .sb-x-sheet-row,
+  .sb-hud-caustics-layer,
+  .sb-hud-viewport-frame,
+  .sb-hud-viewport-frame *,
   [data-testid="optical-hud-backdrop"],
   [data-testid="optical-hud-menu-backdrop"] {
     transition: none !important;
@@ -1525,7 +1534,7 @@ svg.laser-sparkline-svg,
   }
 
   .sb-optical-hud-backdrop {
-    opacity: 0.24;
+    opacity: 1;
   }
 
   .sb-x-head,
@@ -2538,9 +2547,10 @@ svg.laser-sparkline-svg,
     0 12px
   );
   box-shadow:
-    inset 0 1px 0 rgba(245, 253, 255, 0.54),
-    inset 0 -1px 0 rgba(0, 245, 212, 0.24),
-    0 16px 30px -10px rgba(1, 5, 14, 0.84);
+    inset 0 1.5px 0 rgba(245, 253, 255, 0.66),
+    inset 0 -1px 0 rgba(0, 245, 212, 0.28),
+    0 22px 38px -10px rgba(1, 4, 12, 0.94),
+    0 6px 14px -4px rgba(0, 0, 0, 0.82);
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 180ms ease;
 }
 

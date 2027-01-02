@@ -58,6 +58,9 @@ export interface StockFundamentalsMeta {
   marketCap?: {
     value: number | null;
     sharesOutstanding: number;
+    ordinarySharesOutstanding?: number;
+    ordinarySharesPerAdr?: number;
+    adrRatioNote?: string | null;
     filingDate: string;
     periodEnd: string;
     accessionNumber: string;
@@ -84,6 +87,7 @@ export interface StockFundamentalsMeta {
     yieldPct: number | null;
     status: "payer" | "verified_nonpayer" | "unavailable";
     dpsTtm: number | null;
+    unavailableReason?: string | null;
     filingDate?: string | null;
     periodEnd?: string | null;
     accessionNumber?: string | null;

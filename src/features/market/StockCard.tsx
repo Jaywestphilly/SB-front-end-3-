@@ -766,7 +766,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
   const isGoldIdentity = stock.symbol.trim().toUpperCase() === "GLD";
 
   return (
-    <div className="sb-crystal-card-depth h-full flex">
+    <div className="sb-crystal-card-depth w-full min-w-0 h-full flex">
     <motion.div
       initial={{ opacity: 0, y: 16, x: -10, filter: "blur(6px)" }}
       animate={{ opacity: 1, y: 0, x: 0, filter: "blur(0px)" }}
@@ -776,7 +776,7 @@ export const StockCard: React.FC<StockCardProps> = React.memo(({
         delay: Math.min(index * 0.035, 0.4),
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="StockCard sb-crystal-card-shell relative w-full h-full overflow-hidden select-none group/card-wrapper"
+      className="StockCard sb-crystal-card-shell relative w-full max-w-full min-w-0 h-full overflow-hidden select-none group/card-wrapper"
     >
       {/* Hidden Swipe Actions Background - Only visible during swipe to prevent bleed-through */}
       <div 

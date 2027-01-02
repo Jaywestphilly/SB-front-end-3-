@@ -1825,14 +1825,14 @@ export function App() {
               </div>
             </div>
 
-            {/* Open Command-Space Watchlist Stage (generous dock + Safari bar bottom clearance so last card VOL & RSI sit fully above dock) */}
+            {/* Open Command-Space Watchlist Stage (generous dock + Safari bar bottom clearance so last card VOL, RSI & titles sit fully above dock) */}
             <div
               data-testid="watchlist-crystal-stage"
-              className="relative w-full mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 pt-1 pb-[calc(13rem+env(safe-area-inset-bottom,34px))] sm:pb-52 transition-all duration-300"
+              className="relative w-full max-w-full min-w-0 overflow-x-clip mt-1.5 bg-transparent min-h-[140px] px-1 sm:px-2 pt-1 pb-[calc(15rem+env(safe-area-inset-bottom,34px))] sm:pb-56 transition-all duration-300"
             >
               <div
                 data-testid="watchlist-crystal-grid"
-                className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-2 min-[1600px]:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4 items-stretch"
+                className="relative z-10 w-full max-w-full min-w-0 grid grid-cols-1 lg:grid-cols-2 min-[1600px]:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4 items-stretch"
               >
 
               <AnimatePresence mode="popLayout">
