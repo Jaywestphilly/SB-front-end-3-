@@ -271,26 +271,26 @@ export const OpticalHudBackdrop: React.FC<OpticalHudBackdropProps> = ({
               <stop offset="100%" stopColor="#020916" stopOpacity="0.54" />
             </radialGradient>
 
-            {/* Diagonal laser tendril light beams */}
+            {/* Diagonal laser tendril light beams (cyan, teal, emerald, sapphire only) */}
             <linearGradient id={`${idPrefix}-tendril-cyan`} x1="0%" y1="10%" x2="100%" y2="88%">
-              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
-              <stop offset="24%" stopColor="#67e8f9" stopOpacity="0.15" />
-              <stop offset="50%" stopColor="#00f5d4" stopOpacity="0.26" />
-              <stop offset="76%" stopColor="#10b981" stopOpacity="0.14" />
+              <stop offset="0%" stopColor="#0284c7" stopOpacity="0" />
+              <stop offset="20%" stopColor="#38bdf8" stopOpacity="0.28" />
+              <stop offset="50%" stopColor="#00f5d4" stopOpacity="0.46" />
+              <stop offset="80%" stopColor="#10b981" stopOpacity="0.26" />
               <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0" />
             </linearGradient>
 
             <linearGradient id={`${idPrefix}-tendril-emerald`} x1="100%" y1="12%" x2="0%" y2="86%">
               <stop offset="0%" stopColor="#10b981" stopOpacity="0" />
-              <stop offset="26%" stopColor="#2dd4bf" stopOpacity="0.14" />
-              <stop offset="52%" stopColor="#38bdf8" stopOpacity="0.22" />
-              <stop offset="78%" stopColor="#00f5d4" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0" />
+              <stop offset="22%" stopColor="#2dd4bf" stopOpacity="0.26" />
+              <stop offset="52%" stopColor="#38bdf8" stopOpacity="0.42" />
+              <stop offset="80%" stopColor="#00f5d4" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="#0284c7" stopOpacity="0" />
             </linearGradient>
 
             <linearGradient id={`${idPrefix}-tendril-veil`} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#00f5d4" stopOpacity="0" />
-              <stop offset="48%" stopColor="#2dd4bf" stopOpacity="0.068" />
+              <stop offset="48%" stopColor="#14b8a6" stopOpacity="0.14" />
               <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
             </linearGradient>
           </defs>
@@ -305,36 +305,40 @@ export const OpticalHudBackdrop: React.FC<OpticalHudBackdropProps> = ({
             <path
               d="M -40 155 C 210 258, 360 382, 520 462 C 680 542, 825 650, 1040 830"
               stroke={`url(#${idPrefix}-tendril-veil)`}
-              strokeWidth="22"
+              strokeWidth="26"
               strokeLinecap="round"
             />
             <path
               d="M 1040 175 C 805 284, 650 398, 488 472 C 326 546, 185 670, -40 842"
               stroke={`url(#${idPrefix}-tendril-veil)`}
-              strokeWidth="18"
+              strokeWidth="22"
               strokeLinecap="round"
             />
             <path
               d="M -20 148 C 205 250, 355 378, 515 456 C 675 534, 820 644, 1020 822"
               stroke={`url(#${idPrefix}-tendril-cyan)`}
-              strokeWidth="1.35"
+              strokeWidth="2.2"
+              strokeLinecap="round"
             />
             <path
               d="M -20 178 C 215 288, 375 412, 535 482 C 695 554, 835 664, 1020 854"
               stroke={`url(#${idPrefix}-tendril-cyan)`}
-              strokeWidth="0.8"
-              strokeOpacity="0.58"
+              strokeWidth="1.25"
+              strokeOpacity="0.68"
+              strokeLinecap="round"
             />
             <path
               d="M 1020 168 C 795 276, 645 392, 482 466 C 319 540, 178 664, -20 832"
               stroke={`url(#${idPrefix}-tendril-emerald)`}
-              strokeWidth="1.25"
+              strokeWidth="2.0"
+              strokeLinecap="round"
             />
             <path
               d="M 1020 198 C 785 304, 625 422, 464 492 C 303 562, 165 686, -20 862"
               stroke={`url(#${idPrefix}-tendril-emerald)`}
-              strokeWidth="0.75"
-              strokeOpacity="0.54"
+              strokeWidth="1.15"
+              strokeOpacity="0.64"
+              strokeLinecap="round"
             />
           </g>
 

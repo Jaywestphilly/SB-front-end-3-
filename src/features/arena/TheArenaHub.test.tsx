@@ -1507,6 +1507,97 @@ describe("Stock Bloc: The Arena — Crystal Glass, Instructions, Hyper-Viz & Con
       window.matchMedia = origMatchMedia;
     }
   });
+
+  it("enforces chart hierarchy: plain AI bots legend, rivals dim toggle, single right-rail TP/SL chips, non-truncated lesson, bright transparent laser tendrils, and phone landscape cockpit", () => {
+    render(<TheArenaHub />);
+
+    // 1. Plain AI bot explanation & compact chart legend (PRICE, AI RIVALS, TP, SL)
+    const simStrip = screen.getByTestId("arena-sim-strip");
+    expect(simStrip.textContent).toContain("4 AI rivals (bots, not humans)");
+
+    const legendBar = screen.getByTestId("chart-legend-bar");
+    expect(legendBar.textContent).toContain("PRICE");
+    expect(legendBar.textContent).toContain("AI RIVALS");
+    expect(legendBar.textContent).toContain("4 labeled AI bots, not humans");
+    expect(legendBar.textContent).toContain("bot paper equity");
+    expect(legendBar.textContent).toContain("TP");
+    expect(legendBar.textContent).toContain("SL");
+
+    // 2. Rivals dim toggle defaults dimmed (visible but secondary to price hero) and toggles cleanly
+    const chartSurface = screen.getByTestId("arena-chart-surface");
+    expect(chartSurface.getAttribute("data-rivals-dimmed")).toBe("true");
+    const dimToggle = screen.getByTestId("chart-rivals-dim-toggle");
+    expect(dimToggle.textContent).toContain("Rivals: Dim");
+    fireEvent.click(dimToggle);
+    expect(chartSurface.getAttribute("data-rivals-dimmed")).toBe("false");
+    expect(dimToggle.textContent).toContain("Rivals: Bright");
+
+    // 3. Start mission + BUY + +10s: ZERO duplicate in-plot TP/SL pills; single right-rail TP/SL chips only
+    fireEvent.click(screen.getByTestId("cockpit-start-mission-btn"));
+    fireEvent.click(screen.getByRole("button", { name: /^BUY$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+10s Step/i }));
+
+    const svgEl = chartSurface.querySelector('svg[role="img"]');
+    expect(svgEl).not.toBeNull();
+    const svgText = svgEl?.textContent || "";
+    expect(svgText).not.toContain("TP +4% (ENTRY)");
+    expect(svgText).not.toContain("SL -2% (ENTRY)");
+    expect(svgText).not.toContain("GOAL · TP");
+    expect(svgText).not.toContain("SAFETY NET · SL");
+    expect(svgText).toContain("TP +4%");
+    expect(svgText).toContain("SL -2%");
+
+    // 4. Full non-truncated lesson strip (no Tailwind truncate class)
+    const lessonCallout = screen.getByTestId("chart-lesson-callout");
+    expect(lessonCallout.innerHTML).not.toContain("truncate");
+    expect((lessonCallout.textContent || "").length).toBeGreaterThan(24);
+
+    // 5. Bright transparent cyan/teal/emerald/sapphire laser tendrils layer present behind Arena
+    const tendrilsLayer = screen.getByTestId("arena-bg-laser-tendrils");
+    expect(tendrilsLayer).toBeInTheDocument();
+    expect(tendrilsLayer.innerHTML).toContain("#00f5d4");
+    expect(tendrilsLayer.innerHTML).toContain("#10b981");
+    expect(tendrilsLayer.innerHTML).toContain("#38bdf8");
+    expect(tendrilsLayer.innerHTML).not.toMatch(
+      /#(ec4899|f472b6|a855f7|c084fc|9333ea|f97316|fb923c|f59e0b|fbbf24)/i
+    );
+  });
+
+  it("renders unified full-width phone landscape cockpit without dock overlap at 844x390", () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches:
+        query.includes("max-width: 899px") ||
+        query.includes("max-height: 520px"),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+
+    try {
+      render(<TheArenaHub />);
+      const stage = screen.getByTestId("arena-viewport-stage");
+      expect(stage.className).toContain("sb-arena-landscape-stage");
+      expect(screen.getByTestId("arena-chart-surface").className).toContain(
+        "sb-arena-chart-landscape"
+      );
+      expect(screen.getByTestId("risk-presets-bar").className).toContain(
+        "sb-arena-risk-row--landscape"
+      );
+      expect(screen.getByTestId("arena-curved-arc-deck").className).toContain(
+        "sb-arena-arc-stage--landscape"
+      );
+      // Left-edge SVG rival rail active on wide landscape phone
+      expect(screen.getByTestId("chart-rival-left-legend")).toBeInTheDocument();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
 });
+
 
 

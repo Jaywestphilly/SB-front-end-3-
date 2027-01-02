@@ -279,6 +279,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     }
     return window.matchMedia("(max-width: 899px)").matches;
   });
+  const [isPhoneLandscape, setIsPhoneLandscape] = useState<boolean>(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
+    }
+    return window.matchMedia("(max-height: 520px) and (min-width: 560px)").matches;
+  });
   const [localHistory, setLocalHistory] = useState<StoredLocalArenaRecord[]>(() =>
     loadLocalHistory()
   );
@@ -474,20 +480,32 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isHowToPlayOpen]);
 
-  // Track mobile (<900px) vs landscape tablet/Tesla/desktop (900px+) viewport
+  // Track mobile (<900px), phone landscape (<=520px height & >=560px width), vs big-screen Tesla/desktop (900px+) viewport
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return;
     }
     const mq = window.matchMedia("(max-width: 899px)");
-    const update = () => setIsMobileViewport(mq.matches);
+    const mqLand = window.matchMedia("(max-height: 520px) and (min-width: 560px)");
+    const update = () => {
+      setIsMobileViewport(mq.matches);
+      setIsPhoneLandscape(mqLand.matches);
+    };
     update();
     if (typeof mq.addEventListener === "function") {
       mq.addEventListener("change", update);
-      return () => mq.removeEventListener("change", update);
+      mqLand.addEventListener("change", update);
+      return () => {
+        mq.removeEventListener("change", update);
+        mqLand.removeEventListener("change", update);
+      };
     }
     mq.addListener(update);
-    return () => mq.removeListener(update);
+    mqLand.addListener(update);
+    return () => {
+      mq.removeListener(update);
+      mqLand.removeListener(update);
+    };
   }, []);
 
   // Notify App shell to shrink mobile sticky header & hide Senate/SEC banner during live mission
@@ -1676,13 +1694,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
     <div
       data-testid="arena-execution-deck"
       className={`relative z-[6] flex flex-col sb-arena-deck-float ${
-        isMobileViewport
-          ? "pt-1 pb-0.5 gap-1.5"
-          : "w-full max-w-[1060px] mx-auto pt-1 pb-0.5 gap-2"
+        isPhoneLandscape
+          ? "pt-0.5 pb-0 gap-1"
+          : isMobileViewport
+          ? "pt-0.5 pb-0.5 gap-1"
+          : "w-full max-w-[1060px] mx-auto pt-1 pb-0.5 gap-1.5"
       }`}
     >
       {/* Pro Desk Header Strip (R:R & Max Risk hidden in beginner Simple Arcade default) */}
-      {isProDesk && !isMobileViewport && (
+      {isProDesk && !isMobileViewport && !isPhoneLandscape && (
         <div
           data-testid="pro-deck-metrics-header"
           className="flex items-center justify-between gap-2 pb-0.5"
@@ -1705,11 +1725,49 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </div>
       )}
 
+      {/* Landscape compact CASH OUT bar above unified cockpit row so BUY/HOLD/SELL never collide with dock */}
+      {isPhoneLandscape && mission.position && (
+        <button
+          type="button"
+          onClick={() => handleOrder("CLOSE")}
+          disabled={mission.status === "COMPLETED"}
+          data-crystal-tone={unrealizedPnl >= 0 ? "emerald" : "crimson"}
+          data-testid="cash-out-btn"
+          className={`sb-hologlass-btn sb-crystal-slab sb-crystal-slab--interactive ${
+            unrealizedPnl >= 0
+              ? "sb-crystal-slab--emerald sb-hologlass-btn--green"
+              : "sb-crystal-slab--crimson sb-hologlass-btn--red"
+          } sb-arena-action-btn w-full min-h-[28px] h-[28px] px-2.5 py-0.5 text-[10.5px] font-extrabold text-white inline-flex items-center justify-between gap-2 disabled:opacity-45 cursor-pointer`}
+        >
+          <CrystalFacetsOverlay />
+          <span className="inline-flex items-center gap-1.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+            <Zap className="h-3 w-3 text-white shrink-0" aria-hidden="true" />
+            <span className="tracking-wide">CASH OUT</span>
+            <span className="text-[10px] font-mono font-bold text-slate-100">
+              ({mission.position.side} {mission.position.sizePct}%)
+            </span>
+          </span>
+          <span className="font-mono font-extrabold tabular-nums drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+            {formattedUnrealizedDollar} ({openPositionPnlPct >= 0 ? "+" : ""}
+            {openPositionPnlPct.toFixed(1)}%)
+          </span>
+        </button>
+      )}
+
+      <div
+        className={
+          isPhoneLandscape
+            ? "grid grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] gap-2 items-center"
+            : "flex flex-col gap-1 min-[900px]:gap-1.5"
+        }
+      >
       {/* Target-Matched Perspective-Tilted 3D Crystal Risk Cards (SAFE emerald · BALANCED sapphire · YOLO crimson · TUNE gauge) */}
-      <div className="space-y-1">
+      <div className={isPhoneLandscape ? "min-w-0" : "space-y-1"}>
         <div
           className={`sb-arena-risk-row grid ${
-            isMobileViewport
+            isPhoneLandscape
+              ? "sb-arena-risk-row--landscape grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)_minmax(0,1.06fr)_minmax(50px,0.72fr)] gap-1.5 items-stretch"
+              : isMobileViewport
               ? "grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)_minmax(0,1.08fr)_minmax(58px,0.74fr)] gap-1.5 items-end px-0.5"
               : "sb-arena-risk-row--bigscreen grid-cols-4 gap-3.5 items-stretch px-1"
           }`}
@@ -1772,24 +1830,30 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   {isSafe ? (
                     <ArenaShieldEmblem
                       className={
-                        isMobileViewport
-                          ? "w-8 h-8"
+                        isPhoneLandscape
+                          ? "w-4 h-4"
+                          : isMobileViewport
+                          ? "w-7 h-7"
                           : "w-9 h-9 min-[1200px]:w-10 min-[1200px]:h-10"
                       }
                     />
                   ) : isBalanced ? (
                     <ArenaScalesEmblem
                       className={
-                        isMobileViewport
-                          ? "w-8 h-8"
+                        isPhoneLandscape
+                          ? "w-4 h-4"
+                          : isMobileViewport
+                          ? "w-7 h-7"
                           : "w-9 h-9 min-[1200px]:w-10 min-[1200px]:h-10"
                       }
                     />
                   ) : (
                     <ArenaRocketEmblem
                       className={
-                        isMobileViewport
-                          ? "w-8 h-8"
+                        isPhoneLandscape
+                          ? "w-4 h-4"
+                          : isMobileViewport
+                          ? "w-7 h-7"
                           : "w-9 h-9 min-[1200px]:w-10 min-[1200px]:h-10"
                       }
                     />
@@ -1797,7 +1861,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 </span>
                 <span
                   className={`relative z-[2] font-extrabold uppercase tracking-[0.06em] whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] ${
-                    isMobileViewport
+                    isPhoneLandscape
+                      ? "text-[9.5px]"
+                      : isMobileViewport
                       ? "text-[10.5px] sm:text-[13px]"
                       : "text-base min-[1200px]:text-lg"
                   }`}
@@ -1806,7 +1872,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 </span>
                 <span
                   className={`relative z-[2] font-mono font-semibold tracking-tight text-slate-100 tabular-nums whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] ${
-                    isMobileViewport
+                    isPhoneLandscape
+                      ? "text-[8px]"
+                      : isMobileViewport
                       ? "text-[8.5px] sm:text-[10px]"
                       : "text-xs min-[1200px]:text-sm"
                   }`}
@@ -1831,18 +1899,24 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               isTuneOpen || activePresetId === "CUSTOM"
                 ? "sb-arena-risk-slab--selected sb-hologlass-btn--teal sb-hologlass-btn--selected"
                 : "sb-hologlass-btn--blue"
-            } min-h-[56px] px-1.5 min-[900px]:px-3 py-1.5 min-[900px]:py-2 text-white flex flex-col items-center justify-center gap-0.5 min-[900px]:gap-1 leading-tight cursor-pointer`}
+            } ${
+              isPhoneLandscape ? "min-h-[46px] px-1 py-1" : "min-h-[56px] px-1.5 min-[900px]:px-3 py-1.5 min-[900px]:py-2"
+            } text-white flex flex-col items-center justify-center gap-0.5 min-[900px]:gap-1 leading-tight cursor-pointer`}
           >
             <ArenaGaugeEmblem
               className={
-                isMobileViewport
-                  ? "w-7 h-7"
+                isPhoneLandscape
+                  ? "w-4 h-4"
+                  : isMobileViewport
+                  ? "w-6 h-6"
                   : "w-9 h-9 min-[1200px]:w-10 min-[1200px]:h-10"
               }
             />
             <span
               className={`relative z-[2] inline-flex items-center gap-1 font-mono font-extrabold uppercase tracking-wider whitespace-nowrap drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] ${
-                isMobileViewport
+                isPhoneLandscape
+                  ? "text-[9px]"
+                  : isMobileViewport
                   ? "text-[9.5px] sm:text-[11px]"
                   : "text-base min-[1200px]:text-lg"
               }`}
@@ -1850,7 +1924,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               <span>Tune</span>
               <Settings
                 className={
-                  isMobileViewport
+                  isPhoneLandscape
+                    ? "h-2.5 w-2.5 text-cyan-200 shrink-0"
+                    : isMobileViewport
                     ? "h-3 w-3 text-cyan-200 shrink-0"
                     : "h-4 w-4 text-cyan-200 shrink-0"
                 }
@@ -1861,7 +1937,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </div>
 
         {/* YOLO / Unprotected Discipline Cap Teaching Warning (true negative crimson, never amber) */}
-        {(isUnprotectedSelection || isOversizedSelection) && (
+        {!isPhoneLandscape && (isUnprotectedSelection || isOversizedSelection) && (
           <div
             role="status"
             data-testid="yolo-discipline-warning"
@@ -2010,7 +2086,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       )}
 
       {/* In-Trade CASH OUT Crystal Slab directly in the same execution deck with live simulated paper PnL */}
-      {mission.position && (
+      {!isPhoneLandscape && mission.position && (
         <button
           type="button"
           onClick={() => handleOrder("CLOSE")}
@@ -2041,7 +2117,9 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       {/* Target-Matched Curved Hologram Arc Action Deck: Sculpted Emerald BUY UP · Circular Sapphire HOLD WAIT Ring · Sculpted Crimson SELL DOWN */}
       <div
         className={`sb-arena-arc-stage ${
-          isMobileViewport
+          isPhoneLandscape
+            ? "sb-arena-arc-stage--landscape"
+            : isMobileViewport
             ? "sb-arena-arc-stage--stage"
             : "sb-arena-arc-stage--bigscreen"
         }`}
@@ -2117,12 +2195,16 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             </svg>
             <ArenaUpTrendIcon
               className={`relative z-[2] text-[#6ee7b7] drop-shadow-[0_0_8px_rgba(16,185,129,0.8)] ${
-                isMobileViewport ? "w-6 h-4" : "w-9 h-6"
+                isPhoneLandscape ? "w-4 h-3" : isMobileViewport ? "w-6 h-4" : "w-9 h-6"
               }`}
             />
             <span
               className={`relative z-[2] font-extrabold tracking-[0.06em] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] ${
-                isMobileViewport ? "text-lg" : "text-3xl min-[1200px]:text-4xl"
+                isPhoneLandscape
+                  ? "text-sm"
+                  : isMobileViewport
+                  ? "text-lg"
+                  : "text-3xl min-[1200px]:text-4xl"
               }`}
             >
               BUY
@@ -2130,7 +2212,11 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             <span
               aria-hidden="true"
               className={`relative z-[2] font-mono font-extrabold uppercase tracking-[0.16em] text-emerald-100/95 ${
-                isMobileViewport ? "text-[10px] sm:text-xs" : "text-sm min-[1200px]:text-base"
+                isPhoneLandscape
+                  ? "text-[8.5px]"
+                  : isMobileViewport
+                  ? "text-[10px] sm:text-xs"
+                  : "text-sm min-[1200px]:text-base"
               }`}
             >
               Up
@@ -2143,21 +2229,31 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             disabled={mission.status === "COMPLETED"}
             data-crystal-tone="sapphire"
             className={`sb-hologlass-btn sb-hologlass-btn--blue sb-arena-action-btn sb-arena-hold-ring ${
-              isMobileViewport
-                ? "sb-arena-hold-ring--stage min-h-[80px]"
+              isPhoneLandscape
+                ? "sb-arena-hold-ring--landscape min-h-[48px]"
+                : isMobileViewport
+                ? "sb-arena-hold-ring--stage min-h-[76px]"
                 : "sb-arena-hold-ring--bigscreen"
-            } px-2 py-1.5 text-white inline-flex flex-col items-center justify-center gap-0.5 leading-none disabled:opacity-45 cursor-pointer`}
+            } px-2 py-1 text-white inline-flex flex-col items-center justify-center gap-0.5 leading-none disabled:opacity-45 cursor-pointer`}
           >
             <span
               className={`relative z-[2] font-extrabold tracking-[0.07em] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] ${
-                isMobileViewport ? "text-base" : "text-2xl min-[1200px]:text-3xl"
+                isPhoneLandscape
+                  ? "text-xs"
+                  : isMobileViewport
+                  ? "text-base"
+                  : "text-2xl min-[1200px]:text-3xl"
               }`}
             >
               HOLD
             </span>
             <span
               className={`relative z-[2] font-mono font-extrabold uppercase tracking-[0.16em] text-sky-200 ${
-                isMobileViewport ? "text-[9.5px] sm:text-xs" : "text-sm min-[1200px]:text-base"
+                isPhoneLandscape
+                  ? "text-[8px]"
+                  : isMobileViewport
+                  ? "text-[9.5px] sm:text-xs"
+                  : "text-sm min-[1200px]:text-base"
               }`}
             >
               Wait
@@ -2170,10 +2266,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             disabled={mission.status === "COMPLETED"}
             data-crystal-tone="crimson"
             className={`sb-hologlass-btn sb-hologlass-btn--red sb-arena-action-btn sb-arena-arc-wing sb-arena-arc-wing--sell ${
-              isMobileViewport
-                ? "min-h-[76px] h-[clamp(76px,11.5dvh,96px)]"
+              isPhoneLandscape
+                ? "min-h-[48px] h-[50px]"
+                : isMobileViewport
+                ? "min-h-[70px] h-[clamp(70px,10.2dvh,90px)]"
                 : "sb-arena-arc-wing--bigscreen"
-            } px-2 min-[900px]:px-4 py-1.5 min-[900px]:py-2 text-white inline-flex flex-col items-center justify-center gap-0.5 min-[900px]:gap-1 leading-none disabled:opacity-45 cursor-pointer`}
+            } px-2 min-[900px]:px-4 py-1 min-[900px]:py-2 text-white inline-flex flex-col items-center justify-center gap-0.5 min-[900px]:gap-1 leading-none disabled:opacity-45 cursor-pointer`}
           >
             {/* Internal sculpted crimson ruby crystal bevel facets */}
             <svg
@@ -2189,12 +2287,16 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             </svg>
             <ArenaDownTrendIcon
               className={`relative z-[2] text-[#fda4af] drop-shadow-[0_0_8px_rgba(244,63,94,0.8)] ${
-                isMobileViewport ? "w-6 h-4" : "w-9 h-6"
+                isPhoneLandscape ? "w-4 h-3" : isMobileViewport ? "w-6 h-4" : "w-9 h-6"
               }`}
             />
             <span
               className={`relative z-[2] font-extrabold tracking-[0.06em] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] ${
-                isMobileViewport ? "text-lg" : "text-3xl min-[1200px]:text-4xl"
+                isPhoneLandscape
+                  ? "text-sm"
+                  : isMobileViewport
+                  ? "text-lg"
+                  : "text-3xl min-[1200px]:text-4xl"
               }`}
             >
               SELL
@@ -2202,13 +2304,18 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
             <span
               aria-hidden="true"
               className={`relative z-[2] font-mono font-extrabold uppercase tracking-[0.16em] text-rose-100/95 ${
-                isMobileViewport ? "text-[10px] sm:text-xs" : "text-sm min-[1200px]:text-base"
+                isPhoneLandscape
+                  ? "text-[8.5px]"
+                  : isMobileViewport
+                  ? "text-[10px] sm:text-xs"
+                  : "text-sm min-[1200px]:text-base"
               }`}
             >
               Down
             </span>
           </button>
         </div>
+      </div>
       </div>
     </div>
   );
@@ -2369,10 +2476,244 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
       )}
       {howToPlayModalNode}
 
+      {/* BRIGHT TRANSPARENT OPTICAL LASER TENDRILS (CYAN · TEAL · EMERALD · SAPPHIRE ONLY)
+          Sweeping behind Arena chart, lesson strip, risk controls, and BUY/HOLD/SELL on portrait, landscape, and Tesla.
+          Static luminous beams preserved under prefers-reduced-motion: reduce. */}
+      <div
+        data-testid="arena-bg-laser-tendrils"
+        data-reduced-motion={prefersReducedMotion ? "true" : "false"}
+        aria-hidden="true"
+        className="sb-arena-bg-tendrils fixed inset-0 pointer-events-none z-[0] overflow-hidden"
+      >
+        <svg
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          className="w-full h-full block"
+        >
+          <defs>
+            <linearGradient id="sbArenaTendrilCyanEmerald" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#0284c7" stopOpacity="0.10" />
+              <stop offset="22%" stopColor="#00f5d4" stopOpacity="0.92" />
+              <stop offset="56%" stopColor="#10b981" stopOpacity="0.88" />
+              <stop offset="84%" stopColor="#38bdf8" stopOpacity="0.80" />
+              <stop offset="100%" stopColor="#0284c7" stopOpacity="0.08" />
+            </linearGradient>
+            <linearGradient id="sbArenaTendrilSapphireTeal" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#0ea5e9" stopOpacity="0.10" />
+              <stop offset="24%" stopColor="#38bdf8" stopOpacity="0.88" />
+              <stop offset="54%" stopColor="#14b8a6" stopOpacity="0.92" />
+              <stop offset="82%" stopColor="#00f5d4" stopOpacity="0.84" />
+              <stop offset="100%" stopColor="#047857" stopOpacity="0.08" />
+            </linearGradient>
+            <linearGradient id="sbArenaTendrilEmeraldArc" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stopColor="#10b981" stopOpacity="0.06" />
+              <stop offset="22%" stopColor="#34d399" stopOpacity="0.82" />
+              <stop offset="50%" stopColor="#67e8f9" stopOpacity="0.95" />
+              <stop offset="78%" stopColor="#2dd4bf" stopOpacity="0.82" />
+              <stop offset="100%" stopColor="#0284c7" stopOpacity="0.06" />
+            </linearGradient>
+            <radialGradient id="sbArenaCausticChart" cx="50%" cy="38%" r="52%">
+              <stop offset="0%" stopColor="#00f5d4" stopOpacity="0.22" />
+              <stop offset="42%" stopColor="#14b8a6" stopOpacity="0.12" />
+              <stop offset="78%" stopColor="#0284c7" stopOpacity="0.05" />
+              <stop offset="100%" stopColor="#020a18" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="sbArenaCausticDeck" cx="50%" cy="76%" r="50%">
+              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.22" />
+              <stop offset="46%" stopColor="#10b981" stopOpacity="0.11" />
+              <stop offset="100%" stopColor="#020a18" stopOpacity="0" />
+            </radialGradient>
+            <filter id="sbArenaTendrilSoftBlur" x="-15%" y="-15%" width="130%" height="130%">
+              <feGaussianBlur stdDeviation="8" />
+            </filter>
+            <filter id="sbArenaTendrilMedBlur" x="-15%" y="-15%" width="130%" height="130%">
+              <feGaussianBlur stdDeviation="3.2" />
+            </filter>
+          </defs>
+
+          {/* Ambient sapphire-teal-emerald caustic glows behind chart & execution deck */}
+          <rect x="0" y="0" width="1440" height="900" fill="url(#sbArenaCausticChart)" />
+          <rect x="0" y="0" width="1440" height="900" fill="url(#sbArenaCausticDeck)" />
+
+          {/* Tendril 1: Sweeping Upper-Left -> Chart Center -> Lower-Right Cyan/Emerald Laser Ribbon */}
+          <g className="sb-arena-tendril-beam sb-arena-tendril-beam--a">
+            <path
+              d="M -120 110 C 260 220, 520 265, 760 390 C 1010 520, 1210 615, 1560 760"
+              fill="none"
+              stroke="url(#sbArenaTendrilCyanEmerald)"
+              strokeWidth="34"
+              strokeOpacity="0.22"
+              strokeLinecap="round"
+              filter="url(#sbArenaTendrilSoftBlur)"
+            />
+            <path
+              d="M -120 110 C 260 220, 520 265, 760 390 C 1010 520, 1210 615, 1560 760"
+              fill="none"
+              stroke="url(#sbArenaTendrilCyanEmerald)"
+              strokeWidth="12"
+              strokeOpacity="0.38"
+              strokeLinecap="round"
+              filter="url(#sbArenaTendrilMedBlur)"
+            />
+            <path
+              d="M -120 110 C 260 220, 520 265, 760 390 C 1010 520, 1210 615, 1560 760"
+              fill="none"
+              stroke="url(#sbArenaTendrilCyanEmerald)"
+              strokeWidth="3.2"
+              strokeOpacity="0.88"
+              strokeLinecap="round"
+            />
+            <path
+              d="M -120 110 C 260 220, 520 265, 760 390 C 1010 520, 1210 615, 1560 760"
+              fill="none"
+              stroke="#e0faff"
+              strokeWidth="1.05"
+              strokeOpacity="0.62"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Tendril 2: Counter-Sweeping Upper-Right -> Chart & Lesson Strip -> Lower-Left Sapphire/Teal Laser Ribbon */}
+          <g className="sb-arena-tendril-beam sb-arena-tendril-beam--b">
+            <path
+              d="M 1560 130 C 1180 260, 920 310, 690 465 C 460 620, 220 690, -120 825"
+              fill="none"
+              stroke="url(#sbArenaTendrilSapphireTeal)"
+              strokeWidth="32"
+              strokeOpacity="0.22"
+              strokeLinecap="round"
+              filter="url(#sbArenaTendrilSoftBlur)"
+            />
+            <path
+              d="M 1560 130 C 1180 260, 920 310, 690 465 C 460 620, 220 690, -120 825"
+              fill="none"
+              stroke="url(#sbArenaTendrilSapphireTeal)"
+              strokeWidth="11"
+              strokeOpacity="0.38"
+              strokeLinecap="round"
+              filter="url(#sbArenaTendrilMedBlur)"
+            />
+            <path
+              d="M 1560 130 C 1180 260, 920 310, 690 465 C 460 620, 220 690, -120 825"
+              fill="none"
+              stroke="url(#sbArenaTendrilSapphireTeal)"
+              strokeWidth="3"
+              strokeOpacity="0.86"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 1560 130 C 1180 260, 920 310, 690 465 C 460 620, 220 690, -120 825"
+              fill="none"
+              stroke="#e0faff"
+              strokeWidth="1"
+              strokeOpacity="0.56"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Tendril 3: Luminous Horizontal Emerald-Cyan Wave crossing behind Lesson Strip & Risk Cards */}
+          <g className="sb-arena-tendril-beam sb-arena-tendril-beam--c">
+            <path
+              d="M -100 565 C 240 485, 510 625, 755 548 C 1015 470, 1230 595, 1540 520"
+              fill="none"
+              stroke="url(#sbArenaTendrilEmeraldArc)"
+              strokeWidth="28"
+              strokeOpacity="0.20"
+              strokeLinecap="round"
+              filter="url(#sbArenaTendrilSoftBlur)"
+            />
+            <path
+              d="M -100 565 C 240 485, 510 625, 755 548 C 1015 470, 1230 595, 1540 520"
+              fill="none"
+              stroke="url(#sbArenaTendrilEmeraldArc)"
+              strokeWidth="9.5"
+              strokeOpacity="0.34"
+              strokeLinecap="round"
+              filter="url(#sbArenaTendrilMedBlur)"
+            />
+            <path
+              d="M -100 565 C 240 485, 510 625, 755 548 C 1015 470, 1230 595, 1540 520"
+              fill="none"
+              stroke="url(#sbArenaTendrilEmeraldArc)"
+              strokeWidth="2.6"
+              strokeOpacity="0.82"
+              strokeLinecap="round"
+            />
+            <path
+              d="M -100 565 C 240 485, 510 625, 755 548 C 1015 470, 1230 595, 1540 520"
+              fill="none"
+              stroke="#e0faff"
+              strokeWidth="0.9"
+              strokeOpacity="0.54"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Tendril 4: Lower Energy Tendril crossing behind BUY / HOLD / SELL crystal controls */}
+          <g className="sb-arena-tendril-beam sb-arena-tendril-beam--a">
+            <path
+              d="M -90 745 C 290 660, 560 795, 760 712 C 990 620, 1210 770, 1530 695"
+              fill="none"
+              stroke="url(#sbArenaTendrilSapphireTeal)"
+              strokeWidth="24"
+              strokeOpacity="0.18"
+              strokeLinecap="round"
+              filter="url(#sbArenaTendrilSoftBlur)"
+            />
+            <path
+              d="M -90 745 C 290 660, 560 795, 760 712 C 990 620, 1210 770, 1530 695"
+              fill="none"
+              stroke="url(#sbArenaTendrilSapphireTeal)"
+              strokeWidth="8.5"
+              strokeOpacity="0.34"
+              strokeLinecap="round"
+              filter="url(#sbArenaTendrilMedBlur)"
+            />
+            <path
+              d="M -90 745 C 290 660, 560 795, 760 712 C 990 620, 1210 770, 1530 695"
+              fill="none"
+              stroke="url(#sbArenaTendrilSapphireTeal)"
+              strokeWidth="2.4"
+              strokeOpacity="0.80"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Tendril 5: Fine Secondary Emerald-Cyan Upper Filament crossing behind top of chart */}
+          <path
+            d="M -80 270 C 310 175, 620 295, 930 205 C 1180 135, 1340 235, 1520 195"
+            fill="none"
+            stroke="url(#sbArenaTendrilEmeraldArc)"
+            strokeWidth="7"
+            strokeOpacity="0.26"
+            strokeLinecap="round"
+            filter="url(#sbArenaTendrilMedBlur)"
+          />
+          <path
+            d="M -80 270 C 310 175, 620 295, 930 205 C 1180 135, 1340 235, 1520 195"
+            fill="none"
+            stroke="url(#sbArenaTendrilEmeraldArc)"
+            strokeWidth="1.9"
+            strokeOpacity="0.70"
+            strokeLinecap="round"
+          />
+
+          {/* Subtle refractive caustic nodes where tendrils intersect */}
+          <circle cx="725" cy="430" r="5" fill="#67e8f9" fillOpacity="0.48" />
+          <circle cx="725" cy="430" r="20" fill="#00f5d4" fillOpacity="0.14" filter="url(#sbArenaTendrilSoftBlur)" />
+          <circle cx="485" cy="560" r="4" fill="#34d399" fillOpacity="0.44" />
+          <circle cx="965" cy="542" r="4.5" fill="#38bdf8" fillOpacity="0.46" />
+        </svg>
+      </div>
+
       {/* SYSTEM-WIDE 56px SINGLE-ROW ARENA HEADER: Stock Bloc Logo Emblem+Wordmark Left · Center Crystal Rank Capsule (Diamond + Full LOCAL RANK + Equity % + Trophy) · Right Sign In / Account Chip + Search & Menu Hex Gems */}
       <header
         data-testid="arena-header-rank-slab"
-        className="h-[56px] min-[900px]:h-[60px] shrink-0 mb-1 flex items-center justify-between gap-1 sm:gap-1.5 min-[900px]:gap-3"
+        className={`relative z-[2] shrink-0 mb-1 flex items-center justify-between ${
+          isPhoneLandscape
+            ? "h-[38px] gap-1.5"
+            : "h-[56px] min-[900px]:h-[60px] gap-1 sm:gap-1.5 min-[900px]:gap-3"
+        }`}
       >
         {/* Left: Tappable Stock Bloc Logo Emblem + Wordmark -> Home */}
         <a
@@ -2409,15 +2750,15 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
 
         {/* Center: Crystal Rank Capsule with 3D Faceted Diamond Hex, Full Unclipped Rank Name, Equity %, and Trophy Inside */}
         <div className="sb-arena-rank-slab flex-1 min-w-0 h-[44px] sm:h-[46px] min-[900px]:h-[50px] pl-1 pr-1 sm:pr-1.5 min-[900px]:px-2.5 py-0.5 flex items-center justify-between gap-1 min-[900px]:gap-2">
-          <div className="flex items-center gap-1 sm:gap-1.5 min-[900px]:gap-2.5 min-w-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 min-[900px]:gap-2.5 flex-1 min-w-0">
             <div className="shrink-0 drop-shadow-[0_0_10px_rgba(56,189,248,0.55)]" aria-hidden="true">
-              <ArenaDiamondHexEmblem className="w-6 h-6 min-[430px]:w-7 min-[430px]:h-7 sm:w-9 sm:h-9 min-[900px]:w-10 min-[900px]:h-10" />
+              <ArenaDiamondHexEmblem className="w-[18px] h-[18px] min-[430px]:w-7 min-[430px]:h-7 sm:w-9 sm:h-9 min-[900px]:w-10 min-[900px]:h-10" />
             </div>
-            <div className="min-w-0 leading-tight">
+            <div className="min-w-0 flex-1 leading-tight">
               <div className="flex items-center gap-1">
                 <span
                   data-testid="arena-rank-name"
-                  className="text-[9.5px] min-[430px]:text-[10.5px] sm:text-xs min-[900px]:text-sm font-mono font-extrabold uppercase tracking-[0.02em] sm:tracking-[0.06em] text-white whitespace-nowrap"
+                  className="text-[8.5px] min-[430px]:text-[10.5px] sm:text-xs min-[900px]:text-sm font-mono font-extrabold uppercase tracking-[0.01em] sm:tracking-[0.06em] text-white whitespace-nowrap"
                 >
                   {myRank ? (
                     <>Global #{myRank}</>
@@ -2432,7 +2773,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   )}
                 </span>
               </div>
-              <div className="flex items-center gap-1 min-[900px]:gap-1.5 text-[9.5px] min-[430px]:text-[10.5px] sm:text-xs min-[900px]:text-sm font-mono tabular-nums whitespace-nowrap">
+              <div className="flex items-center gap-0.5 min-[430px]:gap-1 min-[900px]:gap-1.5 text-[8px] min-[410px]:text-[8.5px] min-[430px]:text-[10.5px] sm:text-xs min-[900px]:text-sm font-mono tracking-tight min-[430px]:tracking-normal tabular-nums whitespace-nowrap">
                 <span className="font-extrabold text-white">
                   ${markEquity.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                 </span>
@@ -2532,20 +2873,26 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
         </div>
       </header>
 
-      {/* TARGET-MATCHED 28px RAZOR-CLEAN SIMULATION PAPER MONEY STRIP (Single line directly above Hero Chart) */}
+      {/* TARGET-MATCHED 28px RAZOR-CLEAN SIMULATION PAPER MONEY STRIP (Plain AI bot explanation, zero clipped quotes; tucked out of height budget on 390px landscape where chart legend already carries it) */}
       <div
         role="status"
         data-testid="arena-sim-strip"
-        className="sb-arena-sim-ribbon h-[28px] min-[900px]:h-[30px] shrink-0 mb-1 px-2 min-[900px]:px-4 flex flex-nowrap items-center justify-center gap-x-1.5 min-[900px]:gap-x-2.5 text-[9.5px] sm:text-[11px] min-[900px]:text-[13px] font-mono tracking-[0.04em] whitespace-nowrap overflow-hidden"
+        className={`relative z-[2] sb-arena-sim-ribbon shrink-0 mb-1 px-1.5 sm:px-3 min-[900px]:px-4 py-0.5 flex-wrap items-center justify-center gap-x-1 gap-y-0 min-[430px]:gap-x-1.5 min-[900px]:gap-x-2 text-[8px] min-[420px]:text-[9.5px] sm:text-[11px] min-[900px]:text-[12.5px] font-mono tracking-normal sm:tracking-[0.03em] leading-tight text-center ${
+          isPhoneLandscape ? "hidden" : "min-h-[24px] h-auto min-[900px]:h-[30px] flex"
+        }`}
       >
-        <span className="text-cyan-100/90 italic truncate max-w-[115px] min-[410px]:max-w-[155px] sm:max-w-[360px] min-[900px]:max-w-[580px]">
-          &ldquo;{scenario.conceptPlainSummary}&rdquo;
-        </span>
-        <span className="text-cyan-400/60 shrink-0" aria-hidden="true">·</span>
         <span className="font-extrabold uppercase text-[#00f5d4] shrink-0">SIMULATION</span>
         <span className="text-cyan-400/60 shrink-0" aria-hidden="true">·</span>
-        <span className="uppercase font-bold text-slate-200 shrink-0">
-          Paper money only ($100k · AI rivals)
+        <span className="font-bold text-slate-100 shrink-0">
+          Paper money only ($100k)
+        </span>
+        <span className="text-cyan-400/60 shrink-0" aria-hidden="true">·</span>
+        <span className="font-bold text-cyan-200 shrink-0">
+          4 AI rivals (bots, not humans)
+        </span>
+        <span className="hidden min-[900px]:inline text-cyan-400/60 shrink-0" aria-hidden="true">·</span>
+        <span className="hidden min-[900px]:inline text-slate-300 shrink-0">
+          Lines = bot paper equity · Candles = price
         </span>
       </div>
 
@@ -3232,8 +3579,12 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           Phone 390x844 Live Round (ZERO SCROLL, ZERO DUPLICATES): [Unified Top Strip: Mini Core + Timer + Cash/PnL + SB IQ + Pause/End] -> [Plain Callout + 268px Zoomed Rolling Chart] -> [Slim 1-Row Rival Bar] -> [Sticky Thumb Deck: Presets + CASH OUT + BUY/HOLD/SELL cleanly above BottomNav] */}
       <section
         ref={cockpitSectionRef}
-        className={`relative isolate overflow-x-clip sb-arena-command-stage ${
-          isLiveMission ? "p-1 sm:p-1.5 mb-1 lg:mb-2" : "px-0.5 py-1 sm:p-2 mb-3"
+        className={`relative z-[2] isolate overflow-x-clip sb-arena-command-stage ${
+          isPhoneLandscape
+            ? "px-0.5 py-0 mb-0"
+            : isLiveMission
+            ? "p-1 sm:p-1.5 mb-1 lg:mb-2"
+            : "px-0.5 py-1 sm:p-2 mb-3"
         } scroll-mt-28 sm:scroll-mt-32 ${
           activeFlash === "LIQUIDATION" ? "arena-shake" : ""
         }`}
@@ -3454,14 +3805,16 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
           {/* PRIMARY ABOVE-THE-FOLD STAGE (order-1, full 12-col width on BOTH mobile <900px AND big-screen 900px+): HERO CHART + CENTERED RISK & ARCADE DECK + VISIBLE STAGE FOOTER ABOVE DOCK */}
           <div
             data-testid="arena-viewport-stage"
-            className={`order-1 min-[900px]:col-span-12 min-w-0 sb-arena-viewport-stage flex flex-col justify-between ${
-              isMobileViewport
-                ? `gap-1 ${
+            className={`order-1 min-[900px]:col-span-12 min-w-0 sb-arena-viewport-stage flex flex-col ${
+              isPhoneLandscape
+                ? "sb-arena-landscape-stage justify-start gap-1 h-[calc(100dvh-46px-env(safe-area-inset-top,0px))] max-h-[calc(100dvh-46px-env(safe-area-inset-top,0px))] overflow-hidden pb-[calc(52px+env(safe-area-inset-bottom,0px))]"
+                : isMobileViewport
+                ? `justify-between gap-1 ${
                     isLiveMission
                       ? "h-[calc(100dvh-96px-env(safe-area-inset-top,0px))] max-h-[calc(100dvh-96px-env(safe-area-inset-top,0px))] overflow-hidden pb-[calc(94px+env(safe-area-inset-bottom,0px))]"
                       : "min-h-[calc(100dvh-96px-env(safe-area-inset-top,0px))] pb-[calc(94px+env(safe-area-inset-bottom,0px))]"
                   }`
-                : `sb-arena-bigscreen-stage gap-1.5 pb-[calc(92px+env(safe-area-inset-bottom,0px))] ${
+                : `sb-arena-bigscreen-stage justify-between gap-1.5 pb-[calc(112px+env(safe-area-inset-bottom,0px))] ${
                     isLiveMission
                       ? "h-[calc(100dvh-100px)] max-h-[calc(100dvh-100px)] overflow-hidden"
                       : "min-h-[calc(100dvh-100px)]"
@@ -3491,6 +3844,7 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                 }
                 simpleMode={!isProDesk}
                 isMobileViewport={isMobileViewport}
+                isPhoneLandscape={isPhoneLandscape}
                 mobileControlsOverlay={chartControlsOverlay}
                 bigScreenCompactHeight={!isMobileViewport && (Boolean(mission.position) || isTuneOpen || isProDesk)}
               />
@@ -3582,13 +3936,14 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
               {executionDeckNode}
             </div>
 
-            {/* VISIBLE STAGE FOOTER STRIP ABOVE FLOATING DOCK (both mobile & 900px+ Tesla/desktop) */}
+            {/* VISIBLE STAGE FOOTER STRIP ABOVE FLOATING DOCK (both portrait mobile & 900px+ Tesla/desktop; hidden on 390px phone landscape where legend carries AI bots notice) */}
+            {!isPhoneLandscape && (
             <div
               ref={mobileLeaderboardAnchorRef}
               data-testid={isLiveMission ? "mobile-top3-leaderboard" : "arena-stage-footer-strip"}
-              className={`shrink-0 rounded-md border border-cyan-400/28 bg-[#071f36]/42 backdrop-blur-md flex items-center justify-between gap-2 overflow-hidden font-mono tabular-nums ${
+              className={`shrink-0 rounded-md border border-cyan-400/32 bg-[#071f36]/46 backdrop-blur-md flex items-center justify-between gap-2 overflow-hidden font-mono tabular-nums ${
                 isMobileViewport
-                  ? "h-[24px] px-2 text-[9.5px]"
+                  ? "h-[24px] px-2 text-[9px]"
                   : "h-[30px] px-4 text-xs min-[1200px]:text-sm"
               }`}
             >
@@ -3629,16 +3984,17 @@ export const TheArenaHub: React.FC<TheArenaHubProps> = ({
                   </div>
                 </>
               ) : (
-                <div className="w-full flex items-center justify-between gap-2 uppercase tracking-[0.06em] whitespace-nowrap overflow-hidden">
+                <div className="w-full flex items-center justify-between gap-1.5 uppercase tracking-[0.04em] whitespace-nowrap">
                   <span className="text-[#00f5d4] font-extrabold shrink-0">
-                    SIMULATED RIVALS · 4 BOTS · LOCAL
+                    SIMULATED RIVALS: 4 AI BOTS (NOT HUMANS)
                   </span>
-                  <span className="text-slate-200 truncate">
-                    PAPER SIMULATION ONLY
+                  <span className="text-slate-200 font-bold shrink-0">
+                    PAPER ONLY
                   </span>
                 </div>
               )}
             </div>
+            )}
           </div>
 
           {/* BELOW-FOLD MISSION BRIEF BAR ON 900px+ (keeps Objective & star thresholds accessible below 100dvh fold without stealing chart/deck height) */}

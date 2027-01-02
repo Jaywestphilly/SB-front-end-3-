@@ -335,7 +335,7 @@ export const QrApprovePage: React.FC<QrApprovePageProps> = ({
               <p className="text-xs text-slate-200 leading-relaxed">
                 Scan the QR code on your Tesla or desktop screen, or type the 6-character code shown beneath it below.
               </p>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:items-stretch gap-2.5">
                 <input
                   type="text"
                   inputMode="text"
@@ -349,13 +349,13 @@ export const QrApprovePage: React.FC<QrApprovePageProps> = ({
                   placeholder="e.g. K7M9P2"
                   aria-label="6-character pairing code"
                   data-testid="qr-manual-code-input"
-                  className="flex-1 min-h-[46px] px-3.5 rounded-lg bg-[#041426]/80 border border-cyan-300/35 text-center font-mono text-base font-black tracking-[0.25em] text-[#00f5d4] placeholder:text-slate-400/70 placeholder:tracking-normal focus:outline-none focus:border-[#00f5d4]"
+                  className="w-full sm:flex-1 min-w-0 min-h-[48px] px-3.5 rounded-lg bg-[#041426]/80 border border-cyan-300/35 text-center font-mono text-base font-black tracking-[0.25em] text-[#00f5d4] placeholder:text-slate-400/70 placeholder:tracking-normal focus:outline-none focus:border-[#00f5d4]"
                 />
                 <button
                   type="submit"
                   disabled={manualLookupLoading || manualCodeInput.trim().length < 6}
                   data-testid="qr-manual-code-submit"
-                  className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive min-h-[46px] px-4 text-xs font-mono font-extrabold uppercase tracking-wider text-white cursor-pointer disabled:opacity-50"
+                  className="sb-hologlass-btn sb-hologlass-btn--teal sb-crystal-slab sb-crystal-slab--cyan sb-crystal-slab--interactive w-full sm:w-auto shrink-0 min-h-[48px] px-5 text-xs font-mono font-extrabold uppercase tracking-wider text-white cursor-pointer disabled:opacity-50"
                 >
                   <CrystalFacetsOverlay />
                   <span>{manualLookupLoading ? "Checking..." : "Continue"}</span>

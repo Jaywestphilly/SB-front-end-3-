@@ -1246,7 +1246,9 @@ svg.laser-sparkline-svg,
   [data-testid="floating-glass-pill-nav"] {
     left: 50% !important;
     right: auto !important;
-    translate: none !important;
+    --tw-translate-x: 0px !important;
+    --tw-translate-y: 0px !important;
+    translate: 0px 0px !important;
     transform: translateX(-50%) !important;
   }
 
@@ -1893,18 +1895,44 @@ svg.laser-sparkline-svg,
   background: transparent;
 }
 
-/* Hero Chart Translucent Crystal Glass frame so optical rings & tendrils shine softly behind live candles */
+/* Bright Transparent Arena Background Laser Tendrils (static luminous fallback under reduced-motion) */
+@keyframes sb-arena-tendril-pulse {
+  0%, 100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.sb-arena-bg-tendrils {
+  opacity: 1;
+}
+
+.sb-arena-tendril-beam--a {
+  animation: sb-arena-tendril-pulse 6.5s ease-in-out infinite;
+}
+
+.sb-arena-tendril-beam--b {
+  animation: sb-arena-tendril-pulse 7.8s ease-in-out infinite 1.2s;
+}
+
+.sb-arena-tendril-beam--c {
+  animation: sb-arena-tendril-pulse 8.6s ease-in-out infinite 2.4s;
+}
+
+/* Hero Chart Translucent Crystal Glass frame so bright optical rings & laser tendrils shine visibly behind live candles */
 .sb-arena-chart-command {
   background:
-    linear-gradient(132deg, rgba(240, 253, 255, 0.09) 0%, transparent 24%, transparent 74%, rgba(0, 245, 212, 0.08) 100%),
-    radial-gradient(88% 68% at 50% 42%, rgba(10, 38, 66, 0.34) 0%, rgba(4, 18, 36, 0.42) 64%, rgba(3, 12, 26, 0.48) 100%) !important;
-  backdrop-filter: blur(6px) saturate(135%);
-  -webkit-backdrop-filter: blur(6px) saturate(135%);
-  border: 1px solid rgba(125, 232, 252, 0.40);
+    linear-gradient(132deg, rgba(240, 253, 255, 0.10) 0%, transparent 24%, transparent 74%, rgba(0, 245, 212, 0.09) 100%),
+    radial-gradient(88% 68% at 50% 42%, rgba(8, 32, 58, 0.24) 0%, rgba(4, 16, 34, 0.30) 64%, rgba(2, 10, 24, 0.36) 100%) !important;
+  backdrop-filter: blur(5px) saturate(135%);
+  -webkit-backdrop-filter: blur(5px) saturate(135%);
+  border: 1px solid rgba(125, 232, 252, 0.44);
   border-radius: 14px;
   box-shadow:
-    inset 0 1.5px 0 rgba(240, 253, 255, 0.48),
-    inset 0 0 36px rgba(0, 245, 212, 0.09),
+    inset 0 1.5px 0 rgba(240, 253, 255, 0.52),
+    inset 0 0 36px rgba(0, 245, 212, 0.10),
     0 18px 38px -16px rgba(1, 6, 16, 0.78);
 }
 
@@ -1929,10 +1957,10 @@ svg.laser-sparkline-svg,
 
 /* Embedded Circular Trophy Medallion inside right end of Rank Capsule */
 .sb-arena-trophy-orb {
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
@@ -2485,10 +2513,19 @@ svg.laser-sparkline-svg,
   .sb-arena-arc-wing--sell:hover,
   .sb-arena-hold-ring,
   .sb-arena-hold-ring--bigscreen,
-  .sb-arena-hold-ring:hover {
+  .sb-arena-hold-ring:hover,
+  .sb-arena-tendril-beam,
+  .sb-arena-tendril-beam--a,
+  .sb-arena-tendril-beam--b,
+  .sb-arena-tendril-beam--c {
     transform: none !important;
     transition: none !important;
     animation: none !important;
+  }
+
+  .sb-arena-bg-tendrils,
+  .sb-arena-tendril-beam {
+    opacity: 1 !important;
   }
 }
 
@@ -2509,30 +2546,30 @@ svg.laser-sparkline-svg,
 }
 
 .sb-arena-risk-card--stage {
-  min-height: 58px;
-  height: clamp(60px, 9.6dvh, 90px);
-  padding-top: 4px !important;
-  padding-bottom: 4px !important;
+  min-height: 54px;
+  height: clamp(56px, 8.2dvh, 78px);
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
 }
 
 .sb-arena-risk-card--tune.sb-arena-risk-card--stage {
-  min-height: 58px;
-  height: clamp(60px, 9.2dvh, 84px);
+  min-height: 54px;
+  height: clamp(56px, 7.8dvh, 74px);
 }
 
 .sb-arena-arc-stage--stage {
-  padding-top: 6px;
+  padding-top: 4px;
   padding-bottom: 2px;
 }
 
 .sb-arena-arc-stage--stage .sb-arena-arc-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(74px, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(72px, auto) minmax(0, 1fr);
   gap: 6px;
 }
 
 .sb-arena-hold-ring--stage {
-  width: clamp(74px, 10.6dvh, 96px) !important;
-  height: clamp(74px, 10.6dvh, 96px) !important;
+  width: clamp(72px, 9.8dvh, 88px) !important;
+  height: clamp(72px, 9.8dvh, 88px) !important;
   transform: translateY(-1px);
   box-shadow:
     0 0 0 2.5px rgba(56, 189, 248, 0.24),
@@ -2540,6 +2577,117 @@ svg.laser-sparkline-svg,
     inset 0 0 0 4px rgba(4, 16, 34, 0.84),
     inset 0 0 0 6px rgba(103, 232, 249, 0.72),
     inset 0 0 18px rgba(56, 189, 248, 0.52) !important;
+}
+
+/* ==========================================================================
+   ARENA PHONE LANDSCAPE COCKPIT (e.g. 844x390 / max-height 520px & min-width 560px)
+   Full-width chart + unified horizontal Risk & BUY/HOLD/SELL cockpit (>=44px tap targets)
+   Compact bottom dock with guaranteed zero overlap
+   ========================================================================== */
+.sb-arena-risk-row--landscape {
+  perspective: none;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.sb-arena-risk-row--landscape .sb-arena-risk-card,
+.sb-arena-risk-row--landscape .sb-arena-risk-card--safe,
+.sb-arena-risk-row--landscape .sb-arena-risk-card--balanced,
+.sb-arena-risk-row--landscape .sb-arena-risk-card--yolo,
+.sb-arena-risk-row--landscape .sb-arena-risk-card--tune {
+  min-height: 46px !important;
+  height: 50px !important;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  transform: none !important;
+  border-radius: 10px !important;
+}
+
+.sb-arena-risk-row--landscape .sb-arena-yolo-badge {
+  top: -6px;
+  right: -3px;
+  padding: 1px 4px;
+  font-size: 8px;
+}
+
+.sb-arena-arc-stage--landscape {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.sb-arena-arc-stage--landscape .sb-arena-arc-svg {
+  display: none;
+}
+
+.sb-arena-arc-stage--landscape .sb-arena-arc-grid {
+  grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr);
+  gap: 6px;
+}
+
+.sb-arena-arc-stage--landscape .sb-arena-arc-wing,
+.sb-arena-arc-stage--landscape .sb-arena-arc-wing--buy,
+.sb-arena-arc-stage--landscape .sb-arena-arc-wing--sell {
+  min-height: 48px !important;
+  height: 50px !important;
+  transform: none !important;
+  border-radius: 12px !important;
+}
+
+.sb-arena-hold-ring--landscape {
+  width: 52px !important;
+  height: 52px !important;
+  min-height: 48px !important;
+  transform: none !important;
+  box-shadow:
+    0 0 0 2px rgba(56, 189, 248, 0.24),
+    0 0 18px -2px rgba(56, 189, 248, 0.72),
+    inset 0 0 0 3px rgba(4, 16, 34, 0.78),
+    inset 0 0 0 4.5px rgba(103, 232, 249, 0.72) !important;
+}
+
+@media (max-height: 520px) and (min-width: 560px) {
+  [data-testid="floating-glass-pill-nav"] {
+    left: 50% !important;
+    right: auto !important;
+    --tw-translate-x: 0px !important;
+    --tw-translate-y: 0px !important;
+    translate: 0px 0px !important;
+    transform: translateX(-50%) !important;
+    width: auto !important;
+    max-width: min(calc(100vw - 24px), 500px) !important;
+    bottom: max(4px, env(safe-area-inset-bottom, 4px)) !important;
+  }
+
+  .sb-crystal-dock-keycap,
+  .sb-crystal-dock-keycap.sb-crystal-slab--active {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    min-width: 74px !important;
+  }
+
+  .sb-crystal-dock-plinth {
+    height: 56px !important;
+  }
+
+  .sb-arena-home-logo,
+  .sb-arena-rank-slab {
+    height: 36px !important;
+  }
+
+  .sb-arena-hex-gem {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+  }
+
+  .sb-arena-trophy-orb {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+  }
 }
 
 /* ==========================================================================
@@ -2627,24 +2775,24 @@ svg.laser-sparkline-svg,
   }
 }
 
-/* Short-height laptop / Tesla viewports (e.g. 1366x768) keep full mission cockpit inside 100dvh without scroll */
-@media (min-width: 900px) and (max-height: 800px) {
+/* Tesla browser & medium-height desktop viewports (801px–920px height, e.g. 1280x850) keep SIMULATED RIVALS strip cleanly above floating dock */
+@media (min-width: 900px) and (max-height: 920px) {
   .sb-arena-chart-bigscreen {
-    height: 42dvh;
-    min-height: 256px;
-    max-height: 332px;
+    height: 41dvh;
+    min-height: 274px;
+    max-height: 368px;
   }
 
   .sb-arena-chart-bigscreen--compact {
-    height: 34dvh;
-    min-height: 214px;
-    max-height: 274px;
+    height: 35dvh;
+    min-height: 230px;
+    max-height: 306px;
   }
 
   .sb-arena-risk-card--bigscreen,
   .sb-arena-risk-card--tune.sb-arena-risk-card--bigscreen {
-    height: 68px;
-    min-height: 68px;
+    height: 76px;
+    min-height: 72px;
     padding-top: 6px !important;
     padding-bottom: 6px !important;
   }
@@ -2654,19 +2802,57 @@ svg.laser-sparkline-svg,
     padding-bottom: 2px;
   }
 
+  .sb-arena-arc-wing--bigscreen {
+    height: 106px;
+    min-height: 98px;
+  }
+
+  .sb-arena-hold-ring--bigscreen {
+    width: 132px !important;
+    height: 132px !important;
+  }
+}
+
+/* Short-height laptop / Tesla viewports (e.g. 1366x768) keep full mission cockpit inside 100dvh without scroll */
+@media (min-width: 900px) and (max-height: 800px) {
+  .sb-arena-chart-bigscreen {
+    height: 40dvh;
+    min-height: 248px;
+    max-height: 316px;
+  }
+
+  .sb-arena-chart-bigscreen--compact {
+    height: 33dvh;
+    min-height: 208px;
+    max-height: 262px;
+  }
+
+  .sb-arena-risk-card--bigscreen,
+  .sb-arena-risk-card--tune.sb-arena-risk-card--bigscreen {
+    height: 66px;
+    min-height: 64px;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+
+  .sb-arena-arc-stage--bigscreen {
+    padding-top: 5px;
+    padding-bottom: 2px;
+  }
+
   .sb-arena-arc-stage--bigscreen .sb-arena-arc-grid {
-    grid-template-columns: minmax(0, 420px) 124px minmax(0, 420px);
+    grid-template-columns: minmax(0, 420px) 120px minmax(0, 420px);
     gap: 16px;
   }
 
   .sb-arena-arc-wing--bigscreen {
-    height: 100px;
-    min-height: 96px;
+    height: 96px;
+    min-height: 92px;
   }
 
   .sb-arena-hold-ring--bigscreen {
-    width: 124px !important;
-    height: 124px !important;
+    width: 120px !important;
+    height: 120px !important;
   }
 }
 
